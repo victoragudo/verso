@@ -6,6 +6,10 @@ use App\Verso\Content\Events\EntryDeleted;
 use App\Verso\Content\Events\EntryPublished;
 use App\Verso\Content\Events\EntrySaved;
 use App\Verso\Content\Models\Term;
+use App\Verso\Core\Admin\AdminNav;
+use App\Verso\Core\Admin\NavItem;
+use App\Verso\Core\Enums\Capability;
+use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Theme\Cache\PageCache;
 use App\Verso\Theme\Console\ExportStaticSite;
@@ -64,6 +68,8 @@ class ThemeServiceProvider extends ServiceProvider
         $this->registerCacheInvalidation();
         $this->registerNotFoundPage();
 
+        AdminRoutes::load(base_path('routes/verso/theme.php'));
+
         if ($this->app->runningInConsole()) {
             $this->commands([ExportStaticSite::class]);
         }
@@ -71,6 +77,15 @@ class ThemeServiceProvider extends ServiceProvider
         // Public routes go last, so the page catch-all never hides a route from another module.
         $this->app->booted(function (): void {
             $this->registerPublicRoutes();
+
+            AdminNav::add(new NavItem(
+                key: 'themes',
+                label: 'Themes',
+                route: 'admin.themes.index',
+                icon: 'palette',
+                order: 70,
+                capability: Capability::ManageThemes,
+            ));
         });
     }
 

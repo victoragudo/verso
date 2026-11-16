@@ -106,3 +106,18 @@ export type Paginated<T> = {
     to: number | null;
     links: { url: string | null; label: string; active: boolean }[];
 };
+
+// An installed theme, as listed on the admin themes page.
+export type ThemeInfo = {
+    slug: string;
+    name: string;
+    version: string;
+    description: string;
+    author: string;
+    active: boolean;
+};
+
+export type PageCacheInfo = {
+    enabled: boolean;
+    ttl: number;
+};
