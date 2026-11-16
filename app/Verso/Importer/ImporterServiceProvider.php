@@ -4,6 +4,7 @@ namespace App\Verso\Importer;
 
 use App\Verso\Core\Enums\Role;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Importer\Http\Middleware\RedirectLegacyQueries;
 use App\Verso\Importer\Support\SeoMetaMapper;
 use App\Verso\Importer\Support\WordPressDates;
 use App\Verso\Importer\WordPress\AttachmentImporter;
@@ -12,6 +13,7 @@ use App\Verso\Importer\WordPress\EntryImporter;
 use App\Verso\Importer\WordPress\RedirectWriter;
 use App\Verso\Importer\WordPress\WordPressImporter;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Support\ServiceProvider;
 
 // Boots the WordPress importer: its services, command, admin page and old URL redirects.
@@ -22,7 +24,11 @@ class ImporterServiceProvider extends ServiceProvider
         $this->registerConfiguredServices();
     }
 
-    public function boot(): void {}
+    public function boot(): void
+    {
+        // Global, so old links work even before a theme adds the home route.
+        $this->app->make(HttpKernel::class)->pushMiddleware(RedirectLegacyQueries::class);
+    }
 
     // Give the importer classes their values from config/verso.php.
     protected function registerConfiguredServices(): void
