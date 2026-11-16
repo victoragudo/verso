@@ -4,6 +4,7 @@ namespace App\Verso\Importer;
 
 use App\Verso\Core\Enums\Role;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Importer\Console\ImportWordPressCommand;
 use App\Verso\Importer\Http\Middleware\RedirectLegacyQueries;
 use App\Verso\Importer\Support\SeoMetaMapper;
 use App\Verso\Importer\Support\WordPressDates;
@@ -26,6 +27,10 @@ class ImporterServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if ($this->app->runningInConsole()) {
+            $this->commands([ImportWordPressCommand::class]);
+        }
+
         // Global, so old links work even before a theme adds the home route.
         $this->app->make(HttpKernel::class)->pushMiddleware(RedirectLegacyQueries::class);
     }
