@@ -6,12 +6,12 @@ use App\Verso\Comments\CommentsServiceProvider;
 use App\Verso\Content\ContentServiceProvider;
 use App\Verso\Core\CoreServiceProvider;
 use App\Verso\Editor\EditorServiceProvider;
-use App\Verso\Media\MediaServiceProvider;
-use App\Verso\Site\SiteServiceProvider;
-use App\Verso\Users\UsersServiceProvider;
-use App\Verso\Plugins\PluginsServiceProvider;
 use App\Verso\Importer\ImporterServiceProvider;
+use App\Verso\Media\MediaServiceProvider;
+use App\Verso\Plugins\PluginsServiceProvider;
+use App\Verso\Site\SiteServiceProvider;
 use App\Verso\Theme\ThemeServiceProvider;
+use App\Verso\Users\UsersServiceProvider;
 
 return [
     AppServiceProvider::class,
