@@ -4,6 +4,7 @@ namespace App\Verso\Install;
 
 use App\Verso\Install\Console\InstallCommand;
 use App\Verso\Install\Http\Middleware\EnsureNotInstalled;
+use App\Verso\Install\Support\InstallerSession;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +30,10 @@ class InstallServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if (! $this->app->runningInConsole() && $this->app->make('request')->is('install', 'install/*')) {
+            $this->app->make(InstallerSession::class)->useFallbackWhenTableIsMissing();
+        }
+
         Route::middleware(['web', EnsureNotInstalled::class])
             ->prefix('install')
             ->name('install.')
