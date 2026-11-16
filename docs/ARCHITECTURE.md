@@ -124,6 +124,18 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 
 Order matters: `/` (home or front page), `/blog`, `/blog/{slug}`, `/category/{slug}`, `/tag/{slug}`, `/search`, `/feed`, `/sitemap.xml`, `/robots.txt`, then the catch-all `/{path}` for pages (nested slugs). The catch-all must be registered last by the Theme module.
 
+## Admin design system
+
+The admin must look elegant and calm, in the style of the Cloudflare dashboard. Build it with shadcn/ui components from `resources/js/components/ui`.
+
+- **Font:** Figtree (self-hosted, variable, weights 400 to 700). Tabular numbers for stats and tables.
+- **Colors:** light and gray. App background `zinc-50`, surfaces white, borders `zinc-200`, body text `zinc-700`, headings `zinc-900`, muted text `zinc-500`. Primary buttons `zinc-900` with white text. One quiet accent (blue 600) only for links, focus rings and active nav. Status colors are soft badges (green, amber, red, gray) with 50 background and 700 text. No gradients, no heavy shadows (only `shadow-xs` on cards).
+- **Layout:** fixed left sidebar (240px) with the site name and a site switcher area on top, nav grouped in sections with small uppercase labels (Content, Site, Settings), active item with a light gray background and accent icon. Top bar with breadcrumbs, a command search (Cmd+K) and the user menu. Content area max width 1280px, page header with title, short description and actions on the right.
+- **Components:** cards with 8px radius and 1px border, section cards with a header row. Dense tables with sticky header, row hover, inline actions in a menu. Empty states with an icon, one line and one action. Forms in two columns on desktop (main fields left, meta panel right like publish, status and SEO).
+- **Responsive:** sidebar becomes a sheet under `lg`. Tables turn into stacked cards under `md`. Touch targets at least 40px. No horizontal page scroll at 360px.
+- **Icons:** a custom Verso icon set in `resources/js/components/verso/icons/` (one React component per icon, 20px grid, 1.5px stroke, round caps and joins, `currentColor`). Nav items and page headers use these icons, referenced by key (for example `icon: 'entries'`). Lucide is allowed only for tiny generic controls (chevrons, close, check).
+- **Dark mode:** supported but light is the default.
+
 ## Quality rules
 
 - Lots of tests. Every action, model method, controller, command and renderer has Pest tests. Feature tests for every admin page and public route. Use realistic data (real-looking titles, names and text), never "foo" or "test".
