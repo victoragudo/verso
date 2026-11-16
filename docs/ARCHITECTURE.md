@@ -64,6 +64,9 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
   `AdminNav::add(new NavItem(key: 'media', label: 'Media', route: 'admin.media.index', icon: 'image', order: 30, capability: Capability::UploadFiles))`.
   `icon` is a lucide icon name. Items are shared to Inertia as the `versoNav` prop, filtered by the user capabilities.
 - The admin layout is the starter kit `AppLayout`. The sidebar reads `versoNav`.
+- Load a module's admin route file with `App\Verso\Core\Routing\AdminRoutes::load(base_path('routes/verso/<module>.php'))`. It adds the `/admin` prefix, the `admin.` name prefix and the `web`, `auth`, `verified` middleware.
+- Dashboard counts: `app(App\Verso\Core\Admin\Dashboard::class)->addStat(new DashboardStat(key:, label:, count: fn () => int, order:, capability:, route:, parameters:))`. Register nav items and stats that call `route()` inside `$this->app->booted(...)` or lazily, never during `register()`.
+- Flash messages: `Inertia::flash('toast', ['type' => 'success', 'message' => '...'])`.
 
 ### Roles and capabilities
 
@@ -78,7 +81,7 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 
 ### Redirects
 
-- `redirects` table (`from_path` unique, `to_path`, `status_code` 301 or 302, `hits`). Model `App\Verso\Core\Models\Redirect`. A middleware on public routes applies them. The importer and the slug change logic create them.
+- `redirects` table (`from_path` unique, `to_path`, `status_code` 301 or 302, `hits`). Model `App\Verso\Core\Models\Redirect`. Create them with `Redirect::point($from, $to, ?$status)` (it avoids chains and loops). The middleware alias `verso.redirects` applies them: the Theme module adds it to every public route. The importer and the slug change logic create them.
 
 ### Content
 
@@ -89,6 +92,9 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 - `revisions` table: an entry snapshot (title, blocks, excerpt, meta) saved on each update. Keep the last N (setting `content.revisions_limit`, default 25).
 - `taxonomies` are defined in code through `TaxonomyRegistry`. Built-in: `category` (hierarchical) and `tag`. `terms` table (`taxonomy`, `name`, `slug`, `parent_id`, `description`). `entry_term` pivot.
 - Event classes: `EntrySaved`, `EntryPublished`, `EntryDeleted`. The cache and the sitemap listen to them.
+- Actions in `App\Verso\Content\Actions`: `CreateEntry`, `UpdateEntry`, `PublishEntry`, `ScheduleEntry`, `TrashEntry`, `RestoreEntry`, `RestoreRevision`, `CreateTerm`, `UpdateTerm`, `DeleteTerm`. Always change entries through them so revisions, redirects and events stay correct.
+- Admin routes use the parameters `{contentType}` and `{taxonomy}` (bound to `ContentType` and `Taxonomy` objects, 404 when unknown): `admin.entries.*` under `/admin/entries/{contentType}` and `admin.terms.*` under `/admin/terms/{taxonomy}`.
+- Public URLs: `Entry::path()` / `url()` and `Term::path()` / `url()`. Use them, never build URLs by hand.
 
 ### Blocks (the content format)
 
@@ -140,7 +146,8 @@ The admin must look elegant and calm, in the style of the Cloudflare dashboard. 
 
 - Lots of tests. Every action, model method, controller, command and renderer has Pest tests. Feature tests for every admin page and public route. Use realistic data (real-looking titles, names and text), never "foo" or "test".
 - Brief code comments in simple English (B1 level). One short line per class and per non-obvious method. No long docblocks.
-- `php artisan test`, `vendor/bin/pint --test`, `vendor/bin/phpstan analyse` and `npm run types:check` must pass.
+- `php artisan test`, `vendor/bin/pint --test`, `vendor/bin/phpstan analyse --memory-limit=1G` and `npm run types:check` must pass.
+- Tests in `tests/Feature`, `tests/Unit/Core` and `tests/Unit/Content` boot Laravel with `RefreshDatabase`. Add your `tests/Unit/<Module>` folder to `tests/Pest.php` if it needs Laravel. Vite is disabled in tests.
 - Domain rules go in models and actions, not in controllers.
 - No hardcoded operational values: put them in `config/verso.php` (with env overrides) or in Settings.
 - Atomic commits: one logical change per commit, clear English message.
