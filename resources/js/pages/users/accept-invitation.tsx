@@ -1,0 +1,93 @@
+import { Form, Head } from '@inertiajs/react';
+import type { ReactNode } from 'react';
+import InputError from '@/components/input-error';
+import PasswordInput from '@/components/password-input';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import AuthLayout from '@/layouts/auth-layout';
+
+type Props = {
+    name: string;
+    email: string;
+    submitUrl: string;
+    passwordRules: string;
+};
+
+// Public page where an invited user chooses a password.
+export default function AcceptInvitation({
+    name,
+    email,
+    submitUrl,
+    passwordRules,
+}: Props) {
+    return (
+        <>
+            <Head title="Accept invitation" />
+
+            <Form
+                action={submitUrl}
+                method="post"
+                resetOnSuccess={['password', 'password_confirmation']}
+            >
+                {({ processing, errors }) => (
+                    <div className="grid gap-6">
+                        <p className="text-sm text-muted-foreground">
+                            Welcome, {name}.
+                        </p>
+                        <div className="grid gap-2">
+                            <Label htmlFor="email">Email</Label>
+                            <Input
+                                id="email"
+                                type="email"
+                                value={email}
+                                autoComplete="email"
+                                readOnly
+                            />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="password">Password</Label>
+                            <PasswordInput
+                                id="password"
+                                name="password"
+                                autoComplete="new-password"
+                                autoFocus
+                                passwordrules={passwordRules}
+                            />
+                            <InputError message={errors.password} />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="password_confirmation">
+                                Confirm password
+                            </Label>
+                            <PasswordInput
+                                id="password_confirmation"
+                                name="password_confirmation"
+                                autoComplete="new-password"
+                                passwordrules={passwordRules}
+                            />
+                        </div>
+                        <Button
+                            type="submit"
+                            className="w-full"
+                            disabled={processing}
+                        >
+                            {processing && <Spinner />}
+                            Activate account
+                        </Button>
+                    </div>
+                )}
+            </Form>
+        </>
+    );
+}
+
+AcceptInvitation.layout = (page: ReactNode) => (
+    <AuthLayout
+        title="Accept your invitation"
+        description="Choose a password to activate your account"
+    >
+        {page}
+    </AuthLayout>
+);
