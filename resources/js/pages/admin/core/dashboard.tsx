@@ -1,5 +1,4 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Button } from '@/components/ui/button';
 import {
     EmptyState,
     PageHeader,
@@ -73,9 +72,12 @@ function PanelCard({ panel }: { panel: DashboardPanel }) {
             contentClassName="p-0"
             actions={
                 panel.href && (
-                    <Button variant="ghost" size="sm" asChild>
-                        <Link href={panel.href}>View all</Link>
-                    </Button>
+                    <Link
+                        href={panel.href}
+                        className="text-sm font-medium text-brand hover:underline"
+                    >
+                        View all
+                    </Link>
                 )
             }
         >

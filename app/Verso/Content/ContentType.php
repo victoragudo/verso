@@ -27,7 +27,7 @@ final readonly class ContentType
     }
 
     /**
-     * @return array{name: string, label: string, pluralLabel: string, hierarchical: bool, hasArchive: bool, taxonomies: list<string>}
+     * @return array{name: string, label: string, pluralLabel: string, hierarchical: bool, hasArchive: bool, taxonomies: list<string>, icon: string}
      */
     public function toArray(): array
     {
@@ -38,6 +38,7 @@ final readonly class ContentType
             'hierarchical' => $this->hierarchical,
             'hasArchive' => $this->hasArchive,
             'taxonomies' => $this->taxonomies,
+            'icon' => $this->icon,
         ];
     }
 }

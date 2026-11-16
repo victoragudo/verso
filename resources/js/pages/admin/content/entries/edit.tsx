@@ -209,7 +209,9 @@ export default function EntryEdit({
                         <CardHeader>
                             <CardTitle className="flex items-center justify-between">
                                 Publish
-                                {entry && <EntryStatusBadge status={entry.status} />}
+                                {entry && (
+                                    <EntryStatusBadge status={entry.status} />
+                                )}
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="grid gap-4">

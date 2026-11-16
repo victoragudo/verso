@@ -31,7 +31,7 @@ final readonly class Taxonomy
     }
 
     /**
-     * @return array{name: string, label: string, pluralLabel: string, hierarchical: bool}
+     * @return array{name: string, label: string, pluralLabel: string, hierarchical: bool, icon: string}
      */
     public function toArray(): array
     {
@@ -40,6 +40,7 @@ final readonly class Taxonomy
             'label' => $this->label,
             'pluralLabel' => $this->pluralLabel,
             'hierarchical' => $this->hierarchical,
+            'icon' => $this->icon,
         ];
     }
 }

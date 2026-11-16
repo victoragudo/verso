@@ -30,6 +30,6 @@ it('throws for unknown taxonomies', function () {
 it('builds term paths', function () {
     expect(app(TaxonomyRegistry::class)->get('category')->pathFor('travel'))->toBe('/category/travel')
         ->and(app(TaxonomyRegistry::class)->get('tag')->toArray())->toBe([
-            'name' => 'tag', 'label' => 'Tag', 'pluralLabel' => 'Tags', 'hierarchical' => false,
+            'name' => 'tag', 'label' => 'Tag', 'pluralLabel' => 'Tags', 'hierarchical' => false, 'icon' => 'tags',
         ]);
 });

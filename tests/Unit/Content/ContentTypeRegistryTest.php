@@ -48,5 +48,6 @@ it('exports itself for the admin UI', function () {
         'hierarchical' => false,
         'hasArchive' => true,
         'taxonomies' => ['category', 'tag'],
+        'icon' => 'posts',
     ]);
 });

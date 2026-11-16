@@ -128,6 +128,7 @@ export type ContentTypeInfo = {
     hierarchical: boolean;
     hasArchive: boolean;
     taxonomies: string[];
+    icon: string;
 };
 
 export type TaxonomyInfo = {
@@ -135,6 +136,7 @@ export type TaxonomyInfo = {
     label: string;
     pluralLabel: string;
     hierarchical: boolean;
+    icon: string;
 };
 
 export type Term = {

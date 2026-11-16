@@ -3,20 +3,17 @@ import { Plus, RotateCcw, Search, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
 import { Pagination } from '@/components/verso/content/pagination';
 import { EntryStatusBadge } from '@/components/verso/content/status-badge';
+import {
+    DataTable,
+    EmptyState,
+    FilterTabs,
+    PageHeader,
+} from '@/components/verso/ui';
+import type { DataTableColumn, RowAction } from '@/components/verso/ui';
 import { formatDate } from '@/lib/dates';
-import { cn } from '@/lib/utils';
 import {
     bulk,
     create,
@@ -72,8 +69,6 @@ export default function EntriesIndex({
     const [selected, setSelected] = useState<number[]>([]);
     const type = contentType.name;
     const inTrash = filters.status === 'trash';
-    const allSelected =
-        entries.data.length > 0 && selected.length === entries.data.length;
 
     const submitSearch = (event: FormEvent) => {
         event.preventDefault();
@@ -86,14 +81,6 @@ export default function EntriesIndex({
         );
     };
 
-    const toggle = (id: number, checked: boolean) => {
-        setSelected((current) =>
-            checked
-                ? [...current, id]
-                : current.filter((value) => value !== id),
-        );
-    };
-
     const runBulk = (action: 'trash' | 'restore') => {
         router.post(
             bulk.url(type),
@@ -102,230 +89,209 @@ export default function EntriesIndex({
         );
     };
 
+    const columns: DataTableColumn<EntryRow>[] = [
+        {
+            key: 'title',
+            header: 'Title',
+            primary: true,
+            className: 'max-w-0 w-full',
+            cell: (entry) =>
+                entry.can.update ? (
+                    <Link
+                        href={edit({ contentType: type, entry: entry.id })}
+                        className="block truncate font-medium text-foreground hover:text-brand"
+                    >
+                        {entry.title || 'Untitled'}
+                    </Link>
+                ) : (
+                    <span className="block truncate font-medium text-foreground">
+                        {entry.title || 'Untitled'}
+                    </span>
+                ),
+        },
+        {
+            key: 'author',
+            header: 'Author',
+            className: 'whitespace-nowrap',
+            cell: (entry) => entry.author?.name ?? 'Nobody',
+        },
+        {
+            key: 'status',
+            header: 'Status',
+            cell: (entry) => <EntryStatusBadge status={entry.status} />,
+        },
+        {
+            key: 'date',
+            header: 'Date',
+            className: 'whitespace-nowrap text-muted-foreground',
+            cell: (entry) => (
+                <time>
+                    {formatDate(entry.published_at ?? entry.updated_at)}
+                </time>
+            ),
+        },
+    ];
+
+    const tabs = TABS.map((tab) => ({
+        key: tab.key,
+        label: tab.label,
+        count: counts[tab.key],
+        href: index.url(type, {
+            query: { status: tab.key === 'all' ? undefined : tab.key },
+        }),
+    }));
+
+    const plural = contentType.pluralLabel.toLowerCase();
+
     return (
         <>
             <Head title={contentType.pluralLabel} />
-            <div className="flex flex-1 flex-col gap-4 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h1 className="text-xl font-semibold">
-                        {contentType.pluralLabel}
-                    </h1>
-                    {can.create && (
+            <PageHeader
+                icon={contentType.icon}
+                title={contentType.pluralLabel}
+                description={`Write, schedule and organize your ${plural}.`}
+                actions={
+                    can.create && (
                         <Button asChild>
                             <Link href={create(type)}>
                                 <Plus />
-                                Add {contentType.label.toLowerCase()}
+                                New {contentType.label.toLowerCase()}
                             </Link>
                         </Button>
-                    )}
-                </div>
+                    )
+                }
+            />
 
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <nav className="flex flex-wrap gap-1 text-sm">
-                        {TABS.map((tab) => {
-                            const active =
-                                (filters.status ?? 'all') === tab.key;
+            <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <FilterTabs
+                    tabs={tabs}
+                    active={filters.status ?? 'all'}
+                    label={`Filter ${plural}`}
+                />
+                <form
+                    onSubmit={submitSearch}
+                    role="search"
+                    className="relative w-full lg:w-72"
+                >
+                    <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                        type="search"
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                        placeholder={`Search ${plural}`}
+                        aria-label={`Search ${plural}`}
+                        className="pl-9"
+                    />
+                </form>
+            </div>
 
-                            return (
-                                <Link
-                                    key={tab.key}
-                                    href={index.url(type, {
-                                        query: {
-                                            status:
-                                                tab.key === 'all'
-                                                    ? undefined
-                                                    : tab.key,
-                                        },
-                                    })}
-                                    className={cn(
-                                        'rounded-md px-3 py-1.5 hover:bg-accent',
-                                        active && 'bg-accent font-medium',
-                                    )}
-                                >
-                                    {tab.label}{' '}
-                                    <span className="text-muted-foreground">
-                                        ({counts[tab.key]})
-                                    </span>
-                                </Link>
-                            );
-                        })}
-                    </nav>
-                    <form onSubmit={submitSearch} className="flex gap-2">
-                        <Input
-                            type="search"
-                            value={search}
-                            onChange={(event) => setSearch(event.target.value)}
-                            placeholder={`Search ${contentType.pluralLabel.toLowerCase()}`}
-                            aria-label="Search"
-                            className="w-56"
-                        />
-                        <Button type="submit" variant="outline" size="icon">
-                            <Search />
-                            <span className="sr-only">Search</span>
+            {selected.length > 0 && (
+                <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm shadow-xs">
+                    <span className="font-medium text-foreground tabular-nums">
+                        {selected.length} selected
+                    </span>
+                    {inTrash ? (
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => runBulk('restore')}
+                        >
+                            <RotateCcw />
+                            Restore
                         </Button>
-                    </form>
+                    ) : (
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            className="text-destructive-foreground"
+                            onClick={() => runBulk('trash')}
+                        >
+                            <Trash2 />
+                            Move to trash
+                        </Button>
+                    )}
+                    <Button
+                        size="sm"
+                        variant="ghost"
+                        className="ml-auto"
+                        onClick={() => setSelected([])}
+                    >
+                        Clear
+                    </Button>
                 </div>
+            )}
 
-                {selected.length > 0 && (
-                    <div className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
-                        <span>{selected.length} selected</span>
-                        {inTrash ? (
-                            <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => runBulk('restore')}
-                            >
-                                <RotateCcw />
-                                Restore
-                            </Button>
-                        ) : (
-                            <Button
-                                size="sm"
-                                variant="destructive"
-                                onClick={() => runBulk('trash')}
-                            >
-                                <Trash2 />
-                                Move to trash
-                            </Button>
-                        )}
-                    </div>
-                )}
+            <DataTable
+                rows={entries.data}
+                columns={columns}
+                rowKey={(entry) => entry.id}
+                caption={contentType.pluralLabel}
+                selection={{
+                    selected,
+                    onChange: setSelected,
+                    label: (entry) => `Select ${entry.title || 'Untitled'}`,
+                }}
+                rowActions={(entry) => rowActions(type, entry)}
+                empty={
+                    <EmptyState
+                        icon={contentType.icon}
+                        title={
+                            filters.search
+                                ? `No ${plural} match “${filters.search}”.`
+                                : `No ${plural} here yet.`
+                        }
+                        action={
+                            can.create &&
+                            !inTrash && (
+                                <Button asChild variant="outline">
+                                    <Link href={create(type)}>
+                                        <Plus />
+                                        New {contentType.label.toLowerCase()}
+                                    </Link>
+                                </Button>
+                            )
+                        }
+                    />
+                }
+            />
 
-                <div className="rounded-md border">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead className="w-10 pl-3">
-                                    <Checkbox
-                                        aria-label="Select all"
-                                        checked={allSelected}
-                                        onCheckedChange={(checked) =>
-                                            setSelected(
-                                                checked === true
-                                                    ? entries.data.map(
-                                                          (entry) => entry.id,
-                                                      )
-                                                    : [],
-                                            )
-                                        }
-                                    />
-                                </TableHead>
-                                <TableHead>Title</TableHead>
-                                <TableHead>Author</TableHead>
-                                <TableHead>Status</TableHead>
-                                <TableHead>Date</TableHead>
-                                <TableHead className="text-right">
-                                    Actions
-                                </TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {entries.data.length === 0 && (
-                                <TableRow>
-                                    <TableCell
-                                        colSpan={6}
-                                        className="py-10 text-center text-muted-foreground"
-                                    >
-                                        No{' '}
-                                        {contentType.pluralLabel.toLowerCase()}{' '}
-                                        found.
-                                    </TableCell>
-                                </TableRow>
-                            )}
-                            {entries.data.map((entry) => (
-                                <TableRow key={entry.id}>
-                                    <TableCell className="pl-3">
-                                        <Checkbox
-                                            aria-label={`Select ${entry.title}`}
-                                            checked={selected.includes(
-                                                entry.id,
-                                            )}
-                                            onCheckedChange={(checked) =>
-                                                toggle(
-                                                    entry.id,
-                                                    checked === true,
-                                                )
-                                            }
-                                        />
-                                    </TableCell>
-                                    <TableCell className="max-w-md truncate font-medium">
-                                        {entry.can.update ? (
-                                            <Link
-                                                href={edit({
-                                                    contentType: type,
-                                                    entry: entry.id,
-                                                })}
-                                                className="hover:underline"
-                                            >
-                                                {entry.title}
-                                            </Link>
-                                        ) : (
-                                            entry.title
-                                        )}
-                                    </TableCell>
-                                    <TableCell>{entry.author?.name}</TableCell>
-                                    <TableCell>
-                                        <EntryStatusBadge status={entry.status} />
-                                    </TableCell>
-                                    <TableCell className="text-muted-foreground">
-                                        {formatDate(
-                                            entry.published_at ??
-                                                entry.updated_at,
-                                        )}
-                                    </TableCell>
-                                    <TableCell className="text-right">
-                                        <RowActions type={type} entry={entry} />
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </div>
-
+            <div className="mt-4">
                 <Pagination page={entries} />
             </div>
         </>
     );
 }
 
-function RowActions({ type, entry }: { type: string; entry: EntryRow }) {
+// The actions in the row menu, based on what the user may do.
+function rowActions(type: string, entry: EntryRow): RowAction[] {
     const params = { contentType: type, entry: entry.id };
 
-    return (
-        <div className="flex justify-end gap-1">
-            {entry.status === 'published' && (
-                <Button variant="ghost" size="sm" asChild>
-                    <a href={entry.url} target="_blank" rel="noreferrer">
-                        View
-                    </a>
-                </Button>
-            )}
-            {entry.can.update && (
-                <Button variant="ghost" size="sm" asChild>
-                    <Link href={edit(params)}>Edit</Link>
-                </Button>
-            )}
-            {entry.can.delete && (
-                <Button variant="ghost" size="sm" asChild>
-                    <Link
-                        href={destroy(params)}
-                        as="button"
-                        preserveScroll
-                        className="text-destructive"
-                    >
-                        Trash
-                    </Link>
-                </Button>
-            )}
-            {entry.can.restore && (
-                <Button variant="ghost" size="sm" asChild>
-                    <Link href={restore(params)} as="button" preserveScroll>
-                        Restore
-                    </Link>
-                </Button>
-            )}
-        </div>
-    );
+    return [
+        {
+            label: 'Edit',
+            href: edit.url(params),
+            hidden: !entry.can.update,
+        },
+        {
+            label: 'View on site',
+            href: entry.url,
+            external: true,
+            hidden: entry.status !== 'published',
+        },
+        {
+            label: 'Restore',
+            href: restore.url(params),
+            method: 'post',
+            hidden: !entry.can.restore,
+        },
+        {
+            label: 'Move to trash',
+            href: destroy.url(params),
+            method: 'delete',
+            destructive: true,
+            hidden: !entry.can.delete,
+        },
+    ];
 }
 
 EntriesIndex.layout = (props: Props) => ({
