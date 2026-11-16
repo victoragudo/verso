@@ -126,3 +126,12 @@ export type SiteSettingsOptions = {
     timezones: string[];
     pages: { id: number; title: string }[];
 };
+
+// SEO fields of an entry, stored in entry.meta.seo.
+export type EntrySeoFields = {
+    title: string | null;
+    description: string | null;
+    canonical: string | null;
+    noindex: boolean;
+    og_image: string | null;
+};
