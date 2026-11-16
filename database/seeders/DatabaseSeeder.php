@@ -3,23 +3,24 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Verso\Core\Enums\Role;
 use Illuminate\Database\Seeder;
 
+// Seeds a demo site: an admin, an author, posts, pages, categories and tags.
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        User::factory()->admin()->create([
+            'name' => 'Verso Admin',
+            'email' => 'admin@verso.test',
         ]);
+
+        User::factory()->role(Role::Author)->create([
+            'name' => 'Clara Montes',
+            'email' => 'clara@verso.test',
+        ]);
+
+        $this->call(ContentSeeder::class);
     }
 }
