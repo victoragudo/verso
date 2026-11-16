@@ -44,6 +44,9 @@ return [
         // Longest slug allowed for entries and terms.
         'slug_max_length' => (int) env('VERSO_SLUG_MAX_LENGTH', 190),
 
+        // Top level page slugs that would clash with public routes.
+        'reserved_slugs' => ['admin', 'blog', 'category', 'tag', 'search', 'feed', 'sitemap.xml', 'robots.txt', 'img', 'login', 'register', 'settings', 'dashboard'],
+
         // How often (cron expression) scheduled entries are checked.
         'publish_schedule' => env('VERSO_PUBLISH_SCHEDULE', '* * * * *'),
     ],
