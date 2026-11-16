@@ -1,0 +1,134 @@
+# Verso Architecture
+
+Verso is a free, open source (MIT) content management system built on Laravel 13. It aims to be a fast, modern and safe alternative to WordPress.
+
+## Principles
+
+1. 100% MIT. No paid edition, no locked features.
+2. Fast by default: under 50 ms TTFB with page cache, Lighthouse 100 on the default theme.
+3. Runs on cheap hosting: PHP-FPM with SQLite or MySQL. Octane is optional.
+4. Typed and safe plugins: contracts, events and declared permissions. No string-based hooks.
+5. One-click migration from WordPress.
+
+## Stack
+
+- Laravel 13, PHP 8.4+, Pest 5, PHPStan (Larastan), Pint.
+- Admin: Inertia 3 + React 19 + Tailwind 4 + shadcn/ui components already in `resources/js/components/ui`.
+- Editor: Tiptap (`@tiptap/react`, starter kit, image, link, placeholder).
+- Images: `league/glide`.
+- Default database: SQLite. MySQL and Postgres must also work (use portable schema and queries only).
+
+## Code layout
+
+Every feature lives in a module under `app/Verso/<Module>`.
+
+```
+app/Verso/<Module>/
+  <Module>ServiceProvider.php   registers routes, nav items, bindings, events
+  Models/                       Eloquent models
+  Enums/
+  Actions/                      single-purpose classes with a handle() method
+  Http/Controllers/Admin/       admin controllers (Inertia)
+  Http/Controllers/             public controllers
+  Http/Requests/                form requests
+  Policies/
+  Console/                      artisan commands
+routes/verso/<module>.php       loaded by the module provider
+database/migrations/            see migration prefix table below
+resources/js/pages/admin/<module>/*.tsx
+resources/js/components/verso/<module>/*.tsx
+tests/Feature/<Module>/  tests/Unit/<Module>/
+```
+
+Module providers are registered in `bootstrap/providers.php`. This file is the only shared file a module may touch, and only to add one line.
+
+### Migration prefixes (avoid clashes between modules)
+
+| Module | Prefix |
+|---|---|
+| Core | `2026_11_16_100000` to `2026_11_16_109999` |
+| Content | `2026_11_16_110000` to `2026_11_16_119999` |
+| Media | `2026_11_16_120000` to `2026_11_16_129999` |
+| Site (SEO, menus, settings UI) | `2026_11_16_130000` to `2026_11_16_139999` |
+| Users and comments | `2026_11_16_140000` to `2026_11_16_149999` |
+| Plugins and API | `2026_11_16_150000` to `2026_11_16_159999` |
+| Importer | `2026_11_16_160000` to `2026_11_16_169999` |
+| Theme and cache | `2026_11_16_170000` to `2026_11_16_179999` |
+
+## Core contracts (built in the Foundation phase)
+
+### Admin
+
+- All admin routes live under `/admin`, use the `auth` and `verified` middleware and the route name prefix `admin.`.
+- `App\Verso\Core\Admin\AdminNav` is a singleton. Modules add items in their provider `boot()`:
+  `AdminNav::add(new NavItem(key: 'media', label: 'Media', route: 'admin.media.index', icon: 'image', order: 30, capability: Capability::UploadFiles))`.
+  `icon` is a lucide icon name. Items are shared to Inertia as the `versoNav` prop, filtered by the user capabilities.
+- The admin layout is the starter kit `AppLayout`. The sidebar reads `versoNav`.
+
+### Roles and capabilities
+
+- `users.role` column with enum `App\Verso\Core\Enums\Role`: `admin`, `editor`, `author`, `contributor`, `subscriber`.
+- Enum `App\Verso\Core\Enums\Capability` (for example `ManageSettings`, `ManageUsers`, `EditAnyEntry`, `EditOwnEntries`, `PublishEntries`, `DeleteEntries`, `UploadFiles`, `ManageTerms`, `ModerateComments`, `ManagePlugins`, `ManageThemes`, `ImportContent`).
+- `Role::capabilities()` returns the list. `User::can($capability->value)` works through a `Gate::before` hook.
+
+### Settings
+
+- `settings` table (key, JSON value). `App\Verso\Core\Settings\Settings` service with `get(string $key, mixed $default = null)`, `set(string $key, mixed $value)`, cached in memory and in the cache store.
+- Known keys: `site.name`, `site.tagline`, `site.url`, `site.locale`, `site.timezone`, `reading.posts_per_page`, `reading.front_page` (null or entry id), `theme.active`, `plugins.enabled`.
+
+### Redirects
+
+- `redirects` table (`from_path` unique, `to_path`, `status_code` 301 or 302, `hits`). Model `App\Verso\Core\Models\Redirect`. A middleware on public routes applies them. The importer and the slug change logic create them.
+
+### Content
+
+- `content_types` are defined in code through `App\Verso\Content\ContentTypeRegistry` (singleton). Built-in: `post` (hierarchical: false, has archive: true, route base `blog`) and `page` (hierarchical: true, no archive, route base ``). Plugins can register more.
+- `entries` table: `id`, `type`, `title`, `slug`, `status`, `blocks` (JSON), `excerpt`, `author_id`, `parent_id`, `menu_order`, `published_at`, `meta` (JSON), `timestamps`, `soft deletes`. Unique index on `(type, slug, parent_id)`.
+- Enum `EntryStatus`: `draft`, `scheduled`, `published`, `trash` (trash also uses soft delete).
+- Domain methods on `Entry`: `publish()`, `schedule(CarbonInterface $at)`, `unpublish()`, `isPublished()`, `url()`, scope `published()`. A scheduled job publishes due entries every minute.
+- `revisions` table: an entry snapshot (title, blocks, excerpt, meta) saved on each update. Keep the last N (setting `content.revisions_limit`, default 25).
+- `taxonomies` are defined in code through `TaxonomyRegistry`. Built-in: `category` (hierarchical) and `tag`. `terms` table (`taxonomy`, `name`, `slug`, `parent_id`, `description`). `entry_term` pivot.
+- Event classes: `EntrySaved`, `EntryPublished`, `EntryDeleted`. The cache and the sitemap listen to them.
+
+### Blocks (the content format)
+
+`entries.blocks` stores a JSON array. Each block is:
+
+```json
+{ "id": "b_k2j3h4", "type": "paragraph", "attrs": { }, "content": "<p>Inline <strong>HTML</strong> limited to inline marks</p>", "children": [] }
+```
+
+- `type` is a registered block name. Core blocks: `paragraph`, `heading` (attrs.level 1 to 6), `list` (attrs.ordered), `quote`, `code` (attrs.language), `image` (attrs.mediaId, src, alt, caption, width, height), `gallery` (attrs.mediaIds), `embed` (attrs.url), `columns` (children are `column` blocks), `column`, `separator`, `button` (attrs.url, label, style), `html` (raw, admin only), `table`, `video`.
+- PHP `App\Verso\Editor\BlockRegistry` maps types to `App\Verso\Editor\Contracts\Block` renderers. `App\Verso\Editor\BlockRenderer::render(array $blocks): string` returns safe HTML. Inline HTML is sanitized against an allow list. Unknown block types render nothing.
+- The JS editor component lives at `resources/js/components/verso/editor/block-editor.tsx` with props `{ value: Block[]; onChange: (blocks: Block[]) => void }`. Types live in `resources/js/types/verso.ts`.
+
+### Media
+
+- `media` table: `disk`, `path`, `filename`, `mime_type`, `size`, `width`, `height`, `alt`, `caption`, `uploaded_by`, `meta`.
+- Media picker component: `resources/js/components/verso/media/media-picker.tsx` with props `{ open: boolean; onOpenChange: (open: boolean) => void; onSelect: (media: MediaItem) => void; accept?: 'image' | 'video' | 'any' }`.
+- JSON endpoint for the picker: `GET /admin/media/library` (paginated, searchable).
+- Image URLs: `/img/{path}?w=&h=&fm=webp|avif|jpg&q=` served by Glide with signed URLs and a disk cache.
+
+### Themes
+
+- Themes live in `themes/<slug>/` with `theme.json` (name, version, description, author, settings schema) and Blade views in `themes/<slug>/views`. The active theme view path is registered as namespace `theme` with a fallback to `themes/default`.
+- Required views: `layouts/app`, `home`, `entry` (plus `entry-<type>` override), `archive`, `taxonomy`, `search`, `404`.
+
+### Plugins
+
+- Plugins live in `plugins/<slug>/` (or as Composer packages) with a `verso.json` manifest: `name`, `slug`, `version`, `description`, `provider` (FQCN), `requires` (verso version), `permissions` (list of capabilities it needs).
+- A plugin provider extends `App\Verso\Plugins\PluginServiceProvider`. It can register blocks, content types, taxonomies, nav items, routes and event listeners. Typed filters through `App\Verso\Plugins\Filters` (for example `Filters::add(EntryContentFilter::class, fn (string $html, Entry $entry) => $html)`).
+- Enabled plugins are stored in the `plugins.enabled` setting.
+
+### Public routes (Theme module)
+
+Order matters: `/` (home or front page), `/blog`, `/blog/{slug}`, `/category/{slug}`, `/tag/{slug}`, `/search`, `/feed`, `/sitemap.xml`, `/robots.txt`, then the catch-all `/{path}` for pages (nested slugs). The catch-all must be registered last by the Theme module.
+
+## Quality rules
+
+- Lots of tests. Every action, model method, controller, command and renderer has Pest tests. Feature tests for every admin page and public route. Use realistic data (real-looking titles, names and text), never "foo" or "test".
+- Brief code comments in simple English (B1 level). One short line per class and per non-obvious method. No long docblocks.
+- `php artisan test`, `vendor/bin/pint --test`, `vendor/bin/phpstan analyse` and `npm run types:check` must pass.
+- Domain rules go in models and actions, not in controllers.
+- No hardcoded operational values: put them in `config/verso.php` (with env overrides) or in Settings.
+- Atomic commits: one logical change per commit, clear English message.
