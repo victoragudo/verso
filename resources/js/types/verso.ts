@@ -63,6 +63,40 @@ export type MediaItem = {
     caption: string | null;
 };
 
+export type MediaKind = 'image' | 'video' | 'audio' | 'document';
+
+// A media item as the media library and the picker send it.
+export type MediaLibraryItem = MediaItem & {
+    path: string;
+    type: MediaKind;
+    thumbnail_url: string | null;
+    uploaded_by: string | null;
+    created_at: string | null;
+    can: { update: boolean; delete: boolean };
+};
+
+// An entry that uses a media file.
+export type MediaUsageEntry = {
+    id: number;
+    title: string;
+    type: string;
+    trashed: boolean;
+    edit_url: string;
+};
+
+export type MediaDetail = MediaLibraryItem & {
+    usage: MediaUsageEntry[];
+};
+
+export type MediaLibraryPage = {
+    data: MediaLibraryItem[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    next_page_url: string | null;
+};
+
 export type EntryStatus = 'draft' | 'scheduled' | 'published' | 'trash';
 
 export type ContentTypeInfo = {

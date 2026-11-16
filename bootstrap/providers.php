@@ -5,6 +5,7 @@ use App\Providers\FortifyServiceProvider;
 use App\Verso\Content\ContentServiceProvider;
 use App\Verso\Core\CoreServiceProvider;
 use App\Verso\Editor\EditorServiceProvider;
+use App\Verso\Media\MediaServiceProvider;
 
 return [
     AppServiceProvider::class,
@@ -12,4 +13,5 @@ return [
     CoreServiceProvider::class,
     ContentServiceProvider::class,
     EditorServiceProvider::class,
+    MediaServiceProvider::class,
 ];

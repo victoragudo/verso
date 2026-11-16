@@ -426,12 +426,21 @@ describe('revisions', function () {
     });
 });
 
+// Nav keys from the core and content modules only, so other modules can add items.
+function contentNavKeys(iterable $nav): array
+{
+    return collect($nav)->pluck('key')
+        ->filter(fn (string $key) => $key === 'dashboard' || str_starts_with($key, 'entries.') || str_starts_with($key, 'terms.'))
+        ->values()
+        ->all();
+}
+
 describe('navigation and dashboard', function () {
     it('adds posts, pages, categories and tags to the admin nav', function () {
         $this->actingAs($this->editor)
             ->get(route('admin.dashboard'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('versoNav', fn ($nav) => collect($nav)->pluck('key')->all() === ['dashboard', 'entries.post', 'entries.page', 'terms.category', 'terms.tag'])
+                ->where('versoNav', fn ($nav) => contentNavKeys($nav) === ['dashboard', 'entries.post', 'entries.page', 'terms.category', 'terms.tag'])
                 ->where('versoNav.1.href', '/admin/entries/post')
             );
     });
@@ -440,7 +449,7 @@ describe('navigation and dashboard', function () {
         $this->actingAs(User::factory()->author()->create())
             ->get(route('admin.dashboard'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('versoNav', fn ($nav) => collect($nav)->pluck('key')->all() === ['dashboard', 'entries.post', 'entries.page'])
+                ->where('versoNav', fn ($nav) => contentNavKeys($nav) === ['dashboard', 'entries.post', 'entries.page'])
             );
     });
 
@@ -452,7 +461,7 @@ describe('navigation and dashboard', function () {
         $this->actingAs($this->editor)
             ->get(route('admin.dashboard'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('stats', fn ($stats) => collect($stats)->pluck('value', 'key')->all() === [
+                ->where('stats', fn ($stats) => collect($stats)->pluck('value', 'key')->only(['published.post', 'published.page', 'drafts', 'scheduled'])->all() === [
                     'published.post' => 3,
                     'published.page' => 0,
                     'drafts' => 2,
