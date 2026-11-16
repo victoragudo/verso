@@ -1,53 +1,138 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { Button } from '@/components/ui/button';
 import {
-    Card,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+    EmptyState,
+    PageHeader,
+    SectionCard,
+    StatCard,
+    StatusBadge,
+    statusTone,
+} from '@/components/verso/ui';
 import { dashboard } from '@/routes/admin';
-import type { DashboardStat } from '@/types';
+import type { DashboardPanel, DashboardStat } from '@/types';
 
 type Props = {
     stats: DashboardStat[];
+    panels: DashboardPanel[];
 };
 
-// Admin home: a grid of simple counts from every module.
-export default function Dashboard({ stats }: Props) {
+// Admin home: counts from every module and short lists to act on.
+export default function Dashboard({ stats, panels }: Props) {
+    const { auth, siteName } = usePage().props;
+    const firstName = auth.user?.name.split(' ')[0];
+
     return (
         <>
             <Head title="Dashboard" />
-            <div className="flex h-full flex-1 flex-col gap-4 p-4">
-                <h1 className="text-xl font-semibold">Dashboard</h1>
-                {stats.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                        Nothing to show yet.
-                    </p>
-                ) : (
-                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        {stats.map((stat) => (
-                            <StatCard key={stat.key} stat={stat} />
-                        ))}
-                    </div>
-                )}
-            </div>
+            <PageHeader
+                icon="dashboard"
+                title={firstName ? `Welcome back, ${firstName}` : 'Dashboard'}
+                description={`Here is what is going on at ${siteName}.`}
+            />
+
+            {stats.length > 0 && (
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                    {stats.map((stat) => (
+                        <StatCard
+                            key={stat.key}
+                            label={stat.label}
+                            value={stat.value}
+                            href={stat.href}
+                        />
+                    ))}
+                </div>
+            )}
+
+            {panels.length > 0 && (
+                <div className="mt-6 grid gap-4 lg:grid-cols-2">
+                    {panels.map((panel) => (
+                        <PanelCard key={panel.key} panel={panel} />
+                    ))}
+                </div>
+            )}
+
+            {stats.length === 0 && panels.length === 0 && (
+                <SectionCard>
+                    <EmptyState
+                        icon="dashboard"
+                        title="Nothing to show yet"
+                        description="Numbers and lists from your site will appear here."
+                    />
+                </SectionCard>
+            )}
         </>
     );
 }
 
-function StatCard({ stat }: { stat: DashboardStat }) {
-    const card = (
-        <Card className="h-full transition-colors hover:bg-accent/40">
-            <CardHeader>
-                <CardDescription>{stat.label}</CardDescription>
-                <CardTitle className="text-3xl tabular-nums">
-                    {stat.value}
-                </CardTitle>
-            </CardHeader>
-        </Card>
+// One dashboard list, like recent entries or pending comments.
+function PanelCard({ panel }: { panel: DashboardPanel }) {
+    return (
+        <SectionCard
+            title={panel.label}
+            icon={panel.icon}
+            contentClassName="p-0"
+            actions={
+                panel.href && (
+                    <Button variant="ghost" size="sm" asChild>
+                        <Link href={panel.href}>View all</Link>
+                    </Button>
+                )
+            }
+        >
+            {panel.items.length === 0 ? (
+                <EmptyState
+                    icon={panel.icon}
+                    title={panel.emptyText}
+                    className="py-10"
+                />
+            ) : (
+                <ul className="divide-y">
+                    {panel.items.map((item) => (
+                        <li key={item.key}>
+                            <PanelRow item={item} />
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </SectionCard>
     );
+}
 
-    return stat.href ? <Link href={stat.href}>{card}</Link> : card;
+function PanelRow({ item }: { item: DashboardPanel['items'][number] }) {
+    const body = (
+        <>
+            <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium text-foreground">
+                    {item.title}
+                </span>
+                {item.meta && (
+                    <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                        {item.meta}
+                    </span>
+                )}
+            </span>
+            {item.status && (
+                <StatusBadge
+                    tone={statusTone(item.status)}
+                    className="capitalize"
+                >
+                    {item.status}
+                </StatusBadge>
+            )}
+        </>
+    );
+    const className = 'flex min-h-14 items-center gap-3 px-4 py-2.5 sm:px-5';
+
+    return item.href ? (
+        <Link
+            href={item.href}
+            className={`${className} transition-colors hover:bg-muted/50`}
+        >
+            {body}
+        </Link>
+    ) : (
+        <div className={className}>{body}</div>
+    );
 }
 
 Dashboard.layout = {

@@ -18,6 +18,24 @@ export type DashboardStat = {
     href: string | null;
 };
 
+// One row in a dashboard panel, like a recent entry.
+export type DashboardPanelItem = {
+    key: string;
+    title: string;
+    meta: string | null;
+    href: string | null;
+    status: string | null;
+};
+
+export type DashboardPanel = {
+    key: string;
+    label: string;
+    icon: string;
+    emptyText: string;
+    href: string | null;
+    items: DashboardPanelItem[];
+};
+
 // One block of entry content. See "Blocks" in docs/ARCHITECTURE.md.
 export type Block = {
     id: string;

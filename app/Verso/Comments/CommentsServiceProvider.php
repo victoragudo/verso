@@ -3,6 +3,7 @@
 namespace App\Verso\Comments;
 
 use App\Verso\Comments\Actions\SubmitComment;
+use App\Verso\Comments\Admin\PendingCommentsPanel;
 use App\Verso\Comments\Enums\CommentStatus;
 use App\Verso\Comments\Models\Comment;
 use App\Verso\Comments\Support\CommentAvailability;
@@ -12,6 +13,7 @@ use App\Verso\Comments\View\CommentsComponent;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\Dashboard;
+use App\Verso\Core\Admin\DashboardPanel;
 use App\Verso\Core\Admin\DashboardStat;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
@@ -72,6 +74,18 @@ class CommentsServiceProvider extends ServiceProvider
             label: 'Pending comments',
             count: fn (): int => Comment::query()->withStatus(CommentStatus::Pending)->count(),
             order: 70,
+            capability: Capability::ModerateComments,
+            route: 'admin.comments.index',
+            parameters: ['status' => CommentStatus::Pending->value],
+        ));
+
+        $this->app->make(Dashboard::class)->addPanel(new DashboardPanel(
+            key: 'pending-comments',
+            label: 'Pending comments',
+            items: (new PendingCommentsPanel((int) config('verso.admin.dashboard_items')))(...),
+            icon: 'comments',
+            emptyText: 'No comments are waiting for review.',
+            order: 20,
             capability: Capability::ModerateComments,
             route: 'admin.comments.index',
             parameters: ['status' => CommentStatus::Pending->value],

@@ -8,5 +8,5 @@ export { RowActions } from './row-actions';
 export type { RowAction } from './row-actions';
 export { SectionCard } from './section-card';
 export { StatCard } from './stat-card';
-export { StatusBadge } from './status-badge';
+export { StatusBadge, statusTone } from './status-badge';
 export type { StatusTone } from './status-badge';

@@ -46,6 +46,9 @@ return [
 
         // Rows per page in admin lists.
         'per_page' => (int) env('VERSO_ADMIN_PER_PAGE', 20),
+
+        // Rows in each short list on the admin dashboard.
+        'dashboard_items' => (int) env('VERSO_ADMIN_DASHBOARD_ITEMS', 5),
     ],
 
     'settings' => [

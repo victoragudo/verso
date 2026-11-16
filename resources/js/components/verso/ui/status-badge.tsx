@@ -19,6 +19,25 @@ const DOTS: Record<StatusTone, string> = {
     info: 'bg-info-text',
 };
 
+const KNOWN_TONES: Record<string, StatusTone> = {
+    published: 'success',
+    approved: 'success',
+    completed: 'success',
+    active: 'success',
+    scheduled: 'info',
+    running: 'info',
+    pending: 'warning',
+    draft: 'neutral',
+    trash: 'neutral',
+    spam: 'danger',
+    failed: 'danger',
+};
+
+// Picks a tone for a common status word. Unknown words are neutral.
+export function statusTone(status: string): StatusTone {
+    return KNOWN_TONES[status] ?? 'neutral';
+}
+
 type Props = {
     tone: StatusTone;
     children: ReactNode;
