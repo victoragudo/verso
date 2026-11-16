@@ -4,22 +4,55 @@ Shared state file. Every agent updates its own section when it finishes or stops
 Weekly usage guard: run `.verso-state/usage.sh` (local only). If weekly >= 30, stop, commit work in progress and write state here.
 
 ## Phase 1: Foundation
+
 Status: done
+
 - Core: config/verso.php, roles and capabilities, AdminNav, admin dashboard, Settings, redirects.
 - Content: content types, taxonomies, entries, revisions, terms, actions, events, publish job, policies, admin UI for entries and terms.
-- Stubs for other modules: resources/js/types/verso.ts, block-editor.tsx, media-picker.tsx, App\Verso\Editor\BlockRenderer (paragraph and heading only).
 - Seeder: admin@verso.test / password.
 
 ## Phase 2: Modules
-| Module | Branch | Status | Notes |
-|---|---|---|---|
-| Editor | feat/editor | pending | |
-| Media | feat/media | pending | |
-| Theme and cache | feat/theme | pending | |
-| Site (SEO, menus, settings) | feat/site | pending | |
-| Users and comments | feat/users | pending | |
-| Plugins, API, CLI, installer | feat/plugins | pending | |
-| WordPress importer | feat/importer | pending | |
+
+Status: done. Every branch is merged into main and kept on the remote.
+
+| Module                       | Branch        | Status | Notes                                                                           |
+| ---------------------------- | ------------- | ------ | ------------------------------------------------------------------------------- |
+| Editor                       | feat/editor   | merged | 15 core blocks, sanitizer, ValidBlocks rule, Tiptap block editor.               |
+| Media                        | feat/media    | merged | Library, picker, Glide images, usage check before delete.                       |
+| Theme and cache              | feat/theme    | merged | Theme manager, default theme, public routes, page cache, feed, static export.   |
+| Site (SEO, menus, settings)  | feat/site     | merged | Settings page, SEO panel and tags, sitemaps, robots.txt, menus, redirects page. |
+| Users and comments           | feat/users    | merged | Users admin, invitations, comments with moderation and spam checks.             |
+| Plugins, API, CLI, installer | feat/plugins  | merged | Plugin system, filters, example plugin, REST API, generators, installer.        |
+| WordPress importer           | feat/importer | merged | WXR import with media, comments, SEO meta and redirects.                        |
 
 ## Phase 3: Integration
-Status: pending
+
+Status: done
+
+What was joined together:
+
+- Entry editor uses the real block editor, the media picker, the SEO panel and a comments switch. Blocks are checked with ValidBlocks (nested children are kept).
+- Plugin blocks are added to the core BlockRegistry, so they pass validation and render inside columns.
+- Public entries and the feed render through the plugin ContentRenderer, so EntryContentFilter runs.
+- Image and gallery blocks with a mediaId use Glide URLs with srcset and sizes from config.
+- Default theme uses `<x-verso-seo>`, `<x-verso-menu>` (primary in the header with a fallback to top level pages, footer menu) and `<x-verso-comments>` on posts, with CSS for menus and comments.
+- Page cache is cleared when menus change and when a comment becomes or stops being public. Pages with flash data (comment notice, form errors) are never cached.
+- Site settings page has a comments switch. The site.locale setting is applied to web requests.
+- Importer cleans SEO meta with EntrySeo (no new revisions on a second run). Imported featured images count as media usage.
+- Starter welcome page removed. All Verso env options listed in .env.example. README, LICENSE and CONTRIBUTING added.
+
+Checks on main: 1498 Pest tests, pint, phpstan, types:check and build all pass.
+Smoke test (browser): log in as admin, create a post with a paragraph and an uploaded image, publish, view it as a guest (srcset from /img, SEO tags), X-Verso-Cache MISS then HIT, post a comment and see the cache cleared.
+
+## What remains
+
+- Plugin blocks are not offered in the JavaScript editor yet (PluginBlockRegistry::toArray() is ready for it).
+- Plugins installed as Composer packages are not discovered.
+- Taxonomy archives are not in the sitemap. The menu builder has no server side search (limit verso.menus.picker_limit).
+- site.timezone is stored but dates are not shown in that zone yet.
+- A raw html block saved by an admin cannot be saved again by an editor (needs the html capability).
+- YouTube preview in the admin showed "video unavailable" in a headless browser; check in a real browser.
+- composer.json still says php ^8.3, but the HTML sanitizer needs PHP 8.4.
+- No JavaScript unit tests (no JS test runner in the project).
+- CSRF on the comment form relies on Laravel's Sec-Fetch-Site origin check when the page comes from the cache. Very old browsers without that header will get a 419.
+- The demo seeder has no menus, media or comments.
