@@ -106,3 +106,18 @@ export type Paginated<T> = {
     to: number | null;
     links: { url: string | null; label: string; active: boolean }[];
 };
+
+export type PluginStatus = 'enabled' | 'disabled' | 'invalid' | 'incompatible';
+
+// One plugin found in plugins/<slug>, as shown on the admin Plugins page.
+export type PluginInfo = {
+    slug: string;
+    name: string;
+    version: string | null;
+    description: string | null;
+    requires: string | null;
+    permissions: string[];
+    status: PluginStatus;
+    enabled: boolean;
+    problems: string[];
+};

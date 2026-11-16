@@ -2,13 +2,17 @@
 
 namespace App\Verso\Plugins;
 
+use App\Verso\Core\Admin\AdminNav;
+use App\Verso\Core\Admin\NavItem;
+use App\Verso\Core\Enums\Capability;
+use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
 
-// Boots the plugin system. Enabled plugin providers are registered here.
+// Boots the plugin system and the admin Plugins page. Enabled plugin providers are registered here.
 class PluginsServiceProvider extends ServiceProvider
 {
     public function register(): void
@@ -27,6 +31,20 @@ class PluginsServiceProvider extends ServiceProvider
         ));
 
         $this->registerEnabledPlugins();
+    }
+
+    public function boot(): void
+    {
+        AdminRoutes::load(base_path('routes/verso/plugins.php'));
+
+        $this->app->booted(fn () => AdminNav::add(new NavItem(
+            key: 'plugins',
+            label: 'Plugins',
+            route: 'admin.plugins.index',
+            icon: 'plug',
+            order: 80,
+            capability: Capability::ManagePlugins,
+        )));
     }
 
     // The settings table may not exist yet (fresh install), so a failure means "no plugins".
