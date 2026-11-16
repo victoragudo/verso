@@ -2,7 +2,11 @@
 
 namespace App\Verso\Importer;
 
+use App\Verso\Core\Admin\AdminNav;
+use App\Verso\Core\Admin\NavItem;
+use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Enums\Role;
+use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Importer\Console\ImportWordPressCommand;
 use App\Verso\Importer\Http\Middleware\RedirectLegacyQueries;
@@ -30,6 +34,19 @@ class ImporterServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([ImportWordPressCommand::class]);
         }
+
+        AdminRoutes::load(base_path('routes/verso/importer.php'));
+
+        $this->app->booted(function (): void {
+            AdminNav::add(new NavItem(
+                key: 'importer',
+                label: 'Import',
+                route: 'admin.import.index',
+                icon: 'upload',
+                order: 90,
+                capability: Capability::ImportContent,
+            ));
+        });
 
         // Global, so old links work even before a theme adds the home route.
         $this->app->make(HttpKernel::class)->pushMiddleware(RedirectLegacyQueries::class);

@@ -106,3 +106,41 @@ export type Paginated<T> = {
     to: number | null;
     links: { url: string | null; label: string; active: boolean }[];
 };
+
+export type ImportStatus = 'pending' | 'running' | 'completed' | 'failed';
+
+// One import run, as listed on the import page.
+export type ImportSummary = {
+    id: number;
+    status: ImportStatus;
+    status_label: string;
+    original_name: string;
+    processed: number;
+    total: number | null;
+    percent: number | null;
+    user: string | null;
+    created_at: string | null;
+    finished_at: string | null;
+};
+
+// Counts for one kind of content in an import report.
+export type ImportReportRow = {
+    kind: string;
+    created: number;
+    updated: number;
+    skipped: number;
+    failed: number;
+};
+
+export type ImportReport = {
+    rows: ImportReportRow[];
+    messages: string[];
+    dropped_messages: number;
+};
+
+export type ImportDetail = ImportSummary & {
+    report: ImportReport | null;
+    error: string | null;
+    started_at: string | null;
+    duration: number | null;
+};
