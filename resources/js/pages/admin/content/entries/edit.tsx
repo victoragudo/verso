@@ -1,10 +1,9 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { ExternalLink, History, Trash2 } from 'lucide-react';
+import { ExternalLink, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,6 +18,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { EntryStatusBadge } from '@/components/verso/content/status-badge';
 import { BlockEditor } from '@/components/verso/editor/block-editor';
 import { SeoPanel, seoFromMeta } from '@/components/verso/site/seo-panel';
+import { PageHeader, SectionCard } from '@/components/verso/ui';
 import { formatDate, fromLocalInput, toLocalInput } from '@/lib/dates';
 import {
     create,
@@ -63,6 +63,7 @@ type EntryForm = {
 };
 
 const NO_PARENT = 'none';
+const FORM_ID = 'entry-form';
 
 // Creates or edits one entry: content, status, terms, parent and revisions.
 export default function EntryEdit({
@@ -129,22 +130,25 @@ export default function EntryEdit({
         });
     };
 
-    const title = entry
-        ? `Edit ${contentType.label.toLowerCase()}`
-        : `New ${contentType.label.toLowerCase()}`;
+    const label = contentType.label.toLowerCase();
+    const title = entry ? `Edit ${label}` : `New ${label}`;
+    const termCount = (taxonomy: string) => (data.terms[taxonomy] ?? []).length;
 
     return (
         <>
             <Head title={title} />
-            <form
-                onSubmit={submit}
-                className="flex flex-1 flex-col gap-4 p-4 lg:flex-row lg:items-start"
-            >
-                <div className="flex min-w-0 flex-1 flex-col gap-4">
-                    <div className="flex items-center justify-between gap-2">
-                        <h1 className="text-xl font-semibold">{title}</h1>
+            <PageHeader
+                icon={contentType.icon}
+                title={entry ? entry.title || 'Untitled' : title}
+                description={
+                    entry
+                        ? `Last saved ${formatDate(entry.updated_at)}.`
+                        : `Write a new ${label} and publish it when it is ready.`
+                }
+                actions={
+                    <>
                         {entry && entry.status === 'published' && (
-                            <Button variant="ghost" size="sm" asChild>
+                            <Button variant="outline" asChild>
                                 <a
                                     href={entry.url}
                                     target="_blank"
@@ -155,8 +159,23 @@ export default function EntryEdit({
                                 </a>
                             </Button>
                         )}
-                    </div>
+                        <Button
+                            type="submit"
+                            form={FORM_ID}
+                            disabled={processing}
+                        >
+                            {entry ? 'Save changes' : `Create ${label}`}
+                        </Button>
+                    </>
+                }
+            />
 
+            <form
+                id={FORM_ID}
+                onSubmit={submit}
+                className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]"
+            >
+                <SectionCard contentClassName="grid gap-5">
                     <div className="grid gap-2">
                         <Label htmlFor="title">Title</Label>
                         <Input
@@ -165,7 +184,8 @@ export default function EntryEdit({
                             onChange={(event) =>
                                 setData('title', event.target.value)
                             }
-                            className="text-lg"
+                            placeholder={`Give your ${label} a title`}
+                            className="h-11 text-lg font-medium md:h-11 md:text-lg"
                             required
                         />
                         <InputError message={errors.title} />
@@ -184,7 +204,7 @@ export default function EntryEdit({
                         <InputError message={errors.slug} />
                     </div>
 
-                    <div className="grid gap-2">
+                    <div className="grid min-w-0 gap-2">
                         <Label>Content</Label>
                         <BlockEditor value={blocks} onChange={setBlocks} />
                         <InputError message={blockError} />
@@ -198,76 +218,28 @@ export default function EntryEdit({
                             onChange={(event) =>
                                 setData('excerpt', event.target.value)
                             }
+                            placeholder="A short summary for lists and search results"
                             rows={3}
                         />
                         <InputError message={errors.excerpt} />
                     </div>
-                </div>
+                </SectionCard>
 
-                <aside className="flex w-full flex-col gap-4 lg:w-80">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center justify-between">
-                                Publish
-                                {entry && (
-                                    <EntryStatusBadge status={entry.status} />
-                                )}
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="grid gap-4">
-                            <div className="grid gap-2">
-                                <Label htmlFor="status">Status</Label>
-                                <Select
-                                    value={data.status}
-                                    onValueChange={(value) =>
-                                        setData('status', value as EntryStatus)
-                                    }
-                                >
-                                    <SelectTrigger id="status">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {statuses.map((status) => (
-                                            <SelectItem
-                                                key={status.value}
-                                                value={status.value}
-                                            >
-                                                {status.label}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                                {!can.publish && (
-                                    <p className="text-xs text-muted-foreground">
-                                        An editor will review and publish it.
-                                    </p>
-                                )}
-                                <InputError message={errors.status} />
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="published_at">
-                                    Publish date
-                                </Label>
-                                <Input
-                                    id="published_at"
-                                    type="datetime-local"
-                                    value={data.published_at}
-                                    onChange={(event) =>
-                                        setData(
-                                            'published_at',
-                                            event.target.value,
-                                        )
-                                    }
-                                />
-                                <InputError message={errors.published_at} />
-                            </div>
-                            <div className="flex items-center justify-between gap-2">
-                                {entry && can.delete ? (
+                <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
+                    <SectionCard
+                        title="Publish"
+                        actions={
+                            entry && <EntryStatusBadge status={entry.status} />
+                        }
+                        contentClassName="grid gap-4"
+                        footer={
+                            <>
+                                {entry && can.delete && (
                                     <Button
                                         type="button"
                                         variant="ghost"
                                         size="sm"
-                                        className="text-destructive"
+                                        className="mr-auto text-destructive-foreground"
                                         onClick={() =>
                                             router.delete(
                                                 destroy.url({
@@ -278,121 +250,173 @@ export default function EntryEdit({
                                         }
                                     >
                                         <Trash2 />
-                                        Trash
+                                        Move to trash
                                     </Button>
-                                ) : (
-                                    <span />
                                 )}
-                                <Button type="submit" disabled={processing}>
+                                <Button
+                                    type="submit"
+                                    size="sm"
+                                    disabled={processing}
+                                >
                                     {entry ? 'Save' : 'Create'}
                                 </Button>
-                            </div>
-                        </CardContent>
-                    </Card>
+                            </>
+                        }
+                    >
+                        <div className="grid gap-2">
+                            <Label htmlFor="status">Status</Label>
+                            <Select
+                                value={data.status}
+                                onValueChange={(value) =>
+                                    setData('status', value as EntryStatus)
+                                }
+                            >
+                                <SelectTrigger id="status" className="w-full">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {statuses.map((status) => (
+                                        <SelectItem
+                                            key={status.value}
+                                            value={status.value}
+                                        >
+                                            {status.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            {!can.publish && (
+                                <p className="text-xs text-muted-foreground">
+                                    An editor will review and publish it.
+                                </p>
+                            )}
+                            <InputError message={errors.status} />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="published_at">Publish date</Label>
+                            <Input
+                                id="published_at"
+                                type="datetime-local"
+                                value={data.published_at}
+                                onChange={(event) =>
+                                    setData('published_at', event.target.value)
+                                }
+                            />
+                            <InputError message={errors.published_at} />
+                        </div>
+                        <label className="flex min-h-10 items-center gap-2.5 text-sm md:min-h-8">
+                            <Checkbox
+                                checked={commentsOpen}
+                                onCheckedChange={(checked) =>
+                                    setCommentsOpen(checked === true)
+                                }
+                            />
+                            Allow comments
+                        </label>
+                    </SectionCard>
 
                     {contentType.hierarchical && (
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Attributes</CardTitle>
-                            </CardHeader>
-                            <CardContent className="grid gap-4">
-                                <div className="grid gap-2">
-                                    <Label htmlFor="parent_id">Parent</Label>
-                                    <Select
-                                        value={data.parent_id}
-                                        onValueChange={(value) =>
-                                            setData('parent_id', value)
-                                        }
+                        <SectionCard
+                            title="Page attributes"
+                            icon="pages"
+                            contentClassName="grid gap-4"
+                        >
+                            <div className="grid gap-2">
+                                <Label htmlFor="parent_id">Parent</Label>
+                                <Select
+                                    value={data.parent_id}
+                                    onValueChange={(value) =>
+                                        setData('parent_id', value)
+                                    }
+                                >
+                                    <SelectTrigger
+                                        id="parent_id"
+                                        className="w-full"
                                     >
-                                        <SelectTrigger id="parent_id">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value={NO_PARENT}>
-                                                No parent
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value={NO_PARENT}>
+                                            No parent
+                                        </SelectItem>
+                                        {parents.map((parent) => (
+                                            <SelectItem
+                                                key={parent.id}
+                                                value={String(parent.id)}
+                                            >
+                                                {parent.title}
                                             </SelectItem>
-                                            {parents.map((parent) => (
-                                                <SelectItem
-                                                    key={parent.id}
-                                                    value={String(parent.id)}
-                                                >
-                                                    {parent.title}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                    <InputError message={errors.parent_id} />
-                                </div>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="menu_order">Order</Label>
-                                    <Input
-                                        id="menu_order"
-                                        type="number"
-                                        value={data.menu_order}
-                                        onChange={(event) =>
-                                            setData(
-                                                'menu_order',
-                                                Number(event.target.value),
-                                            )
-                                        }
-                                    />
-                                </div>
-                            </CardContent>
-                        </Card>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                <InputError message={errors.parent_id} />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="menu_order">Order</Label>
+                                <Input
+                                    id="menu_order"
+                                    type="number"
+                                    value={data.menu_order}
+                                    onChange={(event) =>
+                                        setData(
+                                            'menu_order',
+                                            Number(event.target.value),
+                                        )
+                                    }
+                                />
+                            </div>
+                        </SectionCard>
                     )}
 
                     {taxonomies.map((taxonomy) => (
-                        <Card key={taxonomy.name}>
-                            <CardHeader>
-                                <CardTitle>{taxonomy.pluralLabel}</CardTitle>
-                            </CardHeader>
-                            <CardContent className="grid max-h-60 gap-2 overflow-y-auto">
-                                {taxonomy.terms.length === 0 && (
-                                    <p className="text-sm text-muted-foreground">
-                                        No {taxonomy.pluralLabel.toLowerCase()}{' '}
-                                        yet.
-                                    </p>
-                                )}
-                                {taxonomy.terms.map((term) => (
-                                    <label
-                                        key={term.id}
-                                        className="flex items-center gap-2 text-sm"
-                                    >
-                                        <Checkbox
-                                            checked={(
-                                                data.terms[taxonomy.name] ?? []
-                                            ).includes(term.id)}
-                                            onCheckedChange={(checked) =>
-                                                toggleTerm(
-                                                    taxonomy.name,
-                                                    term.id,
-                                                    checked === true,
-                                                )
-                                            }
-                                        />
-                                        {term.name}
-                                    </label>
-                                ))}
-                            </CardContent>
-                        </Card>
+                        <SectionCard
+                            key={taxonomy.name}
+                            title={taxonomy.pluralLabel}
+                            icon={taxonomy.icon}
+                            actions={
+                                termCount(taxonomy.name) > 0 && (
+                                    <span className="text-xs text-muted-foreground tabular-nums">
+                                        {termCount(taxonomy.name)} selected
+                                    </span>
+                                )
+                            }
+                            contentClassName="max-h-64 overflow-y-auto overscroll-contain px-2 py-2 sm:px-2"
+                        >
+                            {taxonomy.terms.length === 0 ? (
+                                <p className="px-2 py-2 text-sm text-muted-foreground">
+                                    No {taxonomy.pluralLabel.toLowerCase()} yet.
+                                </p>
+                            ) : (
+                                <ul>
+                                    {taxonomy.terms.map((term) => (
+                                        <li key={term.id}>
+                                            <label className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-md px-2 text-sm hover:bg-muted/60 md:min-h-8">
+                                                <Checkbox
+                                                    checked={(
+                                                        data.terms[
+                                                            taxonomy.name
+                                                        ] ?? []
+                                                    ).includes(term.id)}
+                                                    onCheckedChange={(
+                                                        checked,
+                                                    ) =>
+                                                        toggleTerm(
+                                                            taxonomy.name,
+                                                            term.id,
+                                                            checked === true,
+                                                        )
+                                                    }
+                                                />
+                                                <span className="truncate">
+                                                    {term.name}
+                                                </span>
+                                            </label>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </SectionCard>
                     ))}
-
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Discussion</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <label className="flex items-center gap-2 text-sm">
-                                <Checkbox
-                                    checked={commentsOpen}
-                                    onCheckedChange={(checked) =>
-                                        setCommentsOpen(checked === true)
-                                    }
-                                />
-                                Allow comments
-                            </label>
-                        </CardContent>
-                    </Card>
 
                     <SeoPanel
                         value={seo}
@@ -403,57 +427,56 @@ export default function EntryEdit({
                     />
 
                     {entry && (
-                        <Card>
-                            <CardHeader>
-                                <CardTitle className="flex items-center gap-2">
-                                    <History className="size-4" />
-                                    Revisions
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="grid gap-2">
-                                {revisions.length === 0 && (
-                                    <p className="text-sm text-muted-foreground">
-                                        No revisions yet.
-                                    </p>
-                                )}
-                                {revisions.map((revision) => (
-                                    <div
-                                        key={revision.id}
-                                        className="flex items-center justify-between gap-2 text-sm"
-                                    >
-                                        <div className="min-w-0">
-                                            <p className="truncate">
-                                                {revision.title}
-                                            </p>
-                                            <p className="text-xs text-muted-foreground">
-                                                {formatDate(
-                                                    revision.created_at,
-                                                )}
-                                                {revision.author &&
-                                                    ` by ${revision.author}`}
-                                            </p>
-                                        </div>
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            asChild
+                        <SectionCard
+                            title="Revisions"
+                            icon="entries"
+                            contentClassName="p-0 sm:p-0"
+                        >
+                            {revisions.length === 0 ? (
+                                <p className="px-4 py-4 text-sm text-muted-foreground sm:px-5">
+                                    No revisions yet.
+                                </p>
+                            ) : (
+                                <ul className="divide-y">
+                                    {revisions.map((revision) => (
+                                        <li
+                                            key={revision.id}
+                                            className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm sm:px-5"
                                         >
-                                            <Link
-                                                href={restoreRevision({
-                                                    contentType: type,
-                                                    entry: entry.id,
-                                                    revision: revision.id,
-                                                })}
-                                                as="button"
-                                                preserveScroll
+                                            <div className="min-w-0">
+                                                <p className="truncate text-foreground">
+                                                    {revision.title}
+                                                </p>
+                                                <p className="text-xs text-muted-foreground tabular-nums">
+                                                    {formatDate(
+                                                        revision.created_at,
+                                                    )}
+                                                    {revision.author &&
+                                                        ` by ${revision.author}`}
+                                                </p>
+                                            </div>
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                asChild
                                             >
-                                                Restore
-                                            </Link>
-                                        </Button>
-                                    </div>
-                                ))}
-                            </CardContent>
-                        </Card>
+                                                <Link
+                                                    href={restoreRevision({
+                                                        contentType: type,
+                                                        entry: entry.id,
+                                                        revision: revision.id,
+                                                    })}
+                                                    as="button"
+                                                    preserveScroll
+                                                >
+                                                    Restore
+                                                </Link>
+                                            </Button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </SectionCard>
                     )}
                 </aside>
             </form>
