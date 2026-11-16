@@ -1,9 +1,9 @@
 {{-- One page, with its parents as breadcrumbs and links to its child pages. --}}
 @extends('theme::layouts.app')
 
-@section('title', $entry->isFrontPage() ? $site['tagline'] : $entry->title)
-@section('description', $entry->excerpt ?: $site['tagline'])
-@section('canonical', $entry->url())
+@section('seo')
+    <x-verso-seo :entry="$entry" />
+@endsection
 
 @section('content')
     @php($ancestors = $entry->ancestors())

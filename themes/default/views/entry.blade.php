@@ -1,9 +1,9 @@
 {{-- One entry, like a blog post. --}}
 @extends('theme::layouts.app')
 
-@section('title', $entry->title)
-@section('description', $entry->excerpt ?: $site['tagline'])
-@section('canonical', $entry->url())
+@section('seo')
+    <x-verso-seo :entry="$entry" />
+@endsection
 
 @section('content')
     @php($categories = $entry->termsIn('category'))
@@ -34,4 +34,6 @@
             </ul>
         @endif
     </article>
+
+    <x-verso-comments :entry="$entry" />
 @endsection

@@ -141,7 +141,9 @@ describe('blog', function () {
 
         $this->get('/blog/coffee-lisbon')
             ->assertOk()
-            ->assertSee('<title>The Best Coffee Shops in Lisbon · '.e(app(Settings::class)->get('site.name')).'</title>', false)
+            ->assertSee('<title>The Best Coffee Shops in Lisbon'.config('verso.seo.title_separator').e(app(Settings::class)->get('site.name')).'</title>', false)
+            ->assertSee('<meta property="og:type" content="article">', false)
+            ->assertSee('application/ld+json', false)
             ->assertSee('<meta name="description" content="Six places for a slow morning.">', false)
             ->assertSee('<link rel="canonical" href="'.$entry->url().'">', false)
             ->assertSee('<h2>Alfama mornings</h2>', false)

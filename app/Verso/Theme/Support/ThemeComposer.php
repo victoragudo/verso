@@ -4,6 +4,7 @@ namespace App\Verso\Theme\Support;
 
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Site\Models\Menu;
 use App\Verso\Theme\ThemeManager;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -11,6 +12,9 @@ use Illuminate\View\View;
 // Gives every theme view the site details, and the layout its navigation and styles.
 class ThemeComposer
 {
+    // Menu location shown in the header. Without a menu there, top level pages are listed.
+    public const PRIMARY_MENU = 'primary';
+
     public function __construct(
         protected Settings $settings,
         protected ThemeManager $themes,
@@ -23,8 +27,11 @@ class ThemeComposer
 
     public function composeLayout(View $view): void
     {
+        $hasPrimaryMenu = Menu::forLocation(self::PRIMARY_MENU)?->items()->exists() ?? false;
+
         $view->with([
-            'navigation' => $this->navigation(),
+            'hasPrimaryMenu' => $hasPrimaryMenu,
+            'navigation' => $hasPrimaryMenu ? new Collection : $this->navigation(),
             'themeStyles' => $this->themes->styles(),
         ]);
     }
