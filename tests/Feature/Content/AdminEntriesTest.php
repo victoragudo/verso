@@ -178,7 +178,56 @@ describe('create and store', function () {
                 'status' => 'draft',
                 'blocks' => [['content' => 'missing type']],
             ])
-            ->assertSessionHasErrors(['title', 'blocks.0.id', 'blocks.0.type']);
+            ->assertSessionHasErrors(['title', 'blocks']);
+    });
+
+    it('rejects unknown block types', function () {
+        $this->actingAs($this->editor)
+            ->post(route('admin.entries.store', 'post'), [
+                'title' => 'Notes from the Porto book fair',
+                'status' => 'draft',
+                'blocks' => [['id' => 'b_fair01', 'type' => 'marquee', 'attrs' => [], 'content' => 'Welcome', 'children' => []]],
+            ])
+            ->assertSessionHasErrors('blocks');
+
+        expect(Entry::count())->toBe(0);
+    });
+
+    it('keeps nested column blocks as they were sent', function () {
+        $blocks = [[
+            'id' => 'b_cols01',
+            'type' => 'columns',
+            'attrs' => [],
+            'content' => '',
+            'children' => [
+                ['id' => 'b_col001', 'type' => 'column', 'attrs' => [], 'content' => '', 'children' => [
+                    ['id' => 'b_par001', 'type' => 'paragraph', 'attrs' => [], 'content' => 'Bring a light jacket for the evenings.', 'children' => []],
+                ]],
+                ['id' => 'b_col002', 'type' => 'column', 'attrs' => [], 'content' => '', 'children' => [
+                    ['id' => 'b_par002', 'type' => 'paragraph', 'attrs' => [], 'content' => 'Book the river cruise a day ahead.', 'children' => []],
+                ]],
+            ],
+        ]];
+
+        $this->actingAs($this->editor)
+            ->post(route('admin.entries.store', 'post'), ['title' => 'Packing for Porto in October', 'status' => 'draft', 'blocks' => $blocks])
+            ->assertRedirect();
+
+        $saved = Entry::firstWhere('slug', 'packing-for-porto-in-october')->blocks;
+
+        expect(data_get($saved, '0.children.0.children.0.content'))->toBe('Bring a light jacket for the evenings.')
+            ->and(data_get($saved, '0.children.1.children.0.id'))->toBe('b_par002')
+            ->and(data_get($saved, '0.children.1.type'))->toBe('column');
+    });
+
+    it('stops editors from saving raw html blocks', function () {
+        $this->actingAs($this->editor)
+            ->post(route('admin.entries.store', 'post'), [
+                'title' => 'Tracking pixel test page',
+                'status' => 'draft',
+                'blocks' => [['id' => 'b_raw001', 'type' => 'html', 'attrs' => ['html' => '<div>Hello</div>'], 'content' => '', 'children' => []]],
+            ])
+            ->assertSessionHasErrors('blocks');
     });
 
     it('stops contributors from publishing', function () {

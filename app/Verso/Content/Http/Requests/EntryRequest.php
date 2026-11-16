@@ -7,6 +7,7 @@ use App\Verso\Content\ContentType;
 use App\Verso\Content\Enums\EntryStatus;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
+use App\Verso\Editor\Rules\ValidBlocks;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -37,12 +38,7 @@ class EntryRequest extends FormRequest
             'status' => ['required', Rule::in(array_map(fn (EntryStatus $status) => $status->value, $this->allowedStatuses()))],
             'published_at' => ['nullable', 'date', Rule::requiredIf($this->input('status') === EntryStatus::Scheduled->value)],
             'excerpt' => ['nullable', 'string', 'max:'.(int) config('verso.content.excerpt_max_length')],
-            'blocks' => ['nullable', 'array'],
-            'blocks.*.id' => ['required', 'string', 'max:64'],
-            'blocks.*.type' => ['required', 'string', 'max:64'],
-            'blocks.*.attrs' => ['nullable', 'array'],
-            'blocks.*.content' => ['nullable', 'string'],
-            'blocks.*.children' => ['nullable', 'array'],
+            'blocks' => ['nullable', 'array', new ValidBlocks($this->user())],
             'parent_id' => $type->hierarchical
                 ? ['nullable', 'integer', Rule::exists(Entry::class, 'id')->where('type', $type->name)->whereNull('deleted_at')]
                 : ['prohibited'],
@@ -101,8 +97,9 @@ class EntryRequest extends FormRequest
      */
     public function entryData(): array
     {
+        // Take the whole blocks array, so nested children and attrs are kept as sent.
         /** @var list<array<string, mixed>> $blocks */
-        $blocks = array_values((array) $this->validated('blocks', []));
+        $blocks = array_values((array) $this->input('blocks', []));
         /** @var array<string, mixed> $meta */
         $meta = (array) $this->validated('meta', []);
 
