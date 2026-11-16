@@ -2,6 +2,7 @@
 
 namespace App\Verso\Plugins;
 
+use App\Verso\Api\ApiServiceProvider;
 use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
@@ -12,7 +13,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
 
-// Boots the plugin system and the admin Plugins page. Enabled plugin providers are registered here.
+// Boots the plugin system, the admin Plugins page and the public API. Enabled plugin providers are registered here.
 class PluginsServiceProvider extends ServiceProvider
 {
     public function register(): void
@@ -29,6 +30,8 @@ class PluginsServiceProvider extends ServiceProvider
             discovery: $app->make(PluginDiscovery::class),
             settings: $app->make(Settings::class),
         ));
+
+        $this->app->register(ApiServiceProvider::class);
 
         $this->registerEnabledPlugins();
     }

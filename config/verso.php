@@ -67,4 +67,21 @@ return [
         'manifest' => env('VERSO_PLUGINS_MANIFEST', 'verso.json'),
     ],
 
+    'api' => [
+        // Turn the public JSON API on or off.
+        'enabled' => (bool) env('VERSO_API_ENABLED', true),
+
+        // URL prefix of the public JSON API.
+        'prefix' => env('VERSO_API_PREFIX', 'api/v1'),
+
+        // Requests per minute allowed for one client (by IP address).
+        'rate_limit' => (int) env('VERSO_API_RATE_LIMIT', 60),
+
+        // Items per page when the client does not ask for a number.
+        'per_page' => (int) env('VERSO_API_PER_PAGE', 10),
+
+        // Most items per page a client can ask for.
+        'max_per_page' => (int) env('VERSO_API_MAX_PER_PAGE', 100),
+    ],
+
 ];
