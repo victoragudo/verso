@@ -87,7 +87,7 @@ it('limits the picker lists', function () {
 });
 
 it('creates a menu in a location', function () {
-    $old = Menu::factory()->at('primary')->create();
+    $old = Menu::factory()->at('primary')->create(['name' => 'Winter navigation']);
 
     $response = $this->actingAs($this->admin)
         ->post(route('admin.site.menus.store'), ['name' => 'Main navigation', 'location' => 'primary']);
