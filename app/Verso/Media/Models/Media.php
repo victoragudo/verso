@@ -103,9 +103,9 @@ class Media extends Model
         $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term).'%';
 
         $query->where(function (Builder $query) use ($like): void {
-            foreach (['filename', 'alt', 'caption'] as $column) {
-                $query->orWhereRaw($query->getQuery()->getGrammar()->wrap($column)." like ? escape '!'", [$like]);
-            }
+            $query->whereRaw("filename like ? escape '!'", [$like])
+                ->orWhereRaw("alt like ? escape '!'", [$like])
+                ->orWhereRaw("caption like ? escape '!'", [$like]);
         });
     }
 
