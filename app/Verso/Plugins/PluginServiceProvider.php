@@ -9,6 +9,8 @@ use App\Verso\Content\TaxonomyRegistry;
 use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Routing\AdminRoutes;
+use App\Verso\Editor\BlockRegistry;
+use App\Verso\Plugins\Blocks\PluginBlockAdapter;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Plugins\Contracts\Filter;
 use App\Verso\Plugins\Contracts\PluginBlock;
@@ -46,9 +48,11 @@ abstract class PluginServiceProvider extends ServiceProvider
         return $relative === '' ? $base : $base.DIRECTORY_SEPARATOR.ltrim($relative, '/\\');
     }
 
+    // Adds the block to the plugin list and to the core registry, so it can be saved and rendered.
     protected function registerBlock(PluginBlock $block): void
     {
         $this->app->make(PluginBlockRegistry::class)->register($block);
+        $this->app->make(BlockRegistry::class)->register(new PluginBlockAdapter($block));
     }
 
     /**
