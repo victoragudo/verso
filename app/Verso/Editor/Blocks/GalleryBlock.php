@@ -39,7 +39,7 @@ class GalleryBlock extends BaseBlock
         $items = '';
 
         foreach ($block->list('images') as $image) {
-            $tag = is_array($image) ? $this->image->image($image, $renderer) : '';
+            $tag = is_array($image) ? $this->image->image($image, $renderer, (string) config('verso.media.images.gallery_sizes')) : '';
 
             if (is_array($image) && $tag !== '') {
                 $caption = is_string($image['caption'] ?? null) ? $image['caption'] : '';

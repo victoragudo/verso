@@ -2,6 +2,7 @@
 
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Blocks\ImageBlock;
+use App\Verso\Media\Models\Media;
 use Illuminate\Support\Facades\Validator;
 
 beforeEach(function () {
@@ -9,7 +10,7 @@ beforeEach(function () {
 });
 
 it('is named image', function () {
-    expect((new ImageBlock)->name())->toBe('image');
+    expect(app(ImageBlock::class)->name())->toBe('image');
 });
 
 it('renders a figure with size and caption', function () {
@@ -41,10 +42,39 @@ it('ignores bad sizes and sanitizes the caption', function () {
 });
 
 it('validates its attrs', function () {
-    $rules = (new ImageBlock)->rules();
+    $rules = app(ImageBlock::class)->rules();
 
     expect(Validator::make(['mediaId' => 3, 'src' => '/storage/a.jpg', 'alt' => 'Azulejos', 'width' => 800], $rules)->passes())->toBeTrue()
         ->and(Validator::make(['src' => 'javascript:alert(1)'], $rules)->fails())->toBeTrue()
         ->and(Validator::make(['mediaId' => 0], $rules)->fails())->toBeTrue()
         ->and(Validator::make(['width' => 'wide'], $rules)->fails())->toBeTrue();
+});
+
+it('uses resized versions in a srcset when the image is a media file', function () {
+    $photo = Media::factory()->create(['path' => '2026/11/ribeira-at-dusk.jpg', 'width' => 1600, 'height' => 1067, 'alt' => 'Ribeira at dusk']);
+    config(['verso.media.images.block_sizes' => '(min-width: 760px) 720px, 100vw']);
+
+    $html = $this->renderer->renderBlock(['type' => 'image', 'attrs' => ['mediaId' => $photo->id, 'src' => '/storage/2026/11/ribeira-at-dusk.jpg', 'alt' => '']]);
+
+    expect($html)->toContain('srcset="')
+        ->toContain('/img/2026/11/ribeira-at-dusk.jpg?')
+        ->toContain(' 640w')
+        ->toContain('sizes="(min-width: 760px) 720px, 100vw"')
+        ->toContain('alt="Ribeira at dusk"')
+        ->toContain('width="1600" height="1067"')
+        ->not->toContain('/storage/2026/11/ribeira-at-dusk.jpg');
+});
+
+it('prefers the alt text written in the block', function () {
+    $photo = Media::factory()->create(['alt' => 'Old alt text']);
+
+    $html = $this->renderer->renderBlock(['type' => 'image', 'attrs' => ['mediaId' => $photo->id, 'alt' => 'Fishing boats in Matosinhos']]);
+
+    expect($html)->toContain('alt="Fishing boats in Matosinhos"');
+});
+
+it('falls back to the stored source when the media file is gone', function () {
+    $html = $this->renderer->renderBlock(['type' => 'image', 'attrs' => ['mediaId' => 98765, 'src' => '/storage/2026/11/azulejos.jpg', 'alt' => 'Blue tiles']]);
+
+    expect($html)->toBe('<figure class="verso-image"><img src="/storage/2026/11/azulejos.jpg" alt="Blue tiles" loading="lazy" decoding="async"></figure>');
 });

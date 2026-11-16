@@ -2,6 +2,7 @@
 
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Blocks\GalleryBlock;
+use App\Verso\Media\Models\Media;
 use Illuminate\Support\Facades\Validator;
 
 beforeEach(function () {
@@ -53,4 +54,18 @@ it('validates its attrs', function () {
         ->and(Validator::make(['mediaIds' => ['first']], $rules)->fails())->toBeTrue()
         ->and(Validator::make(['images' => [['src' => 'javascript:alert(1)']]], $rules)->fails())->toBeTrue()
         ->and(Validator::make(['columns' => 9], $rules)->fails())->toBeTrue();
+});
+
+it('gives media images a srcset with the gallery sizes', function () {
+    $photo = Media::factory()->create(['path' => '2026/11/sintra-palace.jpg']);
+    config(['verso.media.images.gallery_sizes' => '(min-width: 760px) 240px, 50vw']);
+
+    $html = $this->renderer->renderBlock(['type' => 'gallery', 'attrs' => [
+        'mediaIds' => [$photo->id],
+        'images' => [['mediaId' => $photo->id, 'src' => '/storage/2026/11/sintra-palace.jpg', 'alt' => 'Pena Palace in the fog']],
+    ]]);
+
+    expect($html)->toContain('/img/2026/11/sintra-palace.jpg?')
+        ->toContain('sizes="(min-width: 760px) 240px, 50vw"')
+        ->toContain('alt="Pena Palace in the fog"');
 });
