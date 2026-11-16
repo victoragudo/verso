@@ -1,24 +1,26 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
-import { Mail, Search, Trash2, UserPlus } from 'lucide-react';
+import { Head, router, usePage } from '@inertiajs/react';
+import { Mail, Search, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
 import { Pagination } from '@/components/verso/content/pagination';
+import {
+    DataTable,
+    EmptyState,
+    FilterTabs,
+    PageHeader,
+    RowActions,
+    SectionCard,
+    StatusBadge,
+} from '@/components/verso/ui';
+import type { DataTableColumn, RowAction } from '@/components/verso/ui';
 import { AddUserDialog } from '@/components/verso/users/add-user-dialog';
 import { DeleteUserDialog } from '@/components/verso/users/delete-user-dialog';
 import { RoleSelect } from '@/components/verso/users/role-select';
+import { useInitials } from '@/hooks/use-initials';
 import { formatDate } from '@/lib/dates';
-import { cn } from '@/lib/utils';
 import { index, role as updateRole } from '@/routes/admin/users';
 import { resend as resendInvitation } from '@/routes/admin/users/invitation';
 import type { AdminUser, Paginated, RoleOption, UserRole } from '@/types';
@@ -43,10 +45,20 @@ export default function UsersIndex({
     const [search, setSearch] = useState(filters.search);
     const [adding, setAdding] = useState<'create' | 'invite' | null>(null);
     const [deleting, setDeleting] = useState<AdminUser | null>(null);
-    const tabs: { key: 'all' | UserRole; label: string }[] = [
-        { key: 'all', label: 'All' },
+    const members = users.data.filter((user) => !user.invited);
+    const invited = users.data.filter((user) => user.invited);
+
+    const tabs = [
+        { key: 'all' as const, label: 'All' },
         ...roles.map((role) => ({ key: role.value, label: role.label })),
-    ];
+    ].map((tab) => ({
+        key: tab.key,
+        label: tab.label,
+        count: counts[tab.key],
+        href: index.url({
+            query: { role: tab.key === 'all' ? undefined : tab.key },
+        }),
+    }));
 
     const submitSearch = (event: FormEvent) => {
         event.preventDefault();
@@ -73,18 +85,73 @@ export default function UsersIndex({
         );
     };
 
+    const rowActions = (user: AdminUser): RowAction[] => [
+        {
+            label: 'Resend invitation',
+            onSelect: () => resend(user),
+            hidden: !user.invited,
+        },
+        {
+            label: 'Delete user',
+            onSelect: () => setDeleting(user),
+            destructive: true,
+            hidden: user.is_self,
+        },
+    ];
+
+    const roleCell = (user: AdminUser) => (
+        <div className="w-40">
+            <RoleSelect
+                id={`role-${user.id}`}
+                roles={roles}
+                value={user.role}
+                onChange={(value) => changeRole(user, value)}
+            />
+        </div>
+    );
+
+    const columns: DataTableColumn<AdminUser>[] = [
+        {
+            key: 'user',
+            header: 'User',
+            primary: true,
+            className: 'max-w-0 w-full',
+            cell: (user) => <UserIdentity user={user} />,
+        },
+        {
+            key: 'role',
+            header: 'Role',
+            cell: roleCell,
+        },
+        {
+            key: 'status',
+            header: 'Status',
+            cell: () => <StatusBadge tone="success">Active</StatusBadge>,
+        },
+        {
+            key: 'entries',
+            header: 'Entries',
+            className: 'text-right',
+            cell: (user) => user.entries_count,
+        },
+        {
+            key: 'joined',
+            header: 'Joined',
+            className: 'whitespace-nowrap text-muted-foreground',
+            hideOnMobile: true,
+            cell: (user) => <time>{formatDate(user.created_at)}</time>,
+        },
+    ];
+
     return (
         <>
             <Head title="Users" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h1 className="text-xl font-semibold">Users</h1>
-                        <p className="text-sm text-muted-foreground">
-                            People who can sign in to this site.
-                        </p>
-                    </div>
-                    <div className="flex gap-2">
+            <PageHeader
+                icon="users"
+                title="Users"
+                description="People who can sign in to this site."
+                actions={
+                    <>
                         <Button
                             variant="outline"
                             onClick={() => setAdding('create')}
@@ -96,152 +163,117 @@ export default function UsersIndex({
                             <Mail />
                             Invite
                         </Button>
-                    </div>
+                    </>
+                }
+            />
+
+            {errors.role && (
+                <div
+                    role="alert"
+                    className="mb-4 rounded-lg bg-danger-soft px-4 py-3 text-sm text-danger-text"
+                >
+                    {errors.role}
                 </div>
+            )}
 
-                {errors.role && (
-                    <div
-                        role="alert"
-                        className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
-                    >
-                        {errors.role}
-                    </div>
-                )}
+            <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <FilterTabs
+                    tabs={tabs}
+                    active={filters.role ?? 'all'}
+                    label="Filter users by role"
+                />
+                <form
+                    onSubmit={submitSearch}
+                    role="search"
+                    className="relative w-full lg:w-72"
+                >
+                    <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                        type="search"
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                        placeholder="Search by name or email"
+                        aria-label="Search users"
+                        className="pl-9"
+                    />
+                </form>
+            </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <nav className="flex flex-wrap gap-1 text-sm">
-                        {tabs.map((tab) => (
-                            <Link
-                                key={tab.key}
-                                href={index.url({
-                                    query: {
-                                        role:
-                                            tab.key === 'all'
-                                                ? undefined
-                                                : tab.key,
-                                    },
-                                })}
-                                className={cn(
-                                    'rounded-md px-3 py-1.5 hover:bg-accent',
-                                    (filters.role ?? 'all') === tab.key &&
-                                        'bg-accent font-medium',
-                                )}
+            <DataTable
+                rows={members}
+                columns={columns}
+                rowKey={(user) => user.id}
+                caption="Users"
+                rowActions={rowActions}
+                empty={
+                    <EmptyState
+                        icon="users"
+                        title={
+                            filters.search
+                                ? `No users match “${filters.search}”.`
+                                : 'No active users here yet.'
+                        }
+                        action={
+                            !filters.search && (
+                                <Button
+                                    variant="outline"
+                                    onClick={() => setAdding('invite')}
+                                >
+                                    <Mail />
+                                    Invite someone
+                                </Button>
+                            )
+                        }
+                    />
+                }
+            />
+
+            {invited.length > 0 && (
+                <SectionCard
+                    title="Pending invitations"
+                    description="These people have not chosen a password yet."
+                    icon="users"
+                    className="mt-6"
+                    contentClassName="p-0"
+                >
+                    <ul className="divide-y">
+                        {invited.map((user) => (
+                            <li
+                                key={user.id}
+                                className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5"
                             >
-                                {tab.label}{' '}
-                                <span className="text-muted-foreground tabular-nums">
-                                    ({counts[tab.key]})
-                                </span>
-                            </Link>
-                        ))}
-                    </nav>
-                    <form onSubmit={submitSearch} className="flex gap-2">
-                        <Input
-                            type="search"
-                            value={search}
-                            onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Search by name or email"
-                            aria-label="Search"
-                            className="w-56"
-                        />
-                        <Button type="submit" variant="outline" size="icon">
-                            <Search />
-                            <span className="sr-only">Search</span>
-                        </Button>
-                    </form>
-                </div>
-
-                <div className="rounded-md border">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead className="pl-3">Name</TableHead>
-                                <TableHead>Role</TableHead>
-                                <TableHead className="text-right">
-                                    Entries
-                                </TableHead>
-                                <TableHead>Joined</TableHead>
-                                <TableHead className="text-right">
-                                    Actions
-                                </TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {users.data.length === 0 && (
-                                <TableRow>
-                                    <TableCell
-                                        colSpan={5}
-                                        className="py-10 text-center text-muted-foreground"
+                                <div className="min-w-0 flex-1 basis-56">
+                                    <UserIdentity user={user} />
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <StatusBadge tone="warning">
+                                        Invited
+                                    </StatusBadge>
+                                    {roleCell(user)}
+                                </div>
+                                <div className="ml-auto flex items-center gap-1">
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="min-h-10 md:min-h-8"
+                                        onClick={() => resend(user)}
                                     >
-                                        No users found.
-                                    </TableCell>
-                                </TableRow>
-                            )}
-                            {users.data.map((user) => (
-                                <TableRow key={user.id}>
-                                    <TableCell className="pl-3">
-                                        <div className="flex items-center gap-2 font-medium">
-                                            {user.name}
-                                            {user.is_self && (
-                                                <Badge variant="secondary">
-                                                    You
-                                                </Badge>
-                                            )}
-                                            {user.invited && (
-                                                <Badge variant="outline">
-                                                    Invited
-                                                </Badge>
-                                            )}
-                                        </div>
-                                        <div className="text-sm text-muted-foreground">
-                                            {user.email}
-                                        </div>
-                                    </TableCell>
-                                    <TableCell className="w-44">
-                                        <RoleSelect
-                                            id={`role-${user.id}`}
-                                            roles={roles}
-                                            value={user.role}
-                                            onChange={(value) =>
-                                                changeRole(user, value)
-                                            }
-                                        />
-                                    </TableCell>
-                                    <TableCell className="text-right tabular-nums">
-                                        {user.entries_count}
-                                    </TableCell>
-                                    <TableCell className="text-muted-foreground">
-                                        {formatDate(user.created_at)}
-                                    </TableCell>
-                                    <TableCell className="text-right">
-                                        {user.invited && (
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={() => resend(user)}
-                                            >
-                                                Resend invitation
-                                            </Button>
+                                        Resend
+                                    </Button>
+                                    <RowActions
+                                        label={`Actions for ${user.name}`}
+                                        actions={rowActions(user).filter(
+                                            (action) => action.destructive,
                                         )}
-                                        {!user.is_self && (
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                className="text-destructive"
-                                                onClick={() =>
-                                                    setDeleting(user)
-                                                }
-                                                aria-label={`Delete ${user.name}`}
-                                            >
-                                                <Trash2 />
-                                            </Button>
-                                        )}
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </div>
+                                    />
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                </SectionCard>
+            )}
 
+            <div className="mt-4">
                 <Pagination page={users} />
             </div>
 
@@ -256,6 +288,34 @@ export default function UsersIndex({
                 onClose={() => setDeleting(null)}
             />
         </>
+    );
+}
+
+// Avatar with initials, then the name and email of a user.
+function UserIdentity({ user }: { user: AdminUser }) {
+    const getInitials = useInitials();
+
+    return (
+        <div className="flex min-w-0 items-center gap-3">
+            <Avatar className="size-9">
+                <AvatarFallback className="text-xs font-medium text-muted-foreground">
+                    {getInitials(user.name)}
+                </AvatarFallback>
+            </Avatar>
+            <div className="min-w-0">
+                <div className="flex min-w-0 items-center gap-2">
+                    <span className="truncate font-medium text-foreground">
+                        {user.name}
+                    </span>
+                    {user.is_self && (
+                        <StatusBadge tone="neutral">You</StatusBadge>
+                    )}
+                </div>
+                <div className="truncate text-sm font-normal text-muted-foreground">
+                    {user.email}
+                </div>
+            </div>
+        </div>
     );
 }
 

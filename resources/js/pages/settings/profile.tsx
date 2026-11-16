@@ -2,11 +2,11 @@ import { Form, Head, usePage } from '@inertiajs/react';
 import { Link } from '@inertiajs/react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/delete-user';
-import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { SectionCard } from '@/components/verso/ui';
 import { edit } from '@/routes/profile';
 import type { Auth } from '@/types';
 import { send } from '@/routes/verification';
@@ -15,6 +15,7 @@ type PageProps = {
     auth: Auth;
 };
 
+// Account page to change the name and email, or delete the account.
 export default function Profile({
     mustVerifyEmail,
     status,
@@ -28,15 +29,10 @@ export default function Profile({
         <>
             <Head title="Profile settings" />
 
-            <h1 className="sr-only">Profile settings</h1>
-
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Profile"
-                    description="Update your name and email address"
-                />
-
+            <SectionCard
+                title="Profile"
+                description="Update your name and email address."
+            >
                 <Form
                     {...ProfileController.update.form()}
                     options={{
@@ -93,7 +89,7 @@ export default function Profile({
                                             <Link
                                                 href={send()}
                                                 as="button"
-                                                className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                                                className="text-brand underline-offset-4 hover:underline"
                                             >
                                                 Click here to re-send the
                                                 verification email.
@@ -102,7 +98,7 @@ export default function Profile({
 
                                         {status ===
                                             'verification-link-sent' && (
-                                            <div className="mt-2 text-sm font-medium text-green-600">
+                                            <div className="mt-2 text-sm font-medium text-success-text">
                                                 A new verification link has been
                                                 sent to your email address.
                                             </div>
@@ -121,9 +117,11 @@ export default function Profile({
                         </>
                     )}
                 </Form>
-            </div>
+            </SectionCard>
 
-            <DeleteUser />
+            <SectionCard>
+                <DeleteUser />
+            </SectionCard>
         </>
     );
 }

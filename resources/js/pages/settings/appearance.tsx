@@ -1,23 +1,20 @@
 import { Head } from '@inertiajs/react';
 import AppearanceTabs from '@/components/appearance-tabs';
-import Heading from '@/components/heading';
+import { SectionCard } from '@/components/verso/ui';
 import { edit as editAppearance } from '@/routes/appearance';
 
+// Account page to pick light, dark or system theme.
 export default function Appearance() {
     return (
         <>
             <Head title="Appearance settings" />
 
-            <h1 className="sr-only">Appearance settings</h1>
-
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Appearance settings"
-                    description="Update the appearance settings for your account"
-                />
+            <SectionCard
+                title="Appearance"
+                description="Choose how the admin looks on this device."
+            >
                 <AppearanceTabs />
-            </div>
+            </SectionCard>
         </>
     );
 }

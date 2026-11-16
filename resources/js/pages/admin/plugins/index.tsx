@@ -1,14 +1,12 @@
 import { Head, router } from '@inertiajs/react';
-import { Plug } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+    EmptyState,
+    PageHeader,
+    SectionCard,
+    StatusBadge,
+} from '@/components/verso/ui';
+import type { StatusTone } from '@/components/verso/ui';
 import { disable, enable, index } from '@/routes/admin/plugins';
 import type { PluginInfo, PluginStatus } from '@/types';
 
@@ -18,13 +16,12 @@ type Props = {
     versoVersion: string;
 };
 
-// Soft colored badges for each plugin state.
-const STATUS_STYLES: Record<PluginStatus, string> = {
-    enabled: 'bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300',
-    disabled: 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300',
-    invalid: 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300',
-    incompatible:
-        'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
+// Badge tone for each plugin state.
+const STATUS_TONES: Record<PluginStatus, StatusTone> = {
+    enabled: 'success',
+    disabled: 'neutral',
+    invalid: 'danger',
+    incompatible: 'warning',
 };
 
 // Lists the plugins on disk, with buttons to enable or disable them.
@@ -41,118 +38,131 @@ export default function PluginsIndex({
     return (
         <>
             <Head title="Plugins" />
-            <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-4 p-4">
-                <div>
-                    <h1 className="text-xl font-semibold">Plugins</h1>
-                    <p className="text-sm text-muted-foreground">
-                        Plugins add features to your site. This site runs Verso{' '}
-                        {versoVersion}.
-                    </p>
+            <PageHeader
+                icon="plugins"
+                title="Plugins"
+                description={`Plugins add features to your site. This site runs Verso ${versoVersion}.`}
+            />
+
+            {plugins.length === 0 ? (
+                <SectionCard>
+                    <EmptyState
+                        icon="plugins"
+                        title="No plugins found."
+                        description={
+                            <>
+                                Create one with{' '}
+                                <code className="rounded bg-muted px-1 py-0.5 text-xs text-foreground">
+                                    php artisan verso:make-plugin
+                                </code>
+                                .
+                            </>
+                        }
+                    />
+                </SectionCard>
+            ) : (
+                <div className="grid gap-4 md:grid-cols-2">
+                    {plugins.map((plugin) => (
+                        <PluginCard
+                            key={plugin.slug}
+                            plugin={plugin}
+                            capabilities={capabilities}
+                            onToggle={() => toggle(plugin)}
+                        />
+                    ))}
+                </div>
+            )}
+        </>
+    );
+}
+
+// One plugin: name, version, status, permissions and the toggle button.
+function PluginCard({
+    plugin,
+    capabilities,
+    onToggle,
+}: {
+    plugin: PluginInfo;
+    capabilities: Record<string, string>;
+    onToggle: () => void;
+}) {
+    const canToggle = plugin.enabled || plugin.status === 'disabled';
+
+    return (
+        <SectionCard
+            className="flex flex-col"
+            contentClassName="flex-1"
+            title={
+                <span className="flex flex-wrap items-baseline gap-x-2">
+                    {plugin.name}
+                    {plugin.version && (
+                        <span className="text-xs font-normal text-muted-foreground tabular-nums">
+                            v{plugin.version}
+                        </span>
+                    )}
+                </span>
+            }
+            description={plugin.description || 'No description.'}
+            actions={
+                <StatusBadge
+                    tone={STATUS_TONES[plugin.status]}
+                    className="capitalize"
+                >
+                    {plugin.status}
+                </StatusBadge>
+            }
+            footer={
+                <>
+                    <span className="mr-auto min-w-0 truncate text-xs text-muted-foreground">
+                        {plugin.requires
+                            ? `Needs Verso ${plugin.requires}`
+                            : plugin.slug}
+                    </span>
+                    {canToggle && (
+                        <Button
+                            size="sm"
+                            className="min-h-10 md:min-h-8"
+                            variant={plugin.enabled ? 'outline' : 'default'}
+                            onClick={onToggle}
+                        >
+                            {plugin.enabled ? 'Disable' : 'Enable'}
+                        </Button>
+                    )}
+                </>
+            }
+        >
+            <div className="grid gap-4">
+                <div className="grid gap-2 text-sm">
+                    <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                        Permissions
+                    </span>
+                    {plugin.permissions.length === 0 ? (
+                        <span className="text-muted-foreground">
+                            This plugin asks for no permissions.
+                        </span>
+                    ) : (
+                        <div className="flex flex-wrap gap-1.5">
+                            {plugin.permissions.map((permission) => (
+                                <span
+                                    key={permission}
+                                    className="rounded-md border bg-muted/50 px-2 py-0.5 text-xs text-body"
+                                >
+                                    {capabilities[permission] ?? permission}
+                                </span>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
-                {plugins.length === 0 ? (
-                    <Card>
-                        <CardContent className="flex flex-col items-center gap-2 py-10 text-center">
-                            <Plug className="size-6 text-muted-foreground" />
-                            <p className="text-sm text-muted-foreground">
-                                No plugins found. Create one with{' '}
-                                <code>php artisan verso:make-plugin</code>.
-                            </p>
-                        </CardContent>
-                    </Card>
-                ) : (
-                    <div className="grid gap-4 md:grid-cols-2">
-                        {plugins.map((plugin) => (
-                            <Card key={plugin.slug} className="shadow-xs">
-                                <CardHeader className="flex flex-row items-start justify-between gap-4">
-                                    <div className="grid gap-1">
-                                        <CardTitle className="flex flex-wrap items-center gap-2">
-                                            {plugin.name}
-                                            {plugin.version && (
-                                                <span className="text-xs font-normal text-muted-foreground tabular-nums">
-                                                    v{plugin.version}
-                                                </span>
-                                            )}
-                                        </CardTitle>
-                                        <CardDescription>
-                                            {plugin.description ||
-                                                'No description.'}
-                                        </CardDescription>
-                                    </div>
-                                    <Badge
-                                        variant="outline"
-                                        className={`border-transparent capitalize ${STATUS_STYLES[plugin.status]}`}
-                                    >
-                                        {plugin.status}
-                                    </Badge>
-                                </CardHeader>
-                                <CardContent className="grid gap-4">
-                                    <div className="grid gap-1 text-sm">
-                                        <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                                            Permissions
-                                        </span>
-                                        {plugin.permissions.length === 0 ? (
-                                            <span className="text-muted-foreground">
-                                                This plugin asks for no
-                                                permissions.
-                                            </span>
-                                        ) : (
-                                            <div className="flex flex-wrap gap-1">
-                                                {plugin.permissions.map(
-                                                    (permission) => (
-                                                        <Badge
-                                                            key={permission}
-                                                            variant="secondary"
-                                                        >
-                                                            {capabilities[
-                                                                permission
-                                                            ] ?? permission}
-                                                        </Badge>
-                                                    ),
-                                                )}
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    {plugin.problems.length > 0 && (
-                                        <ul className="list-disc pl-5 text-sm text-red-700 dark:text-red-300">
-                                            {plugin.problems.map((problem) => (
-                                                <li key={problem}>{problem}</li>
-                                            ))}
-                                        </ul>
-                                    )}
-
-                                    <div className="flex items-center justify-between gap-2">
-                                        <span className="text-xs text-muted-foreground">
-                                            {plugin.requires
-                                                ? `Needs Verso ${plugin.requires}`
-                                                : plugin.slug}
-                                        </span>
-                                        {(plugin.enabled ||
-                                            plugin.status === 'disabled') && (
-                                            <Button
-                                                size="sm"
-                                                className="min-h-10 sm:min-h-8"
-                                                variant={
-                                                    plugin.enabled
-                                                        ? 'outline'
-                                                        : 'default'
-                                                }
-                                                onClick={() => toggle(plugin)}
-                                            >
-                                                {plugin.enabled
-                                                    ? 'Disable'
-                                                    : 'Enable'}
-                                            </Button>
-                                        )}
-                                    </div>
-                                </CardContent>
-                            </Card>
+                {plugin.problems.length > 0 && (
+                    <ul className="list-disc rounded-md bg-danger-soft py-2 pr-3 pl-7 text-sm text-danger-text">
+                        {plugin.problems.map((problem) => (
+                            <li key={problem}>{problem}</li>
                         ))}
-                    </div>
+                    </ul>
                 )}
             </div>
-        </>
+        </SectionCard>
     );
 }
 

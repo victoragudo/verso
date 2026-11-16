@@ -2,27 +2,27 @@ import { Head, Link, usePoll } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
 import {
     ImportProgress,
     ImportStatusBadge,
 } from '@/components/verso/importer/import-status-badge';
+import {
+    DataTable,
+    PageHeader,
+    SectionCard,
+    StatCard,
+} from '@/components/verso/ui';
+import type { DataTableColumn } from '@/components/verso/ui';
 import { formatDate } from '@/lib/dates';
 import { index, show } from '@/routes/admin/import';
-import type { ImportDetail } from '@/types';
+import type { ImportDetail, ImportReportRow } from '@/types';
 
 type Props = {
     import: ImportDetail;
     pollInterval: number;
 };
+
+type ReportCount = 'created' | 'updated' | 'skipped' | 'failed';
 
 const KIND_LABELS: Record<string, string> = {
     authors: 'Authors',
@@ -32,6 +32,38 @@ const KIND_LABELS: Record<string, string> = {
     comments: 'Comments',
     redirects: 'Redirects',
 };
+
+const COUNT_LABELS: Record<ReportCount, string> = {
+    created: 'Created',
+    updated: 'Updated',
+    skipped: 'Skipped',
+    failed: 'Failed',
+};
+
+const COUNT_KEYS = Object.keys(COUNT_LABELS) as ReportCount[];
+
+const reportColumns: DataTableColumn<ImportReportRow>[] = [
+    {
+        key: 'kind',
+        header: 'What',
+        primary: true,
+        className: 'w-full',
+        cell: (row) => KIND_LABELS[row.kind] ?? row.kind,
+    },
+    ...COUNT_KEYS.map((count) => ({
+        key: count,
+        header: COUNT_LABELS[count],
+        className: 'text-right',
+        cell: (row: ImportReportRow) =>
+            count === 'failed' && row.failed > 0 ? (
+                <span className="font-medium text-danger-text">
+                    {row.failed}
+                </span>
+            ) : (
+                row[count]
+            ),
+    })),
+];
 
 // Follows one import run: progress while it runs, then the report.
 export default function ImportShow({ import: run, pollInterval }: Props) {
@@ -47,34 +79,37 @@ export default function ImportShow({ import: run, pollInterval }: Props) {
     return (
         <>
             <Head title={`Import ${run.original_name}`} />
-            <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-4">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="min-w-0">
-                        <h1 className="truncate text-xl font-semibold">
-                            {run.original_name}
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Uploaded {formatDate(run.created_at)}
-                            {run.user ? ` by ${run.user}` : ''}
-                        </p>
-                    </div>
-                    <Button variant="outline" asChild className="min-h-10">
+            <PageHeader
+                icon="importer"
+                title={<span className="break-all">{run.original_name}</span>}
+                description={`Uploaded ${formatDate(run.created_at)}${run.user ? ` by ${run.user}` : ''}.`}
+                actions={
+                    <Button
+                        variant="outline"
+                        asChild
+                        className="min-h-10 md:min-h-9"
+                    >
                         <Link href={index.url()}>
                             <ArrowLeft />
                             All imports
                         </Link>
                     </Button>
-                </div>
+                }
+            />
 
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between gap-4">
-                        <CardTitle>Status</CardTitle>
+            <Summary run={run} />
+
+            <div className="mt-6 grid gap-4">
+                <SectionCard
+                    title="Progress"
+                    actions={
                         <ImportStatusBadge
                             status={run.status}
                             label={run.status_label}
                         />
-                    </CardHeader>
-                    <CardContent className="flex flex-col gap-3">
+                    }
+                >
+                    <div className="flex flex-col gap-3">
                         <ImportProgress
                             percent={run.status === 'pending' ? 0 : run.percent}
                         />
@@ -82,15 +117,102 @@ export default function ImportShow({ import: run, pollInterval }: Props) {
                             {statusLine(run)}
                         </p>
                         {run.error && (
-                            <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+                            <p className="rounded-md bg-danger-soft px-3 py-2 text-sm break-words text-danger-text">
                                 {run.error}
                             </p>
                         )}
-                    </CardContent>
-                </Card>
+                    </div>
+                </SectionCard>
 
-                {run.report && <ReportCard run={run} />}
+                {run.report && (
+                    <ReportSection
+                        rows={run.report.rows ?? []}
+                        messages={run.report.messages ?? []}
+                        dropped={run.report.dropped_messages}
+                    />
+                )}
             </div>
+        </>
+    );
+}
+
+// Count cards: items done, then the totals of the report when it exists.
+function Summary({ run }: { run: ImportDetail }) {
+    const rows = run.report?.rows ?? [];
+    const totals = COUNT_KEYS.map((count) => ({
+        key: count,
+        value: rows.reduce((sum, row) => sum + row[count], 0),
+    }));
+
+    return (
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+            <StatCard
+                label="Items done"
+                value={run.processed}
+                hint={run.total === null ? undefined : `of ${run.total}`}
+            />
+            {run.report &&
+                totals.map((total) => (
+                    <StatCard
+                        key={total.key}
+                        label={COUNT_LABELS[total.key]}
+                        value={total.value}
+                    />
+                ))}
+        </div>
+    );
+}
+
+// Counts per kind of content, then the warnings log.
+function ReportSection({
+    rows,
+    messages,
+    dropped,
+}: {
+    rows: ImportReportRow[];
+    messages: string[];
+    dropped: number;
+}) {
+    return (
+        <>
+            <section className="min-w-0">
+                <h2 className="mb-3 text-sm font-semibold text-foreground">
+                    Report
+                </h2>
+                <DataTable
+                    rows={rows}
+                    columns={reportColumns}
+                    rowKey={(row) => row.kind}
+                    caption="Import report"
+                />
+            </section>
+
+            {messages.length > 0 && (
+                <SectionCard
+                    title="Warnings"
+                    description={
+                        dropped > 0
+                            ? `${dropped} more warnings were not shown.`
+                            : undefined
+                    }
+                    contentClassName="p-0"
+                >
+                    <ul className="divide-y text-sm">
+                        {messages.map((message, position) => (
+                            <li
+                                key={position}
+                                className="flex items-start gap-3 px-4 py-2.5 break-words text-body sm:px-5"
+                            >
+                                <span
+                                    aria-hidden="true"
+                                    className="mt-1.5 size-1.5 shrink-0 rounded-full bg-warning-text"
+                                />
+                                <span className="min-w-0">{message}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </SectionCard>
+            )}
         </>
     );
 }
@@ -108,94 +230,6 @@ function statusLine(run: ImportDetail): string {
         case 'failed':
             return `Stopped ${formatDate(run.finished_at)}.`;
     }
-}
-
-function ReportCard({ run }: { run: ImportDetail }) {
-    const report = run.report;
-
-    if (!report) {
-        return null;
-    }
-
-    return (
-        <Card>
-            <CardHeader>
-                <CardTitle>Report</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-6">
-                <div className="overflow-x-auto">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>What</TableHead>
-                                <TableHead className="text-right">
-                                    Created
-                                </TableHead>
-                                <TableHead className="text-right">
-                                    Updated
-                                </TableHead>
-                                <TableHead className="text-right">
-                                    Skipped
-                                </TableHead>
-                                <TableHead className="text-right">
-                                    Failed
-                                </TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {(report.rows ?? []).map((row) => (
-                                <TableRow key={row.kind}>
-                                    <TableCell>
-                                        {KIND_LABELS[row.kind] ?? row.kind}
-                                    </TableCell>
-                                    <TableCell className="text-right tabular-nums">
-                                        {row.created}
-                                    </TableCell>
-                                    <TableCell className="text-right tabular-nums">
-                                        {row.updated}
-                                    </TableCell>
-                                    <TableCell className="text-right tabular-nums">
-                                        {row.skipped}
-                                    </TableCell>
-                                    <TableCell className="text-right tabular-nums">
-                                        {row.failed > 0 ? (
-                                            <span className="text-red-700">
-                                                {row.failed}
-                                            </span>
-                                        ) : (
-                                            row.failed
-                                        )}
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </div>
-
-                {(report.messages ?? []).length > 0 && (
-                    <div className="flex flex-col gap-2">
-                        <h2 className="text-sm font-medium">Warnings</h2>
-                        <ul className="flex flex-col gap-1 text-sm text-muted-foreground">
-                            {report.messages.map((message, position) => (
-                                <li
-                                    key={position}
-                                    className="rounded-md bg-amber-50 px-3 py-2 text-amber-700"
-                                >
-                                    {message}
-                                </li>
-                            ))}
-                        </ul>
-                        {report.dropped_messages > 0 && (
-                            <p className="text-xs text-muted-foreground">
-                                {report.dropped_messages} more warnings were not
-                                shown.
-                            </p>
-                        )}
-                    </div>
-                )}
-            </CardContent>
-        </Card>
-    );
 }
 
 ImportShow.layout = (props: Props) => ({

@@ -3,24 +3,16 @@ import { Upload } from 'lucide-react';
 import type { FormEvent } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
 import { ImportStatusBadge } from '@/components/verso/importer/import-status-badge';
+import {
+    DataTable,
+    EmptyState,
+    PageHeader,
+    SectionCard,
+} from '@/components/verso/ui';
+import type { DataTableColumn } from '@/components/verso/ui';
 import { formatDate } from '@/lib/dates';
 import { index, show, store } from '@/routes/admin/import';
 import type { ImportSummary } from '@/types';
@@ -29,6 +21,53 @@ type Props = {
     imports: ImportSummary[];
     maxUploadKb: number;
 };
+
+const columns: DataTableColumn<ImportSummary>[] = [
+    {
+        key: 'file',
+        header: 'File',
+        primary: true,
+        className: 'max-w-0 w-full',
+        cell: (item) => (
+            <Link
+                href={show.url(item.id)}
+                className="block truncate font-medium text-foreground hover:text-brand"
+            >
+                {item.original_name}
+            </Link>
+        ),
+    },
+    {
+        key: 'status',
+        header: 'Status',
+        cell: (item) => (
+            <ImportStatusBadge status={item.status} label={item.status_label} />
+        ),
+    },
+    {
+        key: 'user',
+        header: 'Started by',
+        className: 'whitespace-nowrap',
+        hideOnMobile: true,
+        cell: (item) => item.user ?? 'Deleted user',
+    },
+    {
+        key: 'items',
+        header: 'Items',
+        className: 'whitespace-nowrap text-right',
+        hideOnMobile: true,
+        cell: (item) =>
+            item.total === null
+                ? item.processed
+                : `${item.processed} / ${item.total}`,
+    },
+    {
+        key: 'uploaded',
+        header: 'Uploaded',
+        className: 'whitespace-nowrap text-muted-foreground',
+        cell: (item) => <time>{formatDate(item.created_at)}</time>,
+    },
+];
 
 // Upload a WordPress export file and see the latest import runs.
 export default function ImportIndex({ imports, maxUploadKb }: Props) {
@@ -42,143 +81,69 @@ export default function ImportIndex({ imports, maxUploadKb }: Props) {
     return (
         <>
             <Head title="Import" />
-            <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-4">
-                <div>
-                    <h1 className="text-xl font-semibold">Import</h1>
-                    <p className="text-sm text-muted-foreground">
-                        Move posts, pages, categories, tags, authors, images and
-                        comments from WordPress.
-                    </p>
-                </div>
+            <PageHeader
+                icon="importer"
+                title="Import"
+                description="Move posts, pages, categories, tags, authors, images and comments from WordPress."
+            />
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>WordPress</CardTitle>
-                        <CardDescription>
-                            In WordPress, open Tools &gt; Export, choose All
-                            content and download the file. Then upload it here.
-                            Running the same file again updates what was
-                            imported before, it does not copy it.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <form
-                            onSubmit={submit}
-                            className="flex flex-col gap-4 sm:flex-row sm:items-end"
-                        >
-                            <div className="grid flex-1 gap-2">
-                                <Label htmlFor="file">Export file (.xml)</Label>
-                                <Input
-                                    id="file"
-                                    type="file"
-                                    accept=".xml,text/xml,application/xml"
-                                    onChange={(event) =>
-                                        form.setData(
-                                            'file',
-                                            event.target.files?.[0] ?? null,
-                                        )
-                                    }
-                                />
-                                <p className="text-xs text-muted-foreground">
-                                    Up to {Math.round(maxUploadKb / 1024)} MB.
-                                </p>
-                                <InputError message={form.errors.file} />
-                            </div>
-                            <Button
-                                type="submit"
-                                disabled={!form.data.file || form.processing}
-                                className="min-h-10"
-                            >
-                                <Upload />
-                                {form.processing
-                                    ? `Uploading ${form.progress?.percentage ?? 0}%`
-                                    : 'Start import'}
-                            </Button>
-                        </form>
-                    </CardContent>
-                </Card>
+            <SectionCard
+                title="WordPress"
+                icon="importer"
+                description="In WordPress, open Tools > Export, choose All content and download the file. Then upload it here. Running the same file again updates what was imported before, it does not copy it."
+            >
+                <form
+                    onSubmit={submit}
+                    className="flex flex-col gap-4 sm:flex-row sm:items-start"
+                >
+                    <div className="grid min-w-0 flex-1 gap-2">
+                        <Label htmlFor="file">Export file (.xml)</Label>
+                        <Input
+                            id="file"
+                            type="file"
+                            accept=".xml,text/xml,application/xml"
+                            className="min-h-10 md:min-h-9"
+                            onChange={(event) =>
+                                form.setData(
+                                    'file',
+                                    event.target.files?.[0] ?? null,
+                                )
+                            }
+                        />
+                        <p className="text-xs text-muted-foreground">
+                            Up to {Math.round(maxUploadKb / 1024)} MB.
+                        </p>
+                        <InputError message={form.errors.file} />
+                    </div>
+                    <Button
+                        type="submit"
+                        disabled={!form.data.file || form.processing}
+                        className="min-h-10 sm:mt-[1.375rem] md:min-h-9"
+                    >
+                        <Upload />
+                        {form.processing
+                            ? `Uploading ${form.progress?.percentage ?? 0}%`
+                            : 'Start import'}
+                    </Button>
+                </form>
+            </SectionCard>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Recent imports</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        {imports.length === 0 ? (
-                            <p className="py-6 text-center text-sm text-muted-foreground">
-                                No imports yet.
-                            </p>
-                        ) : (
-                            <RecentImports imports={imports} />
-                        )}
-                    </CardContent>
-                </Card>
-            </div>
-        </>
-    );
-}
-
-function RecentImports({ imports }: { imports: ImportSummary[] }) {
-    return (
-        <>
-            <ul className="flex flex-col divide-y md:hidden">
-                {imports.map((item) => (
-                    <li key={item.id} className="flex flex-col gap-1 py-3">
-                        <Link
-                            href={show.url(item.id)}
-                            className="truncate font-medium text-blue-600 hover:underline"
-                        >
-                            {item.original_name}
-                        </Link>
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                            <ImportStatusBadge
-                                status={item.status}
-                                label={item.status_label}
-                            />
-                            <span>{formatDate(item.created_at)}</span>
-                        </div>
-                    </li>
-                ))}
-            </ul>
-            <Table className="hidden md:table">
-                <TableHeader>
-                    <TableRow>
-                        <TableHead>File</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Started by</TableHead>
-                        <TableHead className="text-right">Items</TableHead>
-                        <TableHead>Uploaded</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {imports.map((item) => (
-                        <TableRow key={item.id}>
-                            <TableCell className="max-w-64 truncate">
-                                <Link
-                                    href={show.url(item.id)}
-                                    className="font-medium text-blue-600 hover:underline"
-                                >
-                                    {item.original_name}
-                                </Link>
-                            </TableCell>
-                            <TableCell>
-                                <ImportStatusBadge
-                                    status={item.status}
-                                    label={item.status_label}
-                                />
-                            </TableCell>
-                            <TableCell>{item.user ?? 'Deleted user'}</TableCell>
-                            <TableCell className="text-right tabular-nums">
-                                {item.total === null
-                                    ? item.processed
-                                    : `${item.processed} / ${item.total}`}
-                            </TableCell>
-                            <TableCell className="text-muted-foreground">
-                                {formatDate(item.created_at)}
-                            </TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
+            <h2 className="mt-8 mb-3 text-sm font-semibold text-foreground">
+                Recent imports
+            </h2>
+            <DataTable
+                rows={imports}
+                columns={columns}
+                rowKey={(item) => item.id}
+                caption="Recent imports"
+                empty={
+                    <EmptyState
+                        icon="importer"
+                        title="No imports yet."
+                        description="Upload an export file above to start."
+                    />
+                }
+            />
         </>
     );
 }
