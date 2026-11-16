@@ -9,17 +9,10 @@ import {
     Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
-import type { FormEvent } from 'react';
+import type { CSSProperties, FormEvent, ReactNode } from 'react';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
@@ -48,6 +41,13 @@ import {
     toTree,
 } from '@/components/verso/site/menu-tree';
 import type { FlatMenuItem } from '@/components/verso/site/menu-tree';
+import {
+    EmptyState,
+    PageHeader,
+    SectionCard,
+    StatusBadge,
+} from '@/components/verso/ui';
+import { cn } from '@/lib/utils';
 import {
     destroy,
     index,
@@ -109,15 +109,12 @@ export default function MenusIndex({
     return (
         <>
             <Head title="Menus" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h1 className="text-xl font-semibold">Menus</h1>
-                        <p className="text-sm text-muted-foreground">
-                            Build the navigation your theme shows.
-                        </p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
+            <PageHeader
+                icon="menus"
+                title="Menus"
+                description="Build the navigation your theme shows."
+                actions={
+                    <>
                         {menus.length > 0 && menu && (
                             <Select
                                 value={String(menu.id)}
@@ -128,7 +125,7 @@ export default function MenusIndex({
                                 }
                             >
                                 <SelectTrigger
-                                    className="w-56"
+                                    className="w-full sm:w-56"
                                     aria-label="Menu to edit"
                                 >
                                     <SelectValue />
@@ -147,35 +144,43 @@ export default function MenusIndex({
                                 </SelectContent>
                             </Select>
                         )}
-                        <Button onClick={() => setCreating(true)}>
+                        <Button
+                            onClick={() => setCreating(true)}
+                            className="min-h-10 md:min-h-9"
+                        >
                             <Plus />
                             New menu
                         </Button>
-                    </div>
-                </div>
+                    </>
+                }
+            />
 
-                {menu ? (
-                    <MenuBuilder
-                        key={menu.id}
-                        menu={menu}
-                        locations={locations}
-                        sources={sources}
-                        maxDepth={maxDepth}
-                    />
-                ) : (
-                    <Card>
-                        <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-                            <p className="text-sm text-muted-foreground">
-                                No menus yet. Create one to start.
-                            </p>
-                            <Button onClick={() => setCreating(true)}>
+            {menu ? (
+                <MenuBuilder
+                    key={menu.id}
+                    menu={menu}
+                    locations={locations}
+                    sources={sources}
+                    maxDepth={maxDepth}
+                />
+            ) : (
+                <SectionCard>
+                    <EmptyState
+                        icon="menus"
+                        title="No menus yet."
+                        description="Create one to start."
+                        action={
+                            <Button
+                                variant="outline"
+                                onClick={() => setCreating(true)}
+                            >
                                 <Plus />
                                 New menu
                             </Button>
-                        </CardContent>
-                    </Card>
-                )}
-            </div>
+                        }
+                    />
+                </SectionCard>
+            )}
 
             <Dialog open={creating} onOpenChange={setCreating}>
                 <DialogContent>
@@ -266,7 +271,11 @@ function MenuSettingsForm({
                 </Select>
                 <InputError message={errors.location} />
             </div>
-            <Button type="submit" disabled={processing}>
+            <Button
+                type="submit"
+                disabled={processing}
+                className="min-h-10 md:min-h-9"
+            >
                 {menu ? 'Save menu' : 'Create menu'}
             </Button>
         </form>
@@ -334,8 +343,101 @@ function MenuBuilder({
     };
 
     return (
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-            <div className="flex w-full flex-col gap-4 lg:w-80">
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <div className="flex min-w-0 flex-col gap-4">
+                <SectionCard
+                    icon="menus"
+                    title="Structure"
+                    description={`Use the arrows to order and nest items, up to ${maxDepth} levels.`}
+                    actions={
+                        <>
+                            {dirty && (
+                                <StatusBadge tone="warning">
+                                    Unsaved changes
+                                </StatusBadge>
+                            )}
+                            <Button
+                                onClick={save}
+                                disabled={saving}
+                                className="min-h-10 md:min-h-9"
+                            >
+                                Save items
+                            </Button>
+                        </>
+                    }
+                    contentClassName="grid gap-2"
+                >
+                    {itemErrors.length > 0 && (
+                        <div
+                            role="alert"
+                            className="rounded-md bg-danger-soft p-3 text-sm text-danger-text"
+                        >
+                            {itemErrors.map(([key, message]) => (
+                                <p key={key}>{message}</p>
+                            ))}
+                        </div>
+                    )}
+                    {items.length === 0 && (
+                        <EmptyState
+                            icon="menus"
+                            title="This menu is empty."
+                            description="Add entries, terms or links with the panels next to it."
+                            className="py-8"
+                        />
+                    )}
+                    {items.map((item, position) => (
+                        <MenuItemRow
+                            key={item.key}
+                            item={item}
+                            editing={editing === item.key}
+                            onEdit={() =>
+                                setEditing(
+                                    editing === item.key ? null : item.key,
+                                )
+                            }
+                            onChange={(values) => patch(item.key, values)}
+                            onUp={() => change(moveUp(items, position))}
+                            onDown={() => change(moveDown(items, position))}
+                            onIndent={
+                                canIndent(items, position, maxDepth)
+                                    ? () =>
+                                          change(
+                                              indent(items, position, maxDepth),
+                                          )
+                                    : undefined
+                            }
+                            onOutdent={
+                                item.depth > 0
+                                    ? () => change(outdent(items, position))
+                                    : undefined
+                            }
+                            onRemove={() => change(remove(items, position))}
+                        />
+                    ))}
+                </SectionCard>
+
+                <SectionCard
+                    icon="settings"
+                    title="Menu settings"
+                    description="Name this menu and pick where it shows."
+                    footer={
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="mr-auto min-h-10 text-destructive md:min-h-8"
+                            onClick={removeMenu}
+                        >
+                            <Trash2 />
+                            Delete menu
+                        </Button>
+                    }
+                >
+                    <MenuSettingsForm menu={menu} locations={locations} />
+                </SectionCard>
+            </div>
+
+            <div className="flex min-w-0 flex-col gap-4">
                 {[...sources.entries, ...sources.terms].map((source) => (
                     <SourcePicker
                         key={`${sourceType(sources, source)}-${source.name}`}
@@ -366,97 +468,6 @@ function MenuBuilder({
                         ])
                     }
                 />
-            </div>
-
-            <div className="flex min-w-0 flex-1 flex-col gap-4">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Menu settings</CardTitle>
-                    </CardHeader>
-                    <CardContent className="grid gap-4">
-                        <MenuSettingsForm menu={menu} locations={locations} />
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="justify-self-start text-destructive"
-                            onClick={removeMenu}
-                        >
-                            <Trash2 />
-                            Delete menu
-                        </Button>
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-                        <div className="grid gap-1">
-                            <CardTitle>Structure</CardTitle>
-                            <CardDescription>
-                                Use the arrows to order and nest items, up to{' '}
-                                {maxDepth} levels.
-                            </CardDescription>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            {dirty && (
-                                <span className="text-xs text-amber-700">
-                                    Unsaved changes
-                                </span>
-                            )}
-                            <Button onClick={save} disabled={saving}>
-                                Save items
-                            </Button>
-                        </div>
-                    </CardHeader>
-                    <CardContent className="grid gap-2">
-                        {itemErrors.length > 0 && (
-                            <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                                {itemErrors.map(([key, message]) => (
-                                    <p key={key}>{message}</p>
-                                ))}
-                            </div>
-                        )}
-                        {items.length === 0 && (
-                            <p className="py-8 text-center text-sm text-muted-foreground">
-                                This menu is empty. Add entries, terms or links
-                                from the left.
-                            </p>
-                        )}
-                        {items.map((item, position) => (
-                            <MenuItemRow
-                                key={item.key}
-                                item={item}
-                                editing={editing === item.key}
-                                onEdit={() =>
-                                    setEditing(
-                                        editing === item.key ? null : item.key,
-                                    )
-                                }
-                                onChange={(values) => patch(item.key, values)}
-                                onUp={() => change(moveUp(items, position))}
-                                onDown={() => change(moveDown(items, position))}
-                                onIndent={
-                                    canIndent(items, position, maxDepth)
-                                        ? () =>
-                                              change(
-                                                  indent(
-                                                      items,
-                                                      position,
-                                                      maxDepth,
-                                                  ),
-                                              )
-                                        : undefined
-                                }
-                                onOutdent={
-                                    item.depth > 0
-                                        ? () => change(outdent(items, position))
-                                        : undefined
-                                }
-                                onRemove={() => change(remove(items, position))}
-                            />
-                        ))}
-                    </CardContent>
-                </Card>
             </div>
         </div>
     );
@@ -521,66 +532,58 @@ function SourcePicker({
         );
 
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle>{source.label}</CardTitle>
-            </CardHeader>
-            <CardContent className="grid gap-3">
-                {source.items.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                        Nothing published yet.
-                    </p>
-                ) : (
-                    <>
-                        {source.items.length > 8 && (
-                            <Input
-                                type="search"
-                                value={filter}
-                                onChange={(event) =>
-                                    setFilter(event.target.value)
-                                }
-                                placeholder={`Filter ${source.label.toLowerCase()}`}
-                                aria-label={`Filter ${source.label.toLowerCase()}`}
-                            />
-                        )}
-                        <div className="grid max-h-52 gap-2 overflow-y-auto">
-                            {visible.map((item) => (
-                                <label
-                                    key={item.id}
-                                    className="flex items-center gap-2 text-sm"
-                                >
-                                    <Checkbox
-                                        checked={picked.includes(item.id)}
-                                        onCheckedChange={(checked) =>
-                                            toggle(item.id, checked === true)
-                                        }
-                                    />
-                                    <span className="truncate">
-                                        {item.title}
-                                    </span>
-                                </label>
-                            ))}
-                        </div>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={picked.length === 0}
-                            onClick={() => {
-                                onAdd(
-                                    source.items.filter((item) =>
-                                        picked.includes(item.id),
-                                    ),
-                                );
-                                setPicked([]);
-                            }}
-                        >
-                            Add to menu
-                        </Button>
-                    </>
-                )}
-            </CardContent>
-        </Card>
+        <SectionCard title={source.label} contentClassName="grid gap-3">
+            {source.items.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                    Nothing published yet.
+                </p>
+            ) : (
+                <>
+                    {source.items.length > 8 && (
+                        <Input
+                            type="search"
+                            value={filter}
+                            onChange={(event) => setFilter(event.target.value)}
+                            placeholder={`Filter ${source.label.toLowerCase()}`}
+                            aria-label={`Filter ${source.label.toLowerCase()}`}
+                        />
+                    )}
+                    <div className="-mx-2 grid max-h-52 overflow-y-auto">
+                        {visible.map((item) => (
+                            <label
+                                key={item.id}
+                                className="flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-2 text-sm transition-colors hover:bg-muted/50 md:min-h-8"
+                            >
+                                <Checkbox
+                                    checked={picked.includes(item.id)}
+                                    onCheckedChange={(checked) =>
+                                        toggle(item.id, checked === true)
+                                    }
+                                />
+                                <span className="truncate">{item.title}</span>
+                            </label>
+                        ))}
+                    </div>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="min-h-10 md:min-h-8"
+                        disabled={picked.length === 0}
+                        onClick={() => {
+                            onAdd(
+                                source.items.filter((item) =>
+                                    picked.includes(item.id),
+                                ),
+                            );
+                            setPicked([]);
+                        }}
+                    >
+                        Add to menu
+                    </Button>
+                </>
+            )}
+        </SectionCard>
     );
 }
 
@@ -606,35 +609,35 @@ function CustomLinkForm({
     };
 
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle>Custom link</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <form onSubmit={submit} className="grid gap-3">
-                    <div className="grid gap-2">
-                        <Label htmlFor="custom-url">URL</Label>
-                        <Input
-                            id="custom-url"
-                            value={url}
-                            onChange={(event) => setUrl(event.target.value)}
-                            placeholder="https:// or /contact"
-                        />
-                    </div>
-                    <div className="grid gap-2">
-                        <Label htmlFor="custom-label">Link text</Label>
-                        <Input
-                            id="custom-label"
-                            value={label}
-                            onChange={(event) => setLabel(event.target.value)}
-                        />
-                    </div>
-                    <Button type="submit" variant="outline" size="sm">
-                        Add to menu
-                    </Button>
-                </form>
-            </CardContent>
-        </Card>
+        <SectionCard title="Custom link">
+            <form onSubmit={submit} className="grid gap-3">
+                <div className="grid gap-2">
+                    <Label htmlFor="custom-url">URL</Label>
+                    <Input
+                        id="custom-url"
+                        value={url}
+                        onChange={(event) => setUrl(event.target.value)}
+                        placeholder="https:// or /contact"
+                    />
+                </div>
+                <div className="grid gap-2">
+                    <Label htmlFor="custom-label">Link text</Label>
+                    <Input
+                        id="custom-label"
+                        value={label}
+                        onChange={(event) => setLabel(event.target.value)}
+                    />
+                </div>
+                <Button
+                    type="submit"
+                    variant="outline"
+                    size="sm"
+                    className="min-h-10 md:min-h-8"
+                >
+                    Add to menu
+                </Button>
+            </form>
+        </SectionCard>
     );
 }
 
@@ -664,23 +667,18 @@ function MenuItemRow({
 
     return (
         <div
-            className="rounded-md border bg-card"
-            style={{ marginLeft: `${item.depth * 1.5}rem` }}
+            className="ml-[calc(var(--depth)*0.75rem)] min-w-0 rounded-md border bg-card sm:ml-[calc(var(--depth)*1.5rem)]"
+            style={{ '--depth': item.depth } as CSSProperties}
         >
             <div className="flex flex-wrap items-center gap-2 p-2 pl-3">
-                <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                <span className="min-w-0 flex-1 basis-32 truncate text-sm font-medium text-foreground">
                     {name}
                 </span>
                 {!item.visible && (
-                    <Badge
-                        variant="outline"
-                        className="border-amber-200 bg-amber-50 text-amber-700"
-                    >
-                        Hidden
-                    </Badge>
+                    <StatusBadge tone="warning">Hidden</StatusBadge>
                 )}
                 <Badge variant="secondary">{TYPE_LABELS[item.type]}</Badge>
-                <div className="flex items-center">
+                <div className="flex flex-wrap items-center">
                     <IconButton label={`Move ${name} up`} onClick={onUp}>
                         <ChevronUp />
                     </IconButton>
@@ -738,7 +736,7 @@ function MenuItemRow({
                             />
                         </div>
                     )}
-                    <label className="flex items-center gap-2 text-sm sm:col-span-2">
+                    <label className="flex min-h-10 cursor-pointer items-center gap-2 text-sm sm:col-span-2 md:min-h-8">
                         <Checkbox
                             checked={item.open_in_new_tab}
                             onCheckedChange={(checked) =>
@@ -753,6 +751,7 @@ function MenuItemRow({
     );
 }
 
+// Small square icon button used to move and edit menu items.
 function IconButton({
     label,
     onClick,
@@ -762,14 +761,14 @@ function IconButton({
     label: string;
     onClick?: () => void;
     className?: string;
-    children: React.ReactNode;
+    children: ReactNode;
 }) {
     return (
         <Button
             type="button"
             variant="ghost"
             size="icon"
-            className={`size-10 sm:size-8 ${className ?? ''}`}
+            className={cn('size-10 md:size-8', className)}
             onClick={onClick}
             disabled={!onClick}
             aria-label={label}

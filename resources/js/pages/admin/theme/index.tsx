@@ -1,16 +1,13 @@
 import { Head, router } from '@inertiajs/react';
 import { Check } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
-import { activate } from '@/routes/admin/themes';
+    EmptyState,
+    PageHeader,
+    SectionCard,
+    StatusBadge,
+} from '@/components/verso/ui';
+import { activate, index } from '@/routes/admin/themes';
 import { clear } from '@/routes/admin/themes/cache';
 import type { PageCacheInfo, ThemeInfo } from '@/types';
 
@@ -30,70 +27,108 @@ export default function ThemesIndex({ themes, pageCache }: Props) {
     return (
         <>
             <Head title="Themes" />
-            <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                        <h1 className="text-xl font-semibold text-foreground">
-                            Themes
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Choose how your public site looks. Themes live in
-                            the themes folder.
-                        </p>
-                    </div>
-                    <Button variant="outline" onClick={clearCache}>
+            <PageHeader
+                icon="themes"
+                title="Themes"
+                description="Choose how your public site looks. Themes live in the themes folder."
+                actions={
+                    <Button
+                        variant="outline"
+                        onClick={clearCache}
+                        className="min-h-10 md:min-h-9"
+                    >
                         Clear page cache
                     </Button>
-                </div>
+                }
+            />
 
-                <p className="text-sm text-muted-foreground">
+            <div className="mb-4 flex flex-col gap-2 rounded-lg border bg-card px-4 py-3 text-sm shadow-xs sm:flex-row sm:items-center sm:gap-3">
+                <StatusBadge
+                    tone={pageCache.enabled ? 'success' : 'neutral'}
+                    className="self-start sm:self-auto"
+                >
+                    {pageCache.enabled ? 'Cache on' : 'Cache off'}
+                </StatusBadge>
+                <p className="text-muted-foreground">
                     {pageCache.enabled
                         ? `Page cache is on. Pages are kept for ${pageCache.ttl} seconds and refresh when content changes.`
                         : 'Page cache is off.'}
                 </p>
+            </div>
 
+            {themes.length === 0 ? (
+                <SectionCard>
+                    <EmptyState
+                        icon="themes"
+                        title="No themes found."
+                        description="Add a theme to the themes folder to see it here."
+                    />
+                </SectionCard>
+            ) : (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {themes.map((theme) => (
-                        <Card key={theme.slug} className="shadow-xs">
-                            <CardHeader>
-                                <div className="flex items-center justify-between gap-2">
-                                    <CardTitle>{theme.name}</CardTitle>
-                                    {theme.active && (
-                                        <Badge
-                                            variant="secondary"
-                                            className="bg-green-50 text-green-700"
-                                        >
-                                            Active
-                                        </Badge>
-                                    )}
-                                </div>
-                                <CardDescription className="tabular-nums">
-                                    Version {theme.version}
-                                    {theme.author !== '' &&
-                                        ` · ${theme.author}`}
-                                </CardDescription>
-                            </CardHeader>
-                            <CardContent className="flex-1 text-sm text-muted-foreground">
-                                {theme.description || 'No description.'}
-                            </CardContent>
-                            <CardFooter>
-                                {theme.active ? (
-                                    <Button variant="ghost" disabled>
-                                        <Check />
-                                        In use
-                                    </Button>
-                                ) : (
-                                    <Button
-                                        onClick={() => activateTheme(theme)}
-                                    >
-                                        Activate
-                                    </Button>
-                                )}
-                            </CardFooter>
-                        </Card>
+                        <ThemeCard
+                            key={theme.slug}
+                            theme={theme}
+                            onActivate={() => activateTheme(theme)}
+                        />
                     ))}
                 </div>
-            </div>
+            )}
         </>
     );
 }
+
+// One theme with its details and the activate button.
+function ThemeCard({
+    theme,
+    onActivate,
+}: {
+    theme: ThemeInfo;
+    onActivate: () => void;
+}) {
+    return (
+        <article className="flex min-w-0 flex-col rounded-lg border bg-card shadow-xs">
+            <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
+                <div className="flex items-start justify-between gap-2">
+                    <h2 className="min-w-0 text-sm font-semibold break-words text-foreground">
+                        {theme.name}
+                    </h2>
+                    {theme.active && (
+                        <StatusBadge tone="success">Active</StatusBadge>
+                    )}
+                </div>
+                <p className="text-xs text-muted-foreground tabular-nums">
+                    Version {theme.version}
+                    {theme.author !== '' && ` · ${theme.author}`}
+                </p>
+                <p className="text-sm text-body">
+                    {theme.description || 'No description.'}
+                </p>
+            </div>
+            <div className="flex items-center rounded-b-lg border-t bg-muted/40 px-4 py-3 sm:px-5">
+                {theme.active ? (
+                    <Button
+                        variant="ghost"
+                        disabled
+                        className="min-h-10 md:min-h-9"
+                    >
+                        <Check />
+                        In use
+                    </Button>
+                ) : (
+                    <Button
+                        onClick={onActivate}
+                        className="min-h-10 md:min-h-9"
+                    >
+                        Activate
+                    </Button>
+                )}
+            </div>
+        </article>
+    );
+}
+
+ThemesIndex.layout = {
+    breadcrumbs: [{ title: 'Themes', href: index() }],
+};
