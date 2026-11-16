@@ -235,6 +235,7 @@ it('stores SEO meta from Yoast and Rank Math', function () {
         'title' => 'A Weekend in Lisbon - Harbourlight Journal',
         'description' => 'Two slow days in Lisbon: trams, fado and the best custard tarts in Belém.',
         'focus_keyword' => 'lisbon weekend',
+        'og_image' => Storage::disk('public')->url('uploads/2024/03/tram-28-alfama.jpg'),
     ])
         ->and(importedEntry(11)->meta['seo'])->toMatchArray([
             'title' => 'Coffee Along the Douro - Porto coffee guide',

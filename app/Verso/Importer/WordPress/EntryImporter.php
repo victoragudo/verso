@@ -158,6 +158,10 @@ class EntryImporter
 
         $seo = $this->seo->map($item, $item->title);
 
+        if (is_string($seo['og_image'] ?? null)) {
+            $seo['og_image'] = $state->media->byUrl($seo['og_image'])->url ?? $seo['og_image'];
+        }
+
         if ($seo !== []) {
             $meta['seo'] = [...(is_array($meta['seo'] ?? null) ? $meta['seo'] : []), ...$seo];
         }
