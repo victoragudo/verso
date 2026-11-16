@@ -44,6 +44,9 @@ return [
         // Longest slug allowed for entries and terms.
         'slug_max_length' => (int) env('VERSO_SLUG_MAX_LENGTH', 190),
 
+        // Longest excerpt allowed, in characters.
+        'excerpt_max_length' => (int) env('VERSO_EXCERPT_MAX_LENGTH', 1000),
+
         // Top level page slugs that would clash with public routes.
         'reserved_slugs' => ['admin', 'blog', 'category', 'tag', 'search', 'feed', 'sitemap.xml', 'robots.txt', 'img', 'login', 'register', 'settings', 'dashboard'],
 

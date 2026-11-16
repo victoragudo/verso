@@ -1,0 +1,142 @@
+<?php
+
+namespace App\Verso\Content\Http\Requests;
+
+use App\Models\User;
+use App\Verso\Content\ContentType;
+use App\Verso\Content\Enums\EntryStatus;
+use App\Verso\Content\Models\Entry;
+use App\Verso\Content\Models\Term;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
+
+// Validates the entry editor form for create and update.
+class EntryRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        $entry = $this->entry();
+
+        return $entry === null
+            ? $this->user()?->can('create', Entry::class) ?? false
+            : $this->user()?->can('update', $entry) ?? false;
+    }
+
+    /**
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        $type = $this->contentType();
+
+        return [
+            'title' => ['required', 'string', 'max:255'],
+            'slug' => ['nullable', 'string', 'max:'.(int) config('verso.content.slug_max_length')],
+            'status' => ['required', Rule::in(array_map(fn (EntryStatus $status) => $status->value, $this->allowedStatuses()))],
+            'published_at' => ['nullable', 'date', Rule::requiredIf($this->input('status') === EntryStatus::Scheduled->value)],
+            'excerpt' => ['nullable', 'string', 'max:'.(int) config('verso.content.excerpt_max_length')],
+            'blocks' => ['nullable', 'array'],
+            'blocks.*.id' => ['required', 'string', 'max:64'],
+            'blocks.*.type' => ['required', 'string', 'max:64'],
+            'blocks.*.attrs' => ['nullable', 'array'],
+            'blocks.*.content' => ['nullable', 'string'],
+            'blocks.*.children' => ['nullable', 'array'],
+            'parent_id' => $type->hierarchical
+                ? ['nullable', 'integer', Rule::exists(Entry::class, 'id')->where('type', $type->name)->whereNull('deleted_at')]
+                : ['prohibited'],
+            'menu_order' => ['nullable', 'integer'],
+            'meta' => ['nullable', 'array'],
+            'terms' => ['nullable', 'array'],
+            'terms.*' => ['nullable', 'array'],
+            'terms.*.*' => ['integer', Rule::exists(Term::class, 'id')],
+        ];
+    }
+
+    // Checks that need other fields: a scheduled date must be in the future and parents must not loop.
+    /** @return list<callable(Validator): void> */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($this->input('status') === EntryStatus::Scheduled->value && $this->date('published_at')?->isPast()) {
+                    $validator->errors()->add('published_at', 'The scheduled date must be in the future.');
+                }
+
+                $parentId = $this->integer('parent_id');
+
+                if ($parentId === 0 || $validator->errors()->has('parent_id')) {
+                    return;
+                }
+
+                $entry = $this->entry() ?? new Entry(['type' => $this->contentType()->name]);
+
+                if (! $entry->canHaveParent(Entry::query()->find($parentId))) {
+                    $validator->errors()->add('parent_id', 'This page cannot be placed under that parent.');
+                }
+            },
+        ];
+    }
+
+    /**
+     * Statuses this user may pick. Users without the publish capability can only save drafts.
+     *
+     * @return list<EntryStatus>
+     */
+    public function allowedStatuses(): array
+    {
+        /** @var User|null $user */
+        $user = $this->user();
+        $entry = $this->entry();
+        $canPublish = $user !== null && ($entry === null ? $user->can('publish', Entry::class) : $user->can('publish', $entry));
+
+        return $canPublish ? EntryStatus::editable() : [EntryStatus::Draft];
+    }
+
+    /**
+     * The clean data for the CreateEntry and UpdateEntry actions.
+     *
+     * @return array{title: string, slug: string|null, status: string, published_at: string|null, excerpt: string|null, blocks: list<array<string, mixed>>, parent_id: int|null, menu_order: int, meta: array<string, mixed>, terms: array<string, list<int>>}
+     */
+    public function entryData(): array
+    {
+        /** @var list<array<string, mixed>> $blocks */
+        $blocks = array_values((array) $this->validated('blocks', []));
+        /** @var array<string, mixed> $meta */
+        $meta = (array) $this->validated('meta', []);
+
+        $terms = [];
+        foreach ((array) $this->validated('terms', []) as $taxonomy => $ids) {
+            $terms[(string) $taxonomy] = array_values(array_map(intval(...), (array) $ids));
+        }
+
+        return [
+            'title' => (string) $this->validated('title'),
+            'slug' => $this->filled('slug') ? (string) $this->validated('slug') : null,
+            'status' => (string) $this->validated('status'),
+            'published_at' => $this->filled('published_at') ? (string) $this->validated('published_at') : null,
+            'excerpt' => $this->filled('excerpt') ? (string) $this->validated('excerpt') : null,
+            'blocks' => $blocks,
+            'parent_id' => $this->filled('parent_id') ? $this->integer('parent_id') : null,
+            'menu_order' => $this->integer('menu_order'),
+            'meta' => $meta,
+            'terms' => $terms,
+        ];
+    }
+
+    public function contentType(): ContentType
+    {
+        /** @var ContentType $type */
+        $type = $this->route('contentType');
+
+        return $type;
+    }
+
+    public function entry(): ?Entry
+    {
+        $entry = $this->route('entry');
+
+        return $entry instanceof Entry ? $entry : null;
+    }
+}

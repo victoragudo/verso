@@ -11,6 +11,7 @@ final readonly class DashboardStat
 {
     /**
      * @param  Closure(): int  $count
+     * @param  array<string, mixed>  $parameters
      */
     public function __construct(
         public string $key,
@@ -18,7 +19,8 @@ final readonly class DashboardStat
         public Closure $count,
         public int $order = 100,
         public ?Capability $capability = null,
-        public ?string $href = null,
+        public ?string $route = null,
+        public array $parameters = [],
     ) {}
 
     public function visibleTo(User $user): bool
@@ -35,7 +37,7 @@ final readonly class DashboardStat
             'key' => $this->key,
             'label' => $this->label,
             'value' => ($this->count)(),
-            'href' => $this->href,
+            'href' => $this->route === null ? null : route($this->route, $this->parameters, false),
         ];
     }
 }
