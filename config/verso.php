@@ -92,6 +92,9 @@ return [
         'author_role' => env('VERSO_IMPORT_AUTHOR_ROLE', 'author'),
         'password_length' => (int) env('VERSO_IMPORT_PASSWORD_LENGTH', 32),
 
+        // Email domain for imported authors that have no email address.
+        'fallback_email_domain' => env('VERSO_IMPORT_FALLBACK_EMAIL_DOMAIN', 'imported.invalid'),
+
         // Text used for the %%sep%% and %sep% variables in Yoast and Rank Math titles.
         'seo_separator' => env('VERSO_IMPORT_SEO_SEPARATOR', '-'),
 
