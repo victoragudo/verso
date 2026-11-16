@@ -1,0 +1,20 @@
+<?php
+
+namespace {{ namespace }};
+
+use App\Verso\Plugins\PluginServiceProvider;
+
+// Boots the {{ name }} plugin.
+class {{ class }}ServiceProvider extends PluginServiceProvider
+{
+    public function register(): void
+    {
+        //
+    }
+
+    public function boot(): void
+    {
+        // Add blocks with $this->registerBlock(), filters with $this->addFilter()
+        // and admin links with $this->addNavItem().
+    }
+}

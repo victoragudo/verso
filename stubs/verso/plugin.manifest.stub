@@ -1,0 +1,15 @@
+{
+    "name": "{{ name }}",
+    "slug": "{{ slug }}",
+    "version": "0.1.0",
+    "description": "{{ description }}",
+    "author": "{{ author }}",
+    "provider": "{{ namespace_json }}\\{{ class }}ServiceProvider",
+    "requires": "{{ requires }}",
+    "permissions": [],
+    "autoload": {
+        "psr-4": {
+            "{{ namespace_json }}\\": "src/"
+        }
+    }
+}

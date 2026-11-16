@@ -1,0 +1,138 @@
+<?php
+
+use App\Blocks\PullQuoteBlock;
+use App\Verso\Plugins\Contracts\PluginBlock;
+use App\Verso\Plugins\PluginManifest;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
+use Tests\Support\PluginFixtures;
+
+beforeEach(function () {
+    $this->sandbox = storage_path('framework/testing/generators-'.Str::lower(Str::random(8)));
+    config([
+        'verso.plugins.paths' => [$this->sandbox.'/plugins'],
+        'verso.generators.themes_path' => $this->sandbox.'/themes',
+        'verso.generators.blocks_path' => $this->sandbox.'/app/Blocks',
+        'verso.generators.blocks_namespace' => 'App\\Blocks',
+    ]);
+});
+
+afterEach(function () {
+    File::deleteDirectory($this->sandbox);
+});
+
+it('creates a plugin that Verso can discover and enable', function () {
+    $this->artisan('verso:make-plugin', ['name' => 'Harbor Weather', '--description' => 'Shows the sea forecast.', '--author' => 'Inês Duarte'])
+        ->expectsOutputToContain('plugins/harbor-weather/verso.json')
+        ->assertSuccessful();
+
+    $folder = $this->sandbox.'/plugins/harbor-weather';
+    $manifest = PluginManifest::fromFile($folder.'/verso.json');
+
+    expect($manifest->name)->toBe('Harbor Weather')
+        ->and($manifest->description)->toBe('Shows the sea forecast.')
+        ->and($manifest->provider)->toBe('Verso\\Plugins\\HarborWeather\\HarborWeatherServiceProvider')
+        ->and($manifest->requires)->toBe('^0.1')
+        ->and($manifest->supports(config('verso.version')))->toBeTrue()
+        ->and(File::get($folder.'/README.md'))->toContain('# Harbor Weather')
+        ->and(File::exists($folder.'/src/HarborWeatherServiceProvider.php'))->toBeTrue();
+
+    $plugins = PluginFixtures::use($this->sandbox.'/plugins');
+
+    expect($plugins->enable('harbor-weather')->enabled)->toBeTrue();
+});
+
+it('refuses to overwrite a plugin without --force', function () {
+    $this->artisan('verso:make-plugin', ['name' => 'Tide Tables'])->assertSuccessful();
+    File::put($this->sandbox.'/plugins/tide-tables/verso.json', '{"edited": true}');
+
+    $this->artisan('verso:make-plugin', ['name' => 'Tide Tables'])
+        ->expectsOutputToContain('already exists')
+        ->assertFailed();
+
+    expect(File::get($this->sandbox.'/plugins/tide-tables/verso.json'))->toBe('{"edited": true}');
+
+    $this->artisan('verso:make-plugin', ['name' => 'Tide Tables', '--force' => true])->assertSuccessful();
+
+    expect(File::get($this->sandbox.'/plugins/tide-tables/verso.json'))->toContain('"name": "Tide Tables"');
+});
+
+it('rejects plugin names without letters or numbers', function () {
+    $this->artisan('verso:make-plugin', ['name' => '!!!'])->assertFailed();
+
+    expect(File::exists($this->sandbox.'/plugins'))->toBeFalse();
+});
+
+it('creates a block class in the app', function () {
+    $this->artisan('verso:make-block', ['name' => 'Pull Quote'])->assertSuccessful();
+
+    $file = $this->sandbox.'/app/Blocks/PullQuoteBlock.php';
+    $source = File::get($file);
+
+    expect($source)->toContain('namespace App\\Blocks;')
+        ->toContain('class PullQuoteBlock implements PluginBlock')
+        ->toContain("return 'pull-quote';")
+        ->toContain("return 'Pull Quote';");
+
+    require_once $file;
+    $block = new PullQuoteBlock;
+
+    expect($block)->toBeInstanceOf(PluginBlock::class)
+        ->and($block->render(['type' => 'pull-quote', 'content' => 'Less, but better <3']))
+        ->toBe('<div class="block-pull-quote">Less, but better &lt;3</div>');
+});
+
+it('creates a block inside a plugin', function () {
+    $this->artisan('verso:make-plugin', ['name' => 'Recipe Cards'])->assertSuccessful();
+    PluginFixtures::use($this->sandbox.'/plugins');
+
+    $this->artisan('verso:make-block', ['name' => 'Ingredient List', '--plugin' => 'recipe-cards'])->assertSuccessful();
+
+    expect(File::get($this->sandbox.'/plugins/recipe-cards/src/Blocks/IngredientListBlock.php'))
+        ->toContain('namespace Verso\\Plugins\\RecipeCards\\Blocks;');
+});
+
+it('fails for an unknown plugin', function () {
+    $this->artisan('verso:make-block', ['name' => 'Ingredient List', '--plugin' => 'cookbook'])
+        ->expectsOutputToContain('was not found')
+        ->assertFailed();
+});
+
+it('rejects block names without letters or numbers', function () {
+    $this->artisan('verso:make-block', ['name' => '---'])->assertFailed();
+});
+
+it('creates a theme with every required view', function () {
+    $this->artisan('verso:make-theme', ['name' => 'Harbor', '--description' => 'A calm theme for travel writers.'])->assertSuccessful();
+
+    $folder = $this->sandbox.'/themes/harbor';
+    $manifest = json_decode(File::get($folder.'/theme.json'), true);
+
+    expect($manifest)->toMatchArray(['name' => 'Harbor', 'slug' => 'harbor', 'description' => 'A calm theme for travel writers.']);
+
+    foreach (['layouts/app', 'home', 'entry', 'archive', 'taxonomy', 'search', '404'] as $view) {
+        expect(File::exists($folder."/views/{$view}.blade.php"))->toBeTrue();
+    }
+
+    expect(File::get($folder.'/views/layouts/app.blade.php'))->toContain('class="theme-harbor"')->toContain("@yield('content')");
+});
+
+it('renders the generated theme views', function () {
+    $this->artisan('verso:make-theme', ['name' => 'Lighthouse'])->assertSuccessful();
+    view()->replaceNamespace('theme', [$this->sandbox.'/themes/lighthouse/views']);
+
+    $html = view('theme::404')->render();
+
+    expect($html)->toContain('<h1>Page not found</h1>')->toContain('class="theme-lighthouse"');
+});
+
+it('refuses to overwrite a theme without --force', function () {
+    $this->artisan('verso:make-theme', ['name' => 'Harbor'])->assertSuccessful();
+
+    $this->artisan('verso:make-theme', ['name' => 'Harbor'])->assertFailed();
+    $this->artisan('verso:make-theme', ['name' => 'Harbor', '--force' => true])->assertSuccessful();
+});
+
+it('rejects theme names without letters or numbers', function () {
+    $this->artisan('verso:make-theme', ['name' => '???'])->assertFailed();
+});

@@ -84,4 +84,13 @@ return [
         'max_per_page' => (int) env('VERSO_API_MAX_PER_PAGE', 100),
     ],
 
+    'generators' => [
+        // Folder where verso:make-theme writes new themes.
+        'themes_path' => env('VERSO_THEMES_PATH', base_path('themes')),
+
+        // Folder and namespace where verso:make-block writes blocks that do not belong to a plugin.
+        'blocks_path' => app_path('Blocks'),
+        'blocks_namespace' => 'App\\Blocks',
+    ],
+
 ];

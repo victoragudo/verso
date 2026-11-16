@@ -1,0 +1,8 @@
+# {{ name }}
+
+{{ description }}
+
+## Install
+
+1. Keep this folder in `plugins/{{ slug }}`.
+2. Open the admin, go to Plugins and enable {{ name }}.
