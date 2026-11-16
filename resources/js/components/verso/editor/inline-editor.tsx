@@ -1,0 +1,153 @@
+import Placeholder from '@tiptap/extension-placeholder';
+import {
+    type Editor,
+    EditorContent,
+    Extension,
+    Node,
+    useEditor,
+} from '@tiptap/react';
+import StarterKit from '@tiptap/starter-kit';
+import { useEffect, useRef } from 'react';
+import { cn } from '@/lib/utils';
+
+// How the text is shaped: one line, several paragraphs or a list.
+export type InlineEditorVariant = 'line' | 'paragraphs' | 'list';
+
+// Keys the parent can handle. Return true when the key was used.
+export type InlineEditorKeys = {
+    onEnter?: () => boolean;
+    onBackspaceEmpty?: () => boolean;
+    onArrowUp?: () => boolean;
+    onArrowDown?: () => boolean;
+    onEscape?: () => boolean;
+};
+
+export type InlineEditorProps = InlineEditorKeys & {
+    html: string;
+    onChange: (html: string) => void;
+    variant?: InlineEditorVariant;
+    placeholder?: string;
+    autoFocus?: boolean;
+    className?: string;
+    label: string;
+    onFocus?: (editor: Editor) => void;
+};
+
+const DOCUMENT_CONTENT: Record<InlineEditorVariant, string> = {
+    line: 'paragraph',
+    paragraphs: 'paragraph+',
+    list: '(bulletList | orderedList)',
+};
+
+// Inner HTML of the single paragraph used by one line editors.
+function unwrapParagraph(html: string): string {
+    const match = html.match(/^<p>([\s\S]*)<\/p>$/);
+
+    return match ? match[1] : html;
+}
+
+// A small Tiptap editor for the text of one block, with inline marks only.
+export function InlineEditor({
+    html,
+    onChange,
+    variant = 'line',
+    placeholder,
+    autoFocus = false,
+    className,
+    label,
+    onFocus,
+    ...keys
+}: InlineEditorProps) {
+    const keysRef = useRef<InlineEditorKeys>(keys);
+    const changeRef = useRef(onChange);
+    const focusRef = useRef(onFocus);
+
+    useEffect(() => {
+        keysRef.current = keys;
+        changeRef.current = onChange;
+        focusRef.current = onFocus;
+    });
+
+    const editor = useEditor({
+        immediatelyRender: false,
+        extensions: [
+            Node.create({
+                name: 'doc',
+                topNode: true,
+                content: DOCUMENT_CONTENT[variant],
+            }),
+            StarterKit.configure({
+                document: false,
+                heading: false,
+                blockquote: false,
+                codeBlock: false,
+                horizontalRule: false,
+                dropcursor: false,
+                gapcursor: false,
+                trailingNode: false,
+                bulletList: variant === 'list' ? {} : false,
+                orderedList: variant === 'list' ? {} : false,
+                listItem: variant === 'list' ? {} : false,
+                listKeymap: variant === 'list' ? {} : false,
+                link: {
+                    openOnClick: false,
+                    autolink: true,
+                    HTMLAttributes: { target: null, rel: null },
+                },
+            }),
+            Placeholder.configure({ placeholder: placeholder ?? '' }),
+            Extension.create({
+                name: 'versoBlockKeys',
+                addKeyboardShortcuts() {
+                    return {
+                        Enter: () =>
+                            variant === 'line' &&
+                            (keysRef.current.onEnter?.() ?? false),
+                        Backspace: ({ editor: current }) =>
+                            current.isEmpty &&
+                            (keysRef.current.onBackspaceEmpty?.() ?? false),
+                        ArrowUp: () => keysRef.current.onArrowUp?.() ?? false,
+                        ArrowDown: () =>
+                            keysRef.current.onArrowDown?.() ?? false,
+                        Escape: () => keysRef.current.onEscape?.() ?? false,
+                    };
+                },
+            }),
+        ],
+        content: html,
+        editorProps: {
+            attributes: {
+                'aria-label': label,
+                role: 'textbox',
+                'aria-multiline': variant === 'line' ? 'false' : 'true',
+                class: 'outline-none',
+            },
+        },
+        onUpdate: ({ editor: current }) => {
+            const output = current.isEmpty ? '' : current.getHTML();
+
+            changeRef.current(
+                variant === 'line' ? unwrapParagraph(output) : output,
+            );
+        },
+        onFocus: ({ editor: current }) => focusRef.current?.(current),
+    });
+
+    useEffect(() => {
+        if (editor && autoFocus) {
+            editor.commands.focus('end');
+        }
+    }, [editor, autoFocus]);
+
+    return (
+        <EditorContent
+            editor={editor}
+            className={cn(
+                'min-h-7 w-full break-words [&_.is-editor-empty:first-child]:before:pointer-events-none [&_.is-editor-empty:first-child]:before:float-left [&_.is-editor-empty:first-child]:before:h-0 [&_.is-editor-empty:first-child]:before:text-zinc-400 [&_.is-editor-empty:first-child]:before:content-[attr(data-placeholder)] [&_a]:text-blue-600 [&_a]:underline [&_code]:rounded [&_code]:bg-zinc-100 [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.9em] dark:[&_code]:bg-zinc-800',
+                className,
+            )}
+        />
+    );
+}
+
+export default InlineEditor;

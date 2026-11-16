@@ -5,6 +5,26 @@ return [
     // Verso version, used by plugins to check compatibility.
     'version' => '0.1.0',
 
+    'editor' => [
+        // URL schemes allowed in links, images, videos and buttons. Relative URLs are always allowed.
+        'allowed_url_schemes' => ['http', 'https', 'mailto', 'tel'],
+
+        // Capability a user needs to save raw HTML blocks.
+        'html_capability' => env('VERSO_EDITOR_HTML_CAPABILITY', 'manage_settings'),
+
+        // Most blocks one entry can hold, counting nested blocks.
+        'max_blocks' => (int) env('VERSO_EDITOR_MAX_BLOCKS', 2000),
+
+        // How deep blocks can be nested (columns inside an entry count as one level).
+        'max_depth' => (int) env('VERSO_EDITOR_MAX_DEPTH', 4),
+
+        // Privacy friendly players used by the embed block.
+        'embed' => [
+            'youtube_url' => env('VERSO_EMBED_YOUTUBE_URL', 'https://www.youtube-nocookie.com/embed/'),
+            'vimeo_url' => env('VERSO_EMBED_VIMEO_URL', 'https://player.vimeo.com/video/'),
+        ],
+    ],
+
     'users' => [
         // Role given to new users. The first registered user is always an admin.
         'default_role' => env('VERSO_DEFAULT_ROLE', 'subscriber'),
