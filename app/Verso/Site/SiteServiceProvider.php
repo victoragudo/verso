@@ -57,5 +57,6 @@ class SiteServiceProvider extends ServiceProvider
     protected function registerAdminNav(): void
     {
         AdminNav::add(new NavItem(key: 'site.settings', label: 'Settings', route: 'admin.site.settings.edit', icon: 'settings', order: 90, capability: Capability::ManageSettings));
+        AdminNav::add(new NavItem(key: 'site.redirects', label: 'Redirects', route: 'admin.site.redirects.index', icon: 'signpost', order: 92, capability: Capability::ManageSettings));
     }
 }

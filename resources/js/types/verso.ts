@@ -135,3 +135,13 @@ export type EntrySeoFields = {
     noindex: boolean;
     og_image: string | null;
 };
+
+// One row of the redirects admin list.
+export type RedirectRow = {
+    id: number;
+    from_path: string;
+    to_path: string;
+    status_code: number;
+    hits: number;
+    created_at: string | null;
+};
