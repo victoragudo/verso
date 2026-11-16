@@ -21,7 +21,7 @@ it('imports a file and prints a summary', function () {
             ['Terms', 6, 0, 1, 0],
             ['Media', 0, 0, 0, 3],
             ['Entries', 8, 0, 2, 0],
-            ['Comments', 0, 0, 4, 0],
+            ['Comments', 2, 0, 2, 0],
             ['Redirects', 12, 0, 0, 0],
         ])
         ->expectsOutputToContain('some items failed')

@@ -26,7 +26,7 @@ it('ignores ids that are not numbers', function () {
 });
 
 it('only works on the home path', function () {
-    $this->get('/blog?p=10')->assertNotFound();
+    $this->get('/harbour-tours?p=10')->assertNotFound();
 });
 
 it('ignores unsafe methods', function () {

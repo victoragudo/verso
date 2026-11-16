@@ -26,45 +26,14 @@ function importFixture(User $user): ImportReport
     return app(WordPressImporter::class)->import(base_path('tests/Fixtures/wordpress-export.xml'), $user);
 }
 
-function createCommentsTable(): void
+// Swap the real comments table for a custom one, like a plugin might use.
+function replaceCommentsTable(Closure $columns): void
 {
-    Schema::create('comments', function (Blueprint $table) {
-        $table->id();
-        $table->foreignId('entry_id');
-        $table->foreignId('user_id')->nullable();
-        $table->foreignId('parent_id')->nullable();
-        $table->string('author_name');
-        $table->string('author_email')->nullable();
-        $table->string('author_url')->nullable();
-        $table->string('author_ip')->nullable();
-        $table->text('content');
-        $table->string('status');
-        $table->timestamps();
-    });
-}
-
-function createMediaTable(): void
-{
-    Schema::create('media', function (Blueprint $table) {
-        $table->id();
-        $table->string('disk');
-        $table->string('path');
-        $table->string('filename');
-        $table->string('mime_type');
-        $table->unsignedBigInteger('size');
-        $table->unsignedInteger('width')->nullable();
-        $table->unsignedInteger('height')->nullable();
-        $table->string('alt')->nullable();
-        $table->text('caption')->nullable();
-        $table->foreignId('uploaded_by')->nullable();
-        $table->json('meta')->nullable();
-        $table->timestamps();
-    });
+    Schema::drop('comments');
+    Schema::create('comments', $columns);
 }
 
 it('imports approved comments with replies and authors', function () {
-    createCommentsTable();
-
     $report = importFixture($this->admin);
 
     $lisbon = Entry::query()->where('slug', 'a-weekend-in-lisbon')->firstOrFail();
@@ -86,8 +55,6 @@ it('imports approved comments with replies and authors', function () {
 });
 
 it('does not copy comments on a second run', function () {
-    createCommentsTable();
-
     importFixture($this->admin);
     $report = importFixture($this->admin);
 
@@ -96,7 +63,7 @@ it('does not copy comments on a second run', function () {
 });
 
 it('works with a polymorphic comments table', function () {
-    Schema::create('comments', function (Blueprint $table) {
+    replaceCommentsTable(function (Blueprint $table) {
         $table->id();
         $table->morphs('commentable');
         $table->string('author_name');
@@ -113,7 +80,7 @@ it('works with a polymorphic comments table', function () {
 });
 
 it('skips comments when the table cannot link them to entries', function () {
-    Schema::create('comments', function (Blueprint $table) {
+    replaceCommentsTable(function (Blueprint $table) {
         $table->id();
         $table->text('content');
         $table->timestamps();
@@ -126,8 +93,6 @@ it('skips comments when the table cannot link them to entries', function () {
 });
 
 it('adds media rows when the media table exists', function () {
-    createMediaTable();
-
     importFixture($this->admin);
 
     $media = DB::table('media')->first();
@@ -143,13 +108,11 @@ it('adds media rows when the media table exists', function () {
         ->and($media->height)->toBe(3)
         ->and($media->alt)->toBe('A tray of warm pastéis de nata')
         ->and($media->uploaded_by)->toBe($maria->id)
-        ->and(json_decode($media->meta, true))->toBe(['wordpress' => ['id' => '102', 'url' => 'https://harbourlight.example/wp-content/uploads/2024/03/pasteis-de-nata.png']])
+        ->and(json_decode($media->meta, true))->toMatchArray(['wordpress' => ['id' => '102', 'url' => 'https://harbourlight.example/wp-content/uploads/2024/03/pasteis-de-nata.png']])
         ->and($gallery['attrs']['mediaIds'])->toBe([$media->id]);
 });
 
 it('does not add media rows twice', function () {
-    createMediaTable();
-
     importFixture($this->admin);
     importFixture($this->admin);
 

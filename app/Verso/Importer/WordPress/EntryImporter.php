@@ -12,6 +12,7 @@ use App\Verso\Importer\Support\ImportReport;
 use App\Verso\Importer\Support\SeoMetaMapper;
 use App\Verso\Importer\Support\WordPressDates;
 use App\Verso\Importer\Wxr\WxrItem;
+use App\Verso\Site\Seo\EntrySeo;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 
@@ -163,7 +164,8 @@ class EntryImporter
         }
 
         if ($seo !== []) {
-            $meta['seo'] = [...(is_array($meta['seo'] ?? null) ? $meta['seo'] : []), ...$seo];
+            $merged = [...(is_array($meta['seo'] ?? null) ? $meta['seo'] : []), ...$seo];
+            $meta['seo'] = EntrySeo::fromArray($merged)->toArray();
         }
 
         $thumbnailId = (int) $item->metaValue('_thumbnail_id');

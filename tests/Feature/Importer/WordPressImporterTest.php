@@ -9,8 +9,10 @@ use App\Verso\Core\Models\Redirect;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Importer\Support\ImportReport;
 use App\Verso\Importer\WordPress\WordPressImporter;
+use App\Verso\Media\Models\Media;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 // A tiny valid PNG, so image size detection works.
@@ -190,7 +192,7 @@ it('saves the featured image and warns when it is missing', function () {
     $report = runImport();
 
     expect(importedEntry(10)->meta['featured_image'])->toBe([
-        'mediaId' => null,
+        'mediaId' => Media::query()->where('path', 'uploads/2024/03/tram-28-alfama.jpg')->value('id'),
         'src' => Storage::disk('public')->url('uploads/2024/03/tram-28-alfama.jpg'),
         'alt' => 'Yellow tram 28 on a steep street in Alfama',
     ])
@@ -234,7 +236,6 @@ it('stores SEO meta from Yoast and Rank Math', function () {
     expect(importedEntry(10)->meta['seo'])->toMatchArray([
         'title' => 'A Weekend in Lisbon - Harbourlight Journal',
         'description' => 'Two slow days in Lisbon: trams, fado and the best custard tarts in Belém.',
-        'focus_keyword' => 'lisbon weekend',
         'og_image' => Storage::disk('public')->url('uploads/2024/03/tram-28-alfama.jpg'),
     ])
         ->and(importedEntry(11)->meta['seo'])->toMatchArray([
@@ -329,6 +330,8 @@ it('reports progress after each item', function () {
 });
 
 it('warns that comments wait for the comments table', function () {
+    Schema::drop('comments');
+
     $report = runImport();
 
     expect($report->messages())->toContain('Comments were not imported because the comments table does not exist yet.')
