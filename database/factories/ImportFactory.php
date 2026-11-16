@@ -41,7 +41,14 @@ class ImportFactory extends Factory
             'started_at' => now()->subMinutes(2),
             'finished_at' => now(),
             'processed' => 12,
-            'report' => ['counts' => ['posts' => ['created' => 8]], 'messages' => []],
+            'report' => [
+                'rows' => [
+                    ['kind' => 'authors', 'created' => 2, 'updated' => 0, 'skipped' => 0, 'failed' => 0],
+                    ['kind' => 'entries', 'created' => 8, 'updated' => 0, 'skipped' => 2, 'failed' => 0],
+                ],
+                'messages' => ['The featured image of "Grilled Sardines with Peppers" (attachment 999) was not imported.'],
+                'dropped_messages' => 0,
+            ],
         ]);
     }
 

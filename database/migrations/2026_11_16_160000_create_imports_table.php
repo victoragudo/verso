@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('original_name');
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
             $table->unsignedInteger('processed')->default(0);
+            $table->unsignedInteger('total')->nullable();
             $table->json('report')->nullable();
             $table->text('error')->nullable();
             $table->timestamp('started_at')->nullable();

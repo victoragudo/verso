@@ -74,3 +74,19 @@ it('knows which statuses are final', function (ImportStatus $status, bool $finis
 it('has readable status labels', function () {
     expect(ImportStatus::Completed->label())->toBe('Completed');
 });
+
+it('stores the total when it starts', function () {
+    $import = Import::factory()->create(['processed' => 5]);
+
+    $import->markRunning(240);
+
+    expect($import->fresh()->total)->toBe(240)
+        ->and($import->fresh()->processed)->toBe(0);
+});
+
+it('works out how far a run is', function () {
+    expect(Import::factory()->running()->make(['total' => 200, 'processed' => 50])->percentDone())->toBe(25)
+        ->and(Import::factory()->running()->make(['total' => 3, 'processed' => 2])->percentDone())->toBe(66)
+        ->and(Import::factory()->running()->make(['total' => null, 'processed' => 9])->percentDone())->toBeNull()
+        ->and(Import::factory()->completed()->make(['total' => null])->percentDone())->toBe(100);
+});

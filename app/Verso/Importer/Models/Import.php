@@ -25,6 +25,7 @@ use LogicException;
  * @property string $original_name
  * @property int|null $user_id
  * @property int $processed
+ * @property int|null $total
  * @property array<string, mixed>|null $report
  * @property string|null $error
  * @property CarbonInterface|null $started_at
@@ -57,6 +58,7 @@ class Import extends Model
             'status' => ImportStatus::class,
             'report' => 'array',
             'processed' => 'integer',
+            'total' => 'integer',
             'started_at' => 'datetime',
             'finished_at' => 'datetime',
         ];
@@ -69,7 +71,7 @@ class Import extends Model
     }
 
     // Mark the run as started. A finished run cannot start again.
-    public function markRunning(): static
+    public function markRunning(?int $total = null): static
     {
         if ($this->status->isFinished()) {
             throw new LogicException('This import has already finished.');
@@ -77,6 +79,8 @@ class Import extends Model
 
         $this->status = ImportStatus::Running;
         $this->started_at = now();
+        $this->total = $total;
+        $this->processed = 0;
         $this->error = null;
         $this->save();
 
@@ -113,6 +117,20 @@ class Import extends Model
         $this->save();
 
         return $this;
+    }
+
+    // How far the run is, from 0 to 100, or null when the total is unknown.
+    public function percentDone(): ?int
+    {
+        if ($this->status === ImportStatus::Completed) {
+            return 100;
+        }
+
+        if (! $this->total) {
+            return null;
+        }
+
+        return (int) min(100, floor($this->processed * 100 / $this->total));
     }
 
     // Seconds the run took, or null when it has not finished.
