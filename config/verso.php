@@ -92,6 +92,9 @@ return [
         'author_role' => env('VERSO_IMPORT_AUTHOR_ROLE', 'author'),
         'password_length' => (int) env('VERSO_IMPORT_PASSWORD_LENGTH', 32),
 
+        // Text used for the %%sep%% and %sep% variables in Yoast and Rank Math titles.
+        'seo_separator' => env('VERSO_IMPORT_SEO_SEPARATOR', '-'),
+
         // Also redirect "/2024/05/17/slug" and "/2024/05/slug" style URLs.
         'date_redirects' => (bool) env('VERSO_IMPORT_DATE_REDIRECTS', true),
 
