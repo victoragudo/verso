@@ -145,3 +145,38 @@ export type RedirectRow = {
     hits: number;
     created_at: string | null;
 };
+
+export type MenuItemType = 'entry' | 'term' | 'custom';
+
+// One item of a menu, as sent by the menu builder page.
+export type MenuItemNode = {
+    id: number | null;
+    type: MenuItemType;
+    entry_id: number | null;
+    term_id: number | null;
+    label: string | null;
+    url: string | null;
+    open_in_new_tab: boolean;
+    title: string;
+    visible: boolean;
+    children: MenuItemNode[];
+};
+
+export type MenuSummary = {
+    id: number;
+    name: string;
+    location: string | null;
+    items_count: number;
+};
+
+export type MenuLocation = {
+    name: string;
+    label: string;
+};
+
+// A group of entries or terms that can be added to a menu.
+export type MenuSource = {
+    name: string;
+    label: string;
+    items: { id: number; title: string }[];
+};

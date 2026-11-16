@@ -11,11 +11,14 @@ use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
+use App\Verso\Site\Actions\SyncMenuItems;
 use App\Verso\Site\Events\SiteSettingsUpdated;
 use App\Verso\Site\Listeners\InvalidateSitemap;
 use App\Verso\Site\Listeners\NormalizeEntrySeo;
+use App\Verso\Site\Menus\MenuLocations;
 use App\Verso\Site\Sitemap\SitemapBuilder;
 use App\Verso\Site\Sitemap\SitemapCache;
+use App\Verso\Site\View\Components\Menu;
 use App\Verso\Site\View\Components\Seo;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Blade;
@@ -28,6 +31,12 @@ class SiteServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->singleton(MenuLocations::class, fn (): MenuLocations => new MenuLocations(
+            array_map(strval(...), (array) config('verso.menus.locations')),
+        ));
+        $this->app->bind(SyncMenuItems::class, fn (): SyncMenuItems => new SyncMenuItems(
+            maxDepth: (int) config('verso.menus.max_depth'),
+        ));
         $this->app->singleton(SitemapCache::class, fn (Application $app): SitemapCache => new SitemapCache(
             cache: $app->make('cache.store'),
             prefix: (string) config('verso.sitemap.cache_prefix'),
@@ -47,6 +56,7 @@ class SiteServiceProvider extends ServiceProvider
 
         $this->loadViewsFrom(resource_path('views/verso/site'), 'verso-site');
         Blade::component('verso-seo', Seo::class);
+        Blade::component('verso-menu', Menu::class);
 
         Entry::saving(fn (Entry $entry) => $this->app->make(NormalizeEntrySeo::class)->handle($entry));
         Event::listen([EntrySaved::class, EntryPublished::class, EntryDeleted::class, SiteSettingsUpdated::class], InvalidateSitemap::class);
@@ -57,6 +67,7 @@ class SiteServiceProvider extends ServiceProvider
     protected function registerAdminNav(): void
     {
         AdminNav::add(new NavItem(key: 'site.settings', label: 'Settings', route: 'admin.site.settings.edit', icon: 'settings', order: 90, capability: Capability::ManageSettings));
+        AdminNav::add(new NavItem(key: 'site.menus', label: 'Menus', route: 'admin.site.menus.index', icon: 'menu', order: 91, capability: Capability::ManageThemes));
         AdminNav::add(new NavItem(key: 'site.redirects', label: 'Redirects', route: 'admin.site.redirects.index', icon: 'signpost', order: 92, capability: Capability::ManageSettings));
     }
 }
