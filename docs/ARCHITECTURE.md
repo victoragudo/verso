@@ -61,8 +61,8 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 
 - All admin routes live under `/admin`, use the `auth` and `verified` middleware and the route name prefix `admin.`.
 - `App\Verso\Core\Admin\AdminNav` is a singleton. Modules add items in their provider `boot()`:
-  `AdminNav::add(new NavItem(key: 'media', label: 'Media', route: 'admin.media.index', icon: 'image', order: 30, capability: Capability::UploadFiles))`.
-  `icon` is a lucide icon name. Items are shared to Inertia as the `versoNav` prop, filtered by the user capabilities.
+  `AdminNav::add(new NavItem(key: 'media', label: 'Media', route: 'admin.media.index', icon: 'media', order: 30, capability: Capability::UploadFiles))`.
+  `icon` is a key from the Verso icon set (`resources/js/components/verso/icons`), like `media` or `settings`. Unknown keys show a small ring. Items are shared to Inertia as the `versoNav` prop, filtered by the user capabilities.
 - The admin layout is the starter kit `AppLayout`. The sidebar reads `versoNav`.
 - Load a module's admin route file with `App\Verso\Core\Routing\AdminRoutes::load(base_path('routes/verso/<module>.php'))`. It adds the `/admin` prefix, the `admin.` name prefix and the `web`, `auth`, `verified` middleware.
 - Dashboard counts: `app(App\Verso\Core\Admin\Dashboard::class)->addStat(new DashboardStat(key:, label:, count: fn () => int, order:, capability:, route:, parameters:))`. Register nav items and stats that call `route()` inside `$this->app->booted(...)` or lazily, never during `register()`.

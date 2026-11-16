@@ -13,7 +13,7 @@ it('adds the media library to the admin nav for authors', function () {
                 'key' => 'media',
                 'label' => 'Media',
                 'href' => '/admin/media',
-                'icon' => 'image',
+                'icon' => 'media',
             ])
         );
 });

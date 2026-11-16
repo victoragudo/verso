@@ -49,7 +49,7 @@ class PluginsServiceProvider extends ServiceProvider
             key: 'plugins',
             label: 'Plugins',
             route: 'admin.plugins.index',
-            icon: 'plug',
+            icon: 'plugins',
             order: 80,
             capability: Capability::ManagePlugins,
         )));

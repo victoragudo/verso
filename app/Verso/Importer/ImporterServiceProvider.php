@@ -42,7 +42,7 @@ class ImporterServiceProvider extends ServiceProvider
                 key: 'importer',
                 label: 'Import',
                 route: 'admin.import.index',
-                icon: 'upload',
+                icon: 'importer',
                 order: 90,
                 capability: Capability::ImportContent,
             ));

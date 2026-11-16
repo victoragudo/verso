@@ -1,6 +1,4 @@
 import { Link, usePage } from '@inertiajs/react';
-import { DynamicIcon } from 'lucide-react/dynamic';
-import type { IconName } from 'lucide-react/dynamic';
 import {
     SidebarGroup,
     SidebarGroupLabel,
@@ -8,6 +6,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { VersoIcon } from '@/components/verso/icons';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 
 // Sidebar links that modules register on the server (the versoNav prop).
@@ -31,10 +30,7 @@ export function VersoNav() {
                             tooltip={{ children: item.label }}
                         >
                             <Link href={item.href} prefetch>
-                                <DynamicIcon
-                                    name={item.icon as IconName}
-                                    fallback={() => <span className="size-4" />}
-                                />
+                                <VersoIcon name={item.icon} />
                                 <span>{item.label}</span>
                             </Link>
                         </SidebarMenuButton>

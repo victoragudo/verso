@@ -55,21 +55,21 @@ class ContentServiceProvider extends ServiceProvider
         $types = $this->app->make(ContentTypeRegistry::class);
         $types->register(new ContentType(
             name: 'post', label: 'Post', pluralLabel: 'Posts', hierarchical: false, hasArchive: true,
-            routeBase: 'blog', icon: 'file-text', menuOrder: 10, taxonomies: ['category', 'tag'],
+            routeBase: 'blog', icon: 'posts', menuOrder: 10, taxonomies: ['category', 'tag'],
         ));
         $types->register(new ContentType(
             name: 'page', label: 'Page', pluralLabel: 'Pages', hierarchical: true, hasArchive: false,
-            routeBase: '', icon: 'file', menuOrder: 20,
+            routeBase: '', icon: 'pages', menuOrder: 20,
         ));
 
         $taxonomies = $this->app->make(TaxonomyRegistry::class);
         $taxonomies->register(new Taxonomy(
             name: 'category', label: 'Category', pluralLabel: 'Categories', hierarchical: true,
-            contentTypes: ['post'], routeBase: 'category', icon: 'folder', menuOrder: 10,
+            contentTypes: ['post'], routeBase: 'category', icon: 'categories', menuOrder: 10,
         ));
         $taxonomies->register(new Taxonomy(
             name: 'tag', label: 'Tag', pluralLabel: 'Tags', hierarchical: false,
-            contentTypes: ['post'], routeBase: 'tag', icon: 'tag', menuOrder: 20,
+            contentTypes: ['post'], routeBase: 'tag', icon: 'tags', menuOrder: 20,
         ));
     }
 

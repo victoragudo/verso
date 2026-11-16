@@ -86,7 +86,7 @@ class ThemeServiceProvider extends ServiceProvider
                 key: 'themes',
                 label: 'Themes',
                 route: 'admin.themes.index',
-                icon: 'palette',
+                icon: 'themes',
                 order: 70,
                 capability: Capability::ManageThemes,
             ));

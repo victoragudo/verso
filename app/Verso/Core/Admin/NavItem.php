@@ -15,7 +15,7 @@ final readonly class NavItem
         public string $key,
         public string $label,
         public string $route,
-        public string $icon = 'circle',
+        public string $icon = 'dot',
         public int $order = 100,
         public ?Capability $capability = null,
         public array $parameters = [],

@@ -42,7 +42,7 @@ it('shares the admin nav with inertia', function () {
                 'key' => 'dashboard',
                 'label' => 'Dashboard',
                 'href' => '/admin',
-                'icon' => 'layout-dashboard',
+                'icon' => 'dashboard',
             ])
         );
 });

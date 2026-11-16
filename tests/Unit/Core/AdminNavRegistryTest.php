@@ -36,14 +36,14 @@ it('removes items', function () {
 });
 
 it('hides items the user has no capability for', function () {
-    $this->registry->add(new NavItem(key: 'dashboard', label: 'Dashboard', route: 'admin.dashboard', icon: 'layout-dashboard', order: 0));
+    $this->registry->add(new NavItem(key: 'dashboard', label: 'Dashboard', route: 'admin.dashboard', icon: 'dashboard', order: 0));
     $this->registry->add(new NavItem(key: 'settings', label: 'Settings', route: 'admin.dashboard', icon: 'settings', capability: Capability::ManageSettings));
 
     $author = User::factory()->make(['role' => Role::Author]);
     $admin = User::factory()->make(['role' => Role::Admin]);
 
     expect($this->registry->forUser($author))->toBe([
-        ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => '/admin', 'icon' => 'layout-dashboard'],
+        ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => '/admin', 'icon' => 'dashboard'],
     ])->and($this->registry->forUser($admin))->toHaveCount(2);
 });
 

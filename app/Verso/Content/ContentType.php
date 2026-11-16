@@ -15,7 +15,7 @@ final readonly class ContentType
         public bool $hierarchical = false,
         public bool $hasArchive = false,
         public string $routeBase = '',
-        public string $icon = 'file-text',
+        public string $icon = 'entries',
         public int $menuOrder = 10,
         public array $taxonomies = [],
     ) {}

@@ -15,7 +15,7 @@ final readonly class Taxonomy
         public bool $hierarchical = false,
         public array $contentTypes = [],
         public string $routeBase = '',
-        public string $icon = 'tag',
+        public string $icon = 'tags',
         public int $menuOrder = 50,
     ) {}
 

@@ -70,7 +70,7 @@ class MediaServiceProvider extends ServiceProvider
             key: 'media',
             label: 'Media',
             route: 'admin.media.index',
-            icon: 'image',
+            icon: 'media',
             order: 30,
             capability: Capability::UploadFiles,
         ));

@@ -1,0 +1,85 @@
+import type { ComponentType } from 'react';
+import type { IconProps } from './icon-base';
+import { DashboardIcon } from './dashboard';
+import { EntriesIcon } from './entries';
+import { PostsIcon } from './posts';
+import { PagesIcon } from './pages';
+import { CategoriesIcon } from './categories';
+import { TagsIcon } from './tags';
+import { MediaIcon } from './media';
+import { CommentsIcon } from './comments';
+import { MenusIcon } from './menus';
+import { SeoIcon } from './seo';
+import { SearchIcon } from './search';
+import { RedirectsIcon } from './redirects';
+import { ThemesIcon } from './themes';
+import { PluginsIcon } from './plugins';
+import { UsersIcon } from './users';
+import { SettingsIcon } from './settings';
+import { ImporterIcon } from './importer';
+import { ApiIcon } from './api';
+import { CalendarIcon } from './calendar';
+import { SiteIcon } from './site';
+import { DotIcon } from './dot';
+
+export type { IconProps } from './icon-base';
+export { DashboardIcon } from './dashboard';
+export { EntriesIcon } from './entries';
+export { PostsIcon } from './posts';
+export { PagesIcon } from './pages';
+export { CategoriesIcon } from './categories';
+export { TagsIcon } from './tags';
+export { MediaIcon } from './media';
+export { CommentsIcon } from './comments';
+export { MenusIcon } from './menus';
+export { SeoIcon } from './seo';
+export { SearchIcon } from './search';
+export { RedirectsIcon } from './redirects';
+export { ThemesIcon } from './themes';
+export { PluginsIcon } from './plugins';
+export { UsersIcon } from './users';
+export { SettingsIcon } from './settings';
+export { ImporterIcon } from './importer';
+export { ApiIcon } from './api';
+export { CalendarIcon } from './calendar';
+export { SiteIcon } from './site';
+export { DotIcon } from './dot';
+
+// All Verso icons by key. Nav items and page headers use these keys.
+export const versoIcons = {
+    dashboard: DashboardIcon,
+    entries: EntriesIcon,
+    posts: PostsIcon,
+    pages: PagesIcon,
+    categories: CategoriesIcon,
+    tags: TagsIcon,
+    media: MediaIcon,
+    comments: CommentsIcon,
+    menus: MenusIcon,
+    seo: SeoIcon,
+    search: SearchIcon,
+    redirects: RedirectsIcon,
+    themes: ThemesIcon,
+    plugins: PluginsIcon,
+    users: UsersIcon,
+    settings: SettingsIcon,
+    importer: ImporterIcon,
+    api: ApiIcon,
+    calendar: CalendarIcon,
+    site: SiteIcon,
+    dot: DotIcon,
+} satisfies Record<string, ComponentType<IconProps>>;
+
+export type VersoIconName = keyof typeof versoIcons;
+
+// True when the key belongs to the Verso icon set.
+export function isVersoIconName(name: string): name is VersoIconName {
+    return Object.hasOwn(versoIcons, name);
+}
+
+// Draws a Verso icon by key, with a small ring for unknown keys.
+export function VersoIcon({ name, ...props }: IconProps & { name: string }) {
+    const Icon = isVersoIconName(name) ? versoIcons[name] : versoIcons.dot;
+
+    return <Icon {...props} />;
+}
