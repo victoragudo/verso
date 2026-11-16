@@ -106,3 +106,23 @@ export type Paginated<T> = {
     to: number | null;
     links: { url: string | null; label: string; active: boolean }[];
 };
+
+// General site settings, edited on the Site settings page.
+export type SiteSettings = {
+    name: string;
+    tagline: string;
+    url: string;
+    locale: string;
+    timezone: string;
+    posts_per_page: number;
+    front_page: number | null;
+    discourage_search: boolean;
+    revisions_limit: number;
+    robots_txt: string;
+};
+
+export type SiteSettingsOptions = {
+    locales: string[];
+    timezones: string[];
+    pages: { id: number; title: string }[];
+};
