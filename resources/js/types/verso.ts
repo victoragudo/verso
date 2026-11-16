@@ -242,3 +242,45 @@ export type MenuSource = {
     label: string;
     items: { id: number; title: string }[];
 };
+
+export type UserRole =
+    | 'admin'
+    | 'editor'
+    | 'author'
+    | 'contributor'
+    | 'subscriber';
+
+export type RoleOption = {
+    value: UserRole;
+    label: string;
+};
+
+// One row of the users admin list.
+export type AdminUser = {
+    id: number;
+    name: string;
+    email: string;
+    role: UserRole;
+    role_label: string;
+    invited: boolean;
+    entries_count: number;
+    created_at: string | null;
+    is_self: boolean;
+};
+
+export type CommentStatus = 'pending' | 'approved' | 'spam' | 'trash';
+
+// One row of the comments moderation list.
+export type AdminComment = {
+    id: number;
+    status: CommentStatus;
+    author_name: string;
+    author_email: string | null;
+    author_url: string | null;
+    is_member: boolean;
+    body: string;
+    excerpt: string;
+    parent_id: number | null;
+    entry: { id: number; title: string; url: string | null } | null;
+    created_at: string | null;
+};

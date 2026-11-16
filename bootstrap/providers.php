@@ -2,11 +2,13 @@
 
 use App\Providers\AppServiceProvider;
 use App\Providers\FortifyServiceProvider;
+use App\Verso\Comments\CommentsServiceProvider;
 use App\Verso\Content\ContentServiceProvider;
 use App\Verso\Core\CoreServiceProvider;
 use App\Verso\Editor\EditorServiceProvider;
 use App\Verso\Media\MediaServiceProvider;
 use App\Verso\Site\SiteServiceProvider;
+use App\Verso\Users\UsersServiceProvider;
 
 return [
     AppServiceProvider::class,
@@ -16,4 +18,6 @@ return [
     EditorServiceProvider::class,
     MediaServiceProvider::class,
     SiteServiceProvider::class,
+    UsersServiceProvider::class,
+    CommentsServiceProvider::class,
 ];
