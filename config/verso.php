@@ -103,6 +103,9 @@ return [
 
         // Most URLs in one sitemap file. Bigger types are split in pages.
         'max_urls' => (int) env('VERSO_SITEMAP_MAX_URLS', 5000),
+
+        // Content types left out of the sitemap.
+        'exclude_types' => [],
     ],
 
     'menus' => [
