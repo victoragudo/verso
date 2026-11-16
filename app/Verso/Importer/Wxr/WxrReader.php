@@ -152,11 +152,15 @@ class WxrReader
 
     protected function read(XMLReader $reader): bool
     {
+        libxml_clear_errors();
+
         return $this->checked($reader, $reader->read());
     }
 
     protected function next(XMLReader $reader): bool
     {
+        libxml_clear_errors();
+
         return $this->checked($reader, $reader->next());
     }
 
