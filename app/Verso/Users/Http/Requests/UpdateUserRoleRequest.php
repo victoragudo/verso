@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Verso\Users\Http\Requests;
+
+use App\Models\User;
+use App\Verso\Core\Enums\Role;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+// Validates a role change.
+class UpdateUserRoleRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        $target = $this->route('user');
+
+        return $target instanceof User && ($this->user()?->can('update', $target) ?? false);
+    }
+
+    /**
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'role' => ['required', Rule::enum(Role::class)],
+        ];
+    }
+
+    public function role(): Role
+    {
+        return Role::from((string) $this->validated('role'));
+    }
+}
