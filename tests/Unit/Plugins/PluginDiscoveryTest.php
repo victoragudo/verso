@@ -50,3 +50,8 @@ it('uses the manifest file name from the constructor', function () {
 
     expect($plugins)->toBe([]);
 });
+
+it('looks in the plugins folder by default', function () {
+    expect(config('verso.plugins.paths'))->toBe([base_path('plugins')])
+        ->and(config('verso.plugins.manifest'))->toBe('verso.json');
+});
