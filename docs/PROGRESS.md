@@ -56,3 +56,27 @@ Smoke test (browser): log in as admin, create a post with a paragraph and an upl
 - No JavaScript unit tests (no JS test runner in the project).
 - CSRF on the comment form relies on Laravel's Sec-Fetch-Site origin check when the page comes from the cache. Very old browsers without that header will get a 419.
 - The demo seeder has no menus, media or comments.
+
+## Design pass
+
+Status: done
+
+What changed in the admin:
+
+- Figtree is self-hosted (variable woff2, latin and latin-ext, in `public/fonts/figtree`). The Bunny font loader is gone. Tables, stats, times and number inputs use tabular numbers.
+- Design tokens in `resources/css/app.css`: zinc grays, white surfaces, zinc-200 borders, blue-600 accent (`brand`) for focus, links and the active nav item, zinc-900 primary buttons, soft status tones (success, warning, danger, neutral, info). Light is the default theme, dark is supported.
+- Custom Verso icon set in `resources/js/components/verso/icons` (20px grid, 1.5 stroke, `currentColor`) with `<VersoIcon name="...">`. Every AdminNav item, content type and taxonomy uses an icon key.
+- `NavItem` has a `group` (`NavGroup`: Main, Content, Site, Settings). The new shell has a fixed 240px sidebar with grouped sections, a top bar with breadcrumbs, Cmd+K page search and the user menu, and a sheet for the sidebar under `lg`. The site name is shared as `siteName`.
+- Shared blocks in `resources/js/components/verso/ui`: PageHeader, SectionCard, StatCard, EmptyState, StatusBadge, FilterTabs, RowActions and DataTable (sticky header, row menu, stacked cards under md).
+- The dashboard shows stat cards plus "Recent entries" and "Pending comments" panels (`DashboardPanel`, limit `verso.admin.dashboard_items`).
+- Every admin page and the account settings pages use the new blocks. The entry editor has two columns with a meta panel (publish, taxonomies, SEO, revisions).
+- Buttons, inputs, selects and menu items are at least 40px tall under md. No admin page scrolls sideways at 360px (checked in a browser on all admin pages).
+
+Checks: 1511 Pest tests, pint, phpstan, types:check and build pass. Screenshots of the dashboard, entries, entry editor, media and settings at 1440px and 390px are in `.verso-state/screenshots`.
+
+What remains:
+
+- The browser tab title still uses `VITE_APP_NAME` (Laravel by default), not the site name.
+- The users page splits active and invited users on the client, so pending invitations only show from the current page. A separate prop from the controller would fix it.
+- Dashboard stats have no icons (DashboardStat has no icon field).
+- The starter header layout (`app-header-layout`, `app-header`, `nav-main`) is unused and could be removed.
