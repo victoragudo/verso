@@ -43,7 +43,7 @@ class AdminNavRegistry
     /**
      * The items this user can see, ready for the UI.
      *
-     * @return list<array{key: string, label: string, href: string, icon: string}>
+     * @return list<array{key: string, label: string, href: string, icon: string, group: string}>
      */
     public function forUser(?User $user): array
     {

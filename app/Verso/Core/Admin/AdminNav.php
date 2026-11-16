@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static void remove(string $key)
  * @method static bool has(string $key)
  * @method static list<NavItem> all()
- * @method static list<array{key: string, label: string, href: string, icon: string}> forUser(?User $user)
+ * @method static list<array{key: string, label: string, href: string, icon: string, group: string}> forUser(?User $user)
  *
  * @see AdminNavRegistry
  */

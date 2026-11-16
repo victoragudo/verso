@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\AdminNavRegistry;
+use App\Verso\Core\Admin\NavGroup;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Enums\Role;
@@ -43,7 +44,7 @@ it('hides items the user has no capability for', function () {
     $admin = User::factory()->make(['role' => Role::Admin]);
 
     expect($this->registry->forUser($author))->toBe([
-        ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => '/admin', 'icon' => 'dashboard'],
+        ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => '/admin', 'icon' => 'dashboard', 'group' => 'content'],
     ])->and($this->registry->forUser($admin))->toHaveCount(2);
 });
 
@@ -64,4 +65,23 @@ it('is a singleton behind the facade', function () {
 
     expect(app(AdminNavRegistry::class)->has('newsletter'))->toBeTrue()
         ->and(AdminNav::has('dashboard'))->toBeTrue();
+});
+
+it('puts items in the content group by default', function () {
+    $item = new NavItem(key: 'newsletter', label: 'Newsletter', route: 'admin.dashboard');
+
+    expect($item->group)->toBe(NavGroup::Content)
+        ->and($item->toArray()['group'])->toBe('content');
+});
+
+it('sends the chosen group to the admin UI', function () {
+    $item = new NavItem(key: 'redirects', label: 'Redirects', route: 'admin.dashboard', icon: 'redirects', group: NavGroup::Site);
+
+    expect($item->toArray())->toBe([
+        'key' => 'redirects',
+        'label' => 'Redirects',
+        'href' => '/admin',
+        'icon' => 'redirects',
+        'group' => 'site',
+    ]);
 });

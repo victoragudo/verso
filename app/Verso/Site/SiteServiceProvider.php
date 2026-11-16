@@ -8,6 +8,7 @@ use App\Verso\Content\Events\EntryPublished;
 use App\Verso\Content\Events\EntrySaved;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Admin\AdminNav;
+use App\Verso\Core\Admin\NavGroup;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
@@ -66,8 +67,8 @@ class SiteServiceProvider extends ServiceProvider
 
     protected function registerAdminNav(): void
     {
-        AdminNav::add(new NavItem(key: 'site.settings', label: 'Settings', route: 'admin.site.settings.edit', icon: 'settings', order: 90, capability: Capability::ManageSettings));
-        AdminNav::add(new NavItem(key: 'site.menus', label: 'Menus', route: 'admin.site.menus.index', icon: 'menus', order: 91, capability: Capability::ManageThemes));
-        AdminNav::add(new NavItem(key: 'site.redirects', label: 'Redirects', route: 'admin.site.redirects.index', icon: 'redirects', order: 92, capability: Capability::ManageSettings));
+        AdminNav::add(new NavItem(key: 'site.settings', label: 'Settings', route: 'admin.site.settings.edit', icon: 'settings', order: 90, capability: Capability::ManageSettings, group: NavGroup::Settings));
+        AdminNav::add(new NavItem(key: 'site.menus', label: 'Menus', route: 'admin.site.menus.index', icon: 'menus', order: 91, capability: Capability::ManageThemes, group: NavGroup::Site));
+        AdminNav::add(new NavItem(key: 'site.redirects', label: 'Redirects', route: 'admin.site.redirects.index', icon: 'redirects', order: 92, capability: Capability::ManageSettings, group: NavGroup::Site));
     }
 }

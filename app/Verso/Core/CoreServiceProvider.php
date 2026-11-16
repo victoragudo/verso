@@ -7,6 +7,7 @@ use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\AdminNavRegistry;
 use App\Verso\Core\Admin\Dashboard;
 use App\Verso\Core\Admin\DashboardStat;
+use App\Verso\Core\Admin\NavGroup;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Http\Middleware\ApplyRedirects;
@@ -40,7 +41,7 @@ class CoreServiceProvider extends ServiceProvider
 
         AdminRoutes::load(base_path('routes/verso/core.php'));
 
-        AdminNav::add(new NavItem(key: 'dashboard', label: 'Dashboard', route: 'admin.dashboard', icon: 'dashboard', order: 0));
+        AdminNav::add(new NavItem(key: 'dashboard', label: 'Dashboard', route: 'admin.dashboard', icon: 'dashboard', order: 0, group: NavGroup::Main));
 
         $this->app->make(Dashboard::class)->addStat(new DashboardStat(
             key: 'users',

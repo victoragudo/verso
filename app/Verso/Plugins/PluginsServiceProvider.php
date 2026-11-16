@@ -4,6 +4,7 @@ namespace App\Verso\Plugins;
 
 use App\Verso\Api\ApiServiceProvider;
 use App\Verso\Core\Admin\AdminNav;
+use App\Verso\Core\Admin\NavGroup;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
@@ -52,6 +53,7 @@ class PluginsServiceProvider extends ServiceProvider
             icon: 'plugins',
             order: 80,
             capability: Capability::ManagePlugins,
+            group: NavGroup::Settings,
         )));
 
         if ($this->app->runningInConsole()) {

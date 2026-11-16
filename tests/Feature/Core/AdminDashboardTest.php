@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Verso\Core\Settings\Settings;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('redirects guests to login', function () {
@@ -43,6 +44,33 @@ it('shares the admin nav with inertia', function () {
                 'label' => 'Dashboard',
                 'href' => '/admin',
                 'icon' => 'dashboard',
+                'group' => 'main',
             ])
         );
+});
+
+it('groups the built-in nav items into sidebar sections', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('versoNav', function ($nav) {
+                $groups = collect($nav)->pluck('group', 'key');
+
+                return $groups['dashboard'] === 'main'
+                    && $groups['entries.post'] === 'content'
+                    && $groups['media'] === 'content'
+                    && $groups['site.menus'] === 'site'
+                    && $groups['themes'] === 'site'
+                    && $groups['site.settings'] === 'settings'
+                    && $groups['users'] === 'settings';
+            })
+        );
+});
+
+it('shares the site name with the admin', function () {
+    app(Settings::class)->set('site.name', 'Harbor Notes');
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('siteName', 'Harbor Notes'));
 });

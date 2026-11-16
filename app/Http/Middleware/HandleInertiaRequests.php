@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Verso\Core\Admin\AdminNav;
+use App\Verso\Core\Settings\Settings;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -42,6 +43,9 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'siteName' => fn (): string => $request->user() === null
+                ? (string) config('app.name')
+                : (string) app(Settings::class)->get('site.name', config('app.name')),
             'versoNav' => fn (): array => AdminNav::forUser($request->user()),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

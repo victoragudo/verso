@@ -14,6 +14,7 @@ it('adds the media library to the admin nav for authors', function () {
                 'label' => 'Media',
                 'href' => '/admin/media',
                 'icon' => 'media',
+                'group' => 'content',
             ])
         );
 });

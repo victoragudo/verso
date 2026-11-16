@@ -3,6 +3,7 @@
 namespace App\Verso\Importer;
 
 use App\Verso\Core\Admin\AdminNav;
+use App\Verso\Core\Admin\NavGroup;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Enums\Role;
@@ -45,6 +46,7 @@ class ImporterServiceProvider extends ServiceProvider
                 icon: 'importer',
                 order: 90,
                 capability: Capability::ImportContent,
+                group: NavGroup::Settings,
             ));
         });
 

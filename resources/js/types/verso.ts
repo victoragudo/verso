@@ -1,10 +1,14 @@
 // Shared Verso types used by the admin UI and every module.
 
+// Sidebar section keys, in sidebar order. Matches the NavGroup enum.
+export type VersoNavGroup = 'main' | 'content' | 'site' | 'settings';
+
 export type VersoNavItem = {
     key: string;
     label: string;
     href: string;
     icon: string;
+    group: VersoNavGroup;
 };
 
 export type DashboardStat = {

@@ -9,6 +9,7 @@ use App\Verso\Content\Events\EntryPublished;
 use App\Verso\Content\Events\EntrySaved;
 use App\Verso\Content\Models\Term;
 use App\Verso\Core\Admin\AdminNav;
+use App\Verso\Core\Admin\NavGroup;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
@@ -89,6 +90,7 @@ class ThemeServiceProvider extends ServiceProvider
                 icon: 'themes',
                 order: 70,
                 capability: Capability::ManageThemes,
+                group: NavGroup::Site,
             ));
         });
     }

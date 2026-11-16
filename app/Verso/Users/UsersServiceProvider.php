@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\Dashboard;
 use App\Verso\Core\Admin\DashboardStat;
+use App\Verso\Core\Admin\NavGroup;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
@@ -42,7 +43,7 @@ class UsersServiceProvider extends ServiceProvider
         Route::group([], base_path('routes/verso/invitations.php'));
 
         $this->app->booted(function (): void {
-            AdminNav::add(new NavItem(key: 'users', label: 'Users', route: 'admin.users.index', icon: 'users', order: 80, capability: Capability::ManageUsers));
+            AdminNav::add(new NavItem(key: 'users', label: 'Users', route: 'admin.users.index', icon: 'users', order: 80, capability: Capability::ManageUsers, group: NavGroup::Settings));
         });
 
         $this->app->make(Dashboard::class)->addStat(new DashboardStat(

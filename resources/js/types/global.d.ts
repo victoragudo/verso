@@ -11,6 +11,7 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
+            siteName: string;
             auth: Auth;
             sidebarOpen: boolean;
             versoNav: VersoNavItem[];
