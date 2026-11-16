@@ -1,0 +1,44 @@
+<?php
+
+use App\Verso\Core\Enums\Capability;
+use App\Verso\Core\Enums\Role;
+
+it('gives every capability to admins', function () {
+    expect(Role::Admin->capabilities())->toBe(Capability::cases());
+});
+
+it('gives subscribers no capabilities', function () {
+    expect(Role::Subscriber->capabilities())->toBe([]);
+});
+
+it('lets editors edit any entry but not manage settings', function () {
+    expect(Role::Editor->has(Capability::EditAnyEntry))->toBeTrue()
+        ->and(Role::Editor->has(Capability::ManageTerms))->toBeTrue()
+        ->and(Role::Editor->has(Capability::ManageSettings))->toBeFalse()
+        ->and(Role::Editor->has(Capability::ManagePlugins))->toBeFalse();
+});
+
+it('lets authors publish only their own entries', function () {
+    expect(Role::Author->has(Capability::EditOwnEntries))->toBeTrue()
+        ->and(Role::Author->has(Capability::PublishEntries))->toBeTrue()
+        ->and(Role::Author->has(Capability::EditAnyEntry))->toBeFalse()
+        ->and(Role::Author->has(Capability::DeleteEntries))->toBeFalse();
+});
+
+it('lets contributors write drafts but not publish', function () {
+    expect(Role::Contributor->capabilities())->toBe([Capability::EditOwnEntries])
+        ->and(Role::Contributor->has(Capability::PublishEntries))->toBeFalse();
+});
+
+it('has a readable label', function (Role $role, string $label) {
+    expect($role->label())->toBe($label);
+})->with([
+    [Role::Admin, 'Admin'],
+    [Role::Editor, 'Editor'],
+    [Role::Contributor, 'Contributor'],
+]);
+
+it('finds capabilities from ability names', function () {
+    expect(Capability::fromAbility('publish_entries'))->toBe(Capability::PublishEntries)
+        ->and(Capability::fromAbility('update'))->toBeNull();
+});

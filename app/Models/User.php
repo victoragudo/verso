@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Verso\Core\Enums\Capability;
+use App\Verso\Core\Enums\Role;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -18,6 +20,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property int $id
  * @property string $name
  * @property string $email
+ * @property Role $role
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $two_factor_secret
@@ -35,6 +38,15 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
     /**
+     * Default values for new users.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'role' => 'subscriber',
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -45,6 +57,28 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+            'role' => Role::class,
         ];
+    }
+
+    // True when the role of the user gives this capability.
+    public function hasCapability(Capability $capability): bool
+    {
+        return $this->role->has($capability);
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === Role::Admin;
+    }
+
+    /**
+     * The capability values of the user, for the admin UI.
+     *
+     * @return list<string>
+     */
+    public function capabilityNames(): array
+    {
+        return array_map(fn (Capability $capability): string => $capability->value, $this->role->capabilities());
     }
 }

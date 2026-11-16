@@ -5,6 +5,7 @@ namespace App\Actions\Fortify;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Models\User;
+use App\Verso\Core\Enums\Role;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
@@ -24,10 +25,24 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
         ])->validate();
 
-        return User::create([
+        $user = new User([
             'name' => $input['name'],
             'email' => $input['email'],
             'password' => $input['password'],
         ]);
+        $user->role = $this->initialRole();
+        $user->save();
+
+        return $user;
+    }
+
+    // The first user of the site becomes admin. Others get the default role.
+    protected function initialRole(): Role
+    {
+        if (User::query()->doesntExist()) {
+            return Role::Admin;
+        }
+
+        return Role::tryFrom((string) config('verso.users.default_role')) ?? Role::Subscriber;
     }
 }
