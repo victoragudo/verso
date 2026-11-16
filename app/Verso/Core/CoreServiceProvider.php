@@ -9,9 +9,11 @@ use App\Verso\Core\Admin\Dashboard;
 use App\Verso\Core\Admin\DashboardStat;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
+use App\Verso\Core\Http\Middleware\ApplyRedirects;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Settings\Settings;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -33,6 +35,8 @@ class CoreServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerCapabilityGate();
+
+        $this->app->make(Router::class)->aliasMiddleware('verso.redirects', ApplyRedirects::class);
 
         AdminRoutes::load(base_path('routes/verso/core.php'));
 
