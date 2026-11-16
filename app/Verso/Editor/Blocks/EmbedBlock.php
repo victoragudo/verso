@@ -15,6 +15,9 @@ class EmbedBlock extends BaseBlock
     // Limits what the player page can do inside our page.
     protected const string SANDBOX = 'allow-scripts allow-same-origin allow-presentation allow-popups';
 
+    // Names shown in the default player title.
+    protected const array PROVIDER_NAMES = ['youtube' => 'YouTube', 'vimeo' => 'Vimeo'];
+
     public function __construct(protected EmbedResolver $resolver) {}
 
     public function name(): string
@@ -44,7 +47,7 @@ class EmbedBlock extends BaseBlock
                 .' rel="noopener nofollow">'.e($link).'</a>'.$caption.'</figure>';
         }
 
-        $title = trim($block->string('title')) ?: ucfirst($embed->provider).' video';
+        $title = trim($block->string('title')) ?: (self::PROVIDER_NAMES[$embed->provider] ?? ucfirst($embed->provider)).' video';
 
         return '<figure class="verso-embed verso-embed--'.$embed->provider.'"><div class="verso-embed__frame">'
             .'<iframe'.$this->attribute('src', $embed->src).$this->attribute('title', $title)

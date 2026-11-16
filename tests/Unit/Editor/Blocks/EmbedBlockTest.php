@@ -29,6 +29,11 @@ it('renders a vimeo player with do not track', function () {
         ->toContain('title="Vimeo video"');
 });
 
+it('uses the provider name as the default title', function () {
+    expect($this->renderer->renderBlock(['type' => 'embed', 'attrs' => ['url' => 'https://youtu.be/dQw4w9WgXcQ']]))
+        ->toContain('title="YouTube video"');
+});
+
 it('turns other web urls into a plain link', function () {
     expect($this->renderer->renderBlock(['type' => 'embed', 'attrs' => ['url' => 'https://www.dailymotion.com/video/x7tgad0']]))
         ->toBe('<figure class="verso-embed verso-embed--link"><a href="https://www.dailymotion.com/video/x7tgad0" rel="noopener nofollow">https://www.dailymotion.com/video/x7tgad0</a></figure>');
