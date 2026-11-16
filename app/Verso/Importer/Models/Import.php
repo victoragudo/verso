@@ -4,6 +4,7 @@ namespace App\Verso\Importer\Models;
 
 use App\Models\User;
 use App\Verso\Importer\Enums\ImportStatus;
+use Carbon\CarbonInterface;
 use Database\Factories\ImportFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -26,8 +27,8 @@ use LogicException;
  * @property int $processed
  * @property array<string, mixed>|null $report
  * @property string|null $error
- * @property Carbon|null $started_at
- * @property Carbon|null $finished_at
+ * @property CarbonInterface|null $started_at
+ * @property CarbonInterface|null $finished_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read User|null $user
