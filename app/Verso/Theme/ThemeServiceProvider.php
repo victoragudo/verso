@@ -8,6 +8,7 @@ use App\Verso\Content\Events\EntrySaved;
 use App\Verso\Content\Models\Term;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Theme\Cache\PageCache;
+use App\Verso\Theme\Console\ExportStaticSite;
 use App\Verso\Theme\Http\Middleware\CachePage;
 use App\Verso\Theme\Http\Middleware\UseActiveTheme;
 use App\Verso\Theme\Listeners\FlushPageCache;
@@ -62,6 +63,10 @@ class ThemeServiceProvider extends ServiceProvider
 
         $this->registerCacheInvalidation();
         $this->registerNotFoundPage();
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([ExportStaticSite::class]);
+        }
 
         // Public routes go last, so the page catch-all never hides a route from another module.
         $this->app->booted(function (): void {
