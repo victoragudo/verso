@@ -57,6 +57,8 @@ return [
             'content.revisions_limit' => (int) env('VERSO_REVISIONS_LIMIT', 25),
             'theme.active' => 'default',
             'plugins.enabled' => [],
+            'reading.discourage_search' => false,
+            'seo.robots_txt' => "User-agent: *\nDisallow: /admin\n",
         ],
     ],
 
@@ -137,6 +139,67 @@ return [
             // Seconds browsers may cache an image.
             'browser_cache_seconds' => (int) env('VERSO_IMAGE_BROWSER_CACHE', 31536000),
         ],
+    ],
+
+    'site' => [
+        // Lists the admin settings page offers. Free values are not allowed.
+        'locales' => ['en', 'es', 'fr', 'de', 'it', 'pt', 'nl', 'pl', 'ca', 'ja', 'zh'],
+
+        // Highest number of posts per page a user can pick.
+        'max_posts_per_page' => (int) env('VERSO_MAX_POSTS_PER_PAGE', 100),
+
+        // Highest number of revisions to keep per entry.
+        'max_revisions_limit' => (int) env('VERSO_MAX_REVISIONS_LIMIT', 500),
+
+        // Longest robots.txt allowed, in characters.
+        'robots_txt_max_length' => (int) env('VERSO_ROBOTS_TXT_MAX_LENGTH', 5000),
+    ],
+
+    'seo' => [
+        // Text between the entry title and the site name in <title>.
+        'title_separator' => env('VERSO_SEO_TITLE_SEPARATOR', ' | '),
+
+        // Longest SEO title and description allowed, in characters.
+        'title_max_length' => (int) env('VERSO_SEO_TITLE_MAX_LENGTH', 120),
+        'description_max_length' => (int) env('VERSO_SEO_DESCRIPTION_MAX_LENGTH', 320),
+
+        // Content types shown as an Article in schema.org data. Others are a WebPage.
+        'article_types' => ['post'],
+
+        // Search page path and query parameter, used by the WebSite SearchAction.
+        'search_path' => env('VERSO_SEARCH_PATH', '/search'),
+        'search_param' => env('VERSO_SEARCH_PARAM', 'q'),
+
+        // Twitter handle of the site, like "@versocms". Empty means none.
+        'twitter_site' => env('VERSO_TWITTER_SITE', ''),
+    ],
+
+    'sitemap' => [
+        // Seconds to keep a generated sitemap in the cache.
+        'cache_ttl' => (int) env('VERSO_SITEMAP_CACHE_TTL', 86400),
+
+        // Prefix of the sitemap cache keys.
+        'cache_prefix' => env('VERSO_SITEMAP_CACHE_PREFIX', 'verso.sitemap'),
+
+        // Most URLs in one sitemap file. Bigger types are split in pages.
+        'max_urls' => (int) env('VERSO_SITEMAP_MAX_URLS', 5000),
+
+        // Content types left out of the sitemap.
+        'exclude_types' => [],
+    ],
+
+    'menus' => [
+        // Places in a theme where a menu can be shown.
+        'locations' => [
+            'primary' => 'Primary menu',
+            'footer' => 'Footer menu',
+        ],
+
+        // Deepest nesting allowed in a menu (1 means no sub items).
+        'max_depth' => (int) env('VERSO_MENU_MAX_DEPTH', 3),
+
+        // Most entries and terms offered in the menu builder lists.
+        'picker_limit' => (int) env('VERSO_MENU_PICKER_LIMIT', 50),
     ],
 
 ];

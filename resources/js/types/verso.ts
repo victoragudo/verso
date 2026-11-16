@@ -168,3 +168,77 @@ export type Paginated<T> = {
     to: number | null;
     links: { url: string | null; label: string; active: boolean }[];
 };
+
+// General site settings, edited on the Site settings page.
+export type SiteSettings = {
+    name: string;
+    tagline: string;
+    url: string;
+    locale: string;
+    timezone: string;
+    posts_per_page: number;
+    front_page: number | null;
+    discourage_search: boolean;
+    revisions_limit: number;
+    robots_txt: string;
+};
+
+export type SiteSettingsOptions = {
+    locales: string[];
+    timezones: string[];
+    pages: { id: number; title: string }[];
+};
+
+// SEO fields of an entry, stored in entry.meta.seo.
+export type EntrySeoFields = {
+    title: string | null;
+    description: string | null;
+    canonical: string | null;
+    noindex: boolean;
+    og_image: string | null;
+};
+
+// One row of the redirects admin list.
+export type RedirectRow = {
+    id: number;
+    from_path: string;
+    to_path: string;
+    status_code: number;
+    hits: number;
+    created_at: string | null;
+};
+
+export type MenuItemType = 'entry' | 'term' | 'custom';
+
+// One item of a menu, as sent by the menu builder page.
+export type MenuItemNode = {
+    id: number | null;
+    type: MenuItemType;
+    entry_id: number | null;
+    term_id: number | null;
+    label: string | null;
+    url: string | null;
+    open_in_new_tab: boolean;
+    title: string;
+    visible: boolean;
+    children: MenuItemNode[];
+};
+
+export type MenuSummary = {
+    id: number;
+    name: string;
+    location: string | null;
+    items_count: number;
+};
+
+export type MenuLocation = {
+    name: string;
+    label: string;
+};
+
+// A group of entries or terms that can be added to a menu.
+export type MenuSource = {
+    name: string;
+    label: string;
+    items: { id: number; title: string }[];
+};

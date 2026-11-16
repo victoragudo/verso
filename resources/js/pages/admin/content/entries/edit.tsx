@@ -18,6 +18,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { StatusBadge } from '@/components/verso/content/status-badge';
 import { BlockEditor } from '@/components/verso/editor/block-editor';
+import { SeoPanel, seoFromMeta } from '@/components/verso/site/seo-panel';
 import { formatDate, fromLocalInput, toLocalInput } from '@/lib/dates';
 import {
     create,
@@ -92,10 +93,12 @@ export default function EntryEdit({
     // Blocks live outside useForm because their attrs are free-form JSON.
     const [blocks, setBlocks] = useState<Block[]>(entry?.blocks ?? []);
     const blockError = (errors as Record<string, string | undefined>).blocks;
+    const [seo, setSeo] = useState(() => seoFromMeta(entry?.meta));
 
     form.transform((values) => ({
         ...values,
         blocks,
+        meta: { ...entry?.meta, seo },
         published_at: fromLocalInput(values.published_at),
         parent_id:
             values.parent_id === NO_PARENT ? null : Number(values.parent_id),
@@ -368,6 +371,14 @@ export default function EntryEdit({
                             </CardContent>
                         </Card>
                     ))}
+
+                    <SeoPanel
+                        value={seo}
+                        onChange={setSeo}
+                        fallbackTitle={data.title}
+                        fallbackDescription={data.excerpt}
+                        url={entry?.url}
+                    />
 
                     {entry && (
                         <Card>

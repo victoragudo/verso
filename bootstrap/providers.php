@@ -6,6 +6,7 @@ use App\Verso\Content\ContentServiceProvider;
 use App\Verso\Core\CoreServiceProvider;
 use App\Verso\Editor\EditorServiceProvider;
 use App\Verso\Media\MediaServiceProvider;
+use App\Verso\Site\SiteServiceProvider;
 
 return [
     AppServiceProvider::class,
@@ -14,4 +15,5 @@ return [
     ContentServiceProvider::class,
     EditorServiceProvider::class,
     MediaServiceProvider::class,
+    SiteServiceProvider::class,
 ];

@@ -1,0 +1,260 @@
+<?php
+
+namespace App\Verso\Site\Seo;
+
+use App\Verso\Content\Models\Entry;
+use App\Verso\Core\Settings\Settings;
+use Illuminate\Support\Str;
+
+// Builds the SEO data (meta, Open Graph, Twitter and JSON-LD) of a page.
+class SeoBuilder
+{
+    public const SEARCH_TERM = 'search_term_string';
+
+    // Google shows at most 110 characters of an Article headline.
+    protected const HEADLINE_MAX_LENGTH = 110;
+
+    public function __construct(protected Settings $settings) {}
+
+    // SEO data for an entry page, or for a general page (home, archive) when $entry is null.
+    public function build(?Entry $entry = null, ?string $title = null, ?string $description = null): SeoPage
+    {
+        return $entry === null
+            ? $this->forGeneralPage($title, $description)
+            : $this->forEntry($entry, $title, $description);
+    }
+
+    public function forEntry(Entry $entry, ?string $title = null, ?string $description = null): SeoPage
+    {
+        $seo = EntrySeo::fromEntry($entry);
+        $url = $entry->url();
+        $pageTitle = $seo->title ?? $title ?? $this->withSiteName($entry->title);
+        $pageDescription = $seo->description ?? $this->shorten($description ?? $entry->excerpt) ?? $this->tagline();
+        $canonical = $this->absolute($seo->canonical) ?? $url;
+        $image = $this->absolute($seo->ogImage);
+        $isArticle = $this->isArticle($entry);
+
+        $openGraph = $this->openGraph($pageTitle, $pageDescription, $canonical, $image, $isArticle ? 'article' : 'website');
+
+        if ($isArticle) {
+            $openGraph += array_filter([
+                'article:published_time' => $entry->published_at?->toIso8601String(),
+                'article:modified_time' => $entry->updated_at?->toIso8601String(),
+                'article:author' => $entry->author?->name,
+            ]);
+        }
+
+        $schema = [$this->webSite(), $this->entryNode($entry, $pageTitle, $pageDescription, $canonical, $image)];
+
+        if (! $entry->isFrontPage()) {
+            $schema[] = $this->breadcrumbs($entry);
+        }
+
+        return new SeoPage(
+            title: $pageTitle,
+            description: $pageDescription,
+            canonical: $canonical,
+            robots: $this->robots($seo->noindex),
+            openGraph: $openGraph,
+            twitter: $this->twitter($pageTitle, $pageDescription, $image),
+            schema: $schema,
+        );
+    }
+
+    public function forGeneralPage(?string $title = null, ?string $description = null): SeoPage
+    {
+        $tagline = $this->tagline();
+        $pageTitle = $title !== null ? $this->withSiteName($title) : $this->withSeparator($this->siteName(), $tagline);
+        $pageDescription = $this->shorten($description) ?? $tagline;
+        $canonical = url()->current();
+
+        return new SeoPage(
+            title: $pageTitle,
+            description: $pageDescription,
+            canonical: $canonical,
+            robots: $this->robots(false),
+            openGraph: $this->openGraph($pageTitle, $pageDescription, $canonical, null, 'website'),
+            twitter: $this->twitter($pageTitle, $pageDescription, null),
+            schema: [$this->webSite()],
+        );
+    }
+
+    // The WebSite node with a SearchAction so search engines can show a search box.
+    /** @return array<string, mixed> */
+    public function webSite(): array
+    {
+        $searchUrl = $this->siteUrl().'/'.ltrim((string) config('verso.seo.search_path'), '/')
+            .'?'.config('verso.seo.search_param').'={'.self::SEARCH_TERM.'}';
+
+        return array_filter([
+            '@type' => 'WebSite',
+            '@id' => $this->siteUrl().'/#website',
+            'url' => $this->siteUrl().'/',
+            'name' => $this->siteName(),
+            'description' => $this->tagline(),
+            'inLanguage' => $this->locale(),
+            'potentialAction' => [
+                '@type' => 'SearchAction',
+                'target' => ['@type' => 'EntryPoint', 'urlTemplate' => $searchUrl],
+                'query-input' => 'required name='.self::SEARCH_TERM,
+            ],
+        ], fn (mixed $value): bool => $value !== null && $value !== '');
+    }
+
+    // Home, then the archive of the type (like "Blog"), then the parents, then the entry.
+    /** @return array<string, mixed> */
+    public function breadcrumbs(Entry $entry): array
+    {
+        $crumbs = [['name' => $this->siteName(), 'url' => $this->siteUrl().'/']];
+        $type = $entry->contentType();
+
+        if ($type->hasArchive && trim($type->routeBase, '/') !== '') {
+            $crumbs[] = ['name' => $type->pluralLabel, 'url' => url('/'.trim($type->routeBase, '/'))];
+        }
+
+        foreach ($entry->ancestors() as $ancestor) {
+            $crumbs[] = ['name' => $ancestor->title, 'url' => $ancestor->url()];
+        }
+
+        $crumbs[] = ['name' => $entry->title, 'url' => $entry->url()];
+
+        $items = [];
+        foreach ($crumbs as $index => $crumb) {
+            $items[] = ['@type' => 'ListItem', 'position' => $index + 1, 'name' => $crumb['name'], 'item' => $crumb['url']];
+        }
+
+        return ['@type' => 'BreadcrumbList', '@id' => $entry->url().'#breadcrumb', 'itemListElement' => $items];
+    }
+
+    public function isArticle(Entry $entry): bool
+    {
+        return in_array($entry->type, (array) config('verso.seo.article_types'), true);
+    }
+
+    // An Article for posts, a WebPage for everything else.
+    /** @return array<string, mixed> */
+    protected function entryNode(Entry $entry, string $title, ?string $description, string $canonical, ?string $image): array
+    {
+        $common = [
+            'url' => $canonical,
+            'description' => $description,
+            'image' => $image,
+            'inLanguage' => $this->locale(),
+            'datePublished' => $entry->published_at?->toIso8601String(),
+            'dateModified' => $entry->updated_at?->toIso8601String(),
+        ];
+
+        if (! $this->isArticle($entry)) {
+            return array_filter([
+                '@type' => 'WebPage',
+                '@id' => $canonical.'#webpage',
+                'name' => $title,
+                ...$common,
+                'isPartOf' => ['@id' => $this->siteUrl().'/#website'],
+            ], fn (mixed $value): bool => $value !== null);
+        }
+
+        return array_filter([
+            '@type' => 'Article',
+            '@id' => $canonical.'#article',
+            'headline' => Str::limit($entry->title, self::HEADLINE_MAX_LENGTH, ''),
+            ...$common,
+            'mainEntityOfPage' => $canonical,
+            'author' => $entry->author === null ? null : ['@type' => 'Person', 'name' => $entry->author->name],
+            'publisher' => ['@type' => 'Organization', 'name' => $this->siteName(), 'url' => $this->siteUrl().'/'],
+        ], fn (mixed $value): bool => $value !== null);
+    }
+
+    /** @return array<string, string> */
+    protected function openGraph(string $title, ?string $description, string $url, ?string $image, string $type): array
+    {
+        return array_filter([
+            'og:type' => $type,
+            'og:site_name' => $this->siteName(),
+            'og:locale' => $this->locale(),
+            'og:title' => $title,
+            'og:description' => $description,
+            'og:url' => $url,
+            'og:image' => $image,
+        ], fn (?string $value): bool => $value !== null && $value !== '');
+    }
+
+    /** @return array<string, string> */
+    protected function twitter(string $title, ?string $description, ?string $image): array
+    {
+        return array_filter([
+            'twitter:card' => $image === null ? 'summary' : 'summary_large_image',
+            'twitter:site' => (string) config('verso.seo.twitter_site'),
+            'twitter:title' => $title,
+            'twitter:description' => $description,
+            'twitter:image' => $image,
+        ], fn (?string $value): bool => $value !== null && $value !== '');
+    }
+
+    // The whole site can be hidden from search engines in the settings.
+    protected function robots(bool $noindex): ?string
+    {
+        if ((bool) $this->settings->get('reading.discourage_search')) {
+            return 'noindex, nofollow';
+        }
+
+        return $noindex ? 'noindex, follow' : null;
+    }
+
+    protected function withSiteName(string $title): string
+    {
+        return $this->withSeparator($title, $this->siteName());
+    }
+
+    protected function withSeparator(string $first, ?string $second): string
+    {
+        if ($second === null || $second === '') {
+            return $first;
+        }
+
+        return $first.config('verso.seo.title_separator').$second;
+    }
+
+    protected function shorten(?string $text): ?string
+    {
+        if ($text === null) {
+            return null;
+        }
+
+        $text = trim((string) preg_replace('/\s+/u', ' ', strip_tags($text)));
+
+        return $text === '' ? null : Str::limit($text, (int) config('verso.seo.description_max_length'));
+    }
+
+    // Local paths like "/img/cover.jpg" become full URLs.
+    protected function absolute(?string $link): ?string
+    {
+        if ($link === null) {
+            return null;
+        }
+
+        return str_starts_with($link, '/') ? url($link) : $link;
+    }
+
+    protected function siteName(): string
+    {
+        return (string) $this->settings->get('site.name');
+    }
+
+    protected function siteUrl(): string
+    {
+        return rtrim((string) $this->settings->get('site.url'), '/');
+    }
+
+    protected function tagline(): ?string
+    {
+        $tagline = trim((string) $this->settings->get('site.tagline'));
+
+        return $tagline === '' ? null : $tagline;
+    }
+
+    protected function locale(): string
+    {
+        return (string) $this->settings->get('site.locale');
+    }
+}

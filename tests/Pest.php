@@ -16,7 +16,7 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
-    ->in('Feature', 'Unit/Core', 'Unit/Content', 'Unit/Editor', 'Unit/Media');
+    ->in('Feature', 'Unit/Core', 'Unit/Content', 'Unit/Editor', 'Unit/Media', 'Unit/Site');
 
 /*
 |--------------------------------------------------------------------------
