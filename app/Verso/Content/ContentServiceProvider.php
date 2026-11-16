@@ -2,11 +2,13 @@
 
 namespace App\Verso\Content;
 
+use App\Verso\Content\Jobs\PublishScheduledEntries;
 use App\Verso\Content\Support\SlugGenerator;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
-// Boots the content module: content types and taxonomies.
+// Boots the content module: content types, taxonomies and the publish job.
 class ContentServiceProvider extends ServiceProvider
 {
     public function register(): void
@@ -23,6 +25,13 @@ class ContentServiceProvider extends ServiceProvider
     {
         $this->registerBuiltInTypes();
         $this->registerRouteBindings();
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->job(new PublishScheduledEntries)
+                ->cron((string) config('verso.content.publish_schedule'))
+                ->name('verso:publish-scheduled-entries')
+                ->withoutOverlapping();
+        });
     }
 
     protected function registerBuiltInTypes(): void
