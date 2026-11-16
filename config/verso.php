@@ -84,6 +84,20 @@ return [
         'max_per_page' => (int) env('VERSO_API_MAX_PER_PAGE', 100),
     ],
 
+    'install' => [
+        // File written when the site is installed. Its presence locks the installer.
+        'lock_file' => env('VERSO_INSTALL_LOCK_FILE', storage_path('app/verso-installed.lock')),
+
+        // Lowest PHP version Verso runs on.
+        'php_version' => env('VERSO_INSTALL_PHP_VERSION', '8.4.0'),
+
+        // PHP extensions Verso needs.
+        'extensions' => ['pdo', 'mbstring', 'openssl', 'tokenizer', 'xml', 'ctype', 'json', 'fileinfo'],
+
+        // Folders the web server must be able to write to.
+        'writable' => [storage_path(), base_path('bootstrap/cache')],
+    ],
+
     'generators' => [
         // Folder where verso:make-theme writes new themes.
         'themes_path' => env('VERSO_THEMES_PATH', base_path('themes')),

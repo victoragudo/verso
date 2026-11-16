@@ -121,3 +121,11 @@ export type PluginInfo = {
     enabled: boolean;
     problems: string[];
 };
+
+// One server check of the installer, like "PHP 8.4 or newer".
+export type InstallRequirement = {
+    group: 'php' | 'extensions' | 'folders';
+    label: string;
+    passed: boolean;
+    detail: string;
+};

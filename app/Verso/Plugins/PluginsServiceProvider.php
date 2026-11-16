@@ -8,6 +8,7 @@ use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Install\InstallServiceProvider;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Plugins\Console\MakeBlockCommand;
 use App\Verso\Plugins\Console\MakePluginCommand;
@@ -16,7 +17,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
 
-// Boots the plugin system, the admin Plugins page, the public API and the generators. Enabled plugin providers are registered here.
+// Boots plugins, the public API and the installer. Enabled plugin providers are registered here.
 class PluginsServiceProvider extends ServiceProvider
 {
     public function register(): void
@@ -35,6 +36,7 @@ class PluginsServiceProvider extends ServiceProvider
         ));
 
         $this->app->register(ApiServiceProvider::class);
+        $this->app->register(InstallServiceProvider::class);
 
         $this->registerEnabledPlugins();
     }
