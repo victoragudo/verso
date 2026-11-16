@@ -9,6 +9,7 @@ use App\Verso\Editor\EditorServiceProvider;
 use App\Verso\Media\MediaServiceProvider;
 use App\Verso\Site\SiteServiceProvider;
 use App\Verso\Users\UsersServiceProvider;
+use App\Verso\Plugins\PluginsServiceProvider;
 
 return [
     AppServiceProvider::class,
@@ -20,4 +21,5 @@ return [
     SiteServiceProvider::class,
     UsersServiceProvider::class,
     CommentsServiceProvider::class,
+    PluginsServiceProvider::class,
 ];

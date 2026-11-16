@@ -284,3 +284,26 @@ export type AdminComment = {
     entry: { id: number; title: string; url: string | null } | null;
     created_at: string | null;
 };
+
+export type PluginStatus = 'enabled' | 'disabled' | 'invalid' | 'incompatible';
+
+// One plugin found in plugins/<slug>, as shown on the admin Plugins page.
+export type PluginInfo = {
+    slug: string;
+    name: string;
+    version: string | null;
+    description: string | null;
+    requires: string | null;
+    permissions: string[];
+    status: PluginStatus;
+    enabled: boolean;
+    problems: string[];
+};
+
+// One server check of the installer, like "PHP 8.4 or newer".
+export type InstallRequirement = {
+    group: 'php' | 'extensions' | 'folders';
+    label: string;
+    passed: boolean;
+    detail: string;
+};

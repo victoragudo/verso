@@ -242,4 +242,52 @@ return [
         'picker_limit' => (int) env('VERSO_MENU_PICKER_LIMIT', 50),
     ],
 
+    'plugins' => [
+        // Folders scanned for plugins. Each plugin is a sub folder with a manifest file.
+        'paths' => array_values(array_filter(explode(',', (string) env('VERSO_PLUGINS_PATHS', base_path('plugins'))))),
+
+        // Name of the manifest file inside each plugin folder.
+        'manifest' => env('VERSO_PLUGINS_MANIFEST', 'verso.json'),
+    ],
+
+    'api' => [
+        // Turn the public JSON API on or off.
+        'enabled' => (bool) env('VERSO_API_ENABLED', true),
+
+        // URL prefix of the public JSON API.
+        'prefix' => env('VERSO_API_PREFIX', 'api/v1'),
+
+        // Requests per minute allowed for one client (by IP address).
+        'rate_limit' => (int) env('VERSO_API_RATE_LIMIT', 60),
+
+        // Items per page when the client does not ask for a number.
+        'per_page' => (int) env('VERSO_API_PER_PAGE', 10),
+
+        // Most items per page a client can ask for.
+        'max_per_page' => (int) env('VERSO_API_MAX_PER_PAGE', 100),
+    ],
+
+    'install' => [
+        // File written when the site is installed. Its presence locks the installer.
+        'lock_file' => env('VERSO_INSTALL_LOCK_FILE', storage_path('app/verso-installed.lock')),
+
+        // Lowest PHP version Verso runs on.
+        'php_version' => env('VERSO_INSTALL_PHP_VERSION', '8.4.0'),
+
+        // PHP extensions Verso needs.
+        'extensions' => ['pdo', 'mbstring', 'openssl', 'tokenizer', 'xml', 'ctype', 'json', 'fileinfo'],
+
+        // Folders the web server must be able to write to.
+        'writable' => [storage_path(), base_path('bootstrap/cache')],
+    ],
+
+    'generators' => [
+        // Folder where verso:make-theme writes new themes.
+        'themes_path' => env('VERSO_THEMES_PATH', base_path('themes')),
+
+        // Folder and namespace where verso:make-block writes blocks that do not belong to a plugin.
+        'blocks_path' => app_path('Blocks'),
+        'blocks_namespace' => 'App\\Blocks',
+    ],
+
 ];

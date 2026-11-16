@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Verso\Plugins;
+
+use App\Verso\Api\ApiServiceProvider;
+use App\Verso\Core\Admin\AdminNav;
+use App\Verso\Core\Admin\NavItem;
+use App\Verso\Core\Enums\Capability;
+use App\Verso\Core\Routing\AdminRoutes;
+use App\Verso\Core\Settings\Settings;
+use App\Verso\Install\InstallServiceProvider;
+use App\Verso\Plugins\Blocks\PluginBlockRegistry;
+use App\Verso\Plugins\Console\MakeBlockCommand;
+use App\Verso\Plugins\Console\MakePluginCommand;
+use App\Verso\Plugins\Console\MakeThemeCommand;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\ServiceProvider;
+use Throwable;
+
+// Boots plugins, the public API and the installer. Enabled plugin providers are registered here.
+class PluginsServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->singleton(FilterRegistry::class);
+        $this->app->singleton(PluginBlockRegistry::class);
+        $this->app->singleton(PluginDiscovery::class, fn (): PluginDiscovery => new PluginDiscovery(
+            paths: array_values(array_map(strval(...), (array) config('verso.plugins.paths'))),
+            manifestName: (string) config('verso.plugins.manifest'),
+            versoVersion: (string) config('verso.version'),
+        ));
+        $this->app->singleton(PluginManager::class, fn (Application $app): PluginManager => new PluginManager(
+            app: $app,
+            discovery: $app->make(PluginDiscovery::class),
+            settings: $app->make(Settings::class),
+        ));
+
+        $this->app->register(ApiServiceProvider::class);
+        $this->app->register(InstallServiceProvider::class);
+
+        $this->registerEnabledPlugins();
+    }
+
+    public function boot(): void
+    {
+        AdminRoutes::load(base_path('routes/verso/plugins.php'));
+
+        $this->app->booted(fn () => AdminNav::add(new NavItem(
+            key: 'plugins',
+            label: 'Plugins',
+            route: 'admin.plugins.index',
+            icon: 'plug',
+            order: 80,
+            capability: Capability::ManagePlugins,
+        )));
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([MakePluginCommand::class, MakeBlockCommand::class, MakeThemeCommand::class]);
+        }
+    }
+
+    // The settings table may not exist yet (fresh install), so a failure means "no plugins".
+    protected function registerEnabledPlugins(): void
+    {
+        try {
+            $this->app->make(PluginManager::class)->registerEnabled();
+        } catch (Throwable) {
+            return;
+        }
+    }
+}
