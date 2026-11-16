@@ -13,3 +13,96 @@ export type DashboardStat = {
     value: number;
     href: string | null;
 };
+
+// One block of entry content. See "Blocks" in docs/ARCHITECTURE.md.
+export type Block = {
+    id: string;
+    type: string;
+    attrs: Record<string, unknown>;
+    content?: string;
+    children?: Block[];
+};
+
+export type MediaItem = {
+    id: number;
+    url: string;
+    filename: string;
+    mime_type: string;
+    size: number;
+    width: number | null;
+    height: number | null;
+    alt: string | null;
+    caption: string | null;
+};
+
+export type EntryStatus = 'draft' | 'scheduled' | 'published' | 'trash';
+
+export type ContentTypeInfo = {
+    name: string;
+    label: string;
+    pluralLabel: string;
+    hierarchical: boolean;
+    hasArchive: boolean;
+    taxonomies: string[];
+};
+
+export type TaxonomyInfo = {
+    name: string;
+    label: string;
+    pluralLabel: string;
+    hierarchical: boolean;
+};
+
+export type Term = {
+    id: number;
+    taxonomy: string;
+    name: string;
+    slug: string;
+    parent_id: number | null;
+    description: string | null;
+    entries_count?: number;
+    url?: string;
+};
+
+export type EntryAuthor = {
+    id: number;
+    name: string;
+};
+
+export type Entry = {
+    id: number;
+    type: string;
+    title: string;
+    slug: string;
+    status: EntryStatus;
+    blocks: Block[];
+    excerpt: string | null;
+    author: EntryAuthor | null;
+    parent_id: number | null;
+    menu_order: number;
+    published_at: string | null;
+    meta: Record<string, unknown>;
+    url: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+    terms?: Record<string, number[]>;
+};
+
+export type RevisionSummary = {
+    id: number;
+    title: string;
+    author: string | null;
+    created_at: string;
+};
+
+export type Paginated<T> = {
+    data: T[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    from: number | null;
+    to: number | null;
+    links: { url: string | null; label: string; active: boolean }[];
+};
