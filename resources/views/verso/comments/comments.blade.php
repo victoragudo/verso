@@ -1,0 +1,82 @@
+{{-- Comments of one entry: notice, threaded list and form. Themes style the verso-comments classes. --}}
+<section id="comments" class="verso-comments">
+    <h2 class="verso-comments__title">
+        {{ $count === 0 ? 'No comments yet' : trans_choice('{1} :count comment|[2,*] :count comments', $count, ['count' => $count]) }}
+    </h2>
+
+    @if ($notice)
+        <p class="verso-comments__notice verso-comments__notice--{{ $notice['status'] }}" role="status">{{ $notice['message'] }}</p>
+    @endif
+
+    @if ($comments->isNotEmpty())
+        <ol class="verso-comments__list">
+            @foreach ($comments as $comment)
+                @include('verso-comments::comment', ['comment' => $comment, 'depth' => 1])
+            @endforeach
+        </ol>
+    @endif
+
+    @if ($open)
+        <div id="respond" class="verso-comments__respond">
+            <h3 class="verso-comments__form-title">
+                @if ($replyTo)
+                    Reply to {{ $replyTo->author_name }}
+                    <a class="verso-comments__cancel" href="{{ url()->current() }}#respond">Cancel reply</a>
+                @else
+                    Leave a comment
+                @endif
+            </h3>
+
+            @php($formErrors = $errors->getBag('comment'))
+
+            @if ($formErrors->has('form'))
+                <p class="verso-comments__error" role="alert">{{ $formErrors->first('form') }}</p>
+            @endif
+
+            <form class="verso-comments__form" method="post" action="{{ $action }}" novalidate>
+                @csrf
+                <input type="hidden" name="{{ $timerField }}" value="{{ $timerToken }}">
+                @if ($replyTo)
+                    <input type="hidden" name="parent_id" value="{{ $replyTo->id }}">
+                @endif
+
+                <div class="verso-comments__honeypot" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden">
+                    <label for="verso-{{ $honeypotField }}">Leave this field empty</label>
+                    <input type="text" id="verso-{{ $honeypotField }}" name="{{ $honeypotField }}" value="" tabindex="-1" autocomplete="off">
+                </div>
+
+                @if ($user)
+                    <p class="verso-comments__signed-in">Signed in as {{ $user->name }}.</p>
+                @else
+                    <p class="verso-comments__field">
+                        <label for="verso-comment-name">Name</label>
+                        <input type="text" id="verso-comment-name" name="author_name" value="{{ old('author_name') }}" required maxlength="255" autocomplete="name">
+                        @if ($formErrors->has('author_name'))<span class="verso-comments__error">{{ $formErrors->first('author_name') }}</span>@endif
+                    </p>
+                    <p class="verso-comments__field">
+                        <label for="verso-comment-email">Email <small>(not shown)</small></label>
+                        <input type="email" id="verso-comment-email" name="author_email" value="{{ old('author_email') }}" required maxlength="255" autocomplete="email">
+                        @if ($formErrors->has('author_email'))<span class="verso-comments__error">{{ $formErrors->first('author_email') }}</span>@endif
+                    </p>
+                    <p class="verso-comments__field">
+                        <label for="verso-comment-url">Website <small>(optional)</small></label>
+                        <input type="url" id="verso-comment-url" name="author_url" value="{{ old('author_url') }}" maxlength="255" autocomplete="url">
+                        @if ($formErrors->has('author_url'))<span class="verso-comments__error">{{ $formErrors->first('author_url') }}</span>@endif
+                    </p>
+                @endif
+
+                <p class="verso-comments__field">
+                    <label for="verso-comment-body">Comment</label>
+                    <textarea id="verso-comment-body" name="body" rows="6" required maxlength="{{ $maxLength }}">{{ old('body') }}</textarea>
+                    @if ($formErrors->has('body'))<span class="verso-comments__error">{{ $formErrors->first('body') }}</span>@endif
+                </p>
+
+                <p class="verso-comments__submit">
+                    <button type="submit">Post comment</button>
+                </p>
+            </form>
+        </div>
+    @else
+        <p class="verso-comments__closed">Comments are closed.</p>
+    @endif
+</section>

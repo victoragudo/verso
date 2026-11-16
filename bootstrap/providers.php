@@ -2,6 +2,7 @@
 
 use App\Providers\AppServiceProvider;
 use App\Providers\FortifyServiceProvider;
+use App\Verso\Comments\CommentsServiceProvider;
 use App\Verso\Content\ContentServiceProvider;
 use App\Verso\Core\CoreServiceProvider;
 use App\Verso\Users\UsersServiceProvider;
@@ -12,4 +13,5 @@ return [
     CoreServiceProvider::class,
     ContentServiceProvider::class,
     UsersServiceProvider::class,
+    CommentsServiceProvider::class,
 ];
