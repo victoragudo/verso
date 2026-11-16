@@ -1,6 +1,9 @@
 <?php
 
 use App\Models\User;
+use App\Verso\Comments\Actions\ModerateComments;
+use App\Verso\Comments\Enums\CommentStatus;
+use App\Verso\Comments\Models\Comment;
 use App\Verso\Content\Actions\CreateTerm;
 use App\Verso\Content\Actions\PublishEntry;
 use App\Verso\Content\Actions\TrashEntry;
@@ -10,6 +13,8 @@ use App\Verso\Content\Jobs\PublishScheduledEntries;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Site\Actions\SyncMenuItems;
+use App\Verso\Site\Models\Menu;
 use App\Verso\Theme\Cache\PageCache;
 use Illuminate\Support\Carbon;
 
@@ -166,5 +171,46 @@ describe('invalidation', function () {
         $term->delete();
 
         $this->get('/blog/slow-weekend-porto')->assertHeader(PageCache::HEADER, 'MISS');
+    });
+});
+
+describe('comments and menus', function () {
+    beforeEach(function () {
+        $this->get('/blog/slow-weekend-porto')->assertHeader(PageCache::HEADER, 'MISS');
+        $this->get('/blog/slow-weekend-porto')->assertHeader(PageCache::HEADER, 'HIT');
+    });
+
+    it('is emptied when a comment is approved', function () {
+        $comment = Comment::factory()->on($this->entry)->create(['author_name' => 'Beatriz Sousa', 'body' => 'We loved the Livraria Lello tip.']);
+        $this->get('/blog/slow-weekend-porto')->assertHeader(PageCache::HEADER, 'HIT');
+
+        app(ModerateComments::class)->handle([$comment->id], CommentStatus::Approved);
+
+        $this->get('/blog/slow-weekend-porto')->assertHeader(PageCache::HEADER, 'MISS')->assertSee('We loved the Livraria Lello tip.');
+    });
+
+    it('is emptied when an approved comment goes to spam', function () {
+        $comment = Comment::factory()->approved()->on($this->entry)->create(['body' => 'Lovely photos of the Douro.']);
+        $this->get('/blog/slow-weekend-porto');
+        $this->get('/blog/slow-weekend-porto')->assertHeader(PageCache::HEADER, 'HIT');
+
+        app(ModerateComments::class)->handle([$comment->id], CommentStatus::Spam);
+
+        $this->get('/blog/slow-weekend-porto')->assertHeader(PageCache::HEADER, 'MISS')->assertDontSee('Lovely photos of the Douro.');
+    });
+
+    it('is kept when a comment waits for moderation', function () {
+        Comment::factory()->on($this->entry)->create(['body' => 'Check out my casino site']);
+
+        $this->get('/blog/slow-weekend-porto')->assertHeader(PageCache::HEADER, 'HIT');
+    });
+
+    it('is emptied when a menu changes', function () {
+        $menu = Menu::factory()->at('primary')->create();
+        $this->get('/blog/slow-weekend-porto')->assertHeader(PageCache::HEADER, 'MISS');
+
+        app(SyncMenuItems::class)->handle($menu, [['type' => 'custom', 'label' => 'Contact', 'url' => '/contact']]);
+
+        $this->get('/blog/slow-weekend-porto')->assertHeader(PageCache::HEADER, 'MISS')->assertSee('verso-menu--primary', false);
     });
 });

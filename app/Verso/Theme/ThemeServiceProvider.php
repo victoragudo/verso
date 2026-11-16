@@ -2,6 +2,8 @@
 
 namespace App\Verso\Theme;
 
+use App\Verso\Comments\Enums\CommentStatus;
+use App\Verso\Comments\Models\Comment;
 use App\Verso\Content\Events\EntryDeleted;
 use App\Verso\Content\Events\EntryPublished;
 use App\Verso\Content\Events\EntrySaved;
@@ -11,6 +13,8 @@ use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Site\Models\Menu;
+use App\Verso\Site\Models\MenuItem;
 use App\Verso\Theme\Cache\PageCache;
 use App\Verso\Theme\Console\ExportStaticSite;
 use App\Verso\Theme\Http\Middleware\CachePage;
@@ -98,7 +102,7 @@ class ThemeServiceProvider extends ServiceProvider
         Route::middleware(self::PUBLIC_MIDDLEWARE)->group(base_path('routes/verso/theme-public.php'));
     }
 
-    // Content, terms and settings changes empty the page cache.
+    // Content, terms, menus, public comments and settings changes empty the page cache.
     protected function registerCacheInvalidation(): void
     {
         Event::listen([EntrySaved::class, EntryPublished::class, EntryDeleted::class], FlushPageCache::class);
@@ -116,6 +120,20 @@ class ThemeServiceProvider extends ServiceProvider
 
         Term::saved($flush);
         Term::deleted($flush);
+
+        Menu::saved($flush);
+        Menu::deleted($flush);
+        MenuItem::saved($flush);
+
+        // Only approved comments are public, so pending ones do not empty the cache.
+        $flushForComment = function (Comment $comment) use ($flush): void {
+            if ($comment->isApproved() || $comment->getOriginal('status') === CommentStatus::Approved) {
+                $flush();
+            }
+        };
+
+        Comment::saved($flushForComment);
+        Comment::deleted($flushForComment);
     }
 
     // A missing public page shows the 404 view of the active theme.
