@@ -1,0 +1,48 @@
+import { Menu } from 'lucide-react';
+import { Breadcrumbs } from '@/components/breadcrumbs';
+import { VersoIcon } from '@/components/verso/icons';
+import type { BreadcrumbItem } from '@/types';
+import { UserMenu } from './user-menu';
+
+type Props = {
+    breadcrumbs: BreadcrumbItem[];
+    onOpenNav: () => void;
+    onOpenSearch: () => void;
+};
+
+// Top bar: menu button on small screens, breadcrumbs, search and account.
+export function TopBar({ breadcrumbs, onOpenNav, onOpenSearch }: Props) {
+    return (
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-card/90 px-2 backdrop-blur supports-[backdrop-filter]:bg-card/75 sm:px-4 lg:px-6">
+            <button
+                type="button"
+                onClick={onOpenNav}
+                aria-label="Open navigation"
+                className="flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground lg:hidden"
+            >
+                <Menu className="size-5" />
+            </button>
+
+            <div className="min-w-0 flex-1">
+                <Breadcrumbs breadcrumbs={breadcrumbs} />
+            </div>
+
+            <button
+                type="button"
+                onClick={onOpenSearch}
+                aria-label="Search admin pages"
+                className="flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:h-9 md:w-64 md:justify-start md:gap-2 md:border md:bg-background md:px-3 md:text-sm"
+            >
+                <VersoIcon name="search" size={18} className="shrink-0" />
+                <span className="hidden flex-1 text-left md:inline">
+                    Search pages
+                </span>
+                <kbd className="hidden rounded border bg-card px-1.5 py-0.5 font-sans text-[11px] font-medium md:inline">
+                    ⌘K
+                </kbd>
+            </button>
+
+            <UserMenu />
+        </header>
+    );
+}

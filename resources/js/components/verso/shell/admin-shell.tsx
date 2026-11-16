@@ -1,0 +1,63 @@
+import { router } from '@inertiajs/react';
+import { useCallback, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import {
+    Sheet,
+    SheetContent,
+    SheetDescription,
+    SheetTitle,
+} from '@/components/ui/sheet';
+import type { BreadcrumbItem } from '@/types';
+import { CommandMenu, useCommandShortcut } from './command-menu';
+import { SidebarNav } from './sidebar-nav';
+import { TopBar } from './top-bar';
+
+type Props = {
+    breadcrumbs: BreadcrumbItem[];
+    children: ReactNode;
+};
+
+// The admin frame: fixed sidebar on large screens, a sheet on small ones.
+export function AdminShell({ breadcrumbs, children }: Props) {
+    const [navOpen, setNavOpen] = useState(false);
+    const [searchOpen, setSearchOpen] = useState(false);
+    const openSearch = useCallback(() => setSearchOpen(true), []);
+
+    useCommandShortcut(openSearch);
+
+    useEffect(() => router.on('navigate', () => setNavOpen(false)), []);
+
+    return (
+        <div className="min-h-svh bg-background">
+            <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-sidebar-border bg-sidebar lg:block">
+                <SidebarNav />
+            </aside>
+
+            <Sheet open={navOpen} onOpenChange={setNavOpen}>
+                <SheetContent
+                    side="left"
+                    className="w-72 max-w-[85vw] gap-0 bg-sidebar p-0"
+                >
+                    <SheetTitle className="sr-only">Navigation</SheetTitle>
+                    <SheetDescription className="sr-only">
+                        Links to every admin page.
+                    </SheetDescription>
+                    <SidebarNav onNavigate={() => setNavOpen(false)} />
+                </SheetContent>
+            </Sheet>
+
+            <div className="flex min-h-svh min-w-0 flex-col lg:pl-60">
+                <TopBar
+                    breadcrumbs={breadcrumbs}
+                    onOpenNav={() => setNavOpen(true)}
+                    onOpenSearch={openSearch}
+                />
+                <main className="mx-auto w-full max-w-[1280px] min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+                    {children}
+                </main>
+            </div>
+
+            <CommandMenu open={searchOpen} onOpenChange={setSearchOpen} />
+        </div>
+    );
+}
