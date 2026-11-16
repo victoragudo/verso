@@ -1,0 +1,169 @@
+import { type Editor, useEditorState } from '@tiptap/react';
+import { Bold, Code, Italic, Link2, Link2Off } from 'lucide-react';
+import { type FormEvent, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Toggle } from '@/components/ui/toggle';
+
+type MarkState = {
+    bold: boolean;
+    italic: boolean;
+    code: boolean;
+    link: boolean;
+    href: string;
+};
+
+const EMPTY_STATE: MarkState = {
+    bold: false,
+    italic: false,
+    code: false,
+    link: false,
+    href: '',
+};
+
+// Toolbar for inline marks (bold, italic, code and links) of the focused text block.
+export function MarkToolbar({ editor }: { editor: Editor | null }) {
+    const [linkOpen, setLinkOpen] = useState(false);
+    const [href, setHref] = useState('');
+
+    const state =
+        useEditorState({
+            editor,
+            selector: ({ editor: current }): MarkState =>
+                current
+                    ? {
+                          bold: current.isActive('bold'),
+                          italic: current.isActive('italic'),
+                          code: current.isActive('code'),
+                          link: current.isActive('link'),
+                          href: String(
+                              current.getAttributes('link').href ?? '',
+                          ),
+                      }
+                    : EMPTY_STATE,
+        }) ?? EMPTY_STATE;
+
+    const disabled = editor === null;
+
+    const openLink = () => {
+        setHref(state.href);
+        setLinkOpen(true);
+    };
+
+    const applyLink = (event: FormEvent) => {
+        event.preventDefault();
+
+        if (!editor) {
+            return;
+        }
+
+        const chain = editor.chain().focus().extendMarkRange('link');
+
+        if (href.trim() === '') {
+            chain.unsetLink().run();
+        } else {
+            chain.setLink({ href: href.trim() }).run();
+        }
+
+        setLinkOpen(false);
+    };
+
+    return (
+        <div
+            role="toolbar"
+            aria-label="Text formatting"
+            className="flex flex-wrap items-center gap-1"
+            onMouseDown={(event) => {
+                if (!(event.target instanceof HTMLInputElement)) {
+                    event.preventDefault();
+                }
+            }}
+        >
+            <Toggle
+                size="sm"
+                aria-label="Bold"
+                pressed={state.bold}
+                disabled={disabled}
+                onPressedChange={() =>
+                    editor?.chain().focus().toggleBold().run()
+                }
+            >
+                <Bold />
+            </Toggle>
+            <Toggle
+                size="sm"
+                aria-label="Italic"
+                pressed={state.italic}
+                disabled={disabled}
+                onPressedChange={() =>
+                    editor?.chain().focus().toggleItalic().run()
+                }
+            >
+                <Italic />
+            </Toggle>
+            <Toggle
+                size="sm"
+                aria-label="Inline code"
+                pressed={state.code}
+                disabled={disabled}
+                onPressedChange={() =>
+                    editor?.chain().focus().toggleCode().run()
+                }
+            >
+                <Code />
+            </Toggle>
+            <Toggle
+                size="sm"
+                aria-label="Link"
+                pressed={state.link || linkOpen}
+                disabled={disabled}
+                onPressedChange={() =>
+                    linkOpen ? setLinkOpen(false) : openLink()
+                }
+            >
+                <Link2 />
+            </Toggle>
+            {state.link && !linkOpen && (
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    aria-label="Remove link"
+                    onClick={() =>
+                        editor
+                            ?.chain()
+                            .focus()
+                            .extendMarkRange('link')
+                            .unsetLink()
+                            .run()
+                    }
+                >
+                    <Link2Off />
+                </Button>
+            )}
+            {linkOpen && (
+                <form onSubmit={applyLink} className="flex items-center gap-1">
+                    <Input
+                        autoFocus
+                        aria-label="Link address"
+                        placeholder="https://example.org or /blog/post"
+                        value={href}
+                        onChange={(event) => setHref(event.target.value)}
+                        onKeyDown={(event) => {
+                            if (event.key === 'Escape') {
+                                setLinkOpen(false);
+                                editor?.commands.focus();
+                            }
+                        }}
+                        className="h-8 w-64"
+                    />
+                    <Button type="submit" size="sm">
+                        Apply
+                    </Button>
+                </form>
+            )}
+        </div>
+    );
+}
+
+export default MarkToolbar;

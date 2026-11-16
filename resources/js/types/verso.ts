@@ -23,6 +23,34 @@ export type Block = {
     children?: Block[];
 };
 
+// Block types that ship with Verso. Plugins can register more.
+export type CoreBlockType =
+    | 'paragraph'
+    | 'heading'
+    | 'list'
+    | 'quote'
+    | 'code'
+    | 'image'
+    | 'gallery'
+    | 'embed'
+    | 'columns'
+    | 'column'
+    | 'separator'
+    | 'button'
+    | 'html'
+    | 'table'
+    | 'video';
+
+// One image stored inside a gallery block.
+export type GalleryImage = {
+    mediaId: number | null;
+    src: string;
+    alt: string;
+    caption?: string;
+    width?: number | null;
+    height?: number | null;
+};
+
 export type MediaItem = {
     id: number;
     url: string;
