@@ -59,4 +59,64 @@ return [
         'default_status' => (int) env('VERSO_REDIRECT_STATUS', 301),
     ],
 
+    'media' => [
+        // Disk where uploaded files are stored.
+        'disk' => env('VERSO_MEDIA_DISK', 'public'),
+
+        // Folder pattern for new uploads (PHP date format).
+        'folder_format' => env('VERSO_MEDIA_FOLDER_FORMAT', 'Y/m'),
+
+        // Biggest upload allowed, in kilobytes.
+        'max_upload_kb' => (int) env('VERSO_MEDIA_MAX_UPLOAD_KB', 10240),
+
+        // File types people may upload.
+        'allowed_mimes' => array_values(array_filter(explode(',', (string) env(
+            'VERSO_MEDIA_ALLOWED_MIMES',
+            'image/jpeg,image/png,image/gif,image/webp,image/avif,video/mp4,video/webm,audio/mpeg,audio/ogg,audio/wav,application/pdf',
+        )))),
+
+        // Longest caption allowed, in characters.
+        'caption_max_length' => (int) env('VERSO_MEDIA_CAPTION_MAX_LENGTH', 2000),
+
+        // Items per page in the media library and the picker.
+        'per_page' => (int) env('VERSO_MEDIA_PER_PAGE', 40),
+
+        // Entry meta keys that hold a media id (dot notation), checked before a delete.
+        'usage_meta_keys' => ['featured_media_id'],
+
+        'images' => [
+            // URL prefix of the image route, like /img/2026/11/photo.jpg.
+            'prefix' => env('VERSO_IMAGE_PREFIX', 'img'),
+
+            // Disk and folder where resized images are cached.
+            'cache_disk' => env('VERSO_IMAGE_CACHE_DISK', 'local'),
+            'cache_folder' => env('VERSO_IMAGE_CACHE_FOLDER', 'glide-cache'),
+
+            // Image library used by Glide: gd or imagick.
+            'driver' => env('VERSO_IMAGE_DRIVER', 'gd'),
+
+            // Largest image size Glide will create, in pixels (width x height).
+            'max_image_size' => (int) env('VERSO_IMAGE_MAX_SIZE', 4096 * 4096),
+
+            // Largest width or height a URL may ask for.
+            'max_dimension' => (int) env('VERSO_IMAGE_MAX_DIMENSION', 3840),
+
+            // Output formats a URL may ask for.
+            'formats' => ['webp', 'avif', 'jpg', 'png', 'gif'],
+
+            // Format and quality used when the URL does not give one.
+            'default_format' => env('VERSO_IMAGE_FORMAT', 'webp'),
+            'default_quality' => (int) env('VERSO_IMAGE_QUALITY', 80),
+
+            // Size of the square thumbnails in the media library, in pixels.
+            'thumbnail_size' => (int) env('VERSO_IMAGE_THUMBNAIL_SIZE', 400),
+
+            // Widths used to build responsive srcset lists.
+            'srcset_widths' => [320, 640, 960, 1280, 1920],
+
+            // Seconds browsers may cache an image.
+            'browser_cache_seconds' => (int) env('VERSO_IMAGE_BROWSER_CACHE', 31536000),
+        ],
+    ],
+
 ];
