@@ -144,7 +144,7 @@ return [
         'per_page' => (int) env('VERSO_MEDIA_PER_PAGE', 40),
 
         // Entry meta keys that hold a media id (dot notation), checked before a delete.
-        'usage_meta_keys' => ['featured_media_id'],
+        'usage_meta_keys' => ['featured_media_id', 'featured_image.mediaId'],
 
         'images' => [
             // URL prefix of the image route, like /img/2026/11/photo.jpg.

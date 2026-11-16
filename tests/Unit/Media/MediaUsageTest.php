@@ -58,6 +58,12 @@ it('checks the featured image in entry meta', function () {
     expect($this->usage->isUsed($this->photo))->toBeTrue();
 });
 
+it('checks the featured image saved by the WordPress importer', function () {
+    Entry::factory()->create(['meta' => ['featured_image' => ['mediaId' => $this->photo->id, 'src' => '/storage/uploads/2024/03/tram.jpg', 'alt' => 'Tram 28']]]);
+
+    expect($this->usage->isUsed($this->photo))->toBeTrue();
+});
+
 it('counts trashed entries too', function () {
     $entry = Entry::factory()->create(['blocks' => [mediaImageBlock($this->photo->id)]]);
     $entry->delete();
