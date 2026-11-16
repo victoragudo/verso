@@ -296,6 +296,32 @@ describe('create and store', function () {
 });
 
 describe('edit and update', function () {
+    it('opens comments on new entries when the config says so', function (bool $default) {
+        config(['verso.comments.open_by_default' => $default]);
+
+        $this->actingAs($this->editor)
+            ->get(route('admin.entries.create', 'post'))
+            ->assertInertia(fn (Assert $page) => $page->where('commentsOpen', $default));
+    })->with([true, false]);
+
+    it('shows and saves the comments switch of an entry', function () {
+        $entry = Entry::factory()->by($this->editor)->create(['title' => 'Our Favourite Bakeries in Braga', 'meta' => ['comments_open' => false]]);
+
+        $this->actingAs($this->editor)
+            ->get(route('admin.entries.edit', ['contentType' => 'post', 'entry' => $entry->id]))
+            ->assertInertia(fn (Assert $page) => $page->where('commentsOpen', false));
+
+        $this->actingAs($this->editor)
+            ->put(route('admin.entries.update', ['contentType' => 'post', 'entry' => $entry->id]), [
+                'title' => 'Our Favourite Bakeries in Braga',
+                'status' => 'draft',
+                'meta' => ['comments_open' => true],
+            ])
+            ->assertRedirect();
+
+        expect($entry->fresh()->meta['comments_open'])->toBeTrue();
+    });
+
     it('shows the editor with terms and revisions', function () {
         $entry = Entry::factory()->create(['title' => 'Garden diary']);
         $tag = Term::factory()->tag()->create();

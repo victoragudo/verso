@@ -47,6 +47,7 @@ type Props = {
     parents: { id: number; title: string; parent_id: number | null }[];
     statuses: { value: EntryStatus; label: string }[];
     revisions: RevisionSummary[];
+    commentsOpen: boolean;
     can: { publish: boolean; delete: boolean };
 };
 
@@ -71,6 +72,7 @@ export default function EntryEdit({
     parents,
     statuses,
     revisions,
+    commentsOpen: initialCommentsOpen,
     can,
 }: Props) {
     const type = contentType.name;
@@ -94,11 +96,12 @@ export default function EntryEdit({
     const [blocks, setBlocks] = useState<Block[]>(entry?.blocks ?? []);
     const blockError = (errors as Record<string, string | undefined>).blocks;
     const [seo, setSeo] = useState(() => seoFromMeta(entry?.meta));
+    const [commentsOpen, setCommentsOpen] = useState(initialCommentsOpen);
 
     form.transform((values) => ({
         ...values,
         blocks,
-        meta: { ...entry?.meta, seo },
+        meta: { ...entry?.meta, seo, comments_open: commentsOpen },
         published_at: fromLocalInput(values.published_at),
         parent_id:
             values.parent_id === NO_PARENT ? null : Number(values.parent_id),
@@ -371,6 +374,23 @@ export default function EntryEdit({
                             </CardContent>
                         </Card>
                     ))}
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Discussion</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <label className="flex items-center gap-2 text-sm">
+                                <Checkbox
+                                    checked={commentsOpen}
+                                    onCheckedChange={(checked) =>
+                                        setCommentsOpen(checked === true)
+                                    }
+                                />
+                                Allow comments
+                            </label>
+                        </CardContent>
+                    </Card>
 
                     <SeoPanel
                         value={seo}
