@@ -3,16 +3,40 @@
 namespace App\Verso\Core;
 
 use App\Models\User;
+use App\Verso\Core\Admin\AdminNav;
+use App\Verso\Core\Admin\AdminNavRegistry;
+use App\Verso\Core\Admin\Dashboard;
+use App\Verso\Core\Admin\DashboardStat;
+use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
+use App\Verso\Core\Routing\AdminRoutes;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
-// Boots the core of Verso: config, roles and capabilities.
+// Boots the core of Verso: roles, capabilities, admin nav and dashboard.
 class CoreServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        $this->app->singleton(AdminNavRegistry::class);
+        $this->app->singleton(Dashboard::class);
+    }
+
     public function boot(): void
     {
         $this->registerCapabilityGate();
+
+        AdminRoutes::load(base_path('routes/verso/core.php'));
+
+        AdminNav::add(new NavItem(key: 'dashboard', label: 'Dashboard', route: 'admin.dashboard', icon: 'layout-dashboard', order: 0));
+
+        $this->app->make(Dashboard::class)->addStat(new DashboardStat(
+            key: 'users',
+            label: 'Users',
+            count: fn (): int => User::query()->count(),
+            order: 90,
+            capability: Capability::ManageUsers,
+        ));
     }
 
     // Lets $user->can('publish_entries') work for every capability.

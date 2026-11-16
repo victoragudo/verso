@@ -1,4 +1,5 @@
 import type { Auth } from '@/types/auth';
+import type { VersoNavItem } from '@/types/verso';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -12,6 +13,7 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             sidebarOpen: boolean;
+            versoNav: VersoNavItem[];
             [key: string]: unknown;
         };
     }

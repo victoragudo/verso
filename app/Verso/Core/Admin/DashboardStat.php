@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Verso\Core\Admin;
+
+use App\Models\User;
+use App\Verso\Core\Enums\Capability;
+use Closure;
+
+// A number shown on the admin dashboard, like "Published posts".
+final readonly class DashboardStat
+{
+    /**
+     * @param  Closure(): int  $count
+     */
+    public function __construct(
+        public string $key,
+        public string $label,
+        public Closure $count,
+        public int $order = 100,
+        public ?Capability $capability = null,
+        public ?string $href = null,
+    ) {}
+
+    public function visibleTo(User $user): bool
+    {
+        return $this->capability === null || $user->hasCapability($this->capability);
+    }
+
+    /**
+     * @return array{key: string, label: string, value: int, href: string|null}
+     */
+    public function toArray(): array
+    {
+        return [
+            'key' => $this->key,
+            'label' => $this->label,
+            'value' => ($this->count)(),
+            'href' => $this->href,
+        ];
+    }
+}
