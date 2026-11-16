@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Verso\Theme\Support;
+
+use App\Verso\Content\Models\Entry;
+use App\Verso\Core\Settings\Settings;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+
+// Paginates published entries, newest first, with the "posts per page" setting.
+class EntryListing
+{
+    public function __construct(protected Settings $settings) {}
+
+    /**
+     * A page of published entries. Asking for a page after the last one gives a 404.
+     *
+     * @param  Builder<Entry>  $query
+     * @return LengthAwarePaginator<int, Entry>
+     */
+    public function paginate(Builder $query): LengthAwarePaginator
+    {
+        $entries = $query->published()
+            ->with('author')
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->paginate($this->perPage())
+            ->withQueryString();
+
+        abort_if($entries->currentPage() > 1 && $entries->isEmpty(), 404);
+
+        return $entries;
+    }
+
+    public function perPage(): int
+    {
+        $perPage = $this->settings->get('reading.posts_per_page');
+
+        return max(1, is_numeric($perPage) ? (int) $perPage : 10);
+    }
+}
