@@ -3,7 +3,7 @@
 namespace App\Verso\Theme\Support;
 
 use App\Verso\Content\Models\Entry;
-use App\Verso\Editor\BlockRenderer;
+use App\Verso\Plugins\ContentRenderer;
 use App\Verso\Theme\ThemeManager;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Http\Response;
@@ -14,7 +14,7 @@ class ThemeResponse
 {
     public function __construct(
         protected ViewFactory $views,
-        protected BlockRenderer $blocks,
+        protected ContentRenderer $content,
     ) {}
 
     /**
@@ -40,7 +40,7 @@ class ThemeResponse
 
         return $this->view($this->entryView($entry->type), [
             'entry' => $entry,
-            'content' => $this->blocks->render($entry->blocks ?? []),
+            'content' => $this->content->render($entry),
         ]);
     }
 

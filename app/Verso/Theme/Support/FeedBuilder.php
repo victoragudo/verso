@@ -4,7 +4,7 @@ namespace App\Verso\Theme\Support;
 
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Settings\Settings;
-use App\Verso\Editor\BlockRenderer;
+use App\Verso\Plugins\ContentRenderer;
 use Illuminate\Support\Collection;
 use XMLWriter;
 
@@ -13,7 +13,7 @@ class FeedBuilder
 {
     public function __construct(
         protected Settings $settings,
-        protected BlockRenderer $blocks,
+        protected ContentRenderer $content,
     ) {}
 
     /**
@@ -92,7 +92,7 @@ class FeedBuilder
         }
 
         $xml->startElement('content:encoded');
-        $xml->writeCdata(str_replace(']]>', ']]]]><![CDATA[>', $this->blocks->render($entry->blocks ?? [])));
+        $xml->writeCdata(str_replace(']]>', ']]]]><![CDATA[>', $this->content->render($entry)));
         $xml->endElement();
         $xml->endElement();
     }
