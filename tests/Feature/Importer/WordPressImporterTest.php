@@ -260,6 +260,7 @@ it('creates redirects for old URLs', function () {
         '/?page_id=21' => '/about/our-team',
     ])
         ->and($redirects)->not->toHaveKey('/about')
+        ->and($redirects)->not->toHaveKey('/our-team')
         ->and($redirects)->not->toHaveKey('/?p=12')
         ->and($redirects)->not->toHaveKey('/?p=13')
         ->and(Redirect::query()->where('status_code', '!=', 301)->count())->toBe(0);

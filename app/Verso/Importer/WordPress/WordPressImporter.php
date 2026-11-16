@@ -5,6 +5,7 @@ namespace App\Verso\Importer\WordPress;
 use App\Models\User;
 use App\Verso\Content\Actions\UpdateEntry;
 use App\Verso\Content\Models\Entry;
+use App\Verso\Core\Models\Redirect;
 use App\Verso\Importer\Support\ImportReport;
 use App\Verso\Importer\Wxr\WxrAuthor;
 use App\Verso\Importer\Wxr\WxrItem;
@@ -131,12 +132,20 @@ class WordPressImporter
             }
 
             try {
+                $pathBefore = $entry->path();
                 $this->updateEntry->handle($entry, ['parent_id' => $parentId]);
+                $this->forgetTemporaryRedirect($pathBefore, $entry);
             } catch (InvalidArgumentException) {
                 $state->report->warn("\"{$entry->title}\" cannot have that parent, so it stays at the top level.");
             }
         }
 
         $state->pendingParents = [];
+    }
+
+    // The path before the parent was set only existed during this import, so no one needs a redirect from it.
+    protected function forgetTemporaryRedirect(string $pathBefore, Entry $entry): void
+    {
+        Redirect::query()->where('from_path', $pathBefore)->where('to_path', $entry->path())->delete();
     }
 }
