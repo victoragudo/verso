@@ -10,6 +10,8 @@ use App\Verso\Core\Admin\DashboardStat;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
+use App\Verso\Core\Settings\Settings;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -20,6 +22,12 @@ class CoreServiceProvider extends ServiceProvider
     {
         $this->app->singleton(AdminNavRegistry::class);
         $this->app->singleton(Dashboard::class);
+        $this->app->singleton(Settings::class, fn (Application $app): Settings => new Settings(
+            cache: $app->make('cache.store'),
+            cacheKey: (string) config('verso.settings.cache_key'),
+            cacheTtl: config('verso.settings.cache_ttl'),
+            defaults: (array) config('verso.settings.defaults'),
+        ));
     }
 
     public function boot(): void
