@@ -1,22 +1,19 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Search } from 'lucide-react';
+import { Search, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
 import { CommentStatusBadge } from '@/components/verso/comments/comment-status-badge';
 import { Pagination } from '@/components/verso/content/pagination';
+import {
+    DataTable,
+    EmptyState,
+    FilterTabs,
+    PageHeader,
+} from '@/components/verso/ui';
+import type { DataTableColumn, RowAction } from '@/components/verso/ui';
 import { formatDate } from '@/lib/dates';
-import { cn } from '@/lib/utils';
 import { bulk, index } from '@/routes/admin/comments';
 import type { AdminComment, CommentStatus, Paginated } from '@/types';
 
@@ -70,8 +67,6 @@ export default function CommentsIndex({ comments, filters, counts }: Props) {
     const [search, setSearch] = useState(filters.search);
     const [selected, setSelected] = useState<number[]>([]);
     const actions = actionsFor(filters.status);
-    const allSelected =
-        comments.data.length > 0 && selected.length === comments.data.length;
 
     const submitSearch = (event: FormEvent) => {
         event.preventDefault();
@@ -99,202 +94,190 @@ export default function CommentsIndex({ comments, filters, counts }: Props) {
         );
     };
 
-    const toggle = (id: number, checked: boolean) => {
-        setSelected((current) =>
-            checked
-                ? [...current, id]
-                : current.filter((value) => value !== id),
-        );
-    };
+    const columns: DataTableColumn<AdminComment>[] = [
+        {
+            key: 'author',
+            header: 'Author',
+            primary: true,
+            className: 'max-w-56 align-top',
+            cell: (comment) => (
+                <div className="min-w-0">
+                    <div className="truncate font-medium text-foreground">
+                        {comment.author_name}
+                    </div>
+                    <div className="truncate text-sm font-normal text-muted-foreground">
+                        {comment.author_email}
+                    </div>
+                </div>
+            ),
+        },
+        {
+            key: 'comment',
+            header: 'Comment',
+            wrap: true,
+            className: 'w-full align-top md:whitespace-normal',
+            cell: (comment) => (
+                <span className="line-clamp-3 text-body">
+                    {comment.excerpt}
+                </span>
+            ),
+        },
+        {
+            key: 'status',
+            header: 'Status',
+            className: 'align-top',
+            cell: (comment) => <CommentStatusBadge status={comment.status} />,
+        },
+        {
+            key: 'entry',
+            header: 'In reply to',
+            className: 'max-w-48 align-top',
+            cell: (comment) =>
+                comment.entry?.url ? (
+                    <a
+                        href={comment.entry.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="block truncate text-brand hover:underline"
+                    >
+                        {comment.entry.title}
+                    </a>
+                ) : (
+                    <span className="block truncate">
+                        {comment.entry?.title}
+                    </span>
+                ),
+        },
+        {
+            key: 'date',
+            header: 'Date',
+            className: 'whitespace-nowrap align-top text-muted-foreground',
+            cell: (comment) => <time>{formatDate(comment.created_at)}</time>,
+        },
+    ];
+
+    const rowActions = (comment: AdminComment): RowAction[] =>
+        actions
+            .filter((action) => action !== 'delete')
+            .map((action) => ({
+                label: ACTION_LABELS[action],
+                onSelect: () => run(action, [comment.id]),
+            }));
+
+    const tabs = TABS.map((tab) => ({
+        key: tab.key,
+        label: tab.label,
+        count: counts[tab.key],
+        href: index.url({
+            query: { status: tab.key === 'all' ? undefined : tab.key },
+        }),
+    }));
 
     return (
         <>
             <Head title="Comments" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
-                <div>
-                    <h1 className="text-xl font-semibold">Comments</h1>
-                    <p className="text-sm text-muted-foreground">
-                        Approve, mark as spam or trash what readers write.
-                    </p>
-                </div>
+            <PageHeader
+                icon="comments"
+                title="Comments"
+                description="Approve, mark as spam or trash what readers write."
+            />
 
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <nav className="flex flex-wrap gap-1 text-sm">
-                        {TABS.map((tab) => (
-                            <Link
-                                key={tab.key}
-                                href={index.url({
-                                    query: {
-                                        status:
-                                            tab.key === 'all'
-                                                ? undefined
-                                                : tab.key,
-                                    },
-                                })}
-                                className={cn(
-                                    'rounded-md px-3 py-1.5 hover:bg-accent',
-                                    (filters.status ?? 'all') === tab.key &&
-                                        'bg-accent font-medium',
-                                )}
-                            >
-                                {tab.label}{' '}
-                                <span className="text-muted-foreground tabular-nums">
-                                    ({counts[tab.key]})
-                                </span>
-                            </Link>
-                        ))}
-                    </nav>
-                    <form onSubmit={submitSearch} className="flex gap-2">
-                        <Input
-                            type="search"
-                            value={search}
-                            onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Search comments"
-                            aria-label="Search"
-                            className="w-56"
-                        />
-                        <Button type="submit" variant="outline" size="icon">
-                            <Search />
-                            <span className="sr-only">Search</span>
+            <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <FilterTabs
+                    tabs={tabs}
+                    active={filters.status ?? 'all'}
+                    label="Filter comments"
+                />
+                <form
+                    onSubmit={submitSearch}
+                    role="search"
+                    className="relative w-full lg:w-72"
+                >
+                    <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                        type="search"
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                        placeholder="Search comments"
+                        aria-label="Search comments"
+                        className="pl-9"
+                    />
+                </form>
+            </div>
+
+            {selected.length > 0 && (
+                <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm shadow-xs">
+                    <span className="font-medium text-foreground tabular-nums">
+                        {selected.length} selected
+                    </span>
+                    {actions.map((action) => (
+                        <Button
+                            key={action}
+                            size="sm"
+                            variant="outline"
+                            className={
+                                action === 'delete'
+                                    ? 'text-destructive-foreground'
+                                    : undefined
+                            }
+                            onClick={() => run(action, selected)}
+                        >
+                            {action === 'delete' && <Trash2 />}
+                            {ACTION_LABELS[action]}
                         </Button>
-                    </form>
+                    ))}
+                    <Button
+                        size="sm"
+                        variant="ghost"
+                        className="ml-auto"
+                        onClick={() => setSelected([])}
+                    >
+                        Clear
+                    </Button>
                 </div>
+            )}
 
-                {selected.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
-                        <span>{selected.length} selected</span>
-                        {actions.map((action) => (
-                            <Button
-                                key={action}
-                                size="sm"
-                                variant={
-                                    action === 'delete'
-                                        ? 'destructive'
-                                        : 'outline'
-                                }
-                                onClick={() => run(action, selected)}
-                            >
-                                {ACTION_LABELS[action]}
-                            </Button>
-                        ))}
-                    </div>
-                )}
-
-                <div className="rounded-md border">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead className="w-10 pl-3">
-                                    <Checkbox
-                                        aria-label="Select all"
-                                        checked={allSelected}
-                                        onCheckedChange={(checked) =>
-                                            setSelected(
-                                                checked === true
-                                                    ? comments.data.map(
-                                                          (comment) =>
-                                                              comment.id,
-                                                      )
-                                                    : [],
-                                            )
-                                        }
-                                    />
-                                </TableHead>
-                                <TableHead>Author</TableHead>
-                                <TableHead>Comment</TableHead>
-                                <TableHead>In reply to</TableHead>
-                                <TableHead>Date</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {comments.data.length === 0 && (
-                                <TableRow>
-                                    <TableCell
-                                        colSpan={5}
-                                        className="py-10 text-center text-muted-foreground"
+            <DataTable
+                rows={comments.data}
+                columns={columns}
+                rowKey={(comment) => comment.id}
+                caption="Comments"
+                selection={{
+                    selected,
+                    onChange: setSelected,
+                    label: (comment) =>
+                        `Select comment by ${comment.author_name}`,
+                }}
+                rowActions={rowActions}
+                empty={
+                    <EmptyState
+                        icon="comments"
+                        title={
+                            filters.search
+                                ? `No comments match “${filters.search}”.`
+                                : 'No comments here.'
+                        }
+                        action={
+                            filters.search && (
+                                <Button asChild variant="outline">
+                                    <Link
+                                        href={index.url({
+                                            query: {
+                                                status:
+                                                    filters.status ?? undefined,
+                                            },
+                                        })}
                                     >
-                                        No comments here.
-                                    </TableCell>
-                                </TableRow>
-                            )}
-                            {comments.data.map((comment) => (
-                                <TableRow key={comment.id}>
-                                    <TableCell className="pl-3 align-top">
-                                        <Checkbox
-                                            aria-label={`Select comment by ${comment.author_name}`}
-                                            checked={selected.includes(
-                                                comment.id,
-                                            )}
-                                            onCheckedChange={(checked) =>
-                                                toggle(
-                                                    comment.id,
-                                                    checked === true,
-                                                )
-                                            }
-                                        />
-                                    </TableCell>
-                                    <TableCell className="align-top">
-                                        <div className="font-medium">
-                                            {comment.author_name}
-                                        </div>
-                                        <div className="text-sm text-muted-foreground">
-                                            {comment.author_email}
-                                        </div>
-                                        <div className="mt-1">
-                                            <CommentStatusBadge
-                                                status={comment.status}
-                                            />
-                                        </div>
-                                    </TableCell>
-                                    <TableCell className="max-w-md align-top whitespace-normal">
-                                        <p className="text-sm">
-                                            {comment.excerpt}
-                                        </p>
-                                        <div className="mt-1 flex flex-wrap gap-1">
-                                            {actions
-                                                .filter(
-                                                    (action) =>
-                                                        action !== 'delete',
-                                                )
-                                                .map((action) => (
-                                                    <Button
-                                                        key={action}
-                                                        size="sm"
-                                                        variant="ghost"
-                                                        onClick={() =>
-                                                            run(action, [
-                                                                comment.id,
-                                                            ])
-                                                        }
-                                                    >
-                                                        {ACTION_LABELS[action]}
-                                                    </Button>
-                                                ))}
-                                        </div>
-                                    </TableCell>
-                                    <TableCell className="align-top">
-                                        {comment.entry?.url ? (
-                                            <a
-                                                href={comment.entry.url}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                                className="hover:underline"
-                                            >
-                                                {comment.entry.title}
-                                            </a>
-                                        ) : (
-                                            comment.entry?.title
-                                        )}
-                                    </TableCell>
-                                    <TableCell className="align-top text-muted-foreground">
-                                        {formatDate(comment.created_at)}
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </div>
+                                        Clear search
+                                    </Link>
+                                </Button>
+                            )
+                        }
+                    />
+                }
+            />
 
+            <div className="mt-4">
                 <Pagination page={comments} />
             </div>
         </>

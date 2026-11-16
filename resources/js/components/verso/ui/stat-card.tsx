@@ -19,8 +19,7 @@ export function StatCard({ label, value, href, icon, hint }: Props) {
         <div
             className={cn(
                 'flex h-full flex-col gap-3 rounded-lg border bg-card p-4 shadow-xs',
-                href &&
-                    'transition-colors hover:border-zinc-300 dark:hover:border-zinc-600',
+                href && 'transition-colors hover:border-foreground/20',
             )}
         >
             <div className="flex items-center justify-between gap-2">

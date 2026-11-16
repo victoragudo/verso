@@ -1,22 +1,16 @@
 import { Head, router } from '@inertiajs/react';
-import { ImageIcon, Search, Upload } from 'lucide-react';
+import { Search, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { DragEvent, FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { Pagination } from '@/components/verso/content/pagination';
 import { formatBytes } from '@/components/verso/media/media-api';
 import { MediaDetailsDialog } from '@/components/verso/media/media-details-dialog';
 import { MediaThumb } from '@/components/verso/media/media-thumb';
 import { useMediaUpload } from '@/components/verso/media/use-media-upload';
+import { EmptyState, FilterTabs, PageHeader } from '@/components/verso/ui';
 import { cn } from '@/lib/utils';
 import { index } from '@/routes/admin/media';
 import type { MediaKind, MediaLibraryItem, Paginated } from '@/types';
@@ -78,11 +72,29 @@ export default function MediaIndex({ media, filters, types, upload }: Props) {
         void uploadFiles(event.dataTransfer.files);
     };
 
+    const typeHref = (type: string | null) =>
+        index.url({
+            query: {
+                search: filters.search || undefined,
+                type: type ?? undefined,
+            },
+        });
+
+    const tabs = [
+        { key: ALL_TYPES, label: 'All types', href: typeHref(null) },
+        ...types.map((type) => ({
+            key: type.value,
+            label: type.label,
+            href: typeHref(type.value),
+        })),
+    ];
+
+    const openPicker = () => input.current?.click();
+
     return (
         <>
             <Head title="Media" />
             <div
-                className="flex flex-1 flex-col gap-4 p-4"
                 onDragOver={(event) => {
                     event.preventDefault();
                     setDragging(true);
@@ -90,116 +102,104 @@ export default function MediaIndex({ media, filters, types, upload }: Props) {
                 onDragLeave={() => setDragging(false)}
                 onDrop={onDrop}
             >
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                        <h1 className="text-xl font-semibold">Media</h1>
-                        <p className="text-sm text-muted-foreground">
-                            Images, videos and files for your site. Up to{' '}
-                            {formatBytes(upload.max_kb * 1024)} each.
-                        </p>
-                    </div>
-                    <Button
-                        onClick={() => input.current?.click()}
-                        disabled={uploader.isUploading}
-                    >
-                        {uploader.isUploading ? <Spinner /> : <Upload />}
-                        {uploader.isUploading
-                            ? `Uploading ${uploader.uploading}...`
-                            : 'Upload files'}
-                    </Button>
-                    <input
-                        ref={input}
-                        type="file"
-                        multiple
-                        accept={upload.accept.join(',')}
-                        className="hidden"
-                        onChange={(event) => {
-                            void uploadFiles(event.target.files);
-                            event.target.value = '';
-                        }}
-                    />
-                </div>
+                <PageHeader
+                    icon="media"
+                    title="Media"
+                    description={`Images, videos and files for your site. Up to ${formatBytes(upload.max_kb * 1024)} each.`}
+                    actions={
+                        <Button
+                            onClick={openPicker}
+                            disabled={uploader.isUploading}
+                        >
+                            {uploader.isUploading ? <Spinner /> : <Upload />}
+                            {uploader.isUploading
+                                ? `Uploading ${uploader.uploading}...`
+                                : 'Upload files'}
+                        </Button>
+                    }
+                />
+                <input
+                    ref={input}
+                    type="file"
+                    multiple
+                    accept={upload.accept.join(',')}
+                    className="hidden"
+                    onChange={(event) => {
+                        void uploadFiles(event.target.files);
+                        event.target.value = '';
+                    }}
+                />
 
-                <div className="flex flex-col gap-2 sm:flex-row">
-                    <form onSubmit={submitSearch} className="flex flex-1 gap-2">
+                <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                    <FilterTabs
+                        tabs={tabs}
+                        active={filters.type ?? ALL_TYPES}
+                        label="Filter by type"
+                    />
+                    <form
+                        onSubmit={submitSearch}
+                        role="search"
+                        className="relative w-full lg:w-72"
+                    >
+                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             type="search"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
                             placeholder="Search by name, alt text or caption"
                             aria-label="Search media"
-                            className="sm:max-w-xs"
+                            className="pl-9"
                         />
-                        <Button type="submit" variant="outline" size="icon">
-                            <Search />
-                            <span className="sr-only">Search</span>
-                        </Button>
                     </form>
-                    <Select
-                        value={filters.type ?? ALL_TYPES}
-                        onValueChange={(value) =>
-                            visit({ type: value === ALL_TYPES ? null : value })
-                        }
-                    >
-                        <SelectTrigger
-                            className="sm:w-44"
-                            aria-label="Filter by type"
-                        >
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value={ALL_TYPES}>All types</SelectItem>
-                            {types.map((type) => (
-                                <SelectItem key={type.value} value={type.value}>
-                                    {type.label}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
                 </div>
 
                 <div
                     className={cn(
                         'rounded-lg border border-transparent transition-colors',
                         dragging &&
-                            'border-dashed border-blue-600 bg-blue-50/50 dark:bg-blue-950/20',
+                            'border-dashed border-brand bg-brand-soft/50',
                     )}
                 >
                     {media.data.length === 0 ? (
-                        <div className="flex flex-col items-center gap-3 rounded-lg border bg-card px-4 py-16 text-center">
-                            <ImageIcon className="size-8 text-muted-foreground" />
-                            <p className="text-sm text-muted-foreground">
-                                {filters.search || filters.type
-                                    ? 'No files match your search.'
-                                    : 'No files yet. Drop files here or upload them.'}
-                            </p>
-                            <Button
-                                variant="outline"
-                                onClick={() => input.current?.click()}
-                            >
-                                Upload files
-                            </Button>
+                        <div className="rounded-lg border bg-card shadow-xs">
+                            <EmptyState
+                                icon="media"
+                                title={
+                                    filters.search || filters.type
+                                        ? 'No files match your search.'
+                                        : 'No files yet. Drop files here or upload them.'
+                                }
+                                action={
+                                    <Button
+                                        variant="outline"
+                                        onClick={openPicker}
+                                    >
+                                        <Upload />
+                                        Upload files
+                                    </Button>
+                                }
+                            />
                         </div>
                     ) : (
                         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                             {media.data.map((item) => (
-                                <li key={item.id}>
+                                <li key={item.id} className="min-w-0">
                                     <button
                                         type="button"
                                         onClick={() => setSelected(item)}
-                                        className="group flex w-full flex-col overflow-hidden rounded-lg border bg-card text-left shadow-xs transition-colors hover:border-zinc-300 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none dark:hover:border-zinc-600"
+                                        className="group flex w-full flex-col overflow-hidden rounded-lg border bg-card text-left shadow-xs transition-colors outline-none hover:border-foreground/20 focus-visible:ring-[3px] focus-visible:ring-ring/50"
                                     >
-                                        <span className="aspect-square w-full overflow-hidden bg-muted">
+                                        <span className="aspect-square w-full overflow-hidden border-b bg-muted">
                                             <MediaThumb media={item} />
                                         </span>
-                                        <span className="flex flex-col gap-0.5 px-2.5 py-2">
-                                            <span className="truncate text-sm font-medium">
+                                        <span className="flex min-w-0 flex-col gap-0.5 px-2.5 py-2">
+                                            <span className="truncate text-sm font-medium text-foreground">
                                                 {item.filename}
                                             </span>
-                                            <span className="text-xs text-muted-foreground tabular-nums">
+                                            <span className="truncate text-xs text-muted-foreground tabular-nums">
                                                 {formatBytes(item.size)}
                                                 {item.width && item.height
-                                                    ? ` - ${item.width} x ${item.height}`
+                                                    ? ` · ${item.width} x ${item.height}`
                                                     : ''}
                                             </span>
                                         </span>
@@ -210,7 +210,9 @@ export default function MediaIndex({ media, filters, types, upload }: Props) {
                     )}
                 </div>
 
-                <Pagination page={media} />
+                <div className="mt-4">
+                    <Pagination page={media} />
+                </div>
             </div>
 
             <MediaDetailsDialog

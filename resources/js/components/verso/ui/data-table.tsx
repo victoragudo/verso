@@ -11,6 +11,7 @@ export type DataTableColumn<T> = {
     className?: string;
     primary?: boolean;
     hideOnMobile?: boolean;
+    wrap?: boolean;
 };
 
 type Selection<T, K extends Key> = {
@@ -202,7 +203,13 @@ export function DataTable<T, K extends Key>({
                                                 <dt className="text-muted-foreground">
                                                     {column.header}
                                                 </dt>
-                                                <dd className="min-w-0 truncate">
+                                                <dd
+                                                    className={cn(
+                                                        'min-w-0',
+                                                        !column.wrap &&
+                                                            'truncate',
+                                                    )}
+                                                >
                                                     {column.cell(row)}
                                                 </dd>
                                             </div>

@@ -1,10 +1,9 @@
 import { Head, router, useForm } from '@inertiajs/react';
-import { Pencil, Search, Trash2 } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     Dialog,
     DialogContent,
@@ -20,16 +19,15 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { Pagination } from '@/components/verso/content/pagination';
+import {
+    DataTable,
+    EmptyState,
+    PageHeader,
+    SectionCard,
+} from '@/components/verso/ui';
+import type { DataTableColumn, RowAction } from '@/components/verso/ui';
 import { destroy, index, store, update } from '@/routes/admin/terms';
 import type { Paginated, TaxonomyInfo, Term } from '@/types';
 
@@ -50,6 +48,10 @@ type TermForm = {
 };
 
 const NO_PARENT = 'none';
+const NEW_TERM_PREFIX = 'new-term';
+
+const focusNewTerm = () =>
+    document.getElementById(`${NEW_TERM_PREFIX}-name`)?.focus();
 
 // Lists the terms of one taxonomy, with forms to add, edit and delete them.
 export default function TermsIndex({
@@ -81,125 +83,127 @@ export default function TermsIndex({
         }
     };
 
+    const singular = taxonomy.label.toLowerCase();
+    const plural = taxonomy.pluralLabel.toLowerCase();
+
+    const columns: DataTableColumn<Term>[] = [
+        {
+            key: 'name',
+            header: 'Name',
+            primary: true,
+            className: 'max-w-0 w-full',
+            cell: (term) => (
+                <button
+                    type="button"
+                    onClick={() => setEditing(term)}
+                    className="block max-w-full truncate text-left font-medium text-foreground hover:text-brand"
+                >
+                    {term.name}
+                </button>
+            ),
+        },
+        {
+            key: 'slug',
+            header: 'Slug',
+            className: 'whitespace-nowrap text-muted-foreground',
+            cell: (term) => term.slug,
+        },
+        ...(taxonomy.hierarchical
+            ? [
+                  {
+                      key: 'parent',
+                      header: 'Parent',
+                      className: 'whitespace-nowrap',
+                      cell: (term: Term) =>
+                          parentName(term.parent_id) || (
+                              <span className="text-muted-foreground">
+                                  None
+                              </span>
+                          ),
+                  },
+              ]
+            : []),
+        {
+            key: 'entries',
+            header: 'Entries',
+            className: 'whitespace-nowrap md:text-right',
+            cell: (term) => term.entries_count ?? 0,
+        },
+    ];
+
+    const rowActions = (term: Term): RowAction[] => [
+        { label: 'Edit', onSelect: () => setEditing(term) },
+        { label: 'Delete', onSelect: () => remove(term), destructive: true },
+    ];
+
     return (
         <>
             <Head title={taxonomy.pluralLabel} />
-            <div className="flex flex-1 flex-col gap-4 p-4">
-                <h1 className="text-xl font-semibold">
-                    {taxonomy.pluralLabel}
-                </h1>
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-                    <Card className="w-full lg:w-80">
-                        <CardHeader>
-                            <CardTitle>
-                                Add {taxonomy.label.toLowerCase()}
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <TermFormFields
-                                taxonomy={taxonomy}
-                                parents={parents}
-                                term={null}
-                            />
-                        </CardContent>
-                    </Card>
+            <PageHeader
+                icon={taxonomy.icon}
+                title={taxonomy.pluralLabel}
+                description={`Group your entries with ${plural}.`}
+            />
 
-                    <div className="flex min-w-0 flex-1 flex-col gap-4">
-                        <form
-                            onSubmit={submitSearch}
-                            className="flex justify-end gap-2"
-                        >
-                            <Input
-                                type="search"
-                                value={search}
-                                onChange={(event) =>
-                                    setSearch(event.target.value)
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+                <SectionCard
+                    title={`Add ${singular}`}
+                    className="lg:sticky lg:top-20 lg:order-last"
+                >
+                    <TermFormFields
+                        taxonomy={taxonomy}
+                        parents={parents}
+                        term={null}
+                    />
+                </SectionCard>
+
+                <div className="flex min-w-0 flex-col gap-4">
+                    <form
+                        onSubmit={submitSearch}
+                        role="search"
+                        className="relative w-full sm:max-w-72"
+                    >
+                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                            type="search"
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                            placeholder={`Search ${plural}`}
+                            aria-label={`Search ${plural}`}
+                            className="pl-9"
+                        />
+                    </form>
+
+                    <DataTable
+                        rows={terms.data}
+                        columns={columns}
+                        rowKey={(term) => term.id}
+                        caption={taxonomy.pluralLabel}
+                        rowActions={rowActions}
+                        empty={
+                            <EmptyState
+                                icon={taxonomy.icon}
+                                title={
+                                    filters.search
+                                        ? `No ${plural} match “${filters.search}”.`
+                                        : `No ${plural} yet.`
                                 }
-                                placeholder={`Search ${taxonomy.pluralLabel.toLowerCase()}`}
-                                aria-label="Search"
-                                className="w-56"
+                                action={
+                                    !filters.search && (
+                                        <Button
+                                            variant="outline"
+                                            onClick={focusNewTerm}
+                                        >
+                                            <Plus />
+                                            Add {singular}
+                                        </Button>
+                                    )
+                                }
                             />
-                            <Button type="submit" variant="outline" size="icon">
-                                <Search />
-                                <span className="sr-only">Search</span>
-                            </Button>
-                        </form>
-                        <div className="rounded-md border">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead className="pl-3">
-                                            Name
-                                        </TableHead>
-                                        <TableHead>Slug</TableHead>
-                                        {taxonomy.hierarchical && (
-                                            <TableHead>Parent</TableHead>
-                                        )}
-                                        <TableHead className="text-right">
-                                            Entries
-                                        </TableHead>
-                                        <TableHead className="text-right">
-                                            Actions
-                                        </TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {terms.data.length === 0 && (
-                                        <TableRow>
-                                            <TableCell
-                                                colSpan={5}
-                                                className="py-10 text-center text-muted-foreground"
-                                            >
-                                                No{' '}
-                                                {taxonomy.pluralLabel.toLowerCase()}{' '}
-                                                found.
-                                            </TableCell>
-                                        </TableRow>
-                                    )}
-                                    {terms.data.map((term) => (
-                                        <TableRow key={term.id}>
-                                            <TableCell className="pl-3 font-medium">
-                                                {term.name}
-                                            </TableCell>
-                                            <TableCell className="text-muted-foreground">
-                                                {term.slug}
-                                            </TableCell>
-                                            {taxonomy.hierarchical && (
-                                                <TableCell>
-                                                    {parentName(term.parent_id)}
-                                                </TableCell>
-                                            )}
-                                            <TableCell className="text-right tabular-nums">
-                                                {term.entries_count ?? 0}
-                                            </TableCell>
-                                            <TableCell className="text-right">
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    onClick={() =>
-                                                        setEditing(term)
-                                                    }
-                                                    aria-label={`Edit ${term.name}`}
-                                                >
-                                                    <Pencil />
-                                                </Button>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    className="text-destructive"
-                                                    onClick={() => remove(term)}
-                                                    aria-label={`Delete ${term.name}`}
-                                                >
-                                                    <Trash2 />
-                                                </Button>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </div>
-                        <Pagination page={terms} />
-                    </div>
+                        }
+                    />
+
+                    <Pagination page={terms} />
                 </div>
             </div>
 
@@ -209,9 +213,7 @@ export default function TermsIndex({
             >
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>
-                            Edit {taxonomy.label.toLowerCase()}
-                        </DialogTitle>
+                        <DialogTitle>Edit {singular}</DialogTitle>
                     </DialogHeader>
                     {editing && (
                         <TermFormFields
@@ -230,6 +232,7 @@ export default function TermsIndex({
     );
 }
 
+// Fields to add a new term or edit one.
 function TermFormFields({
     taxonomy,
     parents,
@@ -248,7 +251,7 @@ function TermFormFields({
         parent_id: term?.parent_id ? String(term.parent_id) : NO_PARENT,
     });
     const { data, setData, errors, processing } = form;
-    const prefix = term ? `term-${term.id}` : 'new-term';
+    const prefix = term ? `term-${term.id}` : NEW_TERM_PREFIX;
 
     form.transform((values) => ({
         ...values,
