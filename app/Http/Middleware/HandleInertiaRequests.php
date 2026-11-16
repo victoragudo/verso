@@ -45,7 +45,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'siteName' => fn (): string => $request->user() === null
                 ? (string) config('app.name')
-                : (string) app(Settings::class)->get('site.name', config('app.name')),
+                : (string) (app(Settings::class)->get('site.name') ?? config('app.name')),
             'versoNav' => fn (): array => AdminNav::forUser($request->user()),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

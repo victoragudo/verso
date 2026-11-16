@@ -64,7 +64,7 @@ class CommentsServiceProvider extends ServiceProvider
         Route::group([], base_path('routes/verso/comments-public.php'));
 
         $this->app->booted(function (): void {
-            AdminNav::add(new NavItem(key: 'comments', label: 'Comments', route: 'admin.comments.index', icon: 'comments', order: 50, capability: Capability::ModerateComments));
+            AdminNav::add(new NavItem(key: 'comments', label: 'Comments', route: 'admin.comments.index', icon: 'comments', order: 70, capability: Capability::ModerateComments));
         });
 
         $this->app->make(Dashboard::class)->addStat(new DashboardStat(
