@@ -100,7 +100,9 @@ export function DeleteUserDialog({
                         </Select>
                         <InputError message={form.errors.reassign_to} />
                         <InputError
-                            message={(form.errors as Record<string, string>).role}
+                            message={
+                                (form.errors as Record<string, string>).role
+                            }
                         />
                     </div>
                     <DialogFooter>

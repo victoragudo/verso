@@ -66,7 +66,11 @@ export default function UsersIndex({
     };
 
     const resend = (user: AdminUser) => {
-        router.post(resendInvitation.url(user.id), {}, { preserveScroll: true });
+        router.post(
+            resendInvitation.url(user.id),
+            {},
+            { preserveScroll: true },
+        );
     };
 
     return (

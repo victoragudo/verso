@@ -67,7 +67,10 @@ export function AddUserDialog({
     };
 
     return (
-        <Dialog open={mode !== null} onOpenChange={(open) => !open && onClose()}>
+        <Dialog
+            open={mode !== null}
+            onOpenChange={(open) => !open && onClose()}
+        >
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>
