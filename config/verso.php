@@ -287,7 +287,7 @@ return [
 
     'generators' => [
         // Folder where verso:make-theme writes new themes.
-        'themes_path' => env('VERSO_THEMES_PATH', base_path('themes')),
+        'themes_path' => base_path((string) env('VERSO_THEMES_PATH', 'themes')),
 
         // Folder and namespace where verso:make-block writes blocks that do not belong to a plugin.
         'blocks_path' => app_path('Blocks'),
