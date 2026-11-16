@@ -214,3 +214,14 @@ describe('comments and menus', function () {
         $this->get('/blog/slow-weekend-porto')->assertHeader(PageCache::HEADER, 'MISS')->assertSee('verso-menu--primary', false);
     });
 });
+
+it('is skipped right after a form post, so notices stay private', function () {
+    $this->withSession(['_flash.old' => ['verso_comment'], 'verso_comment' => ['status' => 'pending', 'message' => 'Thanks! Your comment is waiting for moderation.']])
+        ->get('/blog/slow-weekend-porto')
+        ->assertOk()
+        ->assertHeaderMissing(PageCache::HEADER);
+
+    $this->get('/blog/slow-weekend-porto')
+        ->assertHeader(PageCache::HEADER, 'MISS')
+        ->assertDontSee('waiting for moderation');
+});

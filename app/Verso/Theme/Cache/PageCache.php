@@ -35,6 +35,10 @@ class PageCache
             return false;
         }
 
+        if ($this->hasFlashData($request)) {
+            return false;
+        }
+
         return array_diff(array_keys($request->query()), $this->allowedQuery) === [];
     }
 
@@ -82,6 +86,12 @@ class PageCache
         $url = $request->getSchemeAndHttpHost().'/'.trim($request->path(), '/').'?'.http_build_query($query);
 
         return $this->prefix.':'.$this->version().':'.sha1($url);
+    }
+
+    // A page shown right after a form post can hold a notice or errors for one visitor only.
+    public function hasFlashData(Request $request): bool
+    {
+        return $request->hasSession() && $request->session()->get('_flash.old', []) !== [];
     }
 
     public function version(): int
