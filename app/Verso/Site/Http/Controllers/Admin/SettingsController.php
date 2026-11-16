@@ -32,6 +32,7 @@ class SettingsController extends Controller
                 'posts_per_page' => (int) $values['reading.posts_per_page'],
                 'front_page' => $values['reading.front_page'] === null ? null : (int) $values['reading.front_page'],
                 'discourage_search' => (bool) $values['reading.discourage_search'],
+                'comments_enabled' => (bool) $values['comments.enabled'],
                 'revisions_limit' => (int) $values['content.revisions_limit'],
                 'robots_txt' => (string) $values['seo.robots_txt'],
             ],

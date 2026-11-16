@@ -179,6 +179,7 @@ export type SiteSettings = {
     posts_per_page: number;
     front_page: number | null;
     discourage_search: boolean;
+    comments_enabled: boolean;
     revisions_limit: number;
     robots_txt: string;
 };

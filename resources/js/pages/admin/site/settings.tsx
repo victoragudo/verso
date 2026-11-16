@@ -257,6 +257,36 @@ export default function SiteSettingsPage({
 
                 <Card>
                     <CardHeader>
+                        <CardTitle>Discussion</CardTitle>
+                        <CardDescription>
+                            Let visitors leave comments on posts.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid gap-4">
+                        <label className="flex items-start gap-3 text-sm">
+                            <Checkbox
+                                checked={data.comments_enabled}
+                                onCheckedChange={(checked) =>
+                                    setData(
+                                        'comments_enabled',
+                                        checked === true,
+                                    )
+                                }
+                                className="mt-0.5"
+                            />
+                            <span>
+                                Allow comments
+                                <span className="block text-muted-foreground">
+                                    When off, no comment list or form is shown
+                                    on the site.
+                                </span>
+                            </span>
+                        </label>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
                         <CardTitle>Search engines</CardTitle>
                         <CardDescription>
                             Control how search engines crawl your site.

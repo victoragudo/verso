@@ -18,6 +18,7 @@ function validSiteSettings(array $overrides = []): array
         'posts_per_page' => 12,
         'front_page' => null,
         'discourage_search' => false,
+        'comments_enabled' => true,
         'revisions_limit' => 40,
         'robots_txt' => "User-agent: *\r\nDisallow: /drafts",
         ...$overrides,
@@ -43,6 +44,7 @@ it('shows the settings page with the current values', function () {
             ->where('settings.tagline', 'Just another Verso site')
             ->where('settings.front_page', null)
             ->where('settings.discourage_search', false)
+            ->where('settings.comments_enabled', true)
             ->where('settings.revisions_limit', 25)
             ->has('options.pages', 1)
             ->where('options.pages.0.id', $about->id)
@@ -74,6 +76,17 @@ it('saves the settings', function () {
         ->and($settings->get('seo.robots_txt'))->toBe("User-agent: *\nDisallow: /drafts");
 
     Event::assertDispatched(SiteSettingsUpdated::class);
+});
+
+it('turns comments off for the whole site', function () {
+    $this->actingAs($this->admin)
+        ->put(route('admin.site.settings.update'), validSiteSettings(['comments_enabled' => false]))
+        ->assertRedirect(route('admin.site.settings.edit'));
+
+    $settings = app(Settings::class);
+    $settings->forgetCache();
+
+    expect($settings->get('comments.enabled'))->toBeFalse();
 });
 
 it('validates the settings form', function (array $overrides, string $field) {
