@@ -1,21 +1,19 @@
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/verso/ui/status-badge';
+import type { StatusTone } from '@/components/verso/ui/status-badge';
 import type { EntryStatus } from '@/types';
 
-const VARIANTS: Record<
-    EntryStatus,
-    'default' | 'secondary' | 'outline' | 'destructive'
-> = {
-    published: 'default',
-    scheduled: 'secondary',
-    draft: 'outline',
-    trash: 'destructive',
+const TONES: Record<EntryStatus, StatusTone> = {
+    published: 'success',
+    scheduled: 'info',
+    draft: 'neutral',
+    trash: 'danger',
 };
 
-// Small colored label for an entry status.
-export function StatusBadge({ status }: { status: EntryStatus }) {
+// Soft colored label for an entry status.
+export function EntryStatusBadge({ status }: { status: EntryStatus }) {
     return (
-        <Badge variant={VARIANTS[status]} className="capitalize">
+        <StatusBadge tone={TONES[status]} className="capitalize">
             {status}
-        </Badge>
+        </StatusBadge>
     );
 }

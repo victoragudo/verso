@@ -14,7 +14,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { Pagination } from '@/components/verso/content/pagination';
-import { StatusBadge } from '@/components/verso/content/status-badge';
+import { EntryStatusBadge } from '@/components/verso/content/status-badge';
 import { formatDate } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import {
@@ -265,7 +265,7 @@ export default function EntriesIndex({
                                     </TableCell>
                                     <TableCell>{entry.author?.name}</TableCell>
                                     <TableCell>
-                                        <StatusBadge status={entry.status} />
+                                        <EntryStatusBadge status={entry.status} />
                                     </TableCell>
                                     <TableCell className="text-muted-foreground">
                                         {formatDate(

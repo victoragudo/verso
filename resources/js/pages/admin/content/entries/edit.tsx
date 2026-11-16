@@ -16,7 +16,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { StatusBadge } from '@/components/verso/content/status-badge';
+import { EntryStatusBadge } from '@/components/verso/content/status-badge';
 import { BlockEditor } from '@/components/verso/editor/block-editor';
 import { SeoPanel, seoFromMeta } from '@/components/verso/site/seo-panel';
 import { formatDate, fromLocalInput, toLocalInput } from '@/lib/dates';
@@ -209,7 +209,7 @@ export default function EntryEdit({
                         <CardHeader>
                             <CardTitle className="flex items-center justify-between">
                                 Publish
-                                {entry && <StatusBadge status={entry.status} />}
+                                {entry && <EntryStatusBadge status={entry.status} />}
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="grid gap-4">
