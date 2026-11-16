@@ -1,0 +1,147 @@
+<?php
+
+namespace App\Verso\Plugins;
+
+use App\Verso\Core\Enums\Capability;
+use App\Verso\Plugins\Exceptions\InvalidManifest;
+use App\Verso\Plugins\Support\VersionConstraint;
+use Illuminate\Support\Facades\Validator;
+use JsonException;
+
+// The data of a verso.json file, checked and typed.
+final readonly class PluginManifest
+{
+    // Slugs are lowercase words joined by dashes, like "reading-time".
+    public const SLUG_PATTERN = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
+
+    /**
+     * @param  list<Capability>  $permissions
+     * @param  array<string, string>  $autoload  PSR-4 namespace => folder inside the plugin
+     */
+    public function __construct(
+        public string $name,
+        public string $slug,
+        public string $version,
+        public string $description,
+        public string $provider,
+        public string $requires,
+        public array $permissions,
+        public array $autoload,
+        public string $path,
+    ) {}
+
+    // Read and check the manifest file inside a plugin folder.
+    public static function fromFile(string $file): self
+    {
+        if (! is_file($file)) {
+            throw new InvalidManifest($file, ['The manifest file does not exist.']);
+        }
+
+        try {
+            $data = json_decode((string) file_get_contents($file), true, 32, JSON_THROW_ON_ERROR);
+        } catch (JsonException $exception) {
+            throw new InvalidManifest($file, ['The manifest is not valid JSON ('.$exception->getMessage().').']);
+        }
+
+        if (! is_array($data)) {
+            throw new InvalidManifest($file, ['The manifest must be a JSON object.']);
+        }
+
+        return self::fromArray($data, dirname($file));
+    }
+
+    /**
+     * Check raw manifest data. The plugin folder name must match the slug.
+     *
+     * @param  array<mixed>  $data
+     */
+    public static function fromArray(array $data, string $path): self
+    {
+        $errors = self::validate($data, $path);
+
+        if ($errors !== []) {
+            throw new InvalidManifest($path, $errors);
+        }
+
+        /** @var array<string, string> $psr4 */
+        $psr4 = (array) ($data['autoload']['psr-4'] ?? []);
+
+        return new self(
+            name: (string) $data['name'],
+            slug: (string) $data['slug'],
+            version: (string) $data['version'],
+            description: (string) ($data['description'] ?? ''),
+            provider: ltrim((string) $data['provider'], '\\'),
+            requires: (string) ($data['requires'] ?? '*'),
+            permissions: array_values(array_map(
+                fn (mixed $value): Capability => Capability::from((string) $value),
+                array_unique((array) ($data['permissions'] ?? [])),
+            )),
+            autoload: $psr4,
+            path: rtrim($path, DIRECTORY_SEPARATOR),
+        );
+    }
+
+    /**
+     * @param  array<mixed>  $data
+     * @return list<string>
+     */
+    protected static function validate(array $data, string $path): array
+    {
+        $validator = Validator::make($data, [
+            'name' => ['required', 'string', 'max:120'],
+            'slug' => ['required', 'string', 'max:80', 'regex:'.self::SLUG_PATTERN],
+            'version' => ['required', 'string', 'regex:/^\d+\.\d+\.\d+([-+][0-9A-Za-z.-]+)?$/'],
+            'description' => ['nullable', 'string', 'max:500'],
+            'provider' => ['required', 'string', 'regex:/^\\\\?[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)+$/'],
+            'requires' => ['nullable', 'string', 'max:60'],
+            'permissions' => ['nullable', 'array', 'list'],
+            'permissions.*' => ['string', 'in:'.implode(',', array_column(Capability::cases(), 'value'))],
+            'autoload' => ['nullable', 'array'],
+            'autoload.psr-4' => ['nullable', 'array'],
+        ]);
+
+        /** @var list<string> $errors */
+        $errors = array_values($validator->errors()->all());
+
+        if (is_string($data['requires'] ?? null) && ! VersionConstraint::isValid($data['requires'])) {
+            $errors[] = 'The requires field is not a valid version constraint.';
+        }
+
+        foreach ((array) ($data['autoload']['psr-4'] ?? []) as $namespace => $folder) {
+            if (! is_string($namespace) || ! str_ends_with($namespace, '\\') || ! is_string($folder) || str_contains($folder, '..')) {
+                $errors[] = 'Each autoload.psr-4 entry must map a namespace ending in "\\" to a folder inside the plugin.';
+                break;
+            }
+        }
+
+        if (is_string($data['slug'] ?? null) && basename($path) !== $data['slug']) {
+            $errors[] = 'The slug must match the plugin folder name "'.basename($path).'".';
+        }
+
+        return $errors;
+    }
+
+    // True when the plugin works with the given Verso version.
+    public function supports(string $versoVersion): bool
+    {
+        return VersionConstraint::satisfies($versoVersion, $this->requires);
+    }
+
+    /**
+     * Data for the admin UI.
+     *
+     * @return array{name: string, slug: string, version: string, description: string, requires: string, permissions: list<string>}
+     */
+    public function toArray(): array
+    {
+        return [
+            'name' => $this->name,
+            'slug' => $this->slug,
+            'version' => $this->version,
+            'description' => $this->description,
+            'requires' => $this->requires,
+            'permissions' => array_map(fn (Capability $capability): string => $capability->value, $this->permissions),
+        ];
+    }
+}

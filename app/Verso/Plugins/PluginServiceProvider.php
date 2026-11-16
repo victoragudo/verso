@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Verso\Plugins;
+
+use App\Verso\Content\ContentType;
+use App\Verso\Content\ContentTypeRegistry;
+use App\Verso\Content\Taxonomy;
+use App\Verso\Content\TaxonomyRegistry;
+use App\Verso\Core\Admin\AdminNav;
+use App\Verso\Core\Admin\NavItem;
+use App\Verso\Core\Routing\AdminRoutes;
+use App\Verso\Plugins\Blocks\PluginBlockRegistry;
+use App\Verso\Plugins\Contracts\Filter;
+use App\Verso\Plugins\Contracts\PluginBlock;
+use Closure;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\ServiceProvider;
+use LogicException;
+
+// Base class for the service provider of every plugin. It adds small helpers for common tasks.
+abstract class PluginServiceProvider extends ServiceProvider
+{
+    protected ?Plugin $plugin = null;
+
+    // Called by the PluginManager before the provider is registered.
+    public function setPlugin(Plugin $plugin): void
+    {
+        $this->plugin = $plugin;
+    }
+
+    public function plugin(): Plugin
+    {
+        return $this->plugin ?? throw new LogicException('This plugin provider was not registered by the PluginManager.');
+    }
+
+    public function slug(): string
+    {
+        return $this->plugin()->slug;
+    }
+
+    // An absolute path inside the plugin folder.
+    public function path(string $relative = ''): string
+    {
+        $base = $this->plugin()->path;
+
+        return $relative === '' ? $base : $base.DIRECTORY_SEPARATOR.ltrim($relative, '/\\');
+    }
+
+    protected function registerBlock(PluginBlock $block): void
+    {
+        $this->app->make(PluginBlockRegistry::class)->register($block);
+    }
+
+    /**
+     * @param  class-string<Filter>  $filter
+     */
+    protected function addFilter(string $filter, Closure $callback, int $priority = 10): void
+    {
+        $this->app->make(FilterRegistry::class)->add($filter, $callback, $priority);
+    }
+
+    protected function registerContentType(ContentType $type): void
+    {
+        $this->app->make(ContentTypeRegistry::class)->register($type);
+    }
+
+    protected function registerTaxonomy(Taxonomy $taxonomy): void
+    {
+        $this->app->make(TaxonomyRegistry::class)->register($taxonomy);
+    }
+
+    // Nav items use route(), so they are added once the app has booted.
+    protected function addNavItem(NavItem $item): void
+    {
+        $this->app->booted(fn () => AdminNav::add($item));
+    }
+
+    // Load a route file of the plugin inside the admin area.
+    protected function loadAdminRoutes(string $relative): void
+    {
+        AdminRoutes::load($this->path($relative));
+    }
+
+    /**
+     * @param  class-string|Closure  $listener
+     */
+    protected function listen(string $event, string|Closure $listener): void
+    {
+        Event::listen($event, $listener);
+    }
+}

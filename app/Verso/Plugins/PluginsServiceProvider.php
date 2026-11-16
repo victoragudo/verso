@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Verso\Plugins;
+
+use App\Verso\Core\Settings\Settings;
+use App\Verso\Plugins\Blocks\PluginBlockRegistry;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\ServiceProvider;
+use Throwable;
+
+// Boots the plugin system. Enabled plugin providers are registered here.
+class PluginsServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->singleton(FilterRegistry::class);
+        $this->app->singleton(PluginBlockRegistry::class);
+        $this->app->singleton(PluginDiscovery::class, fn (): PluginDiscovery => new PluginDiscovery(
+            paths: array_values(array_map(strval(...), (array) config('verso.plugins.paths'))),
+            manifestName: (string) config('verso.plugins.manifest'),
+            versoVersion: (string) config('verso.version'),
+        ));
+        $this->app->singleton(PluginManager::class, fn (Application $app): PluginManager => new PluginManager(
+            app: $app,
+            discovery: $app->make(PluginDiscovery::class),
+            settings: $app->make(Settings::class),
+        ));
+
+        $this->registerEnabledPlugins();
+    }
+
+    // The settings table may not exist yet (fresh install), so a failure means "no plugins".
+    protected function registerEnabledPlugins(): void
+    {
+        try {
+            $this->app->make(PluginManager::class)->registerEnabled();
+        } catch (Throwable) {
+            return;
+        }
+    }
+}

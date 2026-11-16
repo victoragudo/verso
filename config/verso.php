@@ -59,4 +59,12 @@ return [
         'default_status' => (int) env('VERSO_REDIRECT_STATUS', 301),
     ],
 
+    'plugins' => [
+        // Folders scanned for plugins. Each plugin is a sub folder with a manifest file.
+        'paths' => array_values(array_filter(explode(',', (string) env('VERSO_PLUGINS_PATHS', base_path('plugins'))))),
+
+        // Name of the manifest file inside each plugin folder.
+        'manifest' => env('VERSO_PLUGINS_MANIFEST', 'verso.json'),
+    ],
+
 ];
