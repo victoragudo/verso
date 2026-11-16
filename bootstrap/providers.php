@@ -11,6 +11,7 @@ use App\Verso\Site\SiteServiceProvider;
 use App\Verso\Users\UsersServiceProvider;
 use App\Verso\Plugins\PluginsServiceProvider;
 use App\Verso\Importer\ImporterServiceProvider;
+use App\Verso\Theme\ThemeServiceProvider;
 
 return [
     AppServiceProvider::class,
@@ -24,4 +25,5 @@ return [
     CommentsServiceProvider::class,
     PluginsServiceProvider::class,
     ImporterServiceProvider::class,
+    ThemeServiceProvider::class,
 ];

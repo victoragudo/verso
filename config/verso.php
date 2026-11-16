@@ -347,4 +347,47 @@ return [
         'recent_limit' => (int) env('VERSO_IMPORT_RECENT_LIMIT', 10),
     ],
 
+    'themes' => [
+        // Folder (from the project root) that holds the themes.
+        'path' => env('VERSO_THEMES_PATH', 'themes'),
+
+        // Theme used when the active one is missing. Its views are the fallback for every theme.
+        'fallback' => env('VERSO_FALLBACK_THEME', 'default'),
+
+        // Content type listed on the home page and in the RSS feed.
+        'home_content_type' => env('VERSO_HOME_CONTENT_TYPE', 'post'),
+
+        // Most entries listed in the RSS feed.
+        'feed_items' => (int) env('VERSO_FEED_ITEMS', 20),
+
+        // Most pages listed in the site navigation of the default theme.
+        'nav_pages' => (int) env('VERSO_NAV_PAGES', 6),
+
+        // Shortest and longest search text accepted on /search.
+        'search_min_length' => (int) env('VERSO_SEARCH_MIN_LENGTH', 2),
+        'search_max_length' => (int) env('VERSO_SEARCH_MAX_LENGTH', 100),
+    ],
+
+    'page_cache' => [
+        // Turn the full page cache for guests on or off.
+        'enabled' => (bool) env('VERSO_PAGE_CACHE', true),
+
+        // Cache store for pages. Null uses the default store. "file" is a good choice.
+        'store' => env('VERSO_PAGE_CACHE_STORE'),
+
+        // Seconds to keep a cached page.
+        'ttl' => (int) env('VERSO_PAGE_CACHE_TTL', 3600),
+
+        // Prefix for every page cache key.
+        'prefix' => env('VERSO_PAGE_CACHE_PREFIX', 'verso.page'),
+
+        // Query parameters that can be part of a cached URL. Other parameters skip the cache.
+        'allowed_query' => ['page'],
+    ],
+
+    'export' => [
+        // Default folder for "php artisan verso:export".
+        'path' => env('VERSO_EXPORT_PATH', 'storage/app/static'),
+    ],
+
 ];

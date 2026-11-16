@@ -1,0 +1,37 @@
+{{-- One entry, like a blog post. --}}
+@extends('theme::layouts.app')
+
+@section('title', $entry->title)
+@section('description', $entry->excerpt ?: $site['tagline'])
+@section('canonical', $entry->url())
+
+@section('content')
+    @php($categories = $entry->termsIn('category'))
+    @php($tags = $entry->termsIn('tag'))
+
+    <article class="entry">
+        <header class="entry-header">
+            @if ($categories->isNotEmpty())
+                <p class="eyebrow">
+                    @foreach ($categories as $category)
+                        <a href="{{ $category->url() }}">{{ $category->name }}</a>@if (! $loop->last), @endif
+                    @endforeach
+                </p>
+            @endif
+            <h1 class="page-title">{{ $entry->title }}</h1>
+            @include('theme::partials.entry-meta', ['entry' => $entry])
+        </header>
+
+        <div class="prose">
+            {!! $content !!}
+        </div>
+
+        @if ($tags->isNotEmpty())
+            <ul class="terms" aria-label="Tags">
+                @foreach ($tags as $tag)
+                    <li><a href="{{ $tag->url() }}" rel="tag">#{{ $tag->name }}</a></li>
+                @endforeach
+            </ul>
+        @endif
+    </article>
+@endsection

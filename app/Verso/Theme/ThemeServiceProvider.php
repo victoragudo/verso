@@ -1,0 +1,139 @@
+<?php
+
+namespace App\Verso\Theme;
+
+use App\Verso\Content\Events\EntryDeleted;
+use App\Verso\Content\Events\EntryPublished;
+use App\Verso\Content\Events\EntrySaved;
+use App\Verso\Content\Models\Term;
+use App\Verso\Core\Admin\AdminNav;
+use App\Verso\Core\Admin\NavItem;
+use App\Verso\Core\Enums\Capability;
+use App\Verso\Core\Routing\AdminRoutes;
+use App\Verso\Core\Settings\Settings;
+use App\Verso\Theme\Cache\PageCache;
+use App\Verso\Theme\Console\ExportStaticSite;
+use App\Verso\Theme\Http\Middleware\CachePage;
+use App\Verso\Theme\Http\Middleware\UseActiveTheme;
+use App\Verso\Theme\Listeners\FlushPageCache;
+use App\Verso\Theme\Support\ThemeComposer;
+use App\Verso\Theme\Support\ThemeResponse;
+use Illuminate\Cache\Events\KeyForgotten;
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+// Boots the theme module: themes, public routes, the page cache and the static export.
+class ThemeServiceProvider extends ServiceProvider
+{
+    // Middleware on every public route, in this order.
+    public const PUBLIC_MIDDLEWARE = ['web', 'verso.redirects', 'verso.theme', 'verso.cache'];
+
+    public function register(): void
+    {
+        $this->app->singleton(ThemeManager::class, fn (Application $app): ThemeManager => new ThemeManager(
+            settings: $app->make(Settings::class),
+            views: $app->make('view'),
+            basePath: base_path((string) config('verso.themes.path')),
+            fallbackSlug: (string) config('verso.themes.fallback'),
+        ));
+
+        $this->app->singleton(PageCache::class, fn (Application $app): PageCache => new PageCache(
+            cache: $app->make('cache')->store(config('verso.page_cache.store')),
+            enabled: (bool) config('verso.page_cache.enabled'),
+            ttl: (int) config('verso.page_cache.ttl'),
+            prefix: (string) config('verso.page_cache.prefix'),
+            allowedQuery: array_values(array_map(strval(...), (array) config('verso.page_cache.allowed_query'))),
+        ));
+    }
+
+    public function boot(): void
+    {
+        $router = $this->app->make(Router::class);
+        $router->aliasMiddleware('verso.theme', UseActiveTheme::class);
+        $router->aliasMiddleware('verso.cache', CachePage::class);
+
+        $this->app->make(ThemeManager::class)->registerFallbackViews();
+
+        View::composer(ThemeManager::NAMESPACE.'::*', ThemeComposer::class.'@compose');
+        View::composer(ThemeManager::NAMESPACE.'::layouts.app', ThemeComposer::class.'@composeLayout');
+
+        $this->registerCacheInvalidation();
+        $this->registerNotFoundPage();
+
+        AdminRoutes::load(base_path('routes/verso/theme.php'));
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([ExportStaticSite::class]);
+        }
+
+        // Public routes go last, so the page catch-all never hides a route from another module.
+        $this->app->booted(function (): void {
+            $this->registerPublicRoutes();
+
+            AdminNav::add(new NavItem(
+                key: 'themes',
+                label: 'Themes',
+                route: 'admin.themes.index',
+                icon: 'palette',
+                order: 70,
+                capability: Capability::ManageThemes,
+            ));
+        });
+    }
+
+    protected function registerPublicRoutes(): void
+    {
+        if ($this->app->routesAreCached()) {
+            return;
+        }
+
+        Route::middleware(self::PUBLIC_MIDDLEWARE)->group(base_path('routes/verso/theme-public.php'));
+    }
+
+    // Content, terms and settings changes empty the page cache.
+    protected function registerCacheInvalidation(): void
+    {
+        Event::listen([EntrySaved::class, EntryPublished::class, EntryDeleted::class], FlushPageCache::class);
+
+        $flush = function (): void {
+            $this->app->make(PageCache::class)->flush();
+        };
+
+        // The Settings service forgets its cache key after every change.
+        Event::listen(function (KeyForgotten $event) use ($flush): void {
+            if ($event->key === config('verso.settings.cache_key')) {
+                $flush();
+            }
+        });
+
+        Term::saved($flush);
+        Term::deleted($flush);
+    }
+
+    // A missing public page shows the 404 view of the active theme.
+    protected function registerNotFoundPage(): void
+    {
+        $this->app->make(ExceptionHandler::class)->renderable(function (NotFoundHttpException $exception, Request $request): ?Response {
+            if ($request->expectsJson() || ! $this->isPublicRoute($request)) {
+                return null;
+            }
+
+            return $this->app->make(ThemeResponse::class)->notFound();
+        });
+    }
+
+    protected function isPublicRoute(Request $request): bool
+    {
+        $name = $request->route()?->getName();
+
+        return is_string($name) && ($name === 'home' || str_starts_with($name, 'theme.'));
+    }
+}

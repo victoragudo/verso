@@ -345,3 +345,18 @@ export type ImportDetail = ImportSummary & {
     started_at: string | null;
     duration: number | null;
 };
+
+// An installed theme, as listed on the admin themes page.
+export type ThemeInfo = {
+    slug: string;
+    name: string;
+    version: string;
+    description: string;
+    author: string;
+    active: boolean;
+};
+
+export type PageCacheInfo = {
+    enabled: boolean;
+    ttl: number;
+};
