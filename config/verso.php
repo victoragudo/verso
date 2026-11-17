@@ -401,4 +401,14 @@ return [
         'path' => env('VERSO_EXPORT_PATH', 'storage/app/static'),
     ],
 
+    'demo' => [
+        // Folder on the media disk where the demo seeder writes its images.
+        'media_folder' => env('VERSO_DEMO_MEDIA_FOLDER', 'demo'),
+
+        // Size and JPEG quality of the demo images. Small images keep seeding fast.
+        'image_width' => (int) env('VERSO_DEMO_IMAGE_WIDTH', 960),
+        'image_height' => (int) env('VERSO_DEMO_IMAGE_HEIGHT', 640),
+        'image_quality' => (int) env('VERSO_DEMO_IMAGE_QUALITY', 78),
+    ],
+
 ];

@@ -6,7 +6,7 @@ use App\Models\User;
 use App\Verso\Core\Enums\Role;
 use Illuminate\Database\Seeder;
 
-// Seeds a demo site: an admin, an author, posts, pages, categories and tags.
+// Seeds a demo site: users, photos, posts, pages, terms, menus and comments.
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
@@ -21,6 +21,6 @@ class DatabaseSeeder extends Seeder
             'email' => 'clara@verso.test',
         ]);
 
-        $this->call(ContentSeeder::class);
+        $this->call([MediaSeeder::class, ContentSeeder::class, MenuSeeder::class, CommentSeeder::class]);
     }
 }

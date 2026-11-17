@@ -5,10 +5,11 @@ namespace Database\Seeders;
 use App\Models\User;
 use App\Verso\Content\Actions\CreateEntry;
 use App\Verso\Content\Actions\CreateTerm;
+use App\Verso\Media\Models\Media;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
-// Seeds demo posts, pages, categories and tags with real-looking text.
+// Seeds demo posts, pages, categories and tags with real-looking text. Some posts get a photo.
 class ContentSeeder extends Seeder
 {
     /** @var array<string, string> */
@@ -91,6 +92,20 @@ class ContentSeeder extends Seeder
     ];
 
     /**
+     * Post title => demo image name from MediaSeeder. The image is the featured image and a block.
+     *
+     * @var array<string, string>
+     */
+    protected const POST_IMAGES = [
+        'A Slow Weekend in Porto' => 'porto-ribeira-at-dusk',
+        'How We Bake Sourdough at Home' => 'sourdough-loaf-on-a-board',
+        'The Best Coffee Shops in Lisbon' => 'coffee-and-pastel-de-nata',
+        'Why Our Garden Loves Tomatoes' => 'balcony-cherry-tomatoes',
+        'Notes from a Rainy Hike in the Pyrenees' => 'pyrenees-beech-forest-after-rain',
+        'Cooking Paella for Twelve People' => 'paella-pan-for-twelve',
+    ];
+
+    /**
      * Title, paragraphs. The second page is a child of the first.
      *
      * @var list<array{0: string, 1: list<string>}>
@@ -128,11 +143,26 @@ class ContentSeeder extends Seeder
             $tags[$name] = $createTerm->handle('tag', ['name' => $name]);
         }
 
+        $images = Media::query()
+            ->whereIn('path', array_map(MediaSeeder::path(...), array_values(self::POST_IMAGES)))
+            ->get()
+            ->keyBy('path');
+
         foreach (self::POSTS as $index => [$title, $category, $postTags, $daysAgo, $paragraphs]) {
+            $image = isset(self::POST_IMAGES[$title]) ? $images->get(MediaSeeder::path(self::POST_IMAGES[$title])) : null;
+            $blocks = $this->blocks($paragraphs);
+
+            if ($image !== null) {
+                array_splice($blocks, 1, 0, [$this->imageBlock($image)]);
+            }
+
             $createEntry->handle($index % 3 === 0 ? $author : $admin, 'post', [
                 'title' => $title,
                 'excerpt' => $paragraphs[0],
-                'blocks' => $this->blocks($paragraphs),
+                'blocks' => $blocks,
+                'meta' => $image === null ? [] : [
+                    'featured_image' => ['mediaId' => $image->id, 'src' => $image->url(), 'alt' => $image->alt],
+                ],
                 'status' => $this->statusFor($daysAgo),
                 'published_at' => $this->dateFor($daysAgo),
                 'terms' => [
@@ -168,6 +198,29 @@ class ContentSeeder extends Seeder
     protected function dateFor(?int $daysAgo): ?string
     {
         return $daysAgo === null ? null : now()->subDays($daysAgo)->setTime(9, 30)->toDateTimeString();
+    }
+
+    /**
+     * An image block that points to a media file, with its alt text and caption.
+     *
+     * @return array<string, mixed>
+     */
+    protected function imageBlock(Media $media): array
+    {
+        return [
+            'id' => 'b_'.Str::lower(Str::random(6)),
+            'type' => 'image',
+            'attrs' => [
+                'mediaId' => $media->id,
+                'src' => $media->url(),
+                'alt' => (string) $media->alt,
+                'caption' => (string) $media->caption,
+                'width' => $media->width,
+                'height' => $media->height,
+            ],
+            'content' => '',
+            'children' => [],
+        ];
     }
 
     /**

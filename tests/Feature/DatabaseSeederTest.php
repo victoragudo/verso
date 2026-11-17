@@ -1,14 +1,21 @@
 <?php
 
 use App\Models\User;
+use App\Verso\Comments\Enums\CommentStatus;
+use App\Verso\Comments\Models\Comment;
 use App\Verso\Content\Enums\EntryStatus;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
 use App\Verso\Core\Enums\Role;
+use App\Verso\Media\Models\Media;
+use App\Verso\Site\Models\Menu;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\MediaSeeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
+    Storage::fake('public');
     $this->seed(DatabaseSeeder::class);
 });
 
@@ -44,4 +51,101 @@ it('gives every post real paragraph blocks', function () {
         expect($entry->blocks)->not->toBeEmpty()
             ->and($entry->blocks[0]['type'])->toBe('paragraph');
     });
+});
+
+it('stores six real JPEG photos on the public disk with alt text', function () {
+    $media = Media::all();
+
+    expect($media)->toHaveCount(6)
+        ->and($media->pluck('alt')->filter()->count())->toBe(6)
+        ->and($media->firstWhere('filename', 'porto-ribeira-at-dusk.jpg')->alt)
+        ->toBe('Colourful houses of the Ribeira district in Porto above the Douro river at dusk.');
+
+    $media->each(function (Media $item) {
+        $bytes = Storage::disk('public')->get($item->path);
+        $size = getimagesizefromstring($bytes);
+
+        expect($item->disk)->toBe('public')
+            ->and($item->path)->toStartWith('demo/')
+            ->and($item->mime_type)->toBe('image/jpeg')
+            ->and($item->size)->toBe(strlen($bytes))
+            ->and($size['mime'])->toBe('image/jpeg')
+            ->and([$size[0], $size[1]])->toBe([$item->width, $item->height])
+            ->and($item->uploaded_by)->toBe(User::firstWhere('email', 'admin@verso.test')->id);
+    });
+});
+
+it('uses the configured size for the demo photos', function () {
+    config(['verso.demo.image_width' => 320, 'verso.demo.image_height' => 200]);
+    Media::query()->delete();
+
+    $this->seed(MediaSeeder::class);
+
+    $size = getimagesizefromstring(Storage::disk('public')->get(Media::first()->path));
+
+    expect([$size[0], $size[1]])->toBe([320, 200]);
+});
+
+it('writes the same files again when it seeds a second time', function () {
+    Media::query()->delete();
+
+    $this->seed(MediaSeeder::class);
+
+    expect(Storage::disk('public')->files('demo'))->toHaveCount(6)
+        ->and(Media::count())->toBe(6);
+});
+
+it('adds photos to posts as featured images and image blocks', function () {
+    $porto = Entry::firstWhere('slug', 'a-slow-weekend-in-porto');
+    $photo = Media::firstWhere('filename', 'porto-ribeira-at-dusk.jpg');
+
+    expect($porto->meta['featured_image'])->toMatchArray(['mediaId' => $photo->id, 'alt' => $photo->alt])
+        ->and($porto->blocks[1]['type'])->toBe('image')
+        ->and($porto->blocks[1]['attrs'])->toMatchArray(['mediaId' => $photo->id, 'alt' => $photo->alt, 'width' => 960])
+        ->and(Entry::ofType('post')->get()->filter(fn (Entry $entry) => isset($entry->meta['featured_image']))->count())->toBe(6);
+});
+
+it('shows the photos and menus on the public site', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('/category/travel">Travel</a>', false)
+        ->assertSee('/privacy-policy">Privacy</a>', false)
+        ->assertSee('RSS feed')
+        ->assertSee('class="verso-featured-image"', false)
+        ->assertSee('alt="A round sourdough loaf', false);
+
+    $this->get(Entry::firstWhere('slug', 'a-slow-weekend-in-porto')->path())
+        ->assertOk()
+        ->assertSee('alt="Colourful houses of the Ribeira district', false)
+        ->assertSee('/img/demo/porto-ribeira-at-dusk.jpg', false);
+});
+
+it('creates the primary and footer menus', function () {
+    $primary = Menu::forLocation('primary');
+    $footer = Menu::forLocation('footer');
+
+    expect($primary->name)->toBe('Main navigation')
+        ->and($primary->items()->whereNull('parent_id')->count())->toBe(4)
+        ->and($primary->items()->whereNotNull('parent_id')->count())->toBe(4)
+        ->and($footer->name)->toBe('Footer links')
+        ->and($footer->items()->count())->toBe(4);
+});
+
+it('creates approved and pending comments with a reply from the team', function () {
+    $porto = Entry::firstWhere('slug', 'a-slow-weekend-in-porto');
+    $reply = Comment::whereNotNull('parent_id')->first();
+
+    expect(Comment::withStatus(CommentStatus::Approved)->count())->toBe(6)
+        ->and(Comment::withStatus(CommentStatus::Pending)->count())->toBe(3)
+        ->and($reply->parent->author_name)->toBe('Joana Ribeiro')
+        ->and($reply->user_id)->toBe(User::firstWhere('email', 'admin@verso.test')->id)
+        ->and(Comment::where('entry_id', $porto->id)->count())->toBe(4);
+
+    Comment::all()->each(fn (Comment $comment) => expect($comment->created_at->greaterThan($comment->entry->published_at))->toBeTrue());
+});
+
+it('shows only approved comments on the post', function () {
+    $this->get(Entry::firstWhere('slug', 'a-slow-weekend-in-porto')->path())
+        ->assertSee('Lovely post! Next time try the francesinha')
+        ->assertDontSee('Which cellar in Gaia would you recommend');
 });
