@@ -212,11 +212,12 @@ it('rolls a theme update back when the new theme.json is broken', function () {
     expect(app(ThemeManager::class)->find('lighthouse')->version)->toBe('1.0.0');
 });
 
-it('protects the active and fallback themes from removal', function () {
+it('protects the active theme, and the fallback theme while the active one still needs its views', function () {
     $this->installer->install(($this->stage)(PackageZip::theme('lighthouse'), ExtensionKind::Theme)->token, true);
 
     expect(fn () => $this->installer->remove(ExtensionKind::Theme, 'lighthouse'))->toThrow(ExtensionInstallFailed::class, 'in use');
-    expect(fn () => $this->installer->remove(ExtensionKind::Theme, 'default'))->toThrow(ExtensionInstallFailed::class, 'fallback theme');
+    expect(fn () => $this->installer->remove(ExtensionKind::Theme, 'default'))
+        ->toThrow(ExtensionInstallFailed::class, 'still uses these views from this theme: layouts/app, entry, archive, taxonomy, search, 404');
 
     app(ThemeManager::class)->activate('default');
     $this->installer->remove(ExtensionKind::Theme, 'lighthouse');
@@ -250,4 +251,24 @@ it('discards staged packages', function () {
     $this->installer->discard('../../not-a-token');
 
     expect(fn () => $this->installer->staged($staged->token))->toThrow(StagedPackageNotFound::class);
+});
+
+it('removes the fallback theme when the active theme has every required view', function () {
+    $complete = PackageZip::theme('harbour');
+
+    foreach (ThemeManager::REQUIRED_VIEWS as $view) {
+        $complete->add('harbour/views/'.$view.'.blade.php', "<p>Harbour {$view}</p>\n");
+    }
+
+    $this->installer->install(($this->stage)($complete, ExtensionKind::Theme)->token, true);
+
+    expect($this->installer->removalProblem(ExtensionKind::Theme, 'default'))->toBeNull();
+
+    $this->installer->remove(ExtensionKind::Theme, 'default');
+
+    $themes = app(ThemeManager::class);
+    expect(File::exists($this->sandbox->themesPath().'/default'))->toBeFalse()
+        ->and($themes->fallback())->toBeNull()
+        ->and($themes->active()->slug)->toBe('harbour')
+        ->and($themes->viewPaths()[0])->toEndWith('/harbour/views');
 });

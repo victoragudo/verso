@@ -60,11 +60,42 @@ it('falls back when the active theme is missing', function () {
     expect($this->manager->active()->slug)->toBe('default');
 });
 
-it('fails when the fallback theme is missing', function () {
+it('has no fallback theme when it was removed', function () {
     $manager = new ThemeManager(app(Settings::class), app('view'), $this->base, 'classic');
 
-    $manager->fallback();
-})->throws(RuntimeException::class, 'fallback theme [classic] is missing');
+    expect($manager->fallback())->toBeNull();
+});
+
+it('uses the first installed theme when the chosen and the fallback themes are gone', function () {
+    app(Settings::class)->set('theme.active', 'deleted-theme');
+    $manager = new ThemeManager(app(Settings::class), app('view'), $this->base, 'classic');
+
+    expect($manager->active()->slug)->toBe('aurora');
+});
+
+it('fails when no theme is installed at all', function () {
+    $empty = storage_path('framework/testing/themes-empty-'.uniqid());
+    File::ensureDirectoryExists($empty);
+    $manager = new ThemeManager(app(Settings::class), app('view'), $empty, 'default');
+
+    try {
+        $manager->active();
+    } finally {
+        File::deleteDirectory($empty);
+    }
+})->throws(RuntimeException::class, 'No theme is installed');
+
+it('leaves the fallback views out of the lookup when the fallback theme is gone', function () {
+    app(Settings::class)->set('theme.active', 'aurora');
+    $manager = new ThemeManager(app(Settings::class), app('view'), $this->base, 'classic');
+
+    expect($manager->viewPaths())->toBe([$this->base.'/aurora/views']);
+});
+
+it('lists the required views a theme does not have', function () {
+    expect($this->manager->missingRequiredViews($this->manager->find('default')))
+        ->toBe(['layouts/app', 'entry', 'archive', 'taxonomy', '404']);
+});
 
 it('activates a theme and saves it', function () {
     $theme = $this->manager->activate('aurora');
