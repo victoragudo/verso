@@ -188,7 +188,7 @@ Status: done, ready to merge.
 - A core update runs inside the old PHP process after the response; bundled plugins in `plugins/` are kept and so never updated by a core update. mysqldump and pg_dump backups were only tested with faked processes.
 - With "delete data", a plugin's settings are found by the `<slug>.` key prefix only. Editors lost access to shop inventory (it now needs `shop.manage`).
 - The manifest cache can miss an in-place edit within the same second that keeps the file size, until the entry expires. The new indexes were not run on MySQL or PostgreSQL yet (CI covers them once it runs).
-- Not checked in a real browser: phone width on the custom fields, templates, plugin detail and Updates pages, the Patterns popover and the template debug panel. Real screen readers, 200% zoom and forced colors were not checked. QA leftovers are listed in docs/QA.md "What remains" (plugin removal on the plugin detail page, focus after Inertia page changes, the newsletter signup block heading level).
+- Not checked in a real browser: phone width on the custom fields, templates, plugin detail and Updates pages, the Patterns popover and the template debug panel. Real screen readers, 200% zoom and forced colors were not checked. QA leftovers are listed in docs/QA.md "What remains"; plugin removal on the plugin detail page, focus after Inertia page changes and the newsletter signup heading level are fixed on feat/pending.
 - `npm run check` (vp check) fails on the intentionally broken fixture `tests/Fixtures/plugins/broken-json/verso.json`; it is not one of the required checks.
 - Some intermediate commits on the merged branches do not pass tests on their own (noted by each module); every merge tip does.
 
@@ -212,7 +212,9 @@ Done on the branch, one commit per step:
 
 Upgrade checklist: run `php artisan migrate` for `2026_11_17_500000_create_site_parts_table` and `2026_11_17_500100_add_display_options_to_menu_items_table`. Cached menu trees from before the upgrade are skipped because the menu cache key carries `MenuCache::FORMAT`, and the renderer reads the new link keys (`mega`, `rel`, `visibility`) with defaults.
 
-Still open: the dark mode toggle block, "Create child theme from these changes", per template choice of parts (a minimal header for landing pages), full templates and dynamic blocks, synced blocks, a per block Styles panel in the editor UI for `attrs.design`, icons on menu items, and the Easy mode spec.
+Done later on feat/pending: the dark mode switch block, "Create child theme from these changes" and the per template choice of parts (see "Pending items (feat/pending)" below).
+
+Still open: full templates and dynamic blocks, synced blocks, a per block Styles panel in the editor UI for `attrs.design`, icons on menu items, and the Easy mode spec.
 
 ### Easy mode: anyone can build a simple site without technical knowledge
 
@@ -299,7 +301,6 @@ Migration: `2026_11_20_100000_add_kind_to_plugin_verifications_table` (adds `kin
 Still open:
 
 - Real screenshots of the rendered pages (needs a headless browser on the server); the iframe preview stands in for now. Theme fonts and images do not load in the preview, because the theme is not installed yet and the CSP blocks requests.
-- The bundled themes have no screenshot file (one low finding each).
 - A Blade error points to the view file but not the line.
 
 ### Modern Web Guidance pass on the frontend
@@ -334,3 +335,29 @@ Lists:
 - The entries list still runs 5 queries (budget 6): eager terms and images, `withCount`, and the status counts give the total.
 
 Checks: 4133+ Pest tests, pint, phpstan, types:check, 938+ Vitest tests and build pass. Screenshots with the `menu-` prefix are in `.verso-state/screenshots`.
+
+## Pending items (feat/pending)
+
+Status: done. One or more commits per item, pushed to `feat/pending`.
+
+1. Dark mode switch: site block `color-scheme-toggle` ("Dark mode switch") in `SiteServiceProvider::SITE_BLOCKS`, so it is in the block registry and the Site Editor. Two state toggle from the Modern Web Guidance pattern: no saved value follows the system, the choice is kept in `localStorage` (`verso-color-scheme`) and set on `<meta name="color-scheme">`, a tiny head script (only when a published part holds the block, `SitePartStore::uses()`) applies it before the first paint, the button is hidden without JavaScript and shows the action with text for screen readers. Default and Ashgrove map the meta tag to `color-scheme` with `light-dark()` and a fallback; default theme customizer colors now write `--bg-light`, `--text-light` and `--accent-light`, so dark mode keeps its own colors.
+2. "Create child theme" in the Site Editor (`ChildThemeFromChanges`, `POST admin/site-editor/child-theme`): theme.json with `parent`, changed customizer values and tokens as defaults plus `assets/theme.css`, published parts as `parts/<key>.json` rendered by `<x-verso-part-blocks>`, the parent screenshot and the part styles in use. The theme is checked on creation; a real child of Ashgrove passes `php artisan verso:verify-theme` with no findings.
+3. Header and footer per template: `templates.<name>.parts` in theme.json, a choice per page template on Site Editor, Templates (`theme.template_parts.<slug>`) and per entry (`entries.meta.parts`, selects in the editor Template card). `TemplatePartChoices` applies them while an entry renders. Default and Ashgrove gain a `minimal` header and a `landing` page template.
+4. Public profile: bio, photo (uploaded to the media library, Glide sizes) and social links on Account settings, Profile; users get a stable `slug`; `/author/{slug}` (views `author-{slug}`, `author`, `archive`) lists the published posts of an author and is a 404 for people without posts. Default and Ashgrove show the author box with social links and link author names. Limits in `verso.users.profile.*` and the System settings registry.
+5. QA leftovers: Remove on the plugin detail page with the shared dialog (back to the list after removal), focus moves to the new page heading after Inertia visits to another path (query only visits like live search keep focus), newsletter signup title level h2 by default with h3 and h4 to pick.
+6. `default` and `ashgrove` ship a 1200x900 `screenshot.png` of their home page (Playwright, demo content), so theme verification has no screenshot finding.
+
+Also: `phpunit.xml` sets `memory_limit` to 512M, because the parallel runner ran out of the default 128 MB while loading the suite.
+
+Migration: `2026_11_16_140300_add_author_page_to_users_table` (adds `users.social_links` and a unique `users.slug`, filled from the names of existing users). New env keys: `VERSO_PROFILE_BIO_MAX`, `VERSO_PROFILE_SOCIAL_LINKS_MAX`, `VERSO_PROFILE_AVATAR_MAX_KB`, `VERSO_AUTHOR_BASE`.
+
+Still open:
+
+- The child theme keeps the part style choices as saved settings of the new theme, not in its theme.json. When a part has a non default style and only the base part was edited, the child shows the edited blocks inside that style file, which can differ from the parent.
+- Menus are not copied into a child theme (they are shared by every theme). Draft parts are left out on purpose.
+- The dark mode switch was checked in a real browser on Ashgrove (switch, saved choice, reload without flash); not on old browsers without `light-dark()`, where the CSS fallback is used.
+- Ashgrove post cards still print the author name without a link; only the author box and the default theme meta link to the author page.
+- Screen readers were not used for the new focus behaviour; it is covered by Vitest only.
+
+Checks: 4259 Pest tests, pint, phpstan, types:check, 992 Vitest tests, build and legacy-scan pass.
+
