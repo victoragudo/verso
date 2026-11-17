@@ -10,6 +10,7 @@ use App\Verso\Content\Taxonomy;
 use App\Verso\Media\ResponsiveImages;
 use App\Verso\Media\View\Components\FeaturedImage;
 use App\Verso\Plugins\ContentRenderer;
+use App\Verso\Site\Seo\SeoBuilder;
 use App\Verso\Theme\AdminBar\AdminBarContext;
 use App\Verso\Theme\Templates\TemplateCandidates;
 use App\Verso\Theme\Templates\TemplateContext;
@@ -121,6 +122,9 @@ class ThemeResponse
      */
     public function author(User $author, array $data): Response
     {
+        // The SEO tags print a ProfilePage about this person.
+        request()->attributes->set(SeoBuilder::AUTHOR_ATTRIBUTE, $author);
+
         return $this->render($this->hierarchy->forAuthor($author), ['author' => $author, ...$data]);
     }
 

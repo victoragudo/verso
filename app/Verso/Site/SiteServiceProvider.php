@@ -49,6 +49,7 @@ use App\Verso\Site\Parts\SitePartStore;
 use App\Verso\Site\Permalinks\PermalinkClashes;
 use App\Verso\Site\Permalinks\Permalinks;
 use App\Verso\Site\Permalinks\PermalinkSettings;
+use App\Verso\Site\Seo\FaqSchema;
 use App\Verso\Site\Sitemap\SitemapBuilder;
 use App\Verso\Site\Sitemap\SitemapCache;
 use App\Verso\Site\Sitemap\SitemapSettings;
@@ -103,6 +104,7 @@ class SiteServiceProvider extends ServiceProvider
             ttl: (int) config('verso.menus.cache_ttl'),
         ));
         $this->app->singleton(SiteBlockRegistry::class);
+        $this->app->bind(FaqSchema::class, fn (): FaqSchema => new FaqSchema((int) config('verso.seo.faq_max_questions')));
         $this->app->scoped(SitePartStore::class, fn (): SitePartStore => new SitePartStore(
             maxRevisions: (int) config('verso.site_parts.max_revisions'),
         ));
