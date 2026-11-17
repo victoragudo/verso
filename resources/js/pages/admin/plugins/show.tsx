@@ -1,6 +1,8 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { RemoveExtensionDialog } from '@/components/verso/extensions/remove-extension-dialog';
+import type { RemovableExtension } from '@/components/verso/extensions/remove-extension-dialog';
 import { VerificationReportCard } from '@/components/verso/extensions/verification-report';
 import {
     EmptyState,
@@ -27,6 +29,9 @@ export default function PluginShow({
     versoVersion,
 }: Props) {
     const [checking, setChecking] = useState(false);
+    const [removing, setRemoving] = useState<RemovableExtension | null>(
+        null,
+    );
     const canToggle = plugin.enabled || plugin.status === 'disabled';
 
     const runChecks = () =>
@@ -66,14 +71,35 @@ export default function PluginShow({
                 title={plugin.name}
                 description={plugin.description || 'No description.'}
                 actions={
-                    canToggle && (
-                        <Button
-                            onClick={toggle}
-                            variant={plugin.enabled ? 'outline' : 'default'}
-                            className="min-h-10 md:min-h-9"
-                        >
-                            {plugin.enabled ? 'Disable' : 'Enable'}
-                        </Button>
+                    (canToggle || plugin.removable) && (
+                        <>
+                            {canToggle && (
+                                <Button
+                                    onClick={toggle}
+                                    variant={
+                                        plugin.enabled ? 'outline' : 'default'
+                                    }
+                                    className="min-h-10 md:min-h-9"
+                                >
+                                    {plugin.enabled ? 'Disable' : 'Enable'}
+                                </Button>
+                            )}
+                            {plugin.removable && (
+                                <Button
+                                    variant="outline"
+                                    onClick={() =>
+                                        setRemoving({
+                                            kind: 'plugin',
+                                            slug: plugin.slug,
+                                            name: plugin.name,
+                                        })
+                                    }
+                                    className="min-h-10 text-danger-text md:min-h-9"
+                                >
+                                    Remove
+                                </Button>
+                            )}
+                        </>
                     )
                 }
             />
@@ -163,6 +189,11 @@ export default function PluginShow({
                     </p>
                 </SectionCard>
             </div>
+
+            <RemoveExtensionDialog
+                extension={removing}
+                onClose={() => setRemoving(null)}
+            />
         </>
     );
 }
