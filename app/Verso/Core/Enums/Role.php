@@ -26,6 +26,7 @@ enum Role: string
                 Capability::UploadFiles,
                 Capability::ManageTerms,
                 Capability::ModerateComments,
+                Capability::UseAi,
             ],
             self::Author => [
                 Capability::EditOwnEntries,

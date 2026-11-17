@@ -10,6 +10,11 @@ use App\Verso\Plugins\PluginServiceProvider;
 // Test plugin that uses every helper of the base provider.
 class EventCalendarServiceProvider extends PluginServiceProvider
 {
+    public function register(): void
+    {
+        $this->loadPluginMigrations();
+    }
+
     public function boot(): void
     {
         $this->registerContentType(new ContentType(name: 'event', label: 'Event', pluralLabel: 'Events', hasArchive: true, routeBase: 'events'));

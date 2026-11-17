@@ -179,6 +179,16 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 - The `members-only` block holds child blocks and shows them only to members (optionally of a plan). Others see the teaser.
 - `memberships:expire` runs daily (`memberships.expire_at`) and sends `MembershipExpired`. `AssignMembership` sends `MembershipGranted`.
 - Selling plans later: payments are out of scope. A shop plugin can sell a plan by calling `app(AssignMembership::class)->handle($user, $plan, $expiresAt)` when an order is paid, and listen to `MembershipExpired` to offer a renewal.
+- A plugin can ship migrations in `database/migrations` (config `verso.plugins.migrations`). Enabling the plugin runs them (`PluginMigrations`), and `loadPluginMigrations()` in the provider lets `php artisan migrate` find them.
+
+### AI Assistant plugin (`plugins/ai-assistant`)
+
+- Optional and off by default. Capability `ai.use` (`Capability::UseAi`) is given to editors and admins. The settings and usage page needs `manage_settings`.
+- Provider contract `Verso\Plugins\AiAssistant\Contracts\AiProvider::send(AiRequest): AiResponse`. `AiRequest` holds the system prompt, the user content blocks and an optional JSON schema; `AiResponse` holds the text and the input and output tokens. Errors are `AiException` subclasses with a safe message and an HTTP status.
+- `AnthropicProvider` calls the Messages API with Laravel Http (no SDK): `x-api-key`, `anthropic-version` (config), `output_config.effort` and `output_config.format` (json_schema) when a schema is given, and server side fallbacks for the models listed in config. Timeout, connect timeout, retries and retry delay come from `config/ai-assistant.php`.
+- Plugin settings (`AiSettings`, stored in Settings under `ai-assistant.*`): API key (encrypted), model (default `claude-sonnet-5-5`), max tokens and requests per user per window.
+- `AiAssistant` runs the editor actions: outline, rewrite (improve or shorten), excerpt, SEO title and description, image alt text (image sent as base64) and translation (text pieces are pulled out of the blocks and put back, so the block structure stays the same). `AiGuard` refuses to send anything when the plugin is off or the key is empty, and applies the per user rate limit. `UsageLog` adds tokens to the `ai_usage` table (one row per user and UTC day).
+- Endpoints: `POST /admin/ai-assistant/actions/{outline,rewrite,excerpt,seo,alt-text,translate}` return `{ result, model }` and never save. The entry editor gets the shared `aiAssistant` prop (endpoints, locales, ready) and shows `AssistantPanel`; the user accepts or discards each preview, and accepted changes are saved only with the entry.
 
 ### Public routes (Theme module)
 

@@ -42,3 +42,17 @@ it('finds capabilities from ability names', function () {
     expect(Capability::fromAbility('publish_entries'))->toBe(Capability::PublishEntries)
         ->and(Capability::fromAbility('update'))->toBeNull();
 });
+
+it('lets admins and editors use the AI assistant but nobody else', function (Role $role, bool $allowed) {
+    expect($role->has(Capability::UseAi))->toBe($allowed);
+})->with([
+    [Role::Admin, true],
+    [Role::Editor, true],
+    [Role::Author, false],
+    [Role::Contributor, false],
+    [Role::Subscriber, false],
+]);
+
+it('maps the ai.use ability to its capability', function () {
+    expect(Capability::fromAbility('ai.use'))->toBe(Capability::UseAi);
+});

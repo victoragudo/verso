@@ -29,6 +29,7 @@ import { DevicesIcon } from './devices';
 import { ReferrersIcon } from './referrers';
 import { MembershipsIcon } from './memberships';
 import { NewsletterIcon } from './newsletter';
+import { SparklesIcon } from './sparkles';
 
 export type { IconProps } from './icon-base';
 export { DashboardIcon } from './dashboard';
@@ -60,6 +61,7 @@ export { DevicesIcon } from './devices';
 export { ReferrersIcon } from './referrers';
 export { MembershipsIcon } from './memberships';
 export { NewsletterIcon } from './newsletter';
+export { SparklesIcon } from './sparkles';
 
 // All Verso icons by key. Nav items and page headers use these keys.
 export const versoIcons = {
@@ -84,6 +86,7 @@ export const versoIcons = {
     calendar: CalendarIcon,
     clock: ClockIcon,
     site: SiteIcon,
+    sparkles: SparklesIcon,
     dot: DotIcon,
     extensions: ExtensionsIcon,
     customize: CustomizeIcon,

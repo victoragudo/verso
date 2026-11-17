@@ -1,0 +1,150 @@
+<?php
+
+namespace Verso\Plugins\AiAssistant;
+
+use App\Verso\Core\Admin\NavGroup;
+use App\Verso\Core\Admin\NavItem;
+use App\Verso\Core\Enums\Capability;
+use App\Verso\Plugins\PluginManager;
+use App\Verso\Plugins\PluginServiceProvider;
+use Illuminate\Cache\RateLimiter;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Http\Client\Factory as Http;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Verso\Plugins\AiAssistant\Contracts\AiProvider;
+use Verso\Plugins\AiAssistant\Providers\AnthropicProvider;
+use Verso\Plugins\AiAssistant\Support\BlockText;
+use Verso\Plugins\AiAssistant\Support\BlockTranslation;
+
+// Boots the AI Assistant plugin: provider binding, routes, admin page and editor props.
+class AiAssistantServiceProvider extends PluginServiceProvider
+{
+    // Entry editor routes that show the assistant panel.
+    public const EDITOR_ROUTES = ['admin.entries.create', 'admin.entries.edit'];
+
+    public function register(): void
+    {
+        $this->mergeConfigFrom($this->path('config/ai-assistant.php'), 'ai-assistant');
+        $this->loadPluginMigrations();
+
+        $this->app->singleton(AiSettings::class);
+
+        $this->app->bind(AiProvider::class, fn (Application $app): AiProvider => new AnthropicProvider(
+            client: $app->make(Http::class),
+            settings: $app->make(AiSettings::class),
+            api: [
+                'url' => (string) config('ai-assistant.anthropic.url'),
+                'version' => (string) config('ai-assistant.anthropic.version'),
+                'effort' => (string) config('ai-assistant.anthropic.effort'),
+                'fallbacks' => (string) config('ai-assistant.anthropic.fallbacks'),
+                'fallbacks_beta' => (string) config('ai-assistant.anthropic.fallbacks_beta'),
+                'fallback_models' => array_values(array_map(strval(...), (array) config('ai-assistant.anthropic.fallback_models'))),
+            ],
+            http: [
+                'timeout' => (int) config('ai-assistant.http.timeout'),
+                'connect_timeout' => (int) config('ai-assistant.http.connect_timeout'),
+                'retries' => (int) config('ai-assistant.http.retries'),
+                'retry_delay' => (int) config('ai-assistant.http.retry_delay'),
+            ],
+        ));
+
+        $this->app->bind(AiGuard::class, fn (Application $app): AiGuard => new AiGuard(
+            plugins: $app->make(PluginManager::class),
+            settings: $app->make(AiSettings::class),
+            limiter: $app->make(RateLimiter::class),
+            window: (int) config('ai-assistant.limits.rate_limit_window'),
+        ));
+
+        $this->app->bind(BlockTranslation::class, fn (): BlockTranslation => new BlockTranslation(
+            contentTypes: array_values(array_map(strval(...), (array) config('ai-assistant.translation.content_types'))),
+            attrs: array_values(array_map(strval(...), (array) config('ai-assistant.translation.attrs'))),
+        ));
+
+        $this->app->bind(AiAssistant::class, fn (Application $app): AiAssistant => new AiAssistant(
+            provider: $app->make(AiProvider::class),
+            guard: $app->make(AiGuard::class),
+            usage: $app->make(UsageLog::class),
+            blockText: $app->make(BlockText::class),
+            translation: $app->make(BlockTranslation::class),
+            limits: [
+                'max_input_chars' => (int) config('ai-assistant.limits.max_input_chars'),
+                'max_image_bytes' => (int) config('ai-assistant.limits.max_image_bytes'),
+                'max_translation_segments' => (int) config('ai-assistant.limits.max_translation_segments'),
+            ],
+            targets: [
+                'excerpt_words' => (int) config('ai-assistant.targets.excerpt_words'),
+                'seo_title_chars' => (int) config('ai-assistant.targets.seo_title_chars'),
+                'seo_description_chars' => (int) config('ai-assistant.targets.seo_description_chars'),
+                'alt_chars' => (int) config('ai-assistant.targets.alt_chars'),
+            ],
+            imageTypes: array_values(array_map(strval(...), (array) config('ai-assistant.image_types'))),
+            locales: self::locales(),
+        ));
+    }
+
+    public function boot(): void
+    {
+        $this->loadAdminRoutes('routes/admin.php');
+
+        $this->addNavItem(new NavItem(
+            key: 'ai-assistant',
+            label: 'AI Assistant',
+            route: 'admin.ai-assistant.index',
+            icon: 'sparkles',
+            order: 85,
+            capability: Capability::ManageSettings,
+            group: NavGroup::Settings,
+        ));
+
+        Inertia::share('aiAssistant', fn (): ?array => $this->editorProps(request()));
+    }
+
+    /**
+     * What the entry editor needs to show the assistant panel, or null when the user may not use it.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function editorProps(Request $request): ?array
+    {
+        $user = $request->user();
+
+        if ($user === null || ! $request->routeIs(...self::EDITOR_ROUTES) || ! $user->can(Capability::UseAi->value)) {
+            return null;
+        }
+
+        return [
+            'ready' => $this->app->make(AiGuard::class)->available(),
+            'settingsUrl' => $user->can(Capability::ManageSettings->value) ? route('admin.ai-assistant.index') : null,
+            'endpoints' => [
+                'outline' => route('admin.ai-assistant.actions.outline'),
+                'rewrite' => route('admin.ai-assistant.actions.rewrite'),
+                'excerpt' => route('admin.ai-assistant.actions.excerpt'),
+                'seo' => route('admin.ai-assistant.actions.seo'),
+                'altText' => route('admin.ai-assistant.actions.alt-text'),
+                'translate' => route('admin.ai-assistant.actions.translate'),
+            ],
+            'locales' => array_map(
+                fn (string $code, string $name): array => ['code' => $code, 'name' => $name],
+                array_keys(self::locales()),
+                array_values(self::locales()),
+            ),
+        ];
+    }
+
+    /**
+     * Languages offered for translation (code => name).
+     *
+     * @return array<string, string>
+     */
+    public static function locales(): array
+    {
+        $locales = [];
+
+        foreach ((array) config('ai-assistant.locales') as $code => $name) {
+            $locales[(string) $code] = (string) $name;
+        }
+
+        return $locales;
+    }
+}

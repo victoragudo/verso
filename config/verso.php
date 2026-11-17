@@ -268,8 +268,12 @@ return [
 
         // Composer file that lists installed packages. Packages with extra.verso in their composer.json are plugins. Empty turns it off.
         'composer_installed' => env('VERSO_PLUGINS_COMPOSER_INSTALLED', base_path('vendor/composer/installed.json')) ?: null,
+
         // Folder inside a plugin that holds its database migrations. They run when the plugin is enabled.
         'migrations_path' => env('VERSO_PLUGINS_MIGRATIONS_PATH', 'database/migrations'),
+
+        // Run the migrations of a plugin when it is enabled.
+        'migrate_on_enable' => (bool) env('VERSO_PLUGINS_MIGRATE_ON_ENABLE', true),
     ],
 
     'extensions' => [
@@ -325,10 +329,6 @@ return [
             // URL schemes allowed for package downloads.
             'download_schemes' => ['https'],
         ],
-        // Folder inside a plugin that holds its migrations. They run when the plugin is enabled.
-        'migrations' => env('VERSO_PLUGINS_MIGRATIONS', 'database/migrations'),
-        // Run the migrations of a plugin when it is enabled.
-        'migrate_on_enable' => (bool) env('VERSO_PLUGINS_MIGRATE_ON_ENABLE', true),
     ],
 
     'api' => [
