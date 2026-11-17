@@ -1,0 +1,112 @@
+import { Head } from '@inertiajs/react';
+import { PageHeader, SectionCard } from '@/components/verso/ui';
+import { siteEditor } from '@/routes/admin';
+import { templates } from '@/routes/admin/site-editor';
+
+type TemplateRow = {
+    label: string;
+    kind: string;
+    template: string | null;
+    tried: string[];
+};
+
+type Props = {
+    theme: { name: string; slug: string };
+    rows: TemplateRow[];
+    parts: { name: string; label: string; style: string }[];
+};
+
+// Which theme file each kind of page uses, and the header and footer styles every page gets.
+export default function SiteEditorTemplates({ theme, rows, parts }: Props) {
+    return (
+        <>
+            <Head title="Templates" />
+            <PageHeader
+                title="Templates"
+                icon="siteEditor"
+                description={`How ${theme.name} builds each kind of page. The first file that exists in the theme is used.`}
+            />
+
+            {parts.length > 0 && (
+                <p className="mb-6 text-sm text-muted-foreground">
+                    Every page gets{' '}
+                    {parts
+                        .map(
+                            (part) =>
+                                `the ${part.style} ${part.label.toLowerCase()}`,
+                        )
+                        .join(' and ')}
+                    . Change them in the Site Editor.
+                </p>
+            )}
+
+            <SectionCard contentClassName="p-0 sm:p-0">
+                <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                        <caption className="sr-only">
+                            Templates used by each kind of page
+                        </caption>
+                        <thead className="border-b text-left text-muted-foreground">
+                            <tr>
+                                <th
+                                    scope="col"
+                                    className="px-4 py-3 font-medium"
+                                >
+                                    Kind of page
+                                </th>
+                                <th
+                                    scope="col"
+                                    className="px-4 py-3 font-medium"
+                                >
+                                    Template used
+                                </th>
+                                <th
+                                    scope="col"
+                                    className="px-4 py-3 font-medium"
+                                >
+                                    Files looked for, in order
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {rows.map((row) => (
+                                <tr
+                                    key={row.label}
+                                    className="border-b last:border-b-0"
+                                >
+                                    <th
+                                        scope="row"
+                                        className="px-4 py-3 text-left font-medium"
+                                    >
+                                        {row.label}
+                                    </th>
+                                    <td className="px-4 py-3">
+                                        {row.template ? (
+                                            <code className="rounded bg-muted px-1.5 py-0.5">
+                                                {row.template}
+                                            </code>
+                                        ) : (
+                                            <span className="text-muted-foreground">
+                                                Built-in fallback
+                                            </span>
+                                        )}
+                                    </td>
+                                    <td className="px-4 py-3 text-muted-foreground">
+                                        {row.tried.join(', ')}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            </SectionCard>
+        </>
+    );
+}
+
+SiteEditorTemplates.layout = {
+    breadcrumbs: [
+        { title: 'Site Editor', href: siteEditor() },
+        { title: 'Templates', href: templates() },
+    ],
+};

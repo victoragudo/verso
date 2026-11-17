@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SiteEditorEdit from '@/pages/admin/site-editor/edit';
 import SiteEditorIndex from '@/pages/admin/site-editor/index';
+import SiteEditorTemplates from '@/pages/admin/site-editor/templates';
 import { resetPageProps, router, setPageProps } from '@/tests/mocks/inertia';
 import type {
     Block,
@@ -196,6 +197,99 @@ describe('Header and footer styles', () => {
             '/admin/site-editor/styles',
             { part: 'header', style: 'centered' },
             expect.objectContaining({ preserveScroll: true }),
+        );
+    });
+});
+
+describe('Templates and customization files', () => {
+    it('lists the template of each kind of page and the part styles', () => {
+        render(
+            <SiteEditorTemplates
+                theme={{ name: 'Ashgrove', slug: 'ashgrove' }}
+                rows={[
+                    {
+                        label: 'One Post',
+                        kind: 'entry',
+                        template: 'entry',
+                        tried: ['entry-post', 'entry'],
+                    },
+                    {
+                        label: 'Page template: Wide page',
+                        kind: 'custom',
+                        template: null,
+                        tried: ['templates.wide'],
+                    },
+                ]}
+                parts={[
+                    { name: 'header', label: 'Header', style: 'Centered' },
+                    { name: 'footer', label: 'Footer', style: 'Simple' },
+                ]}
+            />,
+        );
+
+        expect(
+            screen.getByRole('rowheader', { name: 'One Post' }),
+        ).toBeInTheDocument();
+        expect(screen.getByText('entry-post, entry')).toBeInTheDocument();
+        expect(screen.getByText('Built-in fallback')).toBeInTheDocument();
+        expect(
+            screen.getByText(/the Centered header and the Simple footer/),
+        ).toBeInTheDocument();
+    });
+
+    it('offers export, import and the templates view', async () => {
+        render(
+            <SiteEditorIndex
+                theme={{ name: 'Ashgrove', slug: 'ashgrove' }}
+                parts={[header]}
+                styles={[]}
+                previewUrl="/admin/site-editor/preview"
+                globalStyles={noTokens}
+            />,
+        );
+
+        expect(screen.getByRole('link', { name: 'Export' })).toHaveAttribute(
+            'href',
+            '/admin/site-editor/export',
+        );
+        expect(screen.getByRole('link', { name: 'Templates' })).toHaveAttribute(
+            'href',
+            '/admin/site-editor/templates',
+        );
+
+        const file = new File(
+            ['{"format":"verso-site-customization"}'],
+            'ashgrove-customization.json',
+            { type: 'application/json' },
+        );
+        await userEvent.upload(
+            screen.getByLabelText('Customization file to import'),
+            file,
+        );
+
+        expect(router.post).toHaveBeenCalledWith(
+            '/admin/site-editor/import',
+            { file },
+            { forceFormData: true },
+        );
+    });
+
+    it('shows why an import failed', () => {
+        setPageProps({
+            errors: { file: 'This file is not a Verso site customization.' },
+        });
+        render(
+            <SiteEditorIndex
+                theme={{ name: 'Ashgrove', slug: 'ashgrove' }}
+                parts={[header]}
+                styles={[]}
+                previewUrl="/admin/site-editor/preview"
+                globalStyles={noTokens}
+            />,
+        );
+
+        expect(screen.getByRole('alert')).toHaveTextContent(
+            'This file is not a Verso site customization.',
         );
     });
 });

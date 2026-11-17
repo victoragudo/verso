@@ -9,8 +9,10 @@ use App\Verso\Editor\Rules\ValidBlocks;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Site\Blocks\SiteBlockRegistry;
 use App\Verso\Site\Models\SitePart;
+use App\Verso\Site\Parts\SiteCustomization;
 use App\Verso\Site\Parts\SitePartDefaults;
 use App\Verso\Site\Parts\SitePartStore;
+use App\Verso\Site\Parts\SiteTemplates;
 use App\Verso\Theme\Http\Controllers\HomeController;
 use App\Verso\Theme\Styles\GlobalStyles;
 use App\Verso\Theme\Templates\BlockPatterns;
@@ -23,6 +25,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 // The Site Editor: edit the header, footer and other parts of the active theme with blocks.
@@ -149,6 +152,53 @@ class SiteEditorController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Colors and fonts saved.']);
 
         return back();
+    }
+
+    // Which template each kind of page uses, and the header and footer styles.
+    public function templates(SiteTemplates $templates): Response
+    {
+        Gate::authorize(Capability::ManageThemes->value);
+
+        $theme = $this->themes->active();
+        $this->themes->registerViews();
+
+        return Inertia::render('admin/site-editor/templates', [
+            'theme' => ['name' => $theme->name, 'slug' => $theme->slug],
+            ...$templates->overview($theme),
+        ]);
+    }
+
+    // Downloads the whole customization of the active theme as JSON.
+    public function export(SiteCustomization $customization): SymfonyResponse
+    {
+        Gate::authorize(Capability::ManageThemes->value);
+
+        $theme = $this->themes->active();
+        $json = (string) json_encode($customization->export($theme), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+        return response($json, 200, [
+            'Content-Type' => 'application/json',
+            'Content-Disposition' => 'attachment; filename="'.$theme->slug.'-customization.json"',
+        ]);
+    }
+
+    // Applies a JSON file made by the export to the active theme.
+    public function import(Request $request, SiteCustomization $customization): RedirectResponse
+    {
+        Gate::authorize(Capability::ManageThemes->value);
+
+        $request->validate(['file' => ['required', 'file', 'max:'.(int) config('verso.site_parts.import_max_kb')]]);
+        $data = json_decode((string) $request->file('file')?->get(), true);
+
+        try {
+            $result = $customization->import($this->themes->active(), is_array($data) ? $data : [], $request->user() ?? abort(403), (int) $request->user()->id);
+        } catch (InvalidArgumentException $exception) {
+            return back()->withErrors(['file' => $exception->getMessage()]);
+        }
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Imported {$result['parts']} parts and {$result['menus']} menus."]);
+
+        return to_route('admin.site-editor');
     }
 
     // The home page with the saved drafts, for the preview frame.

@@ -7,6 +7,7 @@ import {
     SiteDate,
     StatusBadge,
 } from '@/components/verso/ui';
+import { CustomizationActions } from '@/components/verso/site/customization-actions';
 import { PartStylePicker } from '@/components/verso/site/part-style-picker';
 import { PART_STATUS } from '@/components/verso/site/site-part-status';
 import { StylesPanel } from '@/components/verso/site/styles-panel';
@@ -36,7 +37,8 @@ export default function SiteEditorIndex({
     globalStyles,
     previewUrl,
 }: Props) {
-    const { errors } = usePage<{ errors: Record<string, string> }>().props;
+    const errors =
+        usePage<{ errors?: Record<string, string> }>().props.errors ?? {};
 
     return (
         <>
@@ -45,7 +47,16 @@ export default function SiteEditorIndex({
                 title="Site Editor"
                 icon="siteEditor"
                 description={`Change the parts of ${theme.name} that every page shares. Edits stay private until you publish them.`}
+                actions={<CustomizationActions />}
             />
+            {errors.file && (
+                <p
+                    role="alert"
+                    className="mb-6 rounded-md bg-danger-soft p-3 text-sm text-danger-text"
+                >
+                    {errors.file}
+                </p>
+            )}
 
             {parts.length === 0 ? (
                 <EmptyState

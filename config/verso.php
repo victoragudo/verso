@@ -353,6 +353,9 @@ return [
         // How many changes "Undo" can step back in the Site Editor.
         'undo_steps' => (int) env('VERSO_SITE_EDITOR_UNDO_STEPS', 50),
 
+        // Largest customization file the Site Editor imports, in kilobytes.
+        'import_max_kb' => (int) env('VERSO_SITE_EDITOR_IMPORT_MAX_KB', 2048),
+
         // Preview widths in pixels of the Site Editor. Null fills the space.
         'preview_widths' => [
             'desktop' => null,

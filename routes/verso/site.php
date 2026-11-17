@@ -31,6 +31,9 @@ Route::prefix('site')->name('site.')->group(function () {
 Route::prefix('site-editor')->name('site-editor')->group(function () {
     Route::get('/', [SiteEditorController::class, 'index']);
     Route::get('preview', [SiteEditorController::class, 'preview'])->name('.preview');
+    Route::get('templates', [SiteEditorController::class, 'templates'])->name('.templates');
+    Route::get('export', [SiteEditorController::class, 'export'])->name('.export');
+    Route::post('import', [SiteEditorController::class, 'import'])->name('.import');
     Route::put('styles', [SiteEditorController::class, 'chooseStyle'])->name('.styles');
     Route::put('global-styles', [SiteEditorController::class, 'saveGlobalStyles'])->name('.global-styles');
     Route::get('{part}', [SiteEditorController::class, 'edit'])->name('.edit');
