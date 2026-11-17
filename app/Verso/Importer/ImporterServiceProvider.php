@@ -44,9 +44,10 @@ class ImporterServiceProvider extends ServiceProvider
                 label: 'Import',
                 route: 'admin.import.index',
                 icon: 'importer',
-                order: 90,
+                order: 30,
                 capability: Capability::ImportContent,
-                group: NavGroup::Settings,
+                group: NavGroup::Administration,
+                keywords: ['wordpress', 'wxr', 'migrate', 'importar'],
             ));
         });
 

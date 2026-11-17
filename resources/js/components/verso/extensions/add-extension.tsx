@@ -1,4 +1,4 @@
-import { Head, router, useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -12,33 +12,19 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import {
-    EmptyState,
-    FilterTabs,
-    PageHeader,
-    SectionCard,
-    StatusBadge,
-} from '@/components/verso/ui';
-import { index, registry, settings, upload } from '@/routes/admin/extensions';
+import { EmptyState, SectionCard, StatusBadge } from '@/components/verso/ui';
+import { registry, settings, upload } from '@/routes/admin/extensions';
 import type {
     ExtensionKind,
     RegistryExtension,
     RegistryListing,
 } from '@/types';
 
-// The plugin check settings shown under the upload and browse tabs.
+// The plugin check settings shown under the "Add new" and "Browse" tabs.
 export type VerificationOptions = {
     blockHighRisk: boolean;
     canChange: boolean;
     sandbox: boolean;
-};
-
-type Props = {
-    tab: 'upload' | 'browse';
-    kinds: ExtensionKind[];
-    maxUploadKb: number;
-    registry: RegistryListing | null;
-    verification: VerificationOptions;
 };
 
 type UploadForm = {
@@ -51,55 +37,6 @@ const KIND_LABELS: Record<ExtensionKind, string> = {
     plugin: 'Plugin',
     theme: 'Theme',
 };
-
-// Upload a plugin or theme zip, or browse the registry.
-export default function ExtensionsIndex({
-    tab,
-    kinds,
-    maxUploadKb,
-    registry: listing,
-    verification,
-}: Props) {
-    return (
-        <>
-            <Head title="Extensions" />
-            <PageHeader
-                icon="extensions"
-                title="Extensions"
-                description="Add plugins and themes from a zip file or from the registry. You review the permissions before anything is installed."
-            />
-
-            <div className="mb-4">
-                <FilterTabs
-                    label="Ways to add extensions"
-                    active={tab}
-                    tabs={[
-                        {
-                            key: 'upload',
-                            label: 'Upload',
-                            href: index.url({ query: { tab: 'upload' } }),
-                        },
-                        {
-                            key: 'browse',
-                            label: 'Browse',
-                            href: index.url({ query: { tab: 'browse' } }),
-                        },
-                    ]}
-                />
-            </div>
-
-            {tab === 'upload' ? (
-                <UploadCard kinds={kinds} maxUploadKb={maxUploadKb} />
-            ) : (
-                <BrowseList listing={listing} />
-            )}
-
-            {kinds.includes('plugin') && (
-                <VerificationCard options={verification} />
-            )}
-        </>
-    );
-}
 
 // Explains the plugin checks and holds the switch that blocks high risk plugins.
 export function VerificationCard({
@@ -151,7 +88,7 @@ export function VerificationCard({
 }
 
 // Form to send a zip file. The server checks it and opens the consent screen.
-function UploadCard({
+export function UploadCard({
     kinds,
     maxUploadKb,
 }: {
@@ -228,7 +165,7 @@ function UploadCard({
 }
 
 // Registry entries with install or update buttons.
-function BrowseList({ listing }: { listing: RegistryListing | null }) {
+export function BrowseList({ listing }: { listing: RegistryListing | null }) {
     if (listing === null || !listing.configured) {
         return (
             <SectionCard>
@@ -330,7 +267,3 @@ function RegistryCard({ entry }: { entry: RegistryExtension }) {
         </SectionCard>
     );
 }
-
-ExtensionsIndex.layout = {
-    breadcrumbs: [{ title: 'Extensions', href: index() }],
-};

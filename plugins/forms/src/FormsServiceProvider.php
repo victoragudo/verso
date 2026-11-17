@@ -2,9 +2,6 @@
 
 namespace Verso\Plugins\Forms;
 
-use App\Verso\Core\Admin\NavGroup;
-use App\Verso\Core\Admin\NavItem;
-use App\Verso\Core\Enums\Capability;
 use App\Verso\Plugins\Contracts\SeedsDemoContent;
 use App\Verso\Plugins\Filters\PrivatePathsFilter;
 use App\Verso\Plugins\PluginServiceProvider;
@@ -67,16 +64,6 @@ class FormsServiceProvider extends PluginServiceProvider implements SeedsDemoCon
                 ->cron((string) config('forms.prune_schedule'))
                 ->name('forms:prune');
         });
-
-        $this->addNavItem(new NavItem(
-            key: 'forms',
-            label: 'Forms',
-            route: 'admin.forms.index',
-            icon: 'forms',
-            order: 55,
-            capability: Capability::tryFrom((string) config('forms.capability')) ?? Capability::EditAnyEntry,
-            group: NavGroup::Site,
-        ));
     }
 
     public function seedDemoContent(): void

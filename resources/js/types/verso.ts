@@ -1,14 +1,25 @@
 // Shared Verso types used by the admin UI and every module.
 
 // Sidebar section keys, in sidebar order. Matches the NavGroup enum.
-export type VersoNavGroup = 'main' | 'content' | 'site' | 'settings';
+export type VersoNavGroup =
+    | 'dashboard'
+    | 'content'
+    | 'design'
+    | 'tools'
+    | 'administration'
+    | 'settings';
 
+// One sidebar link. Children point to their parent with "parent".
 export type VersoNavItem = {
     key: string;
     label: string;
     href: string;
     icon: string;
     group: VersoNavGroup;
+    parent?: string | null;
+    keywords?: string[];
+    plugin?: string | null;
+    isNew?: boolean;
 };
 
 export type DashboardStat = {
@@ -445,6 +456,8 @@ export type AdminUser = {
     invited: boolean;
     entries_count: number;
     created_at: string | null;
+    updated_at?: string | null;
+    two_factor?: boolean;
     is_self: boolean;
 };
 
@@ -480,6 +493,25 @@ export type PluginInfo = {
     problems: string[];
     removable: boolean;
     risk: RiskLevel | null;
+    location?: PluginLocation | null;
+};
+
+// Where an enabled plugin is in the sidebar, like Tools > Shop.
+export type PluginLocation = {
+    path: string[];
+    key: string;
+    href: string | null;
+};
+
+// An installed theme on the Plugins and themes page.
+export type InstalledTheme = {
+    slug: string;
+    name: string;
+    version: string;
+    description: string;
+    parentName: string | null;
+    active: boolean;
+    removable: boolean;
 };
 
 // A plugin on its detail page, with the network hosts it declares.

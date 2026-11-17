@@ -80,9 +80,10 @@ class FieldsServiceProvider extends ServiceProvider
             label: 'Custom fields',
             route: 'admin.fields.index',
             icon: 'fields',
-            order: 94,
+            order: 40,
             capability: Capability::ManageSettings,
             group: NavGroup::Settings,
+            keywords: ['acf', 'meta', 'field groups', 'campos'],
         )));
     }
 

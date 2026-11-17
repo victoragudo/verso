@@ -3,6 +3,7 @@
 namespace App\Verso\Plugins;
 
 use App\Verso\Core\Enums\Capability;
+use App\Verso\Plugins\Admin\PluginAdminMenu;
 use App\Verso\Plugins\Exceptions\InvalidManifest;
 use App\Verso\Plugins\Support\VersionConstraint;
 use Illuminate\Support\Facades\Validator;
@@ -36,6 +37,7 @@ final readonly class PluginManifest
         public array $autoload,
         public string $path,
         public array $network = [],
+        public ?PluginAdminMenu $admin = null,
     ) {}
 
     // Read and check the manifest file inside a plugin folder.
@@ -101,6 +103,7 @@ final readonly class PluginManifest
                 fn (mixed $host): string => strtolower((string) $host),
                 (array) ($data['network'] ?? []),
             ))),
+            admin: is_array($data['admin'] ?? null) ? PluginAdminMenu::fromArray($data['admin']) : null,
         );
     }
 
@@ -123,6 +126,7 @@ final readonly class PluginManifest
             'network.*' => ['string', 'max:253', 'regex:'.self::HOST_PATTERN],
             'autoload' => ['nullable', 'array'],
             'autoload.psr-4' => ['nullable', 'array'],
+            ...PluginAdminMenu::rules(),
         ]);
 
         /** @var list<string> $errors */

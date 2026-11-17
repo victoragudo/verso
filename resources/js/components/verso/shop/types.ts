@@ -6,6 +6,7 @@ export type ShopProductRow = {
     id: number;
     title: string;
     status: string;
+    updated_at?: string | null;
     price: string | null;
     sku: string | null;
     stock: number | null;

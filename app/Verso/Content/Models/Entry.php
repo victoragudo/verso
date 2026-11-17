@@ -201,6 +201,42 @@ class Entry extends Model
         return $this;
     }
 
+    // Words in the text of all blocks and their children, like the count a writer sees.
+    public function wordCount(): int
+    {
+        $text = implode(' ', $this->blockTexts($this->blocks ?? []));
+        $plain = html_entity_decode(strip_tags(str_replace('<', ' <', $text)), ENT_QUOTES | ENT_HTML5);
+
+        return (int) preg_match_all('/[\p{L}\p{N}][\p{L}\p{N}\p{M}\'’_-]*/u', $plain);
+    }
+
+    /**
+     * The "content" text of the blocks, children included.
+     *
+     * @param  array<mixed>  $blocks
+     * @return list<string>
+     */
+    protected function blockTexts(array $blocks): array
+    {
+        $texts = [];
+
+        foreach ($blocks as $block) {
+            if (! is_array($block)) {
+                continue;
+            }
+
+            if (is_string($block['content'] ?? null)) {
+                $texts[] = $block['content'];
+            }
+
+            if (is_array($block['children'] ?? null)) {
+                array_push($texts, ...$this->blockTexts($block['children']));
+            }
+        }
+
+        return $texts;
+    }
+
     public function isPublished(): bool
     {
         return $this->status === EntryStatus::Published

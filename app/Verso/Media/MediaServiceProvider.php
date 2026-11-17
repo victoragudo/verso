@@ -78,8 +78,9 @@ class MediaServiceProvider extends ServiceProvider
             label: 'Media',
             route: 'admin.media.index',
             icon: 'media',
-            order: 65,
+            order: 30,
             capability: Capability::UploadFiles,
+            keywords: ['images', 'photos', 'files', 'uploads', 'library', 'imágenes', 'archivos'],
         ));
 
         $this->app->make(Dashboard::class)->addStat(new DashboardStat(

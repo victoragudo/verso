@@ -39,10 +39,12 @@ class MakePluginCommand extends StubCommand
             'description' => (string) ($this->option('description') ?? "Adds {$name} to Verso."),
             'author' => (string) ($this->option('author') ?? ''),
             'requires' => '^'.implode('.', array_slice(explode('.', (string) config('verso.version')), 0, 2)),
+            'admin_prefix' => trim((string) config('verso.admin.prefix'), '/'),
         ];
 
         $written = $this->writeFile($folder.'/verso.json', $this->renderStub('plugin.manifest', $replacements))
             && $this->writeFile($folder."/src/{$class}ServiceProvider.php", $this->renderStub('plugin.provider', $replacements))
+            && $this->writeFile($folder.'/routes/admin.php', $this->renderStub('plugin.routes', $replacements))
             && $this->writeFile($folder.'/resources/js/index.tsx', $this->renderStub('plugin.js', $replacements))
             && $this->writeFile($folder.'/README.md', $this->renderStub('plugin.readme', $replacements));
 
@@ -50,7 +52,7 @@ class MakePluginCommand extends StubCommand
             return self::FAILURE;
         }
 
-        $this->components->info("Plugin {$name} created. Enable it in the admin under Plugins.");
+        $this->components->info("Plugin {$name} created. Enable it in the admin under Administration > Plugins and themes.");
 
         return self::SUCCESS;
     }

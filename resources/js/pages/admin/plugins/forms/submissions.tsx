@@ -21,16 +21,20 @@ import type {
     SubmissionStatus,
 } from '@/components/verso/forms/types';
 import {
+    chooserColumns,
+    ColumnChooser,
     DataTable,
     DatePicker,
     EmptyState,
     FilterTabs,
+    ListCell,
     PageHeader,
     SearchableSelect,
     SiteDate,
     StatusBadge,
+    useListView,
 } from '@/components/verso/ui';
-import type { DataTableColumn } from '@/components/verso/ui';
+import type { DataTableColumn, ListViewState } from '@/components/verso/ui';
 import type { Paginated } from '@/types';
 
 type Tab = 'inbox' | SubmissionStatus;
@@ -52,6 +56,7 @@ type Props = {
         erase: string;
         export: string | null;
     };
+    listView: ListViewState;
 };
 
 const ALL_FORMS = 'all';
@@ -79,7 +84,9 @@ export default function SubmissionsIndex({
     counts,
     forms,
     urls,
+    listView,
 }: Props) {
+    const view = useListView(listView);
     const [search, setSearch] = useState(filters.search);
     const [selected, setSelected] = useState<number[]>([]);
     const [eraseOpen, setEraseOpen] = useState(false);
@@ -188,6 +195,33 @@ export default function SubmissionsIndex({
             className: 'whitespace-nowrap text-muted-foreground',
             cell: (row) => <SiteDate iso={row.created_at} />,
         },
+        {
+            key: 'form',
+            header: 'Form',
+            label: 'Form',
+            optional: true,
+            defaultFrom: 'xl',
+            className: 'whitespace-nowrap',
+            cell: (row) => row.form.title,
+        },
+        {
+            key: 'email',
+            header: 'Email',
+            label: 'Email',
+            optional: true,
+            defaultFrom: '2xl',
+            className: 'whitespace-nowrap',
+            cell: (row) => <ListCell kind="text" value={row.email} />,
+        },
+        {
+            key: 'files',
+            header: 'Files',
+            label: 'Files',
+            optional: true,
+            defaultFrom: '2xl',
+            className: 'text-right whitespace-nowrap',
+            cell: (row) => <ListCell kind="number" value={row.files ?? 0} />,
+        },
     ];
 
     return (
@@ -216,6 +250,13 @@ export default function SubmissionsIndex({
                         <Button asChild variant="outline">
                             <Link href={urls.forms}>Forms</Link>
                         </Button>
+                        <ColumnChooser
+                            columns={chooserColumns(columns)}
+                            visible={view.columns}
+                            onChange={view.setColumns}
+                            density={view.density}
+                            onDensityChange={view.setDensity}
+                        />
                     </>
                 }
             />
@@ -328,6 +369,8 @@ export default function SubmissionsIndex({
                 <DataTable
                     rows={submissions.data}
                     columns={columns}
+                    visibleColumns={view.columns}
+                    density={view.density}
                     rowKey={(row) => row.id}
                     caption="Form messages"
                     rowLabel={(row) =>

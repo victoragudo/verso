@@ -521,7 +521,7 @@ describe('navigation and dashboard', function () {
         $this->actingAs($this->editor)
             ->get(route('admin.dashboard'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('versoNav', fn ($nav) => contentNavKeys($nav) === ['dashboard', 'entries.post', 'entries.page', 'terms.category', 'terms.tag'])
+                ->where('versoNav', fn ($nav) => contentNavKeys($nav) === ['dashboard', 'entries.post', 'terms.category', 'terms.tag', 'entries.page'])
                 ->where('versoNav.1.href', '/admin/entries/post')
             );
     });

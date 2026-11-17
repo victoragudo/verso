@@ -104,12 +104,13 @@ class PluginsServiceProvider extends ServiceProvider
 
         $this->app->booted(fn () => AdminNav::add(new NavItem(
             key: 'plugins',
-            label: 'Plugins',
+            label: 'Plugins and themes',
             route: 'admin.plugins.index',
             icon: 'plugins',
-            order: 80,
+            order: 20,
             capability: Capability::ManagePlugins,
-            group: NavGroup::Settings,
+            group: NavGroup::Administration,
+            keywords: ['extensions', 'add-ons', 'install', 'marketplace', 'complementos', 'extensiones'],
         )));
 
         if ($this->app->runningInConsole()) {

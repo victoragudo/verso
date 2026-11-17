@@ -60,5 +60,6 @@ export type SubmissionRow = {
     preview: string;
     form: { id: number; title: string };
     created_at: string | null;
+    files?: number;
     url: string;
 };

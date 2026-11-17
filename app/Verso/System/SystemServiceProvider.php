@@ -90,8 +90,10 @@ class SystemServiceProvider extends ServiceProvider
         AdminRoutes::load(base_path('routes/verso/system.php'));
 
         $this->app->booted(function (): void {
-            AdminNav::add(new NavItem(key: 'system-settings', label: 'System settings', route: 'admin.system.settings.index', icon: 'customize', order: 96, capability: Capability::ManageSystem, group: NavGroup::Settings));
-            AdminNav::add(new NavItem(key: 'server-health', label: 'Server health', route: 'admin.system.health.index', icon: 'shield', order: 97, capability: Capability::ManageSystem, group: NavGroup::Settings));
+            // "System" only groups its two pages and opens the first one the user may see.
+            AdminNav::add(new NavItem(key: 'system', label: 'System', route: '', icon: 'customize', order: 50, capability: Capability::ManageSystem, group: NavGroup::Administration));
+            AdminNav::add(new NavItem(key: 'system-settings', label: 'System settings', route: 'admin.system.settings.index', icon: 'customize', order: 10, capability: Capability::ManageSystem, group: NavGroup::Administration, parent: 'system', keywords: ['php', 'limits', 'environment', 'config', 'sistema']));
+            AdminNav::add(new NavItem(key: 'server-health', label: 'Server health', route: 'admin.system.health.index', icon: 'shield', order: 20, capability: Capability::ManageSystem, group: NavGroup::Administration, parent: 'system', keywords: ['status', 'checks', 'diagnostics', 'servidor', 'salud']));
         });
     }
 

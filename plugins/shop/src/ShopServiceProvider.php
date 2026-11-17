@@ -3,15 +3,17 @@
 namespace Verso\Plugins\Shop;
 
 use App\Verso\Content\ContentType;
+use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Taxonomy;
 use App\Verso\Core\Admin\Dashboard;
 use App\Verso\Core\Admin\DashboardStat;
-use App\Verso\Core\Admin\NavGroup;
-use App\Verso\Core\Admin\NavItem;
+use App\Verso\Core\Admin\ListColumn;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Enums\Role;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Core\Support\OptionalRoles;
+use App\Verso\Plugins\Filters\AdminEntryColumnsFilter;
+use App\Verso\Plugins\Filters\AdminEntryRowFilter;
 use App\Verso\Plugins\Filters\PrivatePathsFilter;
 use App\Verso\Plugins\PluginServiceProvider;
 use App\Verso\Shortcodes\Usage\EmbedInvalidator;
@@ -22,6 +24,7 @@ use App\Verso\Theme\ThemeManager;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
@@ -126,6 +129,7 @@ class ShopServiceProvider extends PluginServiceProvider
             menuOrder: 30,
         ));
 
+        $this->registerListColumns();
         $this->reserveSlugs();
         $this->loadPluginMigrations();
         $this->loadPluginViews('shop');
@@ -182,37 +186,52 @@ class ShopServiceProvider extends PluginServiceProvider
         ]);
     }
 
+    // Price and stock columns in the admin list of products. The product rows load in one query.
+    protected function registerListColumns(): void
+    {
+        Entry::resolveRelationUsing('shopProduct', fn (Entry $entry): HasOne => $entry->hasOne(Product::class));
+
+        $this->addFilter(AdminEntryColumnsFilter::class, fn (array $columns, ContentType $type): array => $type->name !== Product::TYPE ? $columns : [
+            new ListColumn('price', 'Price', 'money', 'always', ['shopProduct.variants']),
+            new ListColumn('stock', 'Stock', 'number', 'md', ['shopProduct.variants']),
+            new ListColumn('sku', 'SKU', 'text', '2xl', ['shopProduct.variants']),
+            ...$columns,
+        ]);
+
+        $this->addFilter(AdminEntryRowFilter::class, function (array $row, Entry $entry): array {
+            if ($entry->type !== Product::TYPE || ! $entry->relationLoaded('shopProduct')) {
+                return $row;
+            }
+
+            $product = $entry->getRelation('shopProduct');
+            $money = $this->app->make(Money::class);
+            $currency = $this->app->make(ShopSettings::class)->currency();
+
+            $row['columns'] = [
+                ...(array) ($row['columns'] ?? []),
+                'price' => $product instanceof Product ? $this->priceLabel($product, $money, $currency) : null,
+                'stock' => $product instanceof Product ? $product->availableStock() : null,
+                'sku' => $product instanceof Product ? $product->sku : null,
+            ];
+
+            return $row;
+        });
+    }
+
+    // "€12.00", or "€12.00 to €18.00" when variants have other prices.
+    protected function priceLabel(Product $product, Money $money, string $currency): string
+    {
+        [$low, $high] = $product->priceRange();
+
+        return $low === $high
+            ? $money->format($low, $currency)
+            : $money->format($low, $currency).' to '.$money->format($high, $currency);
+    }
+
     protected function registerAdmin(): void
     {
         // Admins always have shop.manage. The shop manager role gives it to people who only run the shop.
         $this->app->make(OptionalRoles::class)->enable(Role::ShopManager);
-
-        $this->addNavItem(new NavItem(
-            key: 'shop.orders',
-            label: 'Orders',
-            route: 'admin.shop.orders.index',
-            icon: 'orders',
-            order: 20,
-            capability: Capability::ManageShop,
-            group: NavGroup::Main,
-        ));
-        $this->addNavItem(new NavItem(
-            key: 'shop.products',
-            label: 'Inventory',
-            route: 'admin.shop.products.index',
-            icon: 'shop',
-            order: 26,
-            capability: Capability::ManageShop,
-        ));
-        $this->addNavItem(new NavItem(
-            key: 'shop.settings',
-            label: 'Shop',
-            route: 'admin.shop.settings.edit',
-            icon: 'shop',
-            order: 60,
-            capability: Capability::ManageShop,
-            group: NavGroup::Settings,
-        ));
 
         $this->app->booted(fn () => $this->app->make(Dashboard::class)->addStat(new DashboardStat(
             key: 'shop.orders_to_ship',

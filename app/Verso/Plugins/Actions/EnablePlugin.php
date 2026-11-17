@@ -2,6 +2,7 @@
 
 namespace App\Verso\Plugins\Actions;
 
+use App\Verso\Core\Admin\NavNewBadges;
 use App\Verso\Plugins\Events\PluginEnabled;
 use App\Verso\Plugins\Exceptions\PluginCannotBeEnabled;
 use App\Verso\Plugins\Plugin;
@@ -15,6 +16,7 @@ class EnablePlugin
     public function __construct(
         protected PluginManager $plugins,
         protected PluginMigrator $migrator,
+        protected NavNewBadges $badges,
     ) {}
 
     public function handle(string $slug): Plugin
@@ -35,6 +37,7 @@ class EnablePlugin
         }
 
         if (! $wasEnabled) {
+            $this->badges->pluginEnabled($slug);
             PluginEnabled::dispatch($plugin);
         }
 

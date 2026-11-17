@@ -61,6 +61,7 @@ it('adds a settings nav item for admins only', function () {
 
     $keys = fn ($user): array => array_column(AdminNav::forUser($user), 'key');
 
-    expect($keys($admin))->toContain('ai-assistant')
-        ->and($keys($editor))->not->toContain('ai-assistant');
+    expect($keys($admin))->toContain('ai-assistant.settings')
+        ->and($keys($editor))->not->toContain('ai-assistant.settings')
+        ->and(collect(AdminNav::forUser($admin))->firstWhere('key', 'ai-assistant.settings'))->toMatchArray(['group' => 'settings', 'parent' => null, 'label' => 'AI Assistant']);
 });

@@ -6,7 +6,30 @@
     "author": "Verso",
     "provider": "Verso\\Plugins\\Analytics\\AnalyticsServiceProvider",
     "requires": "^0.1",
-    "permissions": ["manage_settings"],
+    "permissions": [
+        "manage_settings"
+    ],
+    "admin": {
+        "group": "dashboard",
+        "icon": "analytics",
+        "items": [
+            {
+                "key": "overview",
+                "label": "Analytics",
+                "route": "admin.analytics.index",
+                "icon": "analytics",
+                "keywords": [
+                    "stats",
+                    "statistics",
+                    "visitors",
+                    "traffic",
+                    "views",
+                    "estadísticas",
+                    "visitas"
+                ]
+            }
+        ]
+    },
     "autoload": {
         "psr-4": {
             "Verso\\Plugins\\Analytics\\": "src/"

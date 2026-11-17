@@ -160,10 +160,10 @@ it('does not verify themes', function () {
     expect(PluginVerification::query()->count())->toBe(0);
 });
 
-it('shows the plugin check settings on the extensions page', function () {
+it('shows the plugin check settings on the Add new tab', function () {
     $this->actingAs($this->admin)
-        ->get(route('admin.extensions.index'))
-        ->assertInertia(fn (Assert $page) => $page->where('verification', ['blockHighRisk' => false, 'canChange' => true, 'sandbox' => false]));
+        ->get(route('admin.plugins.index', ['tab' => 'add']))
+        ->assertInertia(fn (Assert $page) => $page->where('add.verification', ['blockHighRisk' => false, 'canChange' => true, 'sandbox' => false]));
 });
 
 it('lets admins block high risk plugins', function () {

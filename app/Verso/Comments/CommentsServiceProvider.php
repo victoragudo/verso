@@ -15,10 +15,14 @@ use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\Dashboard;
 use App\Verso\Core\Admin\DashboardPanel;
 use App\Verso\Core\Admin\DashboardStat;
+use App\Verso\Core\Admin\ListColumn;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Plugins\FilterRegistry;
+use App\Verso\Plugins\Filters\AdminEntryColumnsFilter;
+use App\Verso\Plugins\Filters\AdminEntryRowFilter;
 use App\Verso\Plugins\Slots\AdminSlot;
 use App\Verso\Plugins\Slots\AdminSlotRegistry;
 use App\Verso\Plugins\Slots\SlotItem;
@@ -59,6 +63,7 @@ class CommentsServiceProvider extends ServiceProvider
         Blade::component('verso-comments', CommentsComponent::class);
 
         Entry::resolveRelationUsing('comments', fn (Entry $entry): HasMany => $entry->hasMany(Comment::class));
+        $this->registerListColumn();
 
         RateLimiter::for('verso-comments', fn (Request $request): Limit => Limit::perMinutes(
             max((int) config('verso.comments.throttle_minutes'), 1),
@@ -78,7 +83,7 @@ class CommentsServiceProvider extends ServiceProvider
         Route::group([], base_path('routes/verso/comments-public.php'));
 
         $this->app->booted(function (): void {
-            AdminNav::add(new NavItem(key: 'comments', label: 'Comments', route: 'admin.comments.index', icon: 'comments', order: 70, capability: Capability::ModerateComments));
+            AdminNav::add(new NavItem(key: 'comments', label: 'Comments', route: 'admin.comments.index', icon: 'comments', order: 40, capability: Capability::ModerateComments, keywords: ['moderation', 'replies', 'spam', 'comentarios']));
         });
 
         $this->app->make(Dashboard::class)->addStat(new DashboardStat(
@@ -111,5 +116,26 @@ class CommentsServiceProvider extends ServiceProvider
         return $entry instanceof Entry
             ? $this->app->make(CommentAvailability::class)->entryAllows($entry)
             : (bool) config('verso.comments.open_by_default');
+    }
+
+    // A "Comments" column in the admin entries list, counted in the list query itself.
+    protected function registerListColumn(): void
+    {
+        $filters = $this->app->make(FilterRegistry::class);
+
+        $filters->add(AdminEntryColumnsFilter::class, function (array $columns): array {
+            $column = new ListColumn('comments', 'Comments', 'number', '2xl', withCount: ['comments']);
+            $keys = array_values(array_map(fn (ListColumn $item): string => $item->key, $columns));
+            $position = array_search('word_count', $keys, true);
+
+            array_splice($columns, is_int($position) ? $position : count($columns), 0, [$column]);
+
+            return $columns;
+        });
+
+        $filters->add(AdminEntryRowFilter::class, fn (array $row, Entry $entry): array => [
+            ...$row,
+            'columns' => [...(array) ($row['columns'] ?? []), 'comments' => (int) ($entry->getAttribute('comments_count') ?? 0)],
+        ]);
     }
 }

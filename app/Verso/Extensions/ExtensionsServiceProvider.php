@@ -2,10 +2,6 @@
 
 namespace App\Verso\Extensions;
 
-use App\Verso\Core\Admin\AdminNav;
-use App\Verso\Core\Admin\NavGroup;
-use App\Verso\Core\Admin\NavItem;
-use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Extensions\Actions\DeleteExtensionData;
 use App\Verso\Extensions\Console\SandboxPluginCommand;
@@ -101,15 +97,5 @@ class ExtensionsServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([VerifyPluginCommand::class, SandboxPluginCommand::class]);
         }
-
-        $this->app->booted(fn () => AdminNav::add(new NavItem(
-            key: 'extensions',
-            label: 'Extensions',
-            route: 'admin.extensions.index',
-            icon: 'extensions',
-            order: 85,
-            capability: Capability::ManagePlugins,
-            group: NavGroup::Settings,
-        )));
     }
 }

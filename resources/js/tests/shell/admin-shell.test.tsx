@@ -34,7 +34,7 @@ function renderShell() {
                 label: 'Dashboard',
                 href: '/admin',
                 icon: 'dashboard',
-                group: 'main',
+                group: 'dashboard',
             },
             {
                 key: 'posts',

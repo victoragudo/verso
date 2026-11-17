@@ -3,6 +3,7 @@
 namespace App\Verso\Content\Http\Presenters;
 
 use App\Models\User;
+use App\Verso\Content\Admin\EntryListColumns;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Revision;
 use App\Verso\Content\Models\Term;
@@ -12,7 +13,10 @@ use App\Verso\Plugins\Filters\AdminEntryRowFilter;
 // Turns entries into plain arrays for the admin pages.
 class EntryPresenter
 {
-    public function __construct(protected TaxonomyRegistry $taxonomies) {}
+    public function __construct(
+        protected TaxonomyRegistry $taxonomies,
+        protected EntryListColumns $columns,
+    ) {}
 
     /**
      * One row of the entries list. Plugins can add data with the AdminEntryRowFilter.
@@ -30,6 +34,7 @@ class EntryPresenter
             'published_at' => $entry->published_at?->toIso8601String(),
             'updated_at' => $entry->updated_at?->toIso8601String(),
             'url' => $entry->url(),
+            'columns' => $this->columns->values($entry),
             'can' => [
                 'update' => ! $entry->trashed() && $user->can('update', $entry),
                 'delete' => ! $entry->trashed() && $user->can('delete', $entry),

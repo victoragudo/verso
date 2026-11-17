@@ -55,7 +55,7 @@ class CoreServiceProvider extends ServiceProvider
 
         AdminRoutes::load(base_path('routes/verso/core.php'));
 
-        AdminNav::add(new NavItem(key: 'dashboard', label: 'Dashboard', route: 'admin.dashboard', icon: 'dashboard', order: 0, group: NavGroup::Main));
+        AdminNav::add(new NavItem(key: 'dashboard', label: 'Dashboard', route: 'admin.dashboard', icon: 'dashboard', order: 0, group: NavGroup::Dashboard, keywords: ['home', 'overview', 'start', 'inicio', 'escritorio']));
 
         $this->app->make(Dashboard::class)->addStat(new DashboardStat(
             key: 'users',

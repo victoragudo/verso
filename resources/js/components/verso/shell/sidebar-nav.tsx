@@ -1,25 +1,85 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ExternalLink } from 'lucide-react';
-import { useMemo } from 'react';
+import { ChevronDown, ExternalLink } from 'lucide-react';
+import { useEffect, useId, useMemo, useRef } from 'react';
 import { VersoLogo } from '@/components/verso/brand/verso-logo';
 import { VersoIcon } from '@/components/verso/icons';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 import { home } from '@/routes';
 import { dashboard } from '@/routes/admin';
-import { activeNavKey, groupNavItems } from './nav-groups';
+import {
+    activeNavKey,
+    ancestorKeys,
+    groupNavItems,
+    hasNewItem,
+} from './nav-groups';
+import type { NavNode, NavSection } from './nav-groups';
+import { navStorageKey, useNavState } from './use-nav-state';
 
 type Props = {
     onNavigate?: () => void;
+    // Key of an item to show for a moment, like a plugin that was just enabled.
+    highlightKey?: string | null;
 };
 
-// The sidebar body: site block, grouped links and a link to the public site.
-export function SidebarNav({ onNavigate }: Props) {
-    const { versoNav, siteName } = usePage().props;
+type NavState = ReturnType<typeof useNavState>;
+
+// The sidebar body: site block, grouped links that open and close, and a link to the public site.
+export function SidebarNav({ onNavigate, highlightKey = null }: Props) {
+    const { versoNav, siteName, auth } = usePage().props;
     const { currentUrl } = useCurrentUrl();
     const sections = useMemo(() => groupNavItems(versoNav), [versoNav]);
     const activeKey = activeNavKey(versoNav, currentUrl);
+    const activeParents = activeKey ? ancestorKeys(versoNav, activeKey) : [];
+    const activeGroup =
+        versoNav.find((item) => item.key === activeKey)?.group ?? null;
+    const userId = (auth as { user?: { id?: number } } | undefined)?.user?.id;
+    const state = useNavState(
+        navStorageKey(userId),
+        activeGroup,
+        activeParents,
+    );
     const name = siteName || 'Verso';
+    const navRef = useRef<HTMLElement>(null);
+    const openPath = state.openPath;
+
+    // Keep the link of the current page in view, also when it is far down the sidebar.
+    useEffect(() => {
+        const frame = requestAnimationFrame(() => {
+            navRef.current
+                ?.querySelector('[aria-current="page"]')
+                ?.scrollIntoView?.({ block: 'nearest' });
+        });
+
+        return () => cancelAnimationFrame(frame);
+    }, [activeKey]);
+
+    useEffect(() => {
+        if (!highlightKey) {
+            return;
+        }
+
+        const item = versoNav.find((entry) => entry.key === highlightKey);
+
+        if (!item) {
+            return;
+        }
+
+        // Open its section, its parents and the item itself, so its pages show too.
+        openPath(item.group, [
+            ...ancestorKeys(versoNav, highlightKey),
+            highlightKey,
+        ]);
+
+        const frame = requestAnimationFrame(() => {
+            navRef.current
+                ?.querySelector(`[data-nav-key="${CSS.escape(highlightKey)}"]`)
+                ?.scrollIntoView?.({ block: 'nearest' });
+        });
+
+        return () => cancelAnimationFrame(frame);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [highlightKey]);
 
     return (
         <div className="flex h-full flex-col">
@@ -44,55 +104,19 @@ export function SidebarNav({ onNavigate }: Props) {
             </div>
 
             <nav
+                ref={navRef}
                 aria-label="Admin"
                 className="flex-1 overflow-y-auto overscroll-contain px-3 py-4"
             >
                 {sections.map((section) => (
-                    <div key={section.group} className="mb-5 last:mb-0">
-                        {section.label && (
-                            <p className="mb-1 px-2.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                                {section.label}
-                            </p>
-                        )}
-                        <ul className="space-y-0.5">
-                            {section.items.map((item) => {
-                                const isActive = item.key === activeKey;
-
-                                return (
-                                    <li key={item.key}>
-                                        <Link
-                                            href={item.href}
-                                            prefetch
-                                            onClick={onNavigate}
-                                            aria-current={
-                                                isActive ? 'page' : undefined
-                                            }
-                                            className={cn(
-                                                'group flex min-h-10 items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors lg:min-h-9',
-                                                isActive
-                                                    ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground'
-                                                    : 'text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground',
-                                            )}
-                                        >
-                                            <VersoIcon
-                                                name={item.icon}
-                                                size={18}
-                                                className={cn(
-                                                    'shrink-0',
-                                                    isActive
-                                                        ? 'text-sidebar-primary'
-                                                        : 'text-muted-foreground group-hover:text-sidebar-accent-foreground',
-                                                )}
-                                            />
-                                            <span className="truncate">
-                                                {item.label}
-                                            </span>
-                                        </Link>
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                    </div>
+                    <SidebarSection
+                        key={section.group}
+                        section={section}
+                        state={state}
+                        activeKey={activeKey}
+                        highlightKey={highlightKey}
+                        onNavigate={onNavigate}
+                    />
                 ))}
             </nav>
 
@@ -113,5 +137,206 @@ export function SidebarNav({ onNavigate }: Props) {
                 </a>
             </div>
         </div>
+    );
+}
+
+type SectionProps = {
+    section: NavSection;
+    state: NavState;
+    activeKey: string | null;
+    highlightKey: string | null;
+    onNavigate?: () => void;
+};
+
+// One section with a heading button that opens and closes it.
+function SidebarSection({
+    section,
+    state,
+    activeKey,
+    highlightKey,
+    onNavigate,
+}: SectionProps) {
+    const listId = useId();
+    const open = section.label === null || state.isGroupOpen(section.group);
+    const showNew = section.items.some(hasNewItem);
+
+    return (
+        <div className="mb-4 last:mb-0" data-nav-group={section.group}>
+            {section.label && (
+                <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-controls={listId}
+                    onClick={() => state.setGroupOpen(section.group, !open)}
+                    className="mb-1 flex min-h-8 w-full items-center gap-1.5 rounded-md px-2.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                >
+                    <span className="flex-1 text-start">{section.label}</span>
+                    {!open && showNew && <NewDot />}
+                    <ChevronDown
+                        aria-hidden="true"
+                        className={cn(
+                            'size-3.5 transition-transform motion-reduce:transition-none',
+                            !open && '-rotate-90',
+                        )}
+                    />
+                </button>
+            )}
+            <ul id={listId} hidden={!open} className="space-y-0.5">
+                {section.items.map((node) => (
+                    <SidebarItem
+                        key={node.key}
+                        node={node}
+                        depth={0}
+                        state={state}
+                        activeKey={activeKey}
+                        highlightKey={highlightKey}
+                        onNavigate={onNavigate}
+                        showChildren={section.group !== 'dashboard'}
+                    />
+                ))}
+            </ul>
+        </div>
+    );
+}
+
+type ItemProps = {
+    node: NavNode;
+    depth: number;
+    state: NavState;
+    activeKey: string | null;
+    highlightKey: string | null;
+    onNavigate?: () => void;
+    showChildren: boolean;
+};
+
+// One link. Items with children get a button that opens and closes them.
+function SidebarItem({
+    node,
+    depth,
+    state,
+    activeKey,
+    highlightKey,
+    onNavigate,
+    showChildren,
+}: ItemProps) {
+    const childrenId = useId();
+    const hasChildren = showChildren && node.children.length > 0;
+    const open = hasChildren && state.isItemOpen(node.key);
+    const isActive = node.key === activeKey;
+    const containsActive =
+        !isActive &&
+        activeKey !== null &&
+        node.children.some(
+            (child) =>
+                child.key === activeKey ||
+                child.children.some((grand) => grand.key === activeKey),
+        );
+    const isNew = hasChildren ? hasNewItem(node) : Boolean(node.isNew);
+    const isHighlighted = node.key === highlightKey;
+
+    return (
+        <li>
+            <div
+                data-nav-key={node.key}
+                data-highlighted={isHighlighted || undefined}
+                className={cn(
+                    'group flex items-center rounded-md transition-colors',
+                    isActive
+                        ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                        : 'text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground',
+                    isHighlighted && 'nav-highlight',
+                )}
+            >
+                <Link
+                    href={node.href}
+                    prefetch
+                    onClick={onNavigate}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(
+                        'flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-md text-sm focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none lg:min-h-9',
+                        depth === 0 ? 'px-2.5' : 'ps-9 pe-2.5',
+                        (isActive || containsActive) && 'font-medium',
+                    )}
+                >
+                    {depth === 0 && (
+                        <VersoIcon
+                            name={node.icon}
+                            size={18}
+                            className={cn(
+                                'shrink-0',
+                                isActive || containsActive
+                                    ? 'text-sidebar-primary'
+                                    : 'text-muted-foreground group-hover:text-sidebar-accent-foreground',
+                            )}
+                        />
+                    )}
+                    {/* Long labels wrap instead of being cut, so the full name stays readable. */}
+                    <span className="min-w-0 py-1.5 leading-snug [overflow-wrap:anywhere]">
+                        {node.label}
+                    </span>
+                    {isNew && <NewBadge />}
+                </Link>
+                {hasChildren && (
+                    <button
+                        type="button"
+                        aria-expanded={open}
+                        aria-controls={childrenId}
+                        aria-label={`${open ? 'Hide' : 'Show'} pages in ${node.label}`}
+                        onClick={() => state.setItemOpen(node.key, !open)}
+                        className="me-0.5 flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                    >
+                        <ChevronDown
+                            aria-hidden="true"
+                            className={cn(
+                                'size-4 transition-transform motion-reduce:transition-none',
+                                !open && '-rotate-90',
+                            )}
+                        />
+                    </button>
+                )}
+            </div>
+            {hasChildren && (
+                <ul
+                    id={childrenId}
+                    hidden={!open}
+                    className="mt-0.5 space-y-0.5"
+                >
+                    {node.children.map((child) => (
+                        <SidebarItem
+                            key={child.key}
+                            node={child}
+                            depth={depth + 1}
+                            state={state}
+                            activeKey={activeKey}
+                            highlightKey={highlightKey}
+                            onNavigate={onNavigate}
+                            showChildren={showChildren}
+                        />
+                    ))}
+                </ul>
+            )}
+        </li>
+    );
+}
+
+// Marks an item the user has not opened yet.
+function NewBadge() {
+    return (
+        <span className="ms-auto shrink-0 rounded-full bg-brand-soft px-1.5 py-px text-[10px] font-semibold tracking-wide text-brand uppercase">
+            New
+        </span>
+    );
+}
+
+// A small mark on a closed section that holds a new item.
+function NewDot() {
+    return (
+        <span className="flex items-center gap-1 text-[10px] font-semibold tracking-wide text-brand normal-case">
+            <span
+                aria-hidden="true"
+                className="size-1.5 rounded-full bg-brand"
+            />
+            New
+        </span>
     );
 }

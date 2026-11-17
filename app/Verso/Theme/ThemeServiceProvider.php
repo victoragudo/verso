@@ -162,9 +162,10 @@ class ThemeServiceProvider extends ServiceProvider
                 label: 'Themes',
                 route: 'admin.themes.index',
                 icon: 'themes',
-                order: 70,
+                order: 20,
                 capability: Capability::ManageThemes,
-                group: NavGroup::Site,
+                group: NavGroup::Design,
+                keywords: ['appearance', 'look', 'templates', 'temas'],
             ));
         });
     }

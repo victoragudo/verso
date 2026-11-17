@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
@@ -7,6 +7,7 @@ import {
     SheetDescription,
     SheetTitle,
 } from '@/components/ui/sheet';
+import { OPEN_NAV_EVENT } from '@/hooks/use-flash-toast';
 import { useReturnFocus } from '@/hooks/use-return-focus';
 import type { BreadcrumbItem } from '@/types';
 import { CommandMenu, useCommandShortcut } from './command-menu';
@@ -14,6 +15,9 @@ import { SidebarNav } from './sidebar-nav';
 import { TopBar } from './top-bar';
 
 export const ADMIN_CONTENT_ID = 'admin-content';
+
+// How long a new sidebar item stays highlighted, in milliseconds.
+export const NAV_HIGHLIGHT_MS = 6000;
 
 type Props = {
     breadcrumbs: BreadcrumbItem[];
@@ -40,6 +44,25 @@ export function AdminShell({ breadcrumbs, children }: Props) {
 
     useEffect(() => router.on('navigate', () => setNavOpen(false)), []);
 
+    const highlightKey = useNavHighlight();
+    const { versoNav } = usePage().props;
+
+    // The "Open" button of a toast opens a sidebar item by its key.
+    useEffect(() => {
+        const open = (event: Event) => {
+            const key = (event as CustomEvent<string>).detail;
+            const item = versoNav.find((entry) => entry.key === key);
+
+            if (item) {
+                router.visit(item.href);
+            }
+        };
+
+        window.addEventListener(OPEN_NAV_EVENT, open);
+
+        return () => window.removeEventListener(OPEN_NAV_EVENT, open);
+    }, [versoNav]);
+
     return (
         <div className="min-h-svh bg-background">
             <a
@@ -50,7 +73,7 @@ export function AdminShell({ breadcrumbs, children }: Props) {
             </a>
 
             <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-sidebar-border bg-sidebar lg:block">
-                <SidebarNav />
+                <SidebarNav highlightKey={highlightKey} />
             </aside>
 
             <Sheet open={navOpen} onOpenChange={setNavOpen}>
@@ -63,7 +86,10 @@ export function AdminShell({ breadcrumbs, children }: Props) {
                     <SheetDescription className="sr-only">
                         Links to every admin page.
                     </SheetDescription>
-                    <SidebarNav onNavigate={() => setNavOpen(false)} />
+                    <SidebarNav
+                        onNavigate={() => setNavOpen(false)}
+                        highlightKey={highlightKey}
+                    />
                 </SheetContent>
             </Sheet>
 
@@ -90,4 +116,25 @@ export function AdminShell({ breadcrumbs, children }: Props) {
             />
         </div>
     );
+}
+
+// The sidebar item the server asked to show for a moment, like a plugin that was just enabled.
+function useNavHighlight(): string | null {
+    const flash = usePage().flash as { navHighlight?: unknown } | undefined;
+    const flashed =
+        typeof flash?.navHighlight === 'string' ? flash.navHighlight : null;
+    const [key, setKey] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (flashed === null) {
+            return;
+        }
+
+        setKey(flashed);
+        const timer = window.setTimeout(() => setKey(null), NAV_HIGHLIGHT_MS);
+
+        return () => window.clearTimeout(timer);
+    }, [flashed]);
+
+    return key;
 }

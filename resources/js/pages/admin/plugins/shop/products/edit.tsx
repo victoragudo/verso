@@ -575,7 +575,7 @@ function VariantInput({
 
 ShopProductEdit.layout = (props: Props) => ({
     breadcrumbs: [
-        { title: 'Inventory', href: props.indexUrl },
+        { title: 'Products', href: props.indexUrl },
         { title: props.entry.title, href: props.updateUrl },
     ],
 });

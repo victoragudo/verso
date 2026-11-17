@@ -11,8 +11,7 @@ use App\Verso\Extensions\Exceptions\ExtensionInstallFailed;
 use App\Verso\Extensions\Exceptions\InvalidPackage;
 use App\Verso\Extensions\Exceptions\StagedPackageNotFound;
 use App\Verso\Extensions\ExtensionInstaller;
-use App\Verso\Extensions\Registry\RegistryClient;
-use App\Verso\Extensions\Registry\RegistryEntry;
+use App\Verso\Extensions\Http\Presenters\ExtensionsPageProps;
 use App\Verso\Extensions\Verification\VerificationSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,27 +22,14 @@ use Inertia\Response;
 // Admin pages to upload, browse, review, install and remove plugins and themes.
 class ExtensionController extends Controller
 {
-    // Tabs of the extensions page.
-    protected const TABS = ['upload', 'browse'];
-
-    public function index(Request $request, RegistryClient $registry, ExtensionInstaller $installer, VerificationSettings $verification): Response
+    // The old extensions page is now part of Plugins and themes. Old links still work.
+    public function index(Request $request): RedirectResponse
     {
-        $kinds = $this->allowedKinds($request);
-        abort_if($kinds === [], 403);
+        abort_if($this->allowedKinds($request) === [], 403);
 
-        $tab = in_array($request->query('tab'), self::TABS, true) ? (string) $request->query('tab') : 'upload';
+        $tab = $request->query('tab') === 'browse' ? 'browse' : 'add';
 
-        return Inertia::render('admin/extensions/index', [
-            'tab' => $tab,
-            'kinds' => array_map(fn (ExtensionKind $kind): string => $kind->value, $kinds),
-            'maxUploadKb' => (int) config('verso.extensions.max_upload_kb'),
-            'registry' => $tab === 'browse' ? $this->registryData($registry, $installer, $kinds) : null,
-            'verification' => [
-                'blockHighRisk' => $verification->blocksHighRisk(),
-                'canChange' => (bool) $request->user()?->can(Capability::ManageSettings->value),
-                'sandbox' => (bool) config('verso.extensions.verification.sandbox.enabled'),
-            ],
-        ]);
+        return to_route('admin.plugins.index', ['tab' => $tab]);
     }
 
     // Turn the "block high risk plugins" setting on or off.
@@ -146,7 +132,7 @@ class ExtensionController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'The upload was discarded.']);
 
-        return to_route('admin.extensions.index');
+        return to_route('admin.plugins.index', ['tab' => 'add']);
     }
 
     // Disable and delete a plugin, or delete a theme that is not in use.
@@ -184,40 +170,13 @@ class ExtensionController extends Controller
      */
     protected function allowedKinds(Request $request): array
     {
-        return array_values(array_filter(
-            ExtensionKind::cases(),
-            fn (ExtensionKind $kind): bool => (bool) $request->user()?->can($kind->capability()->value),
-        ));
-    }
-
-    /**
-     * @param  list<ExtensionKind>  $kinds
-     * @return array<string, mixed>
-     */
-    protected function registryData(RegistryClient $registry, ExtensionInstaller $installer, array $kinds): array
-    {
-        try {
-            $entries = array_values(array_filter($registry->entries(), fn (RegistryEntry $entry): bool => in_array($entry->kind, $kinds, true)));
-            $error = null;
-        } catch (ExtensionInstallFailed $exception) {
-            $entries = [];
-            $error = $exception->getMessage();
-        }
-
-        return [
-            'configured' => $registry->isConfigured(),
-            'error' => $error,
-            'entries' => array_map(fn (RegistryEntry $entry): array => [
-                ...$entry->toArray(),
-                'installedVersion' => $installer->installedVersion($entry->kind, $entry->slug),
-            ], $entries),
-        ];
+        return app(ExtensionsPageProps::class)->allowedKinds($request->user());
     }
 
     protected function failed(string $message): RedirectResponse
     {
         Inertia::flash('toast', ['type' => 'error', 'message' => $message]);
 
-        return to_route('admin.extensions.index');
+        return to_route('admin.plugins.index', ['tab' => 'add']);
     }
 }

@@ -290,3 +290,24 @@ popover and dialog (the hand-written Popover could use the native popover API an
 Done: inventory of every operational parameter with classes (a) to (e) and the PHP and web server limit study in `docs/CONFIGURATION.md`; configuration registry and boot overlay (env priority, config:cache safe, invalid values reported); System settings page (groups, plugin groups, search, units, reset, changed filter, effective upload limits, PHP limit snippets and a consented Apply to `.user.ini` or `.htaccess`, audit log); Server health page (PHP, extensions, ini scopes, folders, modes, risky states, dry run and safe fixes); runtime memory and time raise in imports, image work, updates and exports; `manage_system` capability.
 
 Ideas for later: show the effective upload limit on the media, import and extension upload screens; a `verso:system` command to read and set registry values from the shell; an HTTP self check that `.env` and `storage` return 403 or 404.
+
+## Admin menu and wide lists (feat/menu)
+
+Status: done
+
+Menu:
+
+- Six groups: Dashboard (Analytics is a tab on the dashboard) | Content: Posts (Categories, Tags), Pages, Media, Comments, then plugin content types (Products with Product categories) | Design: Site Editor, Themes, Menus, Custom code | Tools: one item per plugin (Shop > Orders, Products, Settings; Forms > Forms, Messages, Settings; Newsletter > Campaigns, Subscribers, Settings; Members > Members, Plans) | Administration: Users (Invitations), Plugins and themes, Import, Updates, System (System settings, Server health) | Settings: General, Permalinks and SEO (Redirects), Editor, Custom fields, AI Assistant.
+- `NavItem` has `parent`, `keywords`, `plugin` and `fragment`; `NavGroup` has the six groups. Items check their capability and the `can:` rules of their route; links to missing routes are never sent.
+- Plugins declare `admin` in `verso.json` (group, label, icon, keywords, items), checked by `PluginManifest`. Core places the items (`PluginNavPlacement`). Bundled plugins and the `verso:make-plugin` stubs use it. Inventory is now Products.
+- Sidebar: sections and parents open and close, remembered per user in localStorage (try/catch), current section and parents always open, long labels wrap, the current link scrolls into view. Mobile sheet uses the same tree.
+- Discoverability: toast "<Plugin> is ready. You will find it in Tools > <Plugin>" with Open, the item is highlighted, "New" badges per user (server side, `users.admin_preferences`, `verso.admin.nav.new_badge_days`), Cmd+K searches items, children and keywords without accents and shows the path ("pedidos" finds Tools > Shop > Orders), plugin cards say "Where it is: Tools > Shop".
+- Plugins and Extensions are one page, Plugins and themes, with tabs Installed plugins, Installed themes, Add new, Browse. `/admin/extensions` redirects.
+
+Lists:
+
+- `DataTable` columns can be optional with a default width (container queries on `@container/table`), a View menu picks columns and density, saved per user (`PUT admin/list-views/{list}`). The title keeps a sensible width.
+- Posts, pages and products get featured image, taxonomies, comments, words, last modified and SEO status; products also price, stock and SKU (`AdminEntryColumnsFilter`). Comments, users, form messages and shop products have optional columns too.
+- The entries list still runs 5 queries (budget 6): eager terms and images, `withCount`, and the status counts give the total.
+
+Checks: 4133+ Pest tests, pint, phpstan, types:check, 938+ Vitest tests and build pass. Screenshots with the `menu-` prefix are in `.verso-state/screenshots`.

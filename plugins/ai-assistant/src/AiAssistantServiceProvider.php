@@ -2,8 +2,6 @@
 
 namespace Verso\Plugins\AiAssistant;
 
-use App\Verso\Core\Admin\NavGroup;
-use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Plugins\PluginManager;
 use App\Verso\Plugins\PluginServiceProvider;
@@ -90,16 +88,6 @@ class AiAssistantServiceProvider extends PluginServiceProvider
     public function boot(): void
     {
         $this->loadAdminRoutes('routes/admin.php');
-
-        $this->addNavItem(new NavItem(
-            key: 'ai-assistant',
-            label: 'AI Assistant',
-            route: 'admin.ai-assistant.index',
-            icon: 'sparkles',
-            order: 85,
-            capability: Capability::ManageSettings,
-            group: NavGroup::Settings,
-        ));
 
         // The assistant card of the entry editor, right after the Publish card.
         $this->addAdminSlot(new SlotItem(
