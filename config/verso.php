@@ -1136,6 +1136,17 @@ return [
             'sample_size' => (int) env('VERSO_EASY_PALETTE_SAMPLE_SIZE', 96),
             'max_colors' => (int) env('VERSO_EASY_PALETTE_MAX_COLORS', 6),
         ],
+
+        // Visual page editor: wait this long (milliseconds) after a change before the page is drawn again,
+        // keep this many undo steps, and keep the "Undo" button of a removed section this many seconds.
+        'page_editor' => [
+            'render_delay' => (int) env('VERSO_EASY_PAGE_RENDER_DELAY', 250),
+            'undo_steps' => (int) env('VERSO_EASY_PAGE_UNDO_STEPS', 100),
+            'undo_seconds' => (int) env('VERSO_EASY_PAGE_UNDO_SECONDS', 8),
+        ],
+
+        // A new picture section ("Add section") gets up to this many of the latest pictures of the media library.
+        'section_pictures' => (int) env('VERSO_EASY_SECTION_PICTURES', 6),
     ],
 
 ];

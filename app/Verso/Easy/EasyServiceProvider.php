@@ -14,6 +14,7 @@ use App\Verso\Easy\Blocks\MapBlock;
 use App\Verso\Easy\Sections\CoreSections;
 use App\Verso\Easy\Sections\SectionKit;
 use App\Verso\Easy\Sections\SectionLibrary;
+use App\Verso\Easy\Sections\SectionPictures;
 use App\Verso\Easy\Starters\Core\CoreStarterSites;
 use App\Verso\Easy\Starters\StarterImages;
 use App\Verso\Easy\Starters\StarterSiteRegistry;
@@ -59,6 +60,7 @@ class EasyServiceProvider extends ServiceProvider
             return $registry;
         });
         $this->app->bind(SectionKit::class, fn (Application $app): SectionKit => new SectionKit($app->make(PluginManager::class)));
+        $this->app->bind(SectionPictures::class, fn (): SectionPictures => new SectionPictures((int) config('verso.easy.section_pictures')));
         $this->app->bind(StarterImages::class, fn (): StarterImages => new StarterImages(
             width: (int) config('verso.easy.image_width'),
             height: (int) config('verso.easy.image_height'),

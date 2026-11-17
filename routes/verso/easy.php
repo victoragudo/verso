@@ -3,6 +3,8 @@
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Easy\Http\Controllers\Admin\EasyStyleController;
 use App\Verso\Easy\Http\Controllers\Admin\GuidedStartController;
+use App\Verso\Easy\Http\Controllers\Admin\PageEditorController;
+use App\Verso\Easy\Http\Controllers\Admin\SectionController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('easy')->name('easy.')->group(function () {
@@ -15,4 +17,9 @@ Route::prefix('easy')->name('easy.')->group(function () {
         Route::get('style', [EasyStyleController::class, 'show'])->name('style');
         Route::put('style', [EasyStyleController::class, 'update'])->name('style.update');
     });
+
+    // The visual page editor. Each action checks that the user may change the entry.
+    Route::post('pages/{entry}/frame', [PageEditorController::class, 'frame'])->name('pages.frame');
+    Route::put('pages/{entry}', [PageEditorController::class, 'update'])->name('pages.update');
+    Route::get('sections/{key}', [SectionController::class, 'build'])->name('sections.build')->where('key', '[a-z][a-z0-9-]*');
 });
