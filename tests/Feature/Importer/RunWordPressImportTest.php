@@ -6,6 +6,7 @@ use App\Verso\Importer\Enums\ImportStatus;
 use App\Verso\Importer\Jobs\RunWordPressImport;
 use App\Verso\Importer\Models\Import;
 use App\Verso\Importer\WordPress\WordPressImporter;
+use App\Verso\System\Server\RuntimeLimits;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
@@ -30,7 +31,7 @@ function queuedImport(string $disk = 'local', ?string $contents = null): Import
 it('runs the import and saves the report', function () {
     $import = queuedImport();
 
-    (new RunWordPressImport($import->id))->handle(app(WordPressImporter::class));
+    (new RunWordPressImport($import->id))->handle(app(WordPressImporter::class), app(RuntimeLimits::class));
 
     $import->refresh();
     expect($import->status)->toBe(ImportStatus::Completed)
