@@ -1,9 +1,16 @@
-import { describe, expect, it } from 'vitest';
-import {
-    BLOCK_TYPES,
-    pluginBlockTypes,
-} from '@/components/verso/editor/block-types';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { builder } from '@/builder';
+import { resetBuilder, setupBuilder } from '@/builder/setup';
+import { pluginBlockTypes } from '@/components/verso/editor/block-types';
 import { splitBlockTypes } from '@/components/verso/editor/insert-toolbar';
+
+let BLOCK_TYPES = builder.blocks.all();
+
+beforeEach(() => {
+    resetBuilder();
+    setupBuilder({});
+    BLOCK_TYPES = builder.blocks.all();
+});
 
 describe('splitBlockTypes', () => {
     const recipeCard = pluginBlockTypes([

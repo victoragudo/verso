@@ -8,6 +8,7 @@ use App\Verso\Content\Enums\EntryStatus;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
 use App\Verso\Core\Support\SiteTime;
+use App\Verso\Editor\Builder\EditorAccess;
 use App\Verso\Editor\Rules\ValidBlocks;
 use App\Verso\Fields\Support\EntryFieldsForm;
 use App\Verso\Fields\Values\FieldValidation;
@@ -46,7 +47,7 @@ class EntryRequest extends FormRequest
             'status' => ['required', Rule::in(array_map(fn (EntryStatus $status) => $status->value, $this->allowedStatuses()))],
             'published_at' => ['nullable', 'date', Rule::requiredIf($this->input('status') === EntryStatus::Scheduled->value)],
             'excerpt' => ['nullable', 'string', 'max:'.(int) config('verso.content.excerpt_max_length')],
-            'blocks' => ['nullable', 'array', new ValidBlocks($this->user(), stored: $this->entry()->blocks ?? [])],
+            'blocks' => ['nullable', 'array', new ValidBlocks($this->user(), stored: $this->entry()->blocks ?? [], allowedBlocks: app(EditorAccess::class)->allowedBlocks($type->name))],
             'parent_id' => $type->hierarchical
                 ? ['nullable', 'integer', Rule::exists(Entry::class, 'id')->where('type', $type->name)->whereNull('deleted_at')]
                 : ['prohibited'],

@@ -14,44 +14,28 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
-import type { BlockTypeDefinition } from './block-types';
+import type { BuilderBlock } from '@/builder';
 
 type InsertToolbarProps = {
-    types: BlockTypeDefinition[];
-    onInsert: (definition: BlockTypeDefinition) => void;
+    types: BuilderBlock[];
+    onInsert: (definition: BuilderBlock) => void;
 };
-
-// Block types that get their own button; every other type goes to the "More blocks" menu.
-export const PRIMARY_BLOCK_TYPES = [
-    'paragraph',
-    'heading',
-    'list',
-    'quote',
-    'image',
-    'gallery',
-    'embed',
-];
 
 // Shared look of every icon button in the editor toolbar.
 export const TOOLBAR_BUTTON_CLASS =
     'size-8 shrink-0 p-0 text-zinc-600 hover:text-zinc-900 pointer-coarse:size-10 dark:text-zinc-400 dark:hover:text-zinc-100';
 
 // Splits block types into toolbar buttons and the overflow menu, keeping their order.
-export function splitBlockTypes(types: BlockTypeDefinition[]): {
-    primary: BlockTypeDefinition[];
-    core: BlockTypeDefinition[];
-    plugins: BlockTypeDefinition[];
+// A block registered with "primary: true" gets a button.
+export function splitBlockTypes(types: BuilderBlock[]): {
+    primary: BuilderBlock[];
+    core: BuilderBlock[];
+    plugins: BuilderBlock[];
 } {
     return {
-        primary: types.filter((type) =>
-            PRIMARY_BLOCK_TYPES.includes(type.type),
-        ),
-        core: types.filter(
-            (type) => !PRIMARY_BLOCK_TYPES.includes(type.type) && !type.fields,
-        ),
-        plugins: types.filter(
-            (type) => !PRIMARY_BLOCK_TYPES.includes(type.type) && type.fields,
-        ),
+        primary: types.filter((type) => type.primary),
+        core: types.filter((type) => !type.primary && !type.fields),
+        plugins: types.filter((type) => !type.primary && type.fields),
     };
 }
 
@@ -59,7 +43,7 @@ export function splitBlockTypes(types: BlockTypeDefinition[]): {
 export function InsertToolbar({ types, onInsert }: InsertToolbarProps) {
     const { primary, core, plugins } = splitBlockTypes(types);
 
-    const menuItem = (definition: BlockTypeDefinition) => {
+    const menuItem = (definition: BuilderBlock) => {
         const Icon = definition.icon;
 
         return (

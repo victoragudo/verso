@@ -40,6 +40,20 @@ return [
         ],
     ],
 
+    'builder' => [
+        // Roles that may use each editor feature, until an admin changes it on the "Editor settings" page.
+        // Each value is a comma separated list of roles.
+        'features' => [
+            'add_panel' => env('VERSO_BUILDER_ADD_PANEL_ROLES', 'admin,editor,author,contributor,shop_manager'),
+            'list_view' => env('VERSO_BUILDER_LIST_VIEW_ROLES', 'admin,editor,author,contributor,shop_manager'),
+            'styles_panel' => env('VERSO_BUILDER_STYLES_PANEL_ROLES', 'admin,editor,author,shop_manager'),
+            'element_block' => env('VERSO_BUILDER_ELEMENT_BLOCK_ROLES', 'admin,editor'),
+            'code_editor' => env('VERSO_BUILDER_CODE_EDITOR_ROLES', 'admin,editor'),
+            'custom_css' => env('VERSO_BUILDER_CUSTOM_CSS_ROLES', 'admin'),
+            'custom_js' => env('VERSO_BUILDER_CUSTOM_JS_ROLES', 'admin'),
+        ],
+    ],
+
     'users' => [
         // Role given to new users. The first registered user is always an admin.
         'default_role' => env('VERSO_DEFAULT_ROLE', 'subscriber'),

@@ -25,6 +25,9 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { builder, editorBlockTypes } from '@/builder';
+import type { EditorManifest } from '@/builder';
+import { prepareBuilder } from '@/builder/setup';
 import { cn } from '@/lib/utils';
 import type { Block, BlockPattern, PluginBlockDefinition } from '@/types';
 import { ShortcodeDefinitionsContext } from './shortcode-chip';
@@ -37,38 +40,16 @@ import {
     insertBlockAfter,
     moveItem,
     plainText,
-    pluginBlockTypes,
     searchBlockTypes,
     TEXT_BLOCK_TYPES,
 } from './block-types';
-import { EmbedBlockFields } from './blocks/embed-block';
-import {
-    GalleryBlockFields,
-    ImageBlockFields,
-    VideoBlockFields,
-} from './blocks/media-blocks';
+import { InsertToolbar } from './insert-toolbar';
 import { PluginBlockFields } from './blocks/plugin-block';
 import type { BlockFieldProps } from './blocks/shared';
-import {
-    ButtonBlockFields,
-    CodeBlockFields,
-    HtmlBlockFields,
-    SeparatorBlockFields,
-} from './blocks/simple-blocks';
-import { TableBlockFields } from './blocks/table-block';
-import { InsertToolbar } from './insert-toolbar';
 import { PatternPicker } from './pattern-picker';
 import { insertBlocksAfter, patternToBlocks } from './patterns';
 import { MarkToolbar } from './mark-toolbar';
 import { SlashMenu } from './slash-menu';
-import {
-    HeadingBlockFields,
-    ListBlockFields,
-    ParagraphBlockFields,
-    QuoteBlockFields,
-    type TextBlockProps,
-} from './text-blocks';
-
 // Block editor for entry content. Text blocks use Tiptap, other blocks use simple fields.
 export type BlockEditorProps = {
     value: Block[];
@@ -78,6 +59,8 @@ export type BlockEditorProps = {
     patterns?: BlockPattern[];
     // Called when another text block gets focus, so tools outside can read its selection.
     onActiveEditorChange?: (editor: Editor) => void;
+    // Builder settings from the server: allowed blocks, features, style options.
+    editor?: EditorManifest;
 };
 
 type NestedBlockEditorProps = {
@@ -92,30 +75,6 @@ type DropTarget = { index: number; after: boolean };
 const MAX_COLUMNS = 4;
 
 const DRAG_TYPE = 'application/x-verso-block';
-
-const TEXT_FIELDS: Record<string, (props: TextBlockProps) => React.ReactNode> =
-    {
-        paragraph: ParagraphBlockFields,
-        heading: HeadingBlockFields,
-        list: ListBlockFields,
-        quote: QuoteBlockFields,
-    };
-
-const OTHER_FIELDS: Record<
-    string,
-    (props: BlockFieldProps) => React.ReactNode
-> = {
-    code: CodeBlockFields,
-    image: ImageBlockFields,
-    gallery: GalleryBlockFields,
-    embed: EmbedBlockFields,
-    video: VideoBlockFields,
-    table: TableBlockFields,
-    button: ButtonBlockFields,
-    html: HtmlBlockFields,
-    separator: SeparatorBlockFields,
-    columns: ColumnsBlockFields,
-};
 
 // Lets nested editors tell the root editor which text block has focus.
 const ActiveEditorContext = createContext<((editor: Editor) => void) | null>(
@@ -142,6 +101,7 @@ export function BlockEditor({
     pluginBlocks = NO_PLUGIN_BLOCKS,
     patterns = [],
     onActiveEditorChange,
+    editor,
 }: BlockEditorProps) {
     const [activeEditor, setActiveEditor] = useState<Editor | null>(null);
     const [cursorBlockId, setCursorBlockId] = useState<string | null>(null);
@@ -152,10 +112,8 @@ export function BlockEditor({
         setActiveEditor(editor);
         onActiveEditorChange?.(editor);
     };
-    const types = [
-        ...BLOCK_TYPES.filter((type) => type.type !== 'column'),
-        ...pluginBlockTypes(pluginBlocks),
-    ];
+    prepareBuilder(editor, pluginBlocks);
+    const types = editorBlockTypes(editor);
 
     // Header buttons add the block under the block that has the cursor.
     const insertFromToolbar = (definition: BlockTypeDefinition) => {
@@ -422,8 +380,8 @@ function BlockList({
                     },
                 };
 
-                const TextFields = TEXT_FIELDS[block.type];
-                const OtherFields = OTHER_FIELDS[block.type];
+                const TextFields = builder.blocks.get(block.type)?.textEdit;
+                const OtherFields = builder.blocks.get(block.type)?.edit;
 
                 return (
                     <div

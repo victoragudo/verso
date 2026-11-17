@@ -2,6 +2,7 @@
 
 namespace App\Verso\Editor;
 
+use App\Verso\Editor\Builder\DropRuleRegistry;
 use App\Verso\Editor\Contracts\InlineExpander;
 use App\Verso\Editor\Styles\BlockStyleCompiler;
 use App\Verso\Editor\Support\BlockData;
@@ -25,6 +26,7 @@ class BlockRenderer
         protected UrlSanitizer $urls,
         protected int $maxDepth,
         protected ?BlockStyleCompiler $styles = null,
+        protected ?DropRuleRegistry $dropRules = null,
     ) {}
 
     /**
@@ -97,7 +99,8 @@ class BlockRenderer
 
         $children = array_filter(
             $parent->children,
-            fn (array $child): bool => is_string($child['type'] ?? null) && $type->acceptsChild($child['type']),
+            fn (array $child): bool => is_string($child['type'] ?? null)
+                && ($this->dropRules?->accepts($type, $child['type']) ?? $type->acceptsChild($child['type'])),
         );
 
         return $this->renderList($children, $parent->depth + 1);

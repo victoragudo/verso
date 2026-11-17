@@ -1,0 +1,236 @@
+import { Columns2, LayoutTemplate } from 'lucide-react';
+import type { ComponentType } from 'react';
+import {
+    BLOCK_TYPES,
+    createColumn,
+    pluginBlockTypes,
+} from '@/components/verso/editor/block-types';
+import { EmbedBlockFields } from '@/components/verso/editor/blocks/embed-block';
+import {
+    GalleryBlockFields,
+    ImageBlockFields,
+    VideoBlockFields,
+} from '@/components/verso/editor/blocks/media-blocks';
+import type { BlockFieldProps } from '@/components/verso/editor/blocks/shared';
+import {
+    ButtonBlockFields,
+    CodeBlockFields,
+    HtmlBlockFields,
+    SeparatorBlockFields,
+} from '@/components/verso/editor/blocks/simple-blocks';
+import { TableBlockFields } from '@/components/verso/editor/blocks/table-block';
+import { patternToBlocks } from '@/components/verso/editor/patterns';
+import {
+    HeadingBlockFields,
+    ListBlockFields,
+    ParagraphBlockFields,
+    QuoteBlockFields,
+    type TextBlockProps,
+} from '@/components/verso/editor/text-blocks';
+import type { PluginBlockDefinition } from '@/types';
+import type { BuilderApi } from './index';
+import type { BuilderBlock, EditorManifest, InsertItem } from './types';
+
+// Group of each core block in the Add panel.
+export const CORE_BLOCK_CATEGORIES: Record<string, string> = {
+    paragraph: 'text',
+    heading: 'text',
+    list: 'text',
+    quote: 'text',
+    code: 'text',
+    table: 'text',
+    image: 'media',
+    gallery: 'media',
+    embed: 'media',
+    video: 'media',
+    columns: 'layout',
+    column: 'layout',
+    separator: 'layout',
+    button: 'layout',
+    html: 'advanced',
+};
+
+// Blocks that get their own button in the editor toolbar.
+export const CORE_PRIMARY_BLOCKS = [
+    'paragraph',
+    'heading',
+    'list',
+    'quote',
+    'image',
+    'gallery',
+    'embed',
+];
+
+const TEXT_EDITORS: Record<string, (props: TextBlockProps) => React.ReactNode> =
+    {
+        paragraph: ParagraphBlockFields,
+        heading: HeadingBlockFields,
+        list: ListBlockFields,
+        quote: QuoteBlockFields,
+    };
+
+const FIELD_EDITORS: Record<string, ComponentType<BlockFieldProps>> = {
+    code: CodeBlockFields,
+    image: ImageBlockFields,
+    gallery: GalleryBlockFields,
+    embed: EmbedBlockFields,
+    video: VideoBlockFields,
+    table: TableBlockFields,
+    button: ButtonBlockFields,
+    html: HtmlBlockFields,
+    separator: SeparatorBlockFields,
+};
+
+// Default categories until the server sends its list.
+const CORE_CATEGORIES = [
+    { name: 'text', label: 'Text', order: 10 },
+    { name: 'media', label: 'Media', order: 20 },
+    { name: 'layout', label: 'Layout', order: 30 },
+    { name: 'site', label: 'Site', order: 40 },
+    { name: 'advanced', label: 'Advanced', order: 50 },
+    { name: 'plugins', label: 'From plugins', order: 60 },
+];
+
+// Plain names of the screen sizes.
+export const BREAKPOINT_LABELS: Record<string, string> = {
+    base: 'Computer',
+    tablet: 'Tablet',
+    mobile: 'Phone',
+};
+
+// Same rules as the PHP blocks: columns only hold columns, a column holds anything but columns,
+// containers hold anything but a single column.
+export function coreDropRule(
+    api: BuilderApi,
+): (parent: string, child: string) => boolean | null {
+    return (parent, child) => {
+        if (parent === 'columns') {
+            return child === 'column';
+        }
+
+        if (child === 'column') {
+            return false;
+        }
+
+        if (parent === 'column') {
+            return child !== 'columns';
+        }
+
+        return api.blocks.get(parent)?.acceptsChildren ? true : null;
+    };
+}
+
+// Adds every core item through the public API, like a plugin would.
+export function registerCore(api: BuilderApi): void {
+    CORE_CATEGORIES.forEach((category) => api.categories.register(category));
+
+    BLOCK_TYPES.forEach((definition, index) =>
+        api.blocks.register({
+            ...definition,
+            category: CORE_BLOCK_CATEGORIES[definition.type] ?? 'advanced',
+            order: index,
+            primary: CORE_PRIMARY_BLOCKS.includes(definition.type),
+            edit: FIELD_EDITORS[definition.type],
+            textEdit: TEXT_EDITORS[definition.type],
+        }),
+    );
+
+    // A single column only lives inside a columns block, so it is hidden from insert lists.
+    api.blocks.register({
+        type: 'column',
+        label: 'Column',
+        description: 'One column of a columns block.',
+        icon: Columns2,
+        keywords: [],
+        create: createColumn,
+        category: 'layout',
+        order: BLOCK_TYPES.length,
+        hidden: true,
+    });
+
+    api.dropRules.register({
+        name: 'core/blocks',
+        order: 0,
+        allows: coreDropRule(api),
+    });
+
+    api.insertSources.register({
+        name: 'core/blocks',
+        label: 'Blocks',
+        order: 10,
+        items: ({ blocks }) =>
+            blocks
+                .filter((block) => !block.hidden)
+                .map(
+                    (block): InsertItem => ({
+                        key: `block:${block.type}`,
+                        label: block.label,
+                        description: block.description,
+                        icon: block.icon,
+                        category: block.category ?? 'plugins',
+                        keywords: block.keywords,
+                        create: () => [block.create()],
+                    }),
+                ),
+    });
+
+    api.insertSources.register({
+        name: 'core/patterns',
+        label: 'Patterns',
+        order: 20,
+        items: ({ patterns }) =>
+            patterns.map(
+                (pattern): InsertItem => ({
+                    key: `pattern:${pattern.name}`,
+                    label: pattern.title,
+                    description: pattern.description,
+                    icon: LayoutTemplate,
+                    category: pattern.category,
+                    keywords: pattern.keywords,
+                    create: () => patternToBlocks(pattern),
+                }),
+            ),
+    });
+
+    Object.entries(BREAKPOINT_LABELS).forEach(([name, label], order) =>
+        api.breakpoints.register({ name, label, maxWidth: null, order }),
+    );
+}
+
+// Adds the blocks the server knows from plugins and site blocks. Blocks a module already registered are kept.
+export function registerPluginBlocks(
+    api: BuilderApi,
+    definitions: PluginBlockDefinition[],
+): void {
+    pluginBlockTypes(definitions).forEach((definition) => {
+        if (!api.blocks.has(definition.type)) {
+            api.blocks.register({
+                ...definition,
+                category: 'plugins',
+                order: 1000,
+            } satisfies BuilderBlock);
+        }
+    });
+}
+
+// Takes the categories, style options and screen sizes from the server.
+export function applyManifest(api: BuilderApi, manifest: EditorManifest): void {
+    manifest.categories.forEach((category) =>
+        api.categories.register({
+            name: category.key,
+            label: category.label,
+            order: category.order,
+        }),
+    );
+    manifest.styleProperties.forEach((property, order) =>
+        api.styleProperties.register({ ...property, order }),
+    );
+    manifest.breakpoints.forEach((breakpoint, order) =>
+        api.breakpoints.register({
+            name: breakpoint.key,
+            label: BREAKPOINT_LABELS[breakpoint.key] ?? breakpoint.key,
+            maxWidth: breakpoint.maxWidth,
+            order,
+        }),
+    );
+}

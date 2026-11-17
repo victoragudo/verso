@@ -1,0 +1,142 @@
+import type { LucideIcon } from 'lucide-react';
+import type { ComponentType, ReactNode } from 'react';
+import type { BlockTypeDefinition } from '@/components/verso/editor/block-types';
+import type { BlockFieldProps } from '@/components/verso/editor/blocks/shared';
+import type { TextBlockProps } from '@/components/verso/editor/text-blocks';
+import type { Block } from '@/types';
+
+// Version of the builder contract. It changes only when a change breaks plugins.
+export const BUILDER_API_VERSION = 1;
+
+// A block type in the editor. "category" groups it in the Add panel.
+export type BuilderBlock = BlockTypeDefinition & {
+    category?: string;
+    order?: number;
+    // Gets its own button in the editor toolbar.
+    primary?: boolean;
+    // Fields shown for the block in the page.
+    edit?: ComponentType<BlockFieldProps>;
+    // Rich text editor for text blocks (paragraph, heading...).
+    textEdit?: (props: TextBlockProps) => ReactNode;
+    // Hidden from insert lists, like a single column.
+    hidden?: boolean;
+};
+
+export type BuilderCategory = { name: string; label: string; order?: number };
+
+// One option of the Styles panel. Path is where the value lives in attrs.design.
+export type BuilderStyleProperty = {
+    path: string;
+    kind: string;
+    label: string;
+    group: string;
+    control: string;
+    options: string[];
+    order?: number;
+};
+
+export type InspectorPanelProps = {
+    block: Block;
+    onChange: (block: Block) => void;
+    device: string;
+};
+
+// A panel in the "Block" tab of the editor sidebar.
+export type BuilderInspectorPanel = {
+    name: string;
+    title: string;
+    order?: number;
+    // Editor feature the user needs, like "styles_panel".
+    feature?: string;
+    appliesTo: (block: Block) => boolean;
+    component: ComponentType<InspectorPanelProps>;
+};
+
+export type ToolbarContext = {
+    blocks: Block[];
+    selectedId: string | null;
+    setBlocks: (blocks: Block[]) => void;
+};
+
+// A button in the editor top bar.
+export type BuilderToolbarButton = {
+    name: string;
+    label: string;
+    icon: LucideIcon;
+    order?: number;
+    feature?: string;
+    run: (context: ToolbarContext) => void;
+};
+
+// Something people can add from the Add panel: a block, a pattern, a plugin item.
+export type InsertItem = {
+    key: string;
+    label: string;
+    description: string;
+    icon: LucideIcon;
+    category: string;
+    keywords: string[];
+    create: () => Block[];
+};
+
+export type InsertSourceContext = {
+    blocks: BuilderBlock[];
+    patterns: import('@/types').BlockPattern[];
+};
+
+// A tab of the Add panel and the items it lists.
+export type BuilderInsertSource = {
+    name: string;
+    label: string;
+    order?: number;
+    feature?: string;
+    items: (context: InsertSourceContext) => InsertItem[];
+};
+
+// Says if a block may go inside another block. Null lets the next rule decide.
+export type BuilderDropRule = {
+    name: string;
+    order?: number;
+    allows: (parent: string, child: string) => boolean | null;
+};
+
+// Turns one block into code and back, for the Code view.
+export type BuilderCodeSerializer = {
+    name: string;
+    serialize: (block: Block) => string;
+    parse: (inner: string, attrs: Record<string, unknown>) => Block;
+};
+
+export type ShortcutContext = ToolbarContext;
+
+// A keyboard shortcut, like "Mod+Shift+D". "Mod" is Ctrl, or Cmd on a Mac.
+export type BuilderShortcut = {
+    name: string;
+    keys: string;
+    label: string;
+    feature?: string;
+    run: (context: ShortcutContext) => void;
+};
+
+// A screen size used by responsive styles and the preview.
+export type BuilderBreakpoint = {
+    name: string;
+    label: string;
+    maxWidth: number | null;
+    order?: number;
+};
+
+// The "editor" prop the server sends to every editor page.
+export type EditorManifest = {
+    version: number;
+    categories: { key: string; label: string; order: number }[];
+    styleProperties: Omit<BuilderStyleProperty, 'order'>[];
+    breakpoints: { key: string; maxWidth: number | null }[];
+    features: string[];
+    allowedBlocks: string[] | null;
+    limits: {
+        colors: string[] | null;
+        fonts: string[] | null;
+        spacing: string[] | null;
+    };
+};

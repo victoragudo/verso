@@ -2,6 +2,11 @@
 
 namespace App\Verso\Editor;
 
+use App\Verso\Core\Admin\AdminNav;
+use App\Verso\Core\Admin\NavGroup;
+use App\Verso\Core\Admin\NavItem;
+use App\Verso\Core\Enums\Capability;
+use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Editor\Blocks\ButtonBlock;
 use App\Verso\Editor\Blocks\CodeBlock;
 use App\Verso\Editor\Blocks\ColumnBlock;
@@ -18,6 +23,14 @@ use App\Verso\Editor\Blocks\SectionBlock;
 use App\Verso\Editor\Blocks\SeparatorBlock;
 use App\Verso\Editor\Blocks\TableBlock;
 use App\Verso\Editor\Blocks\VideoBlock;
+use App\Verso\Editor\Builder\BlockCategoryRegistry;
+use App\Verso\Editor\Builder\CoreBuilderItems;
+use App\Verso\Editor\Builder\DropRuleRegistry;
+use App\Verso\Editor\Builder\EditorAccess;
+use App\Verso\Editor\Builder\EditorFeatureRegistry;
+use App\Verso\Editor\Builder\EditorManifest;
+use App\Verso\Editor\Builder\StylePropertyRegistry;
+use App\Verso\Editor\Builder\ThemeEditorLimits;
 use App\Verso\Editor\Contracts\Block;
 use App\Verso\Editor\Styles\BlockStyleCompiler;
 use App\Verso\Editor\Styles\BlockStyleSchema;
@@ -40,6 +53,8 @@ class EditorServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->registerBuilder();
+
         $this->app->singleton(UrlSanitizer::class, fn (): UrlSanitizer => new UrlSanitizer(
             array_values(array_map(strval(...), (array) config('verso.editor.allowed_url_schemes'))),
         ));
@@ -65,11 +80,65 @@ class EditorServiceProvider extends ServiceProvider
             urls: $app->make(UrlSanitizer::class),
             maxDepth: (int) config('verso.editor.max_depth'),
             styles: $app->make(BlockStyleCompiler::class),
+            dropRules: $app->make(DropRuleRegistry::class),
         ));
         $this->app->singleton(BlockStyleCompiler::class, fn (Application $app): BlockStyleCompiler => new BlockStyleCompiler(
-            schema: new BlockStyleSchema,
+            schema: $app->make(BlockStyleSchema::class),
             breakpoints: array_map(intval(...), (array) config('verso.editor.breakpoints')),
             maxCustomCss: (int) config('verso.editor.custom_css_max'),
         ));
+    }
+
+    public function boot(): void
+    {
+        AdminRoutes::load(base_path('routes/verso/editor.php'));
+        AdminNav::add(new NavItem(key: 'editor.settings', label: 'Editor settings', route: 'admin.editor.settings.edit', icon: 'settings', order: 91, capability: Capability::ManageSettings, group: NavGroup::Settings));
+    }
+
+    // The builder registries, filled with the core items. Plugins and themes add theirs in boot().
+    protected function registerBuilder(): void
+    {
+        $core = new CoreBuilderItems;
+
+        $this->app->singleton(DropRuleRegistry::class);
+        $this->app->singleton(BlockCategoryRegistry::class, function () use ($core): BlockCategoryRegistry {
+            $registry = new BlockCategoryRegistry;
+            $core->registerCategories($registry);
+
+            return $registry;
+        });
+        $this->app->singleton(StylePropertyRegistry::class, function () use ($core): StylePropertyRegistry {
+            $registry = new StylePropertyRegistry;
+            $core->registerStyles($registry);
+
+            return $registry;
+        });
+        $this->app->singleton(EditorFeatureRegistry::class, function () use ($core): EditorFeatureRegistry {
+            $registry = new EditorFeatureRegistry;
+            $core->registerFeatures($registry, $this->featureRoles());
+
+            return $registry;
+        });
+        $this->app->bind(BlockStyleSchema::class, fn (Application $app): BlockStyleSchema => new BlockStyleSchema($app->make(StylePropertyRegistry::class)));
+
+        $this->app->bind(EditorManifest::class, fn (Application $app): EditorManifest => new EditorManifest(
+            categories: $app->make(BlockCategoryRegistry::class),
+            styles: $app->make(StylePropertyRegistry::class),
+            access: $app->make(EditorAccess::class),
+            theme: $app->make(ThemeEditorLimits::class),
+            breakpoints: array_map(intval(...), (array) config('verso.editor.breakpoints')),
+        ));
+    }
+
+    /** @return array<string, list<string>> feature => roles, from config */
+    protected function featureRoles(): array
+    {
+        $roles = [];
+
+        foreach ((array) config('verso.builder.features') as $feature => $list) {
+            $roles[(string) $feature] = array_values(array_filter(array_map(trim(...), explode(',', (string) $list))));
+        }
+
+        return $roles;
     }
 }

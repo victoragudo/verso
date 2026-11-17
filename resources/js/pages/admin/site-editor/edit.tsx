@@ -1,4 +1,5 @@
 import type { RequestPayload } from '@inertiajs/core';
+import type { EditorManifest } from '@/builder';
 import { Head, router } from '@inertiajs/react';
 import { Monitor, RotateCcw, Smartphone, Tablet, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -33,6 +34,7 @@ type Props = {
     part: SitePartSummary;
     blocks: Block[];
     siteBlocks: PluginBlockDefinition[];
+    editor?: EditorManifest;
     patterns: BlockPattern[];
     previewUrl: string;
     // Set when visitors see another style of this part, so the editor can say so.
@@ -65,6 +67,7 @@ export default function SiteEditorEdit({
     part,
     blocks: initialBlocks,
     siteBlocks,
+    editor,
     patterns,
     previewUrl,
     shownWith,
@@ -298,6 +301,7 @@ export default function SiteEditorEdit({
                             value={blocks}
                             onChange={change}
                             pluginBlocks={siteBlocks}
+                            editor={editor}
                             patterns={patterns}
                         />
                     </section>

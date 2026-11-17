@@ -269,6 +269,46 @@ Themes can run shortcodes in plain text settings with `@shortcodes($themeSetting
 - Every block can carry `attrs.design` (responsive style options, see ARCHITECTURE.md) and, for admins, `attrs.customCss`. Block renderers do not handle them; `BlockRenderer` adds the scoped class.
 - A plugin adds a menu location with `app(MenuLocations::class)->register('shop', 'Shop menu')`.
 
+## Builder registries (contract version 1)
+
+Everything in the block editor comes from registries. Core fills them with the same calls as plugins and themes. The contract version is `App\Verso\Editor\Builder\Registry::CONTRACT_VERSION` in PHP and `builder.version` in JavaScript; it changes only with a breaking change.
+
+Server side (resolve with `app(...)` in your service provider `boot()`):
+
+| Registry | Item | What it does |
+| --- | --- | --- |
+| `BlockRegistry` | `Contracts\Block` | Block types: rules, children, capability, renderer. |
+| `Builder\BlockCategoryRegistry` | `BlockCategory(key, label, order)` | Groups of the Add panel. |
+| `Builder\StylePropertyRegistry` | `StyleProperty(path, cssProperty, kind, label, group, control)` | Options of the Styles panel. The style schema validates and the compiler renders them, so a new property works on the site at once. `kind` must be a core value kind. |
+| `Builder\DropRuleRegistry` | `DropRule::allows(parent, child): ?bool` | Which block may go inside which. The last rule with an answer wins, then the parent block decides. Used when saving and rendering. |
+| `Builder\EditorFeatureRegistry` | `EditorFeature(key, label, description, roles)` | Tools an admin can turn on or off per role and content type on "Settings > Editor settings". |
+
+`Builder\EditorAccess` answers `enabled($feature, $user, $type)` and `allowedBlocks($type)`. `Builder\EditorManifest::for($user, $type)` is sent as the `editor` prop of every editor page.
+
+Client side, export a default function from `plugins/<slug>/resources/js/builder.ts` (or `themes/<slug>/resources/js/builder.ts`). It is found when the assets are built and runs after core:
+
+```ts
+import type { BuilderApi } from '@/builder';
+
+export default function register(api: BuilderApi) {
+    api.categories.register({ name: 'bookings', label: 'Bookings', order: 25 });
+    api.dropRules.register({
+        name: 'bookings/no-forms-in-columns',
+        allows: (parent, child) => (parent === 'column' && child === 'booking-form' ? false : null),
+    });
+}
+```
+
+Client registries: `blocks`, `categories`, `styleProperties`, `inspectorPanels`, `toolbarButtons`, `insertSources`, `dropRules`, `codeSerializers`, `shortcuts`, `breakpoints`. Each has `register(item)` (returns a function that removes the item), `unregister(key)`, `get`, `has`, `all` (sorted by `order`) and `subscribe`. The item types are in `resources/js/builder/types.ts`.
+
+Themes can limit the editor in `theme.json`:
+
+```json
+"editor": { "blocks": ["paragraph", "heading", "image"], "colors": ["#1f6f5c", "#f4efe6"], "fonts": ["body", "heading"], "spacing": ["0.5rem", "1rem", "2rem"] }
+```
+
+Default roles of each tool come from `config/verso.php` (`builder.features`, env `VERSO_BUILDER_*_ROLES`).
+
 ## Testing
 
 - PHP: `Filters::add(...)` in a test, then call the page or the filter class. `Tests\Support\SharedSlots::item($response, AdminSlot::DashboardWidgets, 'key')` reads a shared slot item.

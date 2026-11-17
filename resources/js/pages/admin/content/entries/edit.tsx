@@ -1,4 +1,5 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import type { EditorManifest } from '@/builder';
 import type { Editor } from '@tiptap/react';
 import {
     Copy,
@@ -94,6 +95,7 @@ type Props = {
     statuses: { value: EntryStatus; label: string }[];
     revisions: RevisionSummary[];
     pluginBlocks: PluginBlockDefinition[];
+    editor?: EditorManifest;
     pluginPanels?: PluginEntryPanel[];
     fieldGroups?: FieldGroupDefinition[];
     pageTemplates?: PageTemplateOption[];
@@ -165,6 +167,7 @@ function EntryEditor({
     statuses,
     revisions,
     pluginBlocks,
+    editor,
     pluginPanels = [],
     fieldGroups = [],
     pageTemplates = [],
@@ -970,6 +973,7 @@ function EntryEditor({
                             value={blocks}
                             onChange={setBlocks}
                             pluginBlocks={pluginBlocks}
+                            editor={editor}
                             patterns={blockPatterns}
                             onActiveEditorChange={setActiveEditor}
                         />

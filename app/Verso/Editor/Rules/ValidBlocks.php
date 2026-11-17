@@ -4,6 +4,7 @@ namespace App\Verso\Editor\Rules;
 
 use App\Verso\Editor\BlockRegistry;
 use App\Verso\Editor\BlockRenderer;
+use App\Verso\Editor\Builder\DropRuleRegistry;
 use App\Verso\Editor\Contracts\Block;
 use App\Verso\Editor\Styles\BlockStyleSchema;
 use Closure;
@@ -28,11 +29,13 @@ class ValidBlocks implements ValidationRule
      * @param  Authorizable|null  $user  user who saves the blocks (the logged in user when null)
      * @param  bool  $trusted  skip capability checks, for system tasks like imports
      * @param  array<mixed>  $stored  blocks saved before; a restricted block kept unchanged from them is allowed
+     * @param  list<string>|null  $allowedBlocks  block types this content may hold, null for every type
      */
     public function __construct(
         protected ?Authorizable $user = null,
         protected bool $trusted = false,
         protected array $stored = [],
+        protected ?array $allowedBlocks = null,
     ) {}
 
     // A rule that does not check capabilities, for trusted system code.
@@ -115,7 +118,11 @@ class ValidBlocks implements ValidationRule
             return 'the block type is unknown.';
         }
 
-        if ($parent !== null && ! $parent->acceptsChild($type->name())) {
+        if ($this->allowedBlocks !== null && ! in_array($type->name(), $this->allowedBlocks, true) && ! $this->isUnchanged($block)) {
+            return "\"{$type->name()}\" blocks are turned off here.";
+        }
+
+        if ($parent !== null && ! app(DropRuleRegistry::class)->accepts($parent, $type->name())) {
             return "a \"{$type->name()}\" block cannot be placed inside a \"{$parent->name()}\" block.";
         }
 
