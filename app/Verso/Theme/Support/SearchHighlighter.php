@@ -12,18 +12,24 @@ class SearchHighlighter
 
     public function mark(string $text, string $search): HtmlString
     {
-        $escaped = e($text);
         $words = array_filter(
             preg_split('/\s+/u', trim($search)) ?: [],
             fn (string $word): bool => mb_strlen($word) >= $this->minWordLength,
         );
 
         if ($words === []) {
-            return new HtmlString($escaped);
+            return new HtmlString(e($text));
         }
 
-        $pattern = '/('.implode('|', array_map(fn (string $word): string => preg_quote(e($word), '/'), $words)).')/iu';
+        // Split the plain text first and escape each piece, so a word never matches inside an HTML entity.
+        $pattern = '/('.implode('|', array_map(fn (string $word): string => preg_quote($word, '/'), $words)).')/iu';
+        $parts = preg_split($pattern, $text, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$text];
+        $html = '';
 
-        return new HtmlString((string) preg_replace($pattern, '<mark>$1</mark>', $escaped));
+        foreach ($parts as $index => $part) {
+            $html .= $index % 2 === 1 ? '<mark>'.e($part).'</mark>' : e($part);
+        }
+
+        return new HtmlString($html);
     }
 }

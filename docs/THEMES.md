@@ -164,7 +164,19 @@ A pattern is a JSON file in `patterns/`:
 - Files that are broken JSON, larger than `verso.themes.pattern_max_kb` (env `VERSO_THEME_PATTERN_MAX_KB`, default 256) or that use unknown block types are skipped.
 - Patterns appear in the block editor under the "Patterns" button, grouped by category, with a search box (title, category, description, name and keywords). Blocks that need a capability (like `html`) still need it when the entry is saved.
 
-The default theme ships `call-to-action`, `two-columns` and `pull-quote`.
+The default theme ships `call-to-action`, `two-columns` and `pull-quote`. A pattern that uses a plugin block (like `newsletter-signup`) only shows while that plugin is on.
+
+## Theme assets
+
+Files in `assets/` with an allowed extension (`verso.themes.assets.extensions`: fonts and images) are served at `/theme-assets/<slug>/<path>` (route `theme.asset`, prefix `VERSO_THEME_ASSETS_PREFIX`) with a long browser cache (`VERSO_THEME_ASSETS_CACHE`). A child theme finds the file of a parent. Get a URL with a version from `ThemeManager::assetUrl('fonts/serif.woff2')` and print `@font-face` rules inside the layout `<style>` tag, so no stylesheet blocks rendering.
+
+## Blog helpers
+
+`App\Verso\Theme\Support\BlogQueries` gives the previous and next posts in one query (`neighbours()`), related posts by a taxonomy (`related()`) and terms with their number of published entries (`popularTerms()`). `TableOfContents::from($content)` adds ids to h2 headings and lists them (`verso.themes.toc_min_headings`), and `SearchHighlighter` escapes a text and marks the search words. Users have a `bio` and an `avatar` (media) for author boxes.
+
+## Ashgrove
+
+`themes/ashgrove` is the editorial blog theme that demo installs use (`verso.demo.theme`, also the theme the install wizard recommends). It is standalone (no parent) and ships Newsreader and Instrument Sans (SIL Open Font License) in `assets/fonts`, a `wide` page template, the parts `header`, `footer` and `author-box`, and the patterns `hero-intro`, `newsletter-call-to-action` (only with the Newsletter plugin), `about-the-author` and `two-column-feature`. Settings: accent color, heading and body font, logo, layout width, author box (a `toggle` field) and footer text.
 
 ## Template debug
 
