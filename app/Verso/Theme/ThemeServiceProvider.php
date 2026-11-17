@@ -14,6 +14,7 @@ use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Plugins\Filters\PublicRoutesFilter;
 use App\Verso\Site\Models\Menu;
 use App\Verso\Site\Models\MenuItem;
 use App\Verso\Theme\Cache\PageCache;
@@ -109,6 +110,10 @@ class ThemeServiceProvider extends ServiceProvider
         if ($this->app->routesAreCached()) {
             return;
         }
+
+        Route::middleware(self::PUBLIC_MIDDLEWARE)->group(function (Router $router): void {
+            PublicRoutesFilter::apply($router);
+        });
 
         Route::middleware(self::PUBLIC_MIDDLEWARE)->group(base_path('routes/verso/theme-public.php'));
     }
