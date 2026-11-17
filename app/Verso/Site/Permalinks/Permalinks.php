@@ -77,21 +77,22 @@ class Permalinks
     }
 
     /**
-     * Token values of an entry. The date uses the site time zone.
+     * Token values of an entry. The date uses the site time zone. Only tokens of the
+     * current pattern are filled, unless $all is true (the admin preview needs every one).
      *
      * @return array<string, string>
      */
-    public function values(Entry $entry): array
+    public function values(Entry $entry, bool $all = false): array
     {
         $pattern = $this->settings->pattern($entry->contentType());
         $values = ['slug' => $entry->slugPath(), 'id' => (string) $entry->id];
 
-        if ($pattern->has('year') || $pattern->has('month') || $pattern->has('day')) {
+        if ($all || $pattern->has('year') || $pattern->has('month') || $pattern->has('day')) {
             $date = $this->time->local($entry->published_at ?? $entry->created_at ?? now());
             $values += ['year' => $date->format('Y'), 'month' => $date->format('m'), 'day' => $date->format('d')];
         }
 
-        if ($pattern->has('category')) {
+        if ($all || $pattern->has('category')) {
             $values['category'] = $this->categorySlug($entry);
         }
 

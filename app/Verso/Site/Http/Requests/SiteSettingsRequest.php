@@ -29,10 +29,8 @@ class SiteSettingsRequest extends FormRequest
             'timezone' => ['required', 'timezone:all'],
             'posts_per_page' => ['required', 'integer', 'min:1', 'max:'.(int) config('verso.site.max_posts_per_page')],
             'front_page' => ['nullable', 'integer', Rule::exists(Entry::class, 'id')->where('type', 'page')->whereNull('deleted_at')],
-            'discourage_search' => ['boolean'],
             'comments_enabled' => ['boolean'],
             'revisions_limit' => ['required', 'integer', 'min:0', 'max:'.(int) config('verso.site.max_revisions_limit')],
-            'robots_txt' => ['nullable', 'string', 'max:'.(int) config('verso.site.robots_txt_max_length')],
         ];
     }
 
@@ -51,10 +49,8 @@ class SiteSettingsRequest extends FormRequest
             'site.timezone' => (string) $this->validated('timezone'),
             'reading.posts_per_page' => $this->integer('posts_per_page'),
             'reading.front_page' => $this->filled('front_page') ? $this->integer('front_page') : null,
-            'reading.discourage_search' => $this->boolean('discourage_search'),
             'comments.enabled' => $this->boolean('comments_enabled'),
             'content.revisions_limit' => $this->integer('revisions_limit'),
-            'seo.robots_txt' => str_replace("\r\n", "\n", (string) $this->validated('robots_txt')),
         ];
     }
 }

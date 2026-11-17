@@ -83,6 +83,7 @@ it('stores clean seo fields when an entry is saved from the editor', function ()
             'canonical' => null,
             'noindex' => true,
             'og_image' => 'https://cdn.example.org/remote.jpg',
+            'sitemap_exclude' => false,
         ],
     ]);
 });

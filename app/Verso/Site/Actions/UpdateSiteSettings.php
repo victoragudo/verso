@@ -17,10 +17,8 @@ class UpdateSiteSettings
         'site.timezone',
         'reading.posts_per_page',
         'reading.front_page',
-        'reading.discourage_search',
         'comments.enabled',
         'content.revisions_limit',
-        'seo.robots_txt',
     ];
 
     public function __construct(protected Settings $settings) {}

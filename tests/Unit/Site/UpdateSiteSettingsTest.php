@@ -28,6 +28,5 @@ it('returns the current value of every key with defaults', function () {
 
     expect(array_keys($current))->toBe(UpdateSiteSettings::KEYS)
         ->and($current['reading.posts_per_page'])->toBe(8)
-        ->and($current['reading.discourage_search'])->toBeFalse()
-        ->and($current['seo.robots_txt'])->toContain('User-agent: *');
+        ->and($current)->not->toHaveKey('seo.robots_txt');
 });

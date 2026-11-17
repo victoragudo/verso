@@ -1,12 +1,9 @@
-import { Head, useForm, usePage } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { useMemo } from 'react';
-import type { FormEvent, ReactNode } from 'react';
-import InputError from '@/components/input-error';
+import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import { Field, ToggleRow } from '@/components/verso/site/settings-fields';
 import { SlotItemView, useSlotItems } from '@/components/verso/slots';
 import type { SlotItem } from '@/components/verso/slots';
 import {
@@ -18,14 +15,13 @@ import {
 } from '@/components/verso/ui';
 import type { FilterTab } from '@/components/verso/ui';
 import { localeOptions, timezoneOptions } from '@/lib/select-options';
-import { cn } from '@/lib/utils';
 import { edit, update } from '@/routes/admin/site/settings';
 import type { SiteSettings, SiteSettingsOptions } from '@/types';
 
 type Props = {
     settings: SiteSettings;
     options: SiteSettingsOptions;
-    robotsUrl: string;
+    seoUrl: string;
 };
 
 type SettingsForm = Omit<SiteSettings, 'front_page'> & { front_page: string };
@@ -34,12 +30,8 @@ const LATEST_POSTS = 'latest';
 
 const GENERAL_TAB = 'general';
 
-// General settings: site identity, reading options and search engines.
-export default function SiteSettingsPage({
-    settings,
-    options,
-    robotsUrl,
-}: Props) {
+// General settings: site identity, reading options and discussion.
+export default function SiteSettingsPage({ settings, options, seoUrl }: Props) {
     const form = useForm<SettingsForm>({
         ...settings,
         front_page: settings.front_page
@@ -270,43 +262,17 @@ export default function SiteSettingsPage({
                     <SectionCard
                         icon="seo"
                         title="Search engines"
-                        description="Control how search engines crawl your site."
-                        contentClassName="grid gap-4"
+                        description="URL structure, sitemap, robots.txt and search engine settings."
                     >
-                        <ToggleRow
-                            checked={data.discourage_search}
-                            onChange={(checked) =>
-                                setData('discourage_search', checked)
-                            }
-                            label="Ask search engines not to index this site"
-                            hint="Adds a noindex tag to every page and blocks all robots."
-                        />
-                        <Field
-                            label="robots.txt"
-                            id="robots_txt"
-                            error={errors.robots_txt}
-                        >
-                            <Textarea
-                                id="robots_txt"
-                                value={data.robots_txt}
-                                onChange={(event) =>
-                                    setData('robots_txt', event.target.value)
-                                }
-                                rows={6}
-                                className="font-mono text-xs"
-                            />
-                            <p className="text-xs break-words text-muted-foreground">
-                                The sitemap line is added for you. Live at{' '}
-                                <a
-                                    href={robotsUrl}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="break-all text-brand hover:underline"
-                                >
-                                    {robotsUrl}
-                                </a>
-                            </p>
-                        </Field>
+                        <p className="text-sm text-muted-foreground">
+                            These settings live on their own page.{' '}
+                            <Link
+                                href={seoUrl}
+                                className="font-medium text-brand hover:underline"
+                            >
+                                Open Permalinks and SEO
+                            </Link>
+                        </p>
                     </SectionCard>
 
                     <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-3 rounded-lg border bg-card px-4 py-3 shadow-xs">
@@ -346,58 +312,6 @@ function useSettingsTabs(): { list: FilterTab[]; active: SlotItem | null } {
         ],
         active: items.find((item) => item.key === activeKey) ?? null,
     };
-}
-
-// A checkbox with a label and one line of help.
-function ToggleRow({
-    checked,
-    onChange,
-    label,
-    hint,
-}: {
-    checked: boolean;
-    onChange: (checked: boolean) => void;
-    label: string;
-    hint: string;
-}) {
-    return (
-        <label className="flex cursor-pointer items-start gap-3 rounded-md border p-3 text-sm transition-colors hover:bg-muted/50">
-            <Checkbox
-                checked={checked}
-                onCheckedChange={(value) => onChange(value === true)}
-                className="mt-0.5"
-            />
-            <span className="min-w-0">
-                <span className="font-medium text-foreground">{label}</span>
-                <span className="mt-0.5 block text-muted-foreground">
-                    {hint}
-                </span>
-            </span>
-        </label>
-    );
-}
-
-// A label, a control and its error message.
-function Field({
-    label,
-    id,
-    error,
-    className,
-    children,
-}: {
-    label: string;
-    id: string;
-    error?: string;
-    className?: string;
-    children: ReactNode;
-}) {
-    return (
-        <div className={cn('grid min-w-0 content-start gap-2', className)}>
-            <Label htmlFor={id}>{label}</Label>
-            {children}
-            <InputError message={error} />
-        </div>
-    );
 }
 
 SiteSettingsPage.layout = {

@@ -5,6 +5,7 @@ namespace App\Verso\Site\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Verso\Site\Sitemap\SitemapBuilder;
 use App\Verso\Site\Sitemap\SitemapCache;
+use App\Verso\Site\Sitemap\SitemapSettings;
 use Illuminate\Http\Response;
 
 // Serves /sitemap.xml and the sitemap file of each content type and taxonomy, from the cache.
@@ -15,10 +16,13 @@ class SitemapController extends Controller
     public function __construct(
         protected SitemapBuilder $builder,
         protected SitemapCache $cache,
+        protected SitemapSettings $settings,
     ) {}
 
     public function index(): Response
     {
+        abort_unless($this->settings->enabled(), 404);
+
         $xml = (string) $this->cache->remember('index', fn (): string => $this->builder->index());
 
         return $this->xml($xml);
@@ -26,6 +30,8 @@ class SitemapController extends Controller
 
     public function show(string $sitemap): Response
     {
+        abort_unless($this->settings->enabled(), 404);
+
         $taxonomyFile = $this->builder->taxonomyFromFileName($sitemap);
 
         if ($taxonomyFile !== null) {

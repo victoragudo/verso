@@ -24,7 +24,7 @@ it('reads the seo fields from the entry meta', function () {
 it('returns empty values when the entry has no seo meta', function () {
     $seo = EntrySeo::fromEntry(new Entry(['meta' => null]));
 
-    expect($seo->toArray())->toBe(['title' => null, 'description' => null, 'canonical' => null, 'noindex' => false, 'og_image' => null]);
+    expect($seo->toArray())->toBe(['title' => null, 'description' => null, 'canonical' => null, 'noindex' => false, 'og_image' => null, 'sitemap_exclude' => false]);
 });
 
 it('ignores a seo meta that is not an array', function () {

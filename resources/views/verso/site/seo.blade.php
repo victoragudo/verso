@@ -9,6 +9,9 @@
 @if ($seo->canonical !== null)
 <link rel="canonical" href="{{ $seo->canonical }}">
 @endif
+@foreach ($verification ?? [] as $name => $content)
+<meta name="{{ $name }}" content="{{ $content }}">
+@endforeach
 @foreach ($seo->openGraph as $property => $content)
 <meta property="{{ $property }}" content="{{ $content }}">
 @endforeach
