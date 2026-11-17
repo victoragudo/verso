@@ -8,10 +8,16 @@ type Props = {
     breadcrumbs: BreadcrumbItem[];
     onOpenNav: () => void;
     onOpenSearch: () => void;
+    onOpenHelp: () => void;
 };
 
-// Top bar: menu button on small screens, breadcrumbs, search and account.
-export function TopBar({ breadcrumbs, onOpenNav, onOpenSearch }: Props) {
+// Top bar: menu button on small screens, breadcrumbs, search, help and account.
+export function TopBar({
+    breadcrumbs,
+    onOpenNav,
+    onOpenSearch,
+    onOpenHelp,
+}: Props) {
     return (
         <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-card/90 px-2 backdrop-blur supports-[backdrop-filter]:bg-card/75 sm:px-4 lg:px-6">
             <button
@@ -40,6 +46,16 @@ export function TopBar({ breadcrumbs, onOpenNav, onOpenSearch }: Props) {
                 <kbd className="hidden rounded border bg-card px-1.5 py-0.5 font-sans text-[11px] font-medium md:inline">
                     ⌘K
                 </kbd>
+            </button>
+
+            <button
+                type="button"
+                onClick={onOpenHelp}
+                aria-haspopup="dialog"
+                className="flex size-10 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:h-9 md:w-auto md:px-2.5"
+            >
+                <VersoIcon name="help" size={18} className="shrink-0" />
+                <span className="sr-only md:not-sr-only">Help</span>
             </button>
 
             <UserMenu />
