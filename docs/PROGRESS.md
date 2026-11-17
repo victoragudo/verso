@@ -214,6 +214,19 @@ A modular site editor, like full site editing, built on template parts, block pa
 
 Start after feat/blog-theme is merged (it adds template parts and patterns this builds on).
 
+### Easy mode: anyone can build a simple site without technical knowledge
+
+Goal: a person with no technical knowledge builds a simple site to their taste in under 30 minutes, without reading documentation.
+
+1. Guided start after install (and from the dashboard any time): "What is your site for?" (blog, business, portfolio, restaurant, shop, event, personal page). Each answer installs a complete starter site: pages (Home, About, Services, Contact...), menus, sections with sample text and images, settings and the right plugins turned on.
+2. "Make it yours" step: upload the logo and get a color palette taken from it (with 3 alternatives), pick a font pair from visual samples, pick a style (calm, bold, playful, elegant), see the real site change live.
+3. Visual editing on the page itself: an "Edit page" button in the admin bar opens the page with click-to-edit text, click-to-replace images, and "Add section" between sections with a gallery of ready sections (hero, services, gallery, testimonials, pricing, team, FAQ, contact form, map, call to action) that adapt to the site style. Move, duplicate, hide and delete sections with large buttons.
+4. Simple admin mode (default for new sites, switchable per user): hides advanced menus and controls, uses plain language everywhere, shows a short "Launch checklist" on the dashboard (logo, colors, pages, contact details, social links, SEO basics, privacy page, go live), and a help panel with short videos or illustrated steps.
+5. Optional AI helper (uses the AI Assistant plugin when a key is set): write the texts of a section from a short description of the business, suggest headlines, translate the site, generate alt text. Always as a preview the user accepts.
+6. Safety nets: undo everything, automatic drafts, "Restore this page", previews on phone and tablet, plain error messages, nothing breaks the site when the user experiments.
+7. Accessibility and mobile: the whole flow works on a tablet; contrast checks warn the user when chosen colors are hard to read.
+8. Tested with Playwright as a full user journey: from a fresh install to a finished small business site using only the easy mode, at 1440 and 390 px, plus usability notes.
+
 ### Site Editor phase 2: a full builder, no extra plugins needed
 
 Goal: nobody needs a page builder, header/footer builder, mega menu or popup plugin. Builds on the Site Editor (feat/site-editor).
