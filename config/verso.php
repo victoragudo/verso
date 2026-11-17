@@ -388,6 +388,8 @@ return [
             'chunk' => (int) env('VERSO_SEO_AUDIT_CHUNK', 200),
             // Rows per page in the list of one issue.
             'per_page' => (int) env('VERSO_SEO_AUDIT_PER_PAGE', 25),
+            // Most rows kept for the list of one issue. The count stays exact.
+            'max_items' => (int) env('VERSO_SEO_AUDIT_MAX_ITEMS', 1000),
         ],
 
         // The link check: reads published content in the background to find broken links, orphan pages and slow pages.
@@ -421,6 +423,8 @@ return [
             // Closest existing addresses suggested for each row, and the published entries compared to find them.
             'suggestions' => (int) env('VERSO_404_SUGGESTIONS', 3),
             'suggestion_candidates' => (int) env('VERSO_404_SUGGESTION_CANDIDATES', 300),
+            // How alike (0 to 100) an address must be to be suggested.
+            'suggestion_min_similarity' => (int) env('VERSO_404_SUGGESTION_MIN_SIMILARITY', 45),
             'per_page' => (int) env('VERSO_404_PER_PAGE', 25),
             // Daily clean up time, in the server time zone.
             'prune_at' => env('VERSO_404_PRUNE_AT', '03:15'),
