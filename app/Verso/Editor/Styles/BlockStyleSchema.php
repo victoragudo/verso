@@ -1,0 +1,198 @@
+<?php
+
+namespace App\Verso\Editor\Styles;
+
+// The style options every block can carry in attrs.style. Each option maps to one CSS property and one value kind.
+// A value is a plain value, or responsive: {"base": ..., "tablet": ..., "mobile": ...}.
+class BlockStyleSchema
+{
+    // Screen sizes a responsive value can name. "base" is every screen.
+    public const DEVICES = ['base', 'tablet', 'mobile'];
+
+    // Option path in attrs.style => [CSS property, value kind].
+    public const OPTIONS = [
+        'spacing.margin.top' => ['margin-top', 'length'],
+        'spacing.margin.right' => ['margin-right', 'length'],
+        'spacing.margin.bottom' => ['margin-bottom', 'length'],
+        'spacing.margin.left' => ['margin-left', 'length'],
+        'spacing.padding.top' => ['padding-top', 'length'],
+        'spacing.padding.right' => ['padding-right', 'length'],
+        'spacing.padding.bottom' => ['padding-bottom', 'length'],
+        'spacing.padding.left' => ['padding-left', 'length'],
+        'size.width' => ['width', 'length'],
+        'size.maxWidth' => ['max-width', 'length'],
+        'size.minHeight' => ['min-height', 'length'],
+        'layout.display' => ['display', 'display'],
+        'layout.direction' => ['flex-direction', 'direction'],
+        'layout.wrap' => ['flex-wrap', 'wrap'],
+        'layout.gap' => ['gap', 'length'],
+        'layout.align' => ['align-items', 'align'],
+        'layout.justify' => ['justify-content', 'justify'],
+        'layout.columns' => ['grid-template-columns', 'columns'],
+        'typography.fontFamily' => ['font-family', 'token'],
+        'typography.fontSize' => ['font-size', 'length'],
+        'typography.fontWeight' => ['font-weight', 'weight'],
+        'typography.lineHeight' => ['line-height', 'number'],
+        'typography.letterSpacing' => ['letter-spacing', 'length'],
+        'typography.transform' => ['text-transform', 'transform'],
+        'color.text' => ['color', 'color'],
+        'color.background' => ['background-color', 'color'],
+        'color.gradient' => ['background-image', 'token'],
+        'color.overlay' => ['box-shadow', 'overlay'],
+        'border.width' => ['border-width', 'length'],
+        'border.style' => ['border-style', 'borderStyle'],
+        'border.radius' => ['border-radius', 'length'],
+        'border.color' => ['border-color', 'color'],
+        'shadow' => ['box-shadow', 'token'],
+        'position.sticky' => ['position', 'sticky'],
+        'position.top' => ['top', 'length'],
+        'visibility.hidden' => ['display', 'hidden'],
+    ];
+
+    // Fixed choices of the keyword kinds. Keys are the stored words, values the CSS words.
+    public const KEYWORDS = [
+        'display' => ['block' => 'block', 'flex' => 'flex', 'grid' => 'grid'],
+        'direction' => ['row' => 'row', 'column' => 'column', 'row-reverse' => 'row-reverse', 'column-reverse' => 'column-reverse'],
+        'wrap' => ['wrap' => 'wrap', 'nowrap' => 'nowrap'],
+        'align' => ['start' => 'start', 'center' => 'center', 'end' => 'end', 'stretch' => 'stretch', 'baseline' => 'baseline'],
+        'justify' => ['start' => 'start', 'center' => 'center', 'end' => 'end', 'between' => 'space-between', 'around' => 'space-around', 'evenly' => 'space-evenly'],
+        'transform' => ['none' => 'none', 'uppercase' => 'uppercase', 'lowercase' => 'lowercase', 'capitalize' => 'capitalize'],
+        'borderStyle' => ['none' => 'none', 'solid' => 'solid', 'dashed' => 'dashed', 'dotted' => 'dotted'],
+    ];
+
+    // A length like 1.5rem, 24px, 50%, 0 or auto, or a design token.
+    protected const LENGTH = '/^(0|auto|-?\d{1,4}(\.\d{1,3})?(px|rem|em|%|vw|vh|ch))$/';
+
+    // A design token like "var:spacing.md" or "var:color.accent". It becomes var(--verso-spacing-md).
+    protected const TOKEN = '/^var:([a-z][a-z0-9]*)\.([a-z0-9][a-z0-9-]{0,40})$/';
+
+    // Value kinds that may use a design token.
+    protected const TOKEN_KINDS = ['length', 'color', 'overlay', 'number', 'token'];
+
+    // A hex color like #1f6f5c or #1f6f5c80.
+    protected const HEX = '/^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i';
+
+    /**
+     * Problems with a style object, as "path: message". Empty when it is fine.
+     *
+     * @return list<string>
+     */
+    public function errors(mixed $style): array
+    {
+        if (! is_array($style) || ($style !== [] && array_is_list($style))) {
+            return ['style: must be an object.'];
+        }
+
+        $errors = [];
+
+        foreach ($this->unknownPaths($style) as $path) {
+            $errors[] = "{$path}: is not a style option.";
+        }
+
+        foreach (self::OPTIONS as $path => [, $kind]) {
+            $value = data_get($style, $path);
+
+            if ($value === null) {
+                continue;
+            }
+
+            foreach ($this->byDevice($value) as $device => $single) {
+                if ($device === '') {
+                    $errors[] = "{$path}: screen sizes must be base, tablet or mobile.";
+
+                    break;
+                }
+
+                if ($this->css($kind, $single) === null) {
+                    $errors[] = "{$path}: the value is not allowed.";
+
+                    break;
+                }
+            }
+        }
+
+        return $errors;
+    }
+
+    /**
+     * A value split by screen size. A plain value is the "base" value. An empty key means an unknown size.
+     *
+     * @return array<string, mixed>
+     */
+    public function byDevice(mixed $value): array
+    {
+        if (! is_array($value)) {
+            return ['base' => $value];
+        }
+
+        $values = [];
+
+        foreach ($value as $device => $single) {
+            $values[in_array($device, self::DEVICES, true) ? $device : ''] = $single;
+        }
+
+        return $values;
+    }
+
+    // The safe CSS value for a stored value, or null when it is not allowed.
+    public function css(string $kind, mixed $value): ?string
+    {
+        if (in_array($kind, self::TOKEN_KINDS, true) && is_string($value) && preg_match(self::TOKEN, $value, $token) === 1) {
+            return 'var(--verso-'.$token[1].'-'.$token[2].')';
+        }
+
+        return match ($kind) {
+            'length' => is_string($value) && preg_match(self::LENGTH, $value) === 1 ? $value : (is_int($value) && $value === 0 ? '0' : null),
+            'color' => is_string($value) && preg_match(self::HEX, $value) === 1 ? strtolower($value) : null,
+            'overlay' => is_string($value) && preg_match(self::HEX, $value) === 1 ? strtolower($value) : null,
+            'number' => is_int($value) || is_float($value) ? ($value > 0 && $value <= 4 ? (string) $value : null) : null,
+            'weight' => is_int($value) && $value >= 100 && $value <= 900 && $value % 100 === 0 ? (string) $value : null,
+            'columns' => is_int($value) && $value >= 1 && $value <= 12 ? "repeat({$value}, minmax(0, 1fr))" : null,
+            'sticky' => is_bool($value) ? ($value ? 'sticky' : 'static') : null,
+            'hidden' => is_bool($value) ? ($value ? 'none' : '') : null,
+            'token' => null,
+            default => is_string($value) ? (self::KEYWORDS[$kind][$value] ?? null) : null,
+        };
+    }
+
+    /**
+     * Paths in the style object that are not options, like "spacing.margins".
+     *
+     * @param  array<mixed>  $style
+     * @return list<string>
+     */
+    protected function unknownPaths(array $style, string $prefix = ''): array
+    {
+        $unknown = [];
+
+        foreach ($style as $key => $value) {
+            $path = $prefix.$key;
+
+            if (isset(self::OPTIONS[$path])) {
+                continue;
+            }
+
+            if (is_array($value) && ! array_is_list($value) && $this->isGroup($path)) {
+                $unknown = [...$unknown, ...$this->unknownPaths($value, $path.'.')];
+
+                continue;
+            }
+
+            $unknown[] = $path;
+        }
+
+        return $unknown;
+    }
+
+    // True when some option starts with this path, like "spacing" or "spacing.margin".
+    protected function isGroup(string $path): bool
+    {
+        foreach (array_keys(self::OPTIONS) as $option) {
+            if (str_starts_with($option, $path.'.')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}

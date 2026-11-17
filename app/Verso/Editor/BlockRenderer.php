@@ -3,6 +3,7 @@
 namespace App\Verso\Editor;
 
 use App\Verso\Editor\Contracts\InlineExpander;
+use App\Verso\Editor\Styles\BlockStyleCompiler;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Editor\Support\HtmlSanitizer;
 use App\Verso\Editor\Support\UrlSanitizer;
@@ -12,11 +13,18 @@ class BlockRenderer
 {
     protected ?InlineExpander $expander = null;
 
+    // How many render() calls are running. Styles are printed by the outermost one.
+    protected int $rendering = 0;
+
+    /** @var array<string, string> CSS of the styled blocks of the running render, by class */
+    protected array $collected = [];
+
     public function __construct(
         protected BlockRegistry $registry,
         protected HtmlSanitizer $sanitizer,
         protected UrlSanitizer $urls,
         protected int $maxDepth,
+        protected ?BlockStyleCompiler $styles = null,
     ) {}
 
     /**
@@ -24,7 +32,24 @@ class BlockRenderer
      */
     public function render(array $blocks): string
     {
-        return $this->renderList($blocks, 0);
+        if ($this->rendering++ === 0) {
+            $this->collected = [];
+        }
+
+        try {
+            $html = $this->renderList($blocks, 0);
+        } finally {
+            $this->rendering--;
+        }
+
+        if ($this->rendering > 0 || $this->collected === []) {
+            return $html;
+        }
+
+        $css = implode('', $this->collected);
+        $this->collected = [];
+
+        return '<style data-verso-block-styles>'.$css.'</style>'.$html;
     }
 
     // Unknown block types render nothing.
@@ -38,7 +63,27 @@ class BlockRenderer
             return '';
         }
 
-        return $type->render($data, $this);
+        return $this->applyStyle($type->render($data, $this), $data->attrs);
+    }
+
+    // Adds the scoped style class of a block to its first HTML tag and keeps its CSS for the page.
+    /** @param array<mixed> $attrs */
+    protected function applyStyle(string $html, array $attrs): string
+    {
+        $style = $this->styles?->compile($attrs);
+
+        if ($style === null || preg_match('/^(\s*<[a-z][a-z0-9-]*)(\s[^>]*)?>/i', $html, $tag) !== 1) {
+            return $html;
+        }
+
+        $this->collected[$style->class] = $style->css;
+        $attributes = $tag[2] ?? '';
+
+        $attributes = preg_match('/\sclass="([^"]*)"/', $attributes) === 1
+            ? (string) preg_replace('/\sclass="([^"]*)"/', ' class="$1 '.$style->class.'"', $attributes, 1)
+            : $attributes.' class="'.$style->class.'"';
+
+        return $tag[1].$attributes.'>'.substr($html, strlen($tag[0]));
     }
 
     // Renders the children a block accepts. Other children are skipped.

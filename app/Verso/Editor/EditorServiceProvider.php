@@ -14,10 +14,13 @@ use App\Verso\Editor\Blocks\ImageBlock;
 use App\Verso\Editor\Blocks\ListBlock;
 use App\Verso\Editor\Blocks\ParagraphBlock;
 use App\Verso\Editor\Blocks\QuoteBlock;
+use App\Verso\Editor\Blocks\SectionBlock;
 use App\Verso\Editor\Blocks\SeparatorBlock;
 use App\Verso\Editor\Blocks\TableBlock;
 use App\Verso\Editor\Blocks\VideoBlock;
 use App\Verso\Editor\Contracts\Block;
+use App\Verso\Editor\Styles\BlockStyleCompiler;
+use App\Verso\Editor\Styles\BlockStyleSchema;
 use App\Verso\Editor\Support\EmbedResolver;
 use App\Verso\Editor\Support\HtmlSanitizer;
 use App\Verso\Editor\Support\UrlSanitizer;
@@ -32,6 +35,7 @@ class EditorServiceProvider extends ServiceProvider
         ParagraphBlock::class, HeadingBlock::class, ListBlock::class, QuoteBlock::class, CodeBlock::class,
         ImageBlock::class, GalleryBlock::class, EmbedBlock::class, ColumnsBlock::class, ColumnBlock::class,
         SeparatorBlock::class, ButtonBlock::class, HtmlBlock::class, TableBlock::class, VideoBlock::class,
+        SectionBlock::class,
     ];
 
     public function register(): void
@@ -60,6 +64,12 @@ class EditorServiceProvider extends ServiceProvider
             sanitizer: $app->make(HtmlSanitizer::class),
             urls: $app->make(UrlSanitizer::class),
             maxDepth: (int) config('verso.editor.max_depth'),
+            styles: $app->make(BlockStyleCompiler::class),
+        ));
+        $this->app->singleton(BlockStyleCompiler::class, fn (Application $app): BlockStyleCompiler => new BlockStyleCompiler(
+            schema: new BlockStyleSchema,
+            breakpoints: array_map(intval(...), (array) config('verso.editor.breakpoints')),
+            maxCustomCss: (int) config('verso.editor.custom_css_max'),
         ));
     }
 }

@@ -21,6 +21,18 @@ return [
         // Longest text a plugin block text field can hold, in characters.
         'plugin_text_max' => (int) env('VERSO_EDITOR_PLUGIN_TEXT_MAX', 1000),
 
+        // Largest screen width in pixels of each screen size used by responsive block styles.
+        'breakpoints' => [
+            'tablet' => (int) env('VERSO_BREAKPOINT_TABLET', 1024),
+            'mobile' => (int) env('VERSO_BREAKPOINT_MOBILE', 640),
+        ],
+
+        // Capability a user needs to save custom CSS on a block.
+        'custom_css_capability' => env('VERSO_EDITOR_CUSTOM_CSS_CAPABILITY', 'manage_settings'),
+
+        // Longest custom CSS one block can hold, in characters.
+        'custom_css_max' => (int) env('VERSO_EDITOR_CUSTOM_CSS_MAX', 2000),
+
         // Privacy friendly players used by the embed block.
         'embed' => [
             'youtube_url' => env('VERSO_EMBED_YOUTUBE_URL', 'https://www.youtube-nocookie.com/embed/'),
