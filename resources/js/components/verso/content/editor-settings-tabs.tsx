@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 export type EditorSettingsTab = 'document' | 'block';
@@ -28,7 +29,7 @@ export function EditorSettingsTabs({
     );
     const labels: Record<EditorSettingsTab, string> = {
         document: documentLabel,
-        block: 'Block',
+        block: t('Block'),
     };
     const panels: Record<EditorSettingsTab, ReactNode> = { document, block };
 
@@ -63,7 +64,7 @@ export function EditorSettingsTabs({
         <div>
             <div
                 role="tablist"
-                aria-label="Settings"
+                aria-label={t('Settings')}
                 onKeyDown={onKeyDown}
                 className="sticky top-0 z-[5] flex h-12 items-stretch gap-1 border-b bg-card ps-2 pe-12"
             >

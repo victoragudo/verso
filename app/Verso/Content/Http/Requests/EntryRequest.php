@@ -92,7 +92,7 @@ class EntryRequest extends FormRequest
                 }
 
                 if ($this->input('status') === EntryStatus::Scheduled->value && ! $validator->errors()->has('published_at') && $this->publishedAt()?->isPast()) {
-                    $validator->errors()->add('published_at', 'The scheduled date must be in the future.');
+                    $validator->errors()->add('published_at', __('The scheduled date must be in the future.'));
                 }
 
                 $parentId = $this->integer('parent_id');
@@ -104,7 +104,7 @@ class EntryRequest extends FormRequest
                 $entry = $this->entry() ?? new Entry(['type' => $this->contentType()->name]);
 
                 if (! $entry->canHaveParent(Entry::query()->find($parentId))) {
-                    $validator->errors()->add('parent_id', 'This page cannot be placed under that parent.');
+                    $validator->errors()->add('parent_id', __('This page cannot be placed under that parent.'));
                 }
             },
         ];

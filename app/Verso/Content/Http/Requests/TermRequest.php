@@ -51,7 +51,7 @@ class TermRequest extends FormRequest
                 }
 
                 if (! $term->canHaveParent(Term::query()->find($parentId))) {
-                    $validator->errors()->add('parent_id', 'A term cannot be placed under itself or its children.');
+                    $validator->errors()->add('parent_id', __('A term cannot be placed under itself or its children.'));
                 }
             },
         ];

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { inlineLabel } from '@/components/verso/content/inline-label';
 import { Pagination } from '@/components/verso/content/pagination';
 import { EntryStatusBadge } from '@/components/verso/content/status-badge';
 import {
@@ -29,6 +30,7 @@ import type {
     RowAction,
     ServerListColumn,
 } from '@/components/verso/ui';
+import { msg, t } from '@/lib/i18n';
 import {
     bulk,
     create,
@@ -69,11 +71,11 @@ type Props = {
 };
 
 const TABS: { key: 'all' | EntryStatus; label: string }[] = [
-    { key: 'all', label: 'All' },
-    { key: 'published', label: 'Published' },
-    { key: 'scheduled', label: 'Scheduled' },
-    { key: 'draft', label: 'Drafts' },
-    { key: 'trash', label: 'Trash' },
+    { key: 'all', label: msg('All') },
+    { key: 'published', label: msg('Published') },
+    { key: 'scheduled', label: msg('Scheduled') },
+    { key: 'draft', label: msg('Drafts') },
+    { key: 'trash', label: msg('Trash') },
 ];
 
 // Lists the entries of one content type with filters, search and bulk actions.
@@ -137,7 +139,7 @@ export default function EntriesIndex({
         })),
         {
             key: 'title',
-            header: 'Title',
+            header: t('Title'),
             primary: true,
             // The title keeps a sensible width, so wide lists have room for more columns.
             className:
@@ -147,37 +149,37 @@ export default function EntriesIndex({
                     <Link
                         href={edit({ contentType: type, entry: entry.id })}
                         className="block truncate font-medium text-foreground hover:text-brand"
-                        title={entry.title || 'Untitled'}
+                        title={entryTitle(entry)}
                     >
-                        {entry.title || 'Untitled'}
+                        {entryTitle(entry)}
                     </Link>
                 ) : (
                     <span
                         className="block truncate font-medium text-foreground"
-                        title={entry.title || 'Untitled'}
+                        title={entryTitle(entry)}
                     >
-                        {entry.title || 'Untitled'}
+                        {entryTitle(entry)}
                     </span>
                 ),
         },
         {
             key: 'status',
-            header: 'Status',
+            header: t('Status'),
             cell: (entry) => <EntryStatusBadge status={entry.status} />,
         },
         ...optional((column) => column.kind !== 'image'),
         {
             key: 'author',
-            header: 'Author',
-            label: 'Author',
+            header: t('Author'),
+            label: t('Author'),
             optional: true,
             defaultFrom: 'md',
             className: 'whitespace-nowrap',
-            cell: (entry) => entry.author?.name ?? 'Nobody',
+            cell: (entry) => entry.author?.name ?? t('Nobody'),
         },
         {
             key: 'date',
-            header: 'Date',
+            header: t('Date'),
             className: 'whitespace-nowrap text-muted-foreground',
             cell: (entry) => (
                 <SiteDate iso={entry.published_at ?? entry.updated_at} />
@@ -198,14 +200,17 @@ export default function EntriesIndex({
 
     const tabs = TABS.map((tab) => ({
         key: tab.key,
-        label: tab.label,
+        label: t(tab.label),
         count: counts[tab.key],
         href: index.url(type, {
             query: { status: tab.key === 'all' ? undefined : tab.key },
         }),
     }));
 
-    const plural = contentType.pluralLabel.toLowerCase();
+    const plural = inlineLabel(contentType.pluralLabel);
+    const newEntryLabel = t('New {type}', {
+        type: inlineLabel(contentType.label),
+    });
 
     return (
         <>
@@ -213,13 +218,15 @@ export default function EntriesIndex({
             <PageHeader
                 icon={contentType.icon}
                 title={contentType.pluralLabel}
-                description={`Write, schedule and organize your ${plural}.`}
+                description={t('Write, schedule and organize your {type}.', {
+                    type: plural,
+                })}
                 actions={
                     can.create && (
                         <Button asChild>
                             <Link href={create(type)}>
                                 <Plus />
-                                New {contentType.label.toLowerCase()}
+                                {newEntryLabel}
                             </Link>
                         </Button>
                     )
@@ -230,7 +237,7 @@ export default function EntriesIndex({
                 <FilterTabs
                     tabs={tabs}
                     active={filters.status ?? 'all'}
-                    label={`Filter ${plural}`}
+                    label={t('Filter {type}', { type: plural })}
                 />
                 <div className="flex w-full items-center gap-2 lg:w-auto">
                     <form
@@ -238,13 +245,13 @@ export default function EntriesIndex({
                         role="search"
                         className="relative min-w-0 flex-1 lg:w-72 lg:flex-none"
                     >
-                        <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             type="search"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
-                            placeholder={`Search ${plural}`}
-                            aria-label={`Search ${plural}`}
+                            placeholder={t('Search {type}', { type: plural })}
+                            aria-label={t('Search {type}', { type: plural })}
                             className="ps-9"
                         />
                     </form>
@@ -261,7 +268,9 @@ export default function EntriesIndex({
             {selected.length > 0 && (
                 <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm shadow-xs">
                     <span className="font-medium text-foreground tabular-nums">
-                        {selected.length} selected
+                        {t('{count, number} selected', {
+                            count: selected.length,
+                        })}
                     </span>
                     {inTrash ? (
                         <Button
@@ -270,7 +279,7 @@ export default function EntriesIndex({
                             onClick={() => runBulk('restore')}
                         >
                             <RotateCcw />
-                            Restore
+                            {t('Restore')}
                         </Button>
                     ) : (
                         <Button
@@ -280,7 +289,7 @@ export default function EntriesIndex({
                             onClick={() => runBulk('trash')}
                         >
                             <Trash2 />
-                            Move to trash
+                            {t('Move to trash')}
                         </Button>
                     )}
                     <Button
@@ -289,7 +298,7 @@ export default function EntriesIndex({
                         className="ms-auto"
                         onClick={() => setSelected([])}
                     >
-                        Clear
+                        {t('Clear')}
                     </Button>
                 </div>
             )}
@@ -304,9 +313,10 @@ export default function EntriesIndex({
                 selection={{
                     selected,
                     onChange: setSelected,
-                    label: (entry) => `Select ${entry.title || 'Untitled'}`,
+                    label: (entry) =>
+                        t('Select {title}', { title: entryTitle(entry) }),
                 }}
-                rowLabel={(entry) => entry.title || 'Untitled'}
+                rowLabel={entryTitle}
                 rowActions={(entry) => [
                     ...rowActions(type, entry),
                     ...slotRowActions(slotActions, {
@@ -319,8 +329,11 @@ export default function EntriesIndex({
                         icon={contentType.icon}
                         title={
                             filters.search
-                                ? `No ${plural} match “${filters.search}”.`
-                                : `No ${plural} here yet.`
+                                ? t('No {type} match “{search}”.', {
+                                      type: plural,
+                                      search: filters.search,
+                                  })
+                                : t('No {type} here yet.', { type: plural })
                         }
                         action={
                             can.create &&
@@ -328,7 +341,7 @@ export default function EntriesIndex({
                                 <Button asChild variant="outline">
                                     <Link href={create(type)}>
                                         <Plus />
-                                        New {contentType.label.toLowerCase()}
+                                        {newEntryLabel}
                                     </Link>
                                 </Button>
                             )
@@ -344,30 +357,34 @@ export default function EntriesIndex({
     );
 }
 
+function entryTitle(entry: EntryRow): string {
+    return entry.title || t('Untitled');
+}
+
 // The actions in the row menu, based on what the user may do.
 function rowActions(type: string, entry: EntryRow): RowAction[] {
     const params = { contentType: type, entry: entry.id };
 
     return [
         {
-            label: 'Edit',
+            label: t('Edit'),
             href: edit.url(params),
             hidden: !entry.can.update,
         },
         {
-            label: 'View on site',
+            label: t('View on site'),
             href: entry.url,
             external: true,
             hidden: entry.status !== 'published',
         },
         {
-            label: 'Restore',
+            label: t('Restore'),
             href: restore.url(params),
             method: 'post',
             hidden: !entry.can.restore,
         },
         {
-            label: 'Move to trash',
+            label: t('Move to trash'),
             href: destroy.url(params),
             method: 'delete',
             destructive: true,

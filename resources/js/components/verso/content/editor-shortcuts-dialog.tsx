@@ -6,6 +6,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { EDITOR_SHORTCUTS } from '@/hooks/use-editor-shortcuts';
+import { t } from '@/lib/i18n';
 
 type Props = {
     open: boolean;
@@ -46,9 +47,9 @@ export function EditorShortcutsDialog({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent onCloseAutoFocus={onCloseAutoFocus}>
                 <DialogHeader>
-                    <DialogTitle>Keyboard shortcuts</DialogTitle>
+                    <DialogTitle>{t('Keyboard shortcuts')}</DialogTitle>
                     <DialogDescription>
-                        Work faster in the editor.
+                        {t('Work faster in the editor.')}
                     </DialogDescription>
                 </DialogHeader>
                 <dl className="divide-y text-sm">
@@ -58,7 +59,7 @@ export function EditorShortcutsDialog({
                             className="flex items-center justify-between gap-4 py-2.5"
                         >
                             <dt className="text-foreground">
-                                {shortcut.label}
+                                {t(shortcut.label)}
                             </dt>
                             <dd className="flex shrink-0 items-center gap-1">
                                 {shortcut.keys.map((key) => (

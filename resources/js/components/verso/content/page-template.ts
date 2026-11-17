@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import type { SearchableOption } from '@/lib/option-search';
 import type { PageTemplateOption } from '@/types';
 
@@ -10,7 +11,7 @@ export function templateOptions(
     current: string,
 ): SearchableOption[] {
     const options: SearchableOption[] = [
-        { value: DEFAULT_TEMPLATE, label: 'Default template' },
+        { value: DEFAULT_TEMPLATE, label: t('Default template') },
         ...templates.map((template) => ({
             value: template.value,
             label: template.label,
@@ -22,7 +23,7 @@ export function templateOptions(
         options.push({
             value: current,
             label: current,
-            description: 'Not in the active theme',
+            description: t('Not in the active theme'),
         });
     }
 

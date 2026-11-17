@@ -23,7 +23,7 @@ class EntryRevisionController extends Controller
 
         $restoreRevision->handle($entry, $revision, $user);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Revision restored.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Revision restored.')]);
 
         return to_route('admin.entries.edit', ['contentType' => $contentType->name, 'entry' => $entry->id]);
     }

@@ -13,6 +13,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { inlineLabel } from '@/components/verso/content/inline-label';
 import { Pagination } from '@/components/verso/content/pagination';
 import {
     DataTable,
@@ -22,6 +23,7 @@ import {
     SearchableSelect,
 } from '@/components/verso/ui';
 import type { DataTableColumn, RowAction } from '@/components/verso/ui';
+import { formatNumber, t } from '@/lib/i18n';
 import { destroy, index, store, update } from '@/routes/admin/terms';
 import type { Paginated, TaxonomyInfo, Term } from '@/types';
 
@@ -69,7 +71,7 @@ export default function TermsIndex({
     };
 
     const remove = (term: Term) => {
-        if (window.confirm(`Delete "${term.name}"?`)) {
+        if (window.confirm(t('Delete “{name}”?', { name: term.name }))) {
             router.delete(
                 destroy.url({ taxonomy: taxonomy.name, term: term.id }),
                 { preserveScroll: true },
@@ -77,13 +79,14 @@ export default function TermsIndex({
         }
     };
 
-    const singular = taxonomy.label.toLowerCase();
-    const plural = taxonomy.pluralLabel.toLowerCase();
+    const singular = inlineLabel(taxonomy.label);
+    const plural = inlineLabel(taxonomy.pluralLabel);
+    const addLabel = t('Add {type}', { type: singular });
 
     const columns: DataTableColumn<Term>[] = [
         {
             key: 'name',
-            header: 'Name',
+            header: t('Name'),
             primary: true,
             className: 'max-w-0 w-full',
             cell: (term) => (
@@ -98,7 +101,7 @@ export default function TermsIndex({
         },
         {
             key: 'slug',
-            header: 'Slug',
+            header: t('Slug'),
             className: 'whitespace-nowrap text-muted-foreground',
             cell: (term) => term.slug,
         },
@@ -106,12 +109,12 @@ export default function TermsIndex({
             ? [
                   {
                       key: 'parent',
-                      header: 'Parent',
+                      header: t('Parent'),
                       className: 'whitespace-nowrap',
                       cell: (term: Term) =>
                           parentName(term.parent_id) || (
                               <span className="text-muted-foreground">
-                                  None
+                                  {t('None')}
                               </span>
                           ),
                   },
@@ -119,15 +122,19 @@ export default function TermsIndex({
             : []),
         {
             key: 'entries',
-            header: 'Entries',
+            header: t('Entries'),
             className: 'whitespace-nowrap md:text-end',
-            cell: (term) => term.entries_count ?? 0,
+            cell: (term) => formatNumber(term.entries_count ?? 0),
         },
     ];
 
     const rowActions = (term: Term): RowAction[] => [
-        { label: 'Edit', onSelect: () => setEditing(term) },
-        { label: 'Delete', onSelect: () => remove(term), destructive: true },
+        { label: t('Edit'), onSelect: () => setEditing(term) },
+        {
+            label: t('Delete'),
+            onSelect: () => remove(term),
+            destructive: true,
+        },
     ];
 
     return (
@@ -136,12 +143,14 @@ export default function TermsIndex({
             <PageHeader
                 icon={taxonomy.icon}
                 title={taxonomy.pluralLabel}
-                description={`Group your entries with ${plural}.`}
+                description={t('Group your entries with {type}.', {
+                    type: plural,
+                })}
             />
 
             <div className="grid gap-6 @3xl/page:grid-cols-[minmax(0,1fr)_clamp(20rem,24cqi,30rem)] @3xl/page:items-start">
                 <SectionCard
-                    title={`Add ${singular}`}
+                    title={addLabel}
                     className="@3xl/page:sticky @3xl/page:top-20 @3xl/page:order-last"
                 >
                     <TermFormFields
@@ -157,13 +166,13 @@ export default function TermsIndex({
                         role="search"
                         className="relative w-full sm:max-w-72"
                     >
-                        <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             type="search"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
-                            placeholder={`Search ${plural}`}
-                            aria-label={`Search ${plural}`}
+                            placeholder={t('Search {type}', { type: plural })}
+                            aria-label={t('Search {type}', { type: plural })}
                             className="ps-9"
                         />
                     </form>
@@ -180,8 +189,11 @@ export default function TermsIndex({
                                 icon={taxonomy.icon}
                                 title={
                                     filters.search
-                                        ? `No ${plural} match “${filters.search}”.`
-                                        : `No ${plural} yet.`
+                                        ? t('No {type} match “{search}”.', {
+                                              type: plural,
+                                              search: filters.search,
+                                          })
+                                        : t('No {type} yet.', { type: plural })
                                 }
                                 action={
                                     !filters.search && (
@@ -190,7 +202,7 @@ export default function TermsIndex({
                                             onClick={focusNewTerm}
                                         >
                                             <Plus />
-                                            Add {singular}
+                                            {addLabel}
                                         </Button>
                                     )
                                 }
@@ -208,7 +220,9 @@ export default function TermsIndex({
             >
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Edit {singular}</DialogTitle>
+                        <DialogTitle>
+                            {t('Edit {type}', { type: singular })}
+                        </DialogTitle>
                     </DialogHeader>
                     {editing && (
                         <TermFormFields
@@ -249,7 +263,7 @@ function TermFormFields({
     const prefix = term ? `term-${term.id}` : NEW_TERM_PREFIX;
     const parentOptions = useMemo(
         () => [
-            { value: NO_PARENT, label: 'No parent' },
+            { value: NO_PARENT, label: t('No parent') },
             ...parents.map((parent) => ({
                 value: String(parent.id),
                 label: parent.name,
@@ -285,7 +299,7 @@ function TermFormFields({
     return (
         <form onSubmit={submit} className="grid gap-4">
             <div className="grid gap-2">
-                <Label htmlFor={`${prefix}-name`}>Name</Label>
+                <Label htmlFor={`${prefix}-name`}>{t('Name')}</Label>
                 <Input
                     id={`${prefix}-name`}
                     value={data.name}
@@ -295,32 +309,34 @@ function TermFormFields({
                 <InputError message={errors.name} />
             </div>
             <div className="grid gap-2">
-                <Label htmlFor={`${prefix}-slug`}>Slug</Label>
+                <Label htmlFor={`${prefix}-slug`}>{t('Slug')}</Label>
                 <Input
                     id={`${prefix}-slug`}
                     value={data.slug}
                     onChange={(event) => setData('slug', event.target.value)}
-                    placeholder="Made from the name when empty"
+                    placeholder={t('Made from the name when empty')}
                 />
                 <InputError message={errors.slug} />
             </div>
             {taxonomy.hierarchical && (
                 <div className="grid gap-2">
-                    <Label htmlFor={`${prefix}-parent`}>Parent</Label>
+                    <Label htmlFor={`${prefix}-parent`}>{t('Parent')}</Label>
                     <SearchableSelect
                         id={`${prefix}-parent`}
                         value={data.parent_id}
                         onValueChange={(value) => setData('parent_id', value)}
                         options={parentOptions}
-                        searchPlaceholder="Search terms"
-                        emptyText="No term matches."
+                        searchPlaceholder={t('Search terms')}
+                        emptyText={t('No term matches.')}
                         aria-invalid={Boolean(errors.parent_id)}
                     />
                     <InputError message={errors.parent_id} />
                 </div>
             )}
             <div className="grid gap-2">
-                <Label htmlFor={`${prefix}-description`}>Description</Label>
+                <Label htmlFor={`${prefix}-description`}>
+                    {t('Description')}
+                </Label>
                 <Textarea
                     id={`${prefix}-description`}
                     value={data.description}
@@ -332,7 +348,9 @@ function TermFormFields({
                 <InputError message={errors.description} />
             </div>
             <Button type="submit" disabled={processing}>
-                {term ? 'Save' : `Add ${taxonomy.label.toLowerCase()}`}
+                {term
+                    ? t('Save')
+                    : t('Add {type}', { type: inlineLabel(taxonomy.label) })}
             </Button>
         </form>
     );
