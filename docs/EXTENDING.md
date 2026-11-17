@@ -263,6 +263,12 @@ app(EmbedInvalidator::class)->changed('form', $oldSlug, $form->slug);
 
 Themes can run shortcodes in plain text settings with `@shortcodes($themeSettings['footer_text'], 'footer')`.
 
+## Site Editor blocks and menu locations
+
+- Site blocks (logo, menu, search, footer links...) implement the plugin block contracts and are listed in `App\Verso\Site\Blocks\SiteBlockRegistry`. A plugin adds one for the Site Editor with `app(SiteBlockRegistry::class)->register($block)` plus `app(BlockRegistry::class)->register(new PluginBlockAdapter($block))` so it can be saved and rendered.
+- Every block can carry `attrs.design` (responsive style options, see ARCHITECTURE.md) and, for admins, `attrs.customCss`. Block renderers do not handle them; `BlockRenderer` adds the scoped class.
+- A plugin adds a menu location with `app(MenuLocations::class)->register('shop', 'Shop menu')`.
+
 ## Testing
 
 - PHP: `Filters::add(...)` in a test, then call the page or the filter class. `Tests\Support\SharedSlots::item($response, AdminSlot::DashboardWidgets, 'key')` reads a shared slot item.
