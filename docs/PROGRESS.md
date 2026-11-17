@@ -108,7 +108,7 @@ Smoke test in a browser (screenshots `phase3-*` in `.verso-state/screenshots`): 
 
 ## What remains
 
-- The GitHub Actions workflow has not run on GitHub yet; the first push of main starts it.
+- The GitHub Actions workflow has not run yet: the first run on main (17 Nov 2026) was refused by GitHub because of the account billing or spending limit, so the CI badge shows failing. Fix the billing in the GitHub settings and re-run the workflow.
 - Analytics records shop paths such as `/checkout/orders/<uuid>` (the order token) as page views. Shop and other private paths should be left out of the beacon.
 - Plugin config is loaded with `mergeConfigFrom`, which Laravel skips when the config is cached, so `php artisan config:cache` leaves plugin config empty.
 - The shop has no job to cancel old pending Stripe orders (their stock stays reserved), no product categories, and uses `manage_settings` for orders.
