@@ -234,6 +234,7 @@ The admin must look elegant and calm, in the style of the Cloudflare dashboard. 
 ## Quality rules
 
 - Lots of tests. Every action, model method, controller, command and renderer has Pest tests. Feature tests for every admin page and public route. Use realistic data (real-looking titles, names and text), never "foo" or "test".
+- Frontend work (HTML, CSS, client side JS and React, Blade themes) follows Modern Web Guidance. Before building a UI pattern, run `npx -y modern-web-guidance@latest search "<2-5 word capability>" --skill-version 2026_11_10-47b4c80e`, then `retrieve "<id>"` and apply the guide. Browser support policy: Baseline Widely available features are used freely; newer features only with the fallback the guide recommends. Run `npx -y modern-web-guidance@latest legacy-scan resources themes plugins` before finishing frontend changes.
 - Brief code comments in simple English (B1 level). One short line per class and per non-obvious method. No long docblocks.
 - `php artisan test`, `vendor/bin/pint --test`, `vendor/bin/phpstan analyse --memory-limit=1G` and `npm run types:check` must pass.
 - Tests in `tests/Feature`, `tests/Unit/Core` and `tests/Unit/Content` boot Laravel with `RefreshDatabase`. Add your `tests/Unit/<Module>` folder to `tests/Pest.php` if it needs Laravel. Vite is disabled in tests.
