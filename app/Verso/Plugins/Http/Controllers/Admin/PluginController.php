@@ -32,7 +32,7 @@ class PluginController extends Controller
                 'removable' => $installer->removalProblem(ExtensionKind::Plugin, $plugin->slug) === null,
                 'risk' => $risks[$plugin->slug] ?? null,
             ], $plugins->all()),
-            'capabilities' => $this->capabilityLabels(),
+            'capabilities' => Capability::labels(),
             'versoVersion' => (string) config('verso.version'),
         ]);
     }
@@ -49,7 +49,7 @@ class PluginController extends Controller
                 'network' => $found->manifest !== null ? $found->manifest->network : [],
             ],
             'verification' => PluginVerification::latestFor($found->slug)?->toReportArray(),
-            'capabilities' => $this->capabilityLabels(),
+            'capabilities' => Capability::labels(),
             'versoVersion' => (string) config('verso.version'),
         ]);
     }
@@ -97,17 +97,6 @@ class PluginController extends Controller
             ->get(['slug', 'risk'])
             ->mapWithKeys(fn (PluginVerification $verification): array => [$verification->slug => $verification->risk->value])
             ->all();
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    protected function capabilityLabels(): array
-    {
-        return array_combine(
-            array_column(Capability::cases(), 'value'),
-            array_map(fn (Capability $capability): string => ucfirst(str_replace('_', ' ', $capability->value)), Capability::cases()),
-        );
     }
 
     public function disable(DisablePlugin $disablePlugin, string $plugin): RedirectResponse

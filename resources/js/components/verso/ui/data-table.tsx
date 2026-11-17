@@ -25,6 +25,7 @@ type Props<T, K extends Key> = {
     columns: DataTableColumn<T>[];
     rowKey: (row: T) => K;
     rowActions?: (row: T) => RowAction[];
+    rowLabel?: (row: T) => string;
     selection?: Selection<T, K>;
     empty?: ReactNode;
     caption?: string;
@@ -37,6 +38,7 @@ export function DataTable<T, K extends Key>({
     columns,
     rowKey,
     rowActions,
+    rowLabel,
     selection,
     empty,
     caption,
@@ -69,6 +71,9 @@ export function DataTable<T, K extends Key>({
             </div>
         );
     }
+
+    const actionsLabel = (row: T) =>
+        rowLabel ? `Actions for ${rowLabel(row)}` : undefined;
 
     const primary = columns.find((column) => column.primary) ?? columns[0];
     const secondary = columns.filter(
@@ -155,7 +160,10 @@ export function DataTable<T, K extends Key>({
                                 ))}
                                 {rowActions && (
                                     <td className="px-2 py-1.5 text-right align-middle">
-                                        <RowActions actions={rowActions(row)} />
+                                        <RowActions
+                                            actions={rowActions(row)}
+                                            label={actionsLabel(row)}
+                                        />
                                     </td>
                                 )}
                             </tr>
@@ -219,7 +227,10 @@ export function DataTable<T, K extends Key>({
                             </div>
                             {rowActions && (
                                 <div className="-my-2 -mr-2 shrink-0">
-                                    <RowActions actions={rowActions(row)} />
+                                    <RowActions
+                                        actions={rowActions(row)}
+                                        label={actionsLabel(row)}
+                                    />
                                 </div>
                             )}
                         </li>

@@ -125,6 +125,7 @@ export default function CampaignsIndex({
                 columns={columns}
                 rowKey={(row) => row.id}
                 caption="Campaigns"
+                rowLabel={(row) => row.subject}
                 rowActions={(row) => [
                     {
                         label: row.status === 'draft' ? 'Edit' : 'View stats',

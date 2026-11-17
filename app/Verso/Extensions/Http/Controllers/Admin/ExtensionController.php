@@ -106,7 +106,7 @@ class ExtensionController extends Controller
 
         return Inertia::render('admin/extensions/review', [
             'staged' => $staged->toArray(),
-            'capabilities' => $this->capabilityLabels(),
+            'capabilities' => Capability::labels(),
             'verification' => $verification?->toReportArray(),
             'blockHighRisk' => $settings->blocksHighRisk(),
         ]);
@@ -212,17 +212,6 @@ class ExtensionController extends Controller
                 'installedVersion' => $installer->installedVersion($entry->kind, $entry->slug),
             ], $entries),
         ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    protected function capabilityLabels(): array
-    {
-        return array_combine(
-            array_column(Capability::cases(), 'value'),
-            array_map(fn (Capability $capability): string => ucfirst(str_replace('_', ' ', $capability->value)), Capability::cases()),
-        );
     }
 
     protected function failed(string $message): RedirectResponse

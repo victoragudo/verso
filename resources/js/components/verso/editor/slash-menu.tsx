@@ -17,7 +17,7 @@ export function SlashMenu({
 }: SlashMenuProps) {
     if (items.length === 0) {
         return (
-            <div className="absolute top-full left-0 z-30 mt-1 w-72 rounded-lg border border-zinc-200 bg-white p-3 text-sm text-zinc-500 shadow-xs dark:border-zinc-800 dark:bg-zinc-950">
+            <div className="absolute top-full left-0 z-30 mt-1 w-72 rounded-lg border border-zinc-200 bg-white p-3 text-sm text-muted-foreground shadow-xs dark:border-zinc-800 dark:bg-zinc-950">
                 No matching blocks
             </div>
         );
@@ -55,7 +55,7 @@ export function SlashMenu({
                             <span className="block text-sm font-medium text-zinc-900 dark:text-zinc-100">
                                 {item.label}
                             </span>
-                            <span className="block truncate text-xs text-zinc-500">
+                            <span className="block truncate text-xs text-muted-foreground">
                                 {item.description}
                             </span>
                         </span>

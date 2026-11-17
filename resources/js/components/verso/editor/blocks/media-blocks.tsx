@@ -75,7 +75,7 @@ function MediaEmptyState({
 
     return (
         <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-zinc-300 px-4 py-6 text-center dark:border-zinc-700">
-            <Icon className="size-6 text-zinc-400" />
+            <Icon className="size-6 text-muted-foreground" />
             <Button type="button" variant="outline" size="sm" onClick={onPick}>
                 Choose from the media library
             </Button>
@@ -270,7 +270,7 @@ export function GalleryBlockFields({ block, onChange }: BlockFieldProps) {
                     <button
                         type="button"
                         onClick={() => setPicking(true)}
-                        className="flex aspect-square min-h-10 items-center justify-center rounded-md border border-dashed border-zinc-300 text-zinc-500 hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
+                        className="flex aspect-square min-h-10 items-center justify-center rounded-md border border-dashed border-zinc-300 text-muted-foreground hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
                     >
                         <Plus className="size-5" />
                         <span className="sr-only">Add an image</span>

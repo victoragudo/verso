@@ -73,6 +73,16 @@ function nextSibling(items: FlatMenuItem[], index: number): number {
         : -1;
 }
 
+// True when the item has a sibling above it to swap with.
+export function canMoveUp(items: FlatMenuItem[], index: number): boolean {
+    return previousSibling(items, index) >= 0;
+}
+
+// True when the item has a sibling below it to swap with.
+export function canMoveDown(items: FlatMenuItem[], index: number): boolean {
+    return nextSibling(items, index) >= 0;
+}
+
 // Moves an item, with its sub items, above its previous sibling.
 export function moveUp(items: FlatMenuItem[], index: number): FlatMenuItem[] {
     const target = previousSibling(items, index);

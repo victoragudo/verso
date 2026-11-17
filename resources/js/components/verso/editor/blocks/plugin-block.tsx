@@ -30,7 +30,7 @@ export function PluginBlockFields({
 }: PluginBlockFieldsProps) {
     if (fields.length === 0) {
         return (
-            <p className="text-sm text-zinc-500">
+            <p className="text-sm text-muted-foreground">
                 This block has no settings. It is filled in on the site.
             </p>
         );
@@ -79,7 +79,7 @@ function PluginField({
     onChange: (value: unknown) => void;
 }) {
     const help = field.help ? (
-        <p className="text-xs text-zinc-500">{field.help}</p>
+        <p className="text-xs text-muted-foreground">{field.help}</p>
     ) : null;
 
     if (field.type === 'toggle') {

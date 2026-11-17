@@ -48,8 +48,14 @@ type Props = {
 const EVERYONE = 'everyone';
 const FORM_ID = 'campaign-form';
 
+// The key gives a fresh form when "create" redirects to "edit", because
+// Inertia keeps the same page component.
+export default function CampaignEdit(props: Props) {
+    return <CampaignEditor key={props.campaign?.id ?? 'new'} {...props} />;
+}
+
 // Writes a campaign with the block editor, then sends a test or the real thing.
-export default function CampaignEdit({
+function CampaignEditor({
     campaign,
     defaults,
     lists,
@@ -273,7 +279,7 @@ export default function CampaignEdit({
                                     <Button
                                         type="button"
                                         variant="ghost"
-                                        className="text-destructive"
+                                        className="text-destructive-foreground"
                                         onClick={() => {
                                             if (
                                                 urls.destroy &&

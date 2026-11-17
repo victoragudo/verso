@@ -26,6 +26,7 @@ it('lists plugins with their permissions and problems', function () {
             ->where('plugins.0.status', 'invalid')
             ->has('plugins.0.problems', 1)
             ->where('capabilities.manage_terms', 'Manage terms')
+            ->where('capabilities', fn ($labels) => $labels['ai.use'] === 'Use the AI assistant')
             ->where('versoVersion', config('verso.version'))
         );
 });
