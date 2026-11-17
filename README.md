@@ -23,7 +23,7 @@ Verso is a free and open source content management system built on Laravel 13. I
 - PHP 8.4 or newer (the HTML sanitizer uses the PHP 8.4 HTML5 parser) with the `gd` or `imagick`, `pdo`, `mbstring`, `xml` and `fileinfo` extensions.
 - Composer 2.
 - Node.js 22 or newer and npm, to build the admin.
-- SQLite (default), MySQL 8 or PostgreSQL 15.
+- SQLite (default), MySQL 8.4 or PostgreSQL 17. See [Databases](#databases).
 
 Verso runs on ordinary PHP-FPM hosting. Octane is optional.
 
@@ -56,7 +56,28 @@ or upload the file at **Admin > Import**.
 
 Every operational value lives in `config/verso.php` and can be changed with an environment variable. `.env.example` lists all of them with their defaults. Site level options (name, tagline, locale, posts per page, front page, comments, robots.txt) are edited in **Admin > Settings**.
 
-## Development
+## Databases
+
+SQLite is the default and needs no server. To use MySQL or PostgreSQL, set the connection in `.env` and run the migrations:
+
+```dotenv
+DB_CONNECTION=mysql   # or pgsql
+DB_HOST=127.0.0.1
+DB_PORT=3306          # 5432 for pgsql
+DB_DATABASE=verso
+DB_USERNAME=verso
+DB_PASSWORD=secret
+```
+
+CI runs the whole test suite on SQLite, MySQL 8.4 and PostgreSQL 17 with PHP 8.4 and 8.5. The `DB_*` variables also choose the database for `php artisan test`. To run the suite on MySQL and PostgreSQL locally, with Docker installed:
+
+```bash
+scripts/test-databases.sh            # both
+scripts/test-databases.sh pgsql      # only PostgreSQL
+```
+
+The script starts temporary containers on free ports (`VERSO_TEST_MYSQL_PORT`, `VERSO_TEST_PGSQL_PORT`) and removes them at the end. The test database user must be able to create databases, because parallel tests use one database per process.
+
 
 ```bash
 composer run dev
@@ -84,7 +105,7 @@ npm run types:check
 npm run build
 ```
 
-All five must pass before a change is merged.
+All five must pass before a change is merged. Code that queries the database must also pass on MySQL and PostgreSQL (see [Databases](#databases)).
 
 ## Roadmap
 
