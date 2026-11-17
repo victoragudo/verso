@@ -94,8 +94,8 @@ export default function UpdatesIndex(props: Props) {
 
             {running && <LivePoll interval={props.pollInterval} />}
 
-            <div className="grid gap-4 lg:grid-cols-3">
-                <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
+            <div className="grid items-start gap-4 @3xl/page:grid-cols-[minmax(0,1fr)_clamp(20rem,28cqi,32rem)]">
+                <div className="flex min-w-0 flex-col gap-4">
                     <VersionCard {...props} formatDate={formatDate} />
 
                     {props.activeUpdate && (

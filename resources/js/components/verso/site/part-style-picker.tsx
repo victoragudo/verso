@@ -54,7 +54,7 @@ export function PartStylePicker({ styles, previewUrl }: Props) {
                 </Button>
             }
         >
-            <div className="grid gap-6 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+            <div className="grid gap-6 @4xl/page:grid-cols-[clamp(20rem,22cqi,28rem)_minmax(0,1fr)]">
                 <div className="grid content-start gap-6">
                     {styles.map((style) => (
                         <fieldset key={style.name} className="grid gap-3">

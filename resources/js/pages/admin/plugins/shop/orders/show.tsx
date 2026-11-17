@@ -82,7 +82,7 @@ export default function ShopOrderShow({
                 }
             />
 
-            <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <div className="grid items-start gap-4 form-width @3xl/page:grid-cols-[minmax(0,1fr)_clamp(20rem,24cqi,30rem)]">
                 <div className="flex min-w-0 flex-col gap-4">
                     <SectionCard
                         title="Items"

@@ -232,7 +232,7 @@ export default function SubmissionsIndex({
                     }))}
                 />
 
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[14rem_12rem_minmax(0,1fr)]">
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[14rem_12rem_minmax(0,40rem)]">
                     <div className="grid gap-1.5">
                         <Label htmlFor="filter-form">Form</Label>
                         <SearchableSelect

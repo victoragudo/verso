@@ -141,7 +141,7 @@ export default function RedirectsIndex({
                 }
             />
 
-            <div className="grid items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
+            <div className="grid items-start gap-4 @3xl/page:grid-cols-[clamp(20rem,22cqi,28rem)_minmax(0,1fr)]">
                 <SectionCard
                     title="Add redirect"
                     description="Saving an existing path replaces its target."

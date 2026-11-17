@@ -78,7 +78,7 @@ export default function PluginShow({
                 }
             />
 
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="grid gap-4 @3xl/page:grid-cols-[minmax(0,1fr)_clamp(20rem,24cqi,30rem)]">
                 <div className="min-w-0">
                     {verification ? (
                         <VerificationReportCard

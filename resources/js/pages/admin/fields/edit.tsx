@@ -137,7 +137,7 @@ export default function FieldGroupEdit({
             <form
                 id={FORM_ID}
                 onSubmit={submit}
-                className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]"
+                className="grid items-start gap-6 form-width @3xl/page:grid-cols-[minmax(0,1fr)_clamp(20rem,24cqi,30rem)]"
             >
                 <div className="grid min-w-0 gap-4">
                     <SectionCard title="Fields" icon="fields">
