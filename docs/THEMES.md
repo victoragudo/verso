@@ -47,7 +47,8 @@ Every view is loaded through the `theme::` namespace, like `@extends('theme::lay
 | --- | --- |
 | `parent` | Slug of the parent theme. Optional. |
 | `templates` | Page templates, keyed by name (see below). Optional. |
-| `settings` | Customizer fields (see the theme customizer section in `ARCHITECTURE.md`). Optional. |
+| `settings` | Customizer fields (see the theme customizer section in `ARCHITECTURE.md`). Size and length fields take any CSS unit. Optional. |
+| `editor` | Limits of the block editor: `blocks`, `colors`, `fonts`, `spacing` (size suggestions) and `units` (the units every length input offers, like `["px", "rem", "%"]`). See `EXTENDING.md`. Optional. |
 
 ## Child themes
 

@@ -2,6 +2,8 @@
 
 namespace App\Verso\Theme\Styles;
 
+use App\Verso\Core\Css\CssValueParser;
+use App\Verso\Core\Css\CssValueRule;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Theme\Customizer\ThemeCustomizer;
 use App\Verso\Theme\Customizer\ThemeSettingType;
@@ -21,14 +23,14 @@ class GlobalStyles
 
     protected const KEY = '/^[a-z][a-z0-9-]{0,40}$/';
 
-    protected const LENGTH = '/^(0|\d{1,4}(\.\d{1,3})?(px|rem|em|%|ch|vw))$/';
-
     protected const HEX = '/^#([0-9a-f]{3}|[0-9a-f]{6})$/i';
 
     protected const CSS_VAR = '/^--[a-z][a-z0-9-]{0,59}$/';
 
     /** @var array<string, string> values shown in this request only, by "group.key" */
     protected array $previews = [];
+
+    protected CssValueParser $parser;
 
     /**
      * @param  array<string, string>  $fontStacks  font key => CSS font stack, the safe self-hosted list
@@ -37,7 +39,9 @@ class GlobalStyles
         protected Settings $settings,
         protected ThemeCustomizer $customizer,
         protected array $fontStacks,
-    ) {}
+    ) {
+        $this->parser = new CssValueParser;
+    }
 
     /**
      * The tokens of a theme by "group.key".
@@ -59,7 +63,9 @@ class GlobalStyles
                 $setting = is_string($config['setting'] ?? null) && isset($fields[$config['setting']]) ? $config['setting'] : null;
                 $default = $setting !== null ? $this->fromField($theme, $setting, $fields[$setting]->default) : $config['default'] ?? null;
 
-                if (! is_string($default) || ! $this->accepts($kind, $default)) {
+                $default = is_string($default) ? $this->clean($kind, $default) : null;
+
+                if ($default === null) {
                     continue;
                 }
 
@@ -98,7 +104,7 @@ class GlobalStyles
                 : ($saved[$id] ?? null);
             $value = $this->previews[$id] ?? $value;
 
-            $values[$id] = is_string($value) && $this->accepts($token['kind'], $value) ? $value : $token['default'];
+            $values[$id] = (is_string($value) ? $this->clean($token['kind'], $value) : null) ?? $token['default'];
         }
 
         return $values;
@@ -124,7 +130,9 @@ class GlobalStyles
                 continue;
             }
 
-            if (! is_string($value) || ! $this->accepts($token['kind'], $value)) {
+            $value = is_string($value) ? $this->clean($token['kind'], $value) : null;
+
+            if ($value === null) {
                 $rejected[] = (string) $id;
 
                 continue;
@@ -183,7 +191,9 @@ class GlobalStyles
         foreach ($values as $id => $value) {
             $token = is_string($id) ? $tokens[$id] ?? null : null;
 
-            if ($token !== null && is_string($value) && $this->accepts($token['kind'], $value)) {
+            $value = $token !== null && is_string($value) ? $this->clean($token['kind'], $value) : null;
+
+            if ($token !== null && $value !== null) {
                 $this->previews[$id] = $value;
 
                 if ($token['setting'] !== null) {
@@ -216,11 +226,23 @@ class GlobalStyles
 
     public function accepts(string $kind, string $value): bool
     {
+        return $this->clean($kind, $value) !== null;
+    }
+
+    // The value in its clean form, like "clamp(1rem, 2vw, 3rem)", or null when it is not allowed.
+    public function clean(string $kind, string $value): ?string
+    {
         return match ($kind) {
-            'color' => preg_match(self::HEX, $value) === 1,
-            'font' => isset($this->fontStacks[$value]),
-            default => preg_match(self::LENGTH, $value) === 1,
+            'color' => preg_match(self::HEX, $value) === 1 ? $value : null,
+            'font' => isset($this->fontStacks[$value]) ? $value : null,
+            default => $this->parser->normalize($value, $this->rule()),
         };
+    }
+
+    // Size tokens take any CSS length or custom value, but no negative numbers.
+    public function rule(): CssValueRule
+    {
+        return new CssValueRule(negative: false);
     }
 
     protected function cssValue(string $kind, string $value): string
@@ -240,17 +262,17 @@ class GlobalStyles
 
         return match ($field->type) {
             ThemeSettingType::Color, ThemeSettingType::Font => is_string($value) ? $value : null,
-            ThemeSettingType::Size => is_int($value) ? $value.($unit ?? $field->unit) : null,
+            ThemeSettingType::Size, ThemeSettingType::Length => is_int($value) ? $value.($unit ?? $field->unit) : (is_string($value) ? $value : null),
             default => null,
         };
     }
 
-    // A token value as a customizer value: sizes lose their unit.
+    // A token value as a customizer value. A size in the unit of the field is stored as a number, like before.
     protected function toField(Theme $theme, string $setting, string $value): mixed
     {
         $field = $this->customizer->schema($theme)->fields[$setting];
 
-        return $field->type === ThemeSettingType::Size ? (int) round((float) $value) : $value;
+        return $field->isLength() ? $field->cast($value) : $value;
     }
 
     /**

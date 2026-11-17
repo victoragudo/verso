@@ -14,6 +14,13 @@ export {
 export type { ColumnDefault, Density, ListViewState } from './list-view';
 export { FilterTabs } from './filter-tabs';
 export type { FilterTab } from './filter-tabs';
+export {
+    composeLength,
+    LengthInput,
+    unitName,
+    unitOptions,
+} from './length-input';
+export type { LengthInputProps } from './length-input';
 export { ListCell, listCellClass } from './list-cell';
 export type { ServerListColumn } from './list-cell';
 export { NoticeBanner } from './notice-banner';

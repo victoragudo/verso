@@ -1,5 +1,6 @@
 <?php
 
+use App\Verso\Core\Css\CssValueRule;
 use App\Verso\Editor\Rules\SafeUrl;
 use App\Verso\Plugins\Blocks\BlockField;
 use App\Verso\Plugins\Enums\BlockFieldType;
@@ -58,6 +59,20 @@ it('accepts booleans in toggle fields', function () {
         ->and(fieldAccepts($field, 'maybe'))->toBeFalse();
 });
 
+it('checks length fields as CSS sizes', function () {
+    $field = new BlockField('gap', 'Gap', BlockFieldType::Length, '1rem', value: new CssValueRule(units: ['px', 'rem'], negative: false));
+
+    expect(fieldAccepts($field, '1.5rem'))->toBeTrue()
+        ->and(fieldAccepts($field, 24))->toBeTrue()
+        ->and(fieldAccepts($field, 'clamp(1rem, 4px + 1rem, 2rem)'))->toBeTrue()
+        ->and(fieldAccepts($field, '2em'))->toBeFalse()
+        ->and(fieldAccepts($field, '-1rem'))->toBeFalse()
+        ->and(fieldAccepts($field, '1rem; color: red'))->toBeFalse()
+        ->and($field->css(24))->toBe('24px')
+        ->and($field->toArray()['value']['units'])->toBe(['px', 'rem'])
+        ->and((new BlockField('note', 'Note'))->css('1rem'))->toBeNull();
+});
+
 it('turns the field into the shape the editor reads', function () {
     $field = new BlockField('size', 'Size', BlockFieldType::Select, default: 'small', options: ['small' => 'Small', 'large' => 'Large'], help: 'How big the map is.');
 
@@ -72,6 +87,7 @@ it('turns the field into the shape the editor reads', function () {
         'min' => null,
         'max' => null,
         'searchable' => false,
+        'value' => null,
     ]);
 });
 

@@ -2,15 +2,23 @@
 
 namespace App\Verso\Editor\Builder;
 
+use App\Verso\Core\Css\CssValueRule;
 use App\Verso\Editor\Styles\BlockStyleSchema;
 use InvalidArgumentException;
 
 // One style option of the Styles panel, like "spacing.padding.top".
 // The path is where the value lives in attrs.design. The kind says which values are safe.
+// Size kinds (length, angle, time) also carry a value rule: the units, keywords and plain numbers they accept.
 final readonly class StyleProperty
 {
     // Value kinds that need no fixed list of words.
-    public const array FREE_KINDS = ['length', 'color', 'overlay', 'number', 'weight', 'columns', 'sticky', 'hidden', 'token'];
+    public const array FREE_KINDS = ['length', 'angle', 'time', 'color', 'overlay', 'number', 'weight', 'columns', 'sticky', 'hidden', 'token'];
+
+    // Kinds checked by a value rule (App\Verso\Core\Css\CssValueRule).
+    public const array VALUE_KINDS = ['length', 'angle', 'time'];
+
+    // Units, keywords and numbers a size value accepts. Null for kinds that are not sizes.
+    public ?CssValueRule $value;
 
     // Allowed CSS property names: lower case words joined by dashes.
     protected const string CSS_PROPERTY = '/^-?[a-z]+(-[a-z]+)*$/';
@@ -25,6 +33,7 @@ final readonly class StyleProperty
         public string $label,
         public string $group,
         public string $control,
+        ?CssValueRule $value = null,
     ) {
         if (preg_match(self::PATH, $path) !== 1) {
             throw new InvalidArgumentException("The style path [{$path}] is not valid.");
@@ -37,6 +46,8 @@ final readonly class StyleProperty
         if (! in_array($kind, self::FREE_KINDS, true) && ! isset(BlockStyleSchema::KEYWORDS[$kind])) {
             throw new InvalidArgumentException("The style kind [{$kind}] is unknown.");
         }
+
+        $this->value = in_array($kind, self::VALUE_KINDS, true) ? $value ?? CssValueRule::forProperty($cssProperty, $kind) : null;
     }
 
     // A property for a core option, with the label and control guessed from its path and kind.
@@ -64,7 +75,7 @@ final readonly class StyleProperty
     public static function controlFor(string $kind): string
     {
         return match ($kind) {
-            'length' => 'length',
+            'length', 'angle', 'time' => 'length',
             'color', 'overlay' => 'color',
             'number', 'weight', 'columns' => 'number',
             'sticky', 'hidden' => 'toggle',
@@ -79,7 +90,7 @@ final readonly class StyleProperty
         return array_keys(BlockStyleSchema::KEYWORDS[$this->kind] ?? []);
     }
 
-    /** @return array{path: string, kind: string, css: string, label: string, group: string, control: string, options: list<string>} */
+    /** @return array{path: string, kind: string, css: string, label: string, group: string, control: string, options: list<string>, value: array<string, mixed>|null} */
     public function toArray(): array
     {
         return [
@@ -90,6 +101,7 @@ final readonly class StyleProperty
             'group' => $this->group,
             'control' => $this->control,
             'options' => $this->options(),
+            'value' => $this->value?->toArray(),
         ];
     }
 }

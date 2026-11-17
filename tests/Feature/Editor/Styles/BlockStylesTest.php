@@ -83,7 +83,7 @@ it('gives the same class to the same styles and nothing to blocks without styles
 
     expect($compiler->compile($attrs)?->class)->toBe($compiler->compile($attrs)?->class)
         ->and($compiler->compile([]))->toBeNull()
-        ->and($compiler->compile(['design' => ['size' => ['width' => 'calc(100% + 9px)']]]))->toBeNull();
+        ->and($compiler->compile(['design' => ['size' => ['width' => 'calc(100% + url(x))']]]))->toBeNull();
 });
 
 it('keeps only safe declarations of custom css', function () {

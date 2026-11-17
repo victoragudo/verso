@@ -1,6 +1,9 @@
 <?php
 
 use App\Models\User;
+use App\Verso\Core\Css\CssUnits;
+use App\Verso\Core\Css\CssValueParser;
+use App\Verso\Core\Css\CssValueRule;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Builder\BlockCategory;
@@ -40,7 +43,7 @@ function themeLimits(array $editor): ThemeEditorLimits
     $themes = Mockery::mock(ThemeManager::class);
     $themes->shouldReceive('active')->andReturn(new Theme(slug: 'harbor', name: 'Harbor', path: '/themes/harbor', editor: $editor));
 
-    return new ThemeEditorLimits($themes);
+    return new ThemeEditorLimits($themes, new CssValueParser);
 }
 
 function validationError(array $blocks, ValidBlocks $rule): ?string
@@ -76,6 +79,7 @@ it('registers every core style option with a control', function () {
             'group' => 'spacing',
             'control' => 'length',
             'options' => [],
+            'value' => ['type' => 'length', 'units' => CssUnits::lengths(), 'keywords' => [], 'unitless' => false, 'negative' => false, 'custom' => true],
         ])
         ->and($properties->find('layout.justify')?->control)->toBe('select')
         ->and($properties->find('layout.justify')?->options())->toBe(['start', 'center', 'end', 'between', 'around', 'evenly'])
@@ -98,6 +102,35 @@ it('validates and renders a style property added by a plugin', function () {
     expect($schema->errors(['effects' => ['opacity' => 0.8]]))->toBe([])
         ->and($schema->errors(['effects' => ['opacity' => 9]]))->toBe(['effects.opacity: the value is not allowed.'])
         ->and(app(BlockStyleCompiler::class)->compile(['design' => ['effects' => ['opacity' => 0.8]]])?->css)->toContain('opacity:0.8');
+});
+
+it('gives a plugin size property its own units and keywords', function () {
+    app(StylePropertyRegistry::class)->register(new StyleProperty(
+        path: 'effects.rotate',
+        cssProperty: 'rotate',
+        kind: 'angle',
+        label: 'Rotate',
+        group: 'effects',
+        control: 'length',
+    ));
+    app(StylePropertyRegistry::class)->register(new StyleProperty(
+        path: 'effects.outlineOffset',
+        cssProperty: 'outline-offset',
+        kind: 'length',
+        label: 'Outline offset',
+        group: 'effects',
+        control: 'length',
+        value: new CssValueRule(units: ['px', 'rem'], custom: false),
+    ));
+    $schema = app(BlockStyleSchema::class);
+    $sent = array_column(app(StylePropertyRegistry::class)->toArray(), 'value', 'path');
+
+    expect($sent['effects.rotate']['units'])->toBe(['deg', 'rad', 'grad', 'turn'])
+        ->and($sent['effects.outlineOffset']['units'])->toBe(['px', 'rem'])
+        ->and($schema->errors(['effects' => ['rotate' => '-0.25turn', 'outlineOffset' => '0.5rem']]))->toBe([])
+        ->and($schema->errors(['effects' => ['rotate' => '12px']]))->toBe(['effects.rotate: the value is not allowed.'])
+        ->and($schema->errors(['effects' => ['outlineOffset' => 'calc(1px + 1rem)']]))->toBe(['effects.outlineOffset: the value is not allowed.'])
+        ->and(app(BlockStyleCompiler::class)->compile(['design' => ['effects' => ['rotate' => '45DEG']]])?->css)->toContain('rotate:45deg');
 });
 
 it('refuses unsafe style properties', function (string $path, string $css, string $kind) {
@@ -159,14 +192,16 @@ it('reads the theme editor limits and drops unsafe values', function () {
         'blocks' => ['paragraph', 'heading', '<b>'],
         'colors' => ['#1f6f5c', 'red;', '#fff'],
         'fonts' => ['body', 'heading'],
-        'spacing' => ['1rem', '2rem', 'calc(1px)'],
+        'spacing' => ['1rem', '2rem', 'clamp(1rem, 4cqi, 3rem)', 'url(x)', '-1rem', 'red'],
+        'units' => ['px', 'REM', '%', 'furlong', 'px'],
     ]);
 
     expect($limits->toArray())->toBe([
         'blocks' => ['paragraph', 'heading'],
         'colors' => ['#1f6f5c', '#fff'],
         'fonts' => ['body', 'heading'],
-        'spacing' => ['1rem', '2rem'],
+        'spacing' => ['1rem', '2rem', 'clamp(1rem, 4cqi, 3rem)'],
+        'units' => ['px', 'rem', '%'],
     ])
         ->and(themeLimits([])->blocks())->toBeNull();
 });
@@ -216,7 +251,7 @@ it('builds the editor manifest for a user and content type', function () {
             ['key' => 'mobile', 'maxWidth' => 640],
         ])
         ->and(array_column($manifest['categories'], 'key'))->toContain('layout')
-        ->and($manifest['limits'])->toHaveKeys(['colors', 'fonts', 'spacing']);
+        ->and($manifest['limits'])->toHaveKeys(['colors', 'fonts', 'spacing', 'units']);
 });
 
 it('lets a plugin add an editor feature', function () {

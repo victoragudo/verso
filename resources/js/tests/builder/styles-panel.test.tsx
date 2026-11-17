@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { builder } from '@/builder';
@@ -120,10 +120,11 @@ describe('BlockInspector', () => {
         open('Spacing');
         const input = screen.getByLabelText('Padding top');
 
-        fireEvent.change(input, { target: { value: '12 px' } });
+        fireEvent.change(input, { target: { value: '12 apples' } });
+        fireEvent.blur(input);
         expect(onChange).not.toHaveBeenCalled();
         expect(
-            screen.getByText('Use a size like 16px, 1.5rem or 50%.'),
+            screen.getByText(/Use a size like 16px, 1.5rem or 50%/),
         ).toBeInTheDocument();
         expect(input).toHaveAttribute('aria-invalid', 'true');
 
@@ -135,6 +136,79 @@ describe('BlockInspector', () => {
                 design: { spacing: { padding: { top: '48px' } } },
             },
         });
+    });
+
+    it('adds the picked unit to a typed number and keeps the number when the unit changes', async () => {
+        const onChange = vi.fn();
+        const { rerender } = render(
+            <BlockInspector
+                block={heading}
+                onChange={onChange}
+                editor={manifest}
+            />,
+        );
+        open('Spacing');
+        fireEvent.change(screen.getByLabelText('Padding top'), {
+            target: { value: '3' },
+        });
+
+        expect(onChange).toHaveBeenLastCalledWith({
+            ...heading,
+            attrs: {
+                level: 2,
+                design: { spacing: { padding: { top: '3px' } } },
+            },
+        });
+
+        const saved = onChange.mock.lastCall![0] as Block;
+        rerender(
+            <BlockInspector
+                block={saved}
+                onChange={onChange}
+                editor={manifest}
+            />,
+        );
+        await userEvent.click(
+            screen.getByRole('button', { name: 'Padding top unit' }),
+        );
+        await userEvent.type(
+            screen.getByRole('combobox', { name: 'Search units' }),
+            'dvh{Enter}',
+        );
+
+        expect(onChange).toHaveBeenLastCalledWith({
+            ...heading,
+            attrs: {
+                level: 2,
+                design: { spacing: { padding: { top: '3dvh' } } },
+            },
+        });
+    });
+
+    it('limits the units to the ones the theme allows', async () => {
+        render(
+            <BlockInspector
+                block={heading}
+                onChange={vi.fn()}
+                editor={{
+                    ...manifest,
+                    limits: { ...manifest.limits, units: ['rem', '%'] },
+                }}
+            />,
+        );
+        open('Spacing');
+        await userEvent.click(
+            screen.getByRole('button', { name: 'Padding top unit' }),
+        );
+        const units = within(screen.getByRole('listbox'))
+            .getAllByRole('option')
+            .map((option) => option.textContent);
+
+        expect(units).toEqual([
+            expect.stringContaining('rem'),
+            expect.stringContaining('%'),
+            expect.stringContaining('Custom'),
+        ]);
     });
 
     it('stores a phone only value when the phone size is picked', async () => {

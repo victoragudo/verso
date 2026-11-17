@@ -361,3 +361,24 @@ Still open:
 
 Checks: 4259 Pest tests, pint, phpstan, types:check, 992 Vitest tests, build and legacy-scan pass.
 
+
+## CSS units (feat/css-units)
+
+Status: done
+
+Done:
+
+- One shared check for every size value: `App\Verso\Core\Css\CssValueParser` in PHP and `resources/js/lib/css-value.ts` in TypeScript, with `tests/Fixtures/css-values.json` (unit lists and 130 cases) read by Pest and Vitest. It knows every CSS length unit (absolute, text relative, screen with `sv*`, `lv*`, `dv*`, container, `%`), angle and time units, the keywords `auto`, `fit-content`, `min-content`, `max-content`, `none`, `normal`, plain numbers where allowed, and custom values made of `calc()`, `clamp()`, `min()`, `max()` and `var(--name)` only (200 characters, 6 levels). `url()`, other functions, words, `;`, `{`, `}` and comments are refused. Values are stored as clean strings; old plain numbers on a length read as pixels.
+- `CssValueRule` per property (units, keywords, unitless, negative, custom). Every size `StyleProperty` (kinds `length`, `angle`, `time`) carries one, from `CssValueRule::forProperty()` or given by the plugin, and sends it in the editor manifest. Line height is now a `length` with plain numbers and `normal`. New core options: height, min width, max height, right, bottom and left.
+- `LengthInput` (`resources/js/components/verso/ui/length-input.tsx`): number field plus a searchable unit picker (common units first, groups, keywords, No unit, Custom), keeps the number when the unit changes, arrow keys step per unit with Shift for ten, Escape reverts, errors after leaving the field with `aria-invalid` and `aria-describedby`. `SearchableSelect` got `triggerClassName` and `showSelectedDescription`.
+- Used in the block Styles panel (entries and Site Editor parts), Site Editor size tokens (global styles), theme customizer `size` fields and the new `length` field type (optional `units`, `keywords`, range), block fields of the new `BlockFieldType::Length`, and the logo height. Customizer whole numbers in the field unit stay numbers, so saved data and theme.json files keep working.
+- Theme limit `editor.units` in theme.json narrows every unit picker; `editor.spacing` now takes any safe size.
+- Docs: "CSS sizes and units" in `EXTENDING.md`, block styles and customizer in `ARCHITECTURE.md`, `editor` key in `THEMES.md`. The builder example plugin adds an angle property (`effects.rotate`).
+- Checked in a browser: Styles panel unit picker, Shift+arrow steps, search by plain name ("dynamic height" picks dvh), clamp() in Custom mode, error on `url(x)`, saved and printed on the public page as `padding-top:12dvh;font-size:clamp(1.5rem, 1rem + 2vw, 3rem);line-height:1.15;letter-spacing:-0.02em`. Customizer has no horizontal scroll at 390 px.
+
+Still open:
+
+- `editor.units` only limits the pickers; the server accepts any allowed unit, so a theme switch never breaks saved content.
+- The column block `width` (whole percent, no editor control) and image width and height (pixel sizes of the file) were left as numbers.
+- Custom values are checked for safety and units, not for type mixing (`calc(1px + 1deg)` in a length with angle units off is refused, but `calc(1px * 1px)` is not).
+- In inspector panels narrower than about 19rem the Styles panel shows one size per row.

@@ -4,6 +4,7 @@ use App\Verso\Theme\Customizer\ThemeSettingField;
 use App\Verso\Theme\Customizer\ThemeSettingsSchema;
 use App\Verso\Theme\Customizer\ThemeSettingType;
 use App\Verso\Theme\Theme;
+use Illuminate\Support\Facades\Validator;
 
 // Font keys used by these tests.
 const SAFE_FONTS = ['charter', 'georgia', 'system'];
@@ -94,9 +95,56 @@ it('caps text fields at the configured limit', function () {
 it('builds validation rules under the values key', function () {
     $rules = ThemeSettingsSchema::fromArray(['accent' => ['type' => 'color'], 'width' => ['type' => 'size', 'min' => 1, 'max' => 9]], SAFE_FONTS, 500)->rules();
 
+    $passes = fn (mixed $value): bool => Validator::make(['values' => ['width' => $value]], ['values.width' => $rules['values.width']])->passes();
+
     expect(array_keys($rules))->toBe(['values', 'values.accent', 'values.width'])
-        ->and($rules['values.width'])->toContain('max:9');
+        ->and($passes('9'))->toBeTrue()
+        ->and($passes(12))->toBeFalse()
+        ->and($passes('0.5rem'))->toBeTrue()
+        ->and($passes('url(x)'))->toBeFalse();
 });
+
+it('reads size fields in any CSS unit and keeps old whole numbers', function () {
+    $size = ThemeSettingField::fromArray('layout_width', ['type' => 'size', 'default' => 62, 'min' => 48, 'max' => 80, 'unit' => 'rem', 'css' => '--wide'], SAFE_FONTS, 500);
+
+    expect($size->cast('70'))->toBe(70)
+        ->and($size->cast('70rem'))->toBe(70)
+        ->and($size->cast('72.5'))->toBe('72.5rem')
+        ->and($size->cast('1100PX'))->toBe('1100px')
+        ->and($size->cast('min(90vw, 72rem)'))->toBe('min(90vw, 72rem)')
+        ->and($size->accepts(70))->toBeTrue()
+        ->and($size->accepts(90))->toBeFalse()
+        ->and($size->accepts('90rem'))->toBeFalse()
+        ->and($size->accepts('72.5rem'))->toBeTrue()
+        ->and($size->accepts('1100px'))->toBeTrue()
+        ->and($size->accepts('-2px'))->toBeFalse()
+        ->and($size->accepts('calc(1px); color: red'))->toBeFalse()
+        ->and($size->cssValue('min(90vw, 72rem)', []))->toBe('min(90vw, 72rem)')
+        ->and($size->toArray()['value']['units'])->toContain('px', 'rem', 'dvw', 'cqi');
+});
+
+it('reads length fields with their own units and keywords', function () {
+    $gap = ThemeSettingField::fromArray('card_gap', ['type' => 'length', 'default' => 'clamp(1rem, 3vw, 2rem)', 'units' => ['px', 'rem', 'vw'], 'keywords' => ['normal'], 'css' => '--card-gap'], SAFE_FONTS, 500);
+
+    expect($gap->type)->toBe(ThemeSettingType::Length)
+        ->and($gap->unit)->toBe('px')
+        ->and($gap->range())->toBeNull()
+        ->and($gap->accepts('clamp(1rem, 3vw, 2rem)'))->toBeTrue()
+        ->and($gap->accepts('normal'))->toBeTrue()
+        ->and($gap->accepts('2em'))->toBeFalse()
+        ->and($gap->cast('24'))->toBe(24)
+        ->and($gap->cssValue(24, []))->toBe('24px')
+        ->and($gap->toArray()['value'])->toMatchArray(['units' => ['px', 'rem', 'vw'], 'keywords' => ['normal']]);
+});
+
+it('refuses length fields with units that are not CSS units', function (array $data, string $message) {
+    ThemeSettingField::fromArray('card_gap', ['type' => 'length', ...$data], SAFE_FONTS, 500);
+})->with([
+    'unknown unit' => [['unit' => 'furlong'], 'unknown unit'],
+    'unknown units list' => [['units' => ['px', 'furlong']], 'not CSS length units'],
+    'own unit not listed' => [['unit' => 'rem', 'units' => ['px']], 'own unit'],
+    'unknown keyword' => [['keywords' => ['inherit']], 'keywords'],
+])->throws(InvalidArgumentException::class);
 
 it('ships a valid schema in the default theme', function () {
     $schema = ThemeSettingsSchema::fromConfig(Theme::fromDirectory(base_path('themes/default'))->settings);

@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { PluginBlockFields } from '@/components/verso/editor/blocks/plugin-block';
+import { cssValueRule } from '@/lib/css-value';
 import type { Block, PluginBlockField } from '@/types';
 
 function field(overrides: Partial<PluginBlockField>): PluginBlockField {
@@ -318,5 +319,39 @@ describe('PluginBlockFields', () => {
         expect(
             await screen.findByPlaceholderText('Search options'),
         ).toBeInTheDocument();
+    });
+
+    it('edits a length field with a unit and keeps old pixel numbers', async () => {
+        const height = field({
+            name: 'height',
+            label: 'Height',
+            type: 'length',
+            default: '44px',
+            value: cssValueRule({ negative: false }),
+        });
+        const logo: Block = {
+            ...block,
+            type: 'site-logo',
+            attrs: { height: 60 },
+        };
+        const onChange = renderFields(logo, [height]);
+
+        expect(screen.getByLabelText('Height')).toHaveValue('60');
+        expect(
+            screen.getByRole('button', { name: 'Height unit' }),
+        ).toHaveTextContent('px');
+
+        await userEvent.click(
+            screen.getByRole('button', { name: 'Height unit' }),
+        );
+        await userEvent.type(
+            screen.getByRole('combobox', { name: 'Search units' }),
+            'rem{Enter}',
+        );
+
+        expect(onChange).toHaveBeenLastCalledWith({
+            ...logo,
+            attrs: { height: '60rem' },
+        });
     });
 });

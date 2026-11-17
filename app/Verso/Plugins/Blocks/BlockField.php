@@ -2,8 +2,11 @@
 
 namespace App\Verso\Plugins\Blocks;
 
+use App\Verso\Core\Css\CssValueParser;
+use App\Verso\Core\Css\CssValueRule;
 use App\Verso\Editor\Rules\SafeUrl;
 use App\Verso\Plugins\Enums\BlockFieldType;
+use Closure;
 use InvalidArgumentException;
 
 // One attr of a plugin block: how the editor shows it and how the server checks it.
@@ -24,6 +27,8 @@ final readonly class BlockField
         public int|float|null $max = null,
         // Select fields only: always show a search box, even with few options.
         public bool $searchable = false,
+        // Length fields only: the units, keywords and numbers the value accepts. Every length unit when null.
+        public ?CssValueRule $value = null,
     ) {
         if (preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $name) !== 1) {
             throw new InvalidArgumentException("The block field name \"{$name}\" must start with a letter and use only letters, numbers and _.");
@@ -54,7 +59,24 @@ final readonly class BlockField
                 $this->min !== null ? 'min:'.$this->min : null,
                 $this->max !== null ? 'max:'.$this->max : null,
             ])),
+            BlockFieldType::Length => [function (string $attribute, mixed $value, Closure $fail): void {
+                if ($this->css($value) === null) {
+                    $fail("{$this->label}: use a CSS size like 16px, 1.5rem, 50% or clamp(1rem, 2vw, 2rem).");
+                }
+            }],
         }];
+    }
+
+    // The units, keywords and numbers a length field accepts.
+    public function rule(): CssValueRule
+    {
+        return $this->value ?? new CssValueRule;
+    }
+
+    // The clean CSS value of a length field, or null when it is not allowed. Old plain numbers are pixels.
+    public function css(mixed $value): ?string
+    {
+        return $this->type === BlockFieldType::Length ? (new CssValueParser)->normalize($value, $this->rule()) : null;
     }
 
     /**
@@ -79,6 +101,7 @@ final readonly class BlockField
             'min' => $this->min,
             'max' => $this->max,
             'searchable' => $this->searchable,
+            'value' => $this->type === BlockFieldType::Length ? $this->rule()->toArray() : null,
         ];
     }
 }

@@ -1,5 +1,7 @@
 // Shared Verso types used by the admin UI and every module.
 
+import type { CssValueRule } from '@/lib/css-value';
+
 // Sidebar section keys, in sidebar order. Matches the NavGroup enum.
 export type VersoNavGroup =
     | 'dashboard'
@@ -150,6 +152,7 @@ export type PluginBlockFieldType =
     | 'text'
     | 'textarea'
     | 'number'
+    | 'length'
     | 'url'
     | 'toggle'
     | 'select';
@@ -166,6 +169,8 @@ export type PluginBlockField = {
     min: number | null;
     max: number | null;
     searchable?: boolean;
+    // Length fields only: the units, keywords and numbers the value accepts.
+    value?: CssValueRule | null;
 };
 
 // A block type added by a plugin, shared with the entry editor.
@@ -766,6 +771,7 @@ export type PageCacheInfo = {
 export type ThemeSettingType =
     | 'color'
     | 'font'
+    | 'length'
     | 'media'
     | 'size'
     | 'text'
@@ -783,6 +789,8 @@ export type ThemeSettingField = {
     max: number;
     unit: string;
     maxLength: number;
+    // Units, keywords and numbers of a size or length field. Null for other fields.
+    value?: CssValueRule | null;
 };
 
 export type ThemeSettingValue = string | number | boolean | null;
@@ -887,6 +895,8 @@ export type StyleToken = {
     label: string;
     help: string;
     default: string;
+    // Units, keywords and numbers a size token accepts. Null for colors and fonts.
+    value?: CssValueRule | null;
 };
 
 // Colors, fonts and the other tokens of the theme, for the Styles panel.
@@ -894,4 +904,6 @@ export type GlobalStylesData = {
     groups: { name: string; tokens: StyleToken[] }[];
     values: Record<string, string>;
     fonts: { value: string; label: string; stack: string }[];
+    // Units the theme allows, null for every unit.
+    units?: string[] | null;
 };

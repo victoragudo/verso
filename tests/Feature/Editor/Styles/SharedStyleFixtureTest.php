@@ -1,5 +1,6 @@
 <?php
 
+use App\Verso\Core\Css\CssValueRule;
 use App\Verso\Editor\Builder\EditorManifest;
 use App\Verso\Editor\Builder\StylePropertyRegistry;
 use App\Verso\Editor\Styles\BlockStyleCompiler;
@@ -11,8 +12,25 @@ function sharedStyleFixture(): array
     return json_decode((string) file_get_contents(dirname(__DIR__, 3).'/Fixtures/block-styles.json'), true, flags: JSON_THROW_ON_ERROR);
 }
 
-it('lists the same style options as the schema', function () {
-    expect(sharedStyleFixture()['options'])->toBe(array_map(fn (array $option): array => $option, BlockStyleSchema::OPTIONS));
+it('lists the same style options and value rules as the schema', function () {
+    $fixture = array_map(
+        fn (array $option): array => [$option[0], $option[1], isset($option[2]) ? CssValueRule::fromArray($option[2])->toArray() : null],
+        sharedStyleFixture()['options'],
+    );
+    $schema = array_map(
+        fn (array $option): array => [$option[0], $option[1], $option[2]?->toArray()],
+        (new BlockStyleSchema)->options(),
+    );
+
+    expect($fixture)->toBe($schema);
+});
+
+it('sends the value rule of every size option to the editor', function () {
+    $sent = array_column(app(StylePropertyRegistry::class)->toArray(), 'value', 'path');
+
+    expect($sent['typography.lineHeight'])->toMatchArray(['unitless' => true, 'keywords' => ['normal'], 'negative' => false])
+        ->and($sent['size.maxWidth']['keywords'])->toBe(['fit-content', 'min-content', 'max-content', 'none'])
+        ->and($sent['color.text'])->toBeNull();
 });
 
 it('sends the CSS property of every option to the editor', function () {

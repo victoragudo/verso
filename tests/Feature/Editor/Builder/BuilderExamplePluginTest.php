@@ -40,6 +40,13 @@ it('adds an opacity style that renders on the site', function () {
         ->and($html)->toContain('opacity:0.8');
 });
 
+it('adds a rotate style that takes any angle unit', function () {
+    $html = app(BlockRenderer::class)->render([[...notice(), 'attrs' => [...notice()['attrs'], 'design' => ['effects' => ['rotate' => '-2deg']]]]]);
+
+    expect(app(StylePropertyRegistry::class)->find('effects.rotate')?->value?->units)->toBe(['deg', 'rad', 'grad', 'turn'])
+        ->and($html)->toContain('rotate:-2deg');
+});
+
 it('keeps notices out of columns', function () {
     $blocks = [['id' => 'b_cols', 'type' => 'columns', 'attrs' => [], 'children' => [
         ['id' => 'b_col', 'type' => 'column', 'attrs' => [], 'children' => [notice()]],
