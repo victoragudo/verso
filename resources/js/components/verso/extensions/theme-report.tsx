@@ -99,7 +99,7 @@ export function PreviewPages({ pages }: { pages: PreviewPage[] }) {
             title="Preview"
             description="Pages rendered with demo posts in the sandbox. Scripts and outside files are turned off in the preview."
         >
-            <ul className="auto-grid gap-4 [--grid-min:22rem]">
+            <ul className="auto-fit-grid gap-4 [--grid-min:22rem]">
                 {pages.map((page) => (
                     <li
                         key={page.name}
