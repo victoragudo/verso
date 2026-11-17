@@ -26,6 +26,7 @@ export function seoFromMeta(meta: Record<string, unknown> | undefined) {
         canonical: typeof raw.canonical === 'string' ? raw.canonical : null,
         noindex: raw.noindex === true,
         og_image: typeof raw.og_image === 'string' ? raw.og_image : null,
+        sitemap_exclude: raw.sitemap_exclude === true,
     } satisfies EntrySeoFields;
 }
 
@@ -172,6 +173,23 @@ export function SeoPanel({
                     Hide from search engines
                     <span className="block text-xs text-muted-foreground">
                         Adds noindex and leaves it out of the sitemap.
+                    </span>
+                </span>
+            </label>
+
+            <label className="flex items-start gap-3 text-sm">
+                <Checkbox
+                    checked={value.sitemap_exclude || value.noindex}
+                    disabled={value.noindex}
+                    onCheckedChange={(checked) =>
+                        set('sitemap_exclude', checked === true)
+                    }
+                    className="mt-0.5"
+                />
+                <span className="min-w-0">
+                    Leave out of the sitemap
+                    <span className="block text-xs text-muted-foreground">
+                        Search engines can still find it through links.
                     </span>
                 </span>
             </label>

@@ -338,10 +338,8 @@ export type SiteSettings = {
     timezone: string;
     posts_per_page: number;
     front_page: number | null;
-    discourage_search: boolean;
     comments_enabled: boolean;
     revisions_limit: number;
-    robots_txt: string;
 };
 
 export type SiteSettingsOptions = {
@@ -357,6 +355,7 @@ export type EntrySeoFields = {
     canonical: string | null;
     noindex: boolean;
     og_image: string | null;
+    sitemap_exclude: boolean;
 };
 
 // One row of the redirects admin list.
@@ -662,3 +661,61 @@ export type ThemeSettingField = {
 };
 
 export type ThemeSettingValue = string | number | null;
+
+// The URL structure form of the "Permalinks and SEO" page.
+export type PermalinkValues = {
+    structures: Record<string, string>;
+    archive_bases: Record<string, string>;
+    taxonomy_bases: Record<string, string>;
+    trailing_slash: boolean;
+    lowercase: boolean;
+};
+
+// A content type as the permalink page shows it, with token values of its newest entry.
+export type PermalinkType = {
+    name: string;
+    label: string;
+    pluralLabel: string;
+    hierarchical: boolean;
+    hasArchive: boolean;
+    defaultStructure: string;
+    defaultArchiveBase: string;
+    previous: string[];
+    sample: Record<string, string>;
+};
+
+export type PermalinkTaxonomy = {
+    name: string;
+    label: string;
+    defaultBase: string;
+    sample: string;
+};
+
+export type SitemapOptions = {
+    enabled: boolean;
+    types: string[];
+    taxonomies: string[];
+    excluded_entries: number[];
+    include_images: boolean;
+    max_urls: number;
+    last_modified: 'updated' | 'published';
+};
+
+export type PickedMedia = { id: number; url: string; filename: string };
+
+export type SearchEngineSettings = {
+    discourage: boolean;
+    robots_txt: string;
+    title_format: string;
+    title_separator: string;
+    default_description: string;
+    default_image: PickedMedia | null;
+    schema_type: 'organization' | 'person';
+    schema_name: string;
+    schema_logo: PickedMedia | null;
+    schema_same_as: string[];
+    verification_google: string;
+    verification_bing: string;
+    indexnow_enabled: boolean;
+    indexnow_key: string;
+};
