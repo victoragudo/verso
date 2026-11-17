@@ -21,33 +21,41 @@ const emptyRect = {
     toJSON: () => ({}),
 };
 
-globalThis.ResizeObserver ??= ResizeObserverStub;
+// Adds a browser API to an object only when jsdom does not have it.
+function stub(target: object, name: string, value: unknown): void {
+    if (!(name in target)) {
+        Object.defineProperty(target, name, {
+            value,
+            configurable: true,
+            writable: true,
+        });
+    }
+}
 
-window.matchMedia ??= (query: string) =>
-    ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: () => {},
-        removeListener: () => {},
-        addEventListener: () => {},
-        removeEventListener: () => {},
-        dispatchEvent: () => false,
-    }) as MediaQueryList;
+const emptyRectList = {
+    length: 0,
+    item: () => null,
+    [Symbol.iterator]: function* iterator() {},
+};
 
-Element.prototype.scrollIntoView ??= function scrollIntoView() {};
-Element.prototype.hasPointerCapture ??= () => false;
-Element.prototype.releasePointerCapture ??= () => {};
-Element.prototype.setPointerCapture ??= () => {};
-
-Range.prototype.getClientRects ??= () =>
-    ({
-        length: 0,
-        item: () => null,
-        [Symbol.iterator]: function* iterator() {},
-    }) as unknown as DOMRectList;
-Range.prototype.getBoundingClientRect ??= () => emptyRect as DOMRect;
-document.elementFromPoint ??= () => null;
+stub(globalThis, 'ResizeObserver', ResizeObserverStub);
+stub(window, 'matchMedia', (query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+}));
+stub(Element.prototype, 'scrollIntoView', () => {});
+stub(Element.prototype, 'hasPointerCapture', () => false);
+stub(Element.prototype, 'releasePointerCapture', () => {});
+stub(Element.prototype, 'setPointerCapture', () => {});
+stub(Range.prototype, 'getClientRects', () => emptyRectList);
+stub(Range.prototype, 'getBoundingClientRect', () => emptyRect);
+stub(document, 'elementFromPoint', () => null);
 
 afterEach(() => {
     cleanup();
