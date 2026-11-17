@@ -3,6 +3,11 @@
 namespace App\Verso\Fields;
 
 use App\Verso\Content\Models\Entry;
+use App\Verso\Core\Admin\AdminNav;
+use App\Verso\Core\Admin\NavGroup;
+use App\Verso\Core\Admin\NavItem;
+use App\Verso\Core\Enums\Capability;
+use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Support\SiteTime;
 use App\Verso\Editor\Support\HtmlSanitizer;
 use App\Verso\Fields\Json\FieldGroupJson;
@@ -58,6 +63,8 @@ class FieldsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        AdminRoutes::load(base_path('routes/verso/fields.php'));
+
         Blade::directive('field', fn (string $expression): string => '<?php echo app(\\'.FieldPrinter::class.'::class)->print($entry ?? null, '.$expression.'); ?>');
 
         View::composer(['theme::entry', 'theme::entry-*'], function (ViewInstance $view): void {
@@ -67,6 +74,16 @@ class FieldsServiceProvider extends ServiceProvider
                 $this->app->make(CurrentEntry::class)->set($entry);
             }
         });
+
+        $this->app->booted(fn () => AdminNav::add(new NavItem(
+            key: 'fields',
+            label: 'Custom fields',
+            route: 'admin.fields.index',
+            icon: 'fields',
+            order: 94,
+            capability: Capability::ManageSettings,
+            group: NavGroup::Settings,
+        )));
     }
 
     // The JSON folder of the active theme, when the theme system is ready.
