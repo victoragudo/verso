@@ -41,6 +41,8 @@ import { WarningIcon } from './warning';
 import { PatternsIcon } from './patterns';
 import { ShieldIcon } from './shield';
 import { UpdatesIcon } from './updates';
+import { HelpIcon } from './help';
+import { LaunchIcon } from './launch';
 import { PaletteIcon } from './palette';
 import { StarterIcon } from './starter';
 import { RestaurantIcon } from './restaurant';
@@ -92,6 +94,8 @@ export { PaletteIcon } from './palette';
 export { StarterIcon } from './starter';
 export { RestaurantIcon } from './restaurant';
 export { PersonIcon } from './person';
+export { HelpIcon } from './help';
+export { LaunchIcon } from './launch';
 
 // All Verso icons by key. Nav items and page headers use these keys.
 export const versoIcons = {
@@ -140,6 +144,8 @@ export const versoIcons = {
     palette: PaletteIcon,
     restaurant: RestaurantIcon,
     person: PersonIcon,
+    help: HelpIcon,
+    launch: LaunchIcon,
 } satisfies Record<string, ComponentType<IconProps>>;
 
 export type VersoIconName = keyof typeof versoIcons;

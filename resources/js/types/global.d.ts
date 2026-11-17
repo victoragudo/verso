@@ -5,6 +5,8 @@ import type { VersoNavItem } from '@/types/verso';
 declare module 'react' {
     interface InputHTMLAttributes<T> {
         passwordrules?: string;
+        // The native switch look of a checkbox (input type="checkbox" switch).
+        switch?: '';
     }
 }
 
@@ -19,6 +21,10 @@ declare module '@inertiajs/core' {
             sidebarOpen: boolean;
             versoNav: VersoNavItem[];
             versoSlots?: SharedSlots;
+            // The simple admin mode of the signed in person (Easy mode).
+            simpleMode?: boolean;
+            // Name of the current admin route, like "admin.site.menus.index".
+            routeName?: string | null;
             [key: string]: unknown;
         };
     }

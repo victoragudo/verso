@@ -10,6 +10,7 @@ import {
     StatusBadge,
     statusTone,
 } from '@/components/verso/ui';
+import { simplePanels, simpleStats } from '@/lib/easy/simple-dashboard';
 import { dashboard } from '@/routes/admin';
 import type { DashboardNotice, DashboardPanel, DashboardStat } from '@/types';
 
@@ -20,8 +21,16 @@ type Props = {
 };
 
 // Admin home: counts from every module and short lists to act on.
-export default function Dashboard({ stats, panels, notices = [] }: Props) {
-    const { auth, siteName } = usePage().props;
+// In simple mode only the parts that lead to pages in the menu stay, with plain names.
+export default function Dashboard({
+    stats: allStats,
+    panels: allPanels,
+    notices = [],
+}: Props) {
+    const { auth, siteName, simpleMode, versoNav } = usePage().props;
+    const stats = simpleMode ? simpleStats(allStats, versoNav) : allStats;
+    const panels = simpleMode ? simplePanels(allPanels, versoNav) : allPanels;
+    const topCards = useSlotItems('dashboard-top');
     const firstName = auth.user?.name.split(' ')[0];
     const widgets = useSlotItems('dashboard-widgets');
 
@@ -51,6 +60,8 @@ export default function Dashboard({ stats, panels, notices = [] }: Props) {
                     ))}
                 </div>
             )}
+
+            <Slot name="dashboard-top" context={{}} />
 
             {stats.length > 0 && (
                 // Stats sit in one row when there is room, and wrap on small screens.
@@ -83,7 +94,8 @@ export default function Dashboard({ stats, panels, notices = [] }: Props) {
 
             {stats.length === 0 &&
                 panels.length === 0 &&
-                widgets.length === 0 && (
+                widgets.length === 0 &&
+                topCards.length === 0 && (
                     <SectionCard>
                         <EmptyState
                             icon="dashboard"

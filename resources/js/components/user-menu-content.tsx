@@ -1,12 +1,14 @@
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { LogOut, Settings } from 'lucide-react';
 import {
+    DropdownMenuCheckboxItem,
     DropdownMenuGroup,
     DropdownMenuItem,
     DropdownMenuLabel,
     DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { UserInfo } from '@/components/user-info';
+import { saveSimpleMode } from '@/components/verso/easy/simple-mode-switch';
 import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
 import { logout } from '@/routes';
 import { edit } from '@/routes/profile';
@@ -18,6 +20,7 @@ type Props = {
 
 export function UserMenuContent({ user }: Props) {
     const cleanup = useMobileNavigation();
+    const { simpleMode } = usePage().props;
 
     const handleLogout = () => {
         cleanup();
@@ -44,6 +47,17 @@ export function UserMenuContent({ user }: Props) {
                         Settings
                     </Link>
                 </DropdownMenuItem>
+                {simpleMode !== undefined && (
+                    <DropdownMenuCheckboxItem
+                        checked={simpleMode}
+                        onCheckedChange={(checked) =>
+                            saveSimpleMode(checked === true)
+                        }
+                        className="min-h-10 md:min-h-8"
+                    >
+                        Simple mode
+                    </DropdownMenuCheckboxItem>
+                )}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>

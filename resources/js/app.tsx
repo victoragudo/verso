@@ -1,6 +1,7 @@
 import { createInertiaApp } from '@inertiajs/react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { registerEasySlots } from '@/components/verso/easy/slots';
 import { loadPluginModules, registerCoreSlots } from '@/components/verso/slots';
 import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
@@ -17,6 +18,7 @@ const FULL_SCREEN_PAGES = [
 
 // Admin slot components: core ones first, then plugins/*/resources/js/index.tsx.
 registerCoreSlots();
+registerEasySlots();
 loadPluginModules();
 
 void createInertiaApp({
