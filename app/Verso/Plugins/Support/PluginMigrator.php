@@ -50,4 +50,23 @@ class PluginMigrator
 
         return array_map(fn (string $file): string => $this->migrator->getMigrationName($file), $ran);
     }
+
+    /**
+     * Roll back every migration of the plugin that ran, newest first. The plugin tables are dropped.
+     *
+     * @return list<string> the names of the migrations that were rolled back
+     */
+    public function rollback(Plugin $plugin): array
+    {
+        $path = $this->path($plugin);
+
+        if ($path === null || ! $this->migrator->repositoryExists()) {
+            return [];
+        }
+
+        /** @var list<string> $rolledBack */
+        $rolledBack = $this->migrator->reset([$path]);
+
+        return array_map(fn (string $file): string => $this->migrator->getMigrationName($file), $rolledBack);
+    }
 }

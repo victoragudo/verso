@@ -67,6 +67,31 @@ class Settings
     }
 
     /**
+     * Delete every setting whose key starts with the prefix, like "theme.harbour." Returns the deleted keys.
+     *
+     * @return list<string>
+     */
+    public function forgetPrefix(string $prefix): array
+    {
+        if ($prefix === '') {
+            return [];
+        }
+
+        $this->forgetCache();
+        $keys = array_values(array_filter(
+            array_map(strval(...), array_keys($this->all())),
+            fn (string $key): bool => str_starts_with($key, $prefix),
+        ));
+
+        if ($keys !== []) {
+            Setting::query()->whereIn('key', $keys)->delete();
+            $this->forgetCache();
+        }
+
+        return $keys;
+    }
+
+    /**
      * All stored settings as key => value.
      *
      * @return array<string, mixed>

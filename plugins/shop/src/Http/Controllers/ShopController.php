@@ -21,6 +21,7 @@ class ShopController extends Controller
             'storefront' => $storefront,
             'sort' => $sort,
             'sorts' => Storefront::SORTS,
+            'categories' => $storefront->categories()->whereNull('parent_id')->values(),
         ]);
     }
 }

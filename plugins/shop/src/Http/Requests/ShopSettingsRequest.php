@@ -14,7 +14,7 @@ class ShopSettingsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->can(Capability::ManageSettings->value);
+        return (bool) $this->user()?->can(Capability::ManageShop->value);
     }
 
     /** @return array<string, mixed> */

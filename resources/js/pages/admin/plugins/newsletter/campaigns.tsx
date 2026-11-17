@@ -11,6 +11,8 @@ import {
 } from '@/components/verso/ui';
 import type { DataTableColumn } from '@/components/verso/ui';
 import type { Paginated } from '@/types';
+import { QueueNotice } from '@/components/verso/newsletter/queue-notice';
+import type { QueueNoticeData } from '@/components/verso/newsletter/queue-notice';
 
 type CampaignRow = {
     id: number;
@@ -23,6 +25,7 @@ type CampaignRow = {
 };
 
 type Props = {
+    queueNotice?: QueueNoticeData | null;
     campaigns: Paginated<CampaignRow>;
     urls: {
         create: string;
@@ -39,7 +42,11 @@ const STATUS_TONES: Record<CampaignRow['status'], string> = {
 };
 
 // Lists newsletter campaigns: drafts, the ones being sent and the sent ones.
-export default function CampaignsIndex({ campaigns, urls }: Props) {
+export default function CampaignsIndex({
+    campaigns,
+    urls,
+    queueNotice = null,
+}: Props) {
     const campaignUrl = (row: CampaignRow) => {
         const url = urls.campaign.replace('__ID__', String(row.id));
 
@@ -112,6 +119,7 @@ export default function CampaignsIndex({ campaigns, urls }: Props) {
                     </>
                 }
             />
+            <QueueNotice notice={queueNotice} />
             <DataTable
                 rows={campaigns.data}
                 columns={columns}

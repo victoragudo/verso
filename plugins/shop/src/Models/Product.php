@@ -29,6 +29,9 @@ class Product extends Model
     // Content type name of product entries.
     public const TYPE = 'product';
 
+    // Taxonomy that groups products, like "Mugs" or "Kitchen".
+    public const CATEGORY_TAXONOMY = 'product_category';
+
     protected $table = 'shop_products';
 
     protected $fillable = ['entry_id', 'price', 'sku', 'track_stock', 'stock', 'gallery'];

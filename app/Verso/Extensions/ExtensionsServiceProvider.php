@@ -7,6 +7,7 @@ use App\Verso\Core\Admin\NavGroup;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
+use App\Verso\Extensions\Actions\DeleteExtensionData;
 use App\Verso\Extensions\Packages\PackageExtractor;
 use App\Verso\Extensions\Packages\PackageInspector;
 use App\Verso\Extensions\Packages\PackageRules;
@@ -39,6 +40,7 @@ class ExtensionsServiceProvider extends ServiceProvider
             storagePath: rtrim((string) config('verso.extensions.storage_path'), '/\\'),
             stagingTtlMinutes: max(1, (int) config('verso.extensions.staging_ttl_minutes')),
             backupsKept: max(0, (int) config('verso.extensions.backups_kept')),
+            deleteData: $app->make(DeleteExtensionData::class),
         ));
 
         $this->app->bind(RegistryClient::class, fn (Application $app): RegistryClient => new RegistryClient(

@@ -16,6 +16,7 @@ use App\Verso\Plugins\Contracts\EntryPanel;
 use App\Verso\Plugins\Contracts\Filter;
 use App\Verso\Plugins\Contracts\PluginBlock;
 use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
+use App\Verso\Plugins\Support\PluginConfig;
 use App\Verso\Plugins\Support\PluginMigrator;
 use App\Verso\Theme\ThemeManager;
 use Closure;
@@ -50,6 +51,12 @@ abstract class PluginServiceProvider extends ServiceProvider
         $base = $this->plugin()->path;
 
         return $relative === '' ? $base : $base.DIRECTORY_SEPARATOR.ltrim($relative, '/\\');
+    }
+
+    // Unlike Laravel's version, this also fills the key when the config is cached, so plugins enabled after "config:cache" still get their config.
+    protected function mergeConfigFrom($path, $key): void
+    {
+        $this->app->make(PluginConfig::class)->merge((string) $path, (string) $key);
     }
 
     // Adds the block to the plugin list and to the core registry, so it can be saved and rendered.

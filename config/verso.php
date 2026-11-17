@@ -274,6 +274,9 @@ return [
 
         // Run the migrations of a plugin when it is enabled.
         'migrate_on_enable' => (bool) env('VERSO_PLUGINS_MIGRATE_ON_ENABLE', true),
+
+        // Folder inside a plugin that holds its config files. "config/shop.php" becomes the "shop" config key.
+        'config_path' => env('VERSO_PLUGINS_CONFIG_PATH', 'config'),
     ],
 
     'extensions' => [

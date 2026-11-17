@@ -16,6 +16,8 @@ import {
 import { BlockEditor } from '@/components/verso/editor/block-editor';
 import { PageHeader, SectionCard } from '@/components/verso/ui';
 import type { Block, PluginBlockDefinition } from '@/types';
+import { QueueNotice } from '@/components/verso/newsletter/queue-notice';
+import type { QueueNoticeData } from '@/components/verso/newsletter/queue-notice';
 
 type Campaign = {
     id: number;
@@ -29,6 +31,7 @@ type Campaign = {
 };
 
 type Props = {
+    queueNotice?: QueueNoticeData | null;
     campaign: Campaign | null;
     defaults: { track_opens: boolean; track_clicks: boolean };
     lists: { id: number; name: string }[];
@@ -52,6 +55,7 @@ export default function CampaignEdit({
     lists,
     pluginBlocks,
     urls,
+    queueNotice = null,
 }: Props) {
     const form = useForm({
         subject: campaign?.subject ?? '',
@@ -115,6 +119,7 @@ export default function CampaignEdit({
                     </>
                 }
             />
+            <QueueNotice notice={queueNotice} />
 
             <form
                 id={FORM_ID}

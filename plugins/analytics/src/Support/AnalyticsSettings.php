@@ -2,6 +2,8 @@
 
 namespace Verso\Plugins\Analytics\Support;
 
+use App\Models\User;
+use App\Verso\Core\Enums\Role;
 use App\Verso\Core\Settings\Settings;
 
 // The analytics options people can change in the admin. Defaults come from the plugin config.
@@ -9,7 +11,10 @@ class AnalyticsSettings
 {
     public const RETENTION_DAYS = 'analytics.retention_days';
 
-    public const IGNORE_ADMINS = 'analytics.ignore_admins';
+    public const IGNORE_ROLES = 'analytics.ignore_roles';
+
+    // Older on or off switch for admins only. Read when the role list was never saved.
+    public const LEGACY_IGNORE_ADMINS = 'analytics.ignore_admins';
 
     public function __construct(protected Settings $settings) {}
 
@@ -21,18 +26,57 @@ class AnalyticsSettings
         return max($this->minRetention(), min($this->maxRetention(), $value));
     }
 
-    // True when visits of logged-in admins are not counted.
-    public function ignoreAdmins(): bool
+    /**
+     * Roles whose logged-in visits are not counted. Unknown role names are dropped.
+     *
+     * @return list<string>
+     */
+    public function ignoredRoles(): array
     {
-        return (bool) $this->settings->get(self::IGNORE_ADMINS, config('analytics.defaults.ignore_admins'));
+        $saved = $this->settings->get(self::IGNORE_ROLES);
+
+        if (! is_array($saved)) {
+            $legacy = $this->settings->get(self::LEGACY_IGNORE_ADMINS);
+            $saved = $legacy === null ? (array) config('analytics.defaults.ignore_roles') : ($legacy ? [Role::Admin->value] : []);
+        }
+
+        return $this->knownRoles($saved);
     }
 
-    public function update(int $retentionDays, bool $ignoreAdmins): void
+    // True when this logged-in user's visits are not counted.
+    public function ignores(?User $user): bool
+    {
+        return $user instanceof User && in_array($user->role->value, $this->ignoredRoles(), true);
+    }
+
+    /**
+     * @param  list<string>  $ignoredRoles
+     */
+    public function update(int $retentionDays, array $ignoredRoles): void
     {
         $this->settings->setMany([
             self::RETENTION_DAYS => $retentionDays,
-            self::IGNORE_ADMINS => $ignoreAdmins,
+            self::IGNORE_ROLES => $this->knownRoles($ignoredRoles),
         ]);
+    }
+
+    /**
+     * @param  array<mixed>  $roles
+     * @return list<string>
+     */
+    protected function knownRoles(array $roles): array
+    {
+        $known = [];
+
+        foreach ($roles as $role) {
+            $case = is_string($role) ? Role::tryFrom($role) : null;
+
+            if ($case !== null && ! in_array($case->value, $known, true)) {
+                $known[] = $case->value;
+            }
+        }
+
+        return $known;
     }
 
     public function minRetention(): int
@@ -46,13 +90,13 @@ class AnalyticsSettings
     }
 
     /**
-     * @return array{retention_days: int, ignore_admins: bool}
+     * @return array{retention_days: int, ignore_roles: list<string>}
      */
     public function toArray(): array
     {
         return [
             'retention_days' => $this->retentionDays(),
-            'ignore_admins' => $this->ignoreAdmins(),
+            'ignore_roles' => $this->ignoredRoles(),
         ];
     }
 }

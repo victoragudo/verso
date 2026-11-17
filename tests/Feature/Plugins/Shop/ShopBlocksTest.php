@@ -21,7 +21,7 @@ it('describes both blocks for the editor', function () {
     expect($product->label())->toBe('Product')
         ->and(array_map(fn ($field) => $field->name, $product->fields()))->toBe(['product', 'showButton'])
         ->and($grid->label())->toBe('Product grid')
-        ->and(array_map(fn ($field) => $field->name, $grid->fields()))->toBe(['limit', 'columns', 'sort']);
+        ->and(array_map(fn ($field) => $field->name, $grid->fields()))->toBe(['limit', 'columns', 'sort', 'category']);
 });
 
 it('renders one product by slug with a buy button', function () {

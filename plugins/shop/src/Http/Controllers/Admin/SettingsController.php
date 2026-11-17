@@ -17,7 +17,7 @@ class SettingsController extends Controller
 {
     public function edit(ShopSettings $settings, Money $money): Response
     {
-        Gate::authorize(Capability::ManageSettings->value);
+        Gate::authorize(Capability::ManageShop->value);
 
         $currency = $settings->currency();
         $freeOver = $settings->freeShippingOver();

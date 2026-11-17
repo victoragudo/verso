@@ -6,6 +6,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PageHeader, SectionCard } from '@/components/verso/ui';
+import { QueueNotice } from '@/components/verso/newsletter/queue-notice';
+import type { QueueNoticeData } from '@/components/verso/newsletter/queue-notice';
 
 type Settings = {
     batch_size: number;
@@ -17,6 +19,7 @@ type Settings = {
 };
 
 type Props = {
+    queueNotice?: QueueNoticeData | null;
     settings: Settings;
     defaults: { from_address: string; from_name: string };
     urls: { update: string; campaigns: string };
@@ -27,6 +30,7 @@ export default function NewsletterSettings({
     settings,
     defaults,
     urls,
+    queueNotice = null,
 }: Props) {
     const form = useForm<Settings>(settings);
     const { data, setData, errors, processing } = form;
@@ -49,6 +53,7 @@ export default function NewsletterSettings({
                     </Button>
                 }
             />
+            <QueueNotice notice={queueNotice} />
             <form onSubmit={submit} className="grid max-w-3xl gap-4">
                 <SectionCard
                     title="Sending"

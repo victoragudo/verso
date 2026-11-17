@@ -203,6 +203,10 @@ it('sends guests to the login page', function () {
     $this->get(route('admin.shop.products.index'))->assertRedirect(route('login'));
 });
 
-it('lets editors manage products', function () {
-    $this->actingAs(User::factory()->editor()->create())->get(route('admin.shop.products.index'))->assertOk();
+it('keeps editors out of the inventory, which needs shop.manage', function () {
+    $this->actingAs(User::factory()->editor()->create())->get(route('admin.shop.products.index'))->assertForbidden();
+});
+
+it('lets shop managers manage products', function () {
+    $this->actingAs(User::factory()->shopManager()->create())->get(route('admin.shop.products.index'))->assertOk();
 });

@@ -116,19 +116,22 @@ class ExtensionController extends Controller
     }
 
     // Disable and delete a plugin, or delete a theme that is not in use.
-    public function remove(ExtensionInstaller $installer, string $kind, string $slug): RedirectResponse
+    // "delete_data" (true or false) says whether the tables and settings go too. The default keeps them.
+    public function remove(Request $request, ExtensionInstaller $installer, string $kind, string $slug): RedirectResponse
     {
         $extensionKind = $this->kind($kind);
+        $deleteData = $request->validate(['delete_data' => ['sometimes', 'boolean']])['delete_data'] ?? false;
 
         try {
-            $installer->remove($extensionKind, $slug);
+            $installer->remove($extensionKind, $slug, (bool) $deleteData);
         } catch (ExtensionInstallFailed $exception) {
             Inertia::flash('toast', ['type' => 'error', 'message' => $exception->getMessage()]);
 
             return back();
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "The {$extensionKind->value} \"{$slug}\" was removed."]);
+        $message = "The {$extensionKind->value} \"{$slug}\" was removed".($deleteData ? ' with its data.' : '. Its data was kept.');
+        Inertia::flash('toast', ['type' => 'success', 'message' => $message]);
 
         return back();
     }
