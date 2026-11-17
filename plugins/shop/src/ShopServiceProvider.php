@@ -14,18 +14,23 @@ use App\Verso\Plugins\PluginServiceProvider;
 use App\Verso\Theme\Cache\PageCache;
 use App\Verso\Theme\ThemeManager;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
+use Verso\Plugins\Shop\Actions\CancelStalePendingOrders;
+use Verso\Plugins\Shop\Actions\ChangeOrderStatus;
 use Verso\Plugins\Shop\Blocks\ProductBlock;
 use Verso\Plugins\Shop\Blocks\ProductGridBlock;
 use Verso\Plugins\Shop\Cart\Cart;
+use Verso\Plugins\Shop\Console\CancelPendingOrdersCommand;
 use Verso\Plugins\Shop\Enums\OrderStatus;
 use Verso\Plugins\Shop\Events\OrderPlaced;
 use Verso\Plugins\Shop\Events\OrderStatusChanged;
 use Verso\Plugins\Shop\Http\Controllers\StripeWebhookController;
+use Verso\Plugins\Shop\Jobs\CancelPendingOrders;
 use Verso\Plugins\Shop\Listeners\SendOrderEmails;
 use Verso\Plugins\Shop\Models\Order;
 use Verso\Plugins\Shop\Models\Product;
@@ -71,6 +76,16 @@ class ShopServiceProvider extends PluginServiceProvider
         $this->app->singleton(ShopStylesComposer::class, fn (): ShopStylesComposer => new ShopStylesComposer(
             $this->path('resources/css/shop.css'),
         ));
+        $this->app->bind(CancelStalePendingOrders::class, fn (Application $app): CancelStalePendingOrders => new CancelStalePendingOrders(
+            changeStatus: $app->make(ChangeOrderStatus::class),
+            defaultMinutes: (int) config('shop.pending_orders.cancel_after_minutes'),
+            gatewayMinutes: array_map(intval(...), array_filter(
+                (array) config('shop.pending_orders.gateway_minutes'),
+                fn (mixed $minutes, mixed $gateway): bool => is_string($gateway) && is_numeric($minutes),
+                ARRAY_FILTER_USE_BOTH,
+            )),
+            chunk: (int) config('shop.pending_orders.chunk'),
+        ));
         $this->app->singleton(PaymentGateways::class, function (Application $app): PaymentGateways {
             $gateways = new PaymentGateways;
             $gateways->register($app->make(BankTransferGateway::class));
@@ -104,6 +119,7 @@ class ShopServiceProvider extends PluginServiceProvider
         $this->registerPrivatePaths();
         $this->registerAdmin();
         $this->registerEvents();
+        $this->registerSchedule();
 
         View::composer(ThemeManager::NAMESPACE.'::entry-'.Product::TYPE, ProductPageComposer::class);
         View::composer(ThemeManager::NAMESPACE.'::layouts.app', ShopStylesComposer::class);
@@ -193,6 +209,21 @@ class ShopServiceProvider extends PluginServiceProvider
                 $flush();
             }
         });
+    }
+
+    // Unpaid orders are cancelled on a schedule, so their stock is not held forever.
+    protected function registerSchedule(): void
+    {
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->job(new CancelPendingOrders)
+                ->cron((string) config('shop.pending_orders.schedule'))
+                ->name('shop:cancel-pending')
+                ->withoutOverlapping();
+        });
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([CancelPendingOrdersCommand::class]);
+        }
     }
 
     // Pages cannot use the shop, cart or checkout paths.
