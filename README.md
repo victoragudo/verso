@@ -1,5 +1,7 @@
 # Verso
 
+[![CI](https://github.com/victoragudo/verso/actions/workflows/ci.yml/badge.svg)](https://github.com/victoragudo/verso/actions/workflows/ci.yml)
+
 Verso is a free and open source content management system built on Laravel 13. It is a fast, modern and safe alternative to WordPress, released under the MIT license. There is no paid edition and no locked feature.
 
 ## Features
@@ -7,16 +9,30 @@ Verso is a free and open source content management system built on Laravel 13. I
 - **Block editor.** A Tiptap based editor with paragraphs, headings, lists, quotes, code, images, galleries, embeds, columns, buttons, tables, video and raw HTML (admins only). A slash menu, drag to reorder and keyboard shortcuts. Content is stored as JSON blocks and rendered to sanitized HTML.
 - **Posts, pages and custom types.** Content types and taxonomies are defined in code. Pages can be nested. Drafts, scheduled posts, trash and revisions are built in.
 - **Media library.** Uploads with type and size checks, alt text and captions, a picker inside the editor, and a usage check before a file is deleted. Images are resized on the fly with Glide (WebP and AVIF) and served with a responsive `srcset`.
-- **Themes.** Blade themes in `themes/<slug>`. The default theme is plain CSS, has no JavaScript, supports dark mode and is built for accessibility.
+- **Themes.** Blade themes in `themes/<slug>`. The default theme is plain CSS, has no JavaScript, supports dark mode and is built for accessibility. A theme customizer edits colors, fonts, sizes, a logo and footer text from the theme's `theme.json`, with a live preview.
 - **Fast by default.** A full page cache for guests that is cleared when content, terms, menus, approved comments or settings change. Static export with `php artisan verso:export`.
 - **SEO.** Per entry title, description, canonical URL, noindex and share image. Open Graph, Twitter cards, schema.org JSON-LD, XML sitemaps and an editable robots.txt.
 - **Menus and redirects.** A menu builder with theme locations, and 301/302 redirects that never chain.
 - **Users and roles.** Admin, editor, author, contributor and subscriber roles. Invitations by email. The last admin can never be removed.
 - **Comments.** Threaded comments with moderation, a honeypot, a time trap, link spam scoring and rate limiting.
-- **Plugins.** Typed plugins with a `verso.json` manifest, declared permissions, typed filters, custom blocks, content types and admin pages. An example plugin lives in `plugins/reading-time`.
+- **Plugins.** Typed plugins with a `verso.json` manifest, declared permissions, typed filters, custom blocks (with child blocks), entry editor panels, their own migrations and admin pages. Plugins can live in `plugins/` or come as Composer packages.
+- **Extensions manager.** Upload a plugin or theme zip, check it before anything is unpacked, review its permissions and install, update with rollback, or remove it. An optional registry adds a Browse tab.
 - **Read-only REST API** under `/api/v1` for entries, terms and media.
 - **WordPress importer.** Imports a WXR export (posts, pages, terms, authors, media, comments, Yoast and Rank Math SEO) and creates redirects from the old URLs. It can run again without making copies.
 - **Installer.** A web installer at `/install` and an `php artisan verso:install` command.
+
+## Bundled plugins
+
+All are off by default. Turn them on in **Admin > Plugins**; their tables are created when they are enabled.
+
+| Plugin | What it does |
+| --- | --- |
+| Reading Time (`plugins/reading-time`) | Reading time block and API field. The small example plugin. |
+| Shop (`plugins/shop`) | Products with variants and stock, cart, checkout, orders, bank transfer and Stripe Checkout, order emails. |
+| Newsletter (`plugins/newsletter`) | Double opt-in signup block, lists, CSV import and export, campaigns written with blocks and sent in batches. |
+| Memberships (`plugins/memberships`) | Plans with levels, members only entries and blocks, a teaser for visitors. |
+| Analytics (`plugins/analytics`) | Privacy first visitor stats: no cookies, no personal data, respects Do Not Track and Global Privacy Control. |
+| AI Assistant (`plugins/ai-assistant`) | Outlines, rewrites, excerpts, SEO tags, alt text and translations in the entry editor with Claude. Needs an Anthropic API key. |
 
 ## Requirements
 
@@ -112,12 +128,9 @@ All six must pass before a change is merged. Code that queries the database must
 
 ## Roadmap
 
-- Plugin blocks in the JavaScript editor (they already render and validate on the server).
-- Plugins installed as Composer packages.
-- Taxonomy archives in the sitemap.
-- Server side search in the menu builder.
-- Display of dates in the site time zone.
-- More themes and a theme settings screen.
+- Plugin verification before install (code scan, permission check, sandbox boot).
+- Verso core updates from the admin.
+- More themes.
 - Multisite and translations.
 
 See [docs/PROGRESS.md](docs/PROGRESS.md) for the current status.

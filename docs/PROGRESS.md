@@ -25,7 +25,7 @@ Status: done. Every branch is merged into main and kept on the remote.
 | Plugins, API, CLI, installer | feat/plugins  | merged | Plugin system, filters, example plugin, REST API, generators, installer.        |
 | WordPress importer           | feat/importer | merged | WXR import with media, comments, SEO meta and redirects.                        |
 
-## Phase 3: Integration
+## Phase 2 integration
 
 Status: done
 
@@ -44,14 +44,7 @@ What was joined together:
 Checks on main: 1498 Pest tests, pint, phpstan, types:check and build all pass.
 Smoke test (browser): log in as admin, create a post with a paragraph and an uploaded image, publish, view it as a guest (srcset from /img, SEO tags), X-Verso-Cache MISS then HIT, post a comment and see the cache cleared.
 
-## What remains
-
-- Plugins installed as Composer packages are not discovered.
-- Taxonomy archives are not in the sitemap. The menu builder has no server side search (limit verso.menus.picker_limit).
-- A raw html block saved by an admin cannot be saved again by an editor (needs the html capability).
-- YouTube preview in the admin showed "video unavailable" in a headless browser; check in a real browser.
-- No JavaScript unit tests (no JS test runner in the project).
-- CSRF on the comment form relies on Laravel's Sec-Fetch-Site origin check when the page comes from the cache. Very old browsers without that header will get a 419.
+What remained from this pass was fixed in phase 3 (feat/fixes, feat/jstests).
 
 ## Design pass
 
@@ -70,11 +63,7 @@ What changed in the admin:
 
 Checks: 1511 Pest tests, pint, phpstan, types:check and build pass. Screenshots of the dashboard, entries, entry editor, media and settings at 1440px and 390px are in `.verso-state/screenshots`.
 
-What remains:
-
-- The browser tab title still uses `VITE_APP_NAME` (Laravel by default), not the site name.
-- The users page splits active and invited users on the client, so pending invitations only show from the current page. A separate prop from the controller would fix it.
-- The starter header layout (`app-header-layout`, `app-header`, `nav-main`) is unused and could be removed.
+What remained from this pass was fixed in phase 3 (feat/fixes).
 
 ## Pending items pass
 
@@ -89,14 +78,50 @@ Status: done
 
 Checks: 1581 Pest tests, pint, phpstan, types:check and build pass. Screenshots with the `pending-` prefix are in `.verso-state/screenshots` (dashboard, slash menu, plugin block form, public home).
 
-What remains:
+What remained from this pass was fixed in phase 3 (feat/fixes).
 
-- The demo seeder does not enable the Reading Time plugin. Enable it on the Plugins page to try plugin blocks.
-- The entry page does not show the featured image (the seeded posts also hold it as an image block, so it would show twice).
+## Phase 3: Platform modules
+
+Status: done. Every branch is merged into main with `--no-ff` and kept on the remote. No module stopped early.
+
+| Module | Branch | Status | Notes |
+| --- | --- | --- | --- |
+| Backlog fixes | feat/fixes | merged | Composer package plugins, taxonomy sitemaps, menu picker server search, editor can keep an admin's html block, comment CSRF token endpoint, site name in the tab title, invitations prop, starter header removed, demo PluginSeeder, featured image on entry pages. |
+| CI and databases | feat/ci | merged | GitHub Actions on PHP 8.4 and 8.5 against SQLite, MySQL 8.4 and PostgreSQL 17. `scripts/test-databases.sh`. Fixes for case-insensitive search on Postgres, JSON key order on MySQL, redirect path case on MySQL and paging ties. |
+| JavaScript tests | feat/jstests | merged | Vitest, jsdom and Testing Library, 308 tests in `resources/js/tests`. Fixed three bugs (bad dates, statusTone with prototype keys, stale media search answers). |
+| Extensions and customizer | feat/extensions | merged | Zip install, update with rollback, remove, consent screen, optional registry, plugin migrations, theme customizer with live preview. |
+| Analytics plugin | feat/analytics | merged | Cookieless beacon, daily rollup, admin report, `ThemeFooterFilter` and `<x-verso-footer />`. |
+| Newsletter and memberships | feat/growth | merged | Double opt-in newsletter with campaigns, memberships with plans and members only content, entry editor panels, plugin child blocks. |
+| AI Assistant plugin | feat/ai | merged | Preview-first editor panel with Claude (Messages API through Laravel Http), encrypted key, usage log, `ai.use` capability. PHPStan now scans `plugins/`. |
+| Shop plugin | feat/shop | merged | Products, variants, cart, checkout, orders, bank transfer and Stripe Checkout, emails, inventory and orders admin, plugin theme views. |
+
+Integration work on main (each its own commit):
+
+- Four branches each added a way to run plugin migrations. They now share one `PluginMigrator`, called by `EnablePlugin` while `verso.plugins.migrate_on_enable` is on. The duplicate listener, `PluginMigrations` class and `verso.plugins.migrations` key are gone; the folder is `verso.plugins.migrations_path`.
+- PHPStan (which now scans `plugins/`) passes: plugin models have `@property` docs, `tests/Support/phpstan-bootstrap.php` registers plugin view namespaces, and a few type bugs were fixed.
+- JavaScript tests updated for the merged editor (insert toolbar, `children` on plugin blocks) and for the installed jsdom.
+- Settings are forgotten after migrations, so `migrate:fresh --seed` enables the demo plugins again (the seeder read stale settings before).
+
+Checks on main: 2467 Pest tests (parallel), pint, phpstan, types:check, 308 Vitest tests and build all pass.
+
+Smoke test in a browser (screenshots `phase3-*` in `.verso-state/screenshots`): log in as admin, enable AI Assistant, Analytics, Memberships, Newsletter and Shop, open every new admin page (no errors, no sideways scroll at 1440px), create and publish a product with a price and SKU, buy it as a guest with bank transfer (order ORD-00001, thank-you page), add a newsletter signup block to a page, subscribe as a guest and confirm with the emailed link, see the visits in Analytics, change the accent color in the theme customizer and see `--accent` on the public home page.
+
+## What remains
+
+- The GitHub Actions workflow has not run on GitHub yet; the first push of main starts it.
+- Analytics records shop paths such as `/checkout/orders/<uuid>` (the order token) as page views. Shop and other private paths should be left out of the beacon.
+- Plugin config is loaded with `mergeConfigFrom`, which Laravel skips when the config is cached, so `php artisan config:cache` leaves plugin config empty.
+- The shop has no job to cancel old pending Stripe orders (their stock stays reserved), no product categories, and uses `manage_settings` for orders.
+- Newsletter sending needs a queue worker when `QUEUE_CONNECTION` is not `sync`. Its confirm and unsubscribe pages are a standalone Blade view, not the theme layout.
+- "Ignore logged-in admins" in Analytics covers only the admin role. Third-party themes get the beacon only if they add `<x-verso-footer />`.
+- A plugin's tables and a removed theme's settings stay after removal (no data loss, but no cleanup either).
+- The AI Assistant has not been tried against the real Anthropic API (needs a key).
+- Not checked in a browser at phone width: the new plugin admin pages and the customizer. Not checked in a real browser: the menu picker server search and the comment-form token script in an old browser.
+- The members only and memberships flows (assign a member, view a restricted entry) were covered by feature tests only, not the smoke test.
 
 ## Next up (requested, not started)
 
-Start these after phase 3 is merged into main. They build on the extensions manager (zip checks, staging, backups and rollback).
+Start these now that phase 3 is merged into main. They build on the extensions manager (zip checks, staging, backups and rollback).
 
 ### Plugin verification before install
 
