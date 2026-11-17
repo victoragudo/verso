@@ -18,7 +18,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { EntryStatusBadge } from '@/components/verso/content/status-badge';
 import { BlockEditor } from '@/components/verso/editor/block-editor';
 import { SeoPanel, seoFromMeta } from '@/components/verso/site/seo-panel';
-import { PageHeader, SectionCard } from '@/components/verso/ui';
+import { DateTimePicker, PageHeader, SectionCard } from '@/components/verso/ui';
 import { useSiteDates } from '@/hooks/use-site-dates';
 import {
     create,
@@ -303,13 +303,19 @@ export default function EntryEdit({
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="published_at">Publish date</Label>
-                            <Input
+                            <DateTimePicker
                                 id="published_at"
-                                type="datetime-local"
                                 value={data.published_at}
-                                onChange={(event) =>
-                                    setData('published_at', event.target.value)
+                                onChange={(value) =>
+                                    setData('published_at', value)
                                 }
+                                placeholder="Not set"
+                                min={
+                                    data.status === 'scheduled'
+                                        ? toLocalInput(new Date().toISOString())
+                                        : undefined
+                                }
+                                aria-invalid={Boolean(errors.published_at)}
                             />
                             <p className="text-xs text-muted-foreground">
                                 Time zone: {timeZone}
