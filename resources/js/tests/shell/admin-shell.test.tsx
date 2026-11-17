@@ -1,7 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ADMIN_CONTENT_ID, AdminShell } from '@/components/verso/shell/admin-shell';
+import {
+    ADMIN_CONTENT_ID,
+    AdminShell,
+} from '@/components/verso/shell/admin-shell';
 import { resetPageProps, setPageProps } from '@/tests/mocks/inertia';
 
 vi.mock('@inertiajs/react', async () => {
@@ -86,5 +89,35 @@ describe('AdminShell skip link', () => {
             link.compareDocumentPosition(nav) &
                 Node.DOCUMENT_POSITION_FOLLOWING,
         ).toBeTruthy();
+    });
+});
+
+describe('AdminShell overlays', () => {
+    it('returns focus to the menu button when the navigation sheet closes', async () => {
+        const user = userEvent.setup();
+        renderShell();
+
+        const trigger = screen.getByRole('button', { name: 'Open navigation' });
+        await user.click(trigger);
+        expect(await screen.findByRole('dialog')).toBeInTheDocument();
+
+        await user.keyboard('{Escape}');
+
+        expect(trigger).toHaveFocus();
+    });
+
+    it('returns focus to the search button when the command menu closes', async () => {
+        const user = userEvent.setup();
+        renderShell();
+
+        const trigger = screen.getByRole('button', {
+            name: 'Search admin pages',
+        });
+        await user.click(trigger);
+        expect(await screen.findByRole('dialog')).toBeInTheDocument();
+
+        await user.keyboard('{Escape}');
+
+        expect(trigger).toHaveFocus();
     });
 });

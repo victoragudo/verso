@@ -17,6 +17,7 @@ import { groupNavItems } from './nav-groups';
 type Props = {
     open: boolean;
     onOpenChange: (open: boolean) => void;
+    onCloseAutoFocus?: (event: Event) => void;
 };
 
 type Command = {
@@ -69,7 +70,7 @@ export function useCommandShortcut(onOpen: () => void) {
 }
 
 // Search box that jumps to any admin page the user can see.
-export function CommandMenu({ open, onOpenChange }: Props) {
+export function CommandMenu({ open, onOpenChange, onCloseAutoFocus }: Props) {
     const { versoNav } = usePage().props;
     const [query, setQuery] = useState('');
     const [activeIndex, setActiveIndex] = useState(0);
@@ -137,7 +138,10 @@ export function CommandMenu({ open, onOpenChange }: Props) {
 
     return (
         <Dialog open={open} onOpenChange={changeOpen}>
-            <DialogContent className="top-[12%] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-lg [&>button:last-child]:hidden">
+            <DialogContent
+                onCloseAutoFocus={onCloseAutoFocus}
+                className="top-[12%] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-lg [&>button:last-child]:hidden"
+            >
                 <DialogTitle className="sr-only">
                     Search admin pages
                 </DialogTitle>

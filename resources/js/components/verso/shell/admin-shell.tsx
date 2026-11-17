@@ -7,6 +7,7 @@ import {
     SheetDescription,
     SheetTitle,
 } from '@/components/ui/sheet';
+import { useReturnFocus } from '@/hooks/use-return-focus';
 import type { BreadcrumbItem } from '@/types';
 import { CommandMenu, useCommandShortcut } from './command-menu';
 import { SidebarNav } from './sidebar-nav';
@@ -23,7 +24,17 @@ type Props = {
 export function AdminShell({ breadcrumbs, children }: Props) {
     const [navOpen, setNavOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
-    const openSearch = useCallback(() => setSearchOpen(true), []);
+    const navFocus = useReturnFocus();
+    const searchFocus = useReturnFocus();
+    const rememberSearch = searchFocus.remember;
+    const openSearch = useCallback(() => {
+        rememberSearch();
+        setSearchOpen(true);
+    }, [rememberSearch]);
+    const openNav = () => {
+        navFocus.remember();
+        setNavOpen(true);
+    };
 
     useCommandShortcut(openSearch);
 
@@ -45,6 +56,7 @@ export function AdminShell({ breadcrumbs, children }: Props) {
             <Sheet open={navOpen} onOpenChange={setNavOpen}>
                 <SheetContent
                     side="left"
+                    onCloseAutoFocus={navFocus.restore}
                     className="w-72 max-w-[85vw] gap-0 bg-sidebar p-0"
                 >
                     <SheetTitle className="sr-only">Navigation</SheetTitle>
@@ -58,19 +70,23 @@ export function AdminShell({ breadcrumbs, children }: Props) {
             <div className="flex min-h-svh min-w-0 flex-col lg:pl-60">
                 <TopBar
                     breadcrumbs={breadcrumbs}
-                    onOpenNav={() => setNavOpen(true)}
+                    onOpenNav={openNav}
                     onOpenSearch={openSearch}
                 />
                 <main
                     id={ADMIN_CONTENT_ID}
                     tabIndex={-1}
-                    className="mx-auto w-full max-w-[1280px] min-w-0 flex-1 px-4 py-6 sm:px-6 scroll-mt-14 lg:px-8 lg:py-8 focus:outline-none"
+                    className="mx-auto w-full max-w-[1280px] min-w-0 flex-1 scroll-mt-14 px-4 py-6 focus:outline-none sm:px-6 lg:px-8 lg:py-8"
                 >
                     {children}
                 </main>
             </div>
 
-            <CommandMenu open={searchOpen} onOpenChange={setSearchOpen} />
+            <CommandMenu
+                open={searchOpen}
+                onOpenChange={setSearchOpen}
+                onCloseAutoFocus={searchFocus.restore}
+            />
         </div>
     );
 }
