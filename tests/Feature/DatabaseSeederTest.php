@@ -7,10 +7,14 @@ use App\Verso\Content\Enums\EntryStatus;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
 use App\Verso\Core\Enums\Role;
+use App\Verso\Core\Settings\Settings;
 use App\Verso\Media\Models\Media;
+use App\Verso\Plugins\Blocks\PluginBlockRegistry;
+use App\Verso\Plugins\PluginManager;
 use App\Verso\Site\Models\Menu;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\MediaSeeder;
+use Database\Seeders\PluginSeeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
@@ -48,8 +52,11 @@ it('nests the team page under about', function () {
 
 it('gives every post real paragraph blocks', function () {
     Entry::ofType('post')->each(function (Entry $entry) {
+        $types = array_column($entry->blocks, 'type');
+
         expect($entry->blocks)->not->toBeEmpty()
-            ->and($entry->blocks[0]['type'])->toBe('paragraph');
+            ->and($types)->toContain('paragraph')
+            ->and(array_diff($types, ['paragraph', 'image']))->toBe([]);
     });
 });
 
@@ -100,8 +107,8 @@ it('adds photos to posts as featured images and image blocks', function () {
     $photo = Media::firstWhere('filename', 'porto-ribeira-at-dusk.jpg');
 
     expect($porto->meta['featured_image'])->toMatchArray(['mediaId' => $photo->id, 'alt' => $photo->alt])
-        ->and($porto->blocks[1]['type'])->toBe('image')
-        ->and($porto->blocks[1]['attrs'])->toMatchArray(['mediaId' => $photo->id, 'alt' => $photo->alt, 'width' => 960])
+        ->and($porto->blocks[0]['type'])->toBe('image')
+        ->and($porto->blocks[0]['attrs'])->toMatchArray(['mediaId' => $photo->id, 'alt' => $photo->alt, 'width' => 960])
         ->and(Entry::ofType('post')->get()->filter(fn (Entry $entry) => isset($entry->meta['featured_image']))->count())->toBe(6);
 });
 
@@ -118,6 +125,12 @@ it('shows the photos and menus on the public site', function () {
         ->assertOk()
         ->assertSee('alt="Colourful houses of the Ribeira district', false)
         ->assertSee('/img/demo/porto-ribeira-at-dusk.jpg', false);
+});
+
+it('shows each demo photo once on its post page', function () {
+    $html = $this->get(Entry::firstWhere('slug', 'a-slow-weekend-in-porto')->path())->getContent();
+
+    expect(substr_count($html, 'alt="Colourful houses of the Ribeira district'))->toBe(1);
 });
 
 it('creates the primary and footer menus', function () {
@@ -148,4 +161,32 @@ it('shows only approved comments on the post', function () {
     $this->get(Entry::firstWhere('slug', 'a-slow-weekend-in-porto')->path())
         ->assertSee('Lovely post! Next time try the francesinha')
         ->assertDontSee('Which cellar in Gaia would you recommend');
+});
+
+it('enables the Reading Time plugin for the demo', function () {
+    expect(app(Settings::class)->get('plugins.enabled'))->toBe(['reading-time'])
+        ->and(app(PluginManager::class)->find('reading-time')->status())->toBe('enabled');
+});
+
+it('enables the demo plugins from the config', function () {
+    app(Settings::class)->set('plugins.enabled', []);
+    config(['verso.demo.plugins' => []]);
+
+    $this->seed(PluginSeeder::class);
+
+    expect(app(Settings::class)->get('plugins.enabled'))->toBe([]);
+});
+
+it('skips demo plugins that are missing', function () {
+    app(Settings::class)->set('plugins.enabled', []);
+    config(['verso.demo.plugins' => ['photo-carousel', 'reading-time']]);
+
+    $this->seed(PluginSeeder::class);
+
+    expect(app(Settings::class)->get('plugins.enabled'))->toBe(['reading-time']);
+});
+
+it('boots the Reading Time plugin so its block is ready in the editor', function () {
+    expect(app(PluginManager::class)->registerEnabled())->toBe(['reading-time'])
+        ->and(app(PluginBlockRegistry::class)->has('reading-time'))->toBeTrue();
 });

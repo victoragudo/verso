@@ -40,7 +40,7 @@ class EntryRequest extends FormRequest
             'status' => ['required', Rule::in(array_map(fn (EntryStatus $status) => $status->value, $this->allowedStatuses()))],
             'published_at' => ['nullable', 'date', Rule::requiredIf($this->input('status') === EntryStatus::Scheduled->value)],
             'excerpt' => ['nullable', 'string', 'max:'.(int) config('verso.content.excerpt_max_length')],
-            'blocks' => ['nullable', 'array', new ValidBlocks($this->user())],
+            'blocks' => ['nullable', 'array', new ValidBlocks($this->user(), stored: $this->entry()->blocks ?? [])],
             'parent_id' => $type->hierarchical
                 ? ['nullable', 'integer', Rule::exists(Entry::class, 'id')->where('type', $type->name)->whereNull('deleted_at')]
                 : ['prohibited'],

@@ -18,13 +18,18 @@ class ValidBlocks implements ValidationRule
     /** @var array<string, true> */
     protected array $ids = [];
 
+    /** @var array<string, array<mixed>>|null */
+    protected ?array $storedById = null;
+
     /**
      * @param  Authorizable|null  $user  user who saves the blocks (the logged in user when null)
      * @param  bool  $trusted  skip capability checks, for system tasks like imports
+     * @param  array<mixed>  $stored  blocks saved before; a restricted block kept unchanged from them is allowed
      */
     public function __construct(
         protected ?Authorizable $user = null,
         protected bool $trusted = false,
+        protected array $stored = [],
     ) {}
 
     // A rule that does not check capabilities, for trusted system code.
@@ -111,7 +116,7 @@ class ValidBlocks implements ValidationRule
             return "a \"{$type->name()}\" block cannot be placed inside a \"{$parent->name()}\" block.";
         }
 
-        if (! $this->mayUse($type)) {
+        if (! $this->mayUse($type) && ! $this->isUnchanged($block)) {
             return "you are not allowed to add \"{$type->name()}\" blocks.";
         }
 
@@ -141,6 +146,57 @@ class ValidBlocks implements ValidationRule
         $validator = Validator::make($attrs, $type->rules());
 
         return $validator->fails() ? lcfirst((string) $validator->errors()->first()) : null;
+    }
+
+    // True when the stored blocks hold a block with the same id, type, content and attrs.
+    /** @param array<mixed> $block */
+    protected function isUnchanged(array $block): bool
+    {
+        $stored = $this->storedBlocks()[(string) $block['id']] ?? null;
+
+        return $stored !== null
+            && ($stored['type'] ?? null) === $block['type']
+            && (string) ($stored['content'] ?? '') === (string) ($block['content'] ?? '')
+            && $this->sameAttrs($stored['attrs'] ?? [], $block['attrs'] ?? []);
+    }
+
+    // Attrs match when they hold the same keys and values, in any order.
+    protected function sameAttrs(mixed $stored, mixed $sent): bool
+    {
+        return is_array($stored) && is_array($sent) && $stored == $sent;
+    }
+
+    /**
+     * The stored blocks and their children, by id.
+     *
+     * @return array<string, array<mixed>>
+     */
+    protected function storedBlocks(): array
+    {
+        if ($this->storedById !== null) {
+            return $this->storedById;
+        }
+
+        $this->storedById = [];
+        $pending = $this->stored;
+
+        while ($pending !== []) {
+            $block = array_shift($pending);
+
+            if (! is_array($block)) {
+                continue;
+            }
+
+            if (is_string($block['id'] ?? null)) {
+                $this->storedById[$block['id']] ??= $block;
+            }
+
+            if (is_array($block['children'] ?? null)) {
+                array_push($pending, ...array_values($block['children']));
+            }
+        }
+
+        return $this->storedById;
     }
 
     protected function mayUse(Block $type): bool

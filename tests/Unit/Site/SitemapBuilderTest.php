@@ -40,3 +40,28 @@ it('escapes special characters in urls', function () {
 it('lists the registered content types', function () {
     expect(array_keys(app(SitemapBuilder::class)->types()))->toBe(['post', 'page']);
 });
+
+it('reads taxonomy names from sitemap file names', function () {
+    $builder = app(SitemapBuilder::class);
+
+    expect($builder->taxonomyFromFileName('taxonomy-category'))->toBe('category')
+        ->and($builder->taxonomyFromFileName('taxonomy-tag-3'))->toBe('tag-3')
+        ->and($builder->taxonomyFromFileName('post'))->toBeNull();
+});
+
+it('parses file names against a list of known names', function () {
+    expect(app(SitemapBuilder::class)->parseFileName('tag-3', ['category', 'tag']))->toBe(['tag', 3])
+        ->and(app(SitemapBuilder::class)->parseFileName('tag', ['category', 'tag']))->toBe(['tag', 1]);
+});
+
+it('lists the taxonomies with a public archive', function () {
+    expect(array_keys(app(SitemapBuilder::class)->taxonomies()))->toBe(['category', 'tag']);
+});
+
+it('returns null for unknown taxonomies and bad pages', function () {
+    $builder = app(SitemapBuilder::class);
+
+    expect($builder->forTaxonomy('genre'))->toBeNull()
+        ->and($builder->forTaxonomy('category', 0))->toBeNull()
+        ->and($builder->forTaxonomy('tag'))->toContain('<urlset');
+});

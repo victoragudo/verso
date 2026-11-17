@@ -18,10 +18,13 @@ use App\Verso\Site\Menus\MenuLocations;
 use App\Verso\Site\Menus\MenuRenderer;
 use App\Verso\Site\Models\Menu;
 use App\Verso\Site\Models\MenuItem;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -58,6 +61,31 @@ class MenuController extends Controller
             'sources' => $this->sources(),
             'maxDepth' => (int) config('verso.menus.max_depth'),
         ]);
+    }
+
+    // JSON search for the picker: published entries of a type or terms of a taxonomy whose title matches.
+    public function search(Request $request): JsonResponse
+    {
+        Gate::authorize(Capability::ManageThemes->value);
+
+        $data = $request->validate([
+            'kind' => ['required', Rule::in(['entry', 'term'])],
+            'source' => ['required', 'string', 'max:80'],
+            'q' => ['nullable', 'string', 'max:190'],
+        ]);
+
+        $source = (string) $data['source'];
+        $search = trim((string) ($data['q'] ?? ''));
+
+        if ($data['kind'] === 'entry') {
+            abort_unless($this->types->has($source), 404);
+            $items = $this->entryItems($source, $search);
+        } else {
+            abort_unless($this->taxonomies->has($source), 404);
+            $items = $this->termItems($source, $search);
+        }
+
+        return response()->json($items);
     }
 
     public function store(MenuRequest $request, CreateMenu $createMenu): RedirectResponse
@@ -133,30 +161,89 @@ class MenuController extends Controller
      */
     protected function sources(): array
     {
-        $limit = (int) config('verso.menus.picker_limit');
         $entries = [];
         $terms = [];
 
         foreach ($this->types->all() as $type) {
             $entries[] = [
+                'kind' => 'entry',
                 'name' => $type->name,
                 'label' => $type->pluralLabel,
-                'items' => Entry::query()->ofType($type->name)->published()->orderBy('title')->limit($limit)->get(['id', 'title'])
-                    ->map(fn (Entry $entry): array => ['id' => $entry->id, 'title' => $entry->title])
-                    ->all(),
+                ...$this->entryItems($type->name),
             ];
         }
 
         foreach ($this->taxonomies->all() as $taxonomy) {
             $terms[] = [
+                'kind' => 'term',
                 'name' => $taxonomy->name,
                 'label' => $taxonomy->pluralLabel,
-                'items' => Term::query()->inTaxonomy($taxonomy->name)->orderBy('name')->limit($limit)->get(['id', 'name'])
-                    ->map(fn (Term $term): array => ['id' => $term->id, 'title' => $term->name])
-                    ->all(),
+                ...$this->termItems($taxonomy->name),
             ];
         }
 
         return ['entries' => $entries, 'terms' => $terms];
+    }
+
+    /**
+     * Published entries of a type, matching the search when given.
+     *
+     * @return array{items: list<array{id: int, title: string}>, hasMore: bool}
+     */
+    protected function entryItems(string $type, string $search = ''): array
+    {
+        $query = Entry::query()->ofType($type)->published()->orderBy('title');
+
+        return $this->pickerItems($this->matching($query, 'title', $search), 'title');
+    }
+
+    /**
+     * Terms of a taxonomy, matching the search when given.
+     *
+     * @return array{items: list<array{id: int, title: string}>, hasMore: bool}
+     */
+    protected function termItems(string $taxonomy, string $search = ''): array
+    {
+        $query = Term::query()->inTaxonomy($taxonomy)->orderBy('name');
+
+        return $this->pickerItems($this->matching($query, 'name', $search), 'name');
+    }
+
+    /**
+     * Take one row more than the limit to know if the list was cut.
+     *
+     * @template TModel of Entry|Term
+     *
+     * @param  Builder<TModel>  $query
+     * @return array{items: list<array{id: int, title: string}>, hasMore: bool}
+     */
+    protected function pickerItems(Builder $query, string $column): array
+    {
+        $limit = max((int) config('verso.menus.picker_limit'), 1);
+        $rows = $query->limit($limit + 1)->get(['id', $column]);
+
+        return [
+            'items' => array_values($rows->take($limit)
+                ->map(fn (Entry|Term $row): array => ['id' => (int) $row->getKey(), 'title' => (string) $row->getAttribute($column)])
+                ->all()),
+            'hasMore' => $rows->count() > $limit,
+        ];
+    }
+
+    /**
+     * Case insensitive "contains" filter on one column.
+     *
+     * @template TModel of Entry|Term
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
+     */
+    protected function matching(Builder $query, string $column, string $search): Builder
+    {
+        if ($search === '') {
+            return $query;
+        }
+
+        return $query->whereLike($column, '%'.$search.'%');
     }
 }

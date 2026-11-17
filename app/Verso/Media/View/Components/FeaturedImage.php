@@ -15,21 +15,42 @@ class FeaturedImage extends Component
 
     public string $alt;
 
+    protected mixed $mediaId;
+
+    /**
+     * @param  bool  $skipLeadImage  print nothing when the first block already shows the same image
+     */
     public function __construct(
         ResponsiveImages $images,
         public Entry $entry,
         ?string $sizes = null,
         public bool $eager = false,
+        public bool $skipLeadImage = false,
     ) {
         $featured = is_array($entry->meta['featured_image'] ?? null) ? $entry->meta['featured_image'] : [];
-        $this->image = $images->attributes($featured['mediaId'] ?? null, $sizes ?? (string) config('verso.media.images.featured_sizes'));
+        $this->mediaId = $featured['mediaId'] ?? null;
+        $this->image = $images->attributes($this->mediaId, $sizes ?? (string) config('verso.media.images.featured_sizes'));
         $this->alt = is_string($featured['alt'] ?? null) && $featured['alt'] !== '' ? $featured['alt'] : (string) ($this->image['alt'] ?? '');
     }
 
     // Nothing is printed when the entry has no featured image or the file is not an image.
     public function shouldRender(): bool
     {
-        return $this->image !== null;
+        return $this->image !== null && ! ($this->skipLeadImage && $this->leadBlockShowsImage());
+    }
+
+    // True when the first block of the entry is an image block with the same media id.
+    public function leadBlockShowsImage(): bool
+    {
+        $first = $this->entry->blocks[0] ?? null;
+
+        if (! is_array($first) || ($first['type'] ?? null) !== 'image' || ! is_numeric($this->mediaId)) {
+            return false;
+        }
+
+        $blockMediaId = $first['attrs']['mediaId'] ?? null;
+
+        return is_numeric($blockMediaId) && (int) $blockMediaId === (int) $this->mediaId;
     }
 
     public function render(): View

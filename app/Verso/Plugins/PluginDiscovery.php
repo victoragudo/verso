@@ -4,9 +4,12 @@ namespace App\Verso\Plugins;
 
 use App\Verso\Plugins\Exceptions\InvalidManifest;
 
-// Finds plugins: every folder inside the plugin paths that holds a manifest file.
+// Finds plugins: folders inside the plugin paths that hold a manifest file, and Composer packages with extra.verso.
 class PluginDiscovery
 {
+    // Key inside a package "extra" section that marks it as a Verso plugin.
+    public const COMPOSER_EXTRA_KEY = 'verso';
+
     /**
      * @param  list<string>  $paths
      */
@@ -14,10 +17,11 @@ class PluginDiscovery
         protected array $paths,
         protected string $manifestName,
         protected string $versoVersion,
+        protected ?string $composerInstalled = null,
     ) {}
 
     /**
-     * All plugins found, sorted by slug. The first folder wins when two share a slug.
+     * All plugins found, sorted by slug. Plugin folders win over Composer packages, and the first one wins when two share a slug.
      *
      * @return array<string, Plugin>
      */
@@ -30,6 +34,11 @@ class PluginDiscovery
                 $slug = basename($folder);
                 $plugins[$slug] ??= $this->load($folder);
             }
+        }
+
+        foreach ($this->composerPackages() as $package) {
+            $plugin = $this->loadPackage($package);
+            $plugins[$plugin->slug] ??= $plugin;
         }
 
         ksort($plugins);
@@ -71,5 +80,104 @@ class PluginDiscovery
             $folders,
             fn (string $folder): bool => is_file($folder.DIRECTORY_SEPARATOR.$this->manifestName),
         ));
+    }
+
+    /**
+     * Read one Composer package. extra.verso holds the manifest, or true (or a file name) to read the manifest file in the package.
+     *
+     * @param  array{name: string, version: string, path: string, extra: mixed}  $package
+     */
+    public function loadPackage(array $package): Plugin
+    {
+        $path = $package['path'];
+        $extra = $package['extra'];
+        $fallbackSlug = $this->packageSlug($package['name']);
+
+        try {
+            if (is_array($extra)) {
+                $data = $extra + ['slug' => $fallbackSlug, 'version' => $this->packageVersion($package['version'])];
+                $manifest = PluginManifest::fromArray($data, $path, matchFolder: false);
+            } else {
+                $file = is_string($extra) && $extra !== '' ? basename($extra) : $this->manifestName;
+                $manifest = PluginManifest::fromFile($path.DIRECTORY_SEPARATOR.$file, matchFolder: false);
+            }
+        } catch (InvalidManifest $exception) {
+            $slug = is_array($extra) && is_string($extra['slug'] ?? null) ? $extra['slug'] : $fallbackSlug;
+
+            return new Plugin(slug: $slug, path: $path, manifest: null, errors: $exception->errors);
+        }
+
+        return new Plugin(
+            slug: $manifest->slug,
+            path: $path,
+            manifest: $manifest,
+            compatible: $manifest->supports($this->versoVersion),
+        );
+    }
+
+    /**
+     * Packages from vendor/composer/installed.json that declare extra.verso.
+     *
+     * @return list<array{name: string, version: string, path: string, extra: mixed}>
+     */
+    public function composerPackages(): array
+    {
+        if ($this->composerInstalled === null || ! is_file($this->composerInstalled)) {
+            return [];
+        }
+
+        $data = json_decode((string) file_get_contents($this->composerInstalled), true);
+
+        if (! is_array($data)) {
+            return [];
+        }
+
+        // Composer 2 wraps the list in "packages", Composer 1 stores a plain list.
+        $packages = isset($data['packages']) && is_array($data['packages']) ? $data['packages'] : $data;
+        $composerDir = dirname($this->composerInstalled);
+        $found = [];
+
+        foreach ($packages as $package) {
+            if (! is_array($package) || ! is_string($package['name'] ?? null) || ! isset($package['extra'][self::COMPOSER_EXTRA_KEY])) {
+                continue;
+            }
+
+            $found[] = [
+                'name' => $package['name'],
+                'version' => is_string($package['version'] ?? null) ? $package['version'] : '',
+                'path' => $this->packagePath($composerDir, $package),
+                'extra' => $package['extra'][self::COMPOSER_EXTRA_KEY],
+            ];
+        }
+
+        return $found;
+    }
+
+    /**
+     * @param  array<mixed>  $package
+     */
+    protected function packagePath(string $composerDir, array $package): string
+    {
+        $installPath = is_string($package['install-path'] ?? null)
+            ? $package['install-path']
+            : '../'.$package['name'];
+
+        $path = str_starts_with($installPath, '/') ? $installPath : $composerDir.DIRECTORY_SEPARATOR.$installPath;
+
+        return rtrim(realpath($path) ?: $path, DIRECTORY_SEPARATOR);
+    }
+
+    // "acme/event-calendar" gives the slug "event-calendar".
+    protected function packageSlug(string $name): string
+    {
+        $parts = explode('/', $name);
+
+        return strtolower(end($parts));
+    }
+
+    // Composer versions look like "v1.2.0" or "dev-main"; only plain numbers are kept.
+    protected function packageVersion(string $version): string
+    {
+        return preg_match('/^v?(\d+\.\d+\.\d+)/', $version, $matches) === 1 ? $matches[1] : '0.0.0';
     }
 }

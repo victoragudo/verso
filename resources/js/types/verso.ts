@@ -293,10 +293,14 @@ export type MenuLocation = {
 };
 
 // A group of entries or terms that can be added to a menu.
+export type MenuSourceItem = { id: number; title: string };
+
 export type MenuSource = {
+    kind: 'entry' | 'term';
     name: string;
     label: string;
-    items: { id: number; title: string }[];
+    items: MenuSourceItem[];
+    hasMore: boolean;
 };
 
 export type UserRole =

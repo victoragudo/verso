@@ -7,7 +7,7 @@ use App\Verso\Site\Sitemap\SitemapBuilder;
 use App\Verso\Site\Sitemap\SitemapCache;
 use Illuminate\Http\Response;
 
-// Serves /sitemap.xml and the sitemap file of each content type, from the cache.
+// Serves /sitemap.xml and the sitemap file of each content type and taxonomy, from the cache.
 class SitemapController extends Controller
 {
     public const CONTENT_TYPE = 'application/xml; charset=UTF-8';
@@ -26,9 +26,17 @@ class SitemapController extends Controller
 
     public function show(string $sitemap): Response
     {
-        [$type, $page] = $this->builder->parseFileName($sitemap);
+        $taxonomyFile = $this->builder->taxonomyFromFileName($sitemap);
 
-        $xml = $this->cache->remember("type.{$type}.{$page}", fn (): ?string => $this->builder->forType($type, $page));
+        if ($taxonomyFile !== null) {
+            [$taxonomy, $page] = $this->builder->parseFileName($taxonomyFile, array_keys($this->builder->taxonomies()));
+
+            $xml = $this->cache->remember("taxonomy.{$taxonomy}.{$page}", fn (): ?string => $this->builder->forTaxonomy($taxonomy, $page));
+        } else {
+            [$type, $page] = $this->builder->parseFileName($sitemap);
+
+            $xml = $this->cache->remember("type.{$type}.{$page}", fn (): ?string => $this->builder->forType($type, $page));
+        }
 
         abort_if($xml === null, 404);
 

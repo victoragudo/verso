@@ -292,6 +292,15 @@ h6 {
     margin-top: 1rem;
 }
 
+.entry-featured-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: -0.75rem 0 2.25rem;
+    background: var(--surface);
+    border-radius: var(--radius);
+}
+
 .breadcrumbs ol {
     display: flex;
     flex-wrap: wrap;

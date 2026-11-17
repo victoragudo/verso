@@ -29,6 +29,7 @@ class PluginsServiceProvider extends ServiceProvider
             paths: array_values(array_map(strval(...), (array) config('verso.plugins.paths'))),
             manifestName: (string) config('verso.plugins.manifest'),
             versoVersion: (string) config('verso.version'),
+            composerInstalled: config('verso.plugins.composer_installed') !== null ? (string) config('verso.plugins.composer_installed') : null,
         ));
         $this->app->singleton(PluginManager::class, fn (Application $app): PluginManager => new PluginManager(
             app: $app,

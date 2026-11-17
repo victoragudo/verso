@@ -35,6 +35,9 @@ return [
         // Hours an invitation link stays valid.
         'invitation_expires_hours' => (int) env('VERSO_INVITATION_EXPIRES_HOURS', 72),
 
+        // Most pending invitations listed on the users page.
+        'pending_invitations_limit' => (int) env('VERSO_PENDING_INVITATIONS_LIMIT', 100),
+
         // Columns (table => column) that point to a user. They move to another user when a user is deleted.
         'reassign_columns' => [
             'entries' => 'author_id',
@@ -237,6 +240,9 @@ return [
 
         // Content types left out of the sitemap.
         'exclude_types' => [],
+
+        // Taxonomies whose term archives are left out of the sitemap.
+        'exclude_taxonomies' => [],
     ],
 
     'menus' => [
@@ -259,6 +265,9 @@ return [
 
         // Name of the manifest file inside each plugin folder.
         'manifest' => env('VERSO_PLUGINS_MANIFEST', 'verso.json'),
+
+        // Composer file that lists installed packages. Packages with extra.verso in their composer.json are plugins. Empty turns it off.
+        'composer_installed' => env('VERSO_PLUGINS_COMPOSER_INSTALLED', base_path('vendor/composer/installed.json')) ?: null,
     ],
 
     'api' => [
@@ -409,6 +418,9 @@ return [
         'image_width' => (int) env('VERSO_DEMO_IMAGE_WIDTH', 960),
         'image_height' => (int) env('VERSO_DEMO_IMAGE_HEIGHT', 640),
         'image_quality' => (int) env('VERSO_DEMO_IMAGE_QUALITY', 78),
+
+        // Plugins the demo seeder turns on (comma separated slugs).
+        'plugins' => array_values(array_filter(explode(',', (string) env('VERSO_DEMO_PLUGINS', 'reading-time')))),
     ],
 
 ];

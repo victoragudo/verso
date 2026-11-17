@@ -75,13 +75,71 @@ it('searches by name and email', function () {
         ->assertInertia(fn (Assert $page) => $page->has('users.data', 1)->where('users.data.0.name', 'Pablo Ruiz'));
 });
 
-it('marks invited users', function () {
+it('lists invited users as pending invitations, not as active users', function () {
     Notification::fake();
     $this->actingAs($this->admin)->post(route('admin.users.invite'), ['name' => 'Rosa Vidal', 'email' => 'rosa@vidal.example', 'role' => 'author']);
 
     $this->actingAs($this->admin)
         ->get(route('admin.users.index', ['search' => 'Rosa']))
-        ->assertInertia(fn (Assert $page) => $page->where('users.data.0.invited', true));
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('users.data', 0)
+            ->has('invitations', 1)
+            ->where('invitations.0.name', 'Rosa Vidal')
+            ->where('invitations.0.invited', true)
+        );
+});
+
+it('sends every pending invitation, even when active users fill several pages', function () {
+    config(['verso.admin.per_page' => 2]);
+    User::factory()->count(3)->create();
+    $invitations = app(Invitations::class);
+    foreach (['Zoe Navarro', 'Aaron Pereira', 'Mateo Lindqvist'] as $index => $name) {
+        $invited = User::factory()->author()->create(['name' => $name]);
+        $this->travelTo(now()->subDays(3 - $index));
+        $invitations->markInvited($invited);
+        $invited->save();
+        $this->travelBack();
+    }
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.users.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('users.data', 2)
+            ->where('users.total', 4)
+            ->has('invitations', 3)
+            ->where('invitations.0.name', 'Mateo Lindqvist')
+            ->where('invitations.2.name', 'Zoe Navarro')
+        );
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.users.index', ['page' => 2]))
+        ->assertInertia(fn (Assert $page) => $page->has('users.data', 2)->has('invitations', 3));
+});
+
+it('filters pending invitations by role and search', function () {
+    $invitations = app(Invitations::class);
+    foreach ([['Ines Duarte', 'editor'], ['Ivo Santos', 'author'], ['Lara Gomes', 'editor']] as [$name, $role]) {
+        $invited = User::factory()->create(['name' => $name, 'role' => $role]);
+        $invitations->markInvited($invited);
+        $invited->save();
+    }
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.users.index', ['role' => 'editor', 'search' => 'Ines']))
+        ->assertInertia(fn (Assert $page) => $page->has('invitations', 1)->where('invitations.0.name', 'Ines Duarte'));
+});
+
+it('limits the pending invitations list', function () {
+    config(['verso.users.pending_invitations_limit' => 2]);
+    $invitations = app(Invitations::class);
+    foreach (User::factory()->count(3)->create() as $invited) {
+        $invitations->markInvited($invited);
+        $invited->save();
+    }
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.users.index'))
+        ->assertInertia(fn (Assert $page) => $page->has('invitations', 2));
 });
 
 it('forbids everyone but admins', function (Role $role) {

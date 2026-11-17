@@ -107,6 +107,7 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 
 - `type` is a registered block name. Core blocks: `paragraph`, `heading` (attrs.level 1 to 6), `list` (attrs.ordered), `quote`, `code` (attrs.language), `image` (attrs.mediaId, src, alt, caption, width, height), `gallery` (attrs.mediaIds), `embed` (attrs.url), `columns` (children are `column` blocks), `column`, `separator`, `button` (attrs.url, label, style), `html` (raw, admin only), `table`, `video`.
 - PHP `App\Verso\Editor\BlockRegistry` maps types to `App\Verso\Editor\Contracts\Block` renderers. `App\Verso\Editor\BlockRenderer::render(array $blocks): string` returns safe HTML. Inline HTML is sanitized against an allow list. Unknown block types render nothing.
+- `ValidBlocks($user, stored: $entry->blocks)` lets a user without a block's capability (like `html`) save an entry again when that block is kept unchanged from the stored blocks (same id, type, content and attrs). Any change still needs the capability.
 - The JS editor component lives at `resources/js/components/verso/editor/block-editor.tsx` with props `{ value: Block[]; onChange: (blocks: Block[]) => void }`. Types live in `resources/js/types/verso.ts`.
 
 ### Media
@@ -120,13 +121,14 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 
 - Themes live in `themes/<slug>/` with `theme.json` (name, version, description, author, settings schema) and Blade views in `themes/<slug>/views`. The active theme view path is registered as namespace `theme` with a fallback to `themes/default`.
 - Required views: `layouts/app`, `home`, `entry` (plus `entry-<type>` override), `archive`, `taxonomy`, `search`, `404`.
-- `<x-verso-featured-image :entry="$entry" />` prints the entry's featured image (`meta.featured_image.mediaId`) with a srcset, or nothing. The default theme shows it on entry cards.
+- `<x-verso-featured-image :entry="$entry" />` prints the entry's featured image (`meta.featured_image.mediaId`) with a srcset, or nothing. The default theme shows it on entry cards and on the entry page. With `:skip-lead-image="true"` it prints nothing when the first block is an image block with the same `mediaId`, so the image never shows twice.
 
 ### Plugins
 
 - Plugins live in `plugins/<slug>/` (or as Composer packages) with a `verso.json` manifest: `name`, `slug`, `version`, `description`, `provider` (FQCN), `requires` (verso version), `permissions` (list of capabilities it needs).
 - A plugin provider extends `App\Verso\Plugins\PluginServiceProvider`. It can register blocks, content types, taxonomies, nav items, routes and event listeners. Typed filters through `App\Verso\Plugins\Filters` (for example `Filters::add(EntryContentFilter::class, fn (string $html, Entry $entry) => $html)`).
 - A plugin block implements `App\Verso\Plugins\Contracts\PluginBlock`. It can also implement `HasBlockFields` (`description()` and `fields()` returning `BlockField` objects: text, textarea, number, url, toggle or select). The fields give the attrs validation rules and are shared with the entry editor as the `pluginBlocks` prop, so the block shows in the slash menu and the "Add block" menu with a generated form.
+- Composer packages are plugins when their `composer.json` has `extra.verso`: either the manifest object itself (`slug` defaults to the package name part, `version` to the package version) or `true` (or a file name) to read `verso.json` in the package folder. They are read from `vendor/composer/installed.json` (`verso.plugins.composer_installed`). A plugin folder wins over a package with the same slug.
 - Enabled plugins are stored in the `plugins.enabled` setting.
 
 ### Public routes (Theme module)

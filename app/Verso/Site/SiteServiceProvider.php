@@ -7,6 +7,8 @@ use App\Verso\Content\Events\EntryDeleted;
 use App\Verso\Content\Events\EntryPublished;
 use App\Verso\Content\Events\EntrySaved;
 use App\Verso\Content\Models\Entry;
+use App\Verso\Content\Models\Term;
+use App\Verso\Content\TaxonomyRegistry;
 use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\NavGroup;
 use App\Verso\Core\Admin\NavItem;
@@ -49,6 +51,8 @@ class SiteServiceProvider extends ServiceProvider
             time: $app->make(SiteTime::class),
             maxUrls: (int) config('verso.sitemap.max_urls'),
             excludedTypes: array_values(array_map(strval(...), (array) config('verso.sitemap.exclude_types'))),
+            taxonomies: $app->make(TaxonomyRegistry::class),
+            excludedTaxonomies: array_values(array_map(strval(...), (array) config('verso.sitemap.exclude_taxonomies'))),
         ));
     }
 
@@ -63,6 +67,8 @@ class SiteServiceProvider extends ServiceProvider
 
         Entry::saving(fn (Entry $entry) => $this->app->make(NormalizeEntrySeo::class)->handle($entry));
         Event::listen([EntrySaved::class, EntryPublished::class, EntryDeleted::class, SiteSettingsUpdated::class], InvalidateSitemap::class);
+        Term::saved(fn () => $this->app->make(SitemapCache::class)->flush());
+        Term::deleted(fn () => $this->app->make(SitemapCache::class)->flush());
 
         $this->registerAdminNav();
     }

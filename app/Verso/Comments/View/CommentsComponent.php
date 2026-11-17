@@ -51,6 +51,7 @@ class CommentsComponent extends Component
     {
         return view('verso-comments::comments', [
             'action' => route('comments.store', $this->entry),
+            'tokenUrl' => route('comments.token'),
             'honeypotField' => (string) config('verso.comments.honeypot_field'),
             'timerField' => FormTimer::FIELD,
             'timerToken' => app(FormTimer::class)->token(),

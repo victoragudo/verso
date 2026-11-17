@@ -8,7 +8,7 @@ import {
     Plus,
     Trash2,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { CSSProperties, FormEvent, ReactNode } from 'react';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
@@ -41,6 +41,7 @@ import {
     toTree,
 } from '@/components/verso/site/menu-tree';
 import type { FlatMenuItem } from '@/components/verso/site/menu-tree';
+import { searchMenuSource } from '@/components/verso/site/menu-search';
 import {
     EmptyState,
     PageHeader,
@@ -61,6 +62,7 @@ import type {
     MenuItemType,
     MenuLocation,
     MenuSource,
+    MenuSourceItem,
     MenuSummary,
 } from '@/types';
 
@@ -90,6 +92,10 @@ type MenuItemPayload = {
 };
 
 const NO_LOCATION = 'none';
+
+const SEARCH_DELAY_MS = 250;
+
+const FILTER_FROM_ITEMS = 8;
 
 const TYPE_LABELS: Record<MenuItemType, string> = {
     entry: 'Entry',
@@ -438,12 +444,12 @@ function MenuBuilder({
             <div className="flex min-w-0 flex-col gap-4">
                 {[...sources.entries, ...sources.terms].map((source) => (
                     <SourcePicker
-                        key={`${sourceType(sources, source)}-${source.name}`}
+                        key={`${source.kind}-${source.name}`}
                         source={source}
                         onAdd={(picked) =>
                             add(
                                 picked.map((item) =>
-                                    sourceType(sources, source) === 'entry'
+                                    source.kind === 'entry'
                                         ? linkItem('entry', item, {
                                               entry_id: item.id,
                                           })
@@ -469,13 +475,6 @@ function MenuBuilder({
             </div>
         </div>
     );
-}
-
-function sourceType(
-    sources: { entries: MenuSource[] },
-    source: MenuSource,
-): MenuItemType {
-    return sources.entries.includes(source) ? 'entry' : 'term';
 }
 
 function linkItem(
@@ -510,23 +509,67 @@ function toPayload(nodes: MenuItemNode[]): MenuItemPayload[] {
     }));
 }
 
-// A checkbox list of entries or terms with an "Add to menu" button.
+// A checkbox list of entries or terms with an "Add to menu" button. Long lists search on the server.
 function SourcePicker({
     source,
     onAdd,
 }: {
     source: MenuSource;
-    onAdd: (items: { id: number; title: string }[]) => void;
+    onAdd: (items: MenuSourceItem[]) => void;
 }) {
-    const [picked, setPicked] = useState<number[]>([]);
+    const [picked, setPicked] = useState<MenuSourceItem[]>([]);
     const [filter, setFilter] = useState('');
-    const visible = source.items.filter((item) =>
-        item.title.toLowerCase().includes(filter.trim().toLowerCase()),
-    );
+    const [found, setFound] = useState<MenuSourceItem[] | null>(null);
+    const [searching, setSearching] = useState(false);
+    const [searchError, setSearchError] = useState<string | null>(null);
+    const query = filter.trim();
+    const searchOnServer = source.hasMore && query !== '';
 
-    const toggle = (id: number, checked: boolean) =>
+    useEffect(() => {
+        if (!searchOnServer) {
+            return;
+        }
+
+        const controller = new AbortController();
+        const timer = window.setTimeout(() => {
+            setSearching(true);
+            setSearchError(null);
+            searchMenuSource(source.kind, source.name, query, controller.signal)
+                .then((result) => setFound(result.items))
+                .catch((error: unknown) => {
+                    if (!controller.signal.aborted) {
+                        setSearchError(
+                            error instanceof Error
+                                ? error.message
+                                : 'Could not search this list.',
+                        );
+                    }
+                })
+                .finally(() => {
+                    if (!controller.signal.aborted) {
+                        setSearching(false);
+                    }
+                });
+        }, SEARCH_DELAY_MS);
+
+        return () => {
+            window.clearTimeout(timer);
+            controller.abort();
+        };
+    }, [searchOnServer, source.kind, source.name, query]);
+
+    const visible = searchOnServer
+        ? (found ?? [])
+        : source.items.filter((item) =>
+              item.title.toLowerCase().includes(query.toLowerCase()),
+          );
+    const pickedIds = picked.map((item) => item.id);
+
+    const toggle = (item: MenuSourceItem, checked: boolean) =>
         setPicked(
-            checked ? [...picked, id] : picked.filter((value) => value !== id),
+            checked
+                ? [...picked, item]
+                : picked.filter((value) => value.id !== item.id),
         );
 
     return (
@@ -537,31 +580,57 @@ function SourcePicker({
                 </p>
             ) : (
                 <>
-                    {source.items.length > 8 && (
+                    {(source.items.length > FILTER_FROM_ITEMS ||
+                        source.hasMore) && (
                         <Input
                             type="search"
                             value={filter}
                             onChange={(event) => setFilter(event.target.value)}
-                            placeholder={`Filter ${source.label.toLowerCase()}`}
-                            aria-label={`Filter ${source.label.toLowerCase()}`}
+                            placeholder={`Search ${source.label.toLowerCase()}`}
+                            aria-label={`Search ${source.label.toLowerCase()}`}
                         />
                     )}
-                    <div className="-mx-2 grid max-h-52 overflow-y-auto">
+                    <div
+                        className="-mx-2 grid max-h-52 overflow-y-auto"
+                        aria-busy={searching}
+                    >
                         {visible.map((item) => (
                             <label
                                 key={item.id}
                                 className="flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-2 text-sm transition-colors hover:bg-muted/50 md:min-h-8"
                             >
                                 <Checkbox
-                                    checked={picked.includes(item.id)}
+                                    checked={pickedIds.includes(item.id)}
                                     onCheckedChange={(checked) =>
-                                        toggle(item.id, checked === true)
+                                        toggle(item, checked === true)
                                     }
                                 />
                                 <span className="truncate">{item.title}</span>
                             </label>
                         ))}
+                        {searchError && (
+                            <p
+                                role="alert"
+                                className="px-2 text-sm text-danger-text"
+                            >
+                                {searchError}
+                            </p>
+                        )}
+                        {!searching &&
+                            !searchError &&
+                            query !== '' &&
+                            visible.length === 0 && (
+                                <p className="px-2 text-sm text-muted-foreground">
+                                    No matches.
+                                </p>
+                            )}
                     </div>
+                    {source.hasMore && query === '' && (
+                        <p className="text-xs text-muted-foreground">
+                            Showing the first {source.items.length}. Search to
+                            find more.
+                        </p>
+                    )}
                     <Button
                         type="button"
                         variant="outline"
@@ -569,15 +638,12 @@ function SourcePicker({
                         className="min-h-10 md:min-h-8"
                         disabled={picked.length === 0}
                         onClick={() => {
-                            onAdd(
-                                source.items.filter((item) =>
-                                    picked.includes(item.id),
-                                ),
-                            );
+                            onAdd(picked);
                             setPicked([]);
                         }}
                     >
                         Add to menu
+                        {picked.length > 0 && ` (${picked.length})`}
                     </Button>
                 </>
             )}

@@ -16,6 +16,14 @@ class CommentController extends Controller
     // Session key read by the comments component to show a notice.
     public const FLASH_KEY = 'verso_comment';
 
+    // A fresh CSRF token for the comment form. Never cached, because it belongs to the visitor session.
+    public function token(): JsonResponse
+    {
+        return new JsonResponse(['token' => csrf_token()], 200, [
+            'Cache-Control' => 'no-store, private',
+        ]);
+    }
+
     public function store(SubmitCommentRequest $request, SubmitComment $submitComment, Entry $entry): JsonResponse|RedirectResponse
     {
         $comment = $request->isBot()

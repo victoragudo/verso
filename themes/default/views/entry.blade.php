@@ -22,6 +22,8 @@
             @include('theme::partials.entry-meta', ['entry' => $entry])
         </header>
 
+        <x-verso-featured-image :entry="$entry" class="entry-featured-image" :eager="true" :skip-lead-image="true" />
+
         <div class="prose">
             {!! $content !!}
         </div>
