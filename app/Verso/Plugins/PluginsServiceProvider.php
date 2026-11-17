@@ -15,12 +15,15 @@ use App\Verso\Plugins\Console\MakeBlockCommand;
 use App\Verso\Plugins\Console\MakePluginCommand;
 use App\Verso\Plugins\Console\MakeThemeCommand;
 use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
+use App\Verso\Plugins\Listeners\FilterOutgoingMail;
 use App\Verso\Plugins\Support\PluginMigrator;
 use App\Verso\Plugins\View\ThemeFooter;
 use App\Verso\Plugins\View\ThemeHead;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
 
@@ -67,6 +70,8 @@ class PluginsServiceProvider extends ServiceProvider
 
         Blade::component('verso-footer', ThemeFooter::class);
         Blade::component('verso-head', ThemeHead::class);
+
+        Event::listen(MessageSending::class, FilterOutgoingMail::class);
 
         $this->app->booted(fn () => AdminNav::add(new NavItem(
             key: 'plugins',

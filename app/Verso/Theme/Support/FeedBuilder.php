@@ -6,6 +6,7 @@ use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Core\Support\SiteTime;
 use App\Verso\Plugins\ContentRenderer;
+use App\Verso\Plugins\Filters\FeedItemsFilter;
 use Illuminate\Support\Collection;
 use XMLWriter;
 
@@ -63,8 +64,14 @@ class FeedBuilder
         $xml->writeAttribute('type', 'application/rss+xml');
         $xml->endElement();
 
+        $items = [];
+
         foreach ($entries as $entry) {
-            $this->item($xml, $entry);
+            $items[] = $this->itemFor($entry);
+        }
+
+        foreach (FeedItemsFilter::apply($items, $feedUrl) as $item) {
+            $this->item($xml, $item);
         }
 
         $xml->endElement();
@@ -74,27 +81,40 @@ class FeedBuilder
         return $xml->outputMemory();
     }
 
-    protected function item(XMLWriter $xml, Entry $entry): void
+    public function itemFor(Entry $entry): FeedItem
+    {
+        return new FeedItem(
+            title: $entry->title,
+            link: $entry->url(),
+            publishedAt: $entry->published_at ?? now(),
+            content: $this->content->render($entry),
+            description: $entry->excerpt,
+            creator: $entry->author?->name,
+            entry: $entry,
+        );
+    }
+
+    protected function item(XMLWriter $xml, FeedItem $item): void
     {
         $xml->startElement('item');
-        $xml->writeElement('title', $entry->title);
-        $xml->writeElement('link', $entry->url());
+        $xml->writeElement('title', $item->title);
+        $xml->writeElement('link', $item->link);
         $xml->startElement('guid');
         $xml->writeAttribute('isPermaLink', 'true');
-        $xml->text($entry->url());
+        $xml->text($item->link);
         $xml->endElement();
-        $xml->writeElement('pubDate', $this->time->local($entry->published_at ?? now())->toRssString());
+        $xml->writeElement('pubDate', $this->time->local($item->publishedAt)->toRssString());
 
-        if ($entry->author !== null) {
-            $xml->writeElement('dc:creator', $entry->author->name);
+        if ($item->creator !== null) {
+            $xml->writeElement('dc:creator', $item->creator);
         }
 
-        if ($entry->excerpt !== null && $entry->excerpt !== '') {
-            $xml->writeElement('description', $entry->excerpt);
+        if ($item->description !== null && $item->description !== '') {
+            $xml->writeElement('description', $item->description);
         }
 
         $xml->startElement('content:encoded');
-        $xml->writeCdata(str_replace(']]>', ']]]]><![CDATA[>', $this->content->render($entry)));
+        $xml->writeCdata(str_replace(']]>', ']]]]><![CDATA[>', $item->content));
         $xml->endElement();
         $xml->endElement();
     }
