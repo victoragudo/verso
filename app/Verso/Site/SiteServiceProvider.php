@@ -29,6 +29,7 @@ use App\Verso\Site\Menus\MenuCache;
 use App\Verso\Site\Menus\MenuLocations;
 use App\Verso\Site\Models\Menu as MenuModel;
 use App\Verso\Site\Models\MenuItem;
+use App\Verso\Site\Parts\SitePartStore;
 use App\Verso\Site\Permalinks\PermalinkClashes;
 use App\Verso\Site\Permalinks\Permalinks;
 use App\Verso\Site\Permalinks\PermalinkSettings;
@@ -80,6 +81,9 @@ class SiteServiceProvider extends ServiceProvider
             cache: $app->make('cache.store'),
             prefix: (string) config('verso.menus.cache_prefix'),
             ttl: (int) config('verso.menus.cache_ttl'),
+        ));
+        $this->app->scoped(SitePartStore::class, fn (): SitePartStore => new SitePartStore(
+            maxRevisions: (int) config('verso.site_parts.max_revisions'),
         ));
         $this->app->singleton(SitemapCache::class, fn (Application $app): SitemapCache => new SitemapCache(
             cache: $app->make('cache.store'),

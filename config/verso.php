@@ -331,6 +331,11 @@ return [
         'cache_prefix' => env('VERSO_MENU_CACHE_PREFIX', 'verso.menus'),
     ],
 
+    'site_parts' => [
+        // Revisions kept for each edited part (header, footer...). Older ones are deleted on publish.
+        'max_revisions' => (int) env('VERSO_SITE_PART_REVISIONS', 20),
+    ],
+
     'plugins' => [
         // Folders scanned for plugins. Each plugin is a sub folder with a manifest file.
         'paths' => array_values(array_filter(explode(',', (string) env('VERSO_PLUGINS_PATHS', base_path('plugins'))))),

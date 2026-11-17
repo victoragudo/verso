@@ -19,6 +19,7 @@ use App\Verso\Core\Settings\Settings;
 use App\Verso\Core\Support\ManifestCache;
 use App\Verso\Editor\BlockRegistry;
 use App\Verso\Plugins\Filters\PublicRoutesFilter;
+use App\Verso\Site\Events\SitePartPublished;
 use App\Verso\Site\Models\Menu;
 use App\Verso\Site\Models\MenuItem;
 use App\Verso\Theme\AdminBar\AdminBar;
@@ -179,7 +180,7 @@ class ThemeServiceProvider extends ServiceProvider
     // Content, terms, menus, redirects, public comments and settings changes empty the page cache.
     protected function registerCacheInvalidation(): void
     {
-        Event::listen([EntrySaved::class, EntryPublished::class, EntryDeleted::class], FlushPageCache::class);
+        Event::listen([EntrySaved::class, EntryPublished::class, EntryDeleted::class, SitePartPublished::class], FlushPageCache::class);
 
         $flush = function (): void {
             $this->app->make(PageCache::class)->flush();
@@ -214,9 +215,10 @@ class ThemeServiceProvider extends ServiceProvider
     }
 
     // @templatePart('footer', 'minimal') includes parts/footer-minimal, or parts/footer, with the current view data.
+    // A part edited and published in the Site Editor is shown instead of its theme file.
     protected function registerTemplatePartDirective(): void
     {
-        Blade::directive('templatePart', fn (string $expression): string => '<?php if (($__versoPart = app(\\'.TemplateParts::class.'::class)->view('.$expression.')) !== null) { echo $__env->make($__versoPart, \\Illuminate\\Support\\Arr::except(get_defined_vars(), [\'__data\', \'__path\', \'__versoPart\']))->render(); } ?>');
+        Blade::directive('templatePart', fn (string $expression): string => '<?php echo app(\\'.TemplateParts::class.'::class)->render(\\Illuminate\\Support\\Arr::except(get_defined_vars(), [\'__data\', \'__path\']), '.$expression.'); ?>');
     }
 
     // A missing public page shows the 404 view of the active theme.
