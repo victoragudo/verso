@@ -20,7 +20,7 @@ class HomeController extends Controller
             return $theme->entry($entry);
         }
 
-        return $theme->view('home', [
+        return $theme->home([
             'entries' => $listing->paginate(Entry::query()->ofType((string) config('verso.themes.home_content_type'))),
         ]);
     }

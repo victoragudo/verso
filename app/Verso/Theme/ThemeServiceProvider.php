@@ -24,6 +24,7 @@ use App\Verso\Theme\Http\Middleware\UseActiveTheme;
 use App\Verso\Theme\Listeners\FlushPageCache;
 use App\Verso\Theme\Support\ThemeComposer;
 use App\Verso\Theme\Support\ThemeResponse;
+use App\Verso\Theme\Templates\TemplateDebug;
 use Illuminate\Cache\Events\KeyForgotten;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Foundation\Application;
@@ -59,6 +60,13 @@ class ThemeServiceProvider extends ServiceProvider
             ),
         ));
 
+        $this->app->scoped(TemplateDebug::class, fn (Application $app): TemplateDebug => new TemplateDebug(
+            views: $app->make('view'),
+            enabled: (bool) config('verso.themes.template_debug.enabled'),
+            queryParameter: (string) config('verso.themes.template_debug.query'),
+            basePath: base_path(),
+        ));
+
         $this->app->singleton(PageCache::class, fn (Application $app): PageCache => new PageCache(
             cache: $app->make('cache')->store(config('verso.page_cache.store')),
             enabled: (bool) config('verso.page_cache.enabled'),
@@ -75,6 +83,8 @@ class ThemeServiceProvider extends ServiceProvider
         $router->aliasMiddleware('verso.cache', CachePage::class);
 
         $this->app->make(ThemeManager::class)->registerFallbackViews();
+
+        $this->loadViewsFrom(resource_path('views/verso/theme'), 'verso-theme');
 
         View::composer(ThemeManager::NAMESPACE.'::*', ThemeComposer::class.'@compose');
         View::composer(ThemeManager::NAMESPACE.'::layouts.app', ThemeComposer::class.'@composeLayout');

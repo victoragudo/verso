@@ -25,7 +25,7 @@ class SearchController extends Controller
             $entries = $listing->paginate(TextSearch::apply(Entry::query(), ['title', 'excerpt'], $search));
         }
 
-        return $theme->view('search', [
+        return $theme->search([
             'search' => $search,
             'searching' => $searching,
             'entries' => $entries,

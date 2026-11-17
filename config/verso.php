@@ -459,6 +459,12 @@ return [
 
         // Longest text a theme setting of type "text" may hold, in characters.
         'setting_text_max' => (int) env('VERSO_THEME_SETTING_TEXT_MAX', 500),
+
+        // Template debug panel for users who manage themes: add ?verso-template-debug=1 to a public URL.
+        'template_debug' => [
+            'enabled' => (bool) env('VERSO_TEMPLATE_DEBUG', true),
+            'query' => env('VERSO_TEMPLATE_DEBUG_QUERY', 'verso-template-debug'),
+        ],
     ],
 
     'page_cache' => [
