@@ -26,7 +26,8 @@ return [
     // Default values of the settings shown on the analytics page.
     'defaults' => [
         'retention_days' => (int) env('ANALYTICS_RETENTION_DAYS', 30),
-        'ignore_admins' => (bool) env('ANALYTICS_IGNORE_ADMINS', true),
+        // Logged-in users with one of these roles get no beacon (comma separated role names).
+        'ignore_roles' => array_values(array_filter(array_map(trim(...), explode(',', (string) env('ANALYTICS_IGNORE_ROLES', 'admin'))))),
     ],
 
     // Smallest and largest number of days raw events can be kept.

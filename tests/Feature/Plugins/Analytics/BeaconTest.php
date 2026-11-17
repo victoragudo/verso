@@ -87,7 +87,23 @@ it('leaves the beacon out for logged-in admins', function () {
 });
 
 it('keeps the beacon for admins when the setting is off', function () {
-    app(AnalyticsSettings::class)->update(30, false);
+    app(AnalyticsSettings::class)->update(30, []);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get($this->entry->path())
+        ->assertSee('n.sendBeacon(', false);
+});
+
+it('leaves the beacon out for every ignored role', function () {
+    app(AnalyticsSettings::class)->update(30, ['editor', 'author']);
+
+    $this->actingAs(User::factory()->editor()->create())
+        ->get($this->entry->path())
+        ->assertDontSee('n.sendBeacon(', false);
+
+    $this->actingAs(User::factory()->author()->create())
+        ->get($this->entry->path())
+        ->assertDontSee('n.sendBeacon(', false);
 
     $this->actingAs(User::factory()->admin()->create())
         ->get($this->entry->path())

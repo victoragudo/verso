@@ -103,7 +103,7 @@ it('finds past days that are not rolled up yet and never today', function () {
 });
 
 it('deletes raw events older than the retention days', function () {
-    app(AnalyticsSettings::class)->update(7, true);
+    app(AnalyticsSettings::class)->update(7, ['admin']);
     AnalyticsPlugin::event(['day' => '2026-11-10']);
     AnalyticsPlugin::event(['day' => '2026-11-11']);
     AnalyticsPlugin::event(['day' => '2026-11-17']);
@@ -127,7 +127,7 @@ it('deletes the salts of past days', function () {
 });
 
 it('rolls up before it prunes, so old days keep their totals', function () {
-    app(AnalyticsSettings::class)->update(1, true);
+    app(AnalyticsSettings::class)->update(1, ['admin']);
     mondayTraffic();
 
     (new RollupAnalytics)->handle(app(RollupPendingDays::class), app(PruneAnalytics::class));

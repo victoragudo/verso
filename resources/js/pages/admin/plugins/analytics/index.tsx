@@ -17,6 +17,7 @@ import { TrafficTable } from '@/components/verso/analytics/traffic-table';
 import type {
     AnalyticsReport,
     AnalyticsSettings,
+    RoleOption,
 } from '@/components/verso/analytics/types';
 import {
     FilterTabs,
@@ -31,6 +32,7 @@ type Props = {
     ranges: { days: number; href: string }[];
     report: AnalyticsReport;
     settings: AnalyticsSettings;
+    roleOptions?: RoleOption[];
     retentionLimits: { min: number; max: number };
     settingsUrl: string;
 };
@@ -43,6 +45,7 @@ export default function AnalyticsPage({
     ranges,
     report,
     settings,
+    roleOptions = [],
     retentionLimits,
     settingsUrl,
 }: Props) {
@@ -170,6 +173,7 @@ export default function AnalyticsPage({
                 </SectionCard>
                 <SettingsCard
                     settings={settings}
+                    roles={roleOptions}
                     limits={retentionLimits}
                     url={settingsUrl}
                 />
@@ -178,13 +182,15 @@ export default function AnalyticsPage({
     );
 }
 
-// Privacy options: how long raw events are kept and whether admins are counted.
+// Privacy options: how long raw events are kept and which signed-in roles are not counted.
 function SettingsCard({
     settings,
+    roles,
     limits,
     url,
 }: {
     settings: AnalyticsSettings;
+    roles: RoleOption[];
     limits: { min: number; max: number };
     url: string;
 }) {
@@ -194,6 +200,12 @@ function SettingsCard({
     const submit = (event: FormEvent) => {
         event.preventDefault();
         form.put(url, { preserveScroll: true });
+    };
+
+    const toggleRole = (role: string, ignored: boolean) => {
+        const others = data.ignore_roles.filter((value) => value !== role);
+
+        setData('ignore_roles', ignored ? [...others, role] : others);
     };
 
     return (
@@ -237,24 +249,37 @@ function SettingsCard({
                     </p>
                     <InputError message={errors.retention_days} />
                 </div>
-                <label className="flex cursor-pointer items-start gap-3 rounded-md border p-3 text-sm transition-colors hover:bg-muted/50">
-                    <Checkbox
-                        checked={data.ignore_admins}
-                        onCheckedChange={(value) =>
-                            setData('ignore_admins', value === true)
-                        }
-                        className="mt-0.5"
-                    />
-                    <span className="min-w-0">
-                        <span className="font-medium text-foreground">
-                            Ignore logged-in admins
-                        </span>
-                        <span className="mt-0.5 block text-muted-foreground">
-                            Your own visits while signed in are not counted.
-                        </span>
-                    </span>
-                </label>
-                <InputError message={errors.ignore_admins} />
+                <fieldset className="grid gap-2">
+                    <legend className="text-sm font-medium text-foreground">
+                        Ignore signed-in visits
+                    </legend>
+                    <p className="text-sm text-muted-foreground">
+                        Visits of people signed in with these roles are not
+                        counted.
+                    </p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                        {roles.map((role) => (
+                            <label
+                                key={role.value}
+                                className="flex min-h-10 cursor-pointer items-center gap-3 rounded-md border px-3 py-2 text-sm transition-colors hover:bg-muted/50"
+                            >
+                                <Checkbox
+                                    checked={data.ignore_roles.includes(
+                                        role.value,
+                                    )}
+                                    onCheckedChange={(value) =>
+                                        toggleRole(role.value, value === true)
+                                    }
+                                    aria-label={`Ignore ${role.label}`}
+                                />
+                                <span className="font-medium text-foreground">
+                                    {role.label}
+                                </span>
+                            </label>
+                        ))}
+                    </div>
+                    <InputError message={errors.ignore_roles} />
+                </fieldset>
             </SectionCard>
         </form>
     );

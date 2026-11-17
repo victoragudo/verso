@@ -120,7 +120,7 @@ class AnalyticsServiceProvider extends PluginServiceProvider
         }
     }
 
-    // The beacon is left out when tracking is off, on private pages, and for logged-in admins when the setting says so.
+    // The beacon is left out when tracking is off, on private pages, and for logged-in users of the ignored roles.
     public function shouldTrack(Request $request): bool
     {
         if (! (bool) config('analytics.enabled')) {
@@ -133,7 +133,7 @@ class AnalyticsServiceProvider extends PluginServiceProvider
 
         $user = $request->user();
 
-        return ! ($user instanceof User && $user->isAdmin() && $this->app->make(AnalyticsSettings::class)->ignoreAdmins());
+        return ! $this->app->make(AnalyticsSettings::class)->ignores($user instanceof User ? $user : null);
     }
 
     protected function capability(): Capability
