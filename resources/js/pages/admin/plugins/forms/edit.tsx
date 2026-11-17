@@ -1,0 +1,540 @@
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
+import { useId, useState } from 'react';
+import type { FormEvent } from 'react';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import {
+    moveField,
+    newField,
+    parseEmails,
+    placeholders,
+    slugFromTitle,
+} from '@/components/verso/forms/builder';
+import { FieldEditor } from '@/components/verso/forms/field-editor';
+import type {
+    BuilderLimits,
+    FormField,
+    FormFieldType,
+    FormSettings,
+} from '@/components/verso/forms/types';
+import {
+    EmptyState,
+    PageHeader,
+    SearchableSelect,
+    SectionCard,
+} from '@/components/verso/ui';
+
+type Props = {
+    form: {
+        id: number;
+        title: string;
+        slug: string;
+        fields: FormField[];
+        settings: FormSettings;
+    } | null;
+    defaults: FormSettings;
+    fieldTypes: { value: string; label: string }[];
+    limits: BuilderLimits;
+    embed: string | null;
+    urls: {
+        index: string;
+        save: string;
+        destroy: string | null;
+        submissions: string | null;
+    };
+};
+
+type BuilderData = {
+    title: string;
+    slug: string;
+    fields: FormField[];
+    settings: FormSettings;
+};
+
+// The form builder: fields on the left, what happens after sending on the right.
+export default function FormBuilder({
+    form: saved,
+    defaults,
+    fieldTypes,
+    limits,
+    embed,
+    urls,
+}: Props) {
+    const idPrefix = useId();
+    const [nextId, setNextId] = useState(1);
+    const [newType, setNewType] = useState<string>('text');
+    const [slugTouched, setSlugTouched] = useState(saved !== null);
+    const form = useForm<BuilderData>({
+        title: saved?.title ?? '',
+        slug: saved?.slug ?? '',
+        fields: saved?.fields ?? [],
+        settings: saved?.settings ?? defaults,
+    });
+    const { data, setData, errors, processing } = form;
+    const allErrors = errors as Record<string, string | undefined>;
+
+    const setFields = (fields: FormField[]) => setData('fields', fields);
+    const setSetting = <K extends keyof FormSettings>(
+        key: K,
+        value: FormSettings[K],
+    ) => setData('settings', { ...data.settings, [key]: value });
+
+    const addField = () => {
+        const field = newField(
+            newType as FormFieldType,
+            data.fields.map((item) => item.name),
+            `f_${idPrefix.replace(/[^a-z0-9]/gi, '')}_${nextId}`,
+        );
+        setNextId(nextId + 1);
+        setFields([...data.fields, field]);
+    };
+
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+
+        if (saved) {
+            form.put(urls.save, { preserveScroll: true });
+        } else {
+            form.post(urls.save);
+        }
+    };
+
+    const remove = () => {
+        if (
+            urls.destroy &&
+            window.confirm(
+                `Delete ${saved?.title}? Its messages and uploaded files are deleted too.`,
+            )
+        ) {
+            router.delete(urls.destroy);
+        }
+    };
+
+    const title = saved ? `Edit ${saved.title}` : 'New form';
+
+    return (
+        <>
+            <Head title={title} />
+            <PageHeader
+                icon="forms"
+                title={title}
+                description="Fields people fill in, and what happens when they send the form."
+                actions={
+                    <>
+                        {urls.submissions && (
+                            <Button asChild variant="outline">
+                                <Link href={urls.submissions}>Messages</Link>
+                            </Button>
+                        )}
+                        <Button asChild variant="outline">
+                            <Link href={urls.index}>All forms</Link>
+                        </Button>
+                    </>
+                }
+            />
+
+            <form
+                onSubmit={submit}
+                className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]"
+            >
+                <div className="grid min-w-0 content-start gap-4">
+                    <SectionCard title="Details">
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="grid gap-2">
+                                <Label htmlFor="form-title">Title</Label>
+                                <Input
+                                    id="form-title"
+                                    value={data.title}
+                                    required
+                                    maxLength={120}
+                                    onChange={(event) => {
+                                        setData((current) => ({
+                                            ...current,
+                                            title: event.target.value,
+                                            slug: slugTouched
+                                                ? current.slug
+                                                : slugFromTitle(
+                                                      event.target.value,
+                                                  ),
+                                        }));
+                                    }}
+                                    aria-invalid={Boolean(errors.title)}
+                                />
+                                <InputError message={errors.title} />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="form-slug">Slug</Label>
+                                <Input
+                                    id="form-slug"
+                                    value={data.slug}
+                                    required
+                                    maxLength={80}
+                                    className="font-mono text-sm"
+                                    autoCapitalize="none"
+                                    autoCorrect="off"
+                                    spellCheck={false}
+                                    onChange={(event) => {
+                                        setSlugTouched(true);
+                                        setData('slug', event.target.value);
+                                    }}
+                                    aria-invalid={Boolean(errors.slug)}
+                                />
+                                <InputError message={errors.slug} />
+                            </div>
+                        </div>
+                    </SectionCard>
+
+                    <SectionCard
+                        title="Fields"
+                        description="Half width fields sit side by side on wide screens."
+                        footer={
+                            <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+                                <Label
+                                    htmlFor="new-field-type"
+                                    className="sr-only"
+                                >
+                                    New field type
+                                </Label>
+                                <SearchableSelect
+                                    id="new-field-type"
+                                    value={newType}
+                                    onValueChange={setNewType}
+                                    options={fieldTypes}
+                                    searchPlaceholder="Search field types"
+                                    className="w-full sm:w-56"
+                                />
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={addField}
+                                    disabled={
+                                        data.fields.length >= limits.max_fields
+                                    }
+                                >
+                                    <Plus className="size-4" />
+                                    Add field
+                                </Button>
+                            </div>
+                        }
+                    >
+                        {data.fields.length === 0 ? (
+                            <EmptyState
+                                icon="forms"
+                                title="This form has no fields yet."
+                                description="Pick a field type below and add it."
+                            />
+                        ) : (
+                            <ol className="grid gap-3">
+                                {data.fields.map((field, index) => (
+                                    <FieldEditor
+                                        key={field.id}
+                                        field={field}
+                                        index={index}
+                                        count={data.fields.length}
+                                        fieldTypes={fieldTypes}
+                                        limits={limits}
+                                        errors={allErrors}
+                                        onChange={(changed) =>
+                                            setFields(
+                                                data.fields.map(
+                                                    (item, position) =>
+                                                        position === index
+                                                            ? changed
+                                                            : item,
+                                                ),
+                                            )
+                                        }
+                                        onMove={(step) =>
+                                            setFields(
+                                                moveField(
+                                                    data.fields,
+                                                    index,
+                                                    step,
+                                                ),
+                                            )
+                                        }
+                                        onRemove={() =>
+                                            setFields(
+                                                data.fields.filter(
+                                                    (_, position) =>
+                                                        position !== index,
+                                                ),
+                                            )
+                                        }
+                                    />
+                                ))}
+                            </ol>
+                        )}
+                        <InputError message={errors.fields} className="mt-2" />
+                    </SectionCard>
+                </div>
+
+                <div className="grid content-start gap-4">
+                    <SectionCard title="After sending">
+                        <div className="grid gap-4">
+                            <div className="grid gap-2">
+                                <Label htmlFor="submit-label">
+                                    Button label
+                                </Label>
+                                <Input
+                                    id="submit-label"
+                                    value={data.settings.submit_label}
+                                    maxLength={40}
+                                    onChange={(event) =>
+                                        setSetting(
+                                            'submit_label',
+                                            event.target.value,
+                                        )
+                                    }
+                                />
+                                <InputError
+                                    message={allErrors['settings.submit_label']}
+                                />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="success-message">
+                                    Thank you message
+                                </Label>
+                                <Textarea
+                                    id="success-message"
+                                    rows={3}
+                                    value={data.settings.success_message}
+                                    onChange={(event) =>
+                                        setSetting(
+                                            'success_message',
+                                            event.target.value,
+                                        )
+                                    }
+                                />
+                                <InputError
+                                    message={
+                                        allErrors['settings.success_message']
+                                    }
+                                />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="redirect-url">
+                                    Or send people to
+                                </Label>
+                                <Input
+                                    id="redirect-url"
+                                    value={data.settings.redirect_url}
+                                    placeholder="/thank-you"
+                                    autoCapitalize="none"
+                                    autoCorrect="off"
+                                    spellCheck={false}
+                                    onChange={(event) =>
+                                        setSetting(
+                                            'redirect_url',
+                                            event.target.value,
+                                        )
+                                    }
+                                    aria-describedby="redirect-url-help"
+                                />
+                                <p
+                                    id="redirect-url-help"
+                                    className="text-xs text-muted-foreground"
+                                >
+                                    Leave empty to show the message on the same
+                                    page.
+                                </p>
+                                <InputError
+                                    message={allErrors['settings.redirect_url']}
+                                />
+                            </div>
+                        </div>
+                    </SectionCard>
+
+                    <SectionCard
+                        title="Emails"
+                        description="Sent in the background. Replies go to the sender."
+                    >
+                        <div className="grid gap-4">
+                            <div className="grid gap-2">
+                                <Label htmlFor="notify-emails">
+                                    Send each message to
+                                </Label>
+                                <Textarea
+                                    id="notify-emails"
+                                    rows={2}
+                                    defaultValue={data.settings.notify_emails.join(
+                                        ', ',
+                                    )}
+                                    placeholder="hello@example.com, sales@example.com"
+                                    onBlur={(event) =>
+                                        setSetting(
+                                            'notify_emails',
+                                            parseEmails(event.target.value),
+                                        )
+                                    }
+                                />
+                                <InputError
+                                    message={
+                                        Object.entries(allErrors).find(
+                                            ([key]) =>
+                                                key.startsWith(
+                                                    'settings.notify_emails',
+                                                ),
+                                        )?.[1]
+                                    }
+                                />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="notify-subject">Subject</Label>
+                                <Input
+                                    id="notify-subject"
+                                    value={data.settings.notify_subject}
+                                    onChange={(event) =>
+                                        setSetting(
+                                            'notify_subject',
+                                            event.target.value,
+                                        )
+                                    }
+                                />
+                                <InputError
+                                    message={
+                                        allErrors['settings.notify_subject']
+                                    }
+                                />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="notify-body">Message</Label>
+                                <Textarea
+                                    id="notify-body"
+                                    rows={4}
+                                    value={data.settings.notify_body}
+                                    onChange={(event) =>
+                                        setSetting(
+                                            'notify_body',
+                                            event.target.value,
+                                        )
+                                    }
+                                    aria-describedby="placeholders-help"
+                                />
+                                <InputError
+                                    message={allErrors['settings.notify_body']}
+                                />
+                            </div>
+                            <label className="flex min-h-10 items-center gap-2.5 text-sm">
+                                <Checkbox
+                                    checked={data.settings.confirmation_enabled}
+                                    onCheckedChange={(value) =>
+                                        setSetting(
+                                            'confirmation_enabled',
+                                            value === true,
+                                        )
+                                    }
+                                />
+                                Send a copy to the person who wrote
+                            </label>
+                            {data.settings.confirmation_enabled && (
+                                <>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="confirmation-subject">
+                                            Copy subject
+                                        </Label>
+                                        <Input
+                                            id="confirmation-subject"
+                                            value={
+                                                data.settings
+                                                    .confirmation_subject
+                                            }
+                                            onChange={(event) =>
+                                                setSetting(
+                                                    'confirmation_subject',
+                                                    event.target.value,
+                                                )
+                                            }
+                                        />
+                                        <InputError
+                                            message={
+                                                allErrors[
+                                                    'settings.confirmation_subject'
+                                                ]
+                                            }
+                                        />
+                                    </div>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="confirmation-body">
+                                            Copy message
+                                        </Label>
+                                        <Textarea
+                                            id="confirmation-body"
+                                            rows={4}
+                                            value={
+                                                data.settings.confirmation_body
+                                            }
+                                            onChange={(event) =>
+                                                setSetting(
+                                                    'confirmation_body',
+                                                    event.target.value,
+                                                )
+                                            }
+                                            aria-describedby="placeholders-help"
+                                        />
+                                        <InputError
+                                            message={
+                                                allErrors[
+                                                    'settings.confirmation_body'
+                                                ]
+                                            }
+                                        />
+                                    </div>
+                                </>
+                            )}
+                            <p
+                                id="placeholders-help"
+                                className="text-xs text-muted-foreground"
+                            >
+                                Placeholders:{' '}
+                                <span className="font-mono break-words">
+                                    {placeholders(data.fields).join(' ')}
+                                </span>
+                            </p>
+                        </div>
+                    </SectionCard>
+
+                    {embed && (
+                        <SectionCard title="Show the form">
+                            <p className="mb-2 text-sm text-muted-foreground">
+                                Add the Form block to any page, or put this in a
+                                theme view:
+                            </p>
+                            <code className="block rounded-md bg-muted px-3 py-2 font-mono text-xs break-all">
+                                {embed}
+                            </code>
+                        </SectionCard>
+                    )}
+
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Button type="submit" disabled={processing}>
+                            {saved ? 'Save form' : 'Create form'}
+                        </Button>
+                        {urls.destroy && (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                className="text-danger-text"
+                                onClick={remove}
+                            >
+                                Delete form
+                            </Button>
+                        )}
+                    </div>
+                </div>
+            </form>
+        </>
+    );
+}
+
+FormBuilder.layout = {
+    breadcrumbs: [
+        { title: 'Forms', href: '/admin/forms' },
+        { title: 'Form builder', href: '#' },
+    ],
+};

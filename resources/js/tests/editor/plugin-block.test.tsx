@@ -287,4 +287,25 @@ describe('PluginBlockFields', () => {
             'b_pricing-intro',
         );
     });
+
+    it('shows a search box for a searchable select with few options', async () => {
+        renderFields({ ...block, attrs: { form: 'contact' } }, [
+            field({
+                name: 'form',
+                label: 'Form',
+                type: 'select',
+                searchable: true,
+                options: [
+                    { value: 'contact', label: 'Contact' },
+                    { value: 'catering', label: 'Catering request' },
+                ],
+            }),
+        ]);
+
+        await userEvent.click(screen.getByRole('button', { name: 'Form' }));
+
+        expect(
+            await screen.findByPlaceholderText('Search options'),
+        ).toBeInTheDocument();
+    });
 });

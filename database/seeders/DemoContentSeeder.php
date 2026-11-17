@@ -9,6 +9,6 @@ class DemoContentSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call([MediaSeeder::class, ContentSeeder::class, MenuSeeder::class, CommentSeeder::class]);
+        $this->call([MediaSeeder::class, ContentSeeder::class, MenuSeeder::class, CommentSeeder::class, PluginDemoSeeder::class]);
     }
 }

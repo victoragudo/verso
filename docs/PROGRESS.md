@@ -157,6 +157,16 @@ Status: done, ready to merge.
 - Theme fix: single entries got the body class `entry`, so `.entry { max-width }` squeezed the whole page. Body classes are now `single type-{type} slug-{slug}`, and the theme rule targets `article.entry`.
 - Not done: trailing slash mode does not redirect `/blog/post` to `/blog/post/` (the default `.htaccess` removes trailing slashes, so the page warns about it instead). The sitemap entry picker lists the newest `verso.sitemap.entry_picker_limit` entries, not a server search.
 
+## Contact forms plugin (feat/forms)
+
+Status: done, ready to merge.
+
+- `plugins/forms`: form builder (11 field types, multi column layout, rules, success message or redirect), `form` block and `<x-forms-form>` component, inbox with status, search, date and form filters, bulk actions, CSV export, privacy delete and retention, queued notification and confirmation emails with placeholders, spam protection on the site (honeypot, time trap, rate limit per IP hash, links, blocked words) and optional Turnstile or hCaptcha.
+- Works with the page cache (fresh token from `/forms/token`) and without JavaScript; accessible markup and focus on the first error. Plugin verification: low risk (score 4: one inline script, one network call for the optional captcha).
+- Core additions: `BlockField::$searchable`, `SeedsDemoContent` and `PluginDemoSeeder`. Demo seeding turns on `forms` and adds the Contact form to the Contact page.
+- Checked in a browser on a fresh `migrate:fresh --seed` (screenshots `forms-*`): send the demo form with JS, client and server errors with focus, admin list, builder, inbox, message and settings.
+- Not checked: real Turnstile or hCaptcha keys, real mail delivery (only the log mailer), screen readers, MySQL and PostgreSQL (CI covers them).
+
 ## What remains
 
 - The GitHub Actions workflows (CI and release) have not run: GitHub refused the first CI run because of the account billing or spending limit, so the CI badge shows failing. No release or tag exists yet, so a real end-to-end core update was never tried; all feed and download calls are faked in tests.
@@ -191,14 +201,3 @@ Upload a theme zip (already possible), then run a verification step with the sam
 Phase 4 is merged, so this can start. For each pattern, search and retrieve the guide with `npx -y modern-web-guidance@latest` and apply it:
 popover and dialog (the hand-written Popover could use the native popover API and anchor positioning, with the guide fallback), date and time picker, searchable select (customizable select), dark mode (color-scheme, light-dark()), data tables, forms and validation, view transitions and entry/exit animations in the default theme, image loading and Core Web Vitals (LCP, CLS, INP), HTML sanitization, accessibility. Then run legacy-scan on resources, themes and plugins.
 
-### Contact forms plugin (plugins/forms)
-
-Contact forms as an extension, not in core (like Contact Form 7 or WPForms, built on the plugin contract):
-
-1. Form builder in the admin: fields (text, email, phone, textarea, select, checkboxes, radio, date with DateTimePicker, file upload with type and size limits, consent checkbox, hidden), labels, placeholders, help text, required and validation rules, multi column layout, submit label and success message or redirect.
-2. A "Form" block (HasBlockFields, pick the form with SearchableSelect) and a Blade component <x-forms-form slug="contact" /> for themes.
-3. Submissions stored in a table with status (new, read, spam, archived), admin inbox with search, filters, detail view, CSV export, retention period from settings and GDPR delete.
-4. Notifications: email to one or more recipients with reply-to set to the sender, optional confirmation email to the sender, templates with field placeholders; queued.
-5. Spam protection without third parties by default: honeypot, time trap, rate limit per IP hash, link count and blocked words; optional Cloudflare Turnstile or hCaptcha keys in settings.
-6. Works with the page cache (fresh CSRF token like comments), accessible markup (labels, fieldset/legend, aria-describedby errors, focus on first error), progressive enhancement (works without JS), Modern Web Guidance for forms and validation.
-7. Seeder creates a demo "Contact" form and puts it on the demo Contact page. Many tests.

@@ -1,0 +1,16 @@
+{
+    "name": "Forms",
+    "slug": "forms",
+    "version": "1.0.0",
+    "description": "Contact forms with a form builder, a submissions inbox, CSV export, email notifications and spam protection without third parties.",
+    "author": "Verso",
+    "provider": "Verso\\Plugins\\Forms\\FormsServiceProvider",
+    "requires": "^0.1",
+    "permissions": ["edit_any_entry", "manage_settings"],
+    "network": ["challenges.cloudflare.com", "js.hcaptcha.com", "api.hcaptcha.com"],
+    "autoload": {
+        "psr-4": {
+            "Verso\\Plugins\\Forms\\": "src/"
+        }
+    }
+}

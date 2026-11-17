@@ -163,9 +163,21 @@ it('shows only approved comments on the post', function () {
         ->assertDontSee('Which cellar in Gaia would you recommend');
 });
 
-it('enables the Reading Time plugin for the demo', function () {
-    expect(app(Settings::class)->get('plugins.enabled'))->toBe(['reading-time'])
-        ->and(app(PluginManager::class)->find('reading-time')->status())->toBe('enabled');
+it('enables the Reading Time and Forms plugins for the demo', function () {
+    expect(app(Settings::class)->get('plugins.enabled'))->toBe(['reading-time', 'forms'])
+        ->and(app(PluginManager::class)->find('reading-time')->status())->toBe('enabled')
+        ->and(app(PluginManager::class)->find('forms')->status())->toBe('enabled');
+});
+
+it('puts the demo contact form on the Contact page', function () {
+    $page = Entry::firstWhere('slug', 'contact');
+
+    expect(array_column($page->blocks, 'type'))->toBe(['paragraph', 'form']);
+
+    $this->get($page->path())
+        ->assertOk()
+        ->assertSee('Send us a message')
+        ->assertSee('id="form-contact"', false);
 });
 
 it('enables the demo plugins from the config', function () {
@@ -187,6 +199,6 @@ it('skips demo plugins that are missing', function () {
 });
 
 it('boots the Reading Time plugin so its block is ready in the editor', function () {
-    expect(app(PluginManager::class)->registerEnabled())->toBe(['reading-time'])
+    expect(app(PluginManager::class)->registerEnabled())->toBe(['reading-time', 'forms'])
         ->and(app(PluginBlockRegistry::class)->has('reading-time'))->toBeTrue();
 });

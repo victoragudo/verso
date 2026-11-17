@@ -154,6 +154,7 @@ export type PluginBlockField = {
     required: boolean;
     min: number | null;
     max: number | null;
+    searchable?: boolean;
 };
 
 // A block type added by a plugin, shared with the entry editor.
