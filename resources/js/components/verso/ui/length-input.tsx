@@ -159,14 +159,14 @@ export function unitOptions(rule: CssValueRule): SearchableOption[] {
 
 // The unit picked when the field is empty.
 function defaultPick(rule: CssValueRule): string {
-    if (rule.unitless && (rule.type === 'number' || rule.units.length === 0)) {
+    if (rule.unitless) {
         return NO_UNIT;
     }
 
     return (
         COMMON_UNITS.find((unit) => rule.units.includes(unit)) ??
         rule.units[0] ??
-        (rule.unitless ? NO_UNIT : CUSTOM)
+        CUSTOM
     );
 }
 

@@ -256,6 +256,17 @@ describe('LengthInput', () => {
         expect(onChange).toHaveBeenLastCalledWith('1.7lh');
     });
 
+    it('starts an empty line height without a unit', () => {
+        render(
+            <Harness
+                rule={{ unitless: true, keywords: ['normal'] }}
+                onChange={vi.fn()}
+            />,
+        );
+
+        expect(unitButton()).toHaveTextContent('No unit');
+    });
+
     it('accepts design tokens when asked', () => {
         const onChange = vi.fn();
         render(<Harness tokens onChange={onChange} />);
