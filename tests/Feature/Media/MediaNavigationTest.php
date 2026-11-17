@@ -39,6 +39,7 @@ it('shows the media count on the dashboard', function () {
                 'label' => 'Media files',
                 'value' => 3,
                 'href' => '/admin/media',
+                'icon' => 'media',
             ])
         );
 });
