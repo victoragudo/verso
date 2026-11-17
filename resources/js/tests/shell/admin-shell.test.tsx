@@ -1,0 +1,90 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ADMIN_CONTENT_ID, AdminShell } from '@/components/verso/shell/admin-shell';
+import { resetPageProps, setPageProps } from '@/tests/mocks/inertia';
+
+vi.mock('@inertiajs/react', async () => {
+    const { inertiaMock, router } = await import('@/tests/mocks/inertia');
+
+    return {
+        ...inertiaMock,
+        router: { ...router, on: () => () => undefined },
+    };
+});
+
+afterEach(() => resetPageProps());
+
+function renderShell() {
+    setPageProps({
+        auth: {
+            user: {
+                id: 7,
+                name: 'Marta Oliveira',
+                email: 'marta@harborlane.pt',
+                role: 'admin',
+            },
+        },
+        versoNav: [
+            {
+                key: 'dashboard',
+                label: 'Dashboard',
+                href: '/admin',
+                icon: 'dashboard',
+                group: 'main',
+            },
+            {
+                key: 'posts',
+                label: 'Posts',
+                href: '/admin/entries/post',
+                icon: 'entries',
+                group: 'content',
+            },
+        ],
+    });
+
+    return render(
+        <AdminShell breadcrumbs={[{ title: 'Dashboard', href: '/admin' }]}>
+            <h1>Dashboard</h1>
+        </AdminShell>,
+    );
+}
+
+describe('AdminShell skip link', () => {
+    it('is the first focusable element on the page', async () => {
+        const user = userEvent.setup();
+        renderShell();
+
+        await user.tab();
+
+        expect(
+            screen.getByRole('link', { name: 'Skip to content' }),
+        ).toHaveFocus();
+    });
+
+    it('points at the main landmark, which can take focus', () => {
+        renderShell();
+
+        const link = screen.getByRole('link', { name: 'Skip to content' });
+        const main = screen.getByRole('main');
+
+        expect(link).toHaveAttribute('href', `#${ADMIN_CONTENT_ID}`);
+        expect(main).toHaveAttribute('id', ADMIN_CONTENT_ID);
+        expect(main).toHaveAttribute('tabindex', '-1');
+        expect(main).toContainElement(
+            screen.getByRole('heading', { name: 'Dashboard', level: 1 }),
+        );
+    });
+
+    it('comes before the admin navigation', () => {
+        renderShell();
+
+        const link = screen.getByRole('link', { name: 'Skip to content' });
+        const nav = screen.getByRole('navigation', { name: 'Admin' });
+
+        expect(
+            link.compareDocumentPosition(nav) &
+                Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+    });
+});

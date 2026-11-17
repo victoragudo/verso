@@ -12,6 +12,8 @@ import { CommandMenu, useCommandShortcut } from './command-menu';
 import { SidebarNav } from './sidebar-nav';
 import { TopBar } from './top-bar';
 
+export const ADMIN_CONTENT_ID = 'admin-content';
+
 type Props = {
     breadcrumbs: BreadcrumbItem[];
     children: ReactNode;
@@ -29,6 +31,13 @@ export function AdminShell({ breadcrumbs, children }: Props) {
 
     return (
         <div className="min-h-svh bg-background">
+            <a
+                href={`#${ADMIN_CONTENT_ID}`}
+                className="sr-only rounded-md bg-card px-4 py-2 text-sm font-medium text-foreground shadow-xs focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:ring-[3px] focus:ring-ring/50"
+            >
+                Skip to content
+            </a>
+
             <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-sidebar-border bg-sidebar lg:block">
                 <SidebarNav />
             </aside>
@@ -52,7 +61,11 @@ export function AdminShell({ breadcrumbs, children }: Props) {
                     onOpenNav={() => setNavOpen(true)}
                     onOpenSearch={openSearch}
                 />
-                <main className="mx-auto w-full max-w-[1280px] min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+                <main
+                    id={ADMIN_CONTENT_ID}
+                    tabIndex={-1}
+                    className="mx-auto w-full max-w-[1280px] min-w-0 flex-1 px-4 py-6 sm:px-6 scroll-mt-14 lg:px-8 lg:py-8 focus:outline-none"
+                >
                     {children}
                 </main>
             </div>
