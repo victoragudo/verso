@@ -7,7 +7,7 @@ import {
     useEditor,
 } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import type { Block } from '@/types';
 import { createShortcodeNode, useShortcodeDefinitions } from './shortcode-chip';
@@ -80,8 +80,21 @@ export function InlineEditor({
         focusRef.current = onFocus;
     });
 
-    const definitions = shortcodeDefinitions(useShortcodeDefinitions());
-    const names = definitions.map((definition) => definition.name);
+    // Kept stable between renders: a new extension list would make Tiptap build a new editor.
+    const allDefinitions = useShortcodeDefinitions();
+    const definitions = useMemo(
+        () => shortcodeDefinitions(allDefinitions),
+        [allDefinitions],
+    );
+    const names = useMemo(
+        () => definitions.map((definition) => definition.name),
+        [definitions],
+    );
+    const shortcodeNode = useMemo(
+        () =>
+            definitions.length > 0 ? createShortcodeNode(definitions) : null,
+        [definitions],
+    );
 
     const editor = useEditor({
         immediatelyRender: false,
@@ -111,7 +124,7 @@ export function InlineEditor({
                 },
             }),
             Placeholder.configure({ placeholder: placeholder ?? '' }),
-            ...(names.length > 0 ? [createShortcodeNode(definitions)] : []),
+            ...(shortcodeNode ? [shortcodeNode] : []),
             Extension.create({
                 name: 'versoBlockKeys',
                 addKeyboardShortcuts() {
@@ -212,7 +225,7 @@ export function InlineEditor({
     });
 
     useEffect(() => {
-        if (editor && autoFocus) {
+        if (editor && !editor.isDestroyed && autoFocus) {
             editor.commands.focus('end');
         }
     }, [editor, autoFocus]);

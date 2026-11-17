@@ -133,10 +133,13 @@ function slashQuery(block: Block): string | null {
     return /^\/\S*$/.test(text) ? text.slice(1) : null;
 }
 
+// One shared empty list, so the text editors keep the same shortcode extensions.
+const NO_PLUGIN_BLOCKS: PluginBlockDefinition[] = [];
+
 export function BlockEditor({
     value,
     onChange,
-    pluginBlocks = [],
+    pluginBlocks = NO_PLUGIN_BLOCKS,
     patterns = [],
     onActiveEditorChange,
 }: BlockEditorProps) {
