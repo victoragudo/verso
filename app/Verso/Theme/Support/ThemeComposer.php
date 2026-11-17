@@ -6,6 +6,7 @@ use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Site\Menus\MenuRenderer;
 use App\Verso\Theme\Customizer\ThemeCustomizer;
+use App\Verso\Theme\Styles\GlobalStyles;
 use App\Verso\Theme\ThemeManager;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -37,7 +38,7 @@ class ThemeComposer
         $view->with([
             'hasPrimaryMenu' => $hasPrimaryMenu,
             'navigation' => $hasPrimaryMenu ? new Collection : $this->navigation(),
-            'themeStyles' => $this->themes->styles()."\n".$this->customizer->css($this->themes->active()),
+            'themeStyles' => $this->themes->styles()."\n".$this->customizer->css($this->themes->active())."\n".app(GlobalStyles::class)->css($this->themes->active()),
             'themeSettings' => $this->customizer->values($this->themes->active()),
             'themeLogo' => $this->customizer->logo($this->themes->active()),
             'bodyClass' => $this->bodyClasses->for($entry instanceof Entry ? $entry : null),

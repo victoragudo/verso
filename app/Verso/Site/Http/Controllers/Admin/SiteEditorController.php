@@ -12,6 +12,7 @@ use App\Verso\Site\Models\SitePart;
 use App\Verso\Site\Parts\SitePartDefaults;
 use App\Verso\Site\Parts\SitePartStore;
 use App\Verso\Theme\Http\Controllers\HomeController;
+use App\Verso\Theme\Styles\GlobalStyles;
 use App\Verso\Theme\Templates\BlockPatterns;
 use App\Verso\Theme\Templates\PartVariants;
 use App\Verso\Theme\Templates\TemplateParts;
@@ -45,6 +46,7 @@ class SiteEditorController extends Controller
             'theme' => ['name' => $theme->name, 'slug' => $theme->slug],
             'parts' => array_map(fn (string $key): array => $this->summary($key, $edited[$key] ?? null), $this->parts->available($theme)),
             'styles' => $this->styles($theme),
+            'globalStyles' => $this->globalStyles($theme),
             'previewUrl' => route('admin.site-editor.preview'),
         ]);
     }
@@ -127,8 +129,31 @@ class SiteEditorController extends Controller
         return back();
     }
 
-    // The home page with the saved drafts, for the preview frame. ?styles[header]=centered tries a style.
-    public function preview(Request $request, PartVariants $variants): SymfonyResponse
+    // Saves colors, fonts and the other design tokens of the active theme.
+    public function saveGlobalStyles(Request $request, GlobalStyles $globalStyles): RedirectResponse
+    {
+        Gate::authorize(Capability::ManageThemes->value);
+
+        $data = $request->validate(['values' => ['required', 'array']]);
+        $theme = $this->themes->active();
+        $tokens = $globalStyles->tokens($theme);
+        $rejected = $globalStyles->save($theme, $data['values']);
+
+        if ($rejected !== []) {
+            return back()->withErrors(array_combine(
+                array_map(fn (string $id): string => "values.{$id}", $rejected),
+                array_map(fn (string $id): string => "{$tokens[$id]['label']}: this value is not allowed.", $rejected),
+            ));
+        }
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Colors and fonts saved.']);
+
+        return back();
+    }
+
+    // The home page with the saved drafts, for the preview frame.
+    // ?styles[header]=centered tries a style and ?tokens[color.accent]=%23123456 tries a color.
+    public function preview(Request $request, PartVariants $variants, GlobalStyles $globalStyles): SymfonyResponse
     {
         Gate::authorize(Capability::ManageThemes->value);
 
@@ -142,12 +167,35 @@ class SiteEditorController extends Controller
             }
         }
 
+        $globalStyles->preview($this->themes->active(), (array) $request->query('tokens', []));
+
         /** @var SymfonyResponse $response */
         $response = app()->call([app(HomeController::class), '__invoke']);
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('Cache-Control', 'no-store, private');
 
         return $response;
+    }
+
+    /**
+     * Tokens grouped for the Styles panel, with their values and the font list.
+     *
+     * @return array{groups: list<array{name: string, tokens: list<array<string, mixed>>}>, values: array<string, string>, fonts: list<array{value: string, label: string, stack: string}>}
+     */
+    protected function globalStyles(Theme $theme): array
+    {
+        $globalStyles = app(GlobalStyles::class);
+        $groups = [];
+
+        foreach ($globalStyles->tokens($theme) as $id => $token) {
+            $groups[$token['group']][] = ['id' => $id, 'kind' => $token['kind'], 'label' => $token['label'], 'help' => $token['help'], 'default' => $token['default']];
+        }
+
+        return [
+            'groups' => array_map(fn (string $name, array $tokens): array => ['name' => $name, 'tokens' => $tokens], array_keys($groups), array_values($groups)),
+            'values' => $globalStyles->values($theme),
+            'fonts' => $globalStyles->fonts(),
+        ];
     }
 
     /**

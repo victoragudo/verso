@@ -218,3 +218,43 @@ it('uses an edited style part when the style is chosen', function () {
 
     $this->get('/')->assertSee('Centered and edited')->assertDontSee('Classic and edited');
 });
+
+it('sends the colors, fonts and other tokens to the styles panel', function () {
+    $this->actingAs($this->admin)
+        ->get(route('admin.site-editor'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('globalStyles.groups.0.name', 'color')
+            ->where('globalStyles.groups.0.tokens.0', ['id' => 'color.accent', 'kind' => 'color', 'label' => 'Accent', 'help' => 'Links, buttons and category names.', 'default' => '#2e5e4e'])
+            ->where('globalStyles.groups.1.name', 'font')
+            ->where('globalStyles.values', fn ($values) => $values['color.accent'] === '#2e5e4e')
+            ->where('globalStyles.fonts', fn ($fonts) => collect($fonts)->pluck('value')->contains('newsreader'))
+        );
+});
+
+it('saves colors and fonts and keeps the customizer in step', function () {
+    $this->actingAs($this->admin)
+        ->put(route('admin.site-editor.global-styles'), ['values' => ['color.accent' => '#8a3b12', 'color.surface' => '#f2ece2', 'font.ui' => 'system']])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors()
+        ->assertInertiaFlash('toast.message', 'Colors and fonts saved.');
+
+    expect(app(Settings::class)->get('theme.ashgrove.accent_color'))->toBe('#8a3b12')
+        ->and(app(Settings::class)->get('theme.styles.ashgrove'))->toBe(['color.surface' => '#f2ece2', 'font.ui' => 'system']);
+});
+
+it('explains which style value is not allowed', function () {
+    $this->actingAs($this->admin)
+        ->from(route('admin.site-editor'))
+        ->put(route('admin.site-editor.global-styles'), ['values' => ['radius.base' => '3px; color: red']])
+        ->assertSessionHasErrors(['values.radius.base' => 'Corners: this value is not allowed.']);
+});
+
+it('previews colors before they are saved', function () {
+    $this->actingAs($this->admin)
+        ->get(route('admin.site-editor.preview', ['tokens' => ['color.accent' => '#5b2a86', 'color.surface' => '#efe8f7']]))
+        ->assertOk()
+        ->assertSee('--accent-light: #5b2a86;', false)
+        ->assertSee('--surface-light: #efe8f7;', false);
+
+    expect(app(Settings::class)->get('theme.ashgrove.accent_color'))->toBeNull();
+});

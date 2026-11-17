@@ -8,7 +8,66 @@
         "full-width": {
             "label": "Full width",
             "description": "Text uses the whole layout width. Good for landing pages and wide tables.",
-            "types": ["page"]
+            "types": [
+                "page"
+            ]
+        }
+    },
+    "styles": {
+        "color": {
+            "accent": {
+                "label": "Accent",
+                "help": "Links and buttons.",
+                "setting": "accent_color",
+                "use": "--accent"
+            },
+            "background": {
+                "label": "Background",
+                "setting": "background_color",
+                "use": "--bg"
+            },
+            "text": {
+                "label": "Text",
+                "setting": "text_color",
+                "use": "--text"
+            },
+            "surface": {
+                "label": "Panels",
+                "default": "#f3f1ec",
+                "css": "--surface"
+            },
+            "border": {
+                "label": "Lines",
+                "default": "#e2ded5",
+                "css": "--border"
+            }
+        },
+        "font": {
+            "body": {
+                "label": "Text",
+                "setting": "body_font"
+            },
+            "ui": {
+                "label": "Menus and buttons",
+                "setting": "ui_font"
+            }
+        },
+        "radius": {
+            "base": {
+                "label": "Corners",
+                "default": "6px",
+                "css": "--radius"
+            }
+        },
+        "width": {
+            "wide": {
+                "label": "Page width",
+                "setting": "layout_width"
+            },
+            "content": {
+                "label": "Text column",
+                "setting": "text_width"
+            }
         }
     },
     "settings": {
@@ -37,14 +96,24 @@
             "label": "Body font",
             "help": "Used for articles and long text.",
             "default": "charter",
-            "options": ["charter", "georgia", "system", "humanist"],
+            "options": [
+                "charter",
+                "georgia",
+                "system",
+                "humanist"
+            ],
             "css": "--font-text"
         },
         "ui_font": {
             "type": "font",
             "label": "Heading and menu font",
             "default": "system",
-            "options": ["system", "humanist", "charter", "georgia"],
+            "options": [
+                "system",
+                "humanist",
+                "charter",
+                "georgia"
+            ],
             "css": "--font-ui"
         },
         "logo": {

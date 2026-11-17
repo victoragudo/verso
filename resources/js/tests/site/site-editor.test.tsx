@@ -4,13 +4,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SiteEditorEdit from '@/pages/admin/site-editor/edit';
 import SiteEditorIndex from '@/pages/admin/site-editor/index';
 import { resetPageProps, router, setPageProps } from '@/tests/mocks/inertia';
-import type { Block, PluginBlockDefinition, SitePartSummary } from '@/types';
+import type {
+    Block,
+    GlobalStylesData,
+    PluginBlockDefinition,
+    SitePartSummary,
+} from '@/types';
 
 vi.mock('@inertiajs/react', async () => {
     const { inertiaMock } = await import('@/tests/mocks/inertia');
 
     return inertiaMock;
 });
+
+const noTokens: GlobalStylesData = { groups: [], values: {}, fonts: [] };
 
 const header: SitePartSummary = {
     key: 'header',
@@ -95,6 +102,7 @@ describe('Site Editor list', () => {
                 ]}
                 styles={[]}
                 previewUrl="/admin/site-editor/preview"
+                globalStyles={noTokens}
             />,
         );
 
@@ -116,6 +124,7 @@ describe('Site Editor list', () => {
                 parts={[]}
                 styles={[]}
                 previewUrl="/admin/site-editor/preview"
+                globalStyles={noTokens}
             />,
         );
 
@@ -155,6 +164,7 @@ describe('Header and footer styles', () => {
                 parts={[header]}
                 styles={styles}
                 previewUrl="/admin/site-editor/preview"
+                globalStyles={noTokens}
             />,
         );
     }
@@ -187,6 +197,140 @@ describe('Header and footer styles', () => {
             { part: 'header', style: 'centered' },
             expect.objectContaining({ preserveScroll: true }),
         );
+    });
+});
+
+describe('Colors and fonts', () => {
+    const tokens: GlobalStylesData = {
+        groups: [
+            {
+                name: 'color',
+                tokens: [
+                    {
+                        id: 'color.accent',
+                        kind: 'color',
+                        label: 'Accent',
+                        help: 'Links and buttons.',
+                        default: '#2e5e4e',
+                    },
+                ],
+            },
+            {
+                name: 'font',
+                tokens: [
+                    {
+                        id: 'font.heading',
+                        kind: 'font',
+                        label: 'Headings',
+                        help: '',
+                        default: 'newsreader',
+                    },
+                ],
+            },
+            {
+                name: 'radius',
+                tokens: [
+                    {
+                        id: 'radius.base',
+                        kind: 'length',
+                        label: 'Corners',
+                        help: 'Roundness of images.',
+                        default: '3px',
+                    },
+                ],
+            },
+        ],
+        values: {
+            'color.accent': '#2e5e4e',
+            'font.heading': 'newsreader',
+            'radius.base': '3px',
+        },
+        fonts: [
+            {
+                value: 'newsreader',
+                label: 'Newsreader (serif, from the theme)',
+                stack: 'Newsreader, serif',
+            },
+            {
+                value: 'system',
+                label: 'System (sans serif)',
+                stack: 'system-ui, sans-serif',
+            },
+        ],
+    };
+
+    function renderTokens() {
+        render(
+            <SiteEditorIndex
+                theme={{ name: 'Ashgrove', slug: 'ashgrove' }}
+                parts={[header]}
+                styles={[]}
+                previewUrl="/admin/site-editor/preview"
+                globalStyles={tokens}
+            />,
+        );
+    }
+
+    it('shows colors and fonts first and hides the rest under Advanced', async () => {
+        renderTokens();
+
+        expect(screen.getByLabelText('Accent')).toHaveValue('#2e5e4e');
+        expect(screen.getByText('Fresh bread every morning')).toHaveStyle({
+            fontFamily: 'Newsreader, serif',
+        });
+        expect(screen.queryByLabelText('Corners')).not.toBeInTheDocument();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Advanced' }));
+
+        expect(screen.getByLabelText('Corners')).toHaveValue('3px');
+    });
+
+    it('previews changed values and saves only those', async () => {
+        renderTokens();
+        const frame = screen.getByTitle(
+            'Preview of your colors and fonts on the home page',
+        );
+        const save = screen.getByRole('button', {
+            name: 'Save colors and fonts',
+        });
+
+        expect(frame).toHaveAttribute('src', '/admin/site-editor/preview');
+        expect(save).toBeDisabled();
+
+        fireEvent.change(screen.getByLabelText('Accent color code'), {
+            target: { value: '#8a3b12' },
+        });
+        await userEvent.selectOptions(
+            screen.getByLabelText('Headings'),
+            'system',
+        );
+
+        expect(frame.getAttribute('src')).toContain(
+            'tokens%5Bcolor.accent%5D=%238a3b12',
+        );
+        expect(screen.getByText('Fresh bread every morning')).toHaveStyle({
+            fontFamily: 'system-ui, sans-serif',
+        });
+
+        await userEvent.click(save);
+        expect(router.put).toHaveBeenCalledWith(
+            '/admin/site-editor/global-styles',
+            { values: { 'color.accent': '#8a3b12', 'font.heading': 'system' } },
+            expect.objectContaining({ preserveScroll: true }),
+        );
+    });
+
+    it('undoes unsaved changes', async () => {
+        renderTokens();
+
+        fireEvent.change(screen.getByLabelText('Accent color code'), {
+            target: { value: '#8a3b12' },
+        });
+        await userEvent.click(
+            screen.getByRole('button', { name: 'Undo changes' }),
+        );
+
+        expect(screen.getByLabelText('Accent')).toHaveValue('#2e5e4e');
     });
 });
 

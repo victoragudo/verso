@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,14 +9,16 @@ import {
 } from '@/components/verso/ui';
 import { PartStylePicker } from '@/components/verso/site/part-style-picker';
 import { PART_STATUS } from '@/components/verso/site/site-part-status';
+import { StylesPanel } from '@/components/verso/site/styles-panel';
 import { siteEditor } from '@/routes/admin';
 import { edit } from '@/routes/admin/site-editor';
-import type { SitePartStyle, SitePartSummary } from '@/types';
+import type { GlobalStylesData, SitePartStyle, SitePartSummary } from '@/types';
 
 type Props = {
     theme: { name: string; slug: string };
     parts: SitePartSummary[];
     styles: SitePartStyle[];
+    globalStyles: GlobalStylesData;
     previewUrl: string;
 };
 
@@ -31,8 +33,11 @@ export default function SiteEditorIndex({
     theme,
     parts,
     styles,
+    globalStyles,
     previewUrl,
 }: Props) {
+    const { errors } = usePage<{ errors: Record<string, string> }>().props;
+
     return (
         <>
             <Head title="Site Editor" />
@@ -95,6 +100,16 @@ export default function SiteEditorIndex({
             {styles.length > 0 && (
                 <div className="mt-8">
                     <PartStylePicker styles={styles} previewUrl={previewUrl} />
+                </div>
+            )}
+
+            {globalStyles.groups.length > 0 && (
+                <div className="mt-8">
+                    <StylesPanel
+                        data={globalStyles}
+                        previewUrl={previewUrl}
+                        errors={errors}
+                    />
                 </div>
             )}
         </>

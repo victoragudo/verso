@@ -35,6 +35,7 @@ use App\Verso\Theme\Http\Middleware\InjectThemeFooter;
 use App\Verso\Theme\Http\Middleware\ServeCachedPage;
 use App\Verso\Theme\Http\Middleware\UseActiveTheme;
 use App\Verso\Theme\Listeners\FlushPageCache;
+use App\Verso\Theme\Styles\GlobalStyles;
 use App\Verso\Theme\Support\ThemeComposer;
 use App\Verso\Theme\Support\ThemeResponse;
 use App\Verso\Theme\Templates\BlockPatterns;
@@ -88,6 +89,14 @@ class ThemeServiceProvider extends ServiceProvider
 
         $this->app->scoped(AdminBarContext::class);
         $this->app->scoped(PartVariants::class);
+        $this->app->scoped(GlobalStyles::class, fn (Application $app): GlobalStyles => new GlobalStyles(
+            settings: $app->make(Settings::class),
+            customizer: $app->make(ThemeCustomizer::class),
+            fontStacks: array_filter(array_map(
+                fn (mixed $font): string => (string) (is_array($font) ? ($font['stack'] ?? '') : ''),
+                (array) config('verso.themes.fonts'),
+            )),
+        ));
 
         $this->app->scoped(AdminBar::class, fn (Application $app): AdminBar => new AdminBar(
             views: $app->make('view'),

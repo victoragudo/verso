@@ -765,3 +765,19 @@ export type SitePartStyle = {
     chosen: string;
     variants: SitePartVariant[];
 };
+
+// One design token of the theme, like the accent color or the heading font.
+export type StyleToken = {
+    id: string;
+    kind: 'color' | 'font' | 'length';
+    label: string;
+    help: string;
+    default: string;
+};
+
+// Colors, fonts and the other tokens of the theme, for the Styles panel.
+export type GlobalStylesData = {
+    groups: { name: string; tokens: StyleToken[] }[];
+    values: Record<string, string>;
+    fonts: { value: string; label: string; stack: string }[];
+};

@@ -32,6 +32,7 @@ Route::prefix('site-editor')->name('site-editor')->group(function () {
     Route::get('/', [SiteEditorController::class, 'index']);
     Route::get('preview', [SiteEditorController::class, 'preview'])->name('.preview');
     Route::put('styles', [SiteEditorController::class, 'chooseStyle'])->name('.styles');
+    Route::put('global-styles', [SiteEditorController::class, 'saveGlobalStyles'])->name('.global-styles');
     Route::get('{part}', [SiteEditorController::class, 'edit'])->name('.edit');
     Route::put('{part}', [SiteEditorController::class, 'update'])->name('.update');
     Route::post('{part}/publish', [SiteEditorController::class, 'publish'])->name('.publish');
