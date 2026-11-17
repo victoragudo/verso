@@ -73,6 +73,24 @@ it('filters by form, status and search text', function () {
         ->assertInertia(fn (Assert $page) => $page->has('submissions.data', 1)->where('submissions.data.0.email', 'leonor@example.pt'));
 });
 
+it('shows only messages sent since a day in the site time zone', function () {
+    app(Settings::class)->set('site.timezone', 'Europe/Lisbon');
+    bakeryMessage(['name' => 'Early bird'])->forceFill(['created_at' => '2026-07-09 22:30:00'])->save();
+    bakeryMessage(['name' => 'Night owl'])->forceFill(['created_at' => '2026-07-09 23:30:00'])->save();
+
+    $this->actingAs($this->editor)
+        ->get(route('admin.forms.submissions.index', ['since' => '2026-07-10']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('submissions.data', 1)
+            ->where('submissions.data.0.name', 'Night owl')
+            ->where('filters.since', '2026-07-10')
+        );
+
+    $this->actingAs($this->editor)
+        ->get(route('admin.forms.submissions.index', ['since' => 'yesterday']))
+        ->assertInertia(fn (Assert $page) => $page->has('submissions.data', 2)->where('filters.since', ''));
+});
+
 it('opens a message and marks it as read', function () {
     $submission = bakeryMessage();
 

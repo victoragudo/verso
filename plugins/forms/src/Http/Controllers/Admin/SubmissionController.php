@@ -3,6 +3,7 @@
 namespace Verso\Plugins\Forms\Http\Controllers\Admin;
 
 use App\Verso\Core\Database\TextSearch;
+use App\Verso\Core\Support\SiteTime;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,10 +25,12 @@ class SubmissionController
     // Characters of the first answer shown as a preview in the list.
     protected const PREVIEW_LENGTH = 140;
 
-    public function index(Request $request): Response
+    public function index(Request $request, SiteTime $siteTime): Response
     {
         $status = SubmissionStatus::tryFrom((string) $request->query('status'));
         $search = trim((string) $request->query('search', ''));
+        $since = (string) $request->query('since', '');
+        $since = preg_match('/^\d{4}-\d{2}-\d{2}$/', $since) === 1 ? $since : '';
         $form = $request->integer('form') ? Form::query()->find($request->integer('form')) : null;
 
         $base = Submission::query()->when($form !== null, fn (Builder $query) => $query->where('form_id', $form?->id));
@@ -36,6 +39,8 @@ class SubmissionController
             ->with('form')
             ->when($status !== null, fn (Builder $query) => $query->where('status', $status), fn (Builder $query) => $query->inbox())
             ->when($search !== '', fn (Builder $query) => TextSearch::apply($query, ['search_text', 'email'], $search))
+            // The date is a day in the site time zone, so it starts at local midnight.
+            ->when($since !== '', fn (Builder $query) => $query->where('created_at', '>=', $siteTime->toUtc($since.' 00:00:00')))
             ->orderByDesc('id')
             ->paginate((int) config('forms.per_page'))
             ->withQueryString()
@@ -45,7 +50,7 @@ class SubmissionController
 
         return Inertia::render('admin/plugins/forms/submissions', [
             'submissions' => $submissions,
-            'filters' => ['status' => $status->value ?? 'inbox', 'search' => $search, 'form' => $form?->id],
+            'filters' => ['status' => $status->value ?? 'inbox', 'search' => $search, 'form' => $form?->id, 'since' => $since],
             'counts' => [
                 'inbox' => (int) $counts->except(SubmissionStatus::Spam->value)->sum(),
                 ...array_combine(SubmissionStatus::values(), array_map(fn (string $value): int => (int) ($counts[$value] ?? 0), SubmissionStatus::values())),
