@@ -12,7 +12,5 @@
             "Verso\\Plugins\\WeatherWidget\\": "src/"
         }
     },
-    "network": [
-        "api.open-meteo.com"
-    ]
+    "network": ["api.open-meteo.com"]
 }

@@ -6,9 +6,7 @@
     "author": "Marta Ibarra",
     "provider": "Verso\\Plugins\\AutoPublisher\\AutoPublisherServiceProvider",
     "requires": "^0.1",
-    "permissions": [
-        "manage_terms"
-    ],
+    "permissions": ["manage_terms"],
     "autoload": {
         "psr-4": {
             "Verso\\Plugins\\AutoPublisher\\": "src/"
