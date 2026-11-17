@@ -3,6 +3,7 @@
 namespace App\Verso\Access\Actions;
 
 use App\Models\User;
+use App\Verso\Access\Events\RoleDeleted;
 use App\Verso\Access\Models\StoredRole;
 use App\Verso\Access\Permissions\UserPermissions;
 use App\Verso\Access\Roles\RoleDefinition;
@@ -33,6 +34,7 @@ class DeleteRole
         });
 
         $this->permissions->forget();
+        RoleDeleted::dispatch($role);
         $this->audit->log($actor, AccessAudit::ROLE_DELETE, $role->slug, $role->capabilities, null, ['name' => $role->name, 'users' => $users]);
 
         return $users;

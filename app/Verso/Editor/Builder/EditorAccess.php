@@ -4,6 +4,7 @@ namespace App\Verso\Editor\Builder;
 
 use App\Models\User;
 use App\Verso\Core\Settings\Settings;
+use Closure;
 
 // Answers who may use which editor feature and which blocks a content type may hold.
 // Choices saved on the "Editor settings" page win over the defaults in config/verso.php.
@@ -50,7 +51,7 @@ class EditorAccess
 
         $types = $this->types($feature);
 
-        return in_array($user->role->value, $this->roles($feature), true)
+        return array_intersect($user->roleSlugs(), $this->roles($feature)) !== []
             && ($type === null || $types === null || in_array($type, $types, true));
     }
 
@@ -85,6 +86,30 @@ class EditorAccess
     public function save(array $features, array $blocks): void
     {
         $this->settings->setMany([self::FEATURES_KEY => $features, self::BLOCKS_KEY => $blocks]);
+    }
+
+    // A new role copied from another role gets the same editor tools.
+    public function copyRole(string $from, string $to): void
+    {
+        $this->changeRoles(fn (array $roles): array => in_array($from, $roles, true) ? [...array_values(array_diff($roles, [$to])), $to] : $roles);
+    }
+
+    // A deleted role leaves every tool list.
+    public function forgetRole(string $role): void
+    {
+        $this->changeRoles(fn (array $roles): array => array_values(array_diff($roles, [$role])));
+    }
+
+    /** @param  Closure(list<string>): list<string>  $change */
+    protected function changeRoles(Closure $change): void
+    {
+        $features = [];
+
+        foreach ($this->features->all() as $feature) {
+            $features[$feature->key] = ['roles' => $change($this->roles($feature->key)), 'types' => $this->types($feature->key)];
+        }
+
+        $this->settings->set(self::FEATURES_KEY, $features);
     }
 
     /** @return array<string, list<string>> the saved block lists, by content type */

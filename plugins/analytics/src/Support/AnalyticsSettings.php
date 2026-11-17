@@ -46,7 +46,7 @@ class AnalyticsSettings
     // True when this logged-in user's visits are not counted.
     public function ignores(?User $user): bool
     {
-        return $user instanceof User && in_array($user->role->value, $this->ignoredRoles(), true);
+        return $user instanceof User && array_intersect($user->roleSlugs(), $this->ignoredRoles()) !== [];
     }
 
     /**

@@ -2,6 +2,8 @@
 
 namespace App\Verso\Editor;
 
+use App\Verso\Access\Events\RoleCreated;
+use App\Verso\Access\Events\RoleDeleted;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\NavGroup;
@@ -50,6 +52,7 @@ use App\Verso\Plugins\Filters\HeadTagsFilter;
 use App\Verso\Plugins\Filters\ThemeFooterFilter;
 use App\Verso\Theme\Cache\PageCache;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -124,6 +127,10 @@ class EditorServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Copied roles get the editor tools of their source; deleted roles leave the lists.
+        Event::listen(fn (RoleCreated $event) => $event->role->basedOn === null ? null : $this->app->make(EditorAccess::class)->copyRole($event->role->basedOn, $event->role->slug));
+        Event::listen(fn (RoleDeleted $event) => $this->app->make(EditorAccess::class)->forgetRole($event->role->slug));
+
         AdminRoutes::load(base_path('routes/verso/editor.php'));
         Route::group([], base_path('routes/verso/editor-public.php'));
         $this->registerCustomCodeOutput();

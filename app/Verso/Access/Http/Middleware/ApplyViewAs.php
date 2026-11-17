@@ -29,6 +29,12 @@ class ApplyViewAs
         $user = $request->user();
         $role = $request->hasSession() ? $request->session()->get(ViewAs::SESSION_KEY) : null;
 
+        // Start each request clean, also when the app lives on between requests (Octane, tests).
+        if ($this->viewAs->active()) {
+            $this->viewAs->stop();
+            $this->permissions->forget();
+        }
+
         if (! $user instanceof User || ! is_string($role)) {
             return $next($request);
         }

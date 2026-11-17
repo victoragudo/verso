@@ -3,6 +3,7 @@
 namespace App\Verso\Access\Actions;
 
 use App\Models\User;
+use App\Verso\Access\Events\RoleCreated;
 use App\Verso\Access\Models\StoredRole;
 use App\Verso\Access\Permissions\UserPermissions;
 use App\Verso\Access\Roles\RoleDefinition;
@@ -63,6 +64,10 @@ class SaveRole
             'renamed' => $role !== null && $role->name !== $saved->name ? $role->name : null,
             'based_on' => $role === null ? ($data['based_on'] ?? null) : null,
         ], fn (mixed $value): bool => $value !== null && $value !== []));
+
+        if ($role === null) {
+            RoleCreated::dispatch($saved);
+        }
 
         return $saved;
     }

@@ -35,7 +35,7 @@ class SaveUserAccess
         $newRoles = [$role->value, ...$extraRoles];
 
         foreach (array_diff($newRoles, $oldRoles) as $added) {
-            $this->guard->ensureCanAssignRole($actor, $added);
+            $this->guard->ensureCanAssignRole($actor, $added, $added === $role->value ? 'role' : 'extra_roles');
         }
 
         $oldOverrides = $user->capabilityOverrides();

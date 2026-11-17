@@ -7,6 +7,11 @@ use App\Verso\Access\Roles\RoleDefinition;
 use App\Verso\Access\Roles\RoleRegistry;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Enums\Role;
+use App\Verso\Theme\Theme;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
+use InvalidArgumentException;
+use Throwable;
 
 // Reads the "capabilities" and "roles" parts of verso.json and theme.json and registers them.
 class ManifestAccess
@@ -115,6 +120,33 @@ class ManifestAccess
                 source: $source,
                 builtIn: true,
             ));
+        }
+    }
+
+    // Capabilities and roles from theme.json. A broken part is logged, the site keeps working.
+    public function registerTheme(Theme $theme): void
+    {
+        try {
+            $manifest = Theme::readManifest($theme->path);
+
+            if (! isset($manifest['capabilities']) && ! isset($manifest['roles'])) {
+                return;
+            }
+
+            $errors = Validator::make($manifest, self::rules())->errors()->all();
+
+            if ($errors !== []) {
+                throw new InvalidArgumentException(implode(' ', $errors));
+            }
+
+            $this->register(
+                'theme:'.$theme->slug,
+                $theme->name,
+                array_values(array_filter((array) ($manifest['capabilities'] ?? []), 'is_array')),
+                array_values(array_filter((array) ($manifest['roles'] ?? []), 'is_array')),
+            );
+        } catch (Throwable $exception) {
+            Log::warning("The capabilities of the theme \"{$theme->slug}\" could not be read.", ['exception' => $exception]);
         }
     }
 }

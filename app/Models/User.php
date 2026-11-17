@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Verso\Access\Capabilities\CapabilityRegistry;
 use App\Verso\Access\Permissions\UserPermissions;
+use App\Verso\Access\Support\ViewAs;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Enums\Role;
 use App\Verso\Media\Models\Media;
@@ -149,7 +150,10 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     public function roleSlugs(): array
     {
-        return array_values(array_unique([$this->role->value, ...$this->extraRoles()]));
+        // While an administrator previews a role, the admin answers as that role only.
+        $previewed = $this->exists ? app(ViewAs::class)->roleFor((int) $this->getKey()) : null;
+
+        return $previewed !== null ? [$previewed] : array_values(array_unique([$this->role->value, ...$this->extraRoles()]));
     }
 
     public function hasRole(Role|string $role): bool

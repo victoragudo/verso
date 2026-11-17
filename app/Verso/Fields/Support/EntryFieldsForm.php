@@ -30,6 +30,7 @@ class EntryFieldsForm
             template: false,
             termIds: null,
             role: $user?->role->value ?? '',
+            roles: $user?->roleSlugs() ?? [],
         ));
     }
 
@@ -46,6 +47,7 @@ class EntryFieldsForm
             template: is_string($meta['template'] ?? null) ? $meta['template'] : '',
             termIds: $termIds,
             role: $user?->role->value ?? '',
+            roles: $user?->roleSlugs() ?? [],
         ));
 
         $input = is_array($meta['fields'] ?? null) ? $meta['fields'] : [];

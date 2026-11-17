@@ -18,10 +18,8 @@ use App\Verso\Core\Admin\NavGroup;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
-use App\Verso\Theme\Theme;
 use App\Verso\Theme\ThemeManager;
 use Illuminate\Routing\Router;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
@@ -65,24 +63,10 @@ class AccessServiceProvider extends ServiceProvider
     {
         try {
             $theme = $this->app->make(ThemeManager::class)->active();
-            $manifest = Theme::readManifest($theme->path);
         } catch (Throwable) {
             return;
         }
 
-        if (! isset($manifest['capabilities']) && ! isset($manifest['roles'])) {
-            return;
-        }
-
-        try {
-            $this->app->make(ManifestAccess::class)->register(
-                'theme:'.$theme->slug,
-                $theme->name,
-                array_values(array_filter((array) ($manifest['capabilities'] ?? []), 'is_array')),
-                array_values(array_filter((array) ($manifest['roles'] ?? []), 'is_array')),
-            );
-        } catch (Throwable $exception) {
-            Log::warning("The capabilities of the theme \"{$theme->slug}\" could not be read.", ['exception' => $exception]);
-        }
+        $this->app->make(ManifestAccess::class)->registerTheme($theme);
     }
 }
