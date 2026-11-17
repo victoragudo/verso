@@ -3,10 +3,9 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use App\Verso\Core\Enums\Role;
 use Illuminate\Database\Seeder;
 
-// Seeds a demo site: users, plugins, photos, posts, pages, terms, menus, comments and plugin demo content.
+// Seeds a demo site: the admin, plugins, photos, writers, posts, pages, terms, menus, comments, plugin demo content and the demo theme.
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
@@ -16,11 +15,6 @@ class DatabaseSeeder extends Seeder
             'email' => 'admin@verso.test',
         ]);
 
-        User::factory()->role(Role::Author)->create([
-            'name' => 'Clara Montes',
-            'email' => 'clara@verso.test',
-        ]);
-
-        $this->call([PluginSeeder::class, MediaSeeder::class, ContentSeeder::class, MenuSeeder::class, CommentSeeder::class, PluginDemoSeeder::class]);
+        $this->call([PluginSeeder::class, MediaSeeder::class, ContentSeeder::class, MenuSeeder::class, CommentSeeder::class, PluginDemoSeeder::class, DemoThemeSeeder::class]);
     }
 }
