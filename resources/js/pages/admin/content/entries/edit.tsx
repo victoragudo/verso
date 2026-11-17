@@ -1,6 +1,6 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { ExternalLink, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -18,7 +18,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { EntryStatusBadge } from '@/components/verso/content/status-badge';
 import { BlockEditor } from '@/components/verso/editor/block-editor';
 import { SeoPanel, seoFromMeta } from '@/components/verso/site/seo-panel';
-import { DateTimePicker, PageHeader, SectionCard } from '@/components/verso/ui';
+import {
+    DateTimePicker,
+    PageHeader,
+    SearchableSelect,
+    SectionCard,
+} from '@/components/verso/ui';
 import { useSiteDates } from '@/hooks/use-site-dates';
 import {
     create,
@@ -103,6 +108,16 @@ export default function EntryEdit({
     const blockError = (errors as Record<string, string | undefined>).blocks;
     const [seo, setSeo] = useState(() => seoFromMeta(entry?.meta));
     const [commentsOpen, setCommentsOpen] = useState(initialCommentsOpen);
+    const parentOptions = useMemo(
+        () => [
+            { value: NO_PARENT, label: 'No parent' },
+            ...parents.map((parent) => ({
+                value: String(parent.id),
+                label: parent.title,
+            })),
+        ],
+        [parents],
+    );
 
     form.transform((values) => ({
         ...values,
@@ -341,32 +356,18 @@ export default function EntryEdit({
                         >
                             <div className="grid gap-2">
                                 <Label htmlFor="parent_id">Parent</Label>
-                                <Select
+                                <SearchableSelect
+                                    id="parent_id"
                                     value={data.parent_id}
                                     onValueChange={(value) =>
                                         setData('parent_id', value)
                                     }
-                                >
-                                    <SelectTrigger
-                                        id="parent_id"
-                                        className="w-full"
-                                    >
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value={NO_PARENT}>
-                                            No parent
-                                        </SelectItem>
-                                        {parents.map((parent) => (
-                                            <SelectItem
-                                                key={parent.id}
-                                                value={String(parent.id)}
-                                            >
-                                                {parent.title}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                    options={parentOptions}
+                                    searchPlaceholder="Search pages"
+                                    emptyText="No page matches."
+                                    aria-invalid={Boolean(errors.parent_id)}
+                                    className="w-full"
+                                />
                                 <InputError message={errors.parent_id} />
                             </div>
                             <div className="grid gap-2">

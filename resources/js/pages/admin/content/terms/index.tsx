@@ -1,6 +1,6 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { Plus, Search } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -12,13 +12,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Pagination } from '@/components/verso/content/pagination';
 import {
@@ -26,6 +19,7 @@ import {
     EmptyState,
     PageHeader,
     SectionCard,
+    SearchableSelect,
 } from '@/components/verso/ui';
 import type { DataTableColumn, RowAction } from '@/components/verso/ui';
 import { destroy, index, store, update } from '@/routes/admin/terms';
@@ -252,6 +246,16 @@ function TermFormFields({
     });
     const { data, setData, errors, processing } = form;
     const prefix = term ? `term-${term.id}` : NEW_TERM_PREFIX;
+    const parentOptions = useMemo(
+        () => [
+            { value: NO_PARENT, label: 'No parent' },
+            ...parents.map((parent) => ({
+                value: String(parent.id),
+                label: parent.name,
+            })),
+        ],
+        [parents],
+    );
 
     form.transform((values) => ({
         ...values,
@@ -302,25 +306,15 @@ function TermFormFields({
             {taxonomy.hierarchical && (
                 <div className="grid gap-2">
                     <Label htmlFor={`${prefix}-parent`}>Parent</Label>
-                    <Select
+                    <SearchableSelect
+                        id={`${prefix}-parent`}
                         value={data.parent_id}
                         onValueChange={(value) => setData('parent_id', value)}
-                    >
-                        <SelectTrigger id={`${prefix}-parent`}>
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value={NO_PARENT}>No parent</SelectItem>
-                            {parents.map((parent) => (
-                                <SelectItem
-                                    key={parent.id}
-                                    value={String(parent.id)}
-                                >
-                                    {parent.name}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
+                        options={parentOptions}
+                        searchPlaceholder="Search terms"
+                        emptyText="No term matches."
+                        aria-invalid={Boolean(errors.parent_id)}
+                    />
                     <InputError message={errors.parent_id} />
                 </div>
             )}

@@ -6,13 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import {
     PageHeader,
@@ -20,7 +13,7 @@ import {
     SectionCard,
     StatusBadge,
 } from '@/components/verso/ui';
-import { timezoneOptions } from '@/lib/select-options';
+import { localeOptions, timezoneOptions } from '@/lib/select-options';
 import { cn } from '@/lib/utils';
 import { edit, update } from '@/routes/admin/site/settings';
 import type { SiteSettings, SiteSettingsOptions } from '@/types';
@@ -48,6 +41,20 @@ export default function SiteSettingsPage({
             : LATEST_POSTS,
     });
     const { data, setData, errors, processing } = form;
+    const locales = useMemo(
+        () => localeOptions(options.locales),
+        [options.locales],
+    );
+    const pages = useMemo(
+        () => [
+            { value: LATEST_POSTS, label: 'Latest posts' },
+            ...options.pages.map((page) => ({
+                value: String(page.id),
+                label: page.title,
+            })),
+        ],
+        [options.pages],
+    );
     const timezones = useMemo(
         () => timezoneOptions(options.timezones),
         [options.timezones],
@@ -118,21 +125,16 @@ export default function SiteSettingsPage({
                         />
                     </Field>
                     <Field label="Language" id="locale" error={errors.locale}>
-                        <Select
+                        <SearchableSelect
+                            id="locale"
                             value={data.locale}
                             onValueChange={(value) => setData('locale', value)}
-                        >
-                            <SelectTrigger id="locale" className="w-full">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {options.locales.map((locale) => (
-                                    <SelectItem key={locale} value={locale}>
-                                        {locale}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                            options={locales}
+                            searchPlaceholder="Search languages"
+                            emptyText="No language matches."
+                            aria-invalid={Boolean(errors.locale)}
+                            className="w-full"
+                        />
                     </Field>
                     <Field
                         label="Timezone"
@@ -166,29 +168,18 @@ export default function SiteSettingsPage({
                         error={errors.front_page}
                         className="md:col-span-2"
                     >
-                        <Select
+                        <SearchableSelect
+                            id="front_page"
                             value={data.front_page}
                             onValueChange={(value) =>
                                 setData('front_page', value)
                             }
-                        >
-                            <SelectTrigger id="front_page" className="w-full">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value={LATEST_POSTS}>
-                                    Latest posts
-                                </SelectItem>
-                                {options.pages.map((page) => (
-                                    <SelectItem
-                                        key={page.id}
-                                        value={String(page.id)}
-                                    >
-                                        {page.title}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                            options={pages}
+                            searchPlaceholder="Search pages"
+                            emptyText="No page matches."
+                            aria-invalid={Boolean(errors.front_page)}
+                            className="w-full"
+                        />
                     </Field>
                     <Field
                         label="Posts per page"

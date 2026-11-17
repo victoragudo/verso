@@ -9,9 +9,12 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { SearchableSelect } from '@/components/verso/ui';
 import type { PluginBlockField } from '@/types';
 import type { BlockFieldProps } from './shared';
 import { boolAttr, stringAttr, withAttrs } from './shared';
+
+const SEARCHABLE_OPTION_COUNT = 10;
 
 type PluginBlockFieldsProps = BlockFieldProps & {
     fields: PluginBlockField[];
@@ -95,7 +98,22 @@ function PluginField({
 
     let input: React.ReactNode;
 
-    if (field.type === 'select') {
+    if (
+        field.type === 'select' &&
+        field.options.length > SEARCHABLE_OPTION_COUNT
+    ) {
+        input = (
+            <SearchableSelect
+                id={id}
+                value={text}
+                onValueChange={(value) => onChange(value)}
+                options={field.options}
+                placeholder="Choose an option"
+                searchPlaceholder="Search options"
+                className="w-full"
+            />
+        );
+    } else if (field.type === 'select') {
         input = (
             <Select
                 value={text || undefined}

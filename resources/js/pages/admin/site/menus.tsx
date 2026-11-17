@@ -8,7 +8,7 @@ import {
     Plus,
     Trash2,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { CSSProperties, FormEvent, ReactNode } from 'react';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
@@ -46,6 +46,7 @@ import {
     PageHeader,
     SectionCard,
     StatusBadge,
+    SearchableSelect,
 } from '@/components/verso/ui';
 import { cn } from '@/lib/utils';
 import {
@@ -105,6 +106,17 @@ export default function MenusIndex({
     maxDepth,
 }: Props) {
     const [creating, setCreating] = useState(false);
+    const menuOptions = useMemo(
+        () =>
+            menus.map((item) => ({
+                value: String(item.id),
+                label: item.name,
+                description: item.location
+                    ? locationLabel(locations, item.location)
+                    : undefined,
+            })),
+        [menus, locations],
+    );
 
     return (
         <>
@@ -116,33 +128,19 @@ export default function MenusIndex({
                 actions={
                     <>
                         {menus.length > 0 && menu && (
-                            <Select
+                            <SearchableSelect
                                 value={String(menu.id)}
                                 onValueChange={(value) =>
                                     router.get(
                                         index.url({ query: { menu: value } }),
                                     )
                                 }
-                            >
-                                <SelectTrigger
-                                    className="w-full sm:w-56"
-                                    aria-label="Menu to edit"
-                                >
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {menus.map((item) => (
-                                        <SelectItem
-                                            key={item.id}
-                                            value={String(item.id)}
-                                        >
-                                            {item.name}
-                                            {item.location &&
-                                                ` (${locationLabel(locations, item.location)})`}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                                options={menuOptions}
+                                searchPlaceholder="Search menus"
+                                emptyText="No menu matches."
+                                aria-label="Menu to edit"
+                                className="w-full sm:w-56"
+                            />
                         )}
                         <Button
                             onClick={() => setCreating(true)}

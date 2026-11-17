@@ -11,13 +11,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import { SearchableSelect } from '@/components/verso/ui';
 import { destroy } from '@/routes/admin/users';
 import type { AdminUser } from '@/types';
 
@@ -34,7 +28,9 @@ export function DeleteUserDialog({
     onClose: () => void;
 }) {
     const form = useForm<{ reassign_to: string }>({ reassign_to: '' });
-    const choices = options.filter((option) => option.id !== user?.id);
+    const choiceOptions = options
+        .filter((option) => option.id !== user?.id)
+        .map((option) => ({ value: String(option.id), label: option.name }));
 
     form.transform((values) => ({
         reassign_to: values.reassign_to ? Number(values.reassign_to) : null,
@@ -78,26 +74,18 @@ export function DeleteUserDialog({
                 <form onSubmit={submit} className="grid gap-4">
                     <div className="grid gap-2">
                         <Label htmlFor="reassign-to">Give content to</Label>
-                        <Select
+                        <SearchableSelect
+                            id="reassign-to"
                             value={form.data.reassign_to}
                             onValueChange={(value) =>
                                 form.setData('reassign_to', value)
                             }
-                        >
-                            <SelectTrigger id="reassign-to">
-                                <SelectValue placeholder="Choose a user" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {choices.map((option) => (
-                                    <SelectItem
-                                        key={option.id}
-                                        value={String(option.id)}
-                                    >
-                                        {option.name}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                            options={choiceOptions}
+                            placeholder="Choose a user"
+                            searchPlaceholder="Search users"
+                            emptyText="No user matches."
+                            aria-invalid={Boolean(form.errors.reassign_to)}
+                        />
                         <InputError message={form.errors.reassign_to} />
                         <InputError
                             message={
