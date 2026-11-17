@@ -238,6 +238,14 @@ First part of the full builder (start right after feat/site-editor is merged, bo
 5. Undo and redo across the whole document (one history for all blocks) and copy and paste of blocks between pages and tabs as JSON on the clipboard.
 6. Many tests (Pest, Vitest) and a Playwright check: build a landing page only by dragging blocks, switch to code, edit, switch back, publish, at 1440 and 390 px.
 
+Modularity rules for the whole builder (apply to every part):
+
+- Everything is a registry, nothing is a hardcoded list: blocks, block categories, style properties and their controls, inspector panels, toolbar buttons, insert panel sources (blocks, patterns, synced blocks, plugin items), drop rules (which block accepts which children), code serializers and parsers per block, keyboard shortcuts, device breakpoints and template conditions. Core registers its own items through the same public API that plugins and themes use.
+- Every block is a self-contained module: PHP definition (fields, styles it supports, children rules, capability, renderer, serializer) plus an optional client module (editor component, inspector controls, icon), discovered automatically from core, plugins/*/ and themes/*/.
+- Features can be turned off per site, per role and per content type (for example no code editor for authors, no custom JS anywhere, only some blocks for a content type), from config and from an admin "Editor settings" page.
+- Themes can lock or limit the design system (allowed colors, fonts, spacing scale, which blocks and patterns appear) through theme.json, so non technical users stay inside a consistent design.
+- Stable, versioned contracts documented in docs/EXTENDING.md with one example plugin that adds a custom block, a style property, an inspector panel and a drop rule.
+
 ### Site Editor phase 2: a full builder, no extra plugins needed
 
 Goal: nobody needs a page builder, header/footer builder, mega menu or popup plugin. Builds on the Site Editor (feat/site-editor).
