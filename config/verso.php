@@ -182,9 +182,10 @@ return [
             // Widths used to build responsive srcset lists.
             'srcset_widths' => [320, 640, 960, 1280, 1920],
 
-            // The sizes attribute for image blocks and for gallery items.
+            // The sizes attribute for image blocks, gallery items and featured images.
             'block_sizes' => env('VERSO_IMAGE_BLOCK_SIZES', '(min-width: 760px) 720px, 100vw'),
             'gallery_sizes' => env('VERSO_IMAGE_GALLERY_SIZES', '(min-width: 760px) 240px, 50vw'),
+            'featured_sizes' => env('VERSO_IMAGE_FEATURED_SIZES', '(min-width: 760px) 640px, 100vw'),
 
             // Seconds browsers may cache an image.
             'browser_cache_seconds' => (int) env('VERSO_IMAGE_BROWSER_CACHE', 31536000),

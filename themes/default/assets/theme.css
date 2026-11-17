@@ -238,6 +238,17 @@ h6 {
     padding-top: 0;
 }
 
+.entry-card .verso-featured-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    margin-bottom: 1rem;
+    object-fit: cover;
+    background: var(--surface);
+    border-radius: var(--radius);
+}
+
 .entry-card h2 {
     margin: 0 0 0.5rem;
     font-size: 1.5rem;

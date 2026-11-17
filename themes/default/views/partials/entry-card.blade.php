@@ -1,6 +1,7 @@
-{{-- One entry in a list: title, meta and excerpt. --}}
+{{-- One entry in a list: featured image, title, meta and excerpt. --}}
 <li class="entry-card">
     <article>
+        <x-verso-featured-image :entry="$entry" />
         <h2><a href="{{ $entry->url() }}">{{ $entry->title }}</a></h2>
         @include('theme::partials.entry-meta', ['entry' => $entry])
         @if ($entry->excerpt)

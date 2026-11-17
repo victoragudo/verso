@@ -15,8 +15,10 @@ use App\Verso\Media\Images\ImageServerFactory;
 use App\Verso\Media\Models\Media;
 use App\Verso\Media\Support\MediaLibraryQuery;
 use App\Verso\Media\Support\MediaUsage;
+use App\Verso\Media\View\Components\FeaturedImage;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Routing\UrlGenerator;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -60,6 +62,9 @@ class MediaServiceProvider extends ServiceProvider
     public function boot(): void
     {
         AdminRoutes::load(base_path('routes/verso/media.php'));
+
+        $this->loadViewsFrom(resource_path('views/verso/media'), 'verso-media');
+        Blade::component('verso-featured-image', FeaturedImage::class);
 
         Route::get(trim((string) config('verso.media.images.prefix'), '/').'/{path}', ImageController::class)
             ->where('path', '.*')
