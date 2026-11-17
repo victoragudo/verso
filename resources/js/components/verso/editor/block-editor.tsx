@@ -4,13 +4,17 @@ import {
     ArrowLeft,
     ArrowRight,
     ArrowUp,
+    ClipboardCopy,
+    ClipboardPaste,
     Copy,
     GripVertical,
     ListTree,
     type LucideIcon,
     MoreHorizontal,
     Plus,
+    Redo2,
     Trash2,
+    Undo2,
     X,
 } from 'lucide-react';
 import {
@@ -42,7 +46,15 @@ import type { EditorManifest } from '@/builder';
 import { DRAG_MIME, dragState, edgeFromPointer } from '@/builder/dnd';
 import type { DropSpot } from '@/builder/dnd';
 import { prepareBuilder } from '@/builder/setup';
-import { insertBlocks, locateBlock } from '@/builder/tree';
+import {
+    BLOCKS_MIME,
+    blocksFromClipboard,
+    blocksToClipboard,
+    inTextField,
+} from '@/builder/clipboard';
+import { recordChange, redo, startHistory, undo } from '@/builder/history';
+import type { History } from '@/builder/history';
+import { findBlock, insertBlocks, locateBlock } from '@/builder/tree';
 import { cn } from '@/lib/utils';
 import type { Block, BlockPattern, PluginBlockDefinition } from '@/types';
 import { ShortcodeDefinitionsContext } from './shortcode-chip';
@@ -88,7 +100,13 @@ export type BlockEditorProps = {
     editor?: EditorManifest;
     // Called with the id of the block people click or focus, at any depth.
     onSelectBlock?: (id: string) => void;
+    // Keeps an undo history of the whole document. Off where the page has its own.
+    history?: boolean;
 };
+
+// Undo settings when the server sends none.
+const DEFAULT_UNDO_STEPS = 100;
+const DEFAULT_UNDO_MERGE_MS = 800;
 
 type NestedBlockEditorProps = {
     value: Block[];
@@ -129,6 +147,7 @@ export function BlockEditor({
     onActiveEditorChange,
     editor,
     onSelectBlock,
+    history = true,
 }: BlockEditorProps) {
     const [activeEditor, setActiveEditor] = useState<Editor | null>(null);
     const [cursorBlockId, setCursorBlockId] = useState<string | null>(null);
@@ -142,6 +161,67 @@ export function BlockEditor({
     prepareBuilder(editor, pluginBlocks);
     const types = editorBlockTypes(editor);
     const tree = useBuilderTree(value, onChange);
+    const [log, setLog] = useState(() => startHistory(value));
+    const historyOptions = {
+        limit: editor?.undoSteps ?? DEFAULT_UNDO_STEPS,
+        mergeMs: editor?.undoMergeMs ?? DEFAULT_UNDO_MERGE_MS,
+    };
+
+    // Every new value, from the canvas or from the sidebar, becomes an undo step.
+    if (history && log.value !== value) {
+        setLog(recordChange(log, value, performance.now(), historyOptions));
+    }
+
+    const travel = (step: (current: History) => History, label: string) => {
+        const next = step(log);
+
+        if (next !== log) {
+            setLog(next);
+            onChange(next.value);
+            tree.announce(label);
+        }
+    };
+    const undoChange = () => travel(undo, 'Change undone.');
+    const redoChange = () => travel(redo, 'Change redone.');
+
+    // Copies the selected block as JSON, so it can be pasted in another page or tab.
+    const copySelected = (data: DataTransfer | null): boolean => {
+        const block = findBlock(value, cursorBlockId);
+
+        if (!block) {
+            return false;
+        }
+
+        const json = blocksToClipboard([block]);
+
+        if (data) {
+            data.setData(BLOCKS_MIME, json);
+            data.setData('text/plain', json);
+        } else {
+            void navigator.clipboard?.writeText(json);
+        }
+
+        tree.announce(
+            `${builder.blocks.get(block.type)?.label ?? block.type} block copied.`,
+        );
+
+        return true;
+    };
+
+    const pasteText = (text: string): boolean => {
+        const pasted = blocksFromClipboard(text);
+
+        if (!pasted || pasted.length === 0) {
+            return false;
+        }
+
+        insertFromPanel(pasted);
+        tree.announce(
+            `${pasted.length === 1 ? 'Block' : `${pasted.length} blocks`} pasted.`,
+        );
+
+        return true;
+    };
     const [panel, setPanel] = useState<'add' | 'outline' | null>(null);
     const [code, setCode] = useState<CodeModeState | null>(null);
 
@@ -192,6 +272,42 @@ export function BlockEditor({
         }
     };
 
+    const treeWithClipboard = {
+        ...tree,
+        copyBlock(id: string) {
+            const block = findBlock(value, id);
+
+            if (block) {
+                void navigator.clipboard
+                    ?.writeText(blocksToClipboard([block]))
+                    .then(() => tree.announce('Block copied.'));
+            }
+        },
+        pasteAfter(id: string) {
+            setCursorBlockId(id);
+            void navigator.clipboard?.readText().then((text) => {
+                const place = locateBlock(value, id);
+                const pasted = blocksFromClipboard(text);
+
+                if (!place || !pasted) {
+                    tree.announce('There are no copied blocks to paste.');
+
+                    return;
+                }
+
+                onChange(
+                    insertBlocks(
+                        value,
+                        place.parentId,
+                        place.index + 1,
+                        pasted,
+                    ),
+                );
+                tree.announce('Blocks pasted.');
+            });
+        },
+    };
+
     // Runs the registered keyboard shortcuts, like Alt+Shift+ArrowUp to move a block.
     const runShortcut = (event: React.KeyboardEvent) => {
         const shortcut = builder.shortcuts
@@ -202,13 +318,19 @@ export function BlockEditor({
                     matchesShortcut(event, item.keys),
             );
 
-        if (shortcut) {
+        if (
+            shortcut &&
+            !event.defaultPrevented &&
+            (shortcut.inFields || !inTextField(event.target))
+        ) {
             event.preventDefault();
             shortcut.run({
                 blocks: value,
                 selectedId: cursorBlockId,
                 setBlocks: onChange,
                 move: tree.move,
+                undo: undoChange,
+                redo: redoChange,
             });
         }
     };
@@ -237,7 +359,7 @@ export function BlockEditor({
     };
 
     return (
-        <TreeContext.Provider value={tree}>
+        <TreeContext.Provider value={treeWithClipboard}>
             <SelectBlockContext.Provider value={onSelectBlock ?? null}>
                 <ActiveEditorContext.Provider value={reportEditor}>
                     <ShortcodeDefinitionsContext.Provider value={pluginBlocks}>
@@ -245,6 +367,28 @@ export function BlockEditor({
                             className="min-w-0 rounded-lg border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-950"
                             data-test="block-editor"
                             onKeyDown={runShortcut}
+                            onCopy={(event) => {
+                                if (
+                                    !code &&
+                                    !inTextField(event.target) &&
+                                    copySelected(event.clipboardData)
+                                ) {
+                                    event.preventDefault();
+                                }
+                            }}
+                            onPaste={(event) => {
+                                const text =
+                                    event.clipboardData.getData(BLOCKS_MIME) ||
+                                    event.clipboardData.getData('text/plain');
+
+                                if (
+                                    !code &&
+                                    !inTextField(event.target) &&
+                                    pasteText(text)
+                                ) {
+                                    event.preventDefault();
+                                }
+                            }}
                         >
                             <div
                                 ref={toolbarRef}
@@ -253,6 +397,41 @@ export function BlockEditor({
                                 {...({ focusgroup: 'toolbar wrap' } as object)}
                                 className="sticky top-0 z-20 flex [scrollbar-width:none] items-center gap-1 overflow-x-auto rounded-t-lg border-b border-zinc-200 bg-white/95 px-2 py-1.5 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95"
                             >
+                                {history && (
+                                    <>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            className="size-8 shrink-0 p-0"
+                                            aria-label="Undo"
+                                            title="Undo"
+                                            disabled={
+                                                log.past.length === 0 ||
+                                                code !== null
+                                            }
+                                            onClick={undoChange}
+                                        >
+                                            <Undo2 />
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            className="size-8 shrink-0 p-0"
+                                            aria-label="Redo"
+                                            title="Redo"
+                                            disabled={
+                                                log.future.length === 0 ||
+                                                code !== null
+                                            }
+                                            onClick={redoChange}
+                                        >
+                                            <Redo2 />
+                                        </Button>
+                                        <ToolbarSeparator />
+                                    </>
+                                )}
                                 {featureEnabled(editor, 'code_editor') && (
                                     <ModeSwitch
                                         mode={code ? 'code' : 'visual'}
@@ -797,6 +976,8 @@ function BlockList({
                                         ? () => tree.move(block.id, 'out')
                                         : undefined
                                 }
+                                onCopy={() => tree?.copyBlock?.(block.id)}
+                                onPaste={() => tree?.pasteAfter?.(block.id)}
                                 onDuplicate={() =>
                                     insertAt(index + 1, cloneBlock(block))
                                 }
@@ -933,6 +1114,8 @@ function BlockMenu({
     onMoveDown,
     onMoveInto,
     onMoveOut,
+    onCopy,
+    onPaste,
     onDuplicate,
     onRemove,
 }: {
@@ -943,6 +1126,8 @@ function BlockMenu({
     onMoveDown: () => void;
     onMoveInto?: () => void;
     onMoveOut?: () => void;
+    onCopy?: () => void;
+    onPaste?: () => void;
     onDuplicate: () => void;
     onRemove: () => void;
 }) {
@@ -973,6 +1158,16 @@ function BlockMenu({
                 <DropdownMenuItem onSelect={onDuplicate}>
                     <Copy /> Duplicate
                 </DropdownMenuItem>
+                {onCopy && (
+                    <DropdownMenuItem onSelect={onCopy}>
+                        <ClipboardCopy /> Copy block
+                    </DropdownMenuItem>
+                )}
+                {onPaste && (
+                    <DropdownMenuItem onSelect={onPaste}>
+                        <ClipboardPaste /> Paste after this block
+                    </DropdownMenuItem>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive" onSelect={onRemove}>
                     <Trash2 /> Delete

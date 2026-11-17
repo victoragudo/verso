@@ -44,6 +44,12 @@ return [
         // How many items the "Recently used" list of the Add panel keeps.
         'recent_limit' => (int) env('VERSO_BUILDER_RECENT_LIMIT', 6),
 
+        // Most undo steps the editor keeps for one page.
+        'undo_steps' => (int) env('VERSO_BUILDER_UNDO_STEPS', 100),
+
+        // Typing in the same block within this many milliseconds is one undo step.
+        'undo_merge_ms' => (int) env('VERSO_BUILDER_UNDO_MERGE_MS', 800),
+
         // Longest HTML, in characters, the code view can turn into blocks at once.
         'convert_max_length' => (int) env('VERSO_BUILDER_CONVERT_MAX_LENGTH', 200000),
 

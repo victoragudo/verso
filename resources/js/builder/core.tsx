@@ -252,6 +252,25 @@ export function registerCore(api: BuilderApi): void {
         }),
     );
 
+    api.shortcuts.register({
+        name: 'core/undo',
+        keys: 'Mod+z',
+        label: 'Undo',
+        run: ({ undo }) => undo(),
+    });
+    api.shortcuts.register({
+        name: 'core/redo',
+        keys: 'Mod+Shift+z',
+        label: 'Redo',
+        run: ({ redo }) => redo(),
+    });
+    api.shortcuts.register({
+        name: 'core/redo-y',
+        keys: 'Mod+y',
+        label: 'Redo',
+        run: ({ redo }) => redo(),
+    });
+
     registerCoreSerializers(api);
 
     Object.entries(BREAKPOINT_LABELS).forEach(([name, label], order) =>

@@ -18,10 +18,12 @@ class EditorManifest
         protected ThemeEditorLimits $theme,
         protected array $breakpoints,
         protected int $recentLimit = 6,
+        protected int $undoSteps = 100,
+        protected int $undoMergeMs = 800,
     ) {}
 
     /**
-     * @return array{version: int, categories: list<array<string, mixed>>, styleProperties: list<array<string, mixed>>, breakpoints: list<array{key: string, maxWidth: int|null}>, features: list<string>, allowedBlocks: list<string>|null, recentLimit: int, elementTags: list<array{value: string, label: string}>, limits: array<string, list<string>|null>}
+     * @return array{version: int, categories: list<array<string, mixed>>, styleProperties: list<array<string, mixed>>, breakpoints: list<array{key: string, maxWidth: int|null}>, features: list<string>, allowedBlocks: list<string>|null, recentLimit: int, undoSteps: int, undoMergeMs: int, elementTags: list<array{value: string, label: string}>, limits: array<string, list<string>|null>}
      */
     public function for(?User $user, ?string $type = null): array
     {
@@ -42,6 +44,8 @@ class EditorManifest
             'features' => $this->access->enabledFeatures($user, $type),
             'allowedBlocks' => $this->access->allowedBlocks($type),
             'recentLimit' => $this->recentLimit,
+            'undoSteps' => $this->undoSteps,
+            'undoMergeMs' => $this->undoMergeMs,
             'elementTags' => app(ElementPolicy::class)->tagOptions(),
             'limits' => $limits,
         ];

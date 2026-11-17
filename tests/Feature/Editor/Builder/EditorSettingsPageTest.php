@@ -92,6 +92,8 @@ it('sends the editor manifest to the entry editor', function () {
             ->where('editor.version', 1)
             ->where('editor.allowedBlocks', null)
             ->where('editor.recentLimit', 6)
+            ->where('editor.undoSteps', 100)
+            ->where('editor.undoMergeMs', 800)
             ->where('coreBlocks.0.name', 'section')
             ->where('coreBlocks.0.children', true)
             ->where('editor.features', fn ($features) => collect($features)->contains('code_editor'))

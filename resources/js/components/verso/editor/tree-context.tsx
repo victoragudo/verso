@@ -28,7 +28,11 @@ export type BuilderTree = {
     drop: (payload: DragPayload, spot: DropSpot) => void;
     canMove: (id: string, direction: MoveDirection) => boolean;
     move: (id: string, direction: MoveDirection) => void;
+    announce: (text: string) => void;
     message: string;
+    // Copy a block to the system clipboard, and paste copied blocks after a block.
+    copyBlock?: (id: string) => void;
+    pasteAfter?: (id: string) => void;
 };
 
 export const TreeContext = createContext<BuilderTree | null>(null);
@@ -88,6 +92,7 @@ export function useBuilderTree(
     return {
         blocks,
         message,
+        announce,
         accepts(payload, parentId) {
             const type = parentType(blocks, parentId);
 

@@ -114,6 +114,8 @@ export type BuilderCodeSerializer = {
 
 export type ShortcutContext = ToolbarContext & {
     move: (id: string, direction: 'up' | 'down' | 'into' | 'out') => void;
+    undo: () => void;
+    redo: () => void;
 };
 
 // A keyboard shortcut, like "Mod+Shift+D". "Mod" is Ctrl, or Cmd on a Mac.
@@ -122,6 +124,8 @@ export type BuilderShortcut = {
     keys: string;
     label: string;
     feature?: string;
+    // Also runs while typing in a text field. Off by default, so fields keep their own keys.
+    inFields?: boolean;
     run: (context: ShortcutContext) => void;
 };
 
@@ -143,6 +147,9 @@ export type EditorManifest = {
     allowedBlocks: string[] | null;
     // How many items the "Recently used" list of the Add panel keeps.
     recentLimit?: number;
+    // Most undo steps kept, and how close (ms) typing changes must be to count as one step.
+    undoSteps?: number;
+    undoMergeMs?: number;
     // Tags the HTML element block may use, with plain names.
     elementTags?: { value: string; label: string }[];
     limits: {

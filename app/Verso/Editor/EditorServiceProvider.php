@@ -136,6 +136,8 @@ class EditorServiceProvider extends ServiceProvider
             theme: $app->make(ThemeEditorLimits::class),
             breakpoints: array_map(intval(...), (array) config('verso.editor.breakpoints')),
             recentLimit: (int) config('verso.builder.recent_limit'),
+            undoSteps: (int) config('verso.builder.undo_steps'),
+            undoMergeMs: (int) config('verso.builder.undo_merge_ms'),
         ));
     }
 

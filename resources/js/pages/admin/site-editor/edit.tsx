@@ -316,6 +316,7 @@ export default function SiteEditorEdit({
                             pluginBlocks={siteBlocks}
                             editor={editor}
                             onSelectBlock={setSelectedBlockId}
+                            history={false}
                             patterns={patterns}
                         />
                     </section>
