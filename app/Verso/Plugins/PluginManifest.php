@@ -31,7 +31,7 @@ final readonly class PluginManifest
     ) {}
 
     // Read and check the manifest file inside a plugin folder.
-    public static function fromFile(string $file): self
+    public static function fromFile(string $file, bool $matchFolder = true): self
     {
         if (! is_file($file)) {
             throw new InvalidManifest($file, ['The manifest file does not exist.']);
@@ -47,17 +47,17 @@ final readonly class PluginManifest
             throw new InvalidManifest($file, ['The manifest must be a JSON object.']);
         }
 
-        return self::fromArray($data, dirname($file));
+        return self::fromArray($data, dirname($file), $matchFolder);
     }
 
     /**
-     * Check raw manifest data. The plugin folder name must match the slug.
+     * Check raw manifest data. The plugin folder name must match the slug unless $matchFolder is false.
      *
      * @param  array<mixed>  $data
      */
-    public static function fromArray(array $data, string $path): self
+    public static function fromArray(array $data, string $path, bool $matchFolder = true): self
     {
-        $errors = self::validate($data, $path);
+        $errors = self::validate($data, $path, $matchFolder);
 
         if ($errors !== []) {
             throw new InvalidManifest($path, $errors);
@@ -86,7 +86,7 @@ final readonly class PluginManifest
      * @param  array<mixed>  $data
      * @return list<string>
      */
-    protected static function validate(array $data, string $path): array
+    protected static function validate(array $data, string $path, bool $matchFolder): array
     {
         $validator = Validator::make($data, [
             'name' => ['required', 'string', 'max:120'],
@@ -115,7 +115,7 @@ final readonly class PluginManifest
             }
         }
 
-        if (is_string($data['slug'] ?? null) && basename($path) !== $data['slug']) {
+        if ($matchFolder && is_string($data['slug'] ?? null) && basename($path) !== $data['slug']) {
             $errors[] = 'The slug must match the plugin folder name "'.basename($path).'".';
         }
 

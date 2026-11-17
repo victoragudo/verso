@@ -127,6 +127,7 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 - Plugins live in `plugins/<slug>/` (or as Composer packages) with a `verso.json` manifest: `name`, `slug`, `version`, `description`, `provider` (FQCN), `requires` (verso version), `permissions` (list of capabilities it needs).
 - A plugin provider extends `App\Verso\Plugins\PluginServiceProvider`. It can register blocks, content types, taxonomies, nav items, routes and event listeners. Typed filters through `App\Verso\Plugins\Filters` (for example `Filters::add(EntryContentFilter::class, fn (string $html, Entry $entry) => $html)`).
 - A plugin block implements `App\Verso\Plugins\Contracts\PluginBlock`. It can also implement `HasBlockFields` (`description()` and `fields()` returning `BlockField` objects: text, textarea, number, url, toggle or select). The fields give the attrs validation rules and are shared with the entry editor as the `pluginBlocks` prop, so the block shows in the slash menu and the "Add block" menu with a generated form.
+- Composer packages are plugins when their `composer.json` has `extra.verso`: either the manifest object itself (`slug` defaults to the package name part, `version` to the package version) or `true` (or a file name) to read `verso.json` in the package folder. They are read from `vendor/composer/installed.json` (`verso.plugins.composer_installed`). A plugin folder wins over a package with the same slug.
 - Enabled plugins are stored in the `plugins.enabled` setting.
 
 ### Public routes (Theme module)

@@ -259,6 +259,9 @@ return [
 
         // Name of the manifest file inside each plugin folder.
         'manifest' => env('VERSO_PLUGINS_MANIFEST', 'verso.json'),
+
+        // Composer file that lists installed packages. Packages with extra.verso in their composer.json are plugins. Empty turns it off.
+        'composer_installed' => env('VERSO_PLUGINS_COMPOSER_INSTALLED', base_path('vendor/composer/installed.json')) ?: null,
     ],
 
     'api' => [
