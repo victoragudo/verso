@@ -4,6 +4,13 @@
     "version": "1.1.0",
     "description": "A calm, fast and accessible theme for reading. Plain CSS, no JavaScript, light and dark mode.",
     "author": "The Verso contributors",
+    "templates": {
+        "full-width": {
+            "label": "Full width",
+            "description": "Text uses the whole layout width. Good for landing pages and wide tables.",
+            "types": ["page"]
+        }
+    },
     "settings": {
         "accent_color": {
             "type": "color",
