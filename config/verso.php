@@ -329,6 +329,49 @@ return [
             // URL schemes allowed for package downloads.
             'download_schemes' => ['https'],
         ],
+
+        'verification' => [
+            // Default of the "block high risk plugins" setting. When on, high risk plugins cannot be installed.
+            'block_high_risk' => (bool) env('VERSO_VERIFY_BLOCK_HIGH_RISK', false),
+
+            // Points added once per rule and file for each finding severity.
+            'weights' => [
+                'info' => (int) env('VERSO_VERIFY_WEIGHT_INFO', 0),
+                'low' => (int) env('VERSO_VERIFY_WEIGHT_LOW', 2),
+                'medium' => (int) env('VERSO_VERIFY_WEIGHT_MEDIUM', 6),
+                'high' => (int) env('VERSO_VERIFY_WEIGHT_HIGH', 25),
+            ],
+
+            // Scores from which a plugin counts as medium or high risk. Any high finding also makes it high risk.
+            'medium_score' => (int) env('VERSO_VERIFY_MEDIUM_SCORE', 6),
+            'high_score' => (int) env('VERSO_VERIFY_HIGH_SCORE', 25),
+
+            // Biggest PHP, JavaScript or Blade file that is scanned, in kilobytes. Bigger files are reported.
+            'max_file_kb' => (int) env('VERSO_VERIFY_MAX_FILE_KB', 1024),
+
+            // String literals at least this long that look like base64 or hex count as encoded data.
+            'encoded_string_length' => (int) env('VERSO_VERIFY_ENCODED_STRING_LENGTH', 400),
+
+            // File extensions scanned as JavaScript. Blade views are scanned as Blade and PHP.
+            'script_extensions' => ['js', 'mjs'],
+
+            // Reports kept for each plugin. Older ones are deleted.
+            'reports_kept' => (int) env('VERSO_VERIFY_REPORTS_KEPT', 10),
+
+            'sandbox' => [
+                // Boot the plugin in a separate PHP process with a temporary SQLite database.
+                'enabled' => (bool) env('VERSO_VERIFY_SANDBOX', true),
+
+                // Seconds the sandbox process may run before it is stopped.
+                'timeout' => (int) env('VERSO_VERIFY_SANDBOX_TIMEOUT', 60),
+
+                // PHP binary for the sandbox process. Empty finds the PHP command line binary.
+                'php_binary' => env('VERSO_VERIFY_PHP_BINARY', ''),
+
+                // Most characters of sandbox output kept in a report.
+                'max_output' => (int) env('VERSO_VERIFY_SANDBOX_MAX_OUTPUT', 4000),
+            ],
+        ],
     ],
 
     'api' => [
