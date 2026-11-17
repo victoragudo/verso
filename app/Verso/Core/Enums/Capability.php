@@ -20,6 +20,7 @@ enum Capability: string
     case ImportContent = 'import_content';
     case UseAi = 'ai.use';
     case ManageShop = 'shop.manage';
+    case ManageUpdates = 'manage_updates';
 
     // Find a capability from an ability name, or null when it is not one.
     public static function fromAbility(string $ability): ?self

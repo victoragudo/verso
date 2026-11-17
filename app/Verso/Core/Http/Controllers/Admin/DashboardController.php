@@ -17,6 +17,7 @@ class DashboardController extends Controller
         return Inertia::render('admin/core/dashboard', [
             'stats' => $dashboard->statsFor($user),
             'panels' => $dashboard->panelsFor($user),
+            'notices' => $dashboard->noticesFor($user),
         ]);
     }
 }

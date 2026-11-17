@@ -13,6 +13,9 @@ class Dashboard
     /** @var array<string, DashboardPanel> */
     protected array $panels = [];
 
+    /** @var array<string, DashboardNotice> */
+    protected array $notices = [];
+
     public function addStat(DashboardStat $stat): void
     {
         $this->stats[$stat->key] = $stat;
@@ -22,6 +25,26 @@ class Dashboard
     public function addPanel(DashboardPanel $panel): void
     {
         $this->panels[$panel->key] = $panel;
+    }
+
+    // Add a notice. A notice with the same key replaces the old one.
+    public function addNotice(DashboardNotice $notice): void
+    {
+        $this->notices[$notice->key] = $notice;
+    }
+
+    /**
+     * The notices this user can see that have something to say, sorted.
+     *
+     * @return list<array{key: string, icon: string|null, title: string, description: string|null, href: string|null, action: string|null, tone: string}>
+     */
+    public function noticesFor(User $user): array
+    {
+        $notices = array_filter($this->notices, fn (DashboardNotice $notice): bool => $notice->visibleTo($user));
+
+        usort($notices, fn (DashboardNotice $a, DashboardNotice $b): int => $a->order <=> $b->order);
+
+        return array_values(array_filter(array_map(fn (DashboardNotice $notice): ?array => $notice->toArray($user), $notices)));
     }
 
     /**

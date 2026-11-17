@@ -37,6 +37,7 @@ import { ProductIcon } from './product';
 import { WarningIcon } from './warning';
 import { PatternsIcon } from './patterns';
 import { ShieldIcon } from './shield';
+import { UpdatesIcon } from './updates';
 
 export type { IconProps } from './icon-base';
 export { DashboardIcon } from './dashboard';
@@ -76,6 +77,7 @@ export { WarningIcon } from './warning';
 export { FieldsIcon } from './fields';
 export { PatternsIcon } from './patterns';
 export { ShieldIcon } from './shield';
+export { UpdatesIcon } from './updates';
 
 // All Verso icons by key. Nav items and page headers use these keys.
 export const versoIcons = {
@@ -116,6 +118,7 @@ export const versoIcons = {
     fields: FieldsIcon,
     patterns: PatternsIcon,
     shield: ShieldIcon,
+    updates: UpdatesIcon,
 } satisfies Record<string, ComponentType<IconProps>>;
 
 export type VersoIconName = keyof typeof versoIcons;
