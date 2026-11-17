@@ -8,6 +8,9 @@ import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { pageTitle } from '@/lib/page-title';
 
+// Pages that draw their own full screen frame instead of the admin shell.
+const FULL_SCREEN_PAGES = ['admin/content/entries/edit'];
+
 // Admin slot components: core ones first, then plugins/*/resources/js/index.tsx.
 registerCoreSlots();
 loadPluginModules();
@@ -20,6 +23,8 @@ void createInertiaApp({
                 return undefined;
             case name.startsWith('auth/'):
                 return AuthLayout;
+            case FULL_SCREEN_PAGES.includes(name):
+                return null;
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
             default:

@@ -24,7 +24,34 @@ export function resetPageProps(): void {
     pageProps = { ...defaultProps };
 }
 
+type RouterListener = (event: CustomEvent) => unknown;
+
+const routerListeners = new Map<string, Set<RouterListener>>();
+
+// Sends an Inertia router event to the listeners added with router.on(). Returns false when one cancels it.
+export function fireRouterEvent(name: string, detail: unknown): boolean {
+    const event = new CustomEvent(`inertia:${name}`, {
+        cancelable: true,
+        detail,
+    });
+
+    routerListeners.get(name)?.forEach((listener) => {
+        if (listener(event) === false) {
+            event.preventDefault();
+        }
+    });
+
+    return !event.defaultPrevented;
+}
+
 export const router = {
+    on: vi.fn((name: string, listener: RouterListener) => {
+        const listeners = routerListeners.get(name) ?? new Set();
+        listeners.add(listener);
+        routerListeners.set(name, listeners);
+
+        return () => listeners.delete(listener);
+    }),
     visit: vi.fn(),
     get: vi.fn(),
     post: vi.fn(),

@@ -1,11 +1,23 @@
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import type { Editor } from '@tiptap/react';
-import { ExternalLink, Trash2 } from 'lucide-react';
-import { Fragment, useMemo, useState } from 'react';
-import type { FormEvent, ReactNode } from 'react';
+import {
+    Copy,
+    ExternalLink,
+    History,
+    Keyboard,
+    Save,
+    Trash2,
+} from 'lucide-react';
+import { Fragment, useMemo, useRef, useState } from 'react';
+import type { FormEvent, KeyboardEvent, ReactNode } from 'react';
+import { toast } from 'sonner';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -25,6 +37,12 @@ import {
     templateFromMeta,
     templateOptions,
 } from '@/components/verso/content/page-template';
+import { EditorLayout } from '@/components/verso/content/editor-layout';
+import {
+    EditorSettingsTabs,
+    type EditorSettingsTab,
+} from '@/components/verso/content/editor-settings-tabs';
+import { EditorShortcutsDialog } from '@/components/verso/content/editor-shortcuts-dialog';
 import { EntryStatusBadge } from '@/components/verso/content/status-badge';
 import { FieldGroupsPanel } from '@/components/verso/fields/field-groups-panel';
 import { groupMatches, initialValues } from '@/components/verso/fields/logic';
@@ -42,19 +60,16 @@ import {
 import type { EntryEditorContext, SlotItem } from '@/components/verso/slots';
 import {
     DateTimePicker,
-    PageHeader,
     SearchableSelect,
     SectionCard,
 } from '@/components/verso/ui';
+import { useEditorShortcuts } from '@/hooks/use-editor-shortcuts';
+import { useEditorSidebar } from '@/hooks/use-editor-sidebar';
+import { useMediaQuery } from '@/hooks/use-media-query';
+import { useReturnFocus } from '@/hooks/use-return-focus';
 import { useSiteDates } from '@/hooks/use-site-dates';
-import {
-    create,
-    destroy,
-    edit,
-    index,
-    store,
-    update,
-} from '@/routes/admin/entries';
+import { useUnsavedChanges } from '@/hooks/use-unsaved-changes';
+import { destroy, index, store, update } from '@/routes/admin/entries';
 import { restore as restoreRevision } from '@/routes/admin/entries/revisions';
 import type {
     Block,
@@ -99,10 +114,13 @@ type EntryForm = {
 
 const NO_PARENT = 'none';
 const FORM_ID = 'entry-form';
+const REVISIONS_ID = 'entry-revisions';
+const PHONE_QUERY = '(max-width: 639.98px)';
 
 // Places of the core cards in the side panel. Cards from the entry-sidebar slot sit between them by order.
 const SIDEBAR_ORDER = {
     publish: 0,
+    link: 10,
     template: 15,
     attributes: 20,
     taxonomies: 30,
@@ -259,8 +277,29 @@ function EntryEditor({
         activeEditor,
     };
 
+    // The status picked by "Save draft" or "Publish". Null keeps the status of the form.
+    const statusOverride = useRef<EntryStatus | null>(null);
+    // True while our own save or trash visit runs, so the leave check lets it pass.
+    const allowVisit = useRef(false);
+    const formRef = useRef<HTMLFormElement>(null);
+    const snapshotOf = (status: EntryStatus) =>
+        JSON.stringify([
+            { ...data, status },
+            blocks,
+            meta,
+            panelValues,
+            fieldValues,
+            template,
+        ]);
+    const snapshot = snapshotOf(data.status);
+    const [savedSnapshot, setSavedSnapshot] = useState(snapshot);
+    const dirty = snapshot !== savedSnapshot;
+
+    useUnsavedChanges(dirty, allowVisit);
+
     form.transform((values) => ({
         ...values,
+        status: statusOverride.current ?? values.status,
         blocks,
         meta: {
             ...meta,
@@ -278,13 +317,43 @@ function EntryEditor({
     const submit = (event: FormEvent) => {
         event.preventDefault();
 
-        if (entry) {
-            form.put(update.url({ contentType: type, entry: entry.id }), {
-                preserveScroll: true,
-            });
-        } else {
-            form.post(store.url(type));
+        const previousStatus = data.status;
+        const status = statusOverride.current ?? previousStatus;
+        const submitted = snapshotOf(status);
+        const options = {
+            preserveScroll: true,
+            onSuccess: () => setSavedSnapshot(submitted),
+            onError: () => setData('status', previousStatus),
+            onFinish: () => {
+                allowVisit.current = false;
+                statusOverride.current = null;
+            },
+        };
+
+        if (status !== previousStatus) {
+            setData('status', status);
         }
+
+        allowVisit.current = true;
+
+        if (entry) {
+            form.put(
+                update.url({ contentType: type, entry: entry.id }),
+                options,
+            );
+        } else {
+            form.post(store.url(type), options);
+        }
+    };
+
+    // Saves with the given status, or with the status of the form. Browser checks (like the required title) run first.
+    const save = (status: EntryStatus | null = null) => {
+        if (processing) {
+            return;
+        }
+
+        statusOverride.current = status;
+        formRef.current?.requestSubmit();
     };
 
     const toggleTerm = (taxonomy: string, id: number, checked: boolean) => {
@@ -297,8 +366,75 @@ function EntryEditor({
         });
     };
 
+    const userId = usePage().props.auth?.user?.id;
+    const sidebarState = useEditorSidebar(userId);
+    const isPhone = useMediaQuery(PHONE_QUERY);
+    const [settingsTab, setSettingsTab] =
+        useState<EditorSettingsTab>('document');
+    const [shortcutsOpen, setShortcutsOpen] = useState(false);
+    const shortcutsFocus = useReturnFocus();
+
+    useEditorShortcuts({
+        onSave: () => save(),
+        onToggleSidebar: sidebarState.toggle,
+    });
+
     const label = contentType.label.toLowerCase();
     const title = entry ? `Edit ${label}` : `New ${label}`;
+    const live = entry?.status === 'published' || entry?.status === 'scheduled';
+    const inFuture =
+        data.published_at !== '' &&
+        data.published_at > toLocalInput(new Date().toISOString());
+    const primary = primaryAction({ canPublish: can.publish, live, inFuture });
+    const showSaveDraft = can.publish && !live;
+    const saveState = processing
+        ? 'Saving…'
+        : dirty
+          ? 'Unsaved changes'
+          : entry
+            ? 'Saved'
+            : 'Not saved yet';
+    const canPreview = entry?.status === 'published';
+
+    const copyLink = async () => {
+        if (!entry) {
+            return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(entry.url);
+            toast.success('Link copied.');
+        } catch {
+            toast.error('The link could not be copied.');
+        }
+    };
+
+    // Opens the settings on the entry tab and scrolls to the revisions card.
+    const showRevisions = () => {
+        setSettingsTab('document');
+        sidebarState.setOpen(true);
+        requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+                const card = document.getElementById(REVISIONS_ID);
+                card?.scrollIntoView({ block: 'start' });
+                card?.focus({ preventScroll: true });
+            }),
+        );
+    };
+
+    const moveToTrash = () => {
+        if (!entry) {
+            return;
+        }
+
+        allowVisit.current = true;
+        router.delete(destroy.url({ contentType: type, entry: entry.id }), {
+            onFinish: () => {
+                allowVisit.current = false;
+            },
+        });
+    };
+
     const termCount = (taxonomy: string) => (data.terms[taxonomy] ?? []).length;
 
     const sidebar: SidebarSection[] = [
@@ -307,41 +443,11 @@ function EntryEditor({
             order: SIDEBAR_ORDER.publish,
             node: (
                 <SectionCard
-                    title="Publish"
+                    title="Status and visibility"
                     actions={
                         entry && <EntryStatusBadge status={entry.status} />
                     }
-                    contentClassName="grid gap-4"
-                    footer={
-                        <>
-                            {entry && can.delete && (
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="sm"
-                                    className="mr-auto text-destructive-foreground"
-                                    onClick={() =>
-                                        router.delete(
-                                            destroy.url({
-                                                contentType: type,
-                                                entry: entry.id,
-                                            }),
-                                        )
-                                    }
-                                >
-                                    <Trash2 />
-                                    Move to trash
-                                </Button>
-                            )}
-                            <Button
-                                type="submit"
-                                size="sm"
-                                disabled={processing}
-                            >
-                                {entry ? 'Save' : 'Create'}
-                            </Button>
-                        </>
-                    }
+                    contentClassName="grid grid-cols-[minmax(0,1fr)] gap-4"
                 >
                     <div className="grid gap-2">
                         <Label htmlFor="status">Status</Label>
@@ -391,7 +497,47 @@ function EntryEditor({
                         </p>
                         <InputError message={errors.published_at} />
                     </div>
+                    {entry?.author && (
+                        <p className="text-sm text-muted-foreground">
+                            Author:{' '}
+                            <span className="text-foreground">
+                                {entry.author.name}
+                            </span>
+                        </p>
+                    )}
                     <Slot name="entry-publish" context={editorContext} />
+                </SectionCard>
+            ),
+        },
+        {
+            key: 'link',
+            order: SIDEBAR_ORDER.link,
+            node: (
+                <SectionCard
+                    title="Link"
+                    icon="site"
+                    contentClassName="grid gap-2"
+                >
+                    <Label htmlFor="slug">Slug</Label>
+                    <Input
+                        id="slug"
+                        value={data.slug}
+                        onChange={(event) =>
+                            setData('slug', event.target.value)
+                        }
+                        placeholder="Made from the title when empty"
+                    />
+                    <InputError message={errors.slug} />
+                    {entry && (
+                        <a
+                            href={entry.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-sm [overflow-wrap:anywhere] text-brand underline-offset-4 hover:underline"
+                        >
+                            {entry.url}
+                        </a>
+                    )}
                 </SectionCard>
             ),
         },
@@ -402,7 +548,7 @@ function EntryEditor({
                 <SectionCard
                     title="Page attributes"
                     icon="pages"
-                    contentClassName="grid gap-4"
+                    contentClassName="grid grid-cols-[minmax(0,1fr)] gap-4"
                 >
                     <div className="grid gap-2">
                         <Label htmlFor="parent_id">Parent</Label>
@@ -547,50 +693,62 @@ function EntryEditor({
             key: 'revisions',
             order: SIDEBAR_ORDER.revisions,
             node: entry && (
-                <SectionCard
-                    title="Revisions"
-                    icon="entries"
-                    contentClassName="p-0 sm:p-0"
+                <div
+                    id={REVISIONS_ID}
+                    tabIndex={-1}
+                    className="min-w-0 scroll-mt-14 rounded-lg focus:outline-none"
                 >
-                    {revisions.length === 0 ? (
-                        <p className="px-4 py-4 text-sm text-muted-foreground sm:px-5">
-                            No revisions yet.
-                        </p>
-                    ) : (
-                        <ul className="divide-y">
-                            {revisions.map((revision) => (
-                                <li
-                                    key={revision.id}
-                                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm sm:px-5"
-                                >
-                                    <div className="min-w-0">
-                                        <p className="truncate text-foreground">
-                                            {revision.title}
-                                        </p>
-                                        <p className="text-xs text-muted-foreground tabular-nums">
-                                            {formatDate(revision.created_at)}
-                                            {revision.author &&
-                                                ` by ${revision.author}`}
-                                        </p>
-                                    </div>
-                                    <Button variant="outline" size="sm" asChild>
-                                        <Link
-                                            href={restoreRevision({
-                                                contentType: type,
-                                                entry: entry.id,
-                                                revision: revision.id,
-                                            })}
-                                            as="button"
-                                            preserveScroll
+                    <SectionCard
+                        title="Revisions"
+                        icon="entries"
+                        contentClassName="p-0 sm:p-0"
+                    >
+                        {revisions.length === 0 ? (
+                            <p className="px-4 py-4 text-sm text-muted-foreground sm:px-5">
+                                No revisions yet.
+                            </p>
+                        ) : (
+                            <ul className="divide-y">
+                                {revisions.map((revision) => (
+                                    <li
+                                        key={revision.id}
+                                        className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm sm:px-5"
+                                    >
+                                        <div className="min-w-0">
+                                            <p className="truncate text-foreground">
+                                                {revision.title}
+                                            </p>
+                                            <p className="text-xs text-muted-foreground tabular-nums">
+                                                {formatDate(
+                                                    revision.created_at,
+                                                )}
+                                                {revision.author &&
+                                                    ` by ${revision.author}`}
+                                            </p>
+                                        </div>
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            asChild
                                         >
-                                            Restore
-                                        </Link>
-                                    </Button>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </SectionCard>
+                                            <Link
+                                                href={restoreRevision({
+                                                    contentType: type,
+                                                    entry: entry.id,
+                                                    revision: revision.id,
+                                                })}
+                                                as="button"
+                                                preserveScroll
+                                            >
+                                                Restore
+                                            </Link>
+                                        </Button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </SectionCard>
+                </div>
             ),
         },
         ...sidebarItems.map((item) => ({
@@ -605,105 +763,232 @@ function EntryEditor({
         })),
     ].sort((first, second) => first.order - second.order);
 
+    const previewLink = canPreview && entry ? entry.url : undefined;
+
     return (
         <>
             <Head title={title} />
-            <PageHeader
-                icon={contentType.icon}
-                title={entry ? entry.title || 'Untitled' : title}
-                description={
-                    entry
-                        ? `Last saved ${formatDate(entry.updated_at)}.`
-                        : `Write a new ${label} and publish it when it is ready.`
+            <EditorLayout
+                backHref={index.url(type)}
+                backLabel={`Back to ${contentType.pluralLabel.toLowerCase()}`}
+                wide={sidebarState.wide}
+                sidebarOpen={sidebarState.open}
+                onSidebarOpenChange={sidebarState.setOpen}
+                status={
+                    <>
+                        <span className="hidden sm:inline-flex">
+                            <EntryStatusBadge
+                                status={entry?.status ?? 'draft'}
+                            />
+                        </span>
+                        <p
+                            role="status"
+                            className="truncate text-sm text-muted-foreground"
+                        >
+                            {saveState}
+                        </p>
+                    </>
                 }
                 actions={
                     <>
-                        {entry && entry.status === 'published' && (
-                            <Button variant="outline" asChild>
+                        {!isPhone && (
+                            <Slot
+                                name="entry-toolbar"
+                                context={editorContext}
+                            />
+                        )}
+                        {previewLink ? (
+                            <Button
+                                variant="ghost"
+                                className="hidden md:inline-flex"
+                                asChild
+                            >
                                 <a
-                                    href={entry.url}
+                                    href={previewLink}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    Preview
+                                    <ExternalLink aria-hidden="true" />
+                                </a>
+                            </Button>
+                        ) : (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                className="hidden md:inline-flex"
+                                disabled
+                                title="Publish it to see it on the site"
+                            >
+                                Preview
+                            </Button>
+                        )}
+                        {showSaveDraft && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                className="hidden sm:inline-flex"
+                                disabled={processing}
+                                onClick={() => save('draft')}
+                            >
+                                Save draft
+                            </Button>
+                        )}
+                        <Button
+                            type="button"
+                            disabled={processing}
+                            onClick={() => save(primary.status)}
+                        >
+                            {primary.label}
+                        </Button>
+                    </>
+                }
+                menu={
+                    <>
+                        {previewLink ? (
+                            <DropdownMenuItem className="md:hidden" asChild>
+                                <a
+                                    href={previewLink}
                                     target="_blank"
                                     rel="noreferrer"
                                 >
                                     <ExternalLink />
-                                    View
+                                    Preview
                                 </a>
-                            </Button>
+                            </DropdownMenuItem>
+                        ) : (
+                            <DropdownMenuItem className="md:hidden" disabled>
+                                <ExternalLink />
+                                Preview
+                            </DropdownMenuItem>
                         )}
-                        <Slot name="entry-toolbar" context={editorContext} />
-                        <Button
-                            type="submit"
-                            form={FORM_ID}
-                            disabled={processing}
+                        {showSaveDraft && (
+                            <DropdownMenuItem
+                                className="sm:hidden"
+                                disabled={processing}
+                                onSelect={() => save('draft')}
+                            >
+                                <Save />
+                                Save draft
+                            </DropdownMenuItem>
+                        )}
+                        {entry && (
+                            <DropdownMenuItem onSelect={() => void copyLink()}>
+                                <Copy />
+                                Copy link
+                            </DropdownMenuItem>
+                        )}
+                        {entry && (
+                            <DropdownMenuItem onSelect={showRevisions}>
+                                <History />
+                                View revisions
+                            </DropdownMenuItem>
+                        )}
+                        <DropdownMenuItem
+                            onSelect={() => {
+                                shortcutsFocus.remember();
+                                setShortcutsOpen(true);
+                            }}
                         >
-                            {entry ? 'Save changes' : `Create ${label}`}
-                        </Button>
+                            <Keyboard />
+                            Keyboard shortcuts
+                        </DropdownMenuItem>
+                        {entry && can.delete && (
+                            <>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                    variant="destructive"
+                                    onSelect={moveToTrash}
+                                >
+                                    <Trash2 />
+                                    Move to trash
+                                </DropdownMenuItem>
+                            </>
+                        )}
                     </>
                 }
-            />
-
-            <form
-                id={FORM_ID}
-                onSubmit={submit}
-                className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]"
+                sidebar={
+                    <EditorSettingsTabs
+                        tab={settingsTab}
+                        onTabChange={setSettingsTab}
+                        documentLabel={contentType.label}
+                        document={
+                            <>
+                                {isPhone && (
+                                    <Slot
+                                        name="entry-toolbar"
+                                        context={editorContext}
+                                    />
+                                )}
+                                {sidebar.map((section) => (
+                                    <Fragment key={section.key}>
+                                        {section.node}
+                                    </Fragment>
+                                ))}
+                            </>
+                        }
+                        block={
+                            <p className="text-sm text-muted-foreground">
+                                Click a block in the canvas to edit it. Each
+                                block shows its own settings, and its menu can
+                                move, copy or remove it.
+                            </p>
+                        }
+                    />
+                }
             >
-                <div className="grid min-w-0 gap-4">
-                    <SectionCard contentClassName="grid gap-5">
-                        <div className="grid gap-2">
-                            <Label htmlFor="title">Title</Label>
-                            <Input
-                                id="title"
-                                value={data.title}
-                                onChange={(event) =>
-                                    setData('title', event.target.value)
-                                }
-                                placeholder={`Give your ${label} a title`}
-                                className="h-11 text-lg font-medium md:h-11 md:text-lg"
-                                required
-                            />
-                            <InputError message={errors.title} />
-                        </div>
+                <form
+                    id={FORM_ID}
+                    ref={formRef}
+                    onSubmit={submit}
+                    className="mx-auto grid w-full max-w-[720px] grid-cols-[minmax(0,1fr)] gap-8 px-4 pt-8 pb-24 sm:px-6 sm:pt-12"
+                >
+                    <div className="grid gap-2">
+                        <textarea
+                            id="title"
+                            aria-label="Title"
+                            rows={1}
+                            value={data.title}
+                            onChange={(event) =>
+                                setData(
+                                    'title',
+                                    event.target.value.replace(/\r?\n/g, ' '),
+                                )
+                            }
+                            onKeyDown={keepTitleOnOneLine}
+                            placeholder="Add title"
+                            required
+                            aria-invalid={Boolean(errors.title)}
+                            className="[field-sizing:content] w-full resize-none border-0 bg-transparent p-0 text-3xl leading-tight font-semibold tracking-tight text-balance text-foreground placeholder:text-zinc-400 focus:outline-none sm:text-4xl dark:placeholder:text-zinc-600"
+                        />
+                        <InputError message={errors.title} />
+                    </div>
 
-                        <div className="grid gap-2">
-                            <Label htmlFor="slug">Slug</Label>
-                            <Input
-                                id="slug"
-                                value={data.slug}
-                                onChange={(event) =>
-                                    setData('slug', event.target.value)
-                                }
-                                placeholder="Made from the title when empty"
-                            />
-                            <InputError message={errors.slug} />
-                        </div>
+                    <div className="grid gap-2">
+                        <BlockEditor
+                            key={editorVersion}
+                            value={blocks}
+                            onChange={setBlocks}
+                            pluginBlocks={pluginBlocks}
+                            patterns={blockPatterns}
+                            onActiveEditorChange={setActiveEditor}
+                        />
+                        <InputError message={blockError} />
+                    </div>
 
-                        <div className="grid min-w-0 gap-2">
-                            <Label>Content</Label>
-                            <BlockEditor
-                                key={editorVersion}
-                                value={blocks}
-                                onChange={setBlocks}
-                                pluginBlocks={pluginBlocks}
-                                patterns={blockPatterns}
-                                onActiveEditorChange={setActiveEditor}
-                            />
-                            <InputError message={blockError} />
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="excerpt">Excerpt</Label>
-                            <Textarea
-                                id="excerpt"
-                                value={data.excerpt}
-                                onChange={(event) =>
-                                    setData('excerpt', event.target.value)
-                                }
-                                placeholder="A short summary for lists and search results"
-                                rows={3}
-                            />
-                            <InputError message={errors.excerpt} />
-                        </div>
-                    </SectionCard>
+                    <div className="grid gap-2">
+                        <Label htmlFor="excerpt">Excerpt</Label>
+                        <Textarea
+                            id="excerpt"
+                            value={data.excerpt}
+                            onChange={(event) =>
+                                setData('excerpt', event.target.value)
+                            }
+                            placeholder="A short summary for lists and search results"
+                            rows={3}
+                        />
+                        <InputError message={errors.excerpt} />
+                    </div>
 
                     <FieldGroupsPanel
                         groups={activeFieldGroups}
@@ -712,32 +997,43 @@ function EntryEditor({
                         onChange={setFieldValues}
                         errors={errors}
                     />
-                </div>
-
-                <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
-                    {sidebar.map((section) => (
-                        <Fragment key={section.key}>{section.node}</Fragment>
-                    ))}
-                </aside>
-            </form>
+                </form>
+            </EditorLayout>
+            <EditorShortcutsDialog
+                open={shortcutsOpen}
+                onOpenChange={setShortcutsOpen}
+                onCloseAutoFocus={shortcutsFocus.restore}
+            />
         </>
     );
 }
 
-EntryEdit.layout = (props: Props) => ({
-    breadcrumbs: [
-        {
-            title: props.contentType.pluralLabel,
-            href: index(props.contentType.name),
-        },
-        {
-            title: props.entry ? props.entry.title : 'New',
-            href: props.entry
-                ? edit({
-                      contentType: props.contentType.name,
-                      entry: props.entry.id,
-                  })
-                : create(props.contentType.name),
-        },
-    ],
-});
+// The label and status of the main button: Publish, Schedule, Update, or Save draft for people who cannot publish.
+function primaryAction({
+    canPublish,
+    live,
+    inFuture,
+}: {
+    canPublish: boolean;
+    live: boolean;
+    inFuture: boolean;
+}): { label: string; status: EntryStatus | null } {
+    if (!canPublish) {
+        return { label: 'Save draft', status: 'draft' };
+    }
+
+    if (live) {
+        return { label: 'Update', status: null };
+    }
+
+    return inFuture
+        ? { label: 'Schedule', status: 'scheduled' }
+        : { label: 'Publish', status: 'published' };
+}
+
+// Enter in the title does not add a new line, like a heading. Enter that confirms an IME word still works.
+function keepTitleOnOneLine(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+        event.preventDefault();
+    }
+}

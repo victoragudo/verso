@@ -1,0 +1,187 @@
+import { Link } from '@inertiajs/react';
+import { MoreVertical, PanelRight, X } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+    Sheet,
+    SheetContent,
+    SheetDescription,
+    SheetTitle,
+} from '@/components/ui/sheet';
+import { VersoLogo } from '@/components/verso/brand/verso-logo';
+import { useReturnFocus } from '@/hooks/use-return-focus';
+import { shortcutText } from './editor-shortcuts-dialog';
+import { cn } from '@/lib/utils';
+
+export const EDITOR_SETTINGS_ID = 'editor-settings';
+export const EDITOR_CANVAS_ID = 'editor-canvas';
+
+type Props = {
+    backHref: string;
+    backLabel: string;
+    status: ReactNode;
+    actions: ReactNode;
+    menu: ReactNode;
+    sidebar: ReactNode;
+    sidebarOpen: boolean;
+    wide: boolean;
+    onSidebarOpenChange: (open: boolean) => void;
+    children: ReactNode;
+};
+
+const ICON_BUTTON =
+    'size-10 shrink-0 text-muted-foreground hover:text-foreground aria-expanded:bg-accent aria-expanded:text-foreground';
+
+// Full screen editor frame: a slim top bar, the writing canvas and a settings sidebar (a sheet below 1024px).
+export function EditorLayout({
+    backHref,
+    backLabel,
+    status,
+    actions,
+    menu,
+    sidebar,
+    sidebarOpen,
+    wide,
+    onSidebarOpenChange,
+    children,
+}: Props) {
+    const sheetFocus = useReturnFocus();
+    const toggleSidebar = () => {
+        if (!wide && !sidebarOpen) {
+            sheetFocus.remember();
+        }
+
+        onSidebarOpenChange(!sidebarOpen);
+    };
+
+    return (
+        <div
+            className="flex h-dvh flex-col bg-background"
+            data-test="editor-layout"
+        >
+            <header className="flex h-14 shrink-0 items-center gap-2 border-b bg-card px-2 sm:gap-3 sm:px-3">
+                <Link
+                    href={backHref}
+                    aria-label={backLabel}
+                    title={backLabel}
+                    className="flex size-10 shrink-0 items-center justify-center rounded-md bg-zinc-900 text-white transition-colors hover:bg-zinc-700 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+                >
+                    <VersoLogo
+                        variant="mark"
+                        title=""
+                        aria-hidden="true"
+                        className="size-6"
+                    />
+                </Link>
+
+                <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+                    {status}
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                    {actions}
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className={ICON_BUTTON}
+                        aria-label="Settings"
+                        title={`Settings (${shortcutText(['Mod', 'Shift', ','])})`}
+                        aria-expanded={sidebarOpen}
+                        aria-controls={wide ? EDITOR_SETTINGS_ID : undefined}
+                        onClick={toggleSidebar}
+                    >
+                        <PanelRight aria-hidden="true" />
+                    </Button>
+                    <DropdownMenu modal={false}>
+                        <DropdownMenuTrigger asChild>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className={ICON_BUTTON}
+                                aria-label="More actions"
+                                title="More actions"
+                            >
+                                <MoreVertical aria-hidden="true" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-60">
+                            {menu}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
+            </header>
+
+            <div className="flex min-h-0 flex-1">
+                <main
+                    id={EDITOR_CANVAS_ID}
+                    className="min-w-0 flex-1 overflow-y-auto overscroll-contain"
+                >
+                    {children}
+                </main>
+
+                {wide ? (
+                    <aside
+                        id={EDITOR_SETTINGS_ID}
+                        aria-label="Settings"
+                        hidden={!sidebarOpen}
+                        className="w-80 shrink-0 overflow-y-auto overscroll-contain border-l bg-card"
+                    >
+                        <SidebarHeaderClose
+                            onClose={() => onSidebarOpenChange(false)}
+                        />
+                        {sidebar}
+                    </aside>
+                ) : (
+                    <Sheet
+                        open={sidebarOpen}
+                        onOpenChange={onSidebarOpenChange}
+                    >
+                        <SheetContent
+                            side="right"
+                            onCloseAutoFocus={sheetFocus.restore}
+                            className="w-80 max-w-[90vw] gap-0 overflow-y-auto overscroll-contain p-0 sm:max-w-80 [&>button:last-child]:hidden"
+                        >
+                            <SheetTitle className="sr-only">
+                                Settings
+                            </SheetTitle>
+                            <SheetDescription className="sr-only">
+                                Status, link, terms and other settings of this
+                                entry.
+                            </SheetDescription>
+                            <SidebarHeaderClose
+                                onClose={() => onSidebarOpenChange(false)}
+                            />
+                            {sidebar}
+                        </SheetContent>
+                    </Sheet>
+                )}
+            </div>
+        </div>
+    );
+}
+
+// The close button that stays at the top of the settings while they scroll.
+function SidebarHeaderClose({ onClose }: { onClose: () => void }) {
+    return (
+        <div className="sticky top-0 z-10 flex justify-end">
+            <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className={cn(ICON_BUTTON, 'absolute top-1 right-1 size-10')}
+                aria-label="Close settings"
+                title="Close settings"
+                onClick={onClose}
+            >
+                <X aria-hidden="true" />
+            </Button>
+        </div>
+    );
+}

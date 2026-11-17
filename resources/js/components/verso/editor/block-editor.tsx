@@ -179,7 +179,7 @@ export function BlockEditor({
     return (
         <ActiveEditorContext.Provider value={reportEditor}>
             <div
-                className="rounded-lg border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-950"
+                className="min-w-0 rounded-lg border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-950"
                 data-test="block-editor"
             >
                 <div
