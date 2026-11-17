@@ -154,7 +154,7 @@ it('creates approved and pending comments with a reply from the team', function 
         ->and($reply->user_id)->toBe(User::firstWhere('email', 'admin@verso.test')->id)
         ->and(Comment::where('entry_id', $porto->id)->count())->toBe(4);
 
-    Comment::all()->each(fn (Comment $comment) => expect($comment->created_at->greaterThan($comment->entry->published_at))->toBeTrue());
+    Comment::with('entry')->get()->each(fn (Comment $comment) => expect($comment->created_at->greaterThan($comment->entry->published_at))->toBeTrue());
 });
 
 it('shows only approved comments on the post', function () {

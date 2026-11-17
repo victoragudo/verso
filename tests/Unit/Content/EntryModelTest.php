@@ -214,6 +214,8 @@ it('lists children by menu order', function () {
     Entry::factory()->page()->create(['title' => 'Contact', 'parent_id' => $about->id, 'menu_order' => 2]);
     Entry::factory()->page()->create(['title' => 'History', 'parent_id' => $about->id, 'menu_order' => 1]);
 
+    $about->load('children.parent');
+
     expect($about->children->pluck('title')->all())->toBe(['History', 'Contact'])
         ->and($about->children->first()->parent->is($about))->toBeTrue();
 });
