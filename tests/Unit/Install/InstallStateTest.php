@@ -2,7 +2,7 @@
 
 use App\Models\User;
 use App\Verso\Install\InstallState;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\InstallFixtures;
 
 beforeEach(function () {
@@ -34,8 +34,17 @@ it('is installed once locked', function () {
 });
 
 it('says no admin exists when the users table is missing', function () {
-    Schema::disableForeignKeyConstraints();
-    Schema::drop('users');
+    User::factory()->admin()->create();
+    $connection = DB::connection();
+    $prefix = $connection->getTablePrefix();
 
-    expect($this->state->adminExists())->toBeFalse();
+    // A prefix points every query at tables that do not exist. Dropping users would fail on Postgres
+    // (other tables reference it) and would commit the open test transaction on MySQL.
+    $connection->setTablePrefix('not_installed_');
+
+    try {
+        expect($this->state->adminExists())->toBeFalse();
+    } finally {
+        $connection->setTablePrefix($prefix);
+    }
 });
