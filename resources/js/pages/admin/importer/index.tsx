@@ -11,9 +11,9 @@ import {
     EmptyState,
     PageHeader,
     SectionCard,
+    SiteDate,
 } from '@/components/verso/ui';
 import type { DataTableColumn } from '@/components/verso/ui';
-import { formatDate } from '@/lib/dates';
 import { index, show, store } from '@/routes/admin/import';
 import type { ImportSummary } from '@/types';
 
@@ -65,7 +65,7 @@ const columns: DataTableColumn<ImportSummary>[] = [
         key: 'uploaded',
         header: 'Uploaded',
         className: 'whitespace-nowrap text-muted-foreground',
-        cell: (item) => <time>{formatDate(item.created_at)}</time>,
+        cell: (item) => <SiteDate iso={item.created_at} />,
     },
 ];
 

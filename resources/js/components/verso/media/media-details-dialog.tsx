@@ -24,6 +24,7 @@ import {
 } from '@/components/verso/media/media-api';
 import { MediaThumb } from '@/components/verso/media/media-thumb';
 import { useClipboard } from '@/hooks/use-clipboard';
+import { useSiteDates } from '@/hooks/use-site-dates';
 import type { MediaDetail, MediaLibraryItem } from '@/types';
 
 type Props = {
@@ -65,6 +66,7 @@ function MediaDetails({
     const [saving, setSaving] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [, copy] = useClipboard();
+    const { formatDay } = useSiteDates();
 
     useEffect(() => {
         let active = true;
@@ -137,12 +139,7 @@ function MediaDetails({
               ]
             : []),
         ['Uploaded by', media.uploaded_by ?? 'Unknown'],
-        [
-            'Uploaded on',
-            media.created_at
-                ? new Date(media.created_at).toLocaleDateString()
-                : '',
-        ],
+        ['Uploaded on', formatDay(media.created_at)],
     ];
 
     return (

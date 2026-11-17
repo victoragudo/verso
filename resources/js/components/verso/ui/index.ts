@@ -7,6 +7,7 @@ export { PageHeader } from './page-header';
 export { RowActions } from './row-actions';
 export type { RowAction } from './row-actions';
 export { SectionCard } from './section-card';
+export { SiteDate } from './site-date';
 export { StatCard } from './stat-card';
 export { StatusBadge, statusTone } from './status-badge';
 export type { StatusTone } from './status-badge';

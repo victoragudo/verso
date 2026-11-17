@@ -4,6 +4,7 @@ namespace App\Verso\Site\Seo;
 
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Core\Support\SiteTime;
 use Illuminate\Support\Str;
 
 // Builds the SEO data (meta, Open Graph, Twitter and JSON-LD) of a page.
@@ -14,7 +15,10 @@ class SeoBuilder
     // Google shows at most 110 characters of an Article headline.
     protected const HEADLINE_MAX_LENGTH = 110;
 
-    public function __construct(protected Settings $settings) {}
+    public function __construct(
+        protected Settings $settings,
+        protected SiteTime $time,
+    ) {}
 
     // SEO data for an entry page, or for a general page (home, archive) when $entry is null.
     public function build(?Entry $entry = null, ?string $title = null, ?string $description = null): SeoPage
@@ -38,8 +42,8 @@ class SeoBuilder
 
         if ($isArticle) {
             $openGraph += array_filter([
-                'article:published_time' => $entry->published_at?->toIso8601String(),
-                'article:modified_time' => $entry->updated_at?->toIso8601String(),
+                'article:published_time' => $this->time->iso($entry->published_at),
+                'article:modified_time' => $this->time->iso($entry->updated_at),
                 'article:author' => $entry->author?->name,
             ]);
         }
@@ -140,8 +144,8 @@ class SeoBuilder
             'description' => $description,
             'image' => $image,
             'inLanguage' => $this->locale(),
-            'datePublished' => $entry->published_at?->toIso8601String(),
-            'dateModified' => $entry->updated_at?->toIso8601String(),
+            'datePublished' => $this->time->iso($entry->published_at),
+            'dateModified' => $this->time->iso($entry->updated_at),
         ];
 
         if (! $this->isArticle($entry)) {

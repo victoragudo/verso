@@ -11,9 +11,9 @@ import {
     EmptyState,
     FilterTabs,
     PageHeader,
+    SiteDate,
 } from '@/components/verso/ui';
 import type { DataTableColumn, RowAction } from '@/components/verso/ui';
-import { formatDate } from '@/lib/dates';
 import { bulk, index } from '@/routes/admin/comments';
 import type { AdminComment, CommentStatus, Paginated } from '@/types';
 
@@ -152,7 +152,7 @@ export default function CommentsIndex({ comments, filters, counts }: Props) {
             key: 'date',
             header: 'Date',
             className: 'whitespace-nowrap align-top text-muted-foreground',
-            cell: (comment) => <time>{formatDate(comment.created_at)}</time>,
+            cell: (comment) => <SiteDate iso={comment.created_at} />,
         },
     ];
 

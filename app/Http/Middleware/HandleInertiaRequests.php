@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Core\Support\SiteTime;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -46,6 +47,7 @@ class HandleInertiaRequests extends Middleware
             'siteName' => fn (): string => $request->user() === null
                 ? (string) config('app.name')
                 : (string) (app(Settings::class)->get('site.name') ?? config('app.name')),
+            'siteTimezone' => fn (): string => app(SiteTime::class)->timezone(),
             'versoNav' => fn (): array => AdminNav::forUser($request->user()),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

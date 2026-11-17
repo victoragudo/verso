@@ -5,6 +5,7 @@ namespace App\Verso\Site\Sitemap;
 use App\Verso\Content\ContentType;
 use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Content\Models\Entry;
+use App\Verso\Core\Support\SiteTime;
 use App\Verso\Site\Seo\EntrySeo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -17,6 +18,7 @@ class SitemapBuilder
 
     public function __construct(
         protected ContentTypeRegistry $types,
+        protected SiteTime $time,
         protected int $maxUrls,
         /** @var list<string> */
         protected array $excludedTypes = [],
@@ -42,7 +44,7 @@ class SitemapBuilder
                 $xml->startElement('sitemap');
                 $xml->writeElement('loc', url('/'.$this->fileName($type->name, $page)));
                 if ($lastModified !== null) {
-                    $xml->writeElement('lastmod', Carbon::parse($lastModified)->toAtomString());
+                    $xml->writeElement('lastmod', (string) $this->time->iso(Carbon::parse($lastModified)));
                 }
                 $xml->endElement();
             }
@@ -76,7 +78,7 @@ class SitemapBuilder
             $xml->startElement('url');
             $xml->writeElement('loc', $entry->url());
             if ($entry->updated_at !== null) {
-                $xml->writeElement('lastmod', $entry->updated_at->toAtomString());
+                $xml->writeElement('lastmod', (string) $this->time->iso($entry->updated_at));
             }
             $xml->endElement();
         }

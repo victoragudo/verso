@@ -7,7 +7,9 @@ use App\Verso\Content\ContentType;
 use App\Verso\Content\Enums\EntryStatus;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
+use App\Verso\Core\Support\SiteTime;
 use App\Verso\Editor\Rules\ValidBlocks;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -50,13 +52,23 @@ class EntryRequest extends FormRequest
         ];
     }
 
+    // The publish date in UTC. The editor sends it in the site time zone.
+    public function publishedAt(): ?CarbonImmutable
+    {
+        if (! $this->filled('published_at') || ! is_string($this->input('published_at'))) {
+            return null;
+        }
+
+        return app(SiteTime::class)->toUtc($this->string('published_at')->toString());
+    }
+
     // Checks that need other fields: a scheduled date must be in the future and parents must not loop.
     /** @return list<callable(Validator): void> */
     public function after(): array
     {
         return [
             function (Validator $validator): void {
-                if ($this->input('status') === EntryStatus::Scheduled->value && $this->date('published_at')?->isPast()) {
+                if ($this->input('status') === EntryStatus::Scheduled->value && ! $validator->errors()->has('published_at') && $this->publishedAt()?->isPast()) {
                     $validator->errors()->add('published_at', 'The scheduled date must be in the future.');
                 }
 
@@ -112,7 +124,7 @@ class EntryRequest extends FormRequest
             'title' => (string) $this->validated('title'),
             'slug' => $this->filled('slug') ? (string) $this->validated('slug') : null,
             'status' => (string) $this->validated('status'),
-            'published_at' => $this->filled('published_at') ? (string) $this->validated('published_at') : null,
+            'published_at' => $this->publishedAt()?->toIso8601String(),
             'excerpt' => $this->filled('excerpt') ? (string) $this->validated('excerpt') : null,
             'blocks' => $blocks,
             'parent_id' => $this->filled('parent_id') ? $this->integer('parent_id') : null,

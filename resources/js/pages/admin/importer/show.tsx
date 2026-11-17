@@ -13,7 +13,7 @@ import {
     StatCard,
 } from '@/components/verso/ui';
 import type { DataTableColumn } from '@/components/verso/ui';
-import { formatDate } from '@/lib/dates';
+import { useSiteDates } from '@/hooks/use-site-dates';
 import { index, show } from '@/routes/admin/import';
 import type { ImportDetail, ImportReportRow } from '@/types';
 
@@ -67,6 +67,7 @@ const reportColumns: DataTableColumn<ImportReportRow>[] = [
 
 // Follows one import run: progress while it runs, then the report.
 export default function ImportShow({ import: run, pollInterval }: Props) {
+    const { formatDate } = useSiteDates();
     const finished = run.status === 'completed' || run.status === 'failed';
     const { stop } = usePoll(pollInterval, { only: ['import'] });
 
@@ -114,7 +115,7 @@ export default function ImportShow({ import: run, pollInterval }: Props) {
                             percent={run.status === 'pending' ? 0 : run.percent}
                         />
                         <p className="text-sm text-muted-foreground tabular-nums">
-                            {statusLine(run)}
+                            {statusLine(run, formatDate)}
                         </p>
                         {run.error && (
                             <p className="rounded-md bg-danger-soft px-3 py-2 text-sm break-words text-danger-text">
@@ -217,7 +218,10 @@ function ReportSection({
     );
 }
 
-function statusLine(run: ImportDetail): string {
+function statusLine(
+    run: ImportDetail,
+    formatDate: (iso: string | null) => string,
+): string {
     switch (run.status) {
         case 'pending':
             return 'Waiting for the queue to start the import.';

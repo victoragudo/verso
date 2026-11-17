@@ -19,7 +19,7 @@ import { EntryStatusBadge } from '@/components/verso/content/status-badge';
 import { BlockEditor } from '@/components/verso/editor/block-editor';
 import { SeoPanel, seoFromMeta } from '@/components/verso/site/seo-panel';
 import { PageHeader, SectionCard } from '@/components/verso/ui';
-import { formatDate, fromLocalInput, toLocalInput } from '@/lib/dates';
+import { useSiteDates } from '@/hooks/use-site-dates';
 import {
     create,
     destroy,
@@ -80,6 +80,8 @@ export default function EntryEdit({
     can,
 }: Props) {
     const type = contentType.name;
+    const { formatDate, toLocalInput, fromLocalInput, timeZone } =
+        useSiteDates();
     const form = useForm<EntryForm>({
         title: entry?.title ?? '',
         slug: entry?.slug ?? '',
@@ -309,6 +311,9 @@ export default function EntryEdit({
                                     setData('published_at', event.target.value)
                                 }
                             />
+                            <p className="text-xs text-muted-foreground">
+                                Time zone: {timeZone}
+                            </p>
                             <InputError message={errors.published_at} />
                         </div>
                         <label className="flex min-h-10 items-center gap-2.5 text-sm md:min-h-8">

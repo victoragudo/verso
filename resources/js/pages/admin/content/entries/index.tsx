@@ -11,9 +11,9 @@ import {
     EmptyState,
     FilterTabs,
     PageHeader,
+    SiteDate,
 } from '@/components/verso/ui';
 import type { DataTableColumn, RowAction } from '@/components/verso/ui';
-import { formatDate } from '@/lib/dates';
 import {
     bulk,
     create,
@@ -125,9 +125,7 @@ export default function EntriesIndex({
             header: 'Date',
             className: 'whitespace-nowrap text-muted-foreground',
             cell: (entry) => (
-                <time>
-                    {formatDate(entry.published_at ?? entry.updated_at)}
-                </time>
+                <SiteDate iso={entry.published_at ?? entry.updated_at} />
             ),
         },
     ];

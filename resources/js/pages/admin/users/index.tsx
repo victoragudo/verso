@@ -14,13 +14,13 @@ import {
     RowActions,
     SectionCard,
     StatusBadge,
+    SiteDate,
 } from '@/components/verso/ui';
 import type { DataTableColumn, RowAction } from '@/components/verso/ui';
 import { AddUserDialog } from '@/components/verso/users/add-user-dialog';
 import { DeleteUserDialog } from '@/components/verso/users/delete-user-dialog';
 import { RoleSelect } from '@/components/verso/users/role-select';
 import { useInitials } from '@/hooks/use-initials';
-import { formatDate } from '@/lib/dates';
 import { index, role as updateRole } from '@/routes/admin/users';
 import { resend as resendInvitation } from '@/routes/admin/users/invitation';
 import type { AdminUser, Paginated, RoleOption, UserRole } from '@/types';
@@ -139,7 +139,7 @@ export default function UsersIndex({
             header: 'Joined',
             className: 'whitespace-nowrap text-muted-foreground',
             hideOnMobile: true,
-            cell: (user) => <time>{formatDate(user.created_at)}</time>,
+            cell: (user) => <SiteDate iso={user.created_at} />,
         },
     ];
 

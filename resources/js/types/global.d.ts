@@ -12,6 +12,7 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             siteName: string;
+            siteTimezone: string;
             auth: Auth;
             sidebarOpen: boolean;
             versoNav: VersoNavItem[];

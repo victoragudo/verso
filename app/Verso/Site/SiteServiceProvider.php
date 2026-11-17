@@ -12,6 +12,7 @@ use App\Verso\Core\Admin\NavGroup;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
+use App\Verso\Core\Support\SiteTime;
 use App\Verso\Site\Actions\SyncMenuItems;
 use App\Verso\Site\Events\SiteSettingsUpdated;
 use App\Verso\Site\Listeners\InvalidateSitemap;
@@ -45,6 +46,7 @@ class SiteServiceProvider extends ServiceProvider
         ));
         $this->app->bind(SitemapBuilder::class, fn (Application $app): SitemapBuilder => new SitemapBuilder(
             types: $app->make(ContentTypeRegistry::class),
+            time: $app->make(SiteTime::class),
             maxUrls: (int) config('verso.sitemap.max_urls'),
             excludedTypes: array_values(array_map(strval(...), (array) config('verso.sitemap.exclude_types'))),
         ));

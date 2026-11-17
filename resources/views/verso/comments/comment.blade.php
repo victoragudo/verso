@@ -1,4 +1,5 @@
-{{-- One comment and its replies. --}}
+{{-- One comment and its replies. Dates use the site time zone. --}}
+@inject('siteTime', 'App\Verso\Core\Support\SiteTime')
 <li id="comment-{{ $comment->id }}" class="verso-comment verso-comment--depth-{{ $depth }}">
     <article class="verso-comment__body">
         <footer class="verso-comment__meta">
@@ -8,7 +9,7 @@
                 <span class="verso-comment__author">{{ $comment->author_name }}</span>
             @endif
             @if ($comment->created_at)
-                <time class="verso-comment__date" datetime="{{ $comment->created_at->toIso8601String() }}">{{ $comment->created_at->toFormattedDayDateString() }}</time>
+                <time class="verso-comment__date" datetime="{{ $siteTime->iso($comment->created_at) }}">{{ $siteTime->local($comment->created_at)->toFormattedDayDateString() }}</time>
             @endif
         </footer>
         <div class="verso-comment__content">{!! $comment->bodyHtml() !!}</div>

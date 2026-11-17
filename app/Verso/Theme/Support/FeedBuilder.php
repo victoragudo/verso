@@ -4,6 +4,7 @@ namespace App\Verso\Theme\Support;
 
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Core\Support\SiteTime;
 use App\Verso\Plugins\ContentRenderer;
 use Illuminate\Support\Collection;
 use XMLWriter;
@@ -14,6 +15,7 @@ class FeedBuilder
     public function __construct(
         protected Settings $settings,
         protected ContentRenderer $content,
+        protected SiteTime $time,
     ) {}
 
     /**
@@ -81,7 +83,7 @@ class FeedBuilder
         $xml->writeAttribute('isPermaLink', 'true');
         $xml->text($entry->url());
         $xml->endElement();
-        $xml->writeElement('pubDate', ($entry->published_at ?? now())->toRssString());
+        $xml->writeElement('pubDate', $this->time->local($entry->published_at ?? now())->toRssString());
 
         if ($entry->author !== null) {
             $xml->writeElement('dc:creator', $entry->author->name);

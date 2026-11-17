@@ -78,6 +78,7 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 
 - `settings` table (key, JSON value). `App\Verso\Core\Settings\Settings` service with `get(string $key, mixed $default = null)`, `set(string $key, mixed $value)`, cached in memory and in the cache store.
 - Known keys: `site.name`, `site.tagline`, `site.url`, `site.locale`, `site.timezone`, `reading.posts_per_page`, `reading.front_page` (null or entry id), `theme.active`, `plugins.enabled`.
+- Dates are stored in UTC. `App\Verso\Core\Support\SiteTime` shows them in the `site.timezone` zone (`local()`, `iso()` with offset, `format()`) and reads typed dates back to UTC (`toUtc()`). The admin gets the zone as the `siteTimezone` prop and formats dates with `useSiteDates()` or `<SiteDate>`. The publish date field sends the wall time in the site zone and the server converts it to UTC. The theme, comments, feed, sitemap and SEO tags print dates in the site zone.
 
 ### Redirects
 
