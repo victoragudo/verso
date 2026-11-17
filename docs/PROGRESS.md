@@ -133,6 +133,16 @@ A verification step between upload and the consent screen in the Plugins section
 4. Sandbox boot: load the plugin in a separate process with a temporary SQLite database, run its migrations and boot its provider.
 5. Report with a risk level (low, medium, high) and findings with file and line. High risk needs an explicit confirmation. Reports are stored and shown in the plugin detail page.
 
+### Theme verification before install
+
+Upload a theme zip (already possible), then run a verification step with the same engine as plugins before the consent screen:
+
+1. Requirements: valid theme.json (name, slug, version, description, author, requires Verso and PHP versions), required views present (layouts/app, home, entry, archive, taxonomy, search, 404) unless a parent theme provides them, parent theme installed when "parent" is set, screenshot image present and within size limits, settings schema valid.
+2. Safety scan of Blade and PHP: @php blocks and PHP files with dangerous calls (same rules as plugins), unescaped output {!! !!} of request or user data, inline event handlers, external scripts and styles not declared in theme.json, remote fonts (privacy), forms posting to external hosts.
+3. Quality checks: uses <x-verso-seo>, the head and footer filters (so plugins like analytics work), skip link and lang attribute present, images with width and height, no render blocking scripts.
+4. Preview: render home, an entry and an archive with the theme in a sandbox process against demo data and report errors; show screenshots of the result when possible.
+5. Report with risk level and findings (file, line), stored and shown on the review screen and theme detail page. Missing required views or a broken render blocks the install; high risk needs typing the slug to confirm.
+
 ### Verso core updates from the admin
 
 1. Current version from a single source (config/verso.php version, matching git tags).
