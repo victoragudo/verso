@@ -106,3 +106,30 @@ it('offers the safe self-hosted fonts', function () {
     expect(array_column($this->styles->fonts(), 'value'))->toContain('newsreader', 'instrument-sans', 'system')
         ->and($this->styles->fonts()[0])->toHaveKeys(['value', 'label', 'stack']);
 });
+
+it('saves sizes in any CSS unit and refuses unsafe ones', function () {
+    $rejected = $this->styles->save($this->theme, [
+        'radius.base' => '0.75REM',
+        'spacing.large' => 'clamp(2rem,1rem + 3vw,4rem)',
+        'spacing.x-large' => '-2rem',
+        'spacing.medium' => 'calc(1rem); background: url(x)',
+        'width.wide' => 'min(92vw, 1200px)',
+        'width.content' => '68ch',
+    ]);
+
+    expect($rejected)->toBe(['spacing.x-large', 'spacing.medium'])
+        ->and(app(Settings::class)->get('theme.styles.ashgrove'))->toMatchArray([
+            'radius.base' => '0.75rem',
+            'spacing.large' => 'clamp(2rem, 1rem + 3vw, 4rem)',
+            'width.content' => '68ch',
+        ])
+        ->and(app(ThemeCustomizer::class)->values($this->theme)['layout_width'])->toBe('min(92vw, 1200px)')
+        ->and($this->styles->values($this->theme))->toMatchArray(['width.wide' => 'min(92vw, 1200px)', 'spacing.large' => 'clamp(2rem, 1rem + 3vw, 4rem)']);
+});
+
+it('keeps a linked size in the unit of the customizer field as a whole number', function () {
+    $this->styles->save($this->theme, ['width.wide' => '80rem']);
+
+    expect(app(Settings::class)->get('theme.ashgrove.layout_width'))->toBe(80)
+        ->and($this->styles->values($this->theme)['width.wide'])->toBe('80rem');
+});
