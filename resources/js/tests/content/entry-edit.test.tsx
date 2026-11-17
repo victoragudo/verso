@@ -94,3 +94,37 @@ describe('EntryEdit after create redirects to edit', () => {
         ).not.toHaveTextContent('Not set');
     });
 });
+
+describe('EntryEdit side panel', () => {
+    it('renders taxonomies and the page template select together', () => {
+        render(
+            <EntryEdit
+                {...props(savedPost)}
+                taxonomies={[
+                    {
+                        name: 'category',
+                        label: 'Category',
+                        pluralLabel: 'Categories',
+                        hierarchical: true,
+                        icon: 'terms',
+                        terms: [
+                            { id: 3, name: 'Travel', parent_id: null },
+                            { id: 4, name: 'Food', parent_id: null },
+                        ],
+                    },
+                ]}
+                pageTemplates={[
+                    {
+                        value: 'full-width',
+                        label: 'Full width',
+                        description: 'No sidebar, wide content.',
+                    },
+                ]}
+            />,
+        );
+
+        expect(screen.getByText('Categories')).toBeInTheDocument();
+        expect(screen.getByText('Travel')).toBeInTheDocument();
+        expect(screen.getByLabelText('Page template')).toBeInTheDocument();
+    });
+});

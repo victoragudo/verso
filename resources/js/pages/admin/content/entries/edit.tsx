@@ -297,6 +297,10 @@ function EntryEditor({
         });
     };
 
+    const label = contentType.label.toLowerCase();
+    const title = entry ? `Edit ${label}` : `New ${label}`;
+    const termCount = (taxonomy: string) => (data.terms[taxonomy] ?? []).length;
+
     const sidebar: SidebarSection[] = [
         {
             key: 'publish',
@@ -600,10 +604,6 @@ function EntryEditor({
             ),
         })),
     ].sort((first, second) => first.order - second.order);
-
-    const label = contentType.label.toLowerCase();
-    const title = entry ? `Edit ${label}` : `New ${label}`;
-    const termCount = (taxonomy: string) => (data.terms[taxonomy] ?? []).length;
 
     return (
         <>
