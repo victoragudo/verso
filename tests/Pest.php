@@ -18,6 +18,9 @@ pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature', 'Unit/Core', 'Unit/Content', 'Unit/Editor', 'Unit/Media', 'Unit/Site', 'Unit/Users', 'Unit/Comments', 'Unit/Plugins', 'Unit/Api', 'Unit/Install', 'Unit/Importer', 'Unit/Theme');
 
+// Install pipeline tests point the default connection at a temporary SQLite file, so they run without RefreshDatabase.
+pest()->extend(TestCase::class)->in('Integration');
+
 /*
 |--------------------------------------------------------------------------
 | Expectations

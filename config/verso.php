@@ -352,14 +352,122 @@ return [
         // File written when the site is installed. Its presence locks the installer.
         'lock_file' => env('VERSO_INSTALL_LOCK_FILE', storage_path('app/verso-installed.lock')),
 
+        // File that keeps the progress of a running install, so a failed step can be retried.
+        'state_file' => env('VERSO_INSTALL_STATE_FILE', storage_path('app/verso-install-progress.json')),
+
+        // The .env file the installer writes. Empty means the Laravel default (base_path('.env')).
+        'env_file' => env('VERSO_INSTALL_ENV_FILE', ''),
+
+        // File copied to .env when it is missing.
+        'env_example' => env('VERSO_INSTALL_ENV_EXAMPLE', base_path('.env.example')),
+
+        // Permissions for the written .env file (octal). It holds secrets.
+        'env_permissions' => (int) octdec((string) env('VERSO_INSTALL_ENV_PERMISSIONS', '0640')),
+
+        // Send every web request to /install while Verso is not installed.
+        'redirect' => (bool) env('VERSO_INSTALL_REDIRECT', true),
+
+        // Drivers forced while the installer runs, because the database may not exist yet.
+        'safe_drivers' => [
+            'session' => 'file',
+            'cache' => 'file',
+            'queue' => 'sync',
+        ],
+
         // Lowest PHP version Verso runs on.
         'php_version' => env('VERSO_INSTALL_PHP_VERSION', '8.4.0'),
 
         // PHP extensions Verso needs.
-        'extensions' => ['pdo', 'mbstring', 'openssl', 'tokenizer', 'xml', 'ctype', 'json', 'fileinfo'],
+        'extensions' => ['pdo', 'mbstring', 'openssl', 'tokenizer', 'xml', 'ctype', 'json', 'fileinfo', 'intl', 'zip', 'sodium'],
+
+        // At least one of these image extensions must be loaded.
+        'image_extensions' => ['gd', 'imagick'],
+
+        // Lowest PHP memory_limit the installer accepts.
+        'memory_limit' => env('VERSO_INSTALL_MEMORY_LIMIT', '128M'),
 
         // Folders the web server must be able to write to.
-        'writable' => [storage_path(), base_path('bootstrap/cache')],
+        'writable' => [storage_path(), base_path('bootstrap/cache'), storage_path('app/public')],
+
+        // Seconds to wait when the installer tests a connection (database, Redis, SMTP).
+        'connect_timeout' => (int) env('VERSO_INSTALL_CONNECT_TIMEOUT', 5),
+
+        // Tries per minute for the test buttons (database, mail, Redis, storage), per IP address.
+        'test_attempts_per_minute' => (int) env('VERSO_INSTALL_TEST_ATTEMPTS', 10),
+
+        // Shortest admin password the installer accepts.
+        'password_min_length' => (int) env('VERSO_INSTALL_PASSWORD_MIN', 10),
+
+        // Minutes the "go to your dashboard" sign-in link stays valid after install.
+        'login_link_minutes' => (int) env('VERSO_INSTALL_LOGIN_LINK_MINUTES', 30),
+
+        // Language list for the welcome step (code => name).
+        'languages' => [
+            'en' => 'English', 'es' => 'Español', 'fr' => 'Français', 'de' => 'Deutsch', 'it' => 'Italiano', 'pt' => 'Português',
+            'nl' => 'Nederlands', 'pl' => 'Polski', 'ca' => 'Català', 'ja' => '日本語', 'zh' => '中文',
+        ],
+
+        'database' => [
+            // Drivers the installer offers, with the PHP extension each one needs.
+            'drivers' => [
+                'sqlite' => ['label' => 'SQLite', 'extension' => 'pdo_sqlite', 'port' => null],
+                'mysql' => ['label' => 'MySQL', 'extension' => 'pdo_mysql', 'port' => 3306],
+                'mariadb' => ['label' => 'MariaDB', 'extension' => 'pdo_mysql', 'port' => 3306],
+                'pgsql' => ['label' => 'PostgreSQL', 'extension' => 'pdo_pgsql', 'port' => 5432],
+            ],
+
+            // Lowest server versions Verso supports.
+            'min_versions' => [
+                'mysql' => env('VERSO_INSTALL_MIN_MYSQL', '8.0.0'),
+                'mariadb' => env('VERSO_INSTALL_MIN_MARIADB', '10.6.0'),
+                'pgsql' => env('VERSO_INSTALL_MIN_PGSQL', '14.0'),
+            ],
+
+            // Default SQLite file, relative to the project folder.
+            'sqlite_path' => env('VERSO_INSTALL_SQLITE_PATH', 'database/database.sqlite'),
+
+            // Default host and database name for server databases.
+            'host' => env('VERSO_INSTALL_DB_HOST', '127.0.0.1'),
+            'name' => env('VERSO_INSTALL_DB_NAME', 'verso'),
+
+            // Defaults and choices for MySQL and MariaDB.
+            'charset' => env('VERSO_INSTALL_DB_CHARSET', 'utf8mb4'),
+            'collation' => env('VERSO_INSTALL_DB_COLLATION', 'utf8mb4_unicode_ci'),
+
+            // SSL modes offered for PostgreSQL, and the default one.
+            'ssl_modes' => ['disable', 'prefer', 'require', 'verify-ca', 'verify-full'],
+            'ssl_mode' => env('VERSO_INSTALL_DB_SSLMODE', 'prefer'),
+
+            // Tables that show an old Verso install is in the database.
+            'verso_tables' => ['users', 'entries', 'settings', 'media'],
+        ],
+
+        'services' => [
+            // Choices for the services step.
+            'mailers' => ['log', 'smtp', 'sendmail'],
+            'smtp_port' => (int) env('VERSO_INSTALL_SMTP_PORT', 587),
+            'smtp_encryptions' => ['tls', 'ssl', 'none'],
+            'sendmail_path' => env('VERSO_INSTALL_SENDMAIL_PATH', '/usr/sbin/sendmail -bs -i'),
+            'cache_drivers' => ['file', 'database', 'redis'],
+            'session_drivers' => ['file', 'database', 'redis'],
+            'queue_drivers' => ['sync', 'database', 'redis'],
+            'redis_host' => env('VERSO_INSTALL_REDIS_HOST', '127.0.0.1'),
+            'redis_port' => (int) env('VERSO_INSTALL_REDIS_PORT', 6379),
+            's3_region' => env('VERSO_INSTALL_S3_REGION', 'us-east-1'),
+
+            // File written and removed again by the "Test write" button.
+            'storage_probe' => env('VERSO_INSTALL_STORAGE_PROBE', '.verso-write-test'),
+        ],
+
+        // Values the command line installer uses when a flag is missing (useful in Docker and CI).
+        'cli' => [
+            'site_name' => env('VERSO_INSTALL_SITE_NAME'),
+            'site_url' => env('VERSO_INSTALL_SITE_URL'),
+            'admin_name' => env('VERSO_INSTALL_ADMIN_NAME', 'Site Admin'),
+            'admin_email' => env('VERSO_INSTALL_ADMIN_EMAIL'),
+            'admin_password' => env('VERSO_INSTALL_ADMIN_PASSWORD'),
+            'timezone' => env('VERSO_INSTALL_TIMEZONE', 'UTC'),
+        ],
     ],
 
     'generators' => [

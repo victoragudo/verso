@@ -4,25 +4,40 @@ namespace App\Verso\Install;
 
 use App\Models\User;
 use App\Verso\Core\Enums\Role;
+use App\Verso\Install\Pipeline\InstallProgress;
 use Illuminate\Filesystem\Filesystem;
 use Throwable;
 
-// Knows if Verso is installed: the lock file exists or an admin user exists.
+// Knows if Verso is installed: the lock file exists, or an admin exists and no install is running.
 class InstallState
 {
+    // Setting saved when the install finished.
+    public const SETTING = 'install.completed_at';
+
     public function __construct(
         protected Filesystem $files,
         protected string $lockFile,
+        protected ?InstallProgress $progress = null,
     ) {}
 
     public function isInstalled(): bool
     {
-        return $this->isLocked() || $this->adminExists();
+        if ($this->isLocked()) {
+            return true;
+        }
+
+        return ! $this->inProgress() && $this->adminExists();
     }
 
     public function isLocked(): bool
     {
         return $this->files->exists($this->lockFile);
+    }
+
+    // True while the wizard runs the install steps.
+    public function inProgress(): bool
+    {
+        return $this->progress?->exists() ?? false;
     }
 
     // False when the database is not ready yet.
