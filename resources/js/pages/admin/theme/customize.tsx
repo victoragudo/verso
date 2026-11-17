@@ -20,6 +20,7 @@ import {
     SectionCard,
     StatusBadge,
 } from '@/components/verso/ui';
+import { formatNumber, msg, t } from '@/lib/i18n';
 import { customize, index, preview } from '@/routes/admin/themes';
 import { update } from '@/routes/admin/themes/customize';
 import type {
@@ -101,16 +102,20 @@ export default function ThemeCustomize({
 
     return (
         <>
-            <Head title={`Customize ${theme.name}`} />
+            <Head title={t('Customize {theme}', { theme: theme.name })} />
             <PageHeader
                 icon="customize"
-                title={`Customize ${theme.name}`}
-                description="Change colors, fonts, the logo and the layout. The preview updates as you type."
+                title={t('Customize {theme}', { theme: theme.name })}
+                description={t(
+                    'Change colors, fonts, the logo and the layout. The preview updates as you type.',
+                )}
                 actions={
                     theme.active ? (
-                        <StatusBadge tone="success">Active</StatusBadge>
+                        <StatusBadge tone="success">{t('Active')}</StatusBadge>
                     ) : (
-                        <StatusBadge tone="neutral">Not active</StatusBadge>
+                        <StatusBadge tone="neutral">
+                            {t('Not active')}
+                        </StatusBadge>
                     )
                 }
             />
@@ -118,8 +123,8 @@ export default function ThemeCustomize({
             <div className="grid gap-4 @4xl/page:grid-cols-[clamp(22rem,24cqi,30rem)_minmax(0,1fr)]">
                 <form onSubmit={submit} className="min-w-0">
                     <SectionCard
-                        title="Settings"
-                        description="Empty fields use the theme default."
+                        title={t('Settings')}
+                        description={t('Empty fields use the theme default.')}
                         contentClassName="grid gap-5"
                         footer={
                             <Button
@@ -127,12 +132,12 @@ export default function ThemeCustomize({
                                 disabled={processing || !isDirty}
                                 className="min-h-10 md:min-h-9"
                             >
-                                Save changes
+                                {t('Save changes')}
                             </Button>
                         }
                     >
                         {schemaErrors.length > 0 && (
-                            <ul className="list-disc rounded-md bg-warning-soft py-2 pe-3 ps-7 text-sm text-warning-text">
+                            <ul className="list-disc rounded-md bg-warning-soft py-2 ps-7 pe-3 text-sm text-warning-text">
                                 {schemaErrors.map((problem) => (
                                     <li key={problem}>{problem}</li>
                                 ))}
@@ -140,7 +145,7 @@ export default function ThemeCustomize({
                         )}
                         {fields.length === 0 && (
                             <p className="text-sm text-muted-foreground">
-                                This theme has no settings.
+                                {t('This theme has no settings.')}
                             </p>
                         )}
                         {fields.map((field) => (
@@ -162,12 +167,12 @@ export default function ThemeCustomize({
                 </form>
 
                 <SectionCard
-                    title="Preview"
-                    description="Your home page with the unsaved changes."
+                    title={t('Preview')}
+                    description={t('Your home page with the unsaved changes.')}
                     contentClassName="p-0 sm:p-0"
                 >
                     <iframe
-                        title={`Preview of ${theme.name}`}
+                        title={t('Preview of {theme}', { theme: theme.name })}
                         src={frameUrl}
                         className="h-[70vh] min-h-[480px] w-full rounded-b-lg bg-white"
                     />
@@ -307,7 +312,9 @@ function FieldControl({
                         className="h-10 w-12 shrink-0 cursor-pointer rounded-md border bg-card p-1"
                     />
                     <Input
-                        aria-label={`${field.label} hex value`}
+                        aria-label={t('{name} hex value', {
+                            name: field.label,
+                        })}
                         value={String(value ?? '')}
                         placeholder={String(field.default ?? '')}
                         onChange={(event) => onChange(event.target.value)}
@@ -399,7 +406,7 @@ function MediaField({
                 />
             ) : (
                 <span className="text-sm text-muted-foreground">
-                    No image chosen.
+                    {t('No image chosen.')}
                 </span>
             )}
             <Button
@@ -410,7 +417,7 @@ function MediaField({
                 className="min-h-10 md:min-h-8"
                 onClick={() => setOpen(true)}
             >
-                {current ? 'Change' : 'Choose image'}
+                {current ? t('Change') : t('Choose image')}
             </Button>
             {value !== null && (
                 <Button
@@ -420,7 +427,7 @@ function MediaField({
                     className="min-h-10 md:min-h-8"
                     onClick={() => onChange(null)}
                 >
-                    Remove
+                    {t('Remove')}
                 </Button>
             )}
             <MediaPicker
@@ -439,7 +446,7 @@ function MediaField({
 
 ThemeCustomize.layout = (props: Props) => ({
     breadcrumbs: [
-        { title: 'Themes', href: index() },
-        { title: 'Customize', href: customize(props.theme.slug) },
+        { title: msg('Themes'), href: index() },
+        { title: msg('Customize'), href: customize(props.theme.slug) },
     ],
 });

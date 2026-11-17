@@ -3,6 +3,7 @@
 namespace App\Verso\Theme\Templates;
 
 use App\Verso\Content\Models\Entry;
+use App\Verso\Theme\Support\ThemeText;
 use App\Verso\Theme\Theme;
 use App\Verso\Theme\ThemeManager;
 use Closure;
@@ -13,7 +14,10 @@ class PageTemplates
     // Key in entries.meta that holds the chosen template name.
     public const META_KEY = 'template';
 
-    public function __construct(protected ThemeManager $themes) {}
+    public function __construct(
+        protected ThemeManager $themes,
+        protected ThemeText $text,
+    ) {}
 
     /**
      * Every valid template of a theme, in theme.json order.
@@ -22,13 +26,17 @@ class PageTemplates
      */
     public function all(?Theme $theme = null): array
     {
+        $theme ??= $this->themes->active();
         $templates = [];
 
-        foreach (($theme ?? $this->themes->active())->templates as $name => $config) {
+        foreach ($theme->templates as $name => $config) {
             $template = PageTemplate::fromManifest((string) $name, $config);
 
             if ($template !== null) {
-                $templates[] = $template;
+                $templates[] = $template->withText(
+                    $this->text->text($theme, $template->label),
+                    $this->text->text($theme, $template->description),
+                );
             }
         }
 
@@ -90,7 +98,7 @@ class PageTemplates
                 'string',
                 function (string $attribute, mixed $value, Closure $fail) use ($names, $stored): void {
                     if (! in_array($value, $names, true) && $value !== $stored) {
-                        $fail('Choose a template offered by the active theme.');
+                        $fail(__('Choose a template offered by the active theme.'));
                     }
                 },
             ],

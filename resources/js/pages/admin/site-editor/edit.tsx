@@ -17,9 +17,13 @@ import {
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { EditorLayout } from '@/components/verso/content/editor-layout';
-import { PART_STATUS } from '@/components/verso/site/site-part-status';
+import {
+    PART_STATUS,
+    partNameInSentence,
+} from '@/components/verso/site/site-part-status';
 import { BlockEditor } from '@/components/verso/editor/block-editor';
 import { StatusBadge } from '@/components/verso/ui';
+import { msg, t } from '@/lib/i18n';
 import { siteEditor } from '@/routes/admin';
 import { destroy, publish, update } from '@/routes/admin/site-editor';
 import type {
@@ -52,16 +56,16 @@ type Device = keyof SitePreviewWidths;
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
 const DEVICES: { value: Device; label: string; Icon: typeof Monitor }[] = [
-    { value: 'desktop', label: 'Computer', Icon: Monitor },
-    { value: 'tablet', label: 'Tablet', Icon: Tablet },
-    { value: 'phone', label: 'Phone', Icon: Smartphone },
+    { value: 'desktop', label: msg('Computer'), Icon: Monitor },
+    { value: 'tablet', label: msg('Tablet'), Icon: Tablet },
+    { value: 'phone', label: msg('Phone'), Icon: Smartphone },
 ];
 
 const SAVE_TEXT: Record<SaveState, string> = {
     idle: '',
-    saving: 'Saving draft…',
-    saved: 'Draft saved',
-    error: 'Could not save. Check the blocks.',
+    saving: msg('Saving draft…'),
+    saved: msg('Draft saved'),
+    error: msg('Could not save. Check the blocks.'),
 };
 
 // Full screen editor for one part (header, footer...) with a live preview of the home page.
@@ -180,14 +184,15 @@ export default function SiteEditorEdit({
     };
 
     const width = previewWidths[device];
+    const partName = partNameInSentence(part.label);
     const frameSrc = `${previewUrl}${previewUrl.includes('?') ? '&' : '?'}v=${frameVersion}`;
 
     return (
         <>
-            <Head title={`Edit ${part.label.toLowerCase()}`} />
+            <Head title={t('Edit {part}', { part: partName })} />
             <EditorLayout
                 backHref={siteEditor().url}
-                backLabel="Back to the Site Editor"
+                backLabel={t('Back to the Site Editor')}
                 wide={false}
                 sidebarOpen={sidebarOpen}
                 onSidebarOpenChange={setSidebarOpen}
@@ -197,13 +202,13 @@ export default function SiteEditorEdit({
                             {part.label}
                         </h1>
                         <StatusBadge tone={PART_STATUS[status].tone}>
-                            {PART_STATUS[status].label}
+                            {t(PART_STATUS[status].label)}
                         </StatusBadge>
                         <span
                             role="status"
                             className="hidden truncate text-xs text-muted-foreground md:inline"
                         >
-                            {SAVE_TEXT[saveState]}
+                            {SAVE_TEXT[saveState] && t(SAVE_TEXT[saveState])}
                         </span>
                     </>
                 }
@@ -214,8 +219,8 @@ export default function SiteEditorEdit({
                             variant="ghost"
                             size="icon"
                             className="size-10"
-                            aria-label="Undo"
-                            title="Undo"
+                            aria-label={t('Undo')}
+                            title={t('Undo')}
                             disabled={history.length === 0}
                             onClick={undo}
                         >
@@ -228,7 +233,7 @@ export default function SiteEditorEdit({
                             disabled={saveState === 'saving'}
                             onClick={() => saveDraft(blocks)}
                         >
-                            Save draft
+                            {t('Save draft')}
                         </Button>
                         <Button
                             type="button"
@@ -236,7 +241,7 @@ export default function SiteEditorEdit({
                             onClick={publishChanges}
                             data-test="publish-part"
                         >
-                            Publish changes
+                            {t('Publish changes')}
                         </Button>
                     </>
                 }
@@ -246,39 +251,43 @@ export default function SiteEditorEdit({
                             onSelect={() => saveDraft(blocks)}
                             className="sm:hidden"
                         >
-                            Save draft
+                            {t('Save draft')}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                             disabled={status === 'original'}
                             onSelect={() => setConfirmRestore(true)}
                         >
                             <RotateCcw aria-hidden="true" />
-                            Restore original
+                            {t('Restore original')}
                         </DropdownMenuItem>
                     </>
                 }
                 sidebar={
                     <div className="grid gap-3 p-4 pt-14 text-sm text-muted-foreground">
                         <h2 className="text-base font-semibold text-foreground">
-                            How this works
+                            {t('How this works')}
                         </h2>
                         <p>
-                            Changes are saved as a draft while you work. Only
-                            you see them in the preview.
+                            {t(
+                                'Changes are saved as a draft while you work. Only you see them in the preview.',
+                            )}
                         </p>
                         <p>
-                            "Publish changes" shows them to every visitor.
-                            "Restore original" brings back the theme's own{' '}
-                            {part.label.toLowerCase()}.
+                            {t(
+                                '"Publish changes" shows them to every visitor. "Restore original" brings back the theme\'s own {part}.',
+                                { part: partName },
+                            )}
                         </p>
                         {part.revisions > 0 && (
                             <p>
-                                Published {part.revisions}{' '}
-                                {part.revisions === 1 ? 'time' : 'times'}.
+                                {t(
+                                    '{count, plural, one {Published # time.} other {Published # times.}}',
+                                    { count: part.revisions },
+                                )}
                             </p>
                         )}
                         <h2 className="mt-2 text-base font-semibold text-foreground">
-                            Block
+                            {t('Block')}
                         </h2>
                         <BlockInspector
                             block={findBlock(blocks, selectedBlockId)}
@@ -292,21 +301,28 @@ export default function SiteEditorEdit({
             >
                 <div className="grid min-h-full lg:grid-cols-[minmax(0,clamp(30rem,26vw,40rem))_minmax(0,1fr)]">
                     <section
-                        aria-label={`Blocks of the ${part.label.toLowerCase()}`}
+                        aria-label={t('Blocks of the {part}', {
+                            part: partName,
+                        })}
                         className="min-w-0 border-b p-4 lg:border-e lg:border-b-0"
                     >
                         <p className="mb-4 text-sm text-muted-foreground">
-                            Add, move and change blocks. The preview shows the
-                            result on your home page.
+                            {t(
+                                'Add, move and change blocks. The preview shows the result on your home page.',
+                            )}
                         </p>
                         {shownWith && (
                             <p
                                 role="note"
                                 className="mb-4 rounded-md bg-warning-soft p-3 text-sm text-warning-text"
                             >
-                                Visitors see the {shownWith.inUse} style now.
-                                Pick {shownWith.thisStyle} in Header and footer
-                                style to show this one.
+                                {t(
+                                    'Visitors see the {inUse} style now. Pick {thisStyle} in Header and footer style to show this one.',
+                                    {
+                                        inUse: shownWith.inUse,
+                                        thisStyle: shownWith.thisStyle,
+                                    },
+                                )}
                             </p>
                         )}
                         <BlockEditor
@@ -322,7 +338,7 @@ export default function SiteEditorEdit({
                     </section>
 
                     <section
-                        aria-label="Preview"
+                        aria-label={t('Preview')}
                         className="flex min-w-0 flex-col gap-3 bg-muted/40 p-4"
                     >
                         <ToggleGroup
@@ -332,27 +348,32 @@ export default function SiteEditorEdit({
                             onValueChange={(value) =>
                                 value && setDevice(value as Device)
                             }
-                            aria-label="Preview size"
+                            aria-label={t('Preview size')}
                             className="self-center"
                         >
                             {DEVICES.map(({ value, label, Icon }) => (
                                 <ToggleGroupItem
                                     key={value}
                                     value={value}
-                                    aria-label={label}
-                                    title={label}
+                                    aria-label={t(label)}
+                                    title={t(label)}
                                     className="px-3"
                                 >
                                     <Icon aria-hidden="true" />
                                     <span className="hidden sm:inline">
-                                        {label}
+                                        {t(label)}
                                     </span>
                                 </ToggleGroupItem>
                             ))}
                         </ToggleGroup>
                         <div className="flex min-h-[32rem] flex-1 justify-center overflow-x-auto">
                             <iframe
-                                title={`Preview of the ${part.label.toLowerCase()} on your home page`}
+                                title={t(
+                                    'Preview of the {part} on your home page',
+                                    {
+                                        part: partName,
+                                    },
+                                )}
                                 src={frameSrc}
                                 className="h-full min-h-[32rem] max-w-full rounded-md border bg-white shadow-sm transition-[width] duration-200 motion-reduce:transition-none"
                                 style={{ width: width ? `${width}px` : '100%' }}
@@ -366,11 +387,12 @@ export default function SiteEditorEdit({
             <Dialog open={confirmRestore} onOpenChange={setConfirmRestore}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Restore the original?</DialogTitle>
+                        <DialogTitle>{t('Restore the original?')}</DialogTitle>
                         <DialogDescription>
-                            Your changes to the {part.label.toLowerCase()} are
-                            removed and visitors see the theme's own version
-                            again. This cannot be undone.
+                            {t(
+                                "Your changes to the {part} are removed and visitors see the theme's own version again. This cannot be undone.",
+                                { part: partName },
+                            )}
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
@@ -379,14 +401,14 @@ export default function SiteEditorEdit({
                             variant="outline"
                             onClick={() => setConfirmRestore(false)}
                         >
-                            Keep my changes
+                            {t('Keep my changes')}
                         </Button>
                         <Button
                             type="button"
                             variant="destructive"
                             onClick={restoreOriginal}
                         >
-                            Restore original
+                            {t('Restore original')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

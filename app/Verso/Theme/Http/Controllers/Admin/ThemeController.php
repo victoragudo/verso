@@ -8,10 +8,12 @@ use App\Verso\Extensions\Actions\VerifyInstalledTheme;
 use App\Verso\Extensions\Enums\ExtensionKind;
 use App\Verso\Extensions\ExtensionInstaller;
 use App\Verso\Extensions\Models\PluginVerification;
+use App\Verso\I18n\Translate;
 use App\Verso\Theme\Actions\ActivateTheme;
 use App\Verso\Theme\Cache\PageCache;
 use App\Verso\Theme\Customizer\ThemeCustomizer;
 use App\Verso\Theme\Http\Controllers\HomeController;
+use App\Verso\Theme\Support\ThemeText;
 use App\Verso\Theme\Templates\BlockPatterns;
 use App\Verso\Theme\Templates\PageTemplates;
 use App\Verso\Theme\Templates\TemplateParts;
@@ -28,6 +30,8 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 // Admin pages to see the installed themes, check one and choose the active one.
 class ThemeController extends Controller
 {
+    public function __construct(protected ThemeText $text) {}
+
     public function index(ThemeManager $themes, PageCache $cache, ExtensionInstaller $installer, PageTemplates $templates, BlockPatterns $patterns, TemplateParts $parts): Response
     {
         Gate::authorize(Capability::ManageThemes->value);
@@ -37,8 +41,8 @@ class ThemeController extends Controller
 
         return Inertia::render('admin/theme/index', [
             'themes' => array_values(array_map(fn (Theme $theme): array => [
-                ...$theme->toArray(),
-                'parentName' => $theme->parent === null ? null : $themes->find($theme->parent)?->name,
+                ...$this->themeArray($theme),
+                'parentName' => $this->parentName($themes, $theme),
                 'missingParent' => $themes->missingParent($theme),
                 'active' => $theme->slug === $active,
                 'removable' => $installer->removalProblem(ExtensionKind::Theme, $theme->slug) === null,
@@ -64,8 +68,8 @@ class ThemeController extends Controller
 
         return Inertia::render('admin/theme/show', [
             'theme' => [
-                ...$found->toArray(),
-                'parentName' => $found->parent === null ? null : $themes->find($found->parent)?->name,
+                ...$this->themeArray($found),
+                'parentName' => $this->parentName($themes, $found),
                 'missingParent' => $themes->missingParent($found),
                 'missingViews' => $themes->missingRequiredViews($found),
                 'active' => $themes->active()->slug === $found->slug,
@@ -85,7 +89,10 @@ class ThemeController extends Controller
         $found = $themes->find($theme) ?? abort(404);
         $verification = $verify->handle($found, $request->user()?->id);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Checks finished: '.strtolower($verification->risk->label()).'.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => Translate::icu(
+            'Checks finished: {risk, select, low {low risk} medium {medium risk} other {high risk}}.',
+            ['risk' => $verification->risk->value],
+        )]);
 
         return to_route('admin.themes.show', $found->slug);
     }
@@ -104,7 +111,7 @@ class ThemeController extends Controller
             return back();
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$activated->name} is now the active theme."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':theme is now the active theme.', ['theme' => $this->text->text($activated, $activated->name)])]);
 
         return back();
     }
@@ -115,7 +122,7 @@ class ThemeController extends Controller
 
         $cache->flush();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Page cache cleared.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Page cache cleared.')]);
 
         return back();
     }
@@ -131,8 +138,12 @@ class ThemeController extends Controller
         $logo = $customizer->logo($found);
 
         return Inertia::render('admin/theme/customize', [
-            'theme' => [...$found->toArray(), 'active' => $themes->active()->slug === $found->slug],
-            'fields' => $schema->toArray(),
+            'theme' => [...$this->themeArray($found), 'active' => $themes->active()->slug === $found->slug],
+            'fields' => array_map(fn (array $field): array => [
+                ...$field,
+                'label' => $this->text->text($found, (string) $field['label']),
+                'help' => $this->text->text($found, (string) $field['help']),
+            ], $schema->toArray()),
             'schemaErrors' => $schema->errors,
             'values' => $values,
             'media' => $logo === null ? [] : [$logo->id => ['id' => $logo->id, 'url' => $logo->url(), 'filename' => $logo->filename]],
@@ -149,7 +160,7 @@ class ThemeController extends Controller
 
         $customizer->save($found, (array) ($data['values'] ?? []));
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$found->name} settings saved."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':theme settings saved.', ['theme' => $this->text->text($found, $found->name)])]);
 
         return back();
     }
@@ -171,5 +182,24 @@ class ThemeController extends Controller
         $response->headers->set('Cache-Control', 'no-store, private');
 
         return $response;
+    }
+
+    /**
+     * @return array{slug: string, name: string, version: string, description: string, author: string, parent: string|null}
+     */
+    protected function themeArray(Theme $theme): array
+    {
+        return [
+            ...$theme->toArray(),
+            'name' => $this->text->text($theme, $theme->name),
+            'description' => $this->text->text($theme, $theme->description),
+        ];
+    }
+
+    protected function parentName(ThemeManager $themes, Theme $theme): ?string
+    {
+        $parent = $theme->parent === null ? null : $themes->find($theme->parent);
+
+        return $parent === null ? null : $this->text->text($parent, $parent->name);
     }
 }

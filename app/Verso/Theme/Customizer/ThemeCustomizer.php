@@ -3,6 +3,7 @@
 namespace App\Verso\Theme\Customizer;
 
 use App\Verso\Core\Settings\Settings;
+use App\Verso\I18n\Translate;
 use App\Verso\Media\Models\Media;
 use App\Verso\Theme\Theme;
 
@@ -134,7 +135,7 @@ class ThemeCustomizer
         $labels = [];
 
         foreach ((array) config('verso.themes.fonts') as $key => $font) {
-            $labels[(string) $key] = (string) (is_array($font) ? ($font['label'] ?? $key) : $key);
+            $labels[(string) $key] = is_array($font) && is_string($font['label'] ?? null) ? Translate::text($font['label']) : (string) $key;
         }
 
         return $labels;

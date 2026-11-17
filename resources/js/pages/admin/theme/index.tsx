@@ -14,6 +14,7 @@ import {
 import { index as extensionsIndex } from '@/routes/admin/extensions';
 import { activate, customize, index, show } from '@/routes/admin/themes';
 import { clear } from '@/routes/admin/themes/cache';
+import { msg, t, Trans } from '@/lib/i18n';
 import { themeFeatures } from '@/lib/theme-features';
 import type { PageCacheInfo, ThemeInfo } from '@/types';
 
@@ -37,11 +38,13 @@ export default function ThemesIndex({ themes, pageCache }: Props) {
 
     return (
         <>
-            <Head title="Themes" />
+            <Head title={t('Themes')} />
             <PageHeader
                 icon="themes"
-                title="Themes"
-                description="Choose how your public site looks. Themes live in the themes folder."
+                title={t('Themes')}
+                description={t(
+                    'Choose how your public site looks. Themes live in the themes folder.',
+                )}
                 actions={
                     <>
                         <Button
@@ -49,10 +52,12 @@ export default function ThemesIndex({ themes, pageCache }: Props) {
                             onClick={clearCache}
                             className="min-h-10 md:min-h-9"
                         >
-                            Clear page cache
+                            {t('Clear page cache')}
                         </Button>
                         <Button asChild className="min-h-10 md:min-h-9">
-                            <Link href={extensionsIndex.url()}>Add theme</Link>
+                            <Link href={extensionsIndex.url()}>
+                                {t('Add theme')}
+                            </Link>
                         </Button>
                     </>
                 }
@@ -63,12 +68,15 @@ export default function ThemesIndex({ themes, pageCache }: Props) {
                     tone={pageCache.enabled ? 'success' : 'neutral'}
                     className="self-start sm:self-auto"
                 >
-                    {pageCache.enabled ? 'Cache on' : 'Cache off'}
+                    {pageCache.enabled ? t('Cache on') : t('Cache off')}
                 </StatusBadge>
                 <p className="text-muted-foreground">
                     {pageCache.enabled
-                        ? `Page cache is on. Pages are kept for ${pageCache.ttl} seconds and refresh when content changes.`
-                        : 'Page cache is off.'}
+                        ? t(
+                              '{seconds, plural, one {Page cache is on. Pages are kept for # second and refresh when content changes.} other {Page cache is on. Pages are kept for # seconds and refresh when content changes.}}',
+                              { seconds: pageCache.ttl },
+                          )
+                        : t('Page cache is off.')}
                 </p>
             </div>
 
@@ -76,8 +84,10 @@ export default function ThemesIndex({ themes, pageCache }: Props) {
                 <SectionCard>
                     <EmptyState
                         icon="themes"
-                        title="No themes found."
-                        description="Add a theme to the themes folder to see it here."
+                        title={t('No themes found.')}
+                        description={t(
+                            'Add a theme to the themes folder to see it here.',
+                        )}
                     />
                 </SectionCard>
             ) : (
@@ -121,31 +131,47 @@ function ThemeCard({
                     <div className="flex flex-wrap justify-end gap-1.5">
                         {theme.risk !== null && <RiskBadge risk={theme.risk} />}
                         {theme.active && (
-                            <StatusBadge tone="success">Active</StatusBadge>
+                            <StatusBadge tone="success">
+                                {t('Active')}
+                            </StatusBadge>
                         )}
                     </div>
                 </div>
                 <p className="text-xs text-muted-foreground tabular-nums">
-                    Version {theme.version}
-                    {theme.author !== '' && ` · ${theme.author}`}
+                    {theme.author !== ''
+                        ? t('Version {version} · {author}', {
+                              version: theme.version,
+                              author: theme.author,
+                          })
+                        : t('Version {version}', { version: theme.version })}
                 </p>
                 <p className="text-sm text-body">
-                    {theme.description || 'No description.'}
+                    {theme.description || t('No description.')}
                 </p>
                 {theme.parent !== null && (
                     <p
                         className="text-xs text-muted-foreground"
                         data-test="theme-parent"
                     >
-                        Child of{' '}
-                        <span className="font-medium text-foreground">
-                            {theme.parentName ?? theme.parent}
-                        </span>
+                        <Trans
+                            text={t('Child of <name>{parent}</name>', {
+                                parent: theme.parentName ?? theme.parent,
+                            })}
+                            components={{
+                                name: (text) => (
+                                    <span className="font-medium text-foreground">
+                                        {text}
+                                    </span>
+                                ),
+                            }}
+                        />
                     </p>
                 )}
                 {theme.missingParent !== null && (
                     <StatusBadge tone="danger" className="self-start">
-                        Parent theme {theme.missingParent} is missing
+                        {t('Parent theme {parent} is missing', {
+                            parent: theme.missingParent,
+                        })}
                     </StatusBadge>
                 )}
                 {themeFeatures(theme) !== '' && (
@@ -162,7 +188,7 @@ function ThemeCard({
                         className="min-h-10 md:min-h-9"
                     >
                         <Check />
-                        In use
+                        {t('In use')}
                     </Button>
                 ) : (
                     <Button
@@ -170,7 +196,7 @@ function ThemeCard({
                         disabled={theme.missingParent !== null}
                         className="min-h-10 md:min-h-9"
                     >
-                        Activate
+                        {t('Activate')}
                     </Button>
                 )}
                 {theme.customizable && (
@@ -179,12 +205,14 @@ function ThemeCard({
                         variant="outline"
                         className="min-h-10 md:min-h-9"
                     >
-                        <Link href={customize.url(theme.slug)}>Customize</Link>
+                        <Link href={customize.url(theme.slug)}>
+                            {t('Customize')}
+                        </Link>
                     </Button>
                 )}
                 <Button asChild variant="ghost" className="min-h-10 md:min-h-9">
                     <Link href={show.url(theme.slug)}>
-                        {theme.risk === null ? 'Check' : 'Details'}
+                        {theme.risk === null ? t('Check') : t('Details')}
                     </Link>
                 </Button>
                 {theme.removable && (
@@ -193,7 +221,7 @@ function ThemeCard({
                         onClick={onRemove}
                         className="ms-auto min-h-10 md:min-h-9"
                     >
-                        Remove
+                        {t('Remove')}
                     </Button>
                 )}
             </div>
@@ -202,5 +230,5 @@ function ThemeCard({
 }
 
 ThemesIndex.layout = {
-    breadcrumbs: [{ title: 'Themes', href: index() }],
+    breadcrumbs: [{ title: msg('Themes'), href: index() }],
 };

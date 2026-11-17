@@ -78,6 +78,6 @@ class SiteLogoBlock extends SiteBlock
     // The height field: any CSS size, plain old numbers count as pixels.
     protected function heightField(): BlockField
     {
-        return new BlockField('height', 'Height', BlockFieldType::Length, self::DEFAULT_HEIGHT.'px', help: 'Logo height, like 44px or 3rem.', value: new CssValueRule(negative: false));
+        return new BlockField('height', __('Height'), BlockFieldType::Length, self::DEFAULT_HEIGHT.'px', help: __('Logo height, like 44px or 3rem.'), value: new CssValueRule(negative: false));
     }
 }

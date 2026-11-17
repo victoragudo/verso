@@ -3,6 +3,7 @@
 namespace App\Verso\Theme\AdminBar;
 
 use App\Models\User;
+use App\Verso\Content\Admin\ContentLabels;
 use App\Verso\Content\ContentType;
 use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Content\Models\Entry;
@@ -12,12 +13,15 @@ use App\Verso\Theme\Cache\PageCache;
 use App\Verso\Theme\ThemeManager;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Traits\Localizable;
 use Symfony\Component\HttpFoundation\Response;
 
 // Builds the small bar on top of public pages that takes signed in admins to the admin.
 // It is added after the page cache, so it is never stored in a cached page.
 class AdminBar
 {
+    use Localizable;
+
     // Target of the skip link when the theme has no <main id="...">.
     public const FALLBACK_TARGET = 'verso-adminbar-end';
 
@@ -32,6 +36,7 @@ class AdminBar
         protected Settings $settings,
         protected PageCache $cache,
         protected AdminBarContext $context,
+        protected ContentLabels $labels,
         protected bool $enabled = true,
         protected int $height = 36,
     ) {}
@@ -48,6 +53,11 @@ class AdminBar
         /** @var User $user */
         $user = $request->user();
 
+        return $this->withLocale($user->preferredLocale(), fn (): string => $this->html($request, $response, $user));
+    }
+
+    protected function html(Request $request, Response $response, User $user): string
+    {
         return $this->views->make(self::VIEW, [
             'height' => $this->height,
             'siteName' => $this->siteName(),
@@ -82,7 +92,7 @@ class AdminBar
         }
 
         return array_values(array_map(
-            fn (ContentType $type): AdminBarLink => new AdminBarLink($type->label, route('admin.entries.create', ['contentType' => $type->name])),
+            fn (ContentType $type): AdminBarLink => new AdminBarLink($this->labels->typeLabel($type), route('admin.entries.create', ['contentType' => $type->name])),
             $this->types->all(),
         ));
     }
@@ -98,7 +108,7 @@ class AdminBar
         }
 
         return new AdminBarLink(
-            mb_strtolower($type->label),
+            $this->labels->inline($this->labels->typeLabel($type)),
             route('admin.entries.edit', ['contentType' => $type->name, 'entry' => $entry->id]),
         );
     }

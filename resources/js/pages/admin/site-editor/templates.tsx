@@ -1,6 +1,8 @@
 import { Head } from '@inertiajs/react';
 import { TemplatePartsCard } from '@/components/verso/site/template-parts-card';
+import { partNameInSentence } from '@/components/verso/site/site-part-status';
 import { PageHeader, SectionCard } from '@/components/verso/ui';
+import { formatList, msg, t } from '@/lib/i18n';
 import { siteEditor } from '@/routes/admin';
 import { templates } from '@/routes/admin/site-editor';
 import type { PartChoice, TemplatePartsRow } from '@/types';
@@ -28,23 +30,31 @@ export default function SiteEditorTemplates({
 }: Props) {
     return (
         <>
-            <Head title="Templates" />
+            <Head title={t('Templates')} />
             <PageHeader
-                title="Templates"
+                title={t('Templates')}
                 icon="siteEditor"
-                description={`How ${theme.name} builds each kind of page. The first file that exists in the theme is used.`}
+                description={t(
+                    'How {theme} builds each kind of page. The first file that exists in the theme is used.',
+                    { theme: theme.name },
+                )}
             />
 
             {parts.length > 0 && (
                 <p className="mb-6 text-sm text-muted-foreground">
-                    Every page gets{' '}
-                    {parts
-                        .map(
-                            (part) =>
-                                `the ${part.style} ${part.label.toLowerCase()}`,
-                        )
-                        .join(' and ')}
-                    . Change them in the Site Editor.
+                    {t(
+                        'Every page gets {parts}. Change them in the Site Editor.',
+                        {
+                            parts: formatList(
+                                parts.map((part) =>
+                                    t('the {style} {part}', {
+                                        style: part.style,
+                                        part: partNameInSentence(part.label),
+                                    }),
+                                ),
+                            ),
+                        },
+                    )}
                 </p>
             )}
 
@@ -52,7 +62,7 @@ export default function SiteEditorTemplates({
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                         <caption className="sr-only">
-                            Templates used by each kind of page
+                            {t('Templates used by each kind of page')}
                         </caption>
                         <thead className="border-b text-start text-muted-foreground">
                             <tr>
@@ -60,19 +70,19 @@ export default function SiteEditorTemplates({
                                     scope="col"
                                     className="px-4 py-3 font-medium"
                                 >
-                                    Kind of page
+                                    {t('Kind of page')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="px-4 py-3 font-medium"
                                 >
-                                    Template used
+                                    {t('Template used')}
                                 </th>
                                 <th
                                     scope="col"
                                     className="px-4 py-3 font-medium"
                                 >
-                                    Files looked for, in order
+                                    {t('Files looked for, in order')}
                                 </th>
                             </tr>
                         </thead>
@@ -95,12 +105,12 @@ export default function SiteEditorTemplates({
                                             </code>
                                         ) : (
                                             <span className="text-muted-foreground">
-                                                Built-in fallback
+                                                {t('Built-in fallback')}
                                             </span>
                                         )}
                                     </td>
                                     <td className="px-4 py-3 text-muted-foreground">
-                                        {row.tried.join(', ')}
+                                        {formatList(row.tried, 'unit')}
                                     </td>
                                 </tr>
                             ))}
@@ -121,7 +131,7 @@ export default function SiteEditorTemplates({
 
 SiteEditorTemplates.layout = {
     breadcrumbs: [
-        { title: 'Site Editor', href: siteEditor() },
-        { title: 'Templates', href: templates() },
+        { title: msg('Site Editor'), href: siteEditor() },
+        { title: msg('Templates'), href: templates() },
     ],
 };

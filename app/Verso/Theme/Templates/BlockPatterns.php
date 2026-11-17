@@ -3,6 +3,7 @@
 namespace App\Verso\Theme\Templates;
 
 use App\Verso\Editor\BlockRegistry;
+use App\Verso\I18n\Translate;
 use App\Verso\Theme\Theme;
 use App\Verso\Theme\ThemeManager;
 use JsonException;
@@ -75,7 +76,11 @@ class BlockPatterns
             $pattern = is_array($data) ? BlockPattern::fromArray($data, basename($file, '.json')) : null;
 
             if ($pattern !== null) {
-                $patterns[] = $pattern;
+                $patterns[] = $pattern->withText(
+                    Translate::text($pattern->title, plugin: $theme->slug),
+                    Translate::text($pattern->category, plugin: $theme->slug),
+                    $pattern->description === '' ? '' : Translate::text($pattern->description, plugin: $theme->slug),
+                );
             }
         }
 

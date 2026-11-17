@@ -11,6 +11,9 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LengthInput, SectionCard } from '@/components/verso/ui';
+import { SectionCard } from '@/components/verso/ui';
+import { msg, t } from '@/lib/i18n';
+import { msg, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { globalStyles as saveGlobalStyles } from '@/routes/admin/site-editor';
 import type { GlobalStylesData, StyleToken } from '@/types';
@@ -23,18 +26,18 @@ type Props = {
 
 // Plain names of the token groups. Colors and fonts show first; the rest sit under "Advanced".
 const GROUP_TITLES: Record<string, string> = {
-    color: 'Colors',
-    font: 'Fonts',
-    text: 'Text sizes',
-    spacing: 'Spacing',
-    radius: 'Corners',
-    width: 'Widths',
+    color: msg('Colors'),
+    font: msg('Fonts'),
+    text: msg('Text sizes'),
+    spacing: msg('Spacing'),
+    radius: msg('Corners'),
+    width: msg('Widths'),
 };
 
 const MAIN_GROUPS = ['color', 'font'];
 
 // Text shown in each font card, so people see the font before they pick it.
-const FONT_SAMPLE = 'Fresh bread every morning';
+const FONT_SAMPLE = msg('Fresh bread every morning');
 
 // The Styles panel: colors as swatches, fonts as sample text, the other tokens under "Advanced", with a live preview.
 export function StylesPanel({ data, previewUrl, errors = {} }: Props) {
@@ -73,7 +76,9 @@ export function StylesPanel({ data, previewUrl, errors = {} }: Props) {
     const renderGroup = (group: GlobalStylesData['groups'][number]) => (
         <fieldset key={group.name} className="grid gap-3">
             <legend className="mb-2 text-sm font-semibold">
-                {GROUP_TITLES[group.name] ?? group.name}
+                {GROUP_TITLES[group.name]
+                    ? t(GROUP_TITLES[group.name])
+                    : group.name}
             </legend>
             <div
                 className={cn(
@@ -100,8 +105,10 @@ export function StylesPanel({ data, previewUrl, errors = {} }: Props) {
 
     return (
         <SectionCard
-            title="Colors and fonts"
-            description="Change the look of the whole site. The preview shows your picks before you save them."
+            title={t('Colors and fonts')}
+            description={t(
+                'Change the look of the whole site. The preview shows your picks before you save them.',
+            )}
             actions={
                 <div className="flex flex-wrap gap-2">
                     <Button
@@ -110,14 +117,14 @@ export function StylesPanel({ data, previewUrl, errors = {} }: Props) {
                         disabled={changed.length === 0}
                         onClick={() => setValues(data.values)}
                     >
-                        Undo changes
+                        {t('Undo changes')}
                     </Button>
                     <Button
                         type="button"
                         disabled={changed.length === 0 || saving}
                         onClick={save}
                     >
-                        Save colors and fonts
+                        {t('Save colors and fonts')}
                     </Button>
                 </div>
             }
@@ -133,7 +140,7 @@ export function StylesPanel({ data, previewUrl, errors = {} }: Props) {
                                     variant="ghost"
                                     className="group -ms-3"
                                 >
-                                    Advanced
+                                    {t('Advanced')}
                                     <ChevronDown
                                         aria-hidden="true"
                                         className="transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none"
@@ -152,7 +159,9 @@ export function StylesPanel({ data, previewUrl, errors = {} }: Props) {
                     )}
                 </div>
                 <iframe
-                    title="Preview of your colors and fonts on the home page"
+                    title={t(
+                        'Preview of your colors and fonts on the home page',
+                    )}
                     src={query === '' ? previewUrl : `${previewUrl}?${query}`}
                     className="h-[70vh] min-h-[28rem] w-full rounded-md border bg-white"
                     data-test="styles-preview"
@@ -199,7 +208,9 @@ function TokenField({
                         className="size-10 shrink-0 cursor-pointer rounded-md border bg-transparent p-1"
                     />
                     <Input
-                        aria-label={`${token.label} color code`}
+                        aria-label={t('{name} color code', {
+                            name: token.label,
+                        })}
                         value={value}
                         onChange={(event) => onChange(event.target.value)}
                         spellCheck={false}
@@ -237,7 +248,7 @@ function TokenField({
                             ?.stack,
                     }}
                 >
-                    {FONT_SAMPLE}
+                    {t(FONT_SAMPLE)}
                 </p>
                 {help}
                 <InputError message={error} />

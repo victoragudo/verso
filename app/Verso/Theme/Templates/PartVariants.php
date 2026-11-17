@@ -3,6 +3,7 @@
 namespace App\Verso\Theme\Templates;
 
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Theme\Support\ThemeText;
 use App\Verso\Theme\Theme;
 use App\Verso\Theme\ThemeManager;
 use Illuminate\Support\Str;
@@ -24,6 +25,7 @@ class PartVariants
         protected ThemeManager $themes,
         protected Settings $settings,
         protected TemplateParts $parts,
+        protected ThemeText $text,
     ) {}
 
     /**
@@ -54,15 +56,15 @@ class PartVariants
 
                 $variants[$key] = [
                     'key' => $key,
-                    'label' => is_string($variant['label'] ?? null) ? $variant['label'] : Str::headline($key),
-                    'description' => is_string($variant['description'] ?? null) ? $variant['description'] : '',
+                    'label' => is_string($variant['label'] ?? null) ? $this->text->text($theme, $variant['label']) : Str::headline($key),
+                    'description' => is_string($variant['description'] ?? null) ? $this->text->text($theme, $variant['description']) : '',
                     'part' => $part,
                 ];
             }
 
             if (isset($variants[$default]) && count($variants) > 1) {
                 $definitions[$name] = [
-                    'label' => is_string($config['label'] ?? null) ? $config['label'] : Str::headline($name),
+                    'label' => is_string($config['label'] ?? null) ? $this->text->text($theme, $config['label']) : Str::headline($name),
                     'default' => $default,
                     'variants' => $variants,
                 ];

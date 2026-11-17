@@ -3,6 +3,7 @@ import { Download, LayoutTemplate, Upload } from 'lucide-react';
 import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { ChildThemeDialog } from '@/components/verso/site/child-theme-dialog';
+import { t } from '@/lib/i18n';
 import {
     exportMethod,
     importMethod,
@@ -31,13 +32,13 @@ export function CustomizationActions({ themeName }: { themeName?: string }) {
             <Button asChild variant="outline">
                 <Link href={templates().url}>
                     <LayoutTemplate aria-hidden="true" />
-                    Templates
+                    {t('Templates')}
                 </Link>
             </Button>
             <Button asChild variant="outline">
                 <a href={exportMethod().url} download>
                     <Download aria-hidden="true" />
-                    Export
+                    {t('Export')}
                 </a>
             </Button>
             <Button
@@ -46,7 +47,7 @@ export function CustomizationActions({ themeName }: { themeName?: string }) {
                 onClick={() => fileInput.current?.click()}
             >
                 <Upload aria-hidden="true" />
-                Import
+                {t('Import')}
             </Button>
             {themeName && <ChildThemeDialog themeName={themeName} />}
             <input
@@ -55,7 +56,7 @@ export function CustomizationActions({ themeName }: { themeName?: string }) {
                 accept="application/json,.json"
                 className="sr-only"
                 tabIndex={-1}
-                aria-label="Customization file to import"
+                aria-label={t('Customization file to import')}
                 onChange={(event) => upload(event.target.files?.[0])}
             />
         </div>
