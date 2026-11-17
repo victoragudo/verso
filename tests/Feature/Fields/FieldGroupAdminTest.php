@@ -3,6 +3,8 @@
 use App\Models\User;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
+use App\Verso\Core\Enums\Role;
+use App\Verso\Core\Support\OptionalRoles;
 use App\Verso\Fields\FieldGroupRegistry;
 use App\Verso\Fields\Models\FieldGroupRecord;
 use App\Verso\Media\Models\Media;
@@ -78,6 +80,19 @@ it('shows the builder with every choice it needs', function () {
             ->where('terms.0.group', 'Category')
             ->has('roles', 5)
         );
+});
+
+it('offers the shop manager role in location rules only while it is turned on', function () {
+    $roleValues = fn (): array => array_column(
+        $this->actingAs($this->admin)->get(route('admin.fields.create'))->viewData('page')['props']['roles'],
+        'value',
+    );
+
+    expect($roleValues())->not->toContain('shop_manager');
+
+    app(OptionalRoles::class)->enable(Role::ShopManager);
+
+    expect($roleValues())->toContain('shop_manager');
 });
 
 it('creates a field group', function () {

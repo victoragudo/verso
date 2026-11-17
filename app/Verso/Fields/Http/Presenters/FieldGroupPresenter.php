@@ -8,6 +8,7 @@ use App\Verso\Content\Models\Term;
 use App\Verso\Content\Taxonomy;
 use App\Verso\Content\TaxonomyRegistry;
 use App\Verso\Core\Enums\Role;
+use App\Verso\Core\Support\OptionalRoles;
 use App\Verso\Fields\Definitions\Field;
 use App\Verso\Fields\Definitions\FieldGroup;
 use App\Verso\Fields\Definitions\LocationRule;
@@ -83,7 +84,7 @@ class FieldGroupPresenter
             fn (Taxonomy $taxonomy): array => ['value' => $taxonomy->name, 'label' => $taxonomy->label],
             $this->taxonomies->all(),
         ));
-        $roles = array_map(fn (Role $role): array => ['value' => $role->value, 'label' => $role->label()], Role::cases());
+        $roles = array_map(fn (Role $role): array => ['value' => $role->value, 'label' => $role->label()], app(OptionalRoles::class)->available());
         $labels = array_column($taxonomies, 'label', 'value');
 
         $terms = Term::query()->orderBy('taxonomy')->orderBy('name')->orderBy('id')->get(['id', 'taxonomy', 'name'])
