@@ -141,6 +141,7 @@ Name public routes `theme.*` so a missing page shows the theme 404 view.
 | `OutgoingMailFilter` | `fn (OutgoingMail $mail): OutgoingMail` | Before every mail is sent |
 | `AdminNavFilter` | `fn (array $items, ?User $user): array` | Sidebar items (`NavItem`, flat, children have `parent`) one user sees, before parents and children are linked |
 | `AdminEntryRowFilter` | `fn (array $row, Entry $entry, User $user): array` | Data of one row of the admin entries table |
+| `AdminEntryColumnsFilter` | `fn (array $columns, ContentType $type): array` | Optional columns (`ListColumn`) of the admin entries table of one content type |
 | `EntryCapabilityFilter` | `fn (bool $allowed, User $user, EntryAbility $ability, ?Entry $entry): bool` | Every entry permission check (`viewAny`, `create`, `update`, `publish`, `delete`, `restore`) |
 | `UploadRulesFilter` | `fn (array $rules, UploadedFile $file, ?User $uploader): array` | Validation rules of the `file` field of a media upload |
 | `ApiEntryFilter` | `fn (array $data, Entry $entry): array` | JSON of an entry in the public API |
@@ -253,6 +254,29 @@ registry.registerSlotComponent('reading-time.panel', ReadingTimePanel, {
 ```
 
 ### Table columns and row actions
+
+Optional columns that people can show or hide with the View menu of the list are described in PHP. Give the column, then put its value in `$row['columns'][key]`:
+
+```php
+use App\Verso\Core\Admin\ListColumn;
+use App\Verso\Plugins\Filters\AdminEntryColumnsFilter;
+use App\Verso\Plugins\Filters\AdminEntryRowFilter;
+
+// kind: text, number, date, image, tags, seo, money or status.
+// defaultFrom: the list width from which the column shows by default (always, md, lg, xl, 2xl, 3xl, never).
+// with and withCount: relations the list loads or counts in one query, so there is no query per row.
+$this->addFilter(AdminEntryColumnsFilter::class, fn (array $columns, ContentType $type): array => $type->name !== 'event' ? $columns : [
+    ...$columns,
+    new ListColumn('venue', 'Venue', 'text', 'lg', with: ['venue']),
+]);
+
+$this->addFilter(AdminEntryRowFilter::class, fn (array $row, Entry $entry): array => [
+    ...$row,
+    'columns' => [...$row['columns'], 'venue' => $entry->venue?->name],
+]);
+```
+
+The Shop adds Price, Stock and SKU to products this way. Slot columns (below) are for columns that need their own React component.
 
 A column component gets `{ row, contentType }`. Add the data it needs to the row with `AdminEntryRowFilter`.
 
