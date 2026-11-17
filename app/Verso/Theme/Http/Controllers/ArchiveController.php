@@ -5,6 +5,7 @@ namespace App\Verso\Theme\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Verso\Content\ContentType;
 use App\Verso\Content\Models\Entry;
+use App\Verso\Theme\Support\ArchiveContext;
 use App\Verso\Theme\Support\EntryListing;
 use App\Verso\Theme\Support\ThemeResponse;
 use Illuminate\Http\Response;
@@ -18,7 +19,7 @@ class ArchiveController extends Controller
 
         return $theme->view('archive', [
             'contentType' => $contentType,
-            'entries' => $listing->paginate(Entry::query()->ofType($contentType->name)),
+            'entries' => $listing->paginate(Entry::query()->ofType($contentType->name), ArchiveContext::archive($contentType)),
         ]);
     }
 }

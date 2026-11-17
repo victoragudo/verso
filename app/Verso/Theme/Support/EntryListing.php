@@ -4,6 +4,7 @@ namespace App\Verso\Theme\Support;
 
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Plugins\Filters\EntryQueryFilter;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -13,14 +14,15 @@ class EntryListing
     public function __construct(protected Settings $settings) {}
 
     /**
-     * A page of published entries. Asking for a page after the last one gives a 404.
+     * A page of published entries. Plugins can change the query with the EntryQueryFilter.
+     * Asking for a page after the last one gives a 404.
      *
      * @param  Builder<Entry>  $query
      * @return LengthAwarePaginator<int, Entry>
      */
-    public function paginate(Builder $query): LengthAwarePaginator
+    public function paginate(Builder $query, ArchiveContext $context): LengthAwarePaginator
     {
-        $entries = $query->published()
+        $entries = EntryQueryFilter::apply($query->published(), $context)
             ->with('author')
             ->orderByDesc('published_at')
             ->orderByDesc('id')

@@ -114,7 +114,7 @@ it('creates a theme with every required view', function () {
         expect(File::exists($folder."/views/{$view}.blade.php"))->toBeTrue();
     }
 
-    expect(File::get($folder.'/views/layouts/app.blade.php'))->toContain('class="theme-harbor"')->toContain("@yield('content')");
+    expect(File::get($folder.'/views/layouts/app.blade.php'))->toContain('theme-harbor')->toContain('<x-verso-head />')->toContain("@yield('content')");
 });
 
 it('renders the generated theme views', function () {

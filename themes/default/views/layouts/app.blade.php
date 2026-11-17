@@ -12,9 +12,10 @@
     <meta name="color-scheme" content="light dark">
     <link rel="alternate" type="application/rss+xml" title="{{ $site['name'] }}" href="{{ url('/feed') }}">
     @stack('head')
+    <x-verso-head />
     <style>{!! $themeStyles !!}</style>
 </head>
-<body>
+<body class="{{ $bodyClass ?? '' }}">
     <a class="skip-link" href="#content">Skip to content</a>
 
     <header class="site-header">

@@ -5,6 +5,7 @@ namespace App\Verso\Site\Seo;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Core\Support\SiteTime;
+use App\Verso\Plugins\Filters\SeoMetaFilter;
 use Illuminate\Support\Str;
 
 // Builds the SEO data (meta, Open Graph, Twitter and JSON-LD) of a page.
@@ -20,12 +21,14 @@ class SeoBuilder
         protected SiteTime $time,
     ) {}
 
-    // SEO data for an entry page, or for a general page (home, archive) when $entry is null.
+    // SEO data for an entry page, or for a general page (home, archive) when $entry is null. Plugins can change it.
     public function build(?Entry $entry = null, ?string $title = null, ?string $description = null): SeoPage
     {
-        return $entry === null
+        $seo = $entry === null
             ? $this->forGeneralPage($title, $description)
             : $this->forEntry($entry, $title, $description);
+
+        return SeoMetaFilter::apply($seo, $entry);
     }
 
     public function forEntry(Entry $entry, ?string $title = null, ?string $description = null): SeoPage

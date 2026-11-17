@@ -17,6 +17,7 @@ use App\Verso\Plugins\Console\MakeThemeCommand;
 use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
 use App\Verso\Plugins\Support\PluginMigrator;
 use App\Verso\Plugins\View\ThemeFooter;
+use App\Verso\Plugins\View\ThemeHead;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Blade;
@@ -65,6 +66,7 @@ class PluginsServiceProvider extends ServiceProvider
         AdminRoutes::load(base_path('routes/verso/plugins.php'));
 
         Blade::component('verso-footer', ThemeFooter::class);
+        Blade::component('verso-head', ThemeHead::class);
 
         $this->app->booted(fn () => AdminNav::add(new NavItem(
             key: 'plugins',
