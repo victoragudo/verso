@@ -1,4 +1,5 @@
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import type { Editor } from '@tiptap/react';
 import { ExternalLink, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
@@ -20,6 +21,13 @@ import { BlockEditor } from '@/components/verso/editor/block-editor';
 import { SeoPanel, seoFromMeta } from '@/components/verso/site/seo-panel';
 import { PageHeader, SectionCard } from '@/components/verso/ui';
 import { useSiteDates } from '@/hooks/use-site-dates';
+import { AssistantPanel } from '@/pages/admin/plugins/ai-assistant/components/assistant-panel';
+import type { AssistantApply } from '@/pages/admin/plugins/ai-assistant/components/assistant-panel';
+import {
+    isEmptyContent,
+    withImageAlt,
+} from '@/pages/admin/plugins/ai-assistant/block-helpers';
+import type { AiAssistantProps } from '@/pages/admin/plugins/ai-assistant/types';
 import {
     create,
     destroy,
@@ -103,6 +111,35 @@ export default function EntryEdit({
     const blockError = (errors as Record<string, string | undefined>).blocks;
     const [seo, setSeo] = useState(() => seoFromMeta(entry?.meta));
     const [commentsOpen, setCommentsOpen] = useState(initialCommentsOpen);
+    // Shared by the AI Assistant plugin when it is on and the user may use it.
+    const aiAssistant = usePage().props.aiAssistant as
+        | AiAssistantProps
+        | null
+        | undefined;
+    const [activeEditor, setActiveEditor] = useState<Editor | null>(null);
+    // A new key remounts the block editor so it shows blocks replaced from outside.
+    const [editorVersion, setEditorVersion] = useState(0);
+
+    const applyAssistant: AssistantApply = {
+        outline: (outline) =>
+            setBlocks((current) =>
+                isEmptyContent(current) ? outline : [...current, ...outline],
+            ),
+        excerpt: (excerpt) => setData('excerpt', excerpt),
+        seo: (suggestion) =>
+            setSeo((current) => ({
+                ...current,
+                title: suggestion.title,
+                description: suggestion.description,
+            })),
+        imageAlt: (mediaId, alt) =>
+            setBlocks((current) => withImageAlt(current, mediaId, alt)),
+        translation: (result) => {
+            setData('title', result.title);
+            setBlocks(result.blocks);
+            setEditorVersion((version) => version + 1);
+        },
+    };
 
     form.transform((values) => ({
         ...values,
@@ -212,9 +249,11 @@ export default function EntryEdit({
                     <div className="grid min-w-0 gap-2">
                         <Label>Content</Label>
                         <BlockEditor
+                            key={editorVersion}
                             value={blocks}
                             onChange={setBlocks}
                             pluginBlocks={pluginBlocks}
+                            onActiveEditorChange={setActiveEditor}
                         />
                         <InputError message={blockError} />
                     </div>
@@ -326,6 +365,16 @@ export default function EntryEdit({
                             Allow comments
                         </label>
                     </SectionCard>
+
+                    {aiAssistant && (
+                        <AssistantPanel
+                            config={aiAssistant}
+                            title={data.title}
+                            blocks={blocks}
+                            editor={activeEditor}
+                            apply={applyAssistant}
+                        />
+                    )}
 
                     {contentType.hierarchical && (
                         <SectionCard
