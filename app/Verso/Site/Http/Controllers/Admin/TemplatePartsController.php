@@ -17,7 +17,7 @@ class TemplatePartsController extends Controller
 {
     public function update(Request $request, ThemeManager $themes, PageTemplates $templates, TemplatePartChoices $choices, string $template): RedirectResponse
     {
-        Gate::authorize(Capability::ManageThemes->value);
+        Gate::authorize(Capability::EditSite->value);
 
         $theme = $themes->active();
         $found = collect($templates->all($theme))->firstWhere('name', $template) ?? abort(404);
