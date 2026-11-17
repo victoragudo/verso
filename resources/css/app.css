@@ -225,6 +225,33 @@
     }
 }
 
+/* Side and top space of admin pages. It grows a little on wide screens. */
+@utility admin-gutter {
+    padding-inline: clamp(1rem, 0.5rem + 2vw, 3.5rem);
+    padding-block: clamp(1.5rem, 1rem + 1vw, 2.5rem);
+}
+
+/*
+ * A card grid that adds a column each time there is room for one more.
+ * Set --grid-min to the smallest card width, for example [--grid-min:18rem].
+ */
+@utility auto-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(var(--grid-min, 16rem), 100%), 1fr)
+    );
+}
+
+/* Like auto-grid, but the cards in a short last row stretch to fill it. */
+@utility auto-fit-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(var(--grid-min, 16rem), 100%), 1fr)
+    );
+}
+
 /* A fine paper grid for the sign in brand panel, faded toward the edges. */
 .auth-paper {
     background-image:
