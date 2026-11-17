@@ -205,5 +205,11 @@
             "default": "",
             "max_length": 240
         }
+    },
+    "easy": {
+        "fontFiles": {
+            "newsreader": "fonts/newsreader-roman.woff2",
+            "instrument-sans": "fonts/instrument-sans.woff2"
+        }
     }
 }

@@ -14,6 +14,10 @@ use App\Verso\Easy\Sections\SectionLibrary;
 use App\Verso\Easy\Sections\SectionTemplate;
 use App\Verso\Easy\Starters\StarterSite;
 use App\Verso\Easy\Starters\StarterSiteRegistry;
+use App\Verso\Easy\Styles\FontPair;
+use App\Verso\Easy\Styles\FontPairRegistry;
+use App\Verso\Easy\Styles\StylePreset;
+use App\Verso\Easy\Styles\StylePresetRegistry;
 use App\Verso\Editor\BlockRegistry;
 use App\Verso\Fields\Definitions\FieldGroup;
 use App\Verso\Fields\FieldGroupRegistry;
@@ -105,6 +109,18 @@ abstract class PluginServiceProvider extends ServiceProvider
     protected function registerStarterSite(StarterSite $site): void
     {
         $this->app->make(StarterSiteRegistry::class)->register($site);
+    }
+
+    // Adds a style preset to "Make it yours", like "Retro". Themes only get the tokens they declare.
+    protected function registerStylePreset(StylePreset $preset): void
+    {
+        $this->app->make(StylePresetRegistry::class)->register($preset);
+    }
+
+    // Adds a font pair to "Make it yours". It shows only on themes that accept both fonts.
+    protected function registerFontPair(FontPair $pair): void
+    {
+        $this->app->make(FontPairRegistry::class)->register($pair);
     }
 
     // Adds a box to the entry editor side panel. Its values are saved in the entry meta.

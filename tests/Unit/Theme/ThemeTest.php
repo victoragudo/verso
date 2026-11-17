@@ -92,6 +92,17 @@ it('inherits settings and templates from a parent, the child winning on the same
         ->and($child->settings)->not->toHaveKey('logo');
 });
 
+it('reads the Easy mode extras and merges them with the parent ones', function () {
+    $parent = Theme::fromManifest('/themes/harbor', ['easy' => ['fontFiles' => ['newsreader' => 'fonts/newsreader.woff2'], 'presets' => ['calm' => ['tokens' => ['radius.base' => '4px']]]]]);
+    $child = Theme::fromManifest('/themes/harbor-dusk', ['parent' => 'harbor', 'easy' => ['presets' => ['calm' => ['label' => 'Quiet dusk']]]]);
+
+    expect(Theme::fromManifest('/themes/plain', ['easy' => 'yes'])->easy)->toBe([])
+        ->and($child->inheriting($parent)->easy)->toBe([
+            'fontFiles' => ['newsreader' => 'fonts/newsreader.woff2'],
+            'presets' => ['calm' => ['tokens' => ['radius.base' => '4px'], 'label' => 'Quiet dusk']],
+        ]);
+});
+
 it('fills missing fields with safe defaults', function () {
     File::put($this->path.'/theme.json', json_encode(['settings' => 'not a list']));
 

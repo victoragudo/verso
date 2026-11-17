@@ -17,6 +17,10 @@ use App\Verso\Easy\Sections\SectionLibrary;
 use App\Verso\Easy\Starters\Core\CoreStarterSites;
 use App\Verso\Easy\Starters\StarterImages;
 use App\Verso\Easy\Starters\StarterSiteRegistry;
+use App\Verso\Easy\Styles\Core\CoreFontPairs;
+use App\Verso\Easy\Styles\Core\CoreStylePresets;
+use App\Verso\Easy\Styles\FontPairRegistry;
+use App\Verso\Easy\Styles\StylePresetRegistry;
 use App\Verso\Easy\Support\EasyState;
 use App\Verso\Editor\BlockRegistry;
 use App\Verso\Plugins\Blocks\PluginBlockAdapter;
@@ -39,6 +43,18 @@ class EasyServiceProvider extends ServiceProvider
         $this->app->singleton(StarterSiteRegistry::class, function (): StarterSiteRegistry {
             $registry = new StarterSiteRegistry;
             (new CoreStarterSites)->register($registry);
+
+            return $registry;
+        });
+        $this->app->singleton(StylePresetRegistry::class, function (): StylePresetRegistry {
+            $registry = new StylePresetRegistry;
+            (new CoreStylePresets)->register($registry);
+
+            return $registry;
+        });
+        $this->app->singleton(FontPairRegistry::class, function (): FontPairRegistry {
+            $registry = new FontPairRegistry;
+            (new CoreFontPairs)->register($registry);
 
             return $registry;
         });
