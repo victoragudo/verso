@@ -21,6 +21,7 @@ import { ApiIcon } from './api';
 import { CalendarIcon } from './calendar';
 import { SiteIcon } from './site';
 import { DotIcon } from './dot';
+import { SparklesIcon } from './sparkles';
 
 export type { IconProps } from './icon-base';
 export { DashboardIcon } from './dashboard';
@@ -44,6 +45,7 @@ export { ApiIcon } from './api';
 export { CalendarIcon } from './calendar';
 export { SiteIcon } from './site';
 export { DotIcon } from './dot';
+export { SparklesIcon } from './sparkles';
 
 // All Verso icons by key. Nav items and page headers use these keys.
 export const versoIcons = {
@@ -67,6 +69,7 @@ export const versoIcons = {
     api: ApiIcon,
     calendar: CalendarIcon,
     site: SiteIcon,
+    sparkles: SparklesIcon,
     dot: DotIcon,
 } satisfies Record<string, ComponentType<IconProps>>;
 
