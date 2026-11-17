@@ -1,9 +1,9 @@
-import { Head, Link, router, useForm } from "@inertiajs/react";
-import { Download, Search } from "lucide-react";
-import { useState } from "react";
-import type { FormEvent } from "react";
-import InputError from "@/components/input-error";
-import { Button } from "@/components/ui/button";
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Download, Search } from 'lucide-react';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogContent,
@@ -11,15 +11,15 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Pagination } from "@/components/verso/content/pagination";
-import { STATUS_TONES, statusLabel } from "@/components/verso/forms/status";
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Pagination } from '@/components/verso/content/pagination';
+import { STATUS_TONES, statusLabel } from '@/components/verso/forms/status';
 import type {
     SubmissionRow,
     SubmissionStatus,
-} from "@/components/verso/forms/types";
+} from '@/components/verso/forms/types';
 import {
     DataTable,
     DatePicker,
@@ -29,11 +29,11 @@ import {
     SearchableSelect,
     SiteDate,
     StatusBadge,
-} from "@/components/verso/ui";
-import type { DataTableColumn } from "@/components/verso/ui";
-import type { Paginated } from "@/types";
+} from '@/components/verso/ui';
+import type { DataTableColumn } from '@/components/verso/ui';
+import type { Paginated } from '@/types';
 
-type Tab = "inbox" | SubmissionStatus;
+type Tab = 'inbox' | SubmissionStatus;
 
 type Props = {
     submissions: Paginated<SubmissionRow>;
@@ -54,22 +54,22 @@ type Props = {
     };
 };
 
-const ALL_FORMS = "all";
+const ALL_FORMS = 'all';
 
 const TABS: { key: Tab; label: string }[] = [
-    { key: "inbox", label: "Inbox" },
-    { key: "new", label: "New" },
-    { key: "read", label: "Read" },
-    { key: "archived", label: "Archived" },
-    { key: "spam", label: "Spam" },
+    { key: 'inbox', label: 'Inbox' },
+    { key: 'new', label: 'New' },
+    { key: 'read', label: 'Read' },
+    { key: 'archived', label: 'Archived' },
+    { key: 'spam', label: 'Spam' },
 ];
 
-const BULK_ACTIONS: { action: SubmissionStatus | "delete"; label: string }[] = [
-    { action: "read", label: "Mark read" },
-    { action: "archived", label: "Archive" },
-    { action: "spam", label: "Spam" },
-    { action: "new", label: "Not spam" },
-    { action: "delete", label: "Delete" },
+const BULK_ACTIONS: { action: SubmissionStatus | 'delete'; label: string }[] = [
+    { action: 'read', label: 'Mark read' },
+    { action: 'archived', label: 'Archive' },
+    { action: 'spam', label: 'Spam' },
+    { action: 'new', label: 'Not spam' },
+    { action: 'delete', label: 'Delete' },
 ];
 
 // The messages people sent with the forms: filters, bulk actions, export and privacy requests.
@@ -83,12 +83,12 @@ export default function SubmissionsIndex({
     const [search, setSearch] = useState(filters.search);
     const [selected, setSelected] = useState<number[]>([]);
     const [eraseOpen, setEraseOpen] = useState(false);
-    const erase = useForm({ email: "" });
+    const erase = useForm({ email: '' });
 
     const query = (changes: Record<string, string | number | null>) => {
         const params = new URLSearchParams();
         const merged = {
-            status: filters.status === "inbox" ? null : filters.status,
+            status: filters.status === 'inbox' ? null : filters.status,
             search: filters.search || null,
             form: filters.form,
             since: filters.since || null,
@@ -96,7 +96,7 @@ export default function SubmissionsIndex({
         };
 
         Object.entries(merged).forEach(([key, value]) => {
-            if (value !== null && value !== "" && value !== "inbox") {
+            if (value !== null && value !== '' && value !== 'inbox') {
                 params.set(key, String(value));
             }
         });
@@ -109,9 +109,9 @@ export default function SubmissionsIndex({
     const visit = (changes: Record<string, string | number | null>) =>
         router.get(query(changes), {}, { preserveState: true });
 
-    const runBulk = (action: SubmissionStatus | "delete") => {
+    const runBulk = (action: SubmissionStatus | 'delete') => {
         if (
-            action === "delete" &&
+            action === 'delete' &&
             !window.confirm(
                 `Delete ${selected.length} messages and their files?`,
             )
@@ -138,20 +138,20 @@ export default function SubmissionsIndex({
 
     const columns: DataTableColumn<SubmissionRow>[] = [
         {
-            key: "sender",
-            header: "From",
+            key: 'sender',
+            header: 'From',
             primary: true,
-            className: "max-w-0 w-1/3",
+            className: 'max-w-0 w-1/3',
             cell: (row) => (
                 <Link href={row.url} className="block min-w-0">
                     <span
                         className={
-                            row.status === "new"
-                                ? "block truncate font-semibold text-foreground"
-                                : "block truncate font-medium text-foreground"
+                            row.status === 'new'
+                                ? 'block truncate font-semibold text-foreground'
+                                : 'block truncate font-medium text-foreground'
                         }
                     >
-                        {row.name || row.email || "No name"}
+                        {row.name || row.email || 'No name'}
                     </span>
                     {row.name && row.email && (
                         <span className="block truncate text-xs text-muted-foreground">
@@ -162,9 +162,9 @@ export default function SubmissionsIndex({
             ),
         },
         {
-            key: "preview",
-            header: "Message",
-            className: "max-w-0 w-1/2 text-muted-foreground",
+            key: 'preview',
+            header: 'Message',
+            className: 'max-w-0 w-1/2 text-muted-foreground',
             cell: (row) => (
                 <span className="block truncate">
                     <span className="text-foreground">{row.form.title}</span>
@@ -173,8 +173,8 @@ export default function SubmissionsIndex({
             ),
         },
         {
-            key: "status",
-            header: "Status",
+            key: 'status',
+            header: 'Status',
             cell: (row) => (
                 <StatusBadge tone={STATUS_TONES[row.status]}>
                     {statusLabel(row.status)}
@@ -182,10 +182,10 @@ export default function SubmissionsIndex({
             ),
         },
         {
-            key: "date",
-            header: "Sent",
+            key: 'date',
+            header: 'Sent',
             hideOnMobile: true,
-            className: "whitespace-nowrap text-muted-foreground",
+            className: 'whitespace-nowrap text-muted-foreground',
             cell: (row) => <SiteDate iso={row.created_at} />,
         },
     ];
@@ -226,7 +226,7 @@ export default function SubmissionsIndex({
                     tabs={TABS.map((tab) => ({
                         ...tab,
                         href: query({
-                            status: tab.key === "inbox" ? null : tab.key,
+                            status: tab.key === 'inbox' ? null : tab.key,
                         }),
                         count: counts[tab.key],
                     }))}
@@ -247,7 +247,7 @@ export default function SubmissionsIndex({
                                 })
                             }
                             options={[
-                                { value: ALL_FORMS, label: "All forms" },
+                                { value: ALL_FORMS, label: 'All forms' },
                                 ...forms,
                             ]}
                             searchPlaceholder="Search forms"
@@ -308,13 +308,13 @@ export default function SubmissionsIndex({
                                 key={item.action}
                                 size="sm"
                                 variant={
-                                    item.action === "delete"
-                                        ? "ghost"
-                                        : "outline"
+                                    item.action === 'delete'
+                                        ? 'ghost'
+                                        : 'outline'
                                 }
                                 className={
-                                    item.action === "delete"
-                                        ? "text-danger-text"
+                                    item.action === 'delete'
+                                        ? 'text-danger-text'
                                         : undefined
                                 }
                                 onClick={() => runBulk(item.action)}
@@ -340,18 +340,18 @@ export default function SubmissionsIndex({
                             `Choose the message from ${row.name || row.email || row.id}`,
                     }}
                     rowActions={(row) => [
-                        { label: "Open", href: row.url },
+                        { label: 'Open', href: row.url },
                         {
-                            label: row.status === "spam" ? "Not spam" : "Spam",
+                            label: row.status === 'spam' ? 'Not spam' : 'Spam',
                             onSelect: () =>
                                 router.post(
                                     urls.bulk,
                                     {
                                         ids: [row.id],
                                         action:
-                                            row.status === "spam"
-                                                ? "new"
-                                                : "spam",
+                                            row.status === 'spam'
+                                                ? 'new'
+                                                : 'spam',
                                     },
                                     { preserveScroll: true },
                                 ),
@@ -363,7 +363,7 @@ export default function SubmissionsIndex({
                             title={
                                 filters.search
                                     ? `No messages match “${filters.search}”.`
-                                    : "No messages here."
+                                    : 'No messages here.'
                             }
                             description="Messages show up here when people send your forms."
                         />
@@ -396,7 +396,7 @@ export default function SubmissionsIndex({
                                 spellCheck={false}
                                 value={erase.data.email}
                                 onChange={(event) =>
-                                    erase.setData("email", event.target.value)
+                                    erase.setData('email', event.target.value)
                                 }
                                 aria-invalid={Boolean(erase.errors.email)}
                             />
@@ -427,7 +427,7 @@ export default function SubmissionsIndex({
 
 SubmissionsIndex.layout = {
     breadcrumbs: [
-        { title: "Forms", href: "/admin/forms" },
-        { title: "Inbox", href: "/admin/forms/submissions" },
+        { title: 'Forms', href: '/admin/forms' },
+        { title: 'Inbox', href: '/admin/forms/submissions' },
     ],
 };

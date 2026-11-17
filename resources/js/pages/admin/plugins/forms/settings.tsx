@@ -1,16 +1,16 @@
-import { Head, Link, useForm } from "@inertiajs/react";
-import type { FormEvent } from "react";
-import InputError from "@/components/input-error";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { Head, Link, useForm } from '@inertiajs/react';
+import type { FormEvent } from 'react';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import {
     PageHeader,
     SearchableSelect,
     SectionCard,
-} from "@/components/verso/ui";
+} from '@/components/verso/ui';
 
 type Settings = {
     retention_days: number;
@@ -29,7 +29,7 @@ type Props = {
     urls: { update: string; forms: string };
 };
 
-type NumberKey = "retention_days" | "max_links" | "min_seconds";
+type NumberKey = 'retention_days' | 'max_links' | 'min_seconds';
 
 const NUMBER_FIELDS: {
     key: NumberKey;
@@ -38,21 +38,21 @@ const NUMBER_FIELDS: {
     max: number;
 }[] = [
     {
-        key: "retention_days",
-        label: "Keep messages for (days)",
-        help: "0 keeps messages until you delete them.",
+        key: 'retention_days',
+        label: 'Keep messages for (days)',
+        help: '0 keeps messages until you delete them.',
         max: 3650,
     },
     {
-        key: "min_seconds",
-        label: "Fastest human send (seconds)",
-        help: "Faster sends are treated as bots.",
+        key: 'min_seconds',
+        label: 'Fastest human send (seconds)',
+        help: 'Faster sends are treated as bots.',
         max: 120,
     },
     {
-        key: "max_links",
-        label: "Links that mark spam",
-        help: "A message with this many links goes to spam. 0 turns it off.",
+        key: 'max_links',
+        label: 'Links that mark spam',
+        help: 'A message with this many links goes to spam. 0 turns it off.',
         max: 100,
     },
 ];
@@ -61,13 +61,13 @@ const NUMBER_FIELDS: {
 export default function FormsSettings({ settings, providers, urls }: Props) {
     const form = useForm({ ...settings, forget_secret: false });
     const { data, setData, errors, processing } = form;
-    const usesCaptcha = data.captcha_provider !== "none";
+    const usesCaptcha = data.captcha_provider !== 'none';
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
         form.put(urls.update, {
             preserveScroll: true,
-            onSuccess: () => setData("captcha_secret", ""),
+            onSuccess: () => setData('captcha_secret', ''),
         });
     };
 
@@ -129,7 +129,7 @@ export default function FormsSettings({ settings, providers, urls }: Props) {
                                 rows={5}
                                 value={data.blocked_words}
                                 onChange={(event) =>
-                                    setData("blocked_words", event.target.value)
+                                    setData('blocked_words', event.target.value)
                                 }
                                 aria-describedby="blocked_words-help"
                             />
@@ -156,7 +156,7 @@ export default function FormsSettings({ settings, providers, urls }: Props) {
                                 id="captcha_provider"
                                 value={data.captcha_provider}
                                 onValueChange={(value) =>
-                                    setData("captcha_provider", value)
+                                    setData('captcha_provider', value)
                                 }
                                 options={providers}
                                 className="w-full sm:w-80"
@@ -176,7 +176,7 @@ export default function FormsSettings({ settings, providers, urls }: Props) {
                                         className="font-mono text-sm"
                                         onChange={(event) =>
                                             setData(
-                                                "captcha_site_key",
+                                                'captcha_site_key',
                                                 event.target.value,
                                             )
                                         }
@@ -201,12 +201,12 @@ export default function FormsSettings({ settings, providers, urls }: Props) {
                                         className="font-mono text-sm"
                                         placeholder={
                                             settings.has_captcha_secret
-                                                ? "Saved. Type to replace it."
-                                                : ""
+                                                ? 'Saved. Type to replace it.'
+                                                : ''
                                         }
                                         onChange={(event) =>
                                             setData(
-                                                "captcha_secret",
+                                                'captcha_secret',
                                                 event.target.value,
                                             )
                                         }
@@ -225,7 +225,7 @@ export default function FormsSettings({ settings, providers, urls }: Props) {
                                 <Checkbox
                                     checked={data.forget_secret}
                                     onCheckedChange={(value) =>
-                                        setData("forget_secret", value === true)
+                                        setData('forget_secret', value === true)
                                     }
                                 />
                                 Also delete the saved secret key
@@ -246,7 +246,7 @@ export default function FormsSettings({ settings, providers, urls }: Props) {
 
 FormsSettings.layout = {
     breadcrumbs: [
-        { title: "Forms", href: "/admin/forms" },
-        { title: "Settings", href: "/admin/forms/settings" },
+        { title: 'Forms', href: '/admin/forms' },
+        { title: 'Settings', href: '/admin/forms/settings' },
     ],
 };

@@ -1,4 +1,4 @@
-import { Head, Link, useForm } from "@inertiajs/react";
+import { Head, Link, useForm } from '@inertiajs/react';
 import {
     ArrowDown,
     ArrowUp,
@@ -6,24 +6,24 @@ import {
     Plus,
     Trash2,
     X,
-} from "lucide-react";
-import { useState } from "react";
-import type { FormEvent } from "react";
-import InputError from "@/components/input-error";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { MediaPicker } from "@/components/verso/media/media-picker";
+} from 'lucide-react';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { MediaPicker } from '@/components/verso/media/media-picker';
 import {
     FormField,
     MoneyPrefix,
     ToggleField,
-} from "@/components/verso/shop/form-field";
+} from '@/components/verso/shop/form-field';
 import type {
     ShopGalleryItem,
     ShopProductForm,
     ShopVariantForm,
-} from "@/components/verso/shop/types";
+} from '@/components/verso/shop/types';
 import {
     CopyShortcode,
     EmptyState,
@@ -31,7 +31,7 @@ import {
     SectionCard,
     StatusBadge,
     statusTone,
-} from "@/components/verso/ui";
+} from '@/components/verso/ui';
 
 type Props = {
     entry: {
@@ -54,10 +54,10 @@ type Props = {
 
 const EMPTY_VARIANT: ShopVariantForm = {
     id: null,
-    option_name: "",
-    option_value: "",
-    sku: "",
-    price: "",
+    option_name: '',
+    option_value: '',
+    sku: '',
+    price: '',
     stock: 0,
 };
 
@@ -90,30 +90,30 @@ export default function ShopProductEdit({
         value: string | number,
     ) =>
         setData(
-            "variants",
+            'variants',
             data.variants.map((variant, current) =>
                 current === index ? { ...variant, [key]: value } : variant,
             ),
         );
 
     const addVariant = () =>
-        setData("variants", [
+        setData('variants', [
             ...data.variants,
             {
                 ...EMPTY_VARIANT,
-                option_name: data.variants.at(-1)?.option_name ?? "",
+                option_name: data.variants.at(-1)?.option_name ?? '',
             },
         ]);
 
     const removeVariant = (index: number) =>
         setData(
-            "variants",
+            'variants',
             data.variants.filter((_, current) => current !== index),
         );
 
     const addImage = (image: ShopGalleryItem) => {
         if (!data.gallery.some((item) => item.id === image.id)) {
-            setData("gallery", [...data.gallery, image]);
+            setData('gallery', [...data.gallery, image]);
         }
     };
 
@@ -121,7 +121,7 @@ export default function ShopProductEdit({
         const gallery = [...data.gallery];
         const [image] = gallery.splice(index, 1);
         gallery.splice(index + step, 0, image);
-        setData("gallery", gallery);
+        setData('gallery', gallery);
     };
 
     return (
@@ -192,7 +192,7 @@ export default function ShopProductEdit({
                         }
                         contentClassName={
                             data.variants.length === 0
-                                ? "p-0 sm:p-0"
+                                ? 'p-0 sm:p-0'
                                 : undefined
                         }
                     >
@@ -222,7 +222,7 @@ export default function ShopProductEdit({
                                             onChange={(value) =>
                                                 setVariant(
                                                     index,
-                                                    "option_name",
+                                                    'option_name',
                                                     value,
                                                 )
                                             }
@@ -240,7 +240,7 @@ export default function ShopProductEdit({
                                             onChange={(value) =>
                                                 setVariant(
                                                     index,
-                                                    "option_value",
+                                                    'option_value',
                                                     value,
                                                 )
                                             }
@@ -255,7 +255,7 @@ export default function ShopProductEdit({
                                                 ]
                                             }
                                             onChange={(value) =>
-                                                setVariant(index, "sku", value)
+                                                setVariant(index, 'sku', value)
                                             }
                                         />
                                         <VariantInput
@@ -272,7 +272,7 @@ export default function ShopProductEdit({
                                             onChange={(value) =>
                                                 setVariant(
                                                     index,
-                                                    "price",
+                                                    'price',
                                                     value,
                                                 )
                                             }
@@ -290,7 +290,7 @@ export default function ShopProductEdit({
                                             onChange={(value) =>
                                                 setVariant(
                                                     index,
-                                                    "stock",
+                                                    'stock',
                                                     Number(value),
                                                 )
                                             }
@@ -386,7 +386,7 @@ export default function ShopProductEdit({
                                                 className="size-8"
                                                 onClick={() =>
                                                     setData(
-                                                        "gallery",
+                                                        'gallery',
                                                         data.gallery.filter(
                                                             (item) =>
                                                                 item.id !==
@@ -434,7 +434,7 @@ export default function ShopProductEdit({
                                     inputMode="decimal"
                                     value={data.price}
                                     onChange={(event) =>
-                                        setData("price", event.target.value)
+                                        setData('price', event.target.value)
                                     }
                                     className="pl-12 tabular-nums"
                                     required
@@ -446,7 +446,7 @@ export default function ShopProductEdit({
                                 id="sku"
                                 value={data.sku}
                                 onChange={(event) =>
-                                    setData("sku", event.target.value)
+                                    setData('sku', event.target.value)
                                 }
                                 className="font-mono"
                             />
@@ -456,7 +456,7 @@ export default function ShopProductEdit({
                             hint="Stop selling when nothing is left."
                             checked={data.track_stock}
                             onChange={(checked) =>
-                                setData("track_stock", checked)
+                                setData('track_stock', checked)
                             }
                         />
                         {data.track_stock && data.variants.length === 0 && (
@@ -472,7 +472,7 @@ export default function ShopProductEdit({
                                     value={data.stock}
                                     onChange={(event) =>
                                         setData(
-                                            "stock",
+                                            'stock',
                                             Number(event.target.value),
                                         )
                                     }
@@ -496,10 +496,10 @@ export default function ShopProductEdit({
                             />
                             {embed.usedIn.length > 0 && (
                                 <p className="mt-2 text-xs text-muted-foreground">
-                                    Used in:{" "}
+                                    Used in:{' '}
                                     {embed.usedIn.map((usage, index) => (
                                         <span key={usage.id}>
-                                            {index > 0 && ", "}
+                                            {index > 0 && ', '}
                                             <Link
                                                 href={usage.edit_url}
                                                 className="hover:underline"
@@ -524,7 +524,7 @@ export default function ShopProductEdit({
                         id: media.id,
                         url: media.url,
                         thumbnail: media.url,
-                        alt: media.alt ?? "",
+                        alt: media.alt ?? '',
                         filename: media.filename,
                     });
                     setPickerOpen(false);
@@ -541,7 +541,7 @@ function VariantInput({
     onChange,
     error,
     placeholder,
-    type = "text",
+    type = 'text',
     inputMode,
 }: {
     label: string;
@@ -551,7 +551,7 @@ function VariantInput({
     error?: string;
     placeholder?: string;
     type?: string;
-    inputMode?: "decimal";
+    inputMode?: 'decimal';
 }) {
     return (
         <div className="grid min-w-0 content-start gap-1.5">
@@ -561,7 +561,7 @@ function VariantInput({
             <Input
                 id={id}
                 type={type}
-                min={type === "number" ? 0 : undefined}
+                min={type === 'number' ? 0 : undefined}
                 inputMode={inputMode}
                 value={value}
                 placeholder={placeholder}
@@ -575,7 +575,7 @@ function VariantInput({
 
 ShopProductEdit.layout = (props: Props) => ({
     breadcrumbs: [
-        { title: "Inventory", href: props.indexUrl },
+        { title: 'Inventory', href: props.indexUrl },
         { title: props.entry.title, href: props.updateUrl },
     ],
 });

@@ -1,13 +1,13 @@
-import { Head, Link, useForm } from "@inertiajs/react";
-import type { FormEvent } from "react";
-import InputError from "@/components/input-error";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { CopyShortcode, PageHeader, SectionCard } from "@/components/verso/ui";
-import { QueueNotice } from "@/components/verso/newsletter/queue-notice";
-import type { QueueNoticeData } from "@/components/verso/newsletter/queue-notice";
+import { Head, Link, useForm } from '@inertiajs/react';
+import type { FormEvent } from 'react';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { CopyShortcode, PageHeader, SectionCard } from '@/components/verso/ui';
+import { QueueNotice } from '@/components/verso/newsletter/queue-notice';
+import type { QueueNoticeData } from '@/components/verso/newsletter/queue-notice';
 
 type Settings = {
     batch_size: number;
@@ -73,7 +73,7 @@ export default function NewsletterSettings({
                                 value={data.batch_size}
                                 onChange={(event) =>
                                     setData(
-                                        "batch_size",
+                                        'batch_size',
                                         Number(event.target.value),
                                     )
                                 }
@@ -93,7 +93,7 @@ export default function NewsletterSettings({
                                 value={data.batch_delay}
                                 onChange={(event) =>
                                     setData(
-                                        "batch_delay",
+                                        'batch_delay',
                                         Number(event.target.value),
                                     )
                                 }
@@ -107,7 +107,7 @@ export default function NewsletterSettings({
                                 value={data.from_name}
                                 placeholder={defaults.from_name}
                                 onChange={(event) =>
-                                    setData("from_name", event.target.value)
+                                    setData('from_name', event.target.value)
                                 }
                             />
                             <InputError message={errors.from_name} />
@@ -120,7 +120,7 @@ export default function NewsletterSettings({
                                 value={data.from_address}
                                 placeholder={defaults.from_address}
                                 onChange={(event) =>
-                                    setData("from_address", event.target.value)
+                                    setData('from_address', event.target.value)
                                 }
                             />
                             <InputError message={errors.from_address} />
@@ -162,7 +162,7 @@ export default function NewsletterSettings({
                             <Checkbox
                                 checked={data.track_opens}
                                 onCheckedChange={(value) =>
-                                    setData("track_opens", value === true)
+                                    setData('track_opens', value === true)
                                 }
                             />
                             Count opens with a tiny image
@@ -171,7 +171,7 @@ export default function NewsletterSettings({
                             <Checkbox
                                 checked={data.track_clicks}
                                 onCheckedChange={(value) =>
-                                    setData("track_clicks", value === true)
+                                    setData('track_clicks', value === true)
                                 }
                             />
                             Count clicks on links
@@ -192,8 +192,8 @@ export default function NewsletterSettings({
 NewsletterSettings.layout = {
     breadcrumbs: [
         {
-            title: "Newsletter settings",
-            href: "/admin/plugins/newsletter/settings",
+            title: 'Newsletter settings',
+            href: '/admin/plugins/newsletter/settings',
         },
     ],
 };

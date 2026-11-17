@@ -1,17 +1,17 @@
-import { Head, Link, router } from "@inertiajs/react";
-import { Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { STATUS_TONES, statusLabel } from "@/components/verso/forms/status";
+import { Head, Link, router } from '@inertiajs/react';
+import { Download } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { STATUS_TONES, statusLabel } from '@/components/verso/forms/status';
 import type {
     SubmissionRow,
     SubmissionStatus,
-} from "@/components/verso/forms/types";
+} from '@/components/verso/forms/types';
 import {
     PageHeader,
     SectionCard,
     SiteDate,
     StatusBadge,
-} from "@/components/verso/ui";
+} from '@/components/verso/ui';
 
 type Answer = {
     name: string;
@@ -32,17 +32,17 @@ type Props = {
 };
 
 const MOVES: { status: SubmissionStatus; label: string }[] = [
-    { status: "new", label: "Mark as new" },
-    { status: "archived", label: "Archive" },
-    { status: "spam", label: "Spam" },
+    { status: 'new', label: 'Mark as new' },
+    { status: 'archived', label: 'Archive' },
+    { status: 'spam', label: 'Spam' },
 ];
 
 const SPAM_REASONS: Record<string, string> = {
-    honeypot: "A hidden field only bots fill in was filled in.",
-    too_fast: "The form was sent faster than a person can type.",
-    missing_timer: "The form was sent without its time check.",
-    links: "The message has many links.",
-    blocked_word: "The message has a blocked word.",
+    honeypot: 'A hidden field only bots fill in was filled in.',
+    too_fast: 'The form was sent faster than a person can type.',
+    missing_timer: 'The form was sent without its time check.',
+    links: 'The message has many links.',
+    blocked_word: 'The message has a blocked word.',
 };
 
 const KILOBYTE = 1024;
@@ -55,11 +55,11 @@ function fileSize(bytes: number): string {
 
 // One message: every answer, its status and the actions on it.
 export default function SubmissionShow({ submission, urls }: Props) {
-    const sender = submission.name || submission.email || "Someone";
+    const sender = submission.name || submission.email || 'Someone';
     const visible = submission.fields.filter(
-        (field) => field.type !== "hidden",
+        (field) => field.type !== 'hidden',
     );
-    const hidden = submission.fields.filter((field) => field.type === "hidden");
+    const hidden = submission.fields.filter((field) => field.type === 'hidden');
 
     const move = (status: SubmissionStatus) =>
         router.put(urls.status, { status }, { preserveScroll: true });
@@ -133,7 +133,7 @@ export default function SubmissionShow({ submission, urls }: Props) {
                                     {statusLabel(submission.status)}
                                 </StatusBadge>
                             </div>
-                            {submission.status === "spam" &&
+                            {submission.status === 'spam' &&
                                 submission.spam_reason && (
                                     <p className="text-sm text-muted-foreground">
                                         {SPAM_REASONS[submission.spam_reason] ??
@@ -215,7 +215,7 @@ export default function SubmissionShow({ submission, urls }: Props) {
 
 SubmissionShow.layout = {
     breadcrumbs: [
-        { title: "Forms", href: "/admin/forms" },
-        { title: "Inbox", href: "/admin/forms/submissions" },
+        { title: 'Forms', href: '/admin/forms' },
+        { title: 'Inbox', href: '/admin/forms/submissions' },
     ],
 };

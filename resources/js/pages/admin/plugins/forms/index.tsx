@@ -1,6 +1,6 @@
-import { Head, Link, router } from "@inertiajs/react";
-import { Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Head, Link, router } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import {
     CopyShortcode,
     DataTable,
@@ -8,8 +8,8 @@ import {
     PageHeader,
     SiteDate,
     StatusBadge,
-} from "@/components/verso/ui";
-import type { DataTableColumn } from "@/components/verso/ui";
+} from '@/components/verso/ui';
+import type { DataTableColumn } from '@/components/verso/ui';
 
 type FormRow = {
     id: number;
@@ -39,10 +39,10 @@ type Props = {
 export default function FormsIndex({ forms, urls }: Props) {
     const columns: DataTableColumn<FormRow>[] = [
         {
-            key: "title",
-            header: "Form",
+            key: 'title',
+            header: 'Form',
             primary: true,
-            className: "max-w-0 w-1/2",
+            className: 'max-w-0 w-1/2',
             cell: (row) => (
                 <div className="min-w-0">
                     <Link
@@ -58,10 +58,10 @@ export default function FormsIndex({ forms, urls }: Props) {
             ),
         },
         {
-            key: "shortcode",
-            header: "Shortcode",
+            key: 'shortcode',
+            header: 'Shortcode',
             hideOnMobile: true,
-            className: "w-64",
+            className: 'w-64',
             cell: (row) => (
                 <CopyShortcode
                     value={row.shortcode}
@@ -71,15 +71,15 @@ export default function FormsIndex({ forms, urls }: Props) {
             ),
         },
         {
-            key: "fields",
-            header: "Fields",
+            key: 'fields',
+            header: 'Fields',
             hideOnMobile: true,
-            className: "tabular-nums text-muted-foreground",
+            className: 'tabular-nums text-muted-foreground',
             cell: (row) => row.fields_count,
         },
         {
-            key: "messages",
-            header: "Messages",
+            key: 'messages',
+            header: 'Messages',
             cell: (row) => (
                 <span className="flex items-center gap-2 tabular-nums">
                     <Link
@@ -97,10 +97,10 @@ export default function FormsIndex({ forms, urls }: Props) {
             ),
         },
         {
-            key: "updated",
-            header: "Changed",
+            key: 'updated',
+            header: 'Changed',
             hideOnMobile: true,
-            className: "text-muted-foreground",
+            className: 'text-muted-foreground',
             cell: (row) => <SiteDate iso={row.updated_at} dayOnly />,
         },
     ];
@@ -138,10 +138,10 @@ export default function FormsIndex({ forms, urls }: Props) {
                 caption="Forms"
                 rowLabel={(row) => row.title}
                 rowActions={(row) => [
-                    { label: "Edit", href: row.edit_url },
-                    { label: "Messages", href: row.submissions_url },
+                    { label: 'Edit', href: row.edit_url },
+                    { label: 'Messages', href: row.submissions_url },
                     {
-                        label: "Delete",
+                        label: 'Delete',
                         destructive: true,
                         onSelect: () => {
                             if (
@@ -174,5 +174,5 @@ export default function FormsIndex({ forms, urls }: Props) {
 }
 
 FormsIndex.layout = {
-    breadcrumbs: [{ title: "Forms", href: "/admin/forms" }],
+    breadcrumbs: [{ title: 'Forms', href: '/admin/forms' }],
 };
