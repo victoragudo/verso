@@ -49,7 +49,7 @@ final readonly class ThemeSettingField
         }
 
         $type = ThemeSettingType::tryFrom((string) ($data['type'] ?? ''))
-            ?? throw new InvalidArgumentException("The setting \"{$key}\" has an unknown type. Use color, font, media, size or text.");
+            ?? throw new InvalidArgumentException("The setting \"{$key}\" has an unknown type. Use color, font, media, size, text or toggle.");
 
         $css = $data['css'] ?? null;
 
@@ -57,7 +57,7 @@ final readonly class ThemeSettingField
             throw new InvalidArgumentException("The setting \"{$key}\" has a CSS variable name that is not valid, like \"--accent\".");
         }
 
-        if ($css !== null && in_array($type, [ThemeSettingType::Media, ThemeSettingType::Text], true)) {
+        if ($css !== null && in_array($type, [ThemeSettingType::Media, ThemeSettingType::Text, ThemeSettingType::Toggle], true)) {
             throw new InvalidArgumentException("The setting \"{$key}\" cannot be a CSS variable.");
         }
 
@@ -111,6 +111,7 @@ final readonly class ThemeSettingField
             ThemeSettingType::Media => ['nullable', 'integer', Rule::exists('media', 'id')],
             ThemeSettingType::Size => ['nullable', 'integer', 'min:'.$this->min, 'max:'.$this->max],
             ThemeSettingType::Text => ['nullable', 'string', 'max:'.$this->maxLength],
+            ThemeSettingType::Toggle => ['nullable', 'boolean'],
         };
     }
 
@@ -123,6 +124,7 @@ final readonly class ThemeSettingField
             ThemeSettingType::Media => is_int($value) && $value > 0,
             ThemeSettingType::Size => is_int($value) && $value >= $this->min && $value <= $this->max,
             ThemeSettingType::Text => is_string($value) && mb_strlen($value) <= $this->maxLength,
+            ThemeSettingType::Toggle => is_bool($value),
         };
     }
 
@@ -136,6 +138,7 @@ final readonly class ThemeSettingField
         return match ($this->type) {
             ThemeSettingType::Media, ThemeSettingType::Size => is_numeric($value) ? (int) $value : $value,
             ThemeSettingType::Color => is_string($value) ? strtolower($value) : $value,
+            ThemeSettingType::Toggle => filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? $value,
             default => $value,
         };
     }

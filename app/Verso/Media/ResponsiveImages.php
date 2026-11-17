@@ -70,6 +70,12 @@ class ResponsiveImages
         return $this->urls->attributes($media, $sizes);
     }
 
+    // The media item of an id, loaded once per request. Themes use it for captions.
+    public function media(mixed $mediaId): ?Media
+    {
+        return $this->find($mediaId);
+    }
+
     // Loads each media once per request, so a gallery does not repeat queries for the same file.
     protected function find(mixed $mediaId): ?Media
     {

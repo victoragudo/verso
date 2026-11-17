@@ -10,4 +10,5 @@ enum ThemeSettingType: string
     case Media = 'media';
     case Size = 'size';
     case Text = 'text';
+    case Toggle = 'toggle';
 }

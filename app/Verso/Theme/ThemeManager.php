@@ -21,6 +21,9 @@ class ThemeManager
     // Stylesheet of a theme, printed inline by the layout.
     public const STYLESHEET = 'assets/theme.css';
 
+    // Folder of the public theme files served by the theme.asset route.
+    public const ASSETS = 'assets';
+
     /** @var array<string, Theme>|null */
     protected ?array $themes = null;
 
@@ -204,6 +207,36 @@ class ThemeManager
         }
 
         return null;
+    }
+
+    // Full path of a public asset (assets/<path>) of a theme or its parents. Null for unknown themes, odd paths or file types.
+    public function assetFile(string $slug, string $path): ?string
+    {
+        $theme = $this->find($slug);
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        $allowed = array_map(strval(...), (array) config('verso.themes.assets.extensions'));
+
+        if ($theme === null || str_contains($path, '..') || str_contains($path, '\\') || ! in_array($extension, $allowed, true)) {
+            return null;
+        }
+
+        $file = $this->locateFile($theme, self::ASSETS.'/'.ltrim($path, '/'));
+        $real = $file === null ? false : realpath($file);
+
+        return $real !== false && str_starts_with($real, realpath($this->basePath).DIRECTORY_SEPARATOR) ? $real : null;
+    }
+
+    // URL of a public asset of the active theme, with the file time so a new version is fetched after a change.
+    public function assetUrl(string $path): ?string
+    {
+        $theme = $this->active();
+        $file = $this->assetFile($theme->slug, $path);
+
+        if ($file === null) {
+            return null;
+        }
+
+        return route('theme.asset', ['theme' => $theme->slug, 'path' => ltrim($path, '/')]).'?v='.filemtime($file);
     }
 
     // Show this theme instead of the active one for the rest of the request.
