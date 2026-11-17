@@ -79,6 +79,8 @@ return [
             'reading.discourage_search' => false,
             'seo.robots_txt' => "User-agent: *\nDisallow: /admin\n",
             'comments.enabled' => (bool) env('VERSO_COMMENTS_ENABLED', true),
+            'updates.channel' => env('VERSO_UPDATES_CHANNEL', 'stable'),
+            'updates.automatic' => env('VERSO_UPDATES_AUTOMATIC', 'off'),
         ],
     ],
 
@@ -329,6 +331,101 @@ return [
             // URL schemes allowed for package downloads.
             'download_schemes' => ['https'],
         ],
+    ],
+
+    'updates' => [
+        // Release feed. The default is the GitHub releases API of Verso. Empty turns update checks off.
+        'feed_url' => env('VERSO_UPDATES_FEED_URL', 'https://api.github.com/repos/victoragudo/verso/releases'),
+
+        // Seconds to wait for the release feed.
+        'feed_timeout' => (int) env('VERSO_UPDATES_FEED_TIMEOUT', 15),
+
+        // Seconds to keep the result of a check. The scheduled check refreshes it every day.
+        'cache_ttl' => (int) env('VERSO_UPDATES_CACHE_TTL', 172800),
+
+        // Cache key that holds the result of the last check.
+        'cache_key' => env('VERSO_UPDATES_CACHE_KEY', 'verso.updates.check'),
+
+        // When (cron expression) the scheduled check runs.
+        'check_schedule' => env('VERSO_UPDATES_CHECK_SCHEDULE', '17 4 * * *'),
+
+        // Name of the zip asset of a release. {version} is the version without the "v".
+        'asset_name' => env('VERSO_UPDATES_ASSET_NAME', 'verso-{version}.zip'),
+
+        // Suffixes of the checksum and signature assets, added to the zip name.
+        'checksum_suffix' => env('VERSO_UPDATES_CHECKSUM_SUFFIX', '.sha256'),
+        'signature_suffix' => env('VERSO_UPDATES_SIGNATURE_SUFFIX', '.sig'),
+
+        // A release whose title or notes contain this word is a security release.
+        'security_marker' => env('VERSO_UPDATES_SECURITY_MARKER', '[security]'),
+
+        // URL schemes allowed for package downloads.
+        'download_schemes' => ['https'],
+
+        // Seconds to wait for a package download.
+        'download_timeout' => (int) env('VERSO_UPDATES_DOWNLOAD_TIMEOUT', 120),
+
+        // Biggest package the updater downloads, in kilobytes.
+        'max_download_kb' => (int) env('VERSO_UPDATES_MAX_DOWNLOAD_KB', 153600),
+
+        // Base64 Ed25519 public key. When set, every package must have a valid signature.
+        'public_key' => env('VERSO_UPDATES_PUBLIC_KEY', ''),
+
+        // Folder the updater replaces. Tests point it to a temporary folder.
+        'install_path' => env('VERSO_UPDATES_INSTALL_PATH', base_path()),
+
+        // Folder for downloads, backups and the update lock file.
+        'storage_path' => env('VERSO_UPDATES_STORAGE_PATH', storage_path('app/private/updates')),
+
+        // Backups of earlier versions kept on disk.
+        'backups_kept' => (int) env('VERSO_UPDATES_BACKUPS_KEPT', 2),
+
+        // Paths (relative to the install folder) an update never touches.
+        'keep_paths' => ['.env', 'storage', 'plugins', 'themes', 'public/uploads', 'public/storage', 'database/database.sqlite', 'bootstrap/cache', '.git', 'node_modules', 'dist'],
+
+        // Paths inside kept paths that an update still replaces.
+        'replace_paths' => ['themes/default'],
+
+        // PHP command line program used for artisan steps. Empty finds it on its own.
+        'php_binary' => env('VERSO_UPDATES_PHP_BINARY', ''),
+
+        // Seconds each artisan step (migrate, cache clear, maintenance) may take.
+        'command_timeout' => (int) env('VERSO_UPDATES_COMMAND_TIMEOUT', 600),
+
+        // Seconds visitors are told to wait while the site is in maintenance mode.
+        'maintenance_retry' => (int) env('VERSO_UPDATES_MAINTENANCE_RETRY', 60),
+
+        // Seconds a database dump or restore may take.
+        'database_timeout' => (int) env('VERSO_UPDATES_DATABASE_TIMEOUT', 600),
+
+        // Programs used to back up MySQL and PostgreSQL databases.
+        'binaries' => [
+            'mysqldump' => env('VERSO_UPDATES_MYSQLDUMP', 'mysqldump'),
+            'mysql' => env('VERSO_UPDATES_MYSQL', 'mysql'),
+            'pg_dump' => env('VERSO_UPDATES_PG_DUMP', 'pg_dump'),
+            'psql' => env('VERSO_UPDATES_PSQL', 'psql'),
+        ],
+
+        'health_check' => [
+            // Site address checked after an update. Empty uses APP_URL.
+            'base_url' => env('VERSO_UPDATES_HEALTH_URL', ''),
+
+            // Paths that must answer without an error after an update.
+            'paths' => ['/', '/login'],
+
+            // Seconds to wait for each health check request.
+            'timeout' => (int) env('VERSO_UPDATES_HEALTH_TIMEOUT', 20),
+        ],
+
+        // Milliseconds between progress refreshes on the Updates page.
+        'poll_interval' => (int) env('VERSO_UPDATES_POLL_INTERVAL', 1500),
+
+        // Updates listed in the log on the Updates page.
+        'log_limit' => (int) env('VERSO_UPDATES_LOG_LIMIT', 20),
+
+        // Run a started update after the response is sent (no queue worker needed). Off sends it to the queue.
+        'run_after_response' => (bool) env('VERSO_UPDATES_RUN_AFTER_RESPONSE', true),
+        'queue' => env('VERSO_UPDATES_QUEUE'),
     ],
 
     'api' => [
