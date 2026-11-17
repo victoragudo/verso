@@ -1,6 +1,8 @@
 <?php
 
 use App\Blocks\PullQuoteBlock;
+use App\Models\User;
+use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Plugins\Contracts\PluginBlock;
 use App\Verso\Plugins\Filters\BodyClassFilter;
 use App\Verso\Plugins\PluginManifest;
@@ -63,6 +65,28 @@ it('creates a plugin that shows one filter and one admin slot', function () {
         ->and(File::get($folder.'/resources/js/index.tsx'))
         ->toContain("registry.registerSlotComponent('harbor-weather.widget', Widget);")
         ->and(File::get($folder.'/README.md'))->toContain('npm run build');
+});
+
+it('creates a plugin with an admin page under Tools', function () {
+    $this->artisan('verso:make-plugin', ['name' => 'Harbor Weather'])->assertSuccessful();
+
+    $folder = $this->sandbox.'/plugins/harbor-weather';
+    $plugins = PluginFixtures::use($this->sandbox.'/plugins');
+    $plugins->enable('harbor-weather');
+    $plugins->register($plugins->get('harbor-weather'));
+    app('router')->getRoutes()->refreshNameLookups();
+
+    $manifest = PluginManifest::fromFile($folder.'/verso.json');
+    $row = collect(AdminNav::forUser(User::factory()->admin()->create()))->firstWhere('key', 'harbor-weather.overview');
+
+    expect($manifest->admin?->group->value)->toBe('tools')
+        ->and(File::get($folder.'/routes/admin.php'))->toContain("->name('harbor-weather.index')")
+        ->and($row)->toMatchArray(['parent' => 'plugin.harbor-weather', 'href' => '/admin/tools/harbor-weather'])
+        ->and(AdminNav::path('harbor-weather.overview'))->toBe(['Tools', 'Harbor Weather', 'Overview']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get('/admin/tools/harbor-weather')
+        ->assertRedirect('/admin/plugins/harbor-weather');
 });
 
 it('refuses to overwrite a plugin without --force', function () {

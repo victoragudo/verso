@@ -17,6 +17,9 @@ class {{ class }}ServiceProvider extends PluginServiceProvider
 
     public function boot(): void
     {
+        // Admin pages. The "admin" part of verso.json puts them in the sidebar under Tools > {{ name }}.
+        $this->loadAdminRoutes('routes/admin.php');
+
         // A typed filter: add a class to the <body> of every public page.
         $this->addFilter(BodyClassFilter::class, fn (array $classes): array => [...$classes, 'with-{{ slug }}']);
 
@@ -29,7 +32,7 @@ class {{ class }}ServiceProvider extends PluginServiceProvider
             props: ['message' => '{{ name }} is running.'],
         ));
 
-        // Add blocks with $this->registerBlock(), more filters with $this->addFilter()
-        // and admin links with $this->addNavItem().
+        // Add blocks with $this->registerBlock() and more filters with $this->addFilter().
+        // Add admin links to the "admin" part of verso.json.
     }
 }
