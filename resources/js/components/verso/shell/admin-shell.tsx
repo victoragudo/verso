@@ -8,6 +8,7 @@ import {
     SheetTitle,
 } from '@/components/ui/sheet';
 import { OPEN_NAV_EVENT } from '@/hooks/use-flash-toast';
+import { usePageChangeFocus } from '@/hooks/use-page-change-focus';
 import { useReturnFocus } from '@/hooks/use-return-focus';
 import type { BreadcrumbItem } from '@/types';
 import { CommandMenu, useCommandShortcut } from './command-menu';
@@ -43,6 +44,7 @@ export function AdminShell({ breadcrumbs, children }: Props) {
     useCommandShortcut(openSearch);
 
     useEffect(() => router.on('navigate', () => setNavOpen(false)), []);
+    usePageChangeFocus(ADMIN_CONTENT_ID);
 
     const highlightKey = useNavHighlight();
     const { versoNav } = usePage().props;
