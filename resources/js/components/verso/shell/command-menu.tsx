@@ -140,7 +140,7 @@ export function CommandMenu({ open, onOpenChange, onCloseAutoFocus }: Props) {
         <Dialog open={open} onOpenChange={changeOpen}>
             <DialogContent
                 onCloseAutoFocus={onCloseAutoFocus}
-                className="top-[12%] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-lg [&>button:last-child]:hidden"
+                className="top-[12%] translate-y-0 gap-0 overflow-hidden p-0 text-[clamp(0.875rem,0.78rem+0.22vw,1.125rem)] sm:max-w-[clamp(32rem,40vw,60rem)] [&>button:last-child]:hidden"
             >
                 <DialogTitle className="sr-only">
                     Search admin pages
@@ -171,7 +171,7 @@ export function CommandMenu({ open, onOpenChange, onCloseAutoFocus }: Props) {
                                 ? `verso-command-${results[activeIndex].key}`
                                 : undefined
                         }
-                        className="h-12 w-full bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground sm:text-sm"
+                        className="h-[clamp(3rem,2.6rem+1vw,4rem)] w-full bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground sm:text-[1em]"
                     />
                     <kbd className="hidden rounded border bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground sm:inline">
                         Esc
@@ -181,7 +181,7 @@ export function CommandMenu({ open, onOpenChange, onCloseAutoFocus }: Props) {
                     ref={listRef}
                     id="verso-command-list"
                     role="listbox"
-                    className="max-h-80 overflow-y-auto overscroll-contain p-2"
+                    className="max-h-[clamp(20rem,60dvh,48rem)] overflow-y-auto overscroll-contain p-2"
                 >
                     {results.length === 0 && (
                         <li className="px-3 py-8 text-center text-sm text-muted-foreground">
@@ -209,7 +209,7 @@ export function CommandMenu({ open, onOpenChange, onCloseAutoFocus }: Props) {
                                     onMouseMove={() => setActiveIndex(index)}
                                     onClick={() => go(command)}
                                     className={cn(
-                                        'flex min-h-10 cursor-pointer items-center gap-3 rounded-md px-2 text-sm',
+                                        'flex min-h-[clamp(2.5rem,2.2rem+0.6vw,3.25rem)] cursor-pointer items-center gap-3 rounded-md px-2',
                                         isActive
                                             ? 'bg-accent text-foreground'
                                             : 'text-body',
