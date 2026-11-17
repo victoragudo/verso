@@ -73,6 +73,7 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 
 - `users.role` column with enum `App\Verso\Core\Enums\Role`: `admin`, `editor`, `author`, `contributor`, `subscriber`.
 - Enum `App\Verso\Core\Enums\Capability` (for example `ManageSettings`, `ManageUsers`, `EditAnyEntry`, `EditOwnEntries`, `PublishEntries`, `DeleteEntries`, `UploadFiles`, `ManageTerms`, `ModerateComments`, `ManagePlugins`, `ManageThemes`, `ImportContent`).
+- Optional roles (`Role::isOptional()`, today only `shop_manager`) can be given to users only after a plugin turns them on with `app(OptionalRoles::class)->enable(Role::ShopManager)`. `OptionalRoles::available()` is the role list for the users admin and the role validation.
 - `Role::capabilities()` returns the list. `User::can($capability->value)` works through a `Gate::before` hook.
 
 ### Settings
@@ -206,7 +207,7 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 - Public routes (`theme.shop.*`) are never page cached: `/shop`, `/cart`, `/checkout` and the private order page `/checkout/orders/{token}`. Views live in `plugins/shop/resources/views/theme/shop` and `entry-product.blade.php`, so themes can override them.
 - Product categories: hierarchical taxonomy `product_category` (`Product::CATEGORY_TAXONOMY`) on products, archive pages at `/{shop.routes.category_base}/{slug}` (default `product-category`, a reserved slug). The core term route renders the plugin view `taxonomy-product_category` and `View\ProductCategoryComposer` adds the products of the category and its sub categories (`Storefront::paginate($sort, $perPage, $category)`), a sort form and sub category links. The shop page lists the top level categories.
 - Blocks: `shop-product` (attrs `product`, `showButton`) and `shop-product-grid` (attrs `limit`, `columns`, `sort`, `category`: a category slug or `_all`).
-- Admin: Orders (`admin.shop.orders.*`, capability `manage_settings`), Inventory (`admin.shop.products.*`, capability `edit_any_entry`) and Shop settings (`admin.shop.settings.*`). Pages are in `resources/js/pages/admin/plugins/shop`.
+- Admin: Orders (`admin.shop.orders.*`), Inventory (`admin.shop.products.*`) and Shop settings (`admin.shop.settings.*`) all need `shop.manage` (`Capability::ManageShop`). Admins have it, and the Shop plugin turns on the optional "Shop manager" role (`shop.manage`, own entries, publish, upload files, manage terms; no site settings or users). Pages are in `resources/js/pages/admin/plugins/shop`.
 - Tests boot the plugin with `Tests\Support\ShopFixtures::boot()`.
 
 ### Public routes (Theme module)

@@ -29,7 +29,7 @@ class ProductController extends Controller
 
     public function index(Request $request): Response
     {
-        Gate::authorize(Capability::EditAnyEntry->value);
+        Gate::authorize(Capability::ManageShop->value);
 
         $search = trim((string) $request->query('search', ''));
         $currency = $this->settings->currency();
@@ -78,7 +78,7 @@ class ProductController extends Controller
 
     public function edit(Entry $entry): Response
     {
-        Gate::authorize(Capability::EditAnyEntry->value);
+        Gate::authorize(Capability::ManageShop->value);
         abort_unless($entry->type === Product::TYPE, 404);
 
         $product = Product::forEntry($entry)->loadMissing('variants');
@@ -121,7 +121,7 @@ class ProductController extends Controller
 
     public function update(ProductRequest $request, Entry $entry, SaveProduct $save): RedirectResponse
     {
-        Gate::authorize(Capability::EditAnyEntry->value);
+        Gate::authorize(Capability::ManageShop->value);
         abort_unless($entry->type === Product::TYPE, 404);
 
         $save->handle($entry, $request->productData());

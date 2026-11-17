@@ -9,7 +9,9 @@ use App\Verso\Core\Admin\DashboardStat;
 use App\Verso\Core\Admin\NavGroup;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
+use App\Verso\Core\Enums\Role;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Core\Support\OptionalRoles;
 use App\Verso\Plugins\Filters\PrivatePathsFilter;
 use App\Verso\Plugins\PluginServiceProvider;
 use App\Verso\Theme\Cache\PageCache;
@@ -171,13 +173,16 @@ class ShopServiceProvider extends PluginServiceProvider
 
     protected function registerAdmin(): void
     {
+        // Admins always have shop.manage. The shop manager role gives it to people who only run the shop.
+        $this->app->make(OptionalRoles::class)->enable(Role::ShopManager);
+
         $this->addNavItem(new NavItem(
             key: 'shop.orders',
             label: 'Orders',
             route: 'admin.shop.orders.index',
             icon: 'orders',
             order: 20,
-            capability: Capability::ManageSettings,
+            capability: Capability::ManageShop,
             group: NavGroup::Main,
         ));
         $this->addNavItem(new NavItem(
@@ -186,7 +191,7 @@ class ShopServiceProvider extends PluginServiceProvider
             route: 'admin.shop.products.index',
             icon: 'shop',
             order: 26,
-            capability: Capability::EditAnyEntry,
+            capability: Capability::ManageShop,
         ));
         $this->addNavItem(new NavItem(
             key: 'shop.settings',
@@ -194,7 +199,7 @@ class ShopServiceProvider extends PluginServiceProvider
             route: 'admin.shop.settings.edit',
             icon: 'shop',
             order: 60,
-            capability: Capability::ManageSettings,
+            capability: Capability::ManageShop,
             group: NavGroup::Settings,
         ));
 
@@ -203,7 +208,7 @@ class ShopServiceProvider extends PluginServiceProvider
             label: 'Orders to ship',
             count: fn (): int => Order::query()->where('status', OrderStatus::Paid->value)->count(),
             order: 15,
-            capability: Capability::ManageSettings,
+            capability: Capability::ManageShop,
             route: 'admin.shop.orders.index',
             parameters: ['status' => OrderStatus::Paid->value],
             icon: 'orders',
