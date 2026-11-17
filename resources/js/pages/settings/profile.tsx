@@ -10,6 +10,7 @@ import { SectionCard } from '@/components/verso/ui';
 import { edit } from '@/routes/profile';
 import type { Auth } from '@/types';
 import { send } from '@/routes/verification';
+import { Slot } from '@/components/verso/slots';
 
 type PageProps = {
     auth: Auth;
@@ -118,6 +119,8 @@ export default function Profile({
                     )}
                 </Form>
             </SectionCard>
+
+            <Slot name="profile-sections" context={{}} />
 
             <SectionCard>
                 <DeleteUser />

@@ -1,11 +1,15 @@
 import { createInertiaApp } from '@inertiajs/react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { loadPluginModules } from '@/components/verso/slots';
 import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { pageTitle } from '@/lib/page-title';
+
+// Admin slot components of plugins/*/resources/js/index.tsx.
+loadPluginModules();
 
 void createInertiaApp({
     title: pageTitle,
