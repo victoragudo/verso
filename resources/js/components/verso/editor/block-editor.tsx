@@ -290,7 +290,7 @@ function BlockList({
             <button
                 type="button"
                 onClick={() => insertAt(0, BLOCK_TYPES[0].create())}
-                className="flex min-h-10 w-full items-center rounded-md px-2 text-left text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-900"
+                className="flex min-h-10 w-full items-center rounded-md px-2 text-left text-muted-foreground hover:bg-zinc-50 dark:hover:bg-zinc-900"
             >
                 Start writing, or type / to choose a block
             </button>
@@ -419,7 +419,7 @@ function BlockList({
                                     setDragIndex(null);
                                     setDropTarget(null);
                                 }}
-                                className="flex size-7 cursor-grab items-center justify-center rounded text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 active:cursor-grabbing dark:hover:bg-zinc-800"
+                                className="flex size-7 cursor-grab items-center justify-center rounded text-muted-foreground hover:bg-zinc-100 hover:text-zinc-700 active:cursor-grabbing dark:hover:bg-zinc-800"
                             >
                                 <GripVertical className="size-4" />
                             </button>
@@ -493,7 +493,7 @@ function BlockList({
                                             }
                                         />
                                     ) : (
-                                        <p className="text-sm text-zinc-500">
+                                        <p className="text-sm text-muted-foreground">
                                             This block type can not be edited
                                             here.
                                         </p>
@@ -535,7 +535,7 @@ function BlockCard({
 
     return (
         <div className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
-            <div className="mb-2 flex items-center gap-1.5 text-xs font-medium tracking-wide text-zinc-500 uppercase">
+            <div className="mb-2 flex items-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 {Icon && <Icon className="size-3.5" />}
                 {definition?.label ?? type}
             </div>
@@ -568,7 +568,7 @@ function BlockMenu({
                 <button
                     type="button"
                     aria-label={`${label} block options`}
-                    className="flex size-7 items-center justify-center rounded text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800"
+                    className="flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800"
                 >
                     <MoreHorizontal className="size-4" />
                 </button>
