@@ -8,6 +8,11 @@ export type { FilterTab } from './filter-tabs';
 export { PageHeader } from './page-header';
 export { RowActions } from './row-actions';
 export type { RowAction } from './row-actions';
+export { SearchableSelect } from './searchable-select';
+export type {
+    SearchableOption,
+    SearchableSelectProps,
+} from './searchable-select';
 export { SectionCard } from './section-card';
 export { SiteDate } from './site-date';
 export { StatCard } from './stat-card';
