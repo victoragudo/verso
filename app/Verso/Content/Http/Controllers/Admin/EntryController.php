@@ -17,6 +17,7 @@ use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Revision;
 use App\Verso\Content\Models\Term;
 use App\Verso\Content\TaxonomyRegistry;
+use App\Verso\Core\Database\TextSearch;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Builder;
@@ -47,10 +48,10 @@ class EntryController extends Controller
             ->with('author:id,name')
             ->when($status === EntryStatus::Trash, fn (Builder $query) => $query->onlyTrashed())
             ->when($status !== null && $status !== EntryStatus::Trash, fn (Builder $query) => $query->where('status', $status))
-            ->when($search !== '', fn (Builder $query) => $query->where('title', 'like', '%'.$search.'%'))
+            ->when($search !== '', fn (Builder $query) => TextSearch::apply($query, ['title'], $search))
             ->when(
                 $contentType->hierarchical,
-                fn (Builder $query) => $query->orderBy('menu_order')->orderBy('title'),
+                fn (Builder $query) => $query->orderBy('menu_order')->orderBy('title')->orderBy('id'),
                 fn (Builder $query) => $query->latest('updated_at')->latest('id'),
             )
             ->paginate((int) config('verso.admin.per_page'))

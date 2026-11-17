@@ -7,6 +7,7 @@ use App\Verso\Content\ContentType;
 use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Content\Enums\EntryStatus;
 use App\Verso\Content\Policies\EntryPolicy;
+use App\Verso\Core\Database\JsonArray;
 use App\Verso\Core\Settings\Settings;
 use Carbon\CarbonInterface;
 use Database\Factories\EntryFactory;
@@ -74,8 +75,8 @@ class Entry extends Model
     {
         return [
             'status' => EntryStatus::class,
-            'blocks' => 'array',
-            'meta' => 'array',
+            'blocks' => JsonArray::class,
+            'meta' => JsonArray::class,
             'menu_order' => 'integer',
             'published_at' => 'datetime',
         ];

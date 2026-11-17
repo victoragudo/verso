@@ -135,6 +135,16 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 
 Order matters: `/` (home or front page), `/blog`, `/blog/{slug}`, `/category/{slug}`, `/tag/{slug}`, `/search`, `/feed`, `/sitemap.xml`, `/robots.txt`, then the catch-all `/{path}` for pages (nested slugs). The catch-all must be registered last by the Theme module.
 
+## Database portability
+
+Every query must work the same on SQLite, MySQL 8.4 and PostgreSQL 17. CI runs the full suite on all three (`.github/workflows/ci.yml`), and `scripts/test-databases.sh` does the same locally with Docker.
+
+- Text search: use `App\Verso\Core\Database\TextSearch::apply($query, ['title', 'excerpt'], $term)`, never `where(..., 'like', ...)`. It ignores case (Postgres `like` does not) and escapes `%` and `_`.
+- JSON columns that are edited (`entries.blocks`, `entries.meta`, `media.meta`) use the `App\Verso\Core\Database\JsonArray` cast. MySQL returns JSON object keys in its own order, and this cast does not count a new key order as a change. In tests, compare data read back from JSON columns with `toBeJsonData()`, not `toBe()`.
+- Text compare: MySQL ignores case by default. A column whose case matters (like `redirects.from_path`) needs a binary collation on MySQL.
+- Sorting: add `id` as the last sort key when you paginate by a value that is not unique (name, title, date).
+- Schema: no database-specific column types. Do not drop or rename tables that other tables reference inside tests.
+
 ## Admin design system
 
 The admin must look elegant and calm, in the style of the Cloudflare dashboard. Build it with shadcn/ui components from `resources/js/components/ui`.

@@ -33,6 +33,11 @@ expect()->extend('toBeOne', function () {
     return $this->toBe(1);
 });
 
+// Strict compare of arrays read from JSON columns. MySQL sorts object keys, so key order is ignored (list order is not).
+expect()->extend('toBeJsonData', function (array $expected) {
+    return expect(sortJsonKeys($this->value))->toBe(sortJsonKeys($expected));
+});
+
 /*
 |--------------------------------------------------------------------------
 | Functions
@@ -47,4 +52,20 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+// Sort the keys of every object in a decoded JSON value, keeping lists in their order.
+function sortJsonKeys(mixed $value): mixed
+{
+    if (! is_array($value)) {
+        return $value;
+    }
+
+    $value = array_map(sortJsonKeys(...), $value);
+
+    if (! array_is_list($value)) {
+        ksort($value);
+    }
+
+    return $value;
 }

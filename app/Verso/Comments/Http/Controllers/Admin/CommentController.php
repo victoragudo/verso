@@ -5,6 +5,7 @@ namespace App\Verso\Comments\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Verso\Comments\Enums\CommentStatus;
 use App\Verso\Comments\Models\Comment;
+use App\Verso\Core\Database\TextSearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -24,11 +25,7 @@ class CommentController extends Controller
         $comments = Comment::query()
             ->with('entry:id,type,title,slug,status,published_at,parent_id,deleted_at')
             ->when($status !== null, fn (Builder $query) => $query->withStatus($status), fn (Builder $query) => $query->active())
-            ->when($search !== '', fn (Builder $query) => $query->where(
-                fn (Builder $query) => $query->where('body', 'like', '%'.$search.'%')
-                    ->orWhere('author_name', 'like', '%'.$search.'%')
-                    ->orWhere('author_email', 'like', '%'.$search.'%'),
-            ))
+            ->when($search !== '', fn (Builder $query) => TextSearch::apply($query, ['body', 'author_name', 'author_email'], $search))
             ->latest()
             ->latest('id')
             ->paginate((int) config('verso.admin.per_page'))

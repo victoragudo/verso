@@ -24,6 +24,7 @@ class TermController extends Controller
         $terms = $this->query($taxonomy)
             ->when($request->has('parent'), fn (Builder $query) => $query->where('parent_id', $request->integer('parent')))
             ->orderBy('name')
+            ->orderBy('id')
             ->paginate($request->integer('per_page', (int) config('verso.api.per_page')))
             ->withQueryString();
 

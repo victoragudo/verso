@@ -4,6 +4,7 @@ namespace App\Verso\Users\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Verso\Core\Database\TextSearch;
 use App\Verso\Core\Enums\Role;
 use App\Verso\Users\Actions\ChangeUserRole;
 use App\Verso\Users\Actions\CreateUser;
@@ -103,9 +104,7 @@ class UserController extends Controller
             ->select('users.*')
             ->selectSub(DB::table('entries')->selectRaw('count(*)')->whereColumn('entries.author_id', 'users.id'), 'entries_count')
             ->when($role !== null, fn (Builder $query) => $query->where('role', $role))
-            ->when($search !== '', fn (Builder $query) => $query->where(
-                fn (Builder $query) => $query->where('name', 'like', '%'.$search.'%')->orWhere('email', 'like', '%'.$search.'%'),
-            ));
+            ->when($search !== '', fn (Builder $query) => TextSearch::apply($query, ['name', 'email'], $search));
     }
 
     /**

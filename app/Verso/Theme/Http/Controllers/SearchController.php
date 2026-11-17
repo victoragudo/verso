@@ -4,9 +4,9 @@ namespace App\Verso\Theme\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Verso\Content\Models\Entry;
+use App\Verso\Core\Database\TextSearch;
 use App\Verso\Theme\Support\EntryListing;
 use App\Verso\Theme\Support\ThemeResponse;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Str;
@@ -22,11 +22,7 @@ class SearchController extends Controller
         $entries = null;
 
         if ($searching) {
-            $like = '%'.addcslashes($search, '%_\\').'%';
-
-            $entries = $listing->paginate(Entry::query()->where(fn (Builder $query) => $query
-                ->where('title', 'like', $like)
-                ->orWhere('excerpt', 'like', $like)));
+            $entries = $listing->paginate(TextSearch::apply(Entry::query(), ['title', 'excerpt'], $search));
         }
 
         return $theme->view('search', [

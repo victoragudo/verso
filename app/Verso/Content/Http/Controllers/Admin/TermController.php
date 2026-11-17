@@ -9,6 +9,7 @@ use App\Verso\Content\Actions\UpdateTerm;
 use App\Verso\Content\Http\Requests\TermRequest;
 use App\Verso\Content\Models\Term;
 use App\Verso\Content\Taxonomy;
+use App\Verso\Core\Database\TextSearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,8 +29,9 @@ class TermController extends Controller
         $terms = Term::query()
             ->inTaxonomy($taxonomy->name)
             ->withCount('entries')
-            ->when($search !== '', fn (Builder $query) => $query->where('name', 'like', '%'.$search.'%'))
+            ->when($search !== '', fn (Builder $query) => TextSearch::apply($query, ['name'], $search))
             ->orderBy('name')
+            ->orderBy('id')
             ->paginate((int) config('verso.admin.per_page'))
             ->withQueryString()
             ->through(fn (Term $term): array => [

@@ -77,7 +77,7 @@ it('maps unknown custom post types to posts', function () {
     $recipe = importedEntry(30);
 
     expect($recipe->type)->toBe('post')
-        ->and($recipe->meta['wordpress'])->toBe(['id' => '30', 'type' => 'recipe', 'link' => 'https://harbourlight.example/recipes/grilled-sardines-with-peppers/']);
+        ->and($recipe->meta['wordpress'])->toBeJsonData(['id' => '30', 'type' => 'recipe', 'link' => 'https://harbourlight.example/recipes/grilled-sardines-with-peppers/']);
 });
 
 it('converts the post content into blocks', function () {
@@ -191,7 +191,7 @@ it('swaps image URLs in blocks for the downloaded files', function () {
 it('saves the featured image and warns when it is missing', function () {
     $report = runImport();
 
-    expect(importedEntry(10)->meta['featured_image'])->toBe([
+    expect(importedEntry(10)->meta['featured_image'])->toBeJsonData([
         'mediaId' => Media::query()->where('path', 'uploads/2024/03/tram-28-alfama.jpg')->value('id'),
         'src' => Storage::disk('public')->url('uploads/2024/03/tram-28-alfama.jpg'),
         'alt' => 'Yellow tram 28 on a steep street in Alfama',

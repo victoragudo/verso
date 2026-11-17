@@ -72,3 +72,15 @@ it('counts hits', function () {
     expect($redirect->hits)->toBe(2)
         ->and($redirect->fresh()->hits)->toBe(2);
 });
+
+it('matches paths with their exact case on every database', function () {
+    Redirect::point('/About-Us', '/about-us');
+    Redirect::point('/Shop', '/store');
+    Redirect::point('/shop', '/market');
+
+    expect(Redirect::findForPath('/about-us'))->toBeNull()
+        ->and(Redirect::findForPath('/About-Us')->to_path)->toBe('/about-us')
+        ->and(Redirect::findForPath('/Shop')->to_path)->toBe('/store')
+        ->and(Redirect::findForPath('/shop')->to_path)->toBe('/market')
+        ->and(Redirect::count())->toBe(3);
+});

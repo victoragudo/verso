@@ -34,6 +34,17 @@ it('filters terms by parent and paginates', function () {
         ->assertJsonPath('meta.total', 2);
 });
 
+it('pages through terms with the same name without repeating any', function () {
+    $ids = collect(['lisbon', 'lisbon-old-town', 'lisbon-food', 'lisbon-trams'])
+        ->map(fn (string $slug) => Term::factory()->create(['name' => 'Lisbon', 'slug' => $slug])->id);
+
+    $seen = collect([1, 2])->flatMap(fn (int $page) => $this->getJson('/api/v1/taxonomies/category/terms?per_page=2&page='.$page)
+        ->assertJsonCount(2, 'data')
+        ->json('data.*.id'));
+
+    expect($seen->all())->toBe($ids->all());
+});
+
 it('validates per_page', function () {
     $this->getJson('/api/v1/taxonomies/category/terms?per_page=5000')->assertJsonValidationErrors('per_page');
 });

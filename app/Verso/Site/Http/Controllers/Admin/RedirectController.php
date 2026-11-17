@@ -3,6 +3,7 @@
 namespace App\Verso\Site\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Verso\Core\Database\TextSearch;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Models\Redirect;
 use App\Verso\Site\Http\Requests\RedirectRequest;
@@ -27,9 +28,7 @@ class RedirectController extends Controller
         $sort = in_array($request->query('sort'), self::SORTS, true) ? (string) $request->query('sort') : self::SORTS[0];
 
         $redirects = Redirect::query()
-            ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query
-                ->where('from_path', 'like', '%'.$search.'%')
-                ->orWhere('to_path', 'like', '%'.$search.'%')))
+            ->when($search !== '', fn (Builder $query) => TextSearch::apply($query, ['from_path', 'to_path'], $search))
             ->when($sort === 'hits', fn (Builder $query) => $query->orderByDesc('hits')->orderBy('from_path'))
             ->when($sort === 'path', fn (Builder $query) => $query->orderBy('from_path'))
             ->when($sort === 'recent', fn (Builder $query) => $query->latest('id'))
