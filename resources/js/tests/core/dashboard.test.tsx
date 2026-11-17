@@ -52,3 +52,43 @@ describe('Dashboard notices', () => {
         ).toBeInTheDocument();
     });
 });
+
+describe('Dashboard grids', () => {
+    it('fits stats and panels to the width instead of fixed columns', () => {
+        render(
+            <Dashboard
+                stats={[
+                    {
+                        key: 'posts',
+                        label: 'Published posts',
+                        value: 42,
+                        href: '/admin/entries/post',
+                        icon: 'entries',
+                    },
+                ]}
+                panels={[
+                    {
+                        key: 'recent',
+                        label: 'Recent entries',
+                        icon: 'entries',
+                        items: [],
+                        emptyText: 'No entries yet.',
+                        href: null,
+                    },
+                ]}
+            />,
+        );
+
+        const stats = screen
+            .getByText('Published posts')
+            .closest('.auto-fit-grid');
+        const panels = screen
+            .getByText('Recent entries')
+            .closest('.auto-fit-grid');
+
+        expect(stats).not.toBeNull();
+        expect(panels).not.toBeNull();
+        expect(panels).not.toBe(stats);
+        expect(stats?.className).not.toMatch(/grid-cols-\d/);
+    });
+});
