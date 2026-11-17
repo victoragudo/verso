@@ -13,6 +13,7 @@ use App\Verso\Media\MediaServiceProvider;
 use App\Verso\Plugins\PluginsServiceProvider;
 use App\Verso\Shortcodes\ShortcodesServiceProvider;
 use App\Verso\Site\SiteServiceProvider;
+use App\Verso\System\SystemServiceProvider;
 use App\Verso\Theme\ThemeServiceProvider;
 use App\Verso\Updates\UpdatesServiceProvider;
 use App\Verso\Users\UsersServiceProvider;
@@ -34,4 +35,5 @@ return [
     ExtensionsServiceProvider::class,
     FieldsServiceProvider::class,
     UpdatesServiceProvider::class,
+    SystemServiceProvider::class,
 ];
