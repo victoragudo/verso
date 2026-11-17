@@ -290,8 +290,8 @@ function PopoverContent({
       className={cn(
         "bg-popover text-popover-foreground z-50 outline-none",
         asSheet
-          ? "fixed inset-x-0 bottom-0 max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-2xl border-t pb-[env(safe-area-inset-bottom)] shadow-lg animate-in fade-in-0 motion-safe:slide-in-from-bottom-8 duration-200 ease-out"
-          : "fixed rounded-lg border shadow-md animate-in fade-in-0 motion-safe:data-[side=bottom]:slide-in-from-top-1 motion-safe:data-[side=top]:slide-in-from-bottom-1 duration-[120ms] ease-out data-[side=bottom]:origin-top data-[side=top]:origin-bottom",
+          ? "fixed inset-x-0 bottom-0 transition-none max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-2xl border-t pb-[env(safe-area-inset-bottom)] shadow-lg animate-in fade-in-0 motion-safe:slide-in-from-bottom-8 duration-200 ease-out"
+          : "fixed rounded-lg border shadow-md transition-none animate-in fade-in-0 motion-safe:data-[side=bottom]:slide-in-from-top-1 motion-safe:data-[side=top]:slide-in-from-bottom-1 duration-[120ms] ease-out data-[side=bottom]:origin-top data-[side=top]:origin-bottom",
         className
       )}
     >
