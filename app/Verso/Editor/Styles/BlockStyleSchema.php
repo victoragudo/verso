@@ -2,10 +2,16 @@
 
 namespace App\Verso\Editor\Styles;
 
-// The style options every block can carry in attrs.style. Each option maps to one CSS property and one value kind.
+// The style options every block can carry in attrs.design ("style" is taken by the button look). Each option maps to one CSS property and one value kind.
 // A value is a plain value, or responsive: {"base": ..., "tablet": ..., "mobile": ...}.
 class BlockStyleSchema
 {
+    // Attr that holds the style options of a block.
+    public const ATTR = 'design';
+
+    // Attr that holds the admin only custom CSS of a block.
+    public const CUSTOM_CSS_ATTR = 'customCss';
+
     // Screen sizes a responsive value can name. "base" is every screen.
     public const DEVICES = ['base', 'tablet', 'mobile'];
 

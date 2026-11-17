@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Validator;
 
 function styledParagraph(array $style, ?string $customCss = null, string $id = 'p1'): array
 {
-    $attrs = ['style' => $style];
+    $attrs = ['design' => $style];
 
     if ($customCss !== null) {
         $attrs['customCss'] = $customCss;
@@ -53,7 +53,7 @@ it('rejects unknown options, unknown screen sizes and unsafe values', function (
 ]);
 
 it('compiles styles to one scoped class with media queries per screen size', function () {
-    $style = app(BlockStyleCompiler::class)->compile(['style' => [
+    $style = app(BlockStyleCompiler::class)->compile(['design' => [
         'spacing' => ['padding' => ['top' => ['base' => '3rem', 'tablet' => '2rem', 'mobile' => '1rem']]],
         'color' => ['background' => 'var:color.surface'],
         'visibility' => ['hidden' => ['mobile' => true]],
@@ -72,18 +72,18 @@ it('uses the breakpoints from the config', function () {
     config(['verso.editor.breakpoints' => ['tablet' => 900, 'mobile' => 480]]);
     app()->forgetInstance(BlockStyleCompiler::class);
 
-    $style = app(BlockStyleCompiler::class)->compile(['style' => ['size' => ['maxWidth' => ['tablet' => '720px', 'mobile' => '100%']]]]);
+    $style = app(BlockStyleCompiler::class)->compile(['design' => ['size' => ['maxWidth' => ['tablet' => '720px', 'mobile' => '100%']]]]);
 
     expect($style?->css)->toContain('@media (max-width:900px)')->toContain('@media (max-width:480px)');
 });
 
 it('gives the same class to the same styles and nothing to blocks without styles', function () {
     $compiler = app(BlockStyleCompiler::class);
-    $attrs = ['style' => ['border' => ['width' => '1px', 'color' => '#d9d2c5']]];
+    $attrs = ['design' => ['border' => ['width' => '1px', 'color' => '#d9d2c5']]];
 
     expect($compiler->compile($attrs)?->class)->toBe($compiler->compile($attrs)?->class)
         ->and($compiler->compile([]))->toBeNull()
-        ->and($compiler->compile(['style' => ['size' => ['width' => 'calc(100% + 9px)']]]))->toBeNull();
+        ->and($compiler->compile(['design' => ['size' => ['width' => 'calc(100% + 9px)']]]))->toBeNull();
 });
 
 it('keeps only safe declarations of custom css', function () {
@@ -112,7 +112,7 @@ it('adds the class to the first tag of the block and prints the rules once', fun
 
 it('joins the style class with a class the block already has', function () {
     $html = app(BlockRenderer::class)->render([[
-        'id' => 's1', 'type' => 'section', 'attrs' => ['tag' => 'header', 'label' => 'Site header', 'style' => ['layout' => ['display' => 'flex', 'justify' => 'between']]],
+        'id' => 's1', 'type' => 'section', 'attrs' => ['tag' => 'header', 'label' => 'Site header', 'design' => ['layout' => ['display' => 'flex', 'justify' => 'between']]],
         'children' => [['id' => 'p1', 'type' => 'paragraph', 'content' => 'Kvarnholmen Bakery']],
     ]]);
 
@@ -137,6 +137,13 @@ it('validates block styles when blocks are saved', function () {
 
     expect(blocksAreValid([styledParagraph(['spacing' => ['margin' => ['top' => '2rem']]])], $author))->toBeTrue()
         ->and(blocksAreValid([styledParagraph(['spacing' => ['margin' => ['top' => 'expression(alert(1))']]])], $author))->toBeFalse();
+});
+
+it('keeps the button look in its own style attr', function () {
+    $button = ['id' => 'b1', 'type' => 'button', 'attrs' => ['url' => '/menu', 'label' => 'See the menu', 'style' => 'outline', 'design' => ['spacing' => ['margin' => ['top' => '1rem']]]]];
+
+    expect(blocksAreValid([$button], User::factory()->author()->create()))->toBeTrue()
+        ->and(app(BlockRenderer::class)->render([$button]))->toContain('verso-button--outline')->toMatch('/<div class="verso-buttons vs-[a-f0-9]+">/');
 });
 
 it('lets only admins add custom css', function () {

@@ -2,7 +2,7 @@
 
 namespace App\Verso\Editor\Styles;
 
-// Turns attrs.style (and the admin only attrs.customCss) of a block into one scoped CSS class.
+// Turns attrs.design (and the admin only attrs.customCss) of a block into one scoped CSS class.
 // Same styles give the same class, so a page prints each rule once. No style attributes are written.
 class BlockStyleCompiler
 {
@@ -28,9 +28,9 @@ class BlockStyleCompiler
      */
     public function compile(array $attrs): ?CompiledStyle
     {
-        $style = is_array($attrs['style'] ?? null) ? $attrs['style'] : [];
+        $style = is_array($attrs[BlockStyleSchema::ATTR] ?? null) ? $attrs[BlockStyleSchema::ATTR] : [];
         $declarations = $this->declarations($style);
-        $custom = $this->sanitizeCustomCss($attrs['customCss'] ?? null);
+        $custom = $this->sanitizeCustomCss($attrs[BlockStyleSchema::CUSTOM_CSS_ATTR] ?? null);
 
         if ($custom !== '') {
             $declarations['base'][] = $custom;

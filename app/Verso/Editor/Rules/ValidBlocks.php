@@ -165,13 +165,15 @@ class ValidBlocks implements ValidationRule
             return 'the attrs must be an object.';
         }
 
-        $styleError = $this->styleError($block, $attrs);
+        $rules = $type->rules();
+        $shared = array_values(array_diff([BlockStyleSchema::ATTR, BlockStyleSchema::CUSTOM_CSS_ATTR], array_keys($rules)));
+        $styleError = $this->styleError($block, Arr::only($attrs, $shared));
 
         if ($styleError !== null) {
             return $styleError;
         }
 
-        $validator = Validator::make(Arr::except($attrs, ['style', 'customCss']), $type->rules());
+        $validator = Validator::make(Arr::except($attrs, $shared), $rules);
 
         return $validator->fails() ? lcfirst((string) $validator->errors()->first()) : null;
     }
@@ -227,26 +229,28 @@ class ValidBlocks implements ValidationRule
         return $this->storedById;
     }
 
-    // Every block may carry attrs.style. Custom CSS needs its own capability.
+    // Every block may carry attrs.design, unless it uses that name for its own field. Custom CSS needs its own capability.
     /**
      * @param  array<mixed>  $block
      * @param  array<mixed>  $attrs
      */
     protected function styleError(array $block, array $attrs): ?string
     {
-        if (array_key_exists('style', $attrs)) {
-            $errors = app(BlockStyleSchema::class)->errors($attrs['style']);
+        if (array_key_exists(BlockStyleSchema::ATTR, $attrs)) {
+            $errors = app(BlockStyleSchema::class)->errors($attrs[BlockStyleSchema::ATTR]);
 
             if ($errors !== []) {
-                return 'style '.$errors[0];
+                return 'design '.$errors[0];
             }
         }
 
-        if (! array_key_exists('customCss', $attrs)) {
+        $customCss = $attrs[BlockStyleSchema::CUSTOM_CSS_ATTR] ?? null;
+
+        if (! array_key_exists(BlockStyleSchema::CUSTOM_CSS_ATTR, $attrs)) {
             return null;
         }
 
-        if (! is_string($attrs['customCss']) || mb_strlen($attrs['customCss']) > (int) config('verso.editor.custom_css_max')) {
+        if (! is_string($customCss) || mb_strlen($customCss) > (int) config('verso.editor.custom_css_max')) {
             return 'the custom CSS must be a short text.';
         }
 
