@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Core\Support\SiteTime;
+use App\Verso\Plugins\Slots\AdminSlotRegistry;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -49,6 +50,7 @@ class HandleInertiaRequests extends Middleware
                 : (string) (app(Settings::class)->get('site.name') ?? config('app.name')),
             'siteTimezone' => fn (): string => app(SiteTime::class)->timezone(),
             'versoNav' => fn (): array => AdminNav::forUser($request->user()),
+            'versoSlots' => fn (): array => app(AdminSlotRegistry::class)->forRequest($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

@@ -15,6 +15,9 @@ use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Support\SiteTime;
+use App\Verso\Plugins\Slots\AdminSlot;
+use App\Verso\Plugins\Slots\AdminSlotRegistry;
+use App\Verso\Plugins\Slots\SlotItem;
 use App\Verso\Site\Actions\SyncMenuItems;
 use App\Verso\Site\Events\SiteSettingsUpdated;
 use App\Verso\Site\Listeners\InvalidateSitemap;
@@ -81,6 +84,14 @@ class SiteServiceProvider extends ServiceProvider
 
         $this->registerMenuCacheInvalidation();
         $this->registerAdminNav();
+
+        // The SEO card of the entry editor (component "site.seo"), after plugin panels.
+        $this->app->make(AdminSlotRegistry::class)->add(new SlotItem(
+            slot: AdminSlot::EntrySidebar,
+            key: 'seo',
+            component: 'site.seo',
+            order: 50,
+        ));
     }
 
     // Menus show entry and term titles and URLs, and the front page setting changes a URL.

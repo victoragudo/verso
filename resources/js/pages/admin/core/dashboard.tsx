@@ -1,4 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
+import { Slot, useSlotItems } from '@/components/verso/slots';
 import {
     EmptyState,
     PageHeader,
@@ -19,6 +20,7 @@ type Props = {
 export default function Dashboard({ stats, panels }: Props) {
     const { auth, siteName } = usePage().props;
     const firstName = auth.user?.name.split(' ')[0];
+    const widgets = useSlotItems('dashboard-widgets');
 
     return (
         <>
@@ -51,15 +53,23 @@ export default function Dashboard({ stats, panels }: Props) {
                 </div>
             )}
 
-            {stats.length === 0 && panels.length === 0 && (
-                <SectionCard>
-                    <EmptyState
-                        icon="dashboard"
-                        title="Nothing to show yet"
-                        description="Numbers and lists from your site will appear here."
-                    />
-                </SectionCard>
+            {widgets.length > 0 && (
+                <div className="mt-6 grid gap-4 lg:grid-cols-2">
+                    <Slot name="dashboard-widgets" context={{}} />
+                </div>
             )}
+
+            {stats.length === 0 &&
+                panels.length === 0 &&
+                widgets.length === 0 && (
+                    <SectionCard>
+                        <EmptyState
+                            icon="dashboard"
+                            title="Nothing to show yet"
+                            description="Numbers and lists from your site will appear here."
+                        />
+                    </SectionCard>
+                )}
         </>
     );
 }

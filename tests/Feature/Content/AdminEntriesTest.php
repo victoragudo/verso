@@ -5,7 +5,9 @@ use App\Verso\Content\Enums\EntryStatus;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Revision;
 use App\Verso\Content\Models\Term;
+use App\Verso\Plugins\Slots\AdminSlot;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Support\SharedSlots;
 
 beforeEach(function () {
     $this->editor = User::factory()->editor()->create(['name' => 'Marta Gil']);
@@ -303,17 +305,17 @@ describe('edit and update', function () {
     it('opens comments on new entries when the config says so', function (bool $default) {
         config(['verso.comments.open_by_default' => $default]);
 
-        $this->actingAs($this->editor)
-            ->get(route('admin.entries.create', 'post'))
-            ->assertInertia(fn (Assert $page) => $page->where('commentsOpen', $default));
+        $response = $this->actingAs($this->editor)->get(route('admin.entries.create', 'post'));
+
+        expect(SharedSlots::item($response, AdminSlot::EntryPublish, 'comments')['props'])->toBe(['open' => $default]);
     })->with([true, false]);
 
     it('shows and saves the comments switch of an entry', function () {
         $entry = Entry::factory()->by($this->editor)->create(['title' => 'Our Favourite Bakeries in Braga', 'meta' => ['comments_open' => false]]);
 
-        $this->actingAs($this->editor)
-            ->get(route('admin.entries.edit', ['contentType' => 'post', 'entry' => $entry->id]))
-            ->assertInertia(fn (Assert $page) => $page->where('commentsOpen', false));
+        $response = $this->actingAs($this->editor)->get(route('admin.entries.edit', ['contentType' => 'post', 'entry' => $entry->id]));
+
+        expect(SharedSlots::item($response, AdminSlot::EntryPublish, 'comments')['props'])->toBe(['open' => false]);
 
         $this->actingAs($this->editor)
             ->put(route('admin.entries.update', ['contentType' => 'post', 'entry' => $entry->id]), [

@@ -17,9 +17,13 @@ use App\Verso\Plugins\Contracts\Filter;
 use App\Verso\Plugins\Contracts\PluginBlock;
 use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
 use App\Verso\Plugins\Support\PluginConfig;
+use App\Verso\Plugins\Filters\PublicRoutesFilter;
+use App\Verso\Plugins\Slots\AdminSlotRegistry;
+use App\Verso\Plugins\Slots\SlotItem;
 use App\Verso\Plugins\Support\PluginMigrator;
 use App\Verso\Theme\ThemeManager;
 use Closure;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use LogicException;
@@ -72,6 +76,12 @@ abstract class PluginServiceProvider extends ServiceProvider
         $this->app->make(EntryPanelRegistry::class)->register($panel);
     }
 
+    // Adds a React component to an admin screen. The plugin registers the component in resources/js/index.tsx.
+    protected function addAdminSlot(SlotItem $item): void
+    {
+        $this->app->make(AdminSlotRegistry::class)->add($item);
+    }
+
     /**
      * @param  class-string<Filter>  $filter
      */
@@ -100,6 +110,20 @@ abstract class PluginServiceProvider extends ServiceProvider
     protected function addNavItem(NavItem $item): void
     {
         $this->app->booted(fn () => AdminNav::add($item));
+    }
+
+    /**
+     * Add public routes before the theme routes, with the public middleware. Gets the Router.
+     *
+     * @param  Closure(Router): void  $routes
+     */
+    protected function addPublicRoutes(Closure $routes): void
+    {
+        $this->addFilter(PublicRoutesFilter::class, function (Router $router) use ($routes): Router {
+            $routes($router);
+
+            return $router;
+        });
     }
 
     // Load a route file of the plugin inside the admin area.

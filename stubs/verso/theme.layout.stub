@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', config('app.name'))</title>
     @stack('head')
+    <x-verso-head />
 </head>
-<body class="theme-{{ slug }}">
+<body class="{{ trim('theme-{{ slug }} '.($bodyClass ?? '')) }}">
     <header>
         <a href="{{ url('/') }}">{{ config('app.name') }}</a>
     </header>

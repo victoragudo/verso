@@ -115,6 +115,8 @@
     "include": [
         "resources/js/**/*.ts",
         "resources/js/**/*.d.ts",
-        "resources/js/**/*.tsx"
+        "resources/js/**/*.tsx",
+        "plugins/*/resources/js/**/*.ts",
+        "plugins/*/resources/js/**/*.tsx"
     ]
 }

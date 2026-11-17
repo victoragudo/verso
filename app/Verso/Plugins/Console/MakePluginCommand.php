@@ -5,7 +5,7 @@ namespace App\Verso\Plugins\Console;
 use App\Verso\Plugins\PluginManifest;
 use Illuminate\Support\Str;
 
-// Creates a new plugin folder with a manifest, a service provider and a readme.
+// Creates a new plugin folder with a manifest, a service provider, an admin script and a readme.
 class MakePluginCommand extends StubCommand
 {
     protected $signature = 'verso:make-plugin
@@ -43,6 +43,7 @@ class MakePluginCommand extends StubCommand
 
         $written = $this->writeFile($folder.'/verso.json', $this->renderStub('plugin.manifest', $replacements))
             && $this->writeFile($folder."/src/{$class}ServiceProvider.php", $this->renderStub('plugin.provider', $replacements))
+            && $this->writeFile($folder.'/resources/js/index.tsx', $this->renderStub('plugin.js', $replacements))
             && $this->writeFile($folder.'/README.md', $this->renderStub('plugin.readme', $replacements));
 
         if (! $written) {

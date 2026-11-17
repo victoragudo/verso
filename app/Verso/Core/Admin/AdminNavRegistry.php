@@ -3,6 +3,7 @@
 namespace App\Verso\Core\Admin;
 
 use App\Models\User;
+use App\Verso\Plugins\Filters\AdminNavFilter;
 
 // Keeps the list of admin sidebar items that modules register.
 class AdminNavRegistry
@@ -41,14 +42,17 @@ class AdminNavRegistry
     }
 
     /**
-     * The items this user can see, ready for the UI.
+     * The items this user can see, ready for the UI. Plugins can change them with the AdminNavFilter.
      *
      * @return list<array{key: string, label: string, href: string, icon: string, group: string}>
      */
     public function forUser(?User $user): array
     {
-        $visible = array_filter($this->all(), fn (NavItem $item): bool => $item->visibleTo($user));
+        $visible = AdminNavFilter::apply(
+            array_values(array_filter($this->all(), fn (NavItem $item): bool => $item->visibleTo($user))),
+            $user,
+        );
 
-        return array_values(array_map(fn (NavItem $item): array => $item->toArray(), $visible));
+        return array_map(fn (NavItem $item): array => $item->toArray(), $visible);
     }
 }

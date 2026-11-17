@@ -1,8 +1,8 @@
-import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import type { Editor } from '@tiptap/react';
 import { ExternalLink, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import type { FormEvent } from 'react';
+import { Fragment, useMemo, useState } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -22,7 +22,13 @@ import {
 } from '@/components/verso/content/plugin-panel';
 import { EntryStatusBadge } from '@/components/verso/content/status-badge';
 import { BlockEditor } from '@/components/verso/editor/block-editor';
-import { SeoPanel, seoFromMeta } from '@/components/verso/site/seo-panel';
+import {
+    Slot,
+    SlotItemView,
+    slotComponentOptions,
+    useSlotItems,
+} from '@/components/verso/slots';
+import type { EntryEditorContext, SlotItem } from '@/components/verso/slots';
 import {
     DateTimePicker,
     PageHeader,
@@ -30,13 +36,6 @@ import {
     SectionCard,
 } from '@/components/verso/ui';
 import { useSiteDates } from '@/hooks/use-site-dates';
-import { AssistantPanel } from '@/pages/admin/plugins/ai-assistant/components/assistant-panel';
-import type { AssistantApply } from '@/pages/admin/plugins/ai-assistant/components/assistant-panel';
-import {
-    isEmptyContent,
-    withImageAlt,
-} from '@/pages/admin/plugins/ai-assistant/block-helpers';
-import type { AiAssistantProps } from '@/pages/admin/plugins/ai-assistant/types';
 import {
     create,
     destroy,
@@ -66,7 +65,6 @@ type Props = {
     parents: { id: number; title: string; parent_id: number | null }[];
     statuses: { value: EntryStatus; label: string }[];
     revisions: RevisionSummary[];
-    commentsOpen: boolean;
     pluginBlocks: PluginBlockDefinition[];
     pluginPanels?: PluginEntryPanel[];
     can: { publish: boolean; delete: boolean };
@@ -86,6 +84,36 @@ type EntryForm = {
 const NO_PARENT = 'none';
 const FORM_ID = 'entry-form';
 
+// Places of the core cards in the side panel. Cards from the entry-sidebar slot sit between them by order.
+const SIDEBAR_ORDER = {
+    publish: 0,
+    attributes: 20,
+    taxonomies: 30,
+    panels: 40,
+    revisions: 100,
+};
+
+type SidebarSection = { key: string; order: number; node: ReactNode };
+
+// The entry meta with the values that slot components add when the editor opens.
+function initialMeta(
+    meta: Record<string, unknown> | undefined,
+    items: SlotItem[],
+): Record<string, unknown> {
+    const base = { ...meta };
+
+    return items.reduce(
+        (current, item) => ({
+            ...current,
+            ...slotComponentOptions(item.component).initialMeta?.(
+                base,
+                item.props,
+            ),
+        }),
+        base,
+    );
+}
+
 // Creates or edits one entry: content, status, terms, parent and revisions.
 export default function EntryEdit({
     contentType,
@@ -94,7 +122,6 @@ export default function EntryEdit({
     parents,
     statuses,
     revisions,
-    commentsOpen: initialCommentsOpen,
     pluginBlocks,
     pluginPanels = [],
     can,
@@ -121,8 +148,16 @@ export default function EntryEdit({
     // Blocks live outside useForm because their attrs are free-form JSON.
     const [blocks, setBlocks] = useState<Block[]>(entry?.blocks ?? []);
     const blockError = (errors as Record<string, string | undefined>).blocks;
-    const [seo, setSeo] = useState(() => seoFromMeta(entry?.meta));
-    const [commentsOpen, setCommentsOpen] = useState(initialCommentsOpen);
+    const sidebarItems = useSlotItems('entry-sidebar');
+    const publishItems = useSlotItems('entry-publish');
+    const toolbarItems = useSlotItems('entry-toolbar');
+    const [meta, setMetaState] = useState(() =>
+        initialMeta(entry?.meta, [
+            ...sidebarItems,
+            ...publishItems,
+            ...toolbarItems,
+        ]),
+    );
     const parentOptions = useMemo(
         () => [
             { value: NO_PARENT, label: 'No parent' },
@@ -136,44 +171,42 @@ export default function EntryEdit({
     const [panelValues, setPanelValues] = useState(() =>
         panelValuesFromMeta(pluginPanels, entry?.meta),
     );
-    // Shared by the AI Assistant plugin when it is on and the user may use it.
-    const aiAssistant = usePage().props.aiAssistant as
-        | AiAssistantProps
-        | null
-        | undefined;
     const [activeEditor, setActiveEditor] = useState<Editor | null>(null);
     // A new key remounts the block editor so it shows blocks replaced from outside.
     const [editorVersion, setEditorVersion] = useState(0);
 
-    const applyAssistant: AssistantApply = {
-        outline: (outline) =>
-            setBlocks((current) =>
-                isEmptyContent(current) ? outline : [...current, ...outline],
-            ),
-        excerpt: (excerpt) => setData('excerpt', excerpt),
-        seo: (suggestion) =>
-            setSeo((current) => ({
-                ...current,
-                title: suggestion.title,
-                description: suggestion.description,
-            })),
-        imageAlt: (mediaId, alt) =>
-            setBlocks((current) => withImageAlt(current, mediaId, alt)),
-        translation: (result) => {
-            setData('title', result.title);
-            setBlocks(result.blocks);
+    const updateMeta = (key: string, update: (current: unknown) => unknown) =>
+        setMetaState((current) => ({
+            ...current,
+            [key]: update(current[key]),
+        }));
+
+    // Everything slot components can read and change in the editor.
+    const editorContext: EntryEditorContext = {
+        entry,
+        contentType,
+        title: data.title,
+        setTitle: (value) => setData('title', value),
+        excerpt: data.excerpt,
+        setExcerpt: (value) => setData('excerpt', value),
+        blocks,
+        setBlocks,
+        replaceBlocks: (value) => {
+            setBlocks(value);
             setEditorVersion((version) => version + 1);
         },
+        meta,
+        setMeta: (key, value) => updateMeta(key, () => value),
+        updateMeta,
+        activeEditor,
     };
 
     form.transform((values) => ({
         ...values,
         blocks,
         meta: {
-            ...entry?.meta,
+            ...meta,
             ...panelValues,
-            seo,
-            comments_open: commentsOpen,
         },
         published_at: fromLocalInput(values.published_at),
         parent_id:
@@ -201,6 +234,270 @@ export default function EntryEdit({
                 : current.filter((value) => value !== id),
         });
     };
+
+    const sidebar: SidebarSection[] = [
+        {
+            key: 'publish',
+            order: SIDEBAR_ORDER.publish,
+            node: (
+                <SectionCard
+                    title="Publish"
+                    actions={
+                        entry && <EntryStatusBadge status={entry.status} />
+                    }
+                    contentClassName="grid gap-4"
+                    footer={
+                        <>
+                            {entry && can.delete && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    className="mr-auto text-destructive-foreground"
+                                    onClick={() =>
+                                        router.delete(
+                                            destroy.url({
+                                                contentType: type,
+                                                entry: entry.id,
+                                            }),
+                                        )
+                                    }
+                                >
+                                    <Trash2 />
+                                    Move to trash
+                                </Button>
+                            )}
+                            <Button
+                                type="submit"
+                                size="sm"
+                                disabled={processing}
+                            >
+                                {entry ? 'Save' : 'Create'}
+                            </Button>
+                        </>
+                    }
+                >
+                    <div className="grid gap-2">
+                        <Label htmlFor="status">Status</Label>
+                        <Select
+                            value={data.status}
+                            onValueChange={(value) =>
+                                setData('status', value as EntryStatus)
+                            }
+                        >
+                            <SelectTrigger id="status" className="w-full">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {statuses.map((status) => (
+                                    <SelectItem
+                                        key={status.value}
+                                        value={status.value}
+                                    >
+                                        {status.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        {!can.publish && (
+                            <p className="text-xs text-muted-foreground">
+                                An editor will review and publish it.
+                            </p>
+                        )}
+                        <InputError message={errors.status} />
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="published_at">Publish date</Label>
+                        <DateTimePicker
+                            id="published_at"
+                            value={data.published_at}
+                            onChange={(value) => setData('published_at', value)}
+                            placeholder="Not set"
+                            min={
+                                data.status === 'scheduled'
+                                    ? toLocalInput(new Date().toISOString())
+                                    : undefined
+                            }
+                            aria-invalid={Boolean(errors.published_at)}
+                        />
+                        <p className="text-xs text-muted-foreground">
+                            Time zone: {timeZone}
+                        </p>
+                        <InputError message={errors.published_at} />
+                    </div>
+                    <Slot name="entry-publish" context={editorContext} />
+                </SectionCard>
+            ),
+        },
+        {
+            key: 'attributes',
+            order: SIDEBAR_ORDER.attributes,
+            node: contentType.hierarchical && (
+                <SectionCard
+                    title="Page attributes"
+                    icon="pages"
+                    contentClassName="grid gap-4"
+                >
+                    <div className="grid gap-2">
+                        <Label htmlFor="parent_id">Parent</Label>
+                        <SearchableSelect
+                            id="parent_id"
+                            value={data.parent_id}
+                            onValueChange={(value) =>
+                                setData('parent_id', value)
+                            }
+                            options={parentOptions}
+                            searchPlaceholder="Search pages"
+                            emptyText="No page matches."
+                            aria-invalid={Boolean(errors.parent_id)}
+                            className="w-full"
+                        />
+                        <InputError message={errors.parent_id} />
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="menu_order">Order</Label>
+                        <Input
+                            id="menu_order"
+                            type="number"
+                            value={data.menu_order}
+                            onChange={(event) =>
+                                setData(
+                                    'menu_order',
+                                    Number(event.target.value),
+                                )
+                            }
+                        />
+                    </div>
+                </SectionCard>
+            ),
+        },
+        {
+            key: 'taxonomies',
+            order: SIDEBAR_ORDER.taxonomies,
+            node: taxonomies.map((taxonomy) => (
+                <SectionCard
+                    key={taxonomy.name}
+                    title={taxonomy.pluralLabel}
+                    icon={taxonomy.icon}
+                    actions={
+                        termCount(taxonomy.name) > 0 && (
+                            <span className="text-xs text-muted-foreground tabular-nums">
+                                {termCount(taxonomy.name)} selected
+                            </span>
+                        )
+                    }
+                    contentClassName="max-h-64 overflow-y-auto overscroll-contain px-2 py-2 sm:px-2"
+                >
+                    {taxonomy.terms.length === 0 ? (
+                        <p className="px-2 py-2 text-sm text-muted-foreground">
+                            No {taxonomy.pluralLabel.toLowerCase()} yet.
+                        </p>
+                    ) : (
+                        <ul>
+                            {taxonomy.terms.map((term) => (
+                                <li key={term.id}>
+                                    <label className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-md px-2 text-sm hover:bg-muted/60 md:min-h-8">
+                                        <Checkbox
+                                            checked={(
+                                                data.terms[taxonomy.name] ?? []
+                                            ).includes(term.id)}
+                                            onCheckedChange={(checked) =>
+                                                toggleTerm(
+                                                    taxonomy.name,
+                                                    term.id,
+                                                    checked === true,
+                                                )
+                                            }
+                                        />
+                                        <span className="truncate">
+                                            {term.name}
+                                        </span>
+                                    </label>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </SectionCard>
+            )),
+        },
+        {
+            key: 'panels',
+            order: SIDEBAR_ORDER.panels,
+            node: pluginPanels.map((panel) => (
+                <PluginPanel
+                    key={panel.key}
+                    panel={panel}
+                    value={panelValues[panel.key] ?? {}}
+                    onChange={(value) =>
+                        setPanelValues((current) => ({
+                            ...current,
+                            [panel.key]: value,
+                        }))
+                    }
+                />
+            )),
+        },
+        {
+            key: 'revisions',
+            order: SIDEBAR_ORDER.revisions,
+            node: entry && (
+                <SectionCard
+                    title="Revisions"
+                    icon="entries"
+                    contentClassName="p-0 sm:p-0"
+                >
+                    {revisions.length === 0 ? (
+                        <p className="px-4 py-4 text-sm text-muted-foreground sm:px-5">
+                            No revisions yet.
+                        </p>
+                    ) : (
+                        <ul className="divide-y">
+                            {revisions.map((revision) => (
+                                <li
+                                    key={revision.id}
+                                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm sm:px-5"
+                                >
+                                    <div className="min-w-0">
+                                        <p className="truncate text-foreground">
+                                            {revision.title}
+                                        </p>
+                                        <p className="text-xs text-muted-foreground tabular-nums">
+                                            {formatDate(revision.created_at)}
+                                            {revision.author &&
+                                                ` by ${revision.author}`}
+                                        </p>
+                                    </div>
+                                    <Button variant="outline" size="sm" asChild>
+                                        <Link
+                                            href={restoreRevision({
+                                                contentType: type,
+                                                entry: entry.id,
+                                                revision: revision.id,
+                                            })}
+                                            as="button"
+                                            preserveScroll
+                                        >
+                                            Restore
+                                        </Link>
+                                    </Button>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </SectionCard>
+            ),
+        },
+        ...sidebarItems.map((item) => ({
+            key: `slot-${item.key}`,
+            order: item.order,
+            node: (
+                <SlotItemView<'entry-sidebar'>
+                    item={item}
+                    context={editorContext}
+                />
+            ),
+        })),
+    ].sort((first, second) => first.order - second.order);
 
     const label = contentType.label.toLowerCase();
     const title = entry ? `Edit ${label}` : `New ${label}`;
@@ -231,6 +528,7 @@ export default function EntryEdit({
                                 </a>
                             </Button>
                         )}
+                        <Slot name="entry-toolbar" context={editorContext} />
                         <Button
                             type="submit"
                             form={FORM_ID}
@@ -304,277 +602,9 @@ export default function EntryEdit({
                 </SectionCard>
 
                 <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
-                    <SectionCard
-                        title="Publish"
-                        actions={
-                            entry && <EntryStatusBadge status={entry.status} />
-                        }
-                        contentClassName="grid gap-4"
-                        footer={
-                            <>
-                                {entry && can.delete && (
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="sm"
-                                        className="mr-auto text-destructive-foreground"
-                                        onClick={() =>
-                                            router.delete(
-                                                destroy.url({
-                                                    contentType: type,
-                                                    entry: entry.id,
-                                                }),
-                                            )
-                                        }
-                                    >
-                                        <Trash2 />
-                                        Move to trash
-                                    </Button>
-                                )}
-                                <Button
-                                    type="submit"
-                                    size="sm"
-                                    disabled={processing}
-                                >
-                                    {entry ? 'Save' : 'Create'}
-                                </Button>
-                            </>
-                        }
-                    >
-                        <div className="grid gap-2">
-                            <Label htmlFor="status">Status</Label>
-                            <Select
-                                value={data.status}
-                                onValueChange={(value) =>
-                                    setData('status', value as EntryStatus)
-                                }
-                            >
-                                <SelectTrigger id="status" className="w-full">
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {statuses.map((status) => (
-                                        <SelectItem
-                                            key={status.value}
-                                            value={status.value}
-                                        >
-                                            {status.label}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                            {!can.publish && (
-                                <p className="text-xs text-muted-foreground">
-                                    An editor will review and publish it.
-                                </p>
-                            )}
-                            <InputError message={errors.status} />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="published_at">Publish date</Label>
-                            <DateTimePicker
-                                id="published_at"
-                                value={data.published_at}
-                                onChange={(value) =>
-                                    setData('published_at', value)
-                                }
-                                placeholder="Not set"
-                                min={
-                                    data.status === 'scheduled'
-                                        ? toLocalInput(new Date().toISOString())
-                                        : undefined
-                                }
-                                aria-invalid={Boolean(errors.published_at)}
-                            />
-                            <p className="text-xs text-muted-foreground">
-                                Time zone: {timeZone}
-                            </p>
-                            <InputError message={errors.published_at} />
-                        </div>
-                        <label className="flex min-h-10 items-center gap-2.5 text-sm md:min-h-8">
-                            <Checkbox
-                                checked={commentsOpen}
-                                onCheckedChange={(checked) =>
-                                    setCommentsOpen(checked === true)
-                                }
-                            />
-                            Allow comments
-                        </label>
-                    </SectionCard>
-
-                    {aiAssistant && (
-                        <AssistantPanel
-                            config={aiAssistant}
-                            title={data.title}
-                            blocks={blocks}
-                            editor={activeEditor}
-                            apply={applyAssistant}
-                        />
-                    )}
-
-                    {contentType.hierarchical && (
-                        <SectionCard
-                            title="Page attributes"
-                            icon="pages"
-                            contentClassName="grid gap-4"
-                        >
-                            <div className="grid gap-2">
-                                <Label htmlFor="parent_id">Parent</Label>
-                                <SearchableSelect
-                                    id="parent_id"
-                                    value={data.parent_id}
-                                    onValueChange={(value) =>
-                                        setData('parent_id', value)
-                                    }
-                                    options={parentOptions}
-                                    searchPlaceholder="Search pages"
-                                    emptyText="No page matches."
-                                    aria-invalid={Boolean(errors.parent_id)}
-                                    className="w-full"
-                                />
-                                <InputError message={errors.parent_id} />
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="menu_order">Order</Label>
-                                <Input
-                                    id="menu_order"
-                                    type="number"
-                                    value={data.menu_order}
-                                    onChange={(event) =>
-                                        setData(
-                                            'menu_order',
-                                            Number(event.target.value),
-                                        )
-                                    }
-                                />
-                            </div>
-                        </SectionCard>
-                    )}
-
-                    {taxonomies.map((taxonomy) => (
-                        <SectionCard
-                            key={taxonomy.name}
-                            title={taxonomy.pluralLabel}
-                            icon={taxonomy.icon}
-                            actions={
-                                termCount(taxonomy.name) > 0 && (
-                                    <span className="text-xs text-muted-foreground tabular-nums">
-                                        {termCount(taxonomy.name)} selected
-                                    </span>
-                                )
-                            }
-                            contentClassName="max-h-64 overflow-y-auto overscroll-contain px-2 py-2 sm:px-2"
-                        >
-                            {taxonomy.terms.length === 0 ? (
-                                <p className="px-2 py-2 text-sm text-muted-foreground">
-                                    No {taxonomy.pluralLabel.toLowerCase()} yet.
-                                </p>
-                            ) : (
-                                <ul>
-                                    {taxonomy.terms.map((term) => (
-                                        <li key={term.id}>
-                                            <label className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-md px-2 text-sm hover:bg-muted/60 md:min-h-8">
-                                                <Checkbox
-                                                    checked={(
-                                                        data.terms[
-                                                            taxonomy.name
-                                                        ] ?? []
-                                                    ).includes(term.id)}
-                                                    onCheckedChange={(
-                                                        checked,
-                                                    ) =>
-                                                        toggleTerm(
-                                                            taxonomy.name,
-                                                            term.id,
-                                                            checked === true,
-                                                        )
-                                                    }
-                                                />
-                                                <span className="truncate">
-                                                    {term.name}
-                                                </span>
-                                            </label>
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                        </SectionCard>
+                    {sidebar.map((section) => (
+                        <Fragment key={section.key}>{section.node}</Fragment>
                     ))}
-
-                    {pluginPanels.map((panel) => (
-                        <PluginPanel
-                            key={panel.key}
-                            panel={panel}
-                            value={panelValues[panel.key] ?? {}}
-                            onChange={(value) =>
-                                setPanelValues((current) => ({
-                                    ...current,
-                                    [panel.key]: value,
-                                }))
-                            }
-                        />
-                    ))}
-
-                    <SeoPanel
-                        value={seo}
-                        onChange={setSeo}
-                        fallbackTitle={data.title}
-                        fallbackDescription={data.excerpt}
-                        url={entry?.url}
-                    />
-
-                    {entry && (
-                        <SectionCard
-                            title="Revisions"
-                            icon="entries"
-                            contentClassName="p-0 sm:p-0"
-                        >
-                            {revisions.length === 0 ? (
-                                <p className="px-4 py-4 text-sm text-muted-foreground sm:px-5">
-                                    No revisions yet.
-                                </p>
-                            ) : (
-                                <ul className="divide-y">
-                                    {revisions.map((revision) => (
-                                        <li
-                                            key={revision.id}
-                                            className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm sm:px-5"
-                                        >
-                                            <div className="min-w-0">
-                                                <p className="truncate text-foreground">
-                                                    {revision.title}
-                                                </p>
-                                                <p className="text-xs text-muted-foreground tabular-nums">
-                                                    {formatDate(
-                                                        revision.created_at,
-                                                    )}
-                                                    {revision.author &&
-                                                        ` by ${revision.author}`}
-                                                </p>
-                                            </div>
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                asChild
-                                            >
-                                                <Link
-                                                    href={restoreRevision({
-                                                        contentType: type,
-                                                        entry: entry.id,
-                                                        revision: revision.id,
-                                                    })}
-                                                    as="button"
-                                                    preserveScroll
-                                                >
-                                                    Restore
-                                                </Link>
-                                            </Button>
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                        </SectionCard>
-                    )}
                 </aside>
             </form>
         </>

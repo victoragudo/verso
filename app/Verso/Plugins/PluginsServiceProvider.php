@@ -21,11 +21,15 @@ use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
 use App\Verso\Plugins\Support\PluginConfig;
 use App\Verso\Plugins\Events\PluginDisabled;
 use App\Verso\Plugins\Events\PluginEnabled;
+use App\Verso\Plugins\Listeners\FilterOutgoingMail;
+use App\Verso\Plugins\Slots\AdminSlotRegistry;
 use App\Verso\Plugins\Support\PluginMigrator;
 use App\Verso\Plugins\View\ThemeFooter;
+use App\Verso\Plugins\View\ThemeHead;
 use Illuminate\Cache\Events\ForgettingKey;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -39,6 +43,7 @@ class PluginsServiceProvider extends ServiceProvider
         $this->app->singleton(FilterRegistry::class);
         $this->app->singleton(PluginBlockRegistry::class);
         $this->app->singleton(EntryPanelRegistry::class);
+        $this->app->singleton(AdminSlotRegistry::class);
         $this->app->singleton(PluginDiscovery::class, fn (Application $app): PluginDiscovery => new PluginDiscovery(
             paths: array_values(array_map(strval(...), (array) config('verso.plugins.paths'))),
             manifestName: (string) config('verso.plugins.manifest'),
@@ -91,6 +96,9 @@ class PluginsServiceProvider extends ServiceProvider
         AdminRoutes::load(base_path('routes/verso/plugins.php'));
 
         Blade::component('verso-footer', ThemeFooter::class);
+        Blade::component('verso-head', ThemeHead::class);
+
+        Event::listen(MessageSending::class, FilterOutgoingMail::class);
 
         $this->registerBlockCacheInvalidation();
 

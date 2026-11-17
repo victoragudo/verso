@@ -6,6 +6,7 @@ use App\Verso\Core\Settings\Settings;
 use App\Verso\Theme\Actions\ActivateTheme;
 use App\Verso\Theme\Cache\PageCache;
 use App\Verso\Theme\Listeners\FlushPageCache;
+use App\Verso\Theme\Support\ArchiveContext;
 use App\Verso\Theme\Support\EntryListing;
 use App\Verso\Theme\Support\EntryResolver;
 use App\Verso\Theme\Support\FrontPage;
@@ -63,7 +64,7 @@ describe('EntryListing', function () {
         Entry::factory()->published()->create(['title' => 'Newer Market Day', 'published_at' => now()->subDay()]);
         Entry::factory()->create(['title' => 'Draft Olive Harvest']);
 
-        $titles = app(EntryListing::class)->paginate(Entry::query())->getCollection()->pluck('title')->all();
+        $titles = app(EntryListing::class)->paginate(Entry::query(), ArchiveContext::search('harbour'))->getCollection()->pluck('title')->all();
 
         expect($titles)->toBe(['Newer Market Day', 'Older Harbour Walk']);
     });

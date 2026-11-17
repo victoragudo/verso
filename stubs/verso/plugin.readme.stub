@@ -6,3 +6,10 @@
 
 1. Keep this folder in `plugins/{{ slug }}`.
 2. Open the admin, go to Plugins and enable {{ name }}.
+3. Run `npm run build` so the admin loads `resources/js/index.tsx`.
+
+## Extend
+
+- `src/{{ class }}ServiceProvider.php` adds a typed filter and a dashboard card (an admin slot).
+- `resources/js/index.tsx` registers the React component of that card.
+- See `docs/EXTENDING.md` in Verso for every filter and slot.

@@ -2,7 +2,11 @@
 
 use App\Blocks\PullQuoteBlock;
 use App\Verso\Plugins\Contracts\PluginBlock;
+use App\Verso\Plugins\Filters\BodyClassFilter;
 use App\Verso\Plugins\PluginManifest;
+use App\Verso\Plugins\Slots\AdminSlot;
+use App\Verso\Plugins\Slots\AdminSlotRegistry;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Tests\Support\PluginFixtures;
@@ -40,6 +44,24 @@ it('creates a plugin that Verso can discover and enable', function () {
     $plugins = PluginFixtures::use($this->sandbox.'/plugins');
 
     expect($plugins->enable('harbor-weather')->enabled)->toBeTrue();
+});
+
+it('creates a plugin that shows one filter and one admin slot', function () {
+    $this->artisan('verso:make-plugin', ['name' => 'Harbor Weather'])->assertSuccessful();
+
+    $folder = $this->sandbox.'/plugins/harbor-weather';
+    $plugins = PluginFixtures::use($this->sandbox.'/plugins');
+    $plugins->enable('harbor-weather');
+    $plugins->register($plugins->get('harbor-weather'));
+
+    $widget = app(AdminSlotRegistry::class)->all(AdminSlot::DashboardWidgets)[0] ?? null;
+
+    expect(BodyClassFilter::apply(['home'], Request::create('/')))->toBe(['home', 'with-harbor-weather'])
+        ->and($widget?->component)->toBe('harbor-weather.widget')
+        ->and($widget?->label)->toBe('Harbor Weather')
+        ->and(File::get($folder.'/resources/js/index.tsx'))
+        ->toContain("registry.registerSlotComponent('harbor-weather.widget', Widget);")
+        ->and(File::get($folder.'/README.md'))->toContain('npm run build');
 });
 
 it('refuses to overwrite a plugin without --force', function () {
@@ -114,7 +136,7 @@ it('creates a theme with every required view', function () {
         expect(File::exists($folder."/views/{$view}.blade.php"))->toBeTrue();
     }
 
-    expect(File::get($folder.'/views/layouts/app.blade.php'))->toContain('class="theme-harbor"')->toContain("@yield('content')");
+    expect(File::get($folder.'/views/layouts/app.blade.php'))->toContain('theme-harbor')->toContain('<x-verso-head />')->toContain("@yield('content')");
 });
 
 it('renders the generated theme views', function () {

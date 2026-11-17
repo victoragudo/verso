@@ -21,6 +21,7 @@ class ThemeComposer
         protected ThemeManager $themes,
         protected ThemeCustomizer $customizer,
         protected MenuRenderer $menus,
+        protected BodyClasses $bodyClasses,
     ) {}
 
     public function compose(View $view): void
@@ -31,6 +32,7 @@ class ThemeComposer
     public function composeLayout(View $view): void
     {
         $hasPrimaryMenu = $this->menus->hasItems(self::PRIMARY_MENU);
+        $entry = $view->getData()['entry'] ?? null;
 
         $view->with([
             'hasPrimaryMenu' => $hasPrimaryMenu,
@@ -38,6 +40,7 @@ class ThemeComposer
             'themeStyles' => $this->themes->styles()."\n".$this->customizer->css($this->themes->active()),
             'themeSettings' => $this->customizer->values($this->themes->active()),
             'themeLogo' => $this->customizer->logo($this->themes->active()),
+            'bodyClass' => $this->bodyClasses->for($entry instanceof Entry ? $entry : null),
         ]);
     }
 

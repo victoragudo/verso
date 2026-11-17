@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Verso\Plugins\Slots;
+
+use App\Models\User;
+use App\Verso\Core\Enums\Capability;
+use Closure;
+use Illuminate\Http\Request;
+
+// One component a plugin adds to an admin slot. The component key must be registered in the client registry.
+final readonly class SlotItem
+{
+    /**
+     * @param  array<string, mixed>|Closure(Request): (array<string, mixed>|null)  $props  data for the component; a closure that returns null hides the item
+     */
+    public function __construct(
+        public AdminSlot $slot,
+        public string $key,
+        public string $component,
+        public ?string $label = null,
+        public ?Capability $capability = null,
+        public int $order = 100,
+        public array|Closure $props = [],
+    ) {}
+
+    public function visibleTo(?User $user): bool
+    {
+        return $user !== null && ($this->capability === null || $user->hasCapability($this->capability));
+    }
+
+    /**
+     * The props for this request, or null when the item is hidden.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function resolveProps(Request $request): ?array
+    {
+        return $this->props instanceof Closure ? ($this->props)($request) : $this->props;
+    }
+}

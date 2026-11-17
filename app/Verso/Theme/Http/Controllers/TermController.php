@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
 use App\Verso\Content\Taxonomy;
+use App\Verso\Theme\Support\ArchiveContext;
 use App\Verso\Theme\Support\EntryListing;
 use App\Verso\Theme\Support\ThemeResponse;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -29,7 +30,7 @@ class TermController extends Controller
         return $theme->view($theme->taxonomyView($taxonomy->name), [
             'taxonomy' => $taxonomy,
             'term' => $term,
-            'entries' => $listing->paginate($query),
+            'entries' => $listing->paginate($query, ArchiveContext::taxonomy($taxonomy, $term)),
         ]);
     }
 }
