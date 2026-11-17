@@ -42,6 +42,12 @@ import {
     templateFromMeta,
     templateOptions,
 } from '@/components/verso/content/page-template';
+import { PartChoiceFields } from '@/components/verso/content/part-choice-fields';
+import {
+    partErrors,
+    partsForMeta,
+    partsFromMeta,
+} from '@/components/verso/content/part-choices';
 import { EditorLayout } from '@/components/verso/content/editor-layout';
 import {
     EditorSettingsTabs,
@@ -83,6 +89,7 @@ import type {
     Entry,
     EntryStatus,
     PageTemplateOption,
+    PartChoice,
     PluginBlockDefinition,
     PluginEntryPanel,
     RevisionSummary,
@@ -105,6 +112,7 @@ type Props = {
     pluginPanels?: PluginEntryPanel[];
     fieldGroups?: FieldGroupDefinition[];
     pageTemplates?: PageTemplateOption[];
+    partChoices?: PartChoice[];
     blockPatterns?: BlockPattern[];
     can: { publish: boolean; delete: boolean };
 };
@@ -182,6 +190,7 @@ function EntryEditor({
     pluginPanels = [],
     fieldGroups = [],
     pageTemplates = [],
+    partChoices = [],
     blockPatterns = [],
     can,
 }: Props) {
@@ -221,6 +230,7 @@ function EntryEditor({
     const [template, setTemplate] = useState(() =>
         templateFromMeta(entry?.meta),
     );
+    const [parts, setParts] = useState(() => partsFromMeta(entry?.meta));
     const editorBlocks = useMemo(
         () => [...coreBlocks, ...pluginBlocks],
         [coreBlocks, pluginBlocks],
@@ -309,6 +319,7 @@ function EntryEditor({
             panelValues,
             fieldValues,
             template,
+            parts,
         ]);
     const snapshot = snapshotOf(data.status);
     const [savedSnapshot, setSavedSnapshot] = useState(snapshot);
@@ -327,6 +338,7 @@ function EntryEditor({
                 ? { fields: fieldValues }
                 : {}),
             template: activeTemplate === '' ? undefined : activeTemplate,
+            parts: partsForMeta(parts),
         },
         published_at: fromLocalInput(values.published_at),
         parent_id:
@@ -654,27 +666,37 @@ function EntryEditor({
         {
             key: 'template',
             order: SIDEBAR_ORDER.template,
-            node: pageTemplates.length > 0 && (
+            node: (pageTemplates.length > 0 || partChoices.length > 0) && (
                 <SectionCard
                     title="Template"
                     icon="themes"
                     contentClassName="grid gap-2"
                 >
-                    <Label htmlFor="template">Page template</Label>
-                    <SearchableSelect
-                        id="template"
-                        value={template}
-                        onValueChange={setTemplate}
-                        options={pageTemplateOptions}
-                        searchPlaceholder="Search templates"
-                        emptyText="No template matches."
-                        aria-invalid={Boolean(templateError)}
-                        className="w-full"
+                    {pageTemplates.length > 0 && (
+                        <>
+                            <Label htmlFor="template">Page template</Label>
+                            <SearchableSelect
+                                id="template"
+                                value={template}
+                                onValueChange={setTemplate}
+                                options={pageTemplateOptions}
+                                searchPlaceholder="Search templates"
+                                emptyText="No template matches."
+                                aria-invalid={Boolean(templateError)}
+                                className="w-full"
+                            />
+                            <p className="text-xs text-muted-foreground">
+                                Templates come from the active theme.
+                            </p>
+                            <InputError message={templateError} />
+                        </>
+                    )}
+                    <PartChoiceFields
+                        choices={partChoices}
+                        value={parts}
+                        onChange={setParts}
+                        errors={partErrors(errors)}
                     />
-                    <p className="text-xs text-muted-foreground">
-                        Templates come from the active theme.
-                    </p>
-                    <InputError message={templateError} />
                 </SectionCard>
             ),
         },

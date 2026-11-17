@@ -13,6 +13,33 @@
             "types": [
                 "page"
             ]
+        },
+        "landing": {
+            "label": "Landing page",
+            "description": "Full width page with the minimal header, so visitors stay on the page.",
+            "view": "templates.full-width",
+            "types": [
+                "page"
+            ],
+            "parts": {
+                "header": "minimal"
+            }
+        }
+    },
+    "parts": {
+        "header": {
+            "label": "Header",
+            "default": "standard",
+            "variants": {
+                "standard": {
+                    "label": "Standard",
+                    "description": "Site name on the left, main menu on the right."
+                },
+                "minimal": {
+                    "label": "Minimal",
+                    "description": "Only the site name, no menu. Good for landing pages."
+                }
+            }
         }
     },
     "styles": {

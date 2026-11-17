@@ -14,6 +14,7 @@ use App\Verso\Fields\Support\EntryFieldsForm;
 use App\Verso\Fields\Values\FieldValidation;
 use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
 use App\Verso\Theme\Templates\PageTemplates;
+use App\Verso\Theme\Templates\TemplatePartChoices;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -58,6 +59,7 @@ class EntryRequest extends FormRequest
             'terms.*.*' => ['integer', Rule::exists(Term::class, 'id')],
             ...app(EntryPanelRegistry::class)->rules($type->name),
             ...app(PageTemplates::class)->rules($type->name, $this->entry()),
+            ...app(TemplatePartChoices::class)->rules($this->entry()),
         ];
     }
 

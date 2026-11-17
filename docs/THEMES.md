@@ -124,10 +124,13 @@ A theme lists templates under `templates` in `theme.json`:
 | `description` | empty | Searchable help text. |
 | `view` | `templates.<name>` | Theme view to render. |
 | `types` | `["page"]` | Content types that can use it. |
+| `parts` | none | Part styles the template uses, like `{"header": "minimal"}` (see `parts` under Site Editor). |
 
 The entry editor shows a "Template" select (a searchable select) when the active theme offers templates for the content type. Saving checks that the name is offered for the type; a value already stored is kept even after a theme change. When the saved template is not offered by the active theme, or its view file is missing, the normal hierarchy is used.
 
-The default theme ships `full-width` for pages.
+Header and footer styles per page: the site wide style (Site Editor), then the template `parts` from theme.json, then the choice saved for that template on Site Editor, Templates, then the choice saved on the entry (`entries.meta.parts`, the "Header style" and "Footer style" selects in the Template card of the editor). The last one wins; styles the active theme does not offer are ignored. `TemplatePartChoices` applies them while `ThemeResponse::entry()` renders.
+
+The default theme ships `full-width` and `landing` (full width with the `minimal` header) for pages. Ashgrove ships `wide` and `landing`.
 
 ## Template parts
 

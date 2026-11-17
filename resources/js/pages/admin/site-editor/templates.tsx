@@ -1,7 +1,9 @@
 import { Head } from '@inertiajs/react';
+import { TemplatePartsCard } from '@/components/verso/site/template-parts-card';
 import { PageHeader, SectionCard } from '@/components/verso/ui';
 import { siteEditor } from '@/routes/admin';
 import { templates } from '@/routes/admin/site-editor';
+import type { PartChoice, TemplatePartsRow } from '@/types';
 
 type TemplateRow = {
     label: string;
@@ -14,10 +16,16 @@ type Props = {
     theme: { name: string; slug: string };
     rows: TemplateRow[];
     parts: { name: string; label: string; style: string }[];
+    templateParts?: { parts: PartChoice[]; templates: TemplatePartsRow[] };
 };
 
 // Which theme file each kind of page uses, and the header and footer styles every page gets.
-export default function SiteEditorTemplates({ theme, rows, parts }: Props) {
+export default function SiteEditorTemplates({
+    theme,
+    rows,
+    parts,
+    templateParts,
+}: Props) {
     return (
         <>
             <Head title="Templates" />
@@ -100,6 +108,13 @@ export default function SiteEditorTemplates({ theme, rows, parts }: Props) {
                     </table>
                 </div>
             </SectionCard>
+
+            {templateParts && (
+                <TemplatePartsCard
+                    parts={templateParts.parts}
+                    templates={templateParts.templates}
+                />
+            )}
         </>
     );
 }

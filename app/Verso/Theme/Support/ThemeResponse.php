@@ -13,6 +13,7 @@ use App\Verso\Theme\AdminBar\AdminBarContext;
 use App\Verso\Theme\Templates\TemplateCandidates;
 use App\Verso\Theme\Templates\TemplateContext;
 use App\Verso\Theme\Templates\TemplateHierarchy;
+use App\Verso\Theme\Templates\TemplatePartChoices;
 use App\Verso\Theme\Templates\TemplateResolver;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Http\Response;
@@ -29,6 +30,7 @@ class ThemeResponse
         protected TemplateHierarchy $hierarchy,
         protected TemplateResolver $resolver,
         protected AdminBarContext $adminBar,
+        protected TemplatePartChoices $partChoices,
     ) {}
 
     /**
@@ -64,6 +66,8 @@ class ThemeResponse
         $entry->loadMissing(['author', 'terms']);
         $this->adminBar->viewing($entry);
         $this->images->preloadEntries([$entry]);
+        // The header and footer styles of the entry or its page template, like a minimal header.
+        $this->partChoices->apply($entry);
 
         $content = $this->content->render($entry);
 
@@ -72,10 +76,15 @@ class ThemeResponse
             $content = $this->leadImage->promote($content);
         }
 
-        return $this->render($this->hierarchy->forEntry($entry), [
-            'entry' => $entry,
-            'content' => $content,
-        ]);
+        try {
+            return $this->render($this->hierarchy->forEntry($entry), [
+                'entry' => $entry,
+                'content' => $content,
+            ]);
+        } finally {
+            // The styles belong to this entry only, not to later pages of the same process.
+            $this->partChoices->reset();
+        }
     }
 
     // True when the entry page prints a featured image above the content.
