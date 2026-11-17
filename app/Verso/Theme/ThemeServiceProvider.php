@@ -27,6 +27,7 @@ use App\Verso\Theme\Cache\PageCache;
 use App\Verso\Theme\Console\BenchmarkCommand;
 use App\Verso\Theme\Console\ExportStaticSite;
 use App\Verso\Theme\Customizer\ThemeCustomizer;
+use App\Verso\Theme\Http\Controllers\ThemeAssetController;
 use App\Verso\Theme\Http\Middleware\CachePage;
 use App\Verso\Theme\Http\Middleware\InjectAdminBar;
 use App\Verso\Theme\Http\Middleware\InjectThemeFooter;
@@ -161,6 +162,12 @@ class ThemeServiceProvider extends ServiceProvider
         if ($this->app->routesAreCached()) {
             return;
         }
+
+        // Theme fonts and images: plain files, no session and no page cache.
+        Route::get(trim((string) config('verso.themes.assets.prefix'), '/').'/{theme}/{path}', ThemeAssetController::class)
+            ->where('theme', trim(ThemeManager::SLUG_PATTERN, '/^$'))
+            ->where('path', '[A-Za-z0-9._/-]+')
+            ->name('theme.asset');
 
         Route::middleware(self::PUBLIC_MIDDLEWARE)->group(function (Router $router): void {
             PublicRoutesFilter::apply($router);

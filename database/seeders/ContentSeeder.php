@@ -5,11 +5,18 @@ namespace Database\Seeders;
 use App\Models\User;
 use App\Verso\Content\Actions\CreateEntry;
 use App\Verso\Content\Actions\CreateTerm;
+use App\Verso\Content\Models\Entry;
+use App\Verso\Content\Models\Term;
+use App\Verso\Core\Enums\Role;
 use App\Verso\Media\Models\Media;
+use Database\Seeders\Demo\DemoAuthors;
+use Database\Seeders\Demo\DemoBlocks;
+use Database\Seeders\Demo\DemoPosts;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
-// Seeds demo posts, pages, categories and tags with real-looking text. Some posts get a photo.
+// Seeds the demo writers, posts, pages, categories and tags. Running it again adds nothing new.
 class ContentSeeder extends Seeder
 {
     /** @var array<string, string> */
@@ -18,165 +25,141 @@ class ContentSeeder extends Seeder
         'Food' => 'Recipes and kitchen stories from a small home kitchen.',
         'Garden' => 'Growing vegetables and flowers on a city balcony.',
         'Work' => 'Remote work, tools and habits that last.',
+        'Reading' => 'Books and essays we keep coming back to.',
     ];
 
     /** @var list<string> */
-    protected const TAGS = ['Portugal', 'Spain', 'Recipes', 'Bread', 'Cycling', 'Photography', 'Solar', 'Books'];
+    protected const TAGS = ['Portugal', 'Spain', 'Recipes', 'Bread', 'Cycling', 'Photography', 'Solar', 'Books', 'Lisbon', 'Tools'];
 
     /**
-     * Title, category, tags, days ago (negative is in the future, null is a draft), paragraphs.
+     * Title, excerpt, blocks (as DemoBlocks lists) and page template. The second page is a child of the first.
      *
-     * @var list<array{0: string, 1: string, 2: list<string>, 3: int|null, 4: list<string>}>
-     */
-    protected const POSTS = [
-        ['A Slow Weekend in Porto', 'Travel', ['Portugal', 'Photography'], 3, [
-            'We took the early train from Lisbon and arrived in Porto just as the fog lifted over the Douro.',
-            'The best part of the city is walking without a plan. Every steep street ends in a small square with a café.',
-            'On Sunday we crossed the Dom Luís bridge at sunset and tasted port wine in an old cellar in Gaia.',
-        ]],
-        ['How We Bake Sourdough at Home', 'Food', ['Bread', 'Recipes'], 8, [
-            'Our starter is four years old and lives in the fridge most of the week.',
-            'We feed it on Friday night, mix the dough on Saturday morning and bake on Sunday.',
-            'The secret is patience: a long, cold rise gives the crust its colour and the crumb its taste.',
-        ]],
-        ['Ten Lessons from a Year of Remote Work', 'Work', ['Books'], 15, [
-            'A year ago our team closed the office and moved to remote work for good.',
-            'The first lesson was simple: write things down. Meetings are easy to forget, documents are not.',
-            'The second was to protect the morning for deep work and keep calls for the afternoon.',
-        ]],
-        ['The Best Coffee Shops in Lisbon', 'Travel', ['Portugal'], 22, [
-            'Lisbon has a new coffee scene next to the classic pastelarias.',
-            'Our favourite is a tiny bar in Príncipe Real where the owner roasts beans every Thursday.',
-            'Do not leave without a pastel de nata, still warm, with a short black coffee.',
-        ]],
-        ['Why Our Garden Loves Tomatoes', 'Garden', ['Recipes'], 30, [
-            'Tomatoes are the easiest way to start a balcony garden.',
-            'We grow three kinds: cherry for snacks, plum for sauce and a big heirloom for salads.',
-            'Water them in the evening, give them sun all day and they will thank you in August.',
-        ]],
-        ['Notes from a Rainy Hike in the Pyrenees', 'Travel', ['Spain', 'Photography'], 41, [
-            'The forecast promised sun, but the clouds had other plans.',
-            'We walked for six hours through beech forest and saw nobody except two horses and a shepherd.',
-            'Rain makes the mountains quiet. It was the best hike of the year.',
-        ]],
-        ['Choosing a Bike for City Commuting', 'Work', ['Cycling'], 55, [
-            'After two years of crowded buses I decided to cycle to work.',
-            'A simple steel frame, mudguards and a rack are worth more than a light racing bike.',
-            'Good lights and a strong lock come first. Speed comes last.',
-        ]],
-        ['What I Learned Selling at the Farmers Market', 'Food', ['Bread'], 63, [
-            'Every Saturday this summer we sold bread at the market in our neighbourhood.',
-            'People do not only buy bread. They buy the story of how you made it.',
-            'We sold out by eleven most weeks, so next year we will bake twice as many loaves.',
-        ]],
-        ['A Beginner Guide to Film Photography', 'Travel', ['Photography'], 77, [
-            'An old camera from a flea market taught me to slow down.',
-            'With thirty-six frames on a roll, you think before you press the shutter.',
-            'Start with a forgiving film like Portra 400 and shoot in good light.',
-        ]],
-        ['Cooking Paella for Twelve People', 'Food', ['Spain', 'Recipes'], 90, [
-            'My aunt from Valencia says paella is a dish for many hands and one wide pan.',
-            'Use bomba rice, good stock and never stir once the rice is in.',
-            'The crispy layer at the bottom, the socarrat, is the prize for the cook.',
-        ]],
-        ['Our First Month with Solar Panels', 'Garden', ['Solar'], -5, [
-            'In October we installed eight solar panels on the roof of our house.',
-            'Even in a cloudy month they covered most of our daytime use.',
-            'Next we want a small battery so the evening lights also run on sun.',
-        ]],
-        ['Reading List for Long Winter Nights', 'Work', ['Books'], null, [
-            'Winter is the season for long novels and short days.',
-            'This year my list mixes classic Portuguese writers with new essays about work and rest.',
-            'Tell me what you are reading and I will add it to the list.',
-        ]],
-    ];
-
-    /**
-     * Post title => demo image name from MediaSeeder. The image is the featured image and the first block, so the entry page shows it once.
-     *
-     * @var array<string, string>
-     */
-    protected const POST_IMAGES = [
-        'A Slow Weekend in Porto' => 'porto-ribeira-at-dusk',
-        'How We Bake Sourdough at Home' => 'sourdough-loaf-on-a-board',
-        'The Best Coffee Shops in Lisbon' => 'coffee-and-pastel-de-nata',
-        'Why Our Garden Loves Tomatoes' => 'balcony-cherry-tomatoes',
-        'Notes from a Rainy Hike in the Pyrenees' => 'pyrenees-beech-forest-after-rain',
-        'Cooking Paella for Twelve People' => 'paella-pan-for-twelve',
-    ];
-
-    /**
-     * Title, paragraphs. The second page is a child of the first.
-     *
-     * @var list<array{0: string, 1: list<string>}>
+     * @var list<array{0: string, 1: string, 2: list<list<mixed>>}>
      */
     protected const PAGES = [
-        ['About', [
-            'Verso Journal is a small blog about travel, food and simple living.',
-            'It is written by a few friends who like long walks, good bread and honest tools.',
+        ['About', 'A small journal about travel, food and simple living, written by three friends.', [
+            ['p', 'Verso Journal is a small blog about travel, food and simple living. It is written by three friends who like long walks, good bread and honest tools.'],
+            ['h2', 'What we write about'],
+            ['ul', ['<strong>Travel</strong>: slow trips by train, on foot and by bike', '<strong>Food</strong>: recipes we have cooked at least ten times', '<strong>Garden</strong>: a balcony that thinks it is a farm', '<strong>Work and reading</strong>: tools, habits and books that last']],
+            ['quote', 'We publish when we have something worth saying, and not a day before.', 'The three of us'],
+            ['p', 'We never take money for reviews and we never sell your data. If a post helped you, the best thanks is to share it with a friend.'],
         ]],
-        ['Our Team', [
-            'Clara writes about food and gardens. Pablo takes the photos. Ana keeps everything running.',
+        ['Our Team', 'The three people behind the journal.', [
+            ['columns', [['Clara Montes', 'Writes about food and gardens and tests every recipe twice.'], ['Pablo Ortega', 'Takes the photos and plans the trips, usually by train.']]],
+            ['p', 'Ana Ribeiro keeps everything running, from the newsletter to the server.'],
         ]],
-        ['Contact', [
-            'Write to hello@verso.test and we will answer within a few days.',
+        ['Contact', 'Questions, ideas or a good recipe to share? Write to us.', [
+            ['p', 'We read every message and answer within a few days. For quick questions you can also write to hello@verso.test.'],
         ]],
-        ['Privacy Policy', [
-            'We only store the data needed to run this site. We do not sell or share your data.',
+        ['Privacy Policy', 'What we store and why.', [
+            ['p', 'We only store the data needed to run this site. We do not sell or share your data.'],
+            ['p', 'Comments keep your name and the text you wrote. Your email address is never shown.'],
         ]],
     ];
 
     public function run(): void
     {
-        $createTerm = app(CreateTerm::class);
-        $createEntry = app(CreateEntry::class);
-        $admin = User::query()->where('role', 'admin')->firstOrFail();
-        $author = User::query()->where('role', 'author')->first() ?? $admin;
+        $admin = User::query()->where('role', Role::Admin->value)->orderBy('id')->firstOrFail();
+        $media = Media::query()->whereIn('path', array_map(MediaSeeder::path(...), [...array_keys(MediaSeeder::IMAGES), ...array_keys(MediaSeeder::AVATARS)]))->get()->keyBy(fn (Media $item): string => pathinfo($item->filename, PATHINFO_FILENAME));
+        $authors = $this->authors($media) + ['admin' => $admin];
+        $blocks = new DemoBlocks($media);
 
-        $categories = [];
-        foreach (self::CATEGORIES as $name => $description) {
-            $categories[$name] = $createTerm->handle('category', ['name' => $name, 'description' => $description]);
+        $categories = $this->terms('category', self::CATEGORIES);
+        $tags = $this->terms('tag', array_fill_keys(self::TAGS, null));
+
+        foreach (DemoPosts::all() as $post) {
+            $this->post($post, $authors[$post['author']] ?? $admin, $blocks, $media, $categories, $tags);
         }
 
-        $tags = [];
-        foreach (self::TAGS as $name) {
-            $tags[$name] = $createTerm->handle('tag', ['name' => $name]);
-        }
+        $this->pages($admin, $blocks);
+    }
 
-        $images = Media::query()
-            ->whereIn('path', array_map(MediaSeeder::path(...), array_values(self::POST_IMAGES)))
-            ->get()
-            ->keyBy('path');
+    /**
+     * The demo writers, with their bio and portrait. Existing users with the same email are kept.
+     *
+     * @param  Collection<string, Media>  $media
+     * @return array<string, User>
+     */
+    protected function authors(Collection $media): array
+    {
+        $users = [];
 
-        foreach (self::POSTS as $index => [$title, $category, $postTags, $daysAgo, $paragraphs]) {
-            $image = isset(self::POST_IMAGES[$title]) ? $images->get(MediaSeeder::path(self::POST_IMAGES[$title])) : null;
-            $blocks = $this->blocks($paragraphs);
+        foreach (DemoAuthors::AUTHORS as $key => $author) {
+            $user = User::query()->firstOrNew(['email' => $author['email']]);
 
-            if ($image !== null) {
-                array_unshift($blocks, $this->imageBlock($image));
+            if (! $user->exists) {
+                $user->fill(['name' => $author['name'], 'password' => Str::password(32)]);
+                $user->role = Role::Author;
             }
 
-            $createEntry->handle($index % 3 === 0 ? $author : $admin, 'post', [
-                'title' => $title,
-                'excerpt' => $paragraphs[0],
-                'blocks' => $blocks,
-                'meta' => $image === null ? [] : [
-                    'featured_image' => ['mediaId' => $image->id, 'src' => $image->url(), 'alt' => $image->alt],
-                ],
-                'status' => $this->statusFor($daysAgo),
-                'published_at' => $this->dateFor($daysAgo),
-                'terms' => [
-                    'category' => [$categories[$category]->id],
-                    'tag' => array_map(fn (string $tag): int => $tags[$tag]->id, $postTags),
-                ],
-            ]);
+            $user->bio ??= $author['bio'];
+            $user->avatar_media_id ??= $media->get($author['avatar'])?->id;
+            $user->save();
+
+            $users[$key] = $user;
         }
 
+        return $users;
+    }
+
+    /**
+     * Terms by name, created when missing.
+     *
+     * @param  array<string, string|null>  $names  name => description
+     * @return array<string, Term>
+     */
+    protected function terms(string $taxonomy, array $names): array
+    {
+        $createTerm = app(CreateTerm::class);
+        $existing = Term::query()->inTaxonomy($taxonomy)->get()->keyBy('name');
+        $terms = [];
+
+        foreach ($names as $name => $description) {
+            $terms[$name] = $existing->get($name) ?? $createTerm->handle($taxonomy, ['name' => $name, 'description' => $description]);
+        }
+
+        return $terms;
+    }
+
+    /**
+     * @param  array{title: string, category: string, tags: list<string>, author: string, days: int|null, image: string|null, excerpt: string, blocks: list<list<mixed>>}  $post
+     * @param  Collection<string, Media>  $media
+     * @param  array<string, Term>  $categories
+     * @param  array<string, Term>  $tags
+     */
+    protected function post(array $post, User $author, DemoBlocks $blocks, Collection $media, array $categories, array $tags): void
+    {
+        if (Entry::query()->ofType('post')->where('slug', Str::slug($post['title']))->exists()) {
+            return;
+        }
+
+        $image = $post['image'] === null ? null : $media->get($post['image']);
+
+        app(CreateEntry::class)->handle($author, 'post', [
+            'title' => $post['title'],
+            'excerpt' => $post['excerpt'],
+            'blocks' => $blocks->build($post['blocks']),
+            'meta' => $image === null ? [] : [
+                'featured_image' => ['mediaId' => $image->id, 'src' => $image->url(), 'alt' => $image->alt],
+            ],
+            'status' => $this->statusFor($post['days']),
+            'published_at' => $this->dateFor($post['days']),
+            'terms' => [
+                'category' => [$categories[$post['category']]->id],
+                'tag' => array_map(fn (string $tag): int => $tags[$tag]->id, $post['tags']),
+            ],
+        ]);
+    }
+
+    protected function pages(User $admin, DemoBlocks $blocks): void
+    {
         $parentId = null;
-        foreach (self::PAGES as $order => [$title, $paragraphs]) {
-            $page = $createEntry->handle($admin, 'page', [
+
+        foreach (self::PAGES as $order => [$title, $excerpt, $content]) {
+            $page = Entry::query()->ofType('page')->where('slug', Str::slug($title))->first() ?? app(CreateEntry::class)->handle($admin, 'page', [
                 'title' => $title,
-                'blocks' => $this->blocks($paragraphs),
+                'excerpt' => $excerpt,
+                'blocks' => $blocks->build($content),
                 'status' => 'published',
                 'menu_order' => $order,
                 'parent_id' => $order === 1 ? $parentId : null,
@@ -198,43 +181,5 @@ class ContentSeeder extends Seeder
     protected function dateFor(?int $daysAgo): ?string
     {
         return $daysAgo === null ? null : now()->subDays($daysAgo)->setTime(9, 30)->toDateTimeString();
-    }
-
-    /**
-     * An image block that points to a media file, with its alt text and caption.
-     *
-     * @return array<string, mixed>
-     */
-    protected function imageBlock(Media $media): array
-    {
-        return [
-            'id' => 'b_'.Str::lower(Str::random(6)),
-            'type' => 'image',
-            'attrs' => [
-                'mediaId' => $media->id,
-                'src' => $media->url(),
-                'alt' => (string) $media->alt,
-                'caption' => (string) $media->caption,
-                'width' => $media->width,
-                'height' => $media->height,
-            ],
-            'content' => '',
-            'children' => [],
-        ];
-    }
-
-    /**
-     * @param  list<string>  $paragraphs
-     * @return list<array<string, mixed>>
-     */
-    protected function blocks(array $paragraphs): array
-    {
-        return array_map(fn (string $text): array => [
-            'id' => 'b_'.Str::lower(Str::random(6)),
-            'type' => 'paragraph',
-            'attrs' => [],
-            'content' => '<p>'.e($text).'</p>',
-            'children' => [],
-        ], $paragraphs);
     }
 }

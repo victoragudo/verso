@@ -6,6 +6,7 @@ use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
 use App\Verso\Site\Actions\CreateMenu;
 use App\Verso\Site\Actions\SyncMenuItems;
+use App\Verso\Site\Models\Menu;
 use Illuminate\Database\Seeder;
 
 /**
@@ -20,9 +21,14 @@ class MenuSeeder extends Seeder
         $createMenu = app(CreateMenu::class);
         $syncItems = app(SyncMenuItems::class);
 
+        // A site that already has a primary menu keeps its menus.
+        if (Menu::forLocation('primary') !== null) {
+            return;
+        }
+
         $syncItems->handle($createMenu->handle('Main navigation', 'primary'), [
             $this->link('Home', '/'),
-            $this->link('Blog', '/blog', [$this->category('Travel'), $this->category('Food'), $this->category('Garden')]),
+            $this->link('Blog', '/blog', [$this->category('Travel'), $this->category('Food'), $this->category('Garden'), $this->category('Work'), $this->category('Reading')]),
             $this->page('about', children: [$this->page('our-team')]),
             $this->page('contact'),
         ]);

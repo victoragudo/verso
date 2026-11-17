@@ -284,7 +284,9 @@ it('lists themes and plugins and validates the content step', function () {
 
     $this->withSession($session)->get('/install/content')
         ->assertInertia(fn (Assert $page) => $page
-            ->where('themes.0.slug', 'default')
+            ->where('themes.0.slug', 'ashgrove')
+            ->where('themes.0.recommended', true)
+            ->where('values.theme', 'ashgrove')
             ->where('plugins', fn ($plugins) => collect($plugins)->pluck('slug')->contains('reading-time')));
 
     $this->withSession($session)->post('/install/content', ['demo' => true, 'theme' => 'neon-unicorn', 'plugins' => ['crypto-miner']])

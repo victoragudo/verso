@@ -1,6 +1,7 @@
 <?php
 
 use App\Verso\Content\Models\Entry;
+use App\Verso\Core\Settings\Settings;
 use App\Verso\Theme\Support\LeadImage;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\Storage;
@@ -66,16 +67,35 @@ it('loads no external scripts and keeps inline scripts small', function () {
     }
 });
 
-it('needs no web font downloads, and would preload any it used', function () {
+it('loads only fonts from the theme folder, with swap, and preloads the main one', function () {
     foreach (checklistPages() as $name => $path) {
         $html = $this->get($path)->getContent();
         $page = parsePage($html);
+        $preloads = $page->query('//link[@rel="preload" and @as="font"]');
 
-        expect($html)->not->toContain('@font-face', "{$name} downloads a web font");
+        preg_match_all('/@font-face\s*{[^}]*}/', $html, $faces);
+        preg_match_all('/url\("([^"]+)"\)/', implode('', $faces[0]), $urls);
 
-        foreach ($page->query('//link[@rel="preload" and @as="font"]') as $font) {
-            expect($font->hasAttribute('crossorigin'))->toBeTrue();
+        expect($preloads->length)->toBe(1, "{$name} preloads one font")
+            ->and($faces[0])->not->toBeEmpty();
+
+        foreach ($faces[0] as $face) {
+            expect(str_contains($face, 'font-display: swap'))->toBeTrue("{$name} has a font without swap");
         }
+
+        foreach ([...$urls[1], $preloads->item(0)->getAttribute('href')] as $url) {
+            expect(str_starts_with($url, url('/theme-assets/')))->toBeTrue("{$name} loads {$url}");
+        }
+
+        expect($preloads->item(0)->hasAttribute('crossorigin'))->toBeTrue();
+    }
+});
+
+it('needs no web font downloads with the default theme', function () {
+    app(Settings::class)->set('theme.active', 'default');
+
+    foreach (checklistPages() as $name => $path) {
+        expect(str_contains($this->get($path)->getContent(), '@font-face'))->toBeFalse("{$name} downloads a web font");
     }
 });
 
@@ -120,7 +140,7 @@ it('promotes the first content image when the entry has no featured image above 
         ],
     ])->save();
 
-    $images = iterator_to_array(parsePage($this->get($entry->path())->getContent())->query('//main//img'));
+    $images = iterator_to_array(parsePage($this->get($entry->path())->getContent())->query('//*[contains(concat(" ", @class, " "), " prose ")]//img'));
 
     expect($images)->toHaveCount(2)
         ->and($images[0]->getAttribute('fetchpriority'))->toBe('high')

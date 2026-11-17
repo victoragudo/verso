@@ -500,7 +500,7 @@ return [
         'keep_paths' => ['.env', 'storage', 'plugins', 'themes', 'public/uploads', 'public/storage', 'database/database.sqlite', 'bootstrap/cache', '.git', 'node_modules', 'dist'],
 
         // Paths inside kept paths that an update still replaces.
-        'replace_paths' => ['themes/default'],
+        'replace_paths' => ['themes/default', 'themes/ashgrove'],
 
         // PHP command line program used for artisan steps. Empty finds it on its own.
         'php_binary' => env('VERSO_UPDATES_PHP_BINARY', ''),
@@ -776,7 +776,23 @@ return [
             'system' => ['label' => 'System (sans serif)', 'stack' => "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"],
             'humanist' => ['label' => 'Humanist (sans serif)', 'stack' => "Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'DejaVu Sans', sans-serif"],
             'mono' => ['label' => 'Monospace', 'stack' => "ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace"],
+            'newsreader' => ['label' => 'Newsreader (serif, from the theme)', 'stack' => "Newsreader, Charter, 'Bitstream Charter', Cambria, Georgia, serif"],
+            'instrument-sans' => ['label' => 'Instrument Sans (sans serif, from the theme)', 'stack' => "'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif"],
         ],
+
+        // Files a theme may serve from its assets folder (fonts and images), and how long browsers keep them.
+        'assets' => [
+            'prefix' => env('VERSO_THEME_ASSETS_PREFIX', 'theme-assets'),
+            'extensions' => ['woff2', 'woff', 'svg', 'png', 'jpg', 'jpeg', 'webp', 'avif', 'ico'],
+            'cache_seconds' => (int) env('VERSO_THEME_ASSETS_CACHE', 31536000),
+        ],
+
+        // Blog themes: fewest h2 headings before a post shows a table of contents, and how many related posts to show.
+        'toc_min_headings' => (int) env('VERSO_THEME_TOC_MIN_HEADINGS', 3),
+        'related_posts' => (int) env('VERSO_THEME_RELATED_POSTS', 3),
+
+        // Categories listed in the category strip of blog themes.
+        'category_strip' => (int) env('VERSO_THEME_CATEGORY_STRIP', 8),
 
         // Longest text a theme setting of type "text" may hold, in characters.
         'setting_text_max' => (int) env('VERSO_THEME_SETTING_TEXT_MAX', 500),
@@ -938,6 +954,12 @@ return [
         'image_width' => (int) env('VERSO_DEMO_IMAGE_WIDTH', 960),
         'image_height' => (int) env('VERSO_DEMO_IMAGE_HEIGHT', 640),
         'image_quality' => (int) env('VERSO_DEMO_IMAGE_QUALITY', 78),
+
+        // Width and height of the square demo author photos.
+        'avatar_size' => (int) env('VERSO_DEMO_AVATAR_SIZE', 320),
+
+        // Theme the demo seeder turns on. The install wizard recommends it too.
+        'theme' => env('VERSO_DEMO_THEME', 'ashgrove'),
 
         // Plugins the demo seeder turns on (comma separated slugs).
         'plugins' => array_values(array_filter(explode(',', (string) env('VERSO_DEMO_PLUGINS', 'reading-time,forms')))),

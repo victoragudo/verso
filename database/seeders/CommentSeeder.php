@@ -8,7 +8,7 @@ use App\Verso\Comments\Models\Comment;
 use App\Verso\Content\Models\Entry;
 use Illuminate\Database\Seeder;
 
-// Seeds approved and pending comments, with one reply from the site team.
+// Seeds approved and pending comments, with one reply from the site team. Posts that already have comments are skipped.
 class CommentSeeder extends Seeder
 {
     /**
@@ -29,6 +29,12 @@ class CommentSeeder extends Seeder
         'the-best-coffee-shops-in-lisbon' => [
             ['Ana Costa', 'ana.costa@example.pt', 'The roaster in Principe Real is my Thursday ritual. Great list!', CommentStatus::Approved, 8],
         ],
+        'composting-on-a-fourth-floor-balcony' => [
+            ['Henrik Lindqvist', 'henrik.lindqvist@example.se', 'We started a worm box in our flat in Malmö after reading this. Zero smell, happy worms, very proud children.', CommentStatus::Approved, 20],
+        ],
+        'five-essays-that-changed-how-i-rest' => [
+            ['Mariana Duarte', 'mariana.duarte@example.br', 'Pieper was new to me. I read it on a Sunday afternoon, as you suggested, and then I took a very long walk.', CommentStatus::Approved, 30],
+        ],
         'cooking-paella-for-twelve-people' => [
             ['Lucia Navarro', 'lucia.navarro@example.es', 'Your aunt is right. And never, ever add chorizo.', CommentStatus::Approved, 3],
             ['Pieter de Vries', 'pieter.devries@example.nl', 'Can I make this on a normal stove, or do I need a gas ring outside?', CommentStatus::Pending, 26],
@@ -45,7 +51,7 @@ class CommentSeeder extends Seeder
         foreach (self::COMMENTS as $slug => $comments) {
             $entry = Entry::query()->ofType('post')->where('slug', $slug)->first();
 
-            if ($entry === null || $entry->published_at === null) {
+            if ($entry === null || $entry->published_at === null || Comment::query()->where('entry_id', $entry->id)->exists()) {
                 continue;
             }
 

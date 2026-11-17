@@ -649,7 +649,13 @@ export type PageCacheInfo = {
     ttl: number;
 };
 
-export type ThemeSettingType = 'color' | 'font' | 'media' | 'size' | 'text';
+export type ThemeSettingType =
+    | 'color'
+    | 'font'
+    | 'media'
+    | 'size'
+    | 'text'
+    | 'toggle';
 
 // One customizer field from the theme.json settings schema.
 export type ThemeSettingField = {
@@ -657,7 +663,7 @@ export type ThemeSettingField = {
     type: ThemeSettingType;
     label: string;
     help: string;
-    default: string | number | null;
+    default: string | number | boolean | null;
     options: string[];
     min: number;
     max: number;
@@ -665,7 +671,7 @@ export type ThemeSettingField = {
     maxLength: number;
 };
 
-export type ThemeSettingValue = string | number | null;
+export type ThemeSettingValue = string | number | boolean | null;
 
 // The URL structure form of the "Permalinks and SEO" page.
 export type PermalinkValues = {

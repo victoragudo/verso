@@ -49,6 +49,8 @@ it('installs without questions from flags (Docker and CI)', function () {
         ->and($settings->get('site.timezone'))->toBe('Europe/London')
         ->and($settings->get('plugins.enabled'))->toBe(['reading-time'])
         ->and(Entry::count())->toBeGreaterThan(0)
+        ->and($settings->get('theme.active'))->toBe('ashgrove')
+        ->and(User::where('email', 'pablo@verso.test')->value('bio'))->not->toBeNull()
         ->and($env['APP_URL'])->toBe('https://northwindgardens.example')
         ->and(file_exists($this->paths['lock']))->toBeTrue()
         ->and(file_exists($this->paths['state']))->toBeFalse();
@@ -128,6 +130,7 @@ it('asks every question in interactive mode', function () {
         ->expectsQuestion('Admin password', 'dahlias-in-september-12')
         ->expectsConfirmation('Set up mail, cache, sessions and queue now?', 'no')
         ->expectsConfirmation('Add demo content (posts, pages, photos and menus)?', 'no')
+        ->expectsChoice('Theme', 'ashgrove', array_column(app(WizardOptions::class)->themes(), 'name', 'slug'))
         ->expectsChoice('Plugins to turn on', ['reading-time'], app(WizardOptions::class)->plugins() |> (fn (array $plugins) => array_column($plugins, 'name', 'slug')))
         ->expectsConfirmation('Install Verso now?', 'yes')
         ->assertSuccessful();
@@ -136,6 +139,7 @@ it('asks every question in interactive mode', function () {
     $settings->forgetCache();
 
     expect($settings->get('site.tagline'))->toBe('Seeds, soil and good company')
+        ->and($settings->get('theme.active'))->toBe('ashgrove')
         ->and(User::where('email', 'agnes@northwindgardens.example')->exists())->toBeTrue();
 });
 

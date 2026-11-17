@@ -18,10 +18,11 @@ class ResponsiveImages
      * Loads the media of many entries with one query, so lists do not run one query per image.
      *
      * @param  iterable<Entry>  $entries
+     * @param  list<int>  $extraIds  more media to load in the same query, like an author photo
      */
-    public function preloadEntries(iterable $entries): void
+    public function preloadEntries(iterable $entries, array $extraIds = []): void
     {
-        $ids = [];
+        $ids = $extraIds;
 
         foreach ($entries as $entry) {
             array_push($ids, ...$this->usage->mediaIds($entry));
@@ -68,6 +69,12 @@ class ResponsiveImages
         }
 
         return $this->urls->attributes($media, $sizes);
+    }
+
+    // The media item of an id, loaded once per request. Themes use it for captions.
+    public function media(mixed $mediaId): ?Media
+    {
+        return $this->find($mediaId);
     }
 
     // Loads each media once per request, so a gallery does not repeat queries for the same file.
