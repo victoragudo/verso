@@ -191,8 +191,12 @@ class ExtensionInstaller
             return 'This theme is in use. Activate another theme first.';
         }
 
-        if ($kind === ExtensionKind::Theme && $this->themes->fallback()->slug === $slug) {
-            return 'The fallback theme cannot be removed.';
+        if ($kind === ExtensionKind::Theme && $this->themes->fallback()?->slug === $slug) {
+            $missing = $this->themes->missingRequiredViews($this->themes->active());
+
+            if ($missing !== []) {
+                return 'The active theme still uses these views from this theme: '.implode(', ', $missing).'.';
+            }
         }
 
         if ($kind === ExtensionKind::Theme && in_array($slug, array_map(fn (Theme $theme): string => $theme->slug, $this->themes->lineage($this->themes->active())), true)) {

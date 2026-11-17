@@ -24,6 +24,9 @@ class ThemeManager
     // Folder of the public theme files served by the theme.asset route.
     public const ASSETS = 'assets';
 
+    // Views every site needs. A theme without them uses the fallback theme views.
+    public const REQUIRED_VIEWS = ['layouts/app', 'home', 'entry', 'archive', 'taxonomy', 'search', '404'];
+
     /** @var array<string, Theme>|null */
     protected ?array $themes = null;
 
@@ -74,13 +77,43 @@ class ThemeManager
 
         $slug = $this->settings->get('theme.active');
 
-        return (is_string($slug) ? $this->find($slug) : null) ?? $this->fallback();
+        return (is_string($slug) ? $this->find($slug) : null)
+            ?? $this->fallback()
+            ?? $this->firstInstalled()
+            ?? throw new RuntimeException("No theme is installed in [{$this->basePath}].");
     }
 
-    public function fallback(): Theme
+    // The fallback theme, or null when it was removed.
+    public function fallback(): ?Theme
     {
-        return $this->find($this->fallbackSlug)
-            ?? throw new RuntimeException("The fallback theme [{$this->fallbackSlug}] is missing in [{$this->basePath}].");
+        return $this->find($this->fallbackSlug);
+    }
+
+    // The first installed theme by slug, used when both the chosen and the fallback theme are gone.
+    protected function firstInstalled(): ?Theme
+    {
+        $themes = $this->all();
+        ksort($themes);
+
+        return $themes === [] ? null : reset($themes);
+    }
+
+    /**
+     * The required views the theme and its parents do not have, so another theme must provide them.
+     *
+     * @return list<string>
+     */
+    public function missingRequiredViews(Theme $theme): array
+    {
+        $missing = [];
+
+        foreach (self::REQUIRED_VIEWS as $view) {
+            if ($this->locateFile($theme, 'views/'.$view.'.blade.php') === null) {
+                $missing[] = $view;
+            }
+        }
+
+        return $missing;
     }
 
     // Save a theme as the active one and use it right away.
@@ -147,7 +180,7 @@ class ThemeManager
     {
         return array_values(array_unique([
             ...array_map(fn (Theme $theme): string => $theme->viewsPath(), $this->lineage($this->active())),
-            $this->fallback()->viewsPath(),
+            ...(($fallback = $this->fallback()) !== null ? [$fallback->viewsPath()] : []),
             ...$this->pluginViewPaths,
         ]));
     }
@@ -190,8 +223,10 @@ class ThemeManager
             }
         }
 
-        if ($styles === [] && $this->fallback()->hasFile(self::STYLESHEET)) {
-            $styles[] = (string) file_get_contents($this->fallback()->filePath(self::STYLESHEET));
+        $fallback = $this->fallback();
+
+        if ($styles === [] && $fallback !== null && $fallback->hasFile(self::STYLESHEET)) {
+            $styles[] = (string) file_get_contents($fallback->filePath(self::STYLESHEET));
         }
 
         return implode("\n", $styles);

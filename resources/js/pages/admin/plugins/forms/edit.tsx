@@ -158,7 +158,7 @@ export default function FormBuilder({
 
             <form
                 onSubmit={submit}
-                className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]"
+                className="grid gap-6 @3xl/page:grid-cols-[minmax(0,1fr)_clamp(20rem,24cqi,30rem)]"
             >
                 <div className="grid min-w-0 content-start gap-4">
                     <SectionCard title="Details">
@@ -247,7 +247,7 @@ export default function FormBuilder({
                                 description="Pick a field type below and add it."
                             />
                         ) : (
-                            <ol className="grid gap-3">
+                            <ol className="grid grid-cols-[minmax(0,1fr)] gap-3">
                                 {data.fields.map((field, index) => (
                                     <FieldEditor
                                         key={field.id}

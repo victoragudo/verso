@@ -86,7 +86,7 @@ describe('RemoveExtensionDialog', () => {
         );
 
         expect(screen.getByRole('dialog')).toHaveTextContent(
-            'its saved customizer settings',
+            'its saved customizer settings and its Site Editor changes',
         );
 
         await user.click(

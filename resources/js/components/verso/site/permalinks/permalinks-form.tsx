@@ -81,7 +81,11 @@ export function PermalinksForm({
     };
 
     return (
-        <form ref={formRef} onSubmit={submit} className="flex flex-col gap-4">
+        <form
+            ref={formRef}
+            onSubmit={submit}
+            className="section-grid [--grid-min:36rem]"
+        >
             {types.map((type) => {
                 const pattern =
                     data.structures[type.name] ?? type.defaultStructure;

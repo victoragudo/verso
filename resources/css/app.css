@@ -201,6 +201,11 @@
 }
 
 @layer base {
+    /* A label and its control stay together at the top of their cell, even when the row is taller. */
+    :where(.grid:has(> label, > [data-slot='label'])) {
+        align-content: start;
+    }
+
     * {
         @apply border-border outline-ring/50;
     }
@@ -222,6 +227,51 @@
     input[type='number'],
     time {
         font-variant-numeric: tabular-nums;
+    }
+}
+
+/* Side and top space of admin pages. It grows a little on wide screens. */
+@utility admin-gutter {
+    padding-inline: clamp(1rem, 0.5rem + 2vw, 3.5rem);
+    padding-block: clamp(1.5rem, 1rem + 1vw, 2.5rem);
+}
+
+/*
+ * A card grid that adds a column each time there is room for one more.
+ * Set --grid-min to the smallest card width, for example [--grid-min:18rem].
+ */
+@utility auto-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(var(--grid-min, 16rem), 100%), 1fr)
+    );
+}
+
+/* Like auto-grid, but the cards in a short last row stretch to fill it. */
+@utility auto-fit-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(var(--grid-min, 16rem), 100%), 1fr)
+    );
+}
+
+/*
+ * Settings forms: section cards in two or three columns when the page is
+ * wide. The last child (the save row) always takes the full width.
+ */
+@utility section-grid {
+    display: grid;
+    gap: 1rem;
+    align-items: start;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(var(--grid-min, 32rem), 100%), 1fr)
+    );
+
+    & > :last-child {
+        grid-column: 1 / -1;
     }
 }
 

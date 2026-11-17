@@ -101,7 +101,7 @@ class WizardOptions
     {
         $slug = (string) $this->config->get('verso.demo.theme');
 
-        return $slug !== '' && $this->themes->exists($slug) ? $slug : $this->themes->fallback()->slug;
+        return $slug !== '' && $this->themes->exists($slug) ? $slug : $this->themes->active()->slug;
     }
 
     /**

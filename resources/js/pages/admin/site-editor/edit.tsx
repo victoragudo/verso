@@ -290,7 +290,7 @@ export default function SiteEditorEdit({
                     </div>
                 }
             >
-                <div className="grid min-h-full lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)]">
+                <div className="grid min-h-full lg:grid-cols-[minmax(0,clamp(30rem,26vw,40rem))_minmax(0,1fr)]">
                     <section
                         aria-label={`Blocks of the ${part.label.toLowerCase()}`}
                         className="min-w-0 border-b p-4 lg:border-r lg:border-b-0"

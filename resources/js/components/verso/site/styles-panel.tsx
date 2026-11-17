@@ -80,7 +80,7 @@ export function StylesPanel({ data, previewUrl, errors = {} }: Props) {
                     'grid gap-3',
                     group.name === 'font'
                         ? 'grid-cols-1'
-                        : 'grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))]',
+                        : 'auto-grid [--grid-min:13rem]',
                 )}
             >
                 {group.tokens.map((token) => (
@@ -121,7 +121,7 @@ export function StylesPanel({ data, previewUrl, errors = {} }: Props) {
                 </div>
             }
         >
-            <div className="grid gap-6 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+            <div className="grid gap-6 @4xl/page:grid-cols-[clamp(22rem,24cqi,30rem)_minmax(0,1fr)]">
                 <div className="grid content-start gap-6">
                     {main.map(renderGroup)}
                     {advanced.length > 0 && (

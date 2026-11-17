@@ -181,7 +181,7 @@ export default function MediaIndex({ media, filters, types, upload }: Props) {
                             />
                         </div>
                     ) : (
-                        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+                        <ul className="auto-grid gap-3 [--grid-min:9rem] sm:[--grid-min:11rem]">
                             {media.data.map((item) => (
                                 <li key={item.id} className="min-w-0">
                                     <button

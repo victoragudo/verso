@@ -97,7 +97,7 @@ export default function SiteSettingsPage({ settings, options, seoUrl }: Props) {
                     context={{}}
                 />
             ) : (
-                <form onSubmit={submit} className="flex flex-col gap-4">
+                <form onSubmit={submit} className="section-grid">
                     <SectionCard
                         icon="site"
                         title="General"

@@ -126,7 +126,7 @@ export default function AiAssistantIndex({
             />
 
             <div className="grid gap-6">
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div className="auto-fit-grid gap-4 [--grid-min:12rem]">
                     <StatCard
                         label={`Requests, last ${days} days`}
                         value={numberFormat.format(totals.requests)}

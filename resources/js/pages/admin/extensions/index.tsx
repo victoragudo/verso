@@ -265,7 +265,7 @@ function BrowseList({ listing }: { listing: RegistryListing | null }) {
     }
 
     return (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="auto-grid gap-4 [--grid-min:24rem]">
             {listing.entries.map((entry) => (
                 <RegistryCard
                     key={`${entry.kind}:${entry.slug}`}

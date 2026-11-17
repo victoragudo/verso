@@ -89,7 +89,7 @@ export default function AnalyticsPage({
                 </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+            <div className="auto-fit-grid gap-3 [--grid-min:10.5rem] sm:gap-4">
                 <StatCard
                     label="Visitors"
                     value={report.totals.visitors}
@@ -135,7 +135,7 @@ export default function AnalyticsPage({
                 )}
             </SectionCard>
 
-            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            <div className="mt-4 auto-fit-grid items-start gap-4 [--grid-min:26rem]">
                 <SectionCard
                     icon="pages"
                     title="Top pages"
@@ -163,7 +163,7 @@ export default function AnalyticsPage({
                 </SectionCard>
             </div>
 
-            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            <div className="mt-4 auto-fit-grid items-start gap-4 [--grid-min:26rem]">
                 <SectionCard
                     icon="devices"
                     title="Devices"

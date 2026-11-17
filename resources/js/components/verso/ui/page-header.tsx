@@ -36,7 +36,7 @@ export function PageHeader({
                         {title}
                     </h1>
                     {description && (
-                        <p className="mt-1 text-sm text-pretty text-muted-foreground">
+                        <p className="mt-1 max-w-prose text-sm text-pretty text-muted-foreground">
                             {description}
                         </p>
                     )}

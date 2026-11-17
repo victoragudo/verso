@@ -131,7 +131,7 @@ export function EditorLayout({
                         id={EDITOR_SETTINGS_ID}
                         aria-label="Settings"
                         hidden={!sidebarOpen}
-                        className="w-80 shrink-0 overflow-y-auto overscroll-contain border-l bg-card"
+                        className="w-[clamp(20rem,18vw,26rem)] shrink-0 overflow-y-auto overscroll-contain border-l bg-card"
                     >
                         <SidebarHeaderClose
                             onClose={() => onSidebarOpenChange(false)}

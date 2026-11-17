@@ -171,7 +171,7 @@ export default function ShopProductEdit({
 
             <form
                 onSubmit={submit}
-                className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]"
+                className="grid items-start gap-4 @3xl/page:grid-cols-[minmax(0,1fr)_clamp(20rem,24cqi,30rem)]"
             >
                 <div className="flex min-w-0 flex-col gap-4">
                     <SectionCard
@@ -407,7 +407,7 @@ export default function ShopProductEdit({
                     </SectionCard>
                 </div>
 
-                <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-20">
+                <div className="flex min-w-0 flex-col gap-4 @3xl/page:sticky @3xl/page:top-20">
                     <SectionCard
                         title="Price and stock"
                         icon="shop"

@@ -80,7 +80,7 @@ export default function ThemesIndex({ themes, pageCache }: Props) {
                     />
                 </SectionCard>
             ) : (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="auto-grid gap-4 [--grid-min:20rem]">
                     {themes.map((theme) => (
                         <ThemeCard
                             key={theme.slug}

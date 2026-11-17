@@ -50,7 +50,8 @@ export default function Dashboard({ stats, panels, notices = [] }: Props) {
             )}
 
             {stats.length > 0 && (
-                <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                // Stats sit in one row when there is room, and wrap on small screens.
+                <div className="auto-fit-grid gap-3 [--grid-min:10.5rem] sm:gap-4">
                     {stats.map((stat) => (
                         <StatCard
                             key={stat.key}
@@ -64,7 +65,7 @@ export default function Dashboard({ stats, panels, notices = [] }: Props) {
             )}
 
             {panels.length > 0 && (
-                <div className="mt-6 grid gap-4 lg:grid-cols-2">
+                <div className="mt-6 auto-fit-grid items-start gap-4 [--grid-min:24rem]">
                     {panels.map((panel) => (
                         <PanelCard key={panel.key} panel={panel} />
                     ))}
@@ -72,7 +73,7 @@ export default function Dashboard({ stats, panels, notices = [] }: Props) {
             )}
 
             {widgets.length > 0 && (
-                <div className="mt-6 grid gap-4 lg:grid-cols-2">
+                <div className="mt-6 auto-fit-grid items-start gap-4 [--grid-min:24rem]">
                     <Slot name="dashboard-widgets" context={{}} />
                 </div>
             )}

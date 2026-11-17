@@ -66,7 +66,7 @@ export default function SiteEditorIndex({
                 />
             ) : (
                 <ul
-                    className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-4"
+                    className="auto-grid gap-4 [--grid-min:18rem]"
                     data-test="site-parts"
                 >
                     {parts.map((part) => (

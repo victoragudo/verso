@@ -139,10 +139,10 @@ export default function TermsIndex({
                 description={`Group your entries with ${plural}.`}
             />
 
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+            <div className="grid gap-6 @3xl/page:grid-cols-[minmax(0,1fr)_clamp(20rem,24cqi,30rem)] @3xl/page:items-start">
                 <SectionCard
                     title={`Add ${singular}`}
-                    className="lg:sticky lg:top-20 lg:order-last"
+                    className="@3xl/page:sticky @3xl/page:top-20 @3xl/page:order-last"
                 >
                     <TermFormFields
                         taxonomy={taxonomy}

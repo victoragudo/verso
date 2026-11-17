@@ -61,7 +61,7 @@ export default function ExtensionReview({
                 description="Check the details and permissions. Nothing is installed until you accept."
             />
 
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="grid gap-4 @3xl/page:grid-cols-[minmax(0,1fr)_clamp(20rem,24cqi,30rem)]">
                 <div className="flex min-w-0 flex-col gap-4">
                     {verification && (
                         <VerificationReportCard

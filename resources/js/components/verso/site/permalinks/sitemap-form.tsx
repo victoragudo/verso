@@ -69,7 +69,11 @@ export function SitemapForm({
     };
 
     return (
-        <form ref={formRef} onSubmit={submit} className="flex flex-col gap-4">
+        <form
+            ref={formRef}
+            onSubmit={submit}
+            className="section-grid [--grid-min:36rem]"
+        >
             <SectionCard
                 icon="seo"
                 title="Sitemap"

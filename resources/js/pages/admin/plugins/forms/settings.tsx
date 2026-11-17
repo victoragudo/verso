@@ -84,16 +84,16 @@ export default function FormsSettings({ settings, providers, urls }: Props) {
                     </Button>
                 }
             />
-            <form onSubmit={submit} className="grid max-w-3xl gap-4">
+            <form onSubmit={submit} className="section-grid">
                 <SectionCard
                     title="Privacy and spam checks"
                     description="These checks run on your own site. Nothing is sent to other companies."
                 >
-                    <div className="grid gap-4 sm:grid-cols-3">
+                    <div className="grid gap-x-4 gap-y-2 sm:grid-cols-3">
                         {NUMBER_FIELDS.map((field) => (
                             <div
                                 key={field.key}
-                                className="grid content-start gap-2"
+                                className="row-span-3 grid grid-rows-subgrid max-sm:pb-3"
                             >
                                 <Label htmlFor={field.key}>{field.label}</Label>
                                 <Input
@@ -159,7 +159,7 @@ export default function FormsSettings({ settings, providers, urls }: Props) {
                                     setData('captcha_provider', value)
                                 }
                                 options={providers}
-                                className="w-full sm:w-80"
+                                className="w-full"
                             />
                         </div>
                         {usesCaptcha && (

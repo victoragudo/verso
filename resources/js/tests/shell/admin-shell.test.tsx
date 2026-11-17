@@ -121,3 +121,14 @@ describe('AdminShell overlays', () => {
         expect(trigger).toHaveFocus();
     });
 });
+
+describe('AdminShell content area', () => {
+    it('uses the full width and is a size container for the page', () => {
+        renderShell();
+
+        const main = document.getElementById(ADMIN_CONTENT_ID);
+
+        expect(main).toHaveClass('@container/page', 'w-full', 'admin-gutter');
+        expect(main?.className).not.toMatch(/max-w-/);
+    });
+});

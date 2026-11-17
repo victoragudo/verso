@@ -50,7 +50,11 @@ function previewUrl(slug: string, values: Record<string, ThemeSettingValue>) {
         if (value !== null && value !== '') {
             params.set(
                 `values[${key}]`,
-                typeof value === 'boolean' ? (value ? '1' : '0') : String(value),
+                typeof value === 'boolean'
+                    ? value
+                        ? '1'
+                        : '0'
+                    : String(value),
             );
         }
     });
@@ -106,7 +110,7 @@ export default function ThemeCustomize({
                 }
             />
 
-            <div className="grid gap-4 xl:grid-cols-[360px_minmax(0,1fr)]">
+            <div className="grid gap-4 @4xl/page:grid-cols-[clamp(22rem,24cqi,30rem)_minmax(0,1fr)]">
                 <form onSubmit={submit} className="min-w-0">
                     <SectionCard
                         title="Settings"
