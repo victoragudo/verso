@@ -13,17 +13,52 @@ class ContentRenderer
     public function __construct(
         protected BlockRenderer $blocks,
         protected PluginBlockRegistry $pluginBlocks,
+        protected ?BlockOutputCache $cache = null,
     ) {}
 
+    // Entries with only core blocks come from the block cache. Plugin blocks may depend on the visitor, so they are never cached.
     public function render(Entry $entry): string
     {
-        $html = '';
+        $blocks = $entry->blocks ?? [];
+        $render = function () use ($blocks, $entry): string {
+            $html = '';
 
-        foreach ($entry->blocks ?? [] as $block) {
-            $html .= $this->renderBlock($block, $entry);
-        }
+            foreach ($blocks as $block) {
+                $html .= $this->renderBlock($block, $entry);
+            }
+
+            return $html;
+        };
+
+        $html = $this->cache !== null && ! $this->hasPluginBlocks($blocks)
+            ? $this->cache->remember($entry, $render)
+            : $render();
 
         return EntryContentFilter::apply($html, $entry);
+    }
+
+    /**
+     * True when a plugin renders any block, at any depth.
+     *
+     * @param  array<mixed>  $blocks
+     */
+    public function hasPluginBlocks(array $blocks): bool
+    {
+        foreach ($blocks as $block) {
+            if (! is_array($block)) {
+                continue;
+            }
+
+            if (is_string($block['type'] ?? null) && $this->pluginBlocks->has($block['type'])) {
+                return true;
+            }
+
+            if (is_array($block['children'] ?? null) && $this->hasPluginBlocks($block['children'])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

@@ -481,6 +481,20 @@ return [
         'prefix' => env('VERSO_MANIFEST_CACHE_PREFIX', 'verso.manifest'),
     ],
 
+    'block_cache' => [
+        // Keep the HTML of core blocks per entry. Entries with plugin blocks are always rendered fresh.
+        'enabled' => (bool) env('VERSO_BLOCK_CACHE', true),
+
+        // Cache store for block HTML. "file" needs no database query per entry. Empty uses the default store.
+        'store' => env('VERSO_BLOCK_CACHE_STORE', 'file'),
+
+        // Seconds to keep the HTML of one entry.
+        'ttl' => (int) env('VERSO_BLOCK_CACHE_TTL', 86400),
+
+        // Prefix of the block cache keys.
+        'prefix' => env('VERSO_BLOCK_CACHE_PREFIX', 'verso.blocks'),
+    ],
+
     'page_cache' => [
         // Turn the full page cache for guests on or off.
         'enabled' => (bool) env('VERSO_PAGE_CACHE', true),
