@@ -33,7 +33,7 @@
                 <p class="verso-comments__error" role="alert">{{ $formErrors->first('form') }}</p>
             @endif
 
-            <form class="verso-comments__form" method="post" action="{{ $action }}" novalidate>
+            <form id="verso-comment-form" class="verso-comments__form" method="post" action="{{ $action }}" data-token-url="{{ $tokenUrl }}" novalidate>
                 @csrf
                 <input type="hidden" name="{{ $timerField }}" value="{{ $timerToken }}">
                 @if ($replyTo)
@@ -75,6 +75,28 @@
                     <button type="submit">Post comment</button>
                 </p>
             </form>
+            {{-- Cached pages hold a stale CSRF token, so this script asks for a fresh one just before sending; CSRF stays fully on. --}}
+            <script>
+                (function () {
+                    var form = document.getElementById('verso-comment-form');
+                    if (!form || !window.fetch) { return; }
+                    form.addEventListener('submit', function (event) {
+                        if (form.getAttribute('data-token-ready')) { return; }
+                        event.preventDefault();
+                        fetch(form.getAttribute('data-token-url'), { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } })
+                            .then(function (response) { return response.ok ? response.json() : null; })
+                            .then(function (data) {
+                                var input = form.querySelector('input[name="_token"]');
+                                if (data && data.token && input) { input.value = data.token; }
+                            })
+                            .catch(function () {})
+                            .then(function () {
+                                form.setAttribute('data-token-ready', '1');
+                                form.submit();
+                            });
+                    });
+                })();
+            </script>
         </div>
     @else
         <p class="verso-comments__closed">Comments are closed.</p>
