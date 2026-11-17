@@ -5,7 +5,34 @@ Plugins change Verso in two typed ways:
 - **Filters** change a value on the server (a query, some HTML, a list of tags). Each filter is a class in `app/Verso/Plugins/Filters` with a typed static `apply()` method.
 - **Admin slots** add React components to admin screens without editing core files. A slot item is described in PHP and the component is registered in JavaScript.
 
-Run `php artisan verso:make-plugin "Harbor Weather"` to get a plugin that already shows one filter and one slot.
+Run `php artisan verso:make-plugin "Harbor Weather"` to get a plugin that already shows one filter, one slot and an admin page under Tools > Harbor Weather.
+
+## Admin menu
+
+Declare where your admin pages go in the `admin` part of `verso.json`. Core checks it and places the items, so every plugin looks the same in the sidebar:
+
+```json
+"admin": {
+    "group": "tools",
+    "label": "Shop",
+    "icon": "shop",
+    "keywords": ["store", "tienda"],
+    "items": [
+        { "key": "orders", "label": "Orders", "route": "admin.shop.orders.index", "icon": "orders", "capability": "shop.manage", "keywords": ["sales", "pedidos"] },
+        { "key": "settings", "label": "Settings", "route": "admin.shop.settings.edit" }
+    ]
+}
+```
+
+Rules:
+
+- `group` is one of `dashboard`, `content`, `design`, `tools`, `administration`, `settings`. Plugins cannot add groups, and all items of a plugin go to the one group they declare.
+- In `tools`, and for any plugin with more than one item, core adds one parent item (`plugin.<slug>`, with `label` or the plugin name and `icon`) and puts the items inside it. It links to the first item the user may open. A single item in another group is a plain item of that group (the AI Assistant is Settings > AI Assistant). `dashboard` items become tabs on the dashboard (Analytics).
+- Content types you register with `registerContentType()` always go in Content, after Media and Comments, with their taxonomies inside.
+- Each item has a `key` (lowercase words with dashes; the nav key is `<slug>.<key>`), a `label`, a `route` (an `admin.*` route name), an optional `icon`, `capability` and `keywords` (search words and synonyms for Cmd+K, also in other languages). The item is shown only when the user has the capability and passes every `can:` middleware of the route, and only when the route exists.
+- Limits: `verso.admin.nav.max_plugin_items` items and `verso.admin.nav.max_keywords` words per item.
+- Items you still add in PHP with `$this->addNavItem()` are moved to the declared place (under Tools > your plugin when there is no `admin` part).
+- After an admin enables your plugin, the toast says where it is ("Shop is ready. You will find it in Tools > Shop") with an Open button, the item is highlighted and shows a "New" badge until each user opens it. The plugin card shows "Where it is: Tools > Shop".
 
 ## Filters
 
@@ -112,7 +139,7 @@ Name public routes `theme.*` so a missing page shows the theme 404 view.
 | Filter | Callback | Applied |
 |---|---|---|
 | `OutgoingMailFilter` | `fn (OutgoingMail $mail): OutgoingMail` | Before every mail is sent |
-| `AdminNavFilter` | `fn (array $items, ?User $user): array` | Sidebar items (`NavItem`) one user sees |
+| `AdminNavFilter` | `fn (array $items, ?User $user): array` | Sidebar items (`NavItem`, flat, children have `parent`) one user sees, before parents and children are linked |
 | `AdminEntryRowFilter` | `fn (array $row, Entry $entry, User $user): array` | Data of one row of the admin entries table |
 | `EntryCapabilityFilter` | `fn (bool $allowed, User $user, EntryAbility $ability, ?Entry $entry): bool` | Every entry permission check (`viewAny`, `create`, `update`, `publish`, `delete`, `restore`) |
 | `UploadRulesFilter` | `fn (array $rules, UploadedFile $file, ?User $uploader): array` | Validation rules of the `file` field of a media upload |
