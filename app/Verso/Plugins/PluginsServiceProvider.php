@@ -15,6 +15,7 @@ use App\Verso\Plugins\Console\MakeBlockCommand;
 use App\Verso\Plugins\Console\MakePluginCommand;
 use App\Verso\Plugins\Console\MakeThemeCommand;
 use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
+use App\Verso\Plugins\Support\PluginConfig;
 use App\Verso\Plugins\Support\PluginMigrator;
 use App\Verso\Plugins\View\ThemeFooter;
 use Illuminate\Contracts\Foundation\Application;
@@ -47,6 +48,12 @@ class PluginsServiceProvider extends ServiceProvider
             migrator: $app->make('migrator'),
             relativePath: (string) config('verso.plugins.migrations_path'),
             runOnEnable: (bool) config('verso.plugins.migrate_on_enable'),
+        ));
+
+        $this->app->singleton(PluginConfig::class, fn (Application $app): PluginConfig => new PluginConfig(
+            app: $app,
+            config: $app->make('config'),
+            relativePath: (string) config('verso.plugins.config_path'),
         ));
 
         $this->app->register(ApiServiceProvider::class);
@@ -85,9 +92,24 @@ class PluginsServiceProvider extends ServiceProvider
     public function registerEnabledPlugins(): void
     {
         $this->prepareEloquent();
+        $this->loadAllPluginConfig();
 
         try {
             $this->app->make(PluginManager::class)->registerEnabled();
+        } catch (Throwable) {
+            return;
+        }
+    }
+
+    // In the console (where "config:cache" runs) every plugin config is loaded, so the cache holds them all.
+    protected function loadAllPluginConfig(): void
+    {
+        if (! $this->app->runningInConsole()) {
+            return;
+        }
+
+        try {
+            $this->app->make(PluginConfig::class)->mergeAll($this->app->make(PluginManager::class)->all());
         } catch (Throwable) {
             return;
         }
