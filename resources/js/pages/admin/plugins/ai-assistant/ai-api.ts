@@ -16,17 +16,18 @@ function xsrfToken(): string {
     return match ? decodeURIComponent(match[1]) : '';
 }
 
-// Posts JSON and returns the "result" part of the answer.
+// Sends JSON (a POST unless told otherwise) and returns the "result" part of the answer.
 export async function askAssistant<T>(
     url: string,
     body: Record<string, unknown>,
     signal?: AbortSignal,
+    method: 'POST' | 'PUT' = 'POST',
 ): Promise<T> {
     let response: Response;
 
     try {
         response = await fetch(url, {
-            method: 'POST',
+            method,
             credentials: 'same-origin',
             signal,
             headers: {

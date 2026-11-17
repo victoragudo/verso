@@ -9,6 +9,7 @@ import {
 } from '@/pages/admin/plugins/ai-assistant/block-helpers';
 import { AssistantPanel } from '@/pages/admin/plugins/ai-assistant/components/assistant-panel';
 import type { AssistantApply } from '@/pages/admin/plugins/ai-assistant/components/assistant-panel';
+import { PageHelperHost } from '@/pages/admin/plugins/ai-assistant/page-helper/page-helper-host';
 import type { AiAssistantProps } from '@/pages/admin/plugins/ai-assistant/types';
 
 // The assistant card of the entry editor. Accepted results change the editor state, never the saved entry.
@@ -50,4 +51,5 @@ export function AssistantSlot({
 // Registers the components of the AI Assistant plugin.
 export default function register(registry: SlotRegistry): void {
     registry.registerSlotComponent('ai-assistant.panel', AssistantSlot);
+    registry.registerSlotComponent('ai-assistant.page-helper', PageHelperHost);
 }
