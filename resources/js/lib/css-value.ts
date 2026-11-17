@@ -326,7 +326,7 @@ class CustomValueReader {
                 ? args.length === 1
                 : token.text === 'clamp'
                   ? args.length === 3
-                  : args.length >= 1;
+                  : true;
 
         return fits && this.take('close')
             ? `${token.text}(${args.join(', ')})`

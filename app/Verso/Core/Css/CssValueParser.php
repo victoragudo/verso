@@ -96,7 +96,13 @@ class CssValueParser
         $this->rule = $rule;
         $css = $this->call(1);
 
-        return $css !== null && $this->position === count($tokens) ? $css : null;
+        return $css !== null && $this->finished() ? $css : null;
+    }
+
+    // True when every token of the custom value was read.
+    protected function finished(): bool
+    {
+        return $this->position === count($this->tokens);
     }
 
     /** @return list<array{0: string, 1: string, 2?: string}>|null */
@@ -208,7 +214,7 @@ class CssValueParser
         $fits = match ($name) {
             'calc' => $count === 1,
             'clamp' => $count === 3,
-            default => $count >= 1,
+            default => true,
         };
 
         return $fits && $this->take('close') ? $name.'('.implode(', ', $arguments).')' : null;
