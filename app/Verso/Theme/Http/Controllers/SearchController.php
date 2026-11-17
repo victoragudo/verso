@@ -28,7 +28,7 @@ class SearchController extends Controller
             $entries = SearchResultsFilter::apply($listing->paginate($query, ArchiveContext::search($search)), $search);
         }
 
-        return $theme->view('search', [
+        return $theme->search([
             'search' => $search,
             'searching' => $searching,
             'entries' => $entries,

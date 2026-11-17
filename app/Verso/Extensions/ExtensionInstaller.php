@@ -195,6 +195,10 @@ class ExtensionInstaller
             return 'The fallback theme cannot be removed.';
         }
 
+        if ($kind === ExtensionKind::Theme && in_array($slug, array_map(fn (Theme $theme): string => $theme->slug, $this->themes->lineage($this->themes->active())), true)) {
+            return 'The active theme is a child of this theme. Activate another theme first.';
+        }
+
         return null;
     }
 

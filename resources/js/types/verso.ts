@@ -96,6 +96,32 @@ export type PluginBlockDefinition = {
 };
 
 // A box added by a plugin to the entry editor side panel.
+// A page template the active theme offers for one content type.
+export type PageTemplateOption = {
+    value: string;
+    label: string;
+    description: string;
+};
+
+// A ready-made group of blocks from the active theme, inserted with the "Patterns" button.
+export type BlockPattern = {
+    name: string;
+    title: string;
+    category: string;
+    description: string;
+    keywords: string[];
+    blocks: PatternBlock[];
+};
+
+// A block inside a pattern file. Ids are given when the pattern is inserted.
+export type PatternBlock = {
+    id?: string;
+    type: string;
+    attrs?: Record<string, unknown>;
+    content?: string;
+    children?: PatternBlock[];
+};
+
 export type PluginEntryPanel = {
     key: string;
     title: string;
@@ -427,6 +453,14 @@ export type ThemeInfo = {
     active: boolean;
     removable: boolean;
     customizable: boolean;
+    // Slug of the parent theme, its name when installed, and the slug when it is missing.
+    parent: string | null;
+    parentName: string | null;
+    missingParent: string | null;
+    // How many page templates, block patterns and template parts the theme ships.
+    templates: number;
+    patterns: number;
+    parts: number;
 };
 
 export type ExtensionKind = 'plugin' | 'theme';

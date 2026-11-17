@@ -20,6 +20,11 @@ import {
     PluginPanel,
     panelValuesFromMeta,
 } from '@/components/verso/content/plugin-panel';
+import {
+    DEFAULT_TEMPLATE,
+    templateFromMeta,
+    templateOptions,
+} from '@/components/verso/content/page-template';
 import { EntryStatusBadge } from '@/components/verso/content/status-badge';
 import { FieldGroupsPanel } from '@/components/verso/fields/field-groups-panel';
 import { groupMatches, initialValues } from '@/components/verso/fields/logic';
@@ -53,9 +58,11 @@ import {
 import { restore as restoreRevision } from '@/routes/admin/entries/revisions';
 import type {
     Block,
+    BlockPattern,
     ContentTypeInfo,
     Entry,
     EntryStatus,
+    PageTemplateOption,
     PluginBlockDefinition,
     PluginEntryPanel,
     RevisionSummary,
@@ -74,6 +81,8 @@ type Props = {
     pluginBlocks: PluginBlockDefinition[];
     pluginPanels?: PluginEntryPanel[];
     fieldGroups?: FieldGroupDefinition[];
+    pageTemplates?: PageTemplateOption[];
+    blockPatterns?: BlockPattern[];
     can: { publish: boolean; delete: boolean };
 };
 
@@ -94,6 +103,7 @@ const FORM_ID = 'entry-form';
 // Places of the core cards in the side panel. Cards from the entry-sidebar slot sit between them by order.
 const SIDEBAR_ORDER = {
     publish: 0,
+    template: 15,
     attributes: 20,
     taxonomies: 30,
     fields: 35,
@@ -133,6 +143,8 @@ export default function EntryEdit({
     pluginBlocks,
     pluginPanels = [],
     fieldGroups = [],
+    pageTemplates = [],
+    blockPatterns = [],
     can,
 }: Props) {
     const type = contentType.name;
@@ -167,6 +179,16 @@ export default function EntryEdit({
             ...toolbarItems,
         ]),
     );
+    const [template, setTemplate] = useState(() =>
+        templateFromMeta(entry?.meta),
+    );
+    const pageTemplateOptions = useMemo(
+        () => templateOptions(pageTemplates, template),
+        [pageTemplates, template],
+    );
+    const templateError = (errors as Record<string, string | undefined>)[
+        'meta.template'
+    ];
     const parentOptions = useMemo(
         () => [
             { value: NO_PARENT, label: 'No parent' },
@@ -189,11 +211,14 @@ export default function EntryEdit({
             ),
         };
     });
-    const template =
-        typeof entry?.meta?.template === 'string' ? entry.meta.template : '';
+    const activeTemplate = template === DEFAULT_TEMPLATE ? '' : template;
     const termIds = Object.values(data.terms).flat();
     const activeFieldGroups = fieldGroups.filter((group) =>
-        groupMatches(group, { contentType: type, template, termIds }),
+        groupMatches(group, {
+            contentType: type,
+            template: activeTemplate,
+            termIds,
+        }),
     );
     const [panelValues, setPanelValues] = useState(() =>
         panelValuesFromMeta(pluginPanels, entry?.meta),
@@ -237,6 +262,7 @@ export default function EntryEdit({
             ...(fieldGroups.length > 0 || entry?.meta?.fields
                 ? { fields: fieldValues }
                 : {}),
+            template: activeTemplate === '' ? undefined : activeTemplate,
         },
         published_at: fromLocalInput(values.published_at),
         parent_id:
@@ -451,6 +477,33 @@ export default function EntryEdit({
             )),
         },
         {
+            key: 'template',
+            order: SIDEBAR_ORDER.template,
+            node: pageTemplates.length > 0 && (
+                <SectionCard
+                    title="Template"
+                    icon="themes"
+                    contentClassName="grid gap-2"
+                >
+                    <Label htmlFor="template">Page template</Label>
+                    <SearchableSelect
+                        id="template"
+                        value={template}
+                        onValueChange={setTemplate}
+                        options={pageTemplateOptions}
+                        searchPlaceholder="Search templates"
+                        emptyText="No template matches."
+                        aria-invalid={Boolean(templateError)}
+                        className="w-full"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                        Templates come from the active theme.
+                    </p>
+                    <InputError message={templateError} />
+                </SectionCard>
+            ),
+        },
+        {
             key: 'fields',
             order: SIDEBAR_ORDER.fields,
             node: (
@@ -625,6 +678,7 @@ export default function EntryEdit({
                                 value={blocks}
                                 onChange={setBlocks}
                                 pluginBlocks={pluginBlocks}
+                                patterns={blockPatterns}
                                 onActiveEditorChange={setActiveEditor}
                             />
                             <InputError message={blockError} />

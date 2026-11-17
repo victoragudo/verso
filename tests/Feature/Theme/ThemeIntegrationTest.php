@@ -86,3 +86,22 @@ it('hides comments when they are turned off for the site', function () {
         ->assertOk()
         ->assertDontSee('id="comments"', false);
 });
+
+it('renders a page with the full width template of the default theme', function () {
+    Entry::factory()->page()->published()->by($this->author)->create([
+        'title' => 'Ferry Timetable',
+        'slug' => 'ferry-timetable',
+        'meta' => ['template' => 'full-width'],
+    ]);
+
+    $this->get('/ferry-timetable')
+        ->assertOk()
+        ->assertSee('class="entry entry--wide"', false)
+        ->assertSee('Ferry Timetable');
+});
+
+it('renders a page without a template at the normal width', function () {
+    Entry::factory()->page()->published()->by($this->author)->create(['title' => 'Harbor Rules', 'slug' => 'harbor-rules']);
+
+    $this->get('/harbor-rules')->assertOk()->assertSee('<article class="entry">', false)->assertDontSee('class="entry entry--wide"', false);
+});

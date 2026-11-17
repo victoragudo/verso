@@ -35,7 +35,61 @@ it('reads the manifest of a theme', function () {
             'version' => '1.4.2',
             'description' => 'A quiet theme for coastal photo blogs.',
             'author' => 'Inês Duarte',
+            'parent' => null,
         ]);
+});
+
+it('reads the parent and the page templates of a child theme', function () {
+    File::put($this->path.'/theme.json', json_encode([
+        'name' => 'Lighthouse Night',
+        'parent' => ' lighthouse-classic ',
+        'templates' => ['landing' => ['label' => 'Landing page', 'types' => ['page']]],
+    ]));
+
+    $theme = Theme::fromDirectory($this->path);
+
+    expect($theme->parent)->toBe('lighthouse-classic')
+        ->and($theme->isChild())->toBeTrue()
+        ->and($theme->templates)->toBe(['landing' => ['label' => 'Landing page', 'types' => ['page']]])
+        ->and($theme->toArray()['parent'])->toBe('lighthouse-classic');
+});
+
+it('has no parent when the key is empty or not text', function () {
+    File::put($this->path.'/theme.json', json_encode(['parent' => '', 'templates' => 'full-width']));
+
+    $theme = Theme::fromDirectory($this->path);
+
+    expect($theme->parent)->toBeNull()
+        ->and($theme->isChild())->toBeFalse()
+        ->and($theme->templates)->toBe([]);
+});
+
+it('inherits settings and templates from a parent, the child winning on the same key', function () {
+    $parent = new Theme(
+        slug: 'harbor',
+        name: 'Harbor',
+        path: '/themes/harbor',
+        settings: ['accent' => ['type' => 'color', 'default' => '#0f766e'], 'logo' => ['type' => 'media']],
+        templates: ['wide' => ['label' => 'Wide'], 'landing' => ['label' => 'Landing']],
+    );
+    $child = new Theme(
+        slug: 'harbor-dusk',
+        name: 'Harbor Dusk',
+        path: '/themes/harbor-dusk',
+        settings: ['accent' => ['type' => 'color', 'default' => '#7c2d12']],
+        parent: 'harbor',
+        templates: ['landing' => ['label' => 'Dusk landing']],
+    );
+
+    $resolved = $child->inheriting($parent);
+
+    expect($resolved->slug)->toBe('harbor-dusk')
+        ->and($resolved->parent)->toBe('harbor')
+        ->and($resolved->settings['accent']['default'])->toBe('#7c2d12')
+        ->and($resolved->settings)->toHaveKey('logo')
+        ->and($resolved->templates['landing']['label'])->toBe('Dusk landing')
+        ->and($resolved->templates)->toHaveKey('wide')
+        ->and($child->settings)->not->toHaveKey('logo');
 });
 
 it('fills missing fields with safe defaults', function () {

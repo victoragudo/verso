@@ -17,8 +17,7 @@ class ArchiveController extends Controller
     {
         abort_unless($contentType->hasArchive, 404);
 
-        return $theme->view('archive', [
-            'contentType' => $contentType,
+        return $theme->archive($contentType, [
             'entries' => $listing->paginate(Entry::query()->ofType($contentType->name), ArchiveContext::archive($contentType)),
         ]);
     }

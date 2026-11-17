@@ -24,7 +24,7 @@ class HomeController extends Controller
 
         $type = (string) config('verso.themes.home_content_type');
 
-        return $theme->view('home', [
+        return $theme->home([
             'entries' => $listing->paginate(Entry::query()->ofType($type), ArchiveContext::home($types->find($type))),
         ]);
     }

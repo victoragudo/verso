@@ -1,0 +1,189 @@
+# Verso Themes
+
+A theme is a folder in `themes/<slug>/` with a `theme.json` file and Blade views. This guide covers child themes, the template hierarchy, page templates, template parts, block patterns and the template debug panel.
+
+## Folder layout
+
+```
+themes/harbor/
+  theme.json              name, version, parent, templates, settings
+  assets/theme.css        printed inline by the layout (parents first)
+  views/
+    layouts/app.blade.php
+    home.blade.php  entry.blade.php  archive.blade.php  taxonomy.blade.php  search.blade.php  404.blade.php
+    entry-page.blade.php            optional, any name from the hierarchy below
+    templates/landing.blade.php     page templates
+    parts/header.blade.php          template parts
+    parts/footer-minimal.blade.php  a part variant
+  patterns/
+    call-to-action.json   block patterns
+```
+
+Every view is loaded through the `theme::` namespace, like `@extends('theme::layouts.app')`. Never point at a theme folder by path.
+
+## theme.json
+
+```json
+{
+    "name": "Harbor Dusk",
+    "slug": "harbor-dusk",
+    "parent": "harbor",
+    "version": "1.0.0",
+    "description": "Evening colors for Harbor.",
+    "author": "Linnea Berg",
+    "templates": {
+        "landing": {
+            "label": "Landing page",
+            "description": "No sidebar, a big hero.",
+            "view": "templates.landing",
+            "types": ["page"]
+        }
+    },
+    "settings": {}
+}
+```
+
+| Key | Meaning |
+| --- | --- |
+| `parent` | Slug of the parent theme. Optional. |
+| `templates` | Page templates, keyed by name (see below). Optional. |
+| `settings` | Customizer fields (see the theme customizer section in `ARCHITECTURE.md`). Optional. |
+
+## Child themes
+
+Set `parent` to make a child theme. The child only ships what it changes.
+
+- **Views**: Verso looks for a view in the child, then in the parent (and its parent, and so on), then in the default theme (`verso.themes.fallback`), then in plugin view folders.
+- **CSS**: `assets/theme.css` of every theme in the chain is printed, oldest parent first, so child rules win. When no theme in the chain has a stylesheet, the default theme CSS is used.
+- **Other assets**: `ThemeManager::locateFile($theme, 'assets/logo.svg')` finds a file in the child first and then in the parents.
+- **Settings**: the customizer schema of the parents is merged in. A child field with the same key replaces the parent field. Values are saved for the child (`theme.<child-slug>.<key>`).
+- **Page templates and block patterns**: inherited. A child entry with the same name replaces the parent one.
+- **Loops**: a chain that points back to itself stops at the first repeat.
+- **Missing parent**: the Themes page shows a warning and the theme cannot be activated. The parent of the active theme cannot be removed.
+
+Create one with:
+
+```bash
+php artisan verso:make-theme "Harbor Dusk" --parent=harbor
+```
+
+It writes `theme.json` (with `parent`), `assets/theme.css` and a short `README.md`. Copy a view from the parent into the child to change it.
+
+## Template hierarchy
+
+For each public page Verso builds an ordered list of view names (the candidates) and renders the first one that exists in the theme chain. The lists are built by `App\Verso\Theme\Templates\TemplateHierarchy` and are typed by `TemplateContext`.
+
+| Page | Context | Candidates, in order |
+| --- | --- | --- |
+| One entry, like `/blog/ferry-routes` | `Entry` | page template view (when chosen), `entry-{type}-{slug}`, `entry-{type}-{id}`, `entry-{type}`, `entry` |
+| The chosen front page at `/` | `FrontPage` | page template view (when chosen), `front-page`, then the entry list above |
+| Latest posts at `/` | `Home` | `home` |
+| A term, like `/category/sailing` | `Taxonomy` | `taxonomy-{taxonomy}-{slug}`, `taxonomy-{taxonomy}`, `taxonomy`, `archive` |
+| A content type archive, like `/blog` | `Archive` | `archive-{type}`, `archive` |
+| Search results | `Search` | `search` |
+| Not found | `NotFound` | `404` |
+
+Examples: `entry-post-ferry-routes.blade.php`, `entry-page-12.blade.php`, `entry-product.blade.php`, `taxonomy-category-sailing.blade.php`, `archive-recipe.blade.php`.
+
+Data given to the views:
+
+- entry views: `$entry`, `$content` (rendered blocks)
+- taxonomy views: `$taxonomy`, `$term`, `$entries`
+- archive views: `$contentType`, `$entries`
+- `home`: `$entries`; `search`: `$search`, `$searching`, `$entries`
+
+A theme that uses `archive` as the last fallback for terms should check `isset($term)`.
+
+### Changing the candidates from a plugin
+
+```php
+use App\Verso\Content\Models\Entry;
+use App\Verso\Plugins\Filters;
+use App\Verso\Plugins\Filters\TemplateCandidatesFilter;
+use App\Verso\Theme\Templates\TemplateContext;
+
+Filters::add(TemplateCandidatesFilter::class, function (array $candidates, TemplateContext $context, ?object $subject): array {
+    if ($context === TemplateContext::Entry && $subject instanceof Entry && ($subject->meta['featured'] ?? false)) {
+        array_unshift($candidates, 'entry-featured');
+    }
+
+    return $candidates;
+});
+```
+
+`$subject` is the `Entry`, the `Term`, the `ContentType`, or null for home, search and 404. Names that are not safe view names (letters, digits, `_`, `-`, parts split by `.` or `/`) are dropped after the filter.
+
+## Page templates
+
+A theme lists templates under `templates` in `theme.json`:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| key | | Template name, lowercase letters, digits, `-` and `_`. Saved in `entries.meta.template`. |
+| `label` | name as a headline | Shown in the editor select. |
+| `description` | empty | Searchable help text. |
+| `view` | `templates.<name>` | Theme view to render. |
+| `types` | `["page"]` | Content types that can use it. |
+
+The entry editor shows a "Template" select (a searchable select) when the active theme offers templates for the content type. Saving checks that the name is offered for the type; a value already stored is kept even after a theme change. When the saved template is not offered by the active theme, or its view file is missing, the normal hierarchy is used.
+
+The default theme ships `full-width` for pages.
+
+## Template parts
+
+Parts are views in `views/parts/`. A variant is a file named `<part>-<variant>`. Include one with the `@templatePart` directive:
+
+```blade
+@templatePart('header')
+@templatePart('footer', 'minimal')   {{-- parts/footer-minimal, else parts/footer --}}
+@templatePart('footer', $themeSettings['footer_style'] ?? null)
+```
+
+The part gets the data of the view that includes it. A missing part prints nothing. Parts follow the same child, parent, default order, so a child theme can replace only `parts/header.blade.php`. The default theme layout uses `@templatePart('header')` and `@templatePart('footer')`.
+
+## Block patterns
+
+A pattern is a JSON file in `patterns/`:
+
+```json
+{
+    "name": "call-to-action",
+    "title": "Call to action",
+    "category": "Call to action",
+    "description": "A short heading, one line of text and a button.",
+    "keywords": ["button", "signup"],
+    "blocks": [
+        { "type": "heading", "attrs": { "level": 2 }, "content": "Plan your next trip" },
+        { "type": "button", "attrs": { "label": "Read the guides", "url": "/blog", "style": "primary" } }
+    ]
+}
+```
+
+- `name` defaults to the file name, `title` to the name as a headline and `category` to `General`.
+- `blocks` uses the normal block format. Ids are optional: the editor gives new ids on every insert. Nested `children` are allowed (like `columns`).
+- Files that are broken JSON, larger than `verso.themes.pattern_max_kb` (env `VERSO_THEME_PATTERN_MAX_KB`, default 256) or that use unknown block types are skipped.
+- Patterns appear in the block editor under the "Patterns" button, grouped by category, with a search box (title, category, description, name and keywords). Blocks that need a capability (like `html`) still need it when the entry is saved.
+
+The default theme ships `call-to-action`, `two-columns` and `pull-quote`.
+
+## Template debug
+
+Add `?verso-template-debug=1` to any public URL while logged in as a user with the `manage_themes` capability (admins). A small panel lists every lookup of the page (the page view and each part): the candidates in order, which one was used (with its file), which were not found and which were not checked. The page is sent with `Cache-Control: no-store, private` and is never stored in the page cache.
+
+| Config | Env | Default |
+| --- | --- | --- |
+| `verso.themes.template_debug.enabled` | `VERSO_TEMPLATE_DEBUG` | `true` |
+| `verso.themes.template_debug.query` | `VERSO_TEMPLATE_DEBUG_QUERY` | `verso-template-debug` |
+
+## PHP API
+
+| Class | Use |
+| --- | --- |
+| `ThemeManager::lineage($theme)` | The theme and its parents, child first. |
+| `ThemeManager::missingParent($theme)` | Slug of a missing parent, or null. |
+| `ThemeManager::locateFile($theme, $file)` | A theme file from the child or a parent. |
+| `TemplateHierarchy` | Candidate lists (`forEntry`, `forTerm`, `forArchive`, `home`, `search`, `notFound`). |
+| `ThemeResponse::render($candidates, $data)` | Render the first existing candidate. `view()` renders one fixed view. |
+| `PageTemplates` | Templates of the active theme (`forType`, `forEntry`, `options`, `rules`). |
+| `TemplateParts::view($name, $variant)` | The view name of a part, or null. |
+| `BlockPatterns::all($theme = null)` | Patterns of the active theme and its parents. |

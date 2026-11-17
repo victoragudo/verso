@@ -21,6 +21,8 @@ use App\Verso\Fields\Definitions\FieldGroup;
 use App\Verso\Fields\Support\EntryFieldsForm;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
+use App\Verso\Theme\Templates\BlockPatterns;
+use App\Verso\Theme\Templates\PageTemplates;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -191,6 +193,8 @@ class EntryController extends Controller
                 fn (FieldGroup $group): array => $group->toArray(),
                 app(EntryFieldsForm::class)->editorGroups($contentType->name, $user),
             ),
+            'pageTemplates' => app(PageTemplates::class)->options($contentType->name),
+            'blockPatterns' => app(BlockPatterns::class)->toArray(),
             'can' => [
                 'publish' => $canPublish,
                 'delete' => $entry !== null && $user->can('delete', $entry),

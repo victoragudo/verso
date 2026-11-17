@@ -1,7 +1,7 @@
 import { Form, Head } from '@inertiajs/react';
 import { Check, X } from 'lucide-react';
 import type { ReactNode } from 'react';
-import AppLogoIcon from '@/components/app-logo-icon';
+import { VersoLogo } from '@/components/verso/brand/verso-logo';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
@@ -38,7 +38,7 @@ export default function Install({
             <div className="flex min-h-svh flex-col items-center bg-zinc-50 px-4 py-10 dark:bg-background">
                 <div className="flex w-full max-w-xl flex-col gap-6">
                     <div className="flex flex-col items-center gap-3 text-center">
-                        <AppLogoIcon className="size-9 fill-current text-zinc-900 dark:text-white" />
+                        <VersoLogo className="size-9 text-zinc-900 dark:text-white" />
                         <h1 className="text-xl font-semibold text-zinc-900 dark:text-white">
                             Install Verso {versoVersion}
                         </h1>

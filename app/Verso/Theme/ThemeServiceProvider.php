@@ -16,6 +16,7 @@ use App\Verso\Core\Models\Redirect;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Core\Support\ManifestCache;
+use App\Verso\Editor\BlockRegistry;
 use App\Verso\Plugins\Filters\PublicRoutesFilter;
 use App\Verso\Site\Models\Menu;
 use App\Verso\Site\Models\MenuItem;
@@ -30,12 +31,16 @@ use App\Verso\Theme\Http\Middleware\UseActiveTheme;
 use App\Verso\Theme\Listeners\FlushPageCache;
 use App\Verso\Theme\Support\ThemeComposer;
 use App\Verso\Theme\Support\ThemeResponse;
+use App\Verso\Theme\Templates\BlockPatterns;
+use App\Verso\Theme\Templates\TemplateDebug;
+use App\Verso\Theme\Templates\TemplateParts;
 use Illuminate\Cache\Events\ForgettingKey;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
@@ -67,6 +72,19 @@ class ThemeServiceProvider extends ServiceProvider
             ),
         ));
 
+        $this->app->scoped(TemplateDebug::class, fn (Application $app): TemplateDebug => new TemplateDebug(
+            views: $app->make('view'),
+            enabled: (bool) config('verso.themes.template_debug.enabled'),
+            queryParameter: (string) config('verso.themes.template_debug.query'),
+            basePath: base_path(),
+        ));
+
+        $this->app->bind(BlockPatterns::class, fn (Application $app): BlockPatterns => new BlockPatterns(
+            themes: $app->make(ThemeManager::class),
+            blocks: $app->make(BlockRegistry::class),
+            maxFileBytes: max(0, (int) config('verso.themes.pattern_max_kb')) * 1024,
+        ));
+
         $this->app->singleton(PageCache::class, fn (Application $app): PageCache => new PageCache(
             cache: $app->make('cache')->store(config('verso.page_cache.store') ?: null),
             enabled: (bool) config('verso.page_cache.enabled'),
@@ -88,6 +106,9 @@ class ThemeServiceProvider extends ServiceProvider
         EncryptCookies::except((string) config('verso.page_cache.bypass_cookie'));
 
         $this->app->make(ThemeManager::class)->registerFallbackViews();
+
+        $this->loadViewsFrom(resource_path('views/verso/theme'), 'verso-theme');
+        $this->registerTemplatePartDirective();
 
         View::composer(ThemeManager::NAMESPACE.'::*', ThemeComposer::class.'@compose');
         View::composer(ThemeManager::NAMESPACE.'::layouts.app', ThemeComposer::class.'@composeLayout');
@@ -165,6 +186,12 @@ class ThemeServiceProvider extends ServiceProvider
 
         Comment::saved($flushForComment);
         Comment::deleted($flushForComment);
+    }
+
+    // @templatePart('footer', 'minimal') includes parts/footer-minimal, or parts/footer, with the current view data.
+    protected function registerTemplatePartDirective(): void
+    {
+        Blade::directive('templatePart', fn (string $expression): string => '<?php if (($__versoPart = app(\\'.TemplateParts::class.'::class)->view('.$expression.')) !== null) { echo $__env->make($__versoPart, \\Illuminate\\Support\\Arr::except(get_defined_vars(), [\'__data\', \'__path\', \'__versoPart\']))->render(); } ?>');
     }
 
     // A missing public page shows the 404 view of the active theme.

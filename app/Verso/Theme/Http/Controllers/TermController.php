@@ -27,9 +27,7 @@ class TermController extends Controller
             ->from('entry_term')
             ->where('term_id', $term->id));
 
-        return $theme->view($theme->taxonomyView($taxonomy->name), [
-            'taxonomy' => $taxonomy,
-            'term' => $term,
+        return $theme->term($taxonomy, $term, [
             'entries' => $listing->paginate($query, ArchiveContext::taxonomy($taxonomy, $term)),
         ]);
     }

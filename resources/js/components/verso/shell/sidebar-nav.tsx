@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { ExternalLink } from 'lucide-react';
 import { useMemo } from 'react';
+import { VersoLogo } from '@/components/verso/brand/verso-logo';
 import { VersoIcon } from '@/components/verso/icons';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
@@ -28,8 +29,8 @@ export function SidebarNav({ onNavigate }: Props) {
                     onClick={onNavigate}
                     className="flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 transition-colors hover:bg-sidebar-accent"
                 >
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-foreground">
-                        {name.charAt(0).toUpperCase()}
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
+                        <VersoLogo className="size-[18px]" aria-hidden="true" />
                     </span>
                     <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold text-foreground">

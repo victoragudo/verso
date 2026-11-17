@@ -224,6 +224,25 @@ it('protects the active and fallback themes from removal', function () {
     expect(File::exists($this->sandbox->themesPath().'/lighthouse'))->toBeFalse();
 });
 
+it('protects the parent of the active child theme from removal', function () {
+    $this->installer->install(($this->stage)(PackageZip::theme('lighthouse'), ExtensionKind::Theme)->token);
+    $this->installer->install(($this->stage)(PackageZip::theme('lighthouse-night', '1.0.0', ['parent' => 'lighthouse']), ExtensionKind::Theme)->token, true);
+
+    expect($this->installer->removalProblem(ExtensionKind::Theme, 'lighthouse'))->toBe('The active theme is a child of this theme. Activate another theme first.');
+
+    app(ThemeManager::class)->activate('default');
+
+    expect($this->installer->removalProblem(ExtensionKind::Theme, 'lighthouse'))->toBeNull();
+});
+
+it('rolls back the install of a child theme activated without its parent', function () {
+    $staged = ($this->stage)(PackageZip::theme('lighthouse-night', '1.0.0', ['parent' => 'lighthouse']), ExtensionKind::Theme);
+
+    expect(fn () => $this->installer->install($staged->token, true))->toThrow(ExtensionInstallFailed::class, 'parent theme [lighthouse]');
+
+    expect(app(Settings::class)->get('theme.active'))->not->toBe('lighthouse-night');
+});
+
 it('discards staged packages', function () {
     $staged = ($this->stage)(PackageZip::plugin());
 
