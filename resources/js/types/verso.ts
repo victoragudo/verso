@@ -730,3 +730,22 @@ export type SearchEngineSettings = {
     indexnow_enabled: boolean;
     indexnow_key: string;
 };
+
+// Where a header, footer or other part of the theme stands in the Site Editor.
+export type SitePartStatus = 'original' | 'unpublished' | 'published';
+
+// One part of the active theme, as listed in the Site Editor.
+export type SitePartSummary = {
+    key: string;
+    label: string;
+    status: SitePartStatus;
+    editedAt: string | null;
+    revisions: number;
+};
+
+// Preview sizes of the Site Editor. Null fills the space.
+export type SitePreviewWidths = {
+    desktop: number | null;
+    tablet: number | null;
+    phone: number | null;
+};

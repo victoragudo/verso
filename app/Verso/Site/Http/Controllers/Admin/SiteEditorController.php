@@ -1,0 +1,186 @@
+<?php
+
+namespace App\Verso\Site\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Verso\Core\Enums\Capability;
+use App\Verso\Editor\Blocks\SectionBlock;
+use App\Verso\Editor\Rules\ValidBlocks;
+use App\Verso\Plugins\Blocks\PluginBlockRegistry;
+use App\Verso\Site\Blocks\SiteBlockRegistry;
+use App\Verso\Site\Models\SitePart;
+use App\Verso\Site\Parts\SitePartDefaults;
+use App\Verso\Site\Parts\SitePartStore;
+use App\Verso\Theme\Http\Controllers\HomeController;
+use App\Verso\Theme\Templates\BlockPatterns;
+use App\Verso\Theme\Templates\TemplateParts;
+use App\Verso\Theme\Theme;
+use App\Verso\Theme\ThemeManager;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
+
+// The Site Editor: edit the header, footer and other parts of the active theme with blocks.
+class SiteEditorController extends Controller
+{
+    public function __construct(
+        protected ThemeManager $themes,
+        protected TemplateParts $parts,
+        protected SitePartStore $store,
+        protected SitePartDefaults $defaults,
+    ) {}
+
+    public function index(): Response
+    {
+        Gate::authorize(Capability::ManageThemes->value);
+
+        $theme = $this->themes->active();
+        $edited = $this->store->forTheme($theme->slug);
+
+        return Inertia::render('admin/site-editor/index', [
+            'theme' => ['name' => $theme->name, 'slug' => $theme->slug],
+            'parts' => array_map(fn (string $key): array => $this->summary($key, $edited[$key] ?? null), $this->parts->available($theme)),
+        ]);
+    }
+
+    public function edit(string $part): Response
+    {
+        Gate::authorize(Capability::ManageThemes->value);
+
+        $theme = $this->themes->active();
+        $key = $this->partKey($theme, $part);
+        $sitePart = $this->store->find($theme->slug, $key);
+
+        return Inertia::render('admin/site-editor/edit', [
+            'theme' => ['name' => $theme->name, 'slug' => $theme->slug],
+            'part' => $this->summary($key, $sitePart),
+            'blocks' => $sitePart === null ? $this->defaults->blocks($theme, $key) : $sitePart->blocks,
+            'siteBlocks' => [$this->sectionDefinition(), ...app(SiteBlockRegistry::class)->toArray(), ...app(PluginBlockRegistry::class)->toArray()],
+            'patterns' => app(BlockPatterns::class)->toArray($theme),
+            'previewUrl' => route('admin.site-editor.preview'),
+            'previewWidths' => config('verso.site_parts.preview_widths'),
+            'autosaveDelay' => (int) config('verso.site_parts.autosave_delay'),
+            'undoSteps' => (int) config('verso.site_parts.undo_steps'),
+        ]);
+    }
+
+    // Saves the working copy. Visitors keep seeing the published version.
+    public function update(Request $request, string $part): RedirectResponse
+    {
+        Gate::authorize(Capability::ManageThemes->value);
+
+        $theme = $this->themes->active();
+        $key = $this->partKey($theme, $part);
+        $this->store->saveDraft($theme->slug, $key, $this->validatedBlocks($request, $theme, $key), $request->user()?->id);
+
+        return back();
+    }
+
+    public function publish(Request $request, string $part): RedirectResponse
+    {
+        Gate::authorize(Capability::ManageThemes->value);
+
+        $theme = $this->themes->active();
+        $key = $this->partKey($theme, $part);
+        $this->store->publish($theme->slug, $key, $this->validatedBlocks($request, $theme, $key), $request->user()?->id);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => $this->defaults->label($key).' published. Visitors see it now.']);
+
+        return back();
+    }
+
+    // "Restore original": forget the edits so the theme version is used again.
+    public function destroy(string $part): RedirectResponse
+    {
+        Gate::authorize(Capability::ManageThemes->value);
+
+        $theme = $this->themes->active();
+        $key = $this->partKey($theme, $part);
+        $this->store->restoreDefault($theme->slug, $key);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => $this->defaults->label($key).' is back to the theme original.']);
+
+        return to_route('admin.site-editor.edit', $key);
+    }
+
+    // The home page with the saved drafts, for the preview frame.
+    public function preview(): SymfonyResponse
+    {
+        Gate::authorize(Capability::ManageThemes->value);
+
+        $slug = $this->themes->active()->slug;
+        $this->themes->usePreview($slug);
+        $this->store->useDrafts($slug);
+
+        /** @var SymfonyResponse $response */
+        $response = app()->call([app(HomeController::class), '__invoke']);
+        $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
+        $response->headers->set('Cache-Control', 'no-store, private');
+
+        return $response;
+    }
+
+    /**
+     * @return array{key: string, label: string, status: string, editedAt: string|null, revisions: int}
+     */
+    protected function summary(string $key, ?SitePart $sitePart): array
+    {
+        $status = match (true) {
+            $sitePart === null => 'original',
+            $sitePart->hasUnpublishedChanges() => 'unpublished',
+            default => 'published',
+        };
+
+        return [
+            'key' => $key,
+            'label' => $this->defaults->label($key, $this->parts->available($this->themes->active())),
+            'status' => $status,
+            'editedAt' => $sitePart?->updated_at?->toIso8601String(),
+            'revisions' => (int) ($sitePart->revisions_count ?? ($sitePart?->revisions()->count() ?? 0)),
+        ];
+    }
+
+    // Only parts the active theme ships can be edited.
+    protected function partKey(Theme $theme, string $part): string
+    {
+        abort_unless(in_array($part, $this->parts->available($theme), true), 404);
+
+        return $part;
+    }
+
+    /**
+     * @return array<int, mixed>
+     */
+    protected function validatedBlocks(Request $request, Theme $theme, string $key): array
+    {
+        $stored = $this->store->find($theme->slug, $key)->blocks ?? [];
+        $data = $request->validate(['blocks' => ['present', 'array', new ValidBlocks($request->user(), stored: $stored)]]);
+
+        return array_values((array) $data['blocks']);
+    }
+
+    /**
+     * The section block, described like a plugin block so the editor can show its fields and hold children.
+     *
+     * @return array<string, mixed>
+     */
+    protected function sectionDefinition(): array
+    {
+        return [
+            'name' => 'section',
+            'label' => 'Section',
+            'description' => 'A box that groups blocks side by side or stacked.',
+            'fields' => [[
+                'name' => 'tag', 'label' => 'Kind of area', 'type' => 'select', 'default' => 'div',
+                'options' => array_map(fn (string $tag): array => ['value' => $tag, 'label' => SectionBlock::TAG_LABELS[$tag]], SectionBlock::TAGS),
+                'help' => 'Helps screen readers. "Plain box" fits most cases.', 'required' => false, 'min' => null, 'max' => null,
+            ]],
+            'children' => true,
+            'shortcode' => false,
+            'aliases' => [],
+        ];
+    }
+}

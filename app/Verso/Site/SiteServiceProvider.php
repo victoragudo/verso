@@ -181,6 +181,7 @@ class SiteServiceProvider extends ServiceProvider
     {
         AdminNav::add(new NavItem(key: 'site.settings', label: 'Settings', route: 'admin.site.settings.edit', icon: 'settings', order: 90, capability: Capability::ManageSettings, group: NavGroup::Settings));
         AdminNav::add(new NavItem(key: 'site.permalinks', label: 'Permalinks and SEO', route: 'admin.site.permalinks.edit', icon: 'seo', order: 93, capability: Capability::ManageSettings, group: NavGroup::Settings));
+        AdminNav::add(new NavItem(key: 'site.editor', label: 'Site Editor', route: 'admin.site-editor', icon: 'siteEditor', order: 89, capability: Capability::ManageThemes, group: NavGroup::Site));
         AdminNav::add(new NavItem(key: 'site.menus', label: 'Menus', route: 'admin.site.menus.index', icon: 'menus', order: 91, capability: Capability::ManageThemes, group: NavGroup::Site));
         AdminNav::add(new NavItem(key: 'site.redirects', label: 'Redirects', route: 'admin.site.redirects.index', icon: 'redirects', order: 92, capability: Capability::ManageSettings, group: NavGroup::Site));
     }

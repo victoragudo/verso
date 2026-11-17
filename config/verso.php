@@ -346,6 +346,19 @@ return [
     'site_parts' => [
         // Revisions kept for each edited part (header, footer...). Older ones are deleted on publish.
         'max_revisions' => (int) env('VERSO_SITE_PART_REVISIONS', 20),
+
+        // Milliseconds the Site Editor waits after the last change before it saves a draft and refreshes the preview.
+        'autosave_delay' => (int) env('VERSO_SITE_EDITOR_AUTOSAVE_DELAY', 1200),
+
+        // How many changes "Undo" can step back in the Site Editor.
+        'undo_steps' => (int) env('VERSO_SITE_EDITOR_UNDO_STEPS', 50),
+
+        // Preview widths in pixels of the Site Editor. Null fills the space.
+        'preview_widths' => [
+            'desktop' => null,
+            'tablet' => (int) env('VERSO_SITE_EDITOR_TABLET_WIDTH', 768),
+            'phone' => (int) env('VERSO_SITE_EDITOR_PHONE_WIDTH', 390),
+        ],
     ],
 
     'plugins' => [

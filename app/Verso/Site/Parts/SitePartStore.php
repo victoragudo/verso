@@ -16,7 +16,27 @@ class SitePartStore
     /** @var array<string, array<string, array<int, mixed>>> blocks shown instead of the published ones, for the editor preview */
     protected array $previews = [];
 
+    /** @var array<string, true> themes whose working copies are shown, for the editor preview */
+    protected array $drafts = [];
+
     public function __construct(protected int $maxRevisions) {}
+
+    // Shows the saved drafts of a theme instead of the published blocks, in this request only.
+    public function useDrafts(string $theme): void
+    {
+        $this->drafts[$theme] = true;
+        unset($this->published[$theme]);
+    }
+
+    /**
+     * Edited parts of a theme by key.
+     *
+     * @return array<string, SitePart>
+     */
+    public function forTheme(string $theme): array
+    {
+        return SitePart::query()->where('theme', $theme)->withCount('revisions')->get()->keyBy('part')->all();
+    }
 
     public function find(string $theme, string $part): ?SitePart
     {
@@ -112,6 +132,14 @@ class SitePartStore
     protected function loadPublished(string $theme): array
     {
         $parts = [];
+
+        if (isset($this->drafts[$theme])) {
+            foreach (SitePart::query()->where('theme', $theme)->get(['part', 'blocks']) as $row) {
+                $parts[$row->part] = $row->blocks;
+            }
+
+            return $parts;
+        }
 
         foreach (SitePart::query()->where('theme', $theme)->whereNotNull('published_blocks')->get(['part', 'published_blocks']) as $row) {
             $parts[$row->part] = $row->published_blocks ?? [];

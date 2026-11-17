@@ -1,0 +1,155 @@
+<?php
+
+use App\Models\User;
+use App\Verso\Core\Settings\Settings;
+use App\Verso\Site\Models\SitePart;
+use App\Verso\Site\Parts\SitePartStatus;
+use App\Verso\Site\Parts\SitePartStore;
+use App\Verso\Theme\Cache\PageCache;
+use Inertia\Testing\AssertableInertia as Assert;
+
+beforeEach(function () {
+    app(Settings::class)->set('theme.active', 'ashgrove');
+    app(Settings::class)->set('site.name', 'Kvarnholmen Bakery');
+    $this->admin = User::factory()->admin()->create(['name' => 'Ingrid Solberg']);
+    $this->headerBlocks = [
+        ['id' => 'bar', 'type' => 'announcement-bar', 'attrs' => ['text' => 'Saffron buns are back for Lucia']],
+        ['id' => 'row', 'type' => 'section', 'attrs' => ['tag' => 'div', 'design' => ['layout' => ['display' => 'flex', 'justify' => 'between']]], 'children' => [
+            ['id' => 'logo', 'type' => 'site-logo'],
+            ['id' => 'menu', 'type' => 'navigation', 'attrs' => ['location' => 'primary', 'label' => 'Main']],
+        ]],
+    ];
+});
+
+it('lists the parts of the active theme in plain words', function () {
+    app(SitePartStore::class)->publish('ashgrove', 'header', $this->headerBlocks);
+    app(SitePartStore::class)->saveDraft('ashgrove', 'footer', [['id' => 'c', 'type' => 'copyright']]);
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.site-editor'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/site-editor/index')
+            ->where('theme.name', 'Ashgrove')
+            ->where('parts', fn ($parts) => collect($parts)->pluck('label', 'key')->all() === ['author-box' => 'Author Box', 'footer' => 'Footer', 'header' => 'Header'])
+            ->where('parts.0.status', 'original')
+            ->where('parts.1.status', 'unpublished')
+            ->where('parts.2.status', 'published')
+            ->where('parts.2.revisions', 1)
+        );
+});
+
+it('opens a part with starter blocks and the editor settings', function () {
+    $this->actingAs($this->admin)
+        ->get(route('admin.site-editor.edit', 'header'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/site-editor/edit')
+            ->where('part.label', 'Header')
+            ->where('part.status', 'original')
+            ->where('blocks.0.type', 'section')
+            ->where('blocks.0.children.0.type', 'site-logo')
+            ->where('blocks.0.children.1.attrs.location', 'primary')
+            ->where('siteBlocks.0.name', 'section')
+            ->where('siteBlocks.0.children', true)
+            ->where('siteBlocks.1.name', 'site-logo')
+            ->where('previewUrl', route('admin.site-editor.preview'))
+            ->where('previewWidths', ['desktop' => null, 'tablet' => 768, 'phone' => 390])
+            ->where('autosaveDelay', 1200)
+        );
+});
+
+it('opens the saved draft when there is one', function () {
+    app(SitePartStore::class)->saveDraft('ashgrove', 'header', $this->headerBlocks);
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.site-editor.edit', 'header'))
+        ->assertInertia(fn (Assert $page) => $page->where('blocks.0.attrs.text', 'Saffron buns are back for Lucia')->where('part.status', 'unpublished'));
+});
+
+it('returns 404 for a part the theme does not ship', function () {
+    $this->actingAs($this->admin)->get(route('admin.site-editor.edit', 'sidebar'))->assertNotFound();
+    $this->actingAs($this->admin)->put(route('admin.site-editor.update', '..%2Fsecrets'), ['blocks' => []])->assertNotFound();
+});
+
+it('saves a draft that visitors do not see yet', function () {
+    $this->actingAs($this->admin)
+        ->put(route('admin.site-editor.update', 'header'), ['blocks' => $this->headerBlocks])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    $part = SitePart::query()->firstOrFail();
+
+    expect($part->status)->toBe(SitePartStatus::Draft)->and($part->user_id)->toBe($this->admin->id);
+
+    auth()->logout();
+    $this->get('/')->assertOk()->assertDontSee('Saffron buns are back for Lucia');
+});
+
+it('shows saved drafts in the preview only', function () {
+    app(SitePartStore::class)->saveDraft('ashgrove', 'header', $this->headerBlocks);
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.site-editor.preview'))
+        ->assertOk()
+        ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+        ->assertSee('Saffron buns are back for Lucia')
+        ->assertSee('data-site-part="header"', false);
+});
+
+it('publishes a part, empties the page cache and shows it to visitors', function () {
+    config(['verso.page_cache.enabled' => true]);
+    app()->forgetInstance(PageCache::class);
+    $version = app(PageCache::class)->version();
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.site-editor.publish', 'header'), ['blocks' => $this->headerBlocks])
+        ->assertRedirect()
+        ->assertInertiaFlash('toast.message', 'Header published. Visitors see it now.');
+
+    expect(app(PageCache::class)->version())->toBe($version + 1);
+
+    auth()->logout();
+    $this->get('/')->assertOk()->assertSee('Saffron buns are back for Lucia')->assertDontSee('class="site-header"', false);
+});
+
+it('restores the theme original', function () {
+    app(SitePartStore::class)->publish('ashgrove', 'header', $this->headerBlocks);
+
+    $this->actingAs($this->admin)
+        ->delete(route('admin.site-editor.destroy', 'header'))
+        ->assertRedirect(route('admin.site-editor.edit', 'header'));
+
+    expect(SitePart::query()->count())->toBe(0);
+
+    auth()->logout();
+    $this->get('/')->assertOk()->assertSee('class="site-header"', false)->assertDontSee('Saffron buns');
+});
+
+it('rejects invalid blocks', function (array $blocks) {
+    $this->actingAs($this->admin)
+        ->from(route('admin.site-editor.edit', 'header'))
+        ->post(route('admin.site-editor.publish', 'header'), ['blocks' => $blocks])
+        ->assertSessionHasErrors('blocks');
+
+    expect(SitePart::query()->count())->toBe(0);
+})->with([
+    'unknown block' => [[['id' => 'x', 'type' => 'marquee']]],
+    'unsafe style' => [[['id' => 'x', 'type' => 'section', 'attrs' => ['design' => ['size' => ['width' => '1px;position:fixed']]]]]],
+    'bad link' => [[['id' => 'x', 'type' => 'announcement-bar', 'attrs' => ['text' => 'Hi', 'url' => 'javascript:alert(1)']]]],
+]);
+
+it('lets only theme managers use the site editor', function () {
+    $author = User::factory()->author()->create();
+
+    $this->actingAs($author)->get(route('admin.site-editor'))->assertForbidden();
+    $this->actingAs($author)->get(route('admin.site-editor.preview'))->assertForbidden();
+    $this->actingAs($author)->post(route('admin.site-editor.publish', 'header'), ['blocks' => []])->assertForbidden();
+    $this->actingAs($author)->delete(route('admin.site-editor.destroy', 'header'))->assertForbidden();
+});
+
+it('adds the site editor to the site menu of the admin', function () {
+    $this->actingAs($this->admin)
+        ->get(route('admin.site-editor'))
+        ->assertInertia(fn (Assert $page) => $page->where('versoNav', fn ($nav) => str_contains(json_encode($nav), '"siteEditor"')));
+});

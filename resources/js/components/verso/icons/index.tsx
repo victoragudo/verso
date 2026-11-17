@@ -22,6 +22,7 @@ import { ApiIcon } from './api';
 import { CalendarIcon } from './calendar';
 import { ClockIcon } from './clock';
 import { SiteIcon } from './site';
+import { SiteEditorIcon } from './site-editor';
 import { DotIcon } from './dot';
 import { ExtensionsIcon } from './extensions';
 import { CustomizeIcon } from './customize';
@@ -62,6 +63,7 @@ export { ApiIcon } from './api';
 export { CalendarIcon } from './calendar';
 export { ClockIcon } from './clock';
 export { SiteIcon } from './site';
+export { SiteEditorIcon } from './site-editor';
 export { DotIcon } from './dot';
 export { ExtensionsIcon } from './extensions';
 export { CustomizeIcon } from './customize';
@@ -104,6 +106,7 @@ export const versoIcons = {
     calendar: CalendarIcon,
     clock: ClockIcon,
     site: SiteIcon,
+    siteEditor: SiteEditorIcon,
     sparkles: SparklesIcon,
     dot: DotIcon,
     extensions: ExtensionsIcon,

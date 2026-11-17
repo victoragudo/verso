@@ -9,7 +9,10 @@ import SettingsLayout from '@/layouts/settings/layout';
 import { pageTitle } from '@/lib/page-title';
 
 // Pages that draw their own full screen frame instead of the admin shell.
-const FULL_SCREEN_PAGES = ['admin/content/entries/edit'];
+const FULL_SCREEN_PAGES = [
+    'admin/content/entries/edit',
+    'admin/site-editor/edit',
+];
 
 // Admin slot components: core ones first, then plugins/*/resources/js/index.tsx.
 registerCoreSlots();

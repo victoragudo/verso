@@ -13,6 +13,12 @@ class SectionBlock extends BaseBlock
     // HTML elements a section can be.
     public const TAGS = ['div', 'section', 'header', 'footer', 'aside', 'nav', 'main', 'article'];
 
+    // Plain names of the elements for the editor.
+    public const TAG_LABELS = [
+        'div' => 'Plain box', 'section' => 'Section', 'header' => 'Header area', 'footer' => 'Footer area',
+        'aside' => 'Side note', 'nav' => 'Navigation', 'main' => 'Main content', 'article' => 'Article',
+    ];
+
     public function name(): string
     {
         return 'section';
