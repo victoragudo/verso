@@ -186,6 +186,21 @@ Status: done, ready to merge.
 
 Phase 4 is merged. Theme verification builds on the plugin verification engine (`app/Verso/Extensions`).
 
+### Shortcodes as text form of blocks (embeddable plugin components)
+
+Like WordPress shortcodes, but typed and shared with blocks:
+
+1. One registry: a plugin declares an embeddable component once (name, fields with BlockField, capability, renderer) and gets the block, the shortcode `[form slug="contact"]` and the Blade component from the same definition, with the same validation and HTML.
+2. Safe parser (tokenizer, not regex): quoted values, escapes, self-closing and enclosing forms, nesting depth and per-page limits from config. Attributes validated against the fields. Unknown or invalid shortcodes render as plain text for visitors and as a visible warning for admins.
+3. "Copy shortcode" buttons in the admin of every embeddable item (forms, products, newsletter signup, and future plugins), using the Clipboard API with a status message.
+4. Editor: a shortcode pasted alone on a line becomes its block; inline shortcodes in text become an editable chip that opens the fields.
+5. Allowed in other text places by opt-in: excerpt, custom fields, theme settings, form emails, footer text.
+6. Usage index: on save, record which entries use which shortcodes and blocks. Page cache invalidation only for pages that embed a changed item, and "Used in" lists in the plugin admin.
+7. Capabilities per shortcode (like the html block).
+8. WordPress importer maps known shortcodes ([contact-form-7 id], [gallery ids], [embed], [caption], [audio], [video]) to Verso blocks or shortcodes and reports unknown ones.
+9. Command php artisan verso:shortcodes lists registered shortcodes and where they are used, including orphans.
+10. Many tests: parser edge cases (quotes, brackets inside values, broken input, nesting, escaping `[[form]]`), XSS, validation, cache invalidation, importer mapping, editor paste conversion.
+
 ### Theme verification before install
 
 Upload a theme zip (already possible), then run a verification step with the same engine as plugins before the consent screen:
