@@ -222,7 +222,7 @@ export function SearchableSelect({
     return (
         <div
             ref={wrapperRef}
-            className={cn('w-fit', className)}
+            className={cn('w-full', className)}
             data-slot="searchable-select"
         >
             <Popover open={open} onOpenChange={onOpenChange}>
