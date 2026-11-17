@@ -292,7 +292,7 @@ return [
         // File extensions a package may contain. Anything else is refused.
         'allowed_extensions' => array_values(array_filter(explode(',', (string) env(
             'VERSO_EXTENSIONS_ALLOWED_EXTENSIONS',
-            'php,json,md,txt,css,js,mjs,map,svg,png,jpg,jpeg,gif,webp,avif,ico,woff,woff2,xml,pot,po,mo,lock',
+            'php,json,md,txt,css,js,mjs,ts,tsx,map,svg,png,jpg,jpeg,gif,webp,avif,ico,woff,woff2,xml,pot,po,mo,lock',
         )))),
 
         // File names without an extension that a package may contain.
