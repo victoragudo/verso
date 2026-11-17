@@ -4,7 +4,9 @@ use App\Models\User;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Models\Redirect;
 use App\Verso\Theme\Cache\PageCache;
+use App\Verso\Theme\Http\Middleware\MarkPageCacheBypass;
 use App\Verso\Theme\Http\Middleware\ServeCachedPage;
+use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Route;
@@ -140,4 +142,11 @@ it('empties the cache when a redirect is added', function () {
     Redirect::point($this->path, '/blog');
 
     $this->get($this->path)->assertRedirect('/blog');
+});
+
+it('keeps the bypass middleware in the web group when a new HTTP kernel is made', function () {
+    app()->forgetInstance(Kernel::class);
+    app(Kernel::class);
+
+    expect(app('router')->getMiddlewareGroups()['web'])->toContain(MarkPageCacheBypass::class);
 });

@@ -21,7 +21,6 @@ use App\Verso\Theme\Cache\PageCache;
 use App\Verso\Theme\Console\ExportStaticSite;
 use App\Verso\Theme\Customizer\ThemeCustomizer;
 use App\Verso\Theme\Http\Middleware\CachePage;
-use App\Verso\Theme\Http\Middleware\MarkPageCacheBypass;
 use App\Verso\Theme\Http\Middleware\ServeCachedPage;
 use App\Verso\Theme\Http\Middleware\UseActiveTheme;
 use App\Verso\Theme\Listeners\FlushPageCache;
@@ -80,7 +79,6 @@ class ThemeServiceProvider extends ServiceProvider
         $router->aliasMiddleware('verso.theme', UseActiveTheme::class);
         $router->aliasMiddleware('verso.cache', CachePage::class);
         $router->aliasMiddleware('verso.cache.early', ServeCachedPage::class);
-        $router->pushMiddlewareToGroup('web', MarkPageCacheBypass::class);
         EncryptCookies::except((string) config('verso.page_cache.bypass_cookie'));
 
         $this->app->make(ThemeManager::class)->registerFallbackViews();
