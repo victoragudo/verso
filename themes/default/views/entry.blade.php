@@ -35,6 +35,8 @@
                 @endforeach
             </ul>
         @endif
+
+        @include('theme::partials.author-box', ['entry' => $entry])
     </article>
 
     <x-verso-comments :entry="$entry" />

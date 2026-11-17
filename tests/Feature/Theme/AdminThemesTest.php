@@ -135,9 +135,9 @@ describe('child themes', function () {
                 ->where('themes.2.missingParent', 'missing-pier')
                 ->where('themes.3.slug', 'default')
                 ->where('themes.3.parent', null)
-                ->where('themes.3.templates', 1)
+                ->where('themes.3.templates', 2)
                 ->where('themes.3.patterns', 3)
-                ->where('themes.3.parts', 2)
+                ->where('themes.3.parts', 3)
             );
     });
 

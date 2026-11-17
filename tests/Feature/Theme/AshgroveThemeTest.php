@@ -54,7 +54,7 @@ it('has a valid manifest, settings schema and patterns', function () {
     expect($theme->name)->toBe('Ashgrove')
         ->and($theme->parent)->toBeNull()
         ->and(array_keys($schema->fields))->toBe(['accent_color', 'heading_font', 'body_font', 'logo', 'layout_width', 'show_author_box', 'footer_text'])
-        ->and(array_keys($theme->templates))->toBe(['wide'])
+        ->and(array_keys($theme->templates))->toBe(['wide', 'landing'])
         ->and(collect(app(BlockPatterns::class)->all())->pluck('name')->sort()->values()->all())
         ->toBe(['about-the-author', 'hero-intro', 'two-column-feature']);
 });

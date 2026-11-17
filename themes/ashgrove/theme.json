@@ -13,6 +13,17 @@
             "types": [
                 "page"
             ]
+        },
+        "landing": {
+            "label": "Landing page",
+            "description": "Wide page with the minimal header, so visitors stay on the page.",
+            "view": "templates.wide",
+            "types": [
+                "page"
+            ],
+            "parts": {
+                "header": "minimal"
+            }
         }
     },
     "menus": {
@@ -31,6 +42,10 @@
                 "centered": {
                     "label": "Centered",
                     "description": "Logo in the middle with the menu below it."
+                },
+                "minimal": {
+                    "label": "Minimal",
+                    "description": "Only the logo, no menu. Good for landing pages."
                 }
             }
         },

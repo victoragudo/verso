@@ -28,6 +28,7 @@ use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
 use App\Verso\Theme\Templates\BlockPatterns;
 use App\Verso\Theme\Templates\PageTemplates;
+use App\Verso\Theme\Templates\TemplatePartChoices;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -234,6 +235,7 @@ class EntryController extends Controller
                 app(EntryFieldsForm::class)->editorGroups($contentType->name, $user),
             ),
             'pageTemplates' => app(PageTemplates::class)->options($contentType->name),
+            'partChoices' => app(TemplatePartChoices::class)->options(),
             'blockPatterns' => app(BlockPatterns::class)->toArray(),
             'can' => [
                 'publish' => $canPublish,

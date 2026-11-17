@@ -69,6 +69,17 @@ php artisan verso:make-theme "Harbor Dusk" --parent=harbor
 
 It writes `theme.json` (with `parent`), `assets/theme.css` and a short `README.md`. Copy a view from the parent into the child to change it.
 
+### From the Site Editor
+
+"Create child theme" on the Site Editor page (`POST admin/site-editor/child-theme`, `manage_themes`) writes `themes/<slug>` from the active theme (`Site\Parts\ChildThemeFromChanges`):
+
+- `theme.json` with `parent`, the parent `requires` and `php`, changed customizer values as the new field defaults and changed design tokens as the new `styles` defaults.
+- `assets/theme.css` with the same values as CSS variables, because a default alone prints nothing.
+- For each published Site Editor part: `parts/<key>.json` (`{"blocks": [...]}`) and `views/parts/<key>.blade.php` with `<x-verso-part-blocks part="header" key="header" />`, which renders those blocks like an edited part. Drafts are left out.
+- The parent screenshot and a short `README.md`. The header and footer styles in use are saved as the choices of the new theme.
+
+The theme is checked right away (the report shows on its detail page) and can be made active in the same step. Menus are shared by every theme, so they are not copied.
+
 ## Template hierarchy
 
 For each public page Verso builds an ordered list of view names (the candidates) and renders the first one that exists in the theme chain. The lists are built by `App\Verso\Theme\Templates\TemplateHierarchy` and are typed by `TemplateContext`.
@@ -124,10 +135,13 @@ A theme lists templates under `templates` in `theme.json`:
 | `description` | empty | Searchable help text. |
 | `view` | `templates.<name>` | Theme view to render. |
 | `types` | `["page"]` | Content types that can use it. |
+| `parts` | none | Part styles the template uses, like `{"header": "minimal"}` (see `parts` under Site Editor). |
 
 The entry editor shows a "Template" select (a searchable select) when the active theme offers templates for the content type. Saving checks that the name is offered for the type; a value already stored is kept even after a theme change. When the saved template is not offered by the active theme, or its view file is missing, the normal hierarchy is used.
 
-The default theme ships `full-width` for pages.
+Header and footer styles per page: the site wide style (Site Editor), then the template `parts` from theme.json, then the choice saved for that template on Site Editor, Templates, then the choice saved on the entry (`entries.meta.parts`, the "Header style" and "Footer style" selects in the Template card of the editor). The last one wins; styles the active theme does not offer are ignored. `TemplatePartChoices` applies them while `ThemeResponse::entry()` renders.
+
+The default theme ships `full-width` and `landing` (full width with the `minimal` header) for pages. Ashgrove ships `wide` and `landing`.
 
 ## Template parts
 
@@ -170,6 +184,28 @@ Admins change parts in Site, Site Editor. Theme files are never written; edits l
 - `styles`: design tokens in the groups `color`, `font`, `text`, `spacing`, `radius` and `width`. Each one prints `--verso-<group>-<key>` (blocks use it as `var:<group>.<key>`). `css` is the theme variable an edit writes, `use` is the variable read (for light and dark values), `setting` links the token to a customizer field so both stay in step. Fonts come from the safe self-hosted list in `verso.themes.fonts`.
 - `parts/<key>.json` (outside `views`): starter blocks, `{ "blocks": [...] }`, shown the first time someone edits that part.
 
+## Dark mode switch
+
+The `color-scheme-toggle` site block ("Dark mode switch") lets visitors pick light or dark colors. It follows the Modern Web Guidance pattern:
+
+- With no saved choice the page follows the system setting. The choice is saved in `localStorage` (`verso-color-scheme`, `light` or `dark`); picking the system colors again removes it.
+- The block changes `<meta name="color-scheme">`. When a published part holds the block, `<x-verso-head />` prints a tiny script that applies the saved choice before the first paint, so put `<meta name="color-scheme" content="light dark">` before `<x-verso-head />`.
+- The button is hidden until its script runs and shows the action it will do (moon for dark, sun for light), with text for screen readers.
+
+To support it, write colors with `light-dark()` and map the meta tag back to the `color-scheme` property, as `default` and `ashgrove` do:
+
+```css
+:root {
+    color-scheme: light dark;
+    --paper: light-dark(var(--paper-light), var(--paper-dark));
+
+    &:has(> head > meta[name='color-scheme'][content='dark']) { color-scheme: dark; }
+    &:has(> head > meta[name='color-scheme'][content='light']) { color-scheme: light; }
+}
+```
+
+Customizer colors should write the light variable (`--paper-light`), so dark mode keeps its own colors.
+
 ## Block patterns
 
 A pattern is a JSON file in `patterns/`:
@@ -201,7 +237,11 @@ Files in `assets/` with an allowed extension (`verso.themes.assets.extensions`: 
 
 ## Blog helpers
 
-`App\Verso\Theme\Support\BlogQueries` gives the previous and next posts in one query (`neighbours()`), related posts by a taxonomy (`related()`) and terms with their number of published entries (`popularTerms()`). `TableOfContents::from($content)` adds ids to h2 headings and lists them (`verso.themes.toc_min_headings`), and `SearchHighlighter` escapes a text and marks the search words. Users have a `bio` and an `avatar` (media) for author boxes.
+`App\Verso\Theme\Support\BlogQueries` gives the previous and next posts in one query (`neighbours()`), related posts by a taxonomy (`related()`) and terms with their number of published entries (`popularTerms()`). `TableOfContents::from($content)` adds ids to h2 headings and lists them (`verso.themes.toc_min_headings`), and `SearchHighlighter` escapes a text and marks the search words. Users have a `bio`, an `avatar` (media) and `social_links`, edited on Account settings, Profile, "Public profile". `$user->socialProfiles()` gives the links with the network name and `$user->authorUrl()` the author page.
+
+## Author page
+
+`/author/{slug}` (base `verso.users.profile.author_base`, env `VERSO_AUTHOR_BASE`) lists the published posts of one person. People without published posts get a 404, so the user list stays private. Views: `author-{slug}`, `author`, then `archive`, with `$author` (a `User`) and `$entries`. The slug is made from the name once and kept when the name changes. Default and Ashgrove ship `author.blade.php`, an author box with social links under posts, and link the author name to the page.
 
 ## Ashgrove
 

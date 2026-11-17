@@ -14,6 +14,9 @@ class TemplateParts
     // Folder of parts inside the views folder of a theme.
     public const FOLDER = 'parts';
 
+    // Folder of block parts (parts/<key>.json) at the root of a theme.
+    public const BLOCKS_FOLDER = 'parts';
+
     // Part and variant names: lowercase letters, digits, dashes and underscores.
     public const NAME_PATTERN = '/^[a-z0-9][a-z0-9_-]*$/';
 
@@ -75,6 +78,16 @@ class TemplateParts
         $keys[] = $name;
 
         return $keys;
+    }
+
+    /**
+     * Blocks of a part kept in a theme file, with the same wrapper as an edited part.
+     *
+     * @param  array<int, mixed>  $blocks
+     */
+    public function renderStored(string $name, string $key, array $blocks): string
+    {
+        return $this->renderBlocks($name, $key, $blocks);
     }
 
     /**

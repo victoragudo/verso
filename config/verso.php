@@ -92,6 +92,21 @@ return [
         // Most pending invitations listed on the users page.
         'pending_invitations_limit' => (int) env('VERSO_PENDING_INVITATIONS_LIMIT', 100),
 
+        // Public profile on the account page, shown by themes in the author box and on the author page.
+        'profile' => [
+            // Longest bio, in characters.
+            'bio_max' => (int) env('VERSO_PROFILE_BIO_MAX', 1000),
+
+            // Most social profile links one person can add.
+            'social_links_max' => (int) env('VERSO_PROFILE_SOCIAL_LINKS_MAX', 8),
+
+            // Biggest profile photo upload, in kilobytes. The media upload limit still applies.
+            'avatar_max_kb' => (int) env('VERSO_PROFILE_AVATAR_MAX_KB', 4096),
+
+            // First part of the author page URL, like /author/clara-moreno.
+            'author_base' => env('VERSO_AUTHOR_BASE', 'author'),
+        ],
+
         // Columns (table => column) that point to a user. They move to another user when a user is deleted.
         'reassign_columns' => [
             'entries' => 'author_id',

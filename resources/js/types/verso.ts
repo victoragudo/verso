@@ -191,6 +191,23 @@ export type PageTemplateOption = {
     description: string;
 };
 
+// A part with styles (like the header) and the styles a page or template can pick for it.
+export type PartChoice = {
+    name: string;
+    label: string;
+    default: string;
+    options: PageTemplateOption[];
+};
+
+// Header and footer styles saved for one page template in the Site Editor.
+export type TemplatePartsRow = {
+    name: string;
+    label: string;
+    themeParts: Record<string, string>;
+    saved: Record<string, string>;
+    styles: Record<string, string>;
+};
+
 // A ready-made group of blocks from the active theme, inserted with the "Patterns" button.
 export type BlockPattern = {
     name: string;

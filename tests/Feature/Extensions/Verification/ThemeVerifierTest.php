@@ -149,7 +149,17 @@ it('passes the bundled themes with no blocking findings', function (string $slug
         ->and($report->risk->value)->toBe('low')
         ->and($report->details['sandbox']['status'])->toBe('passed')
         ->and(array_column($report->details['sandbox']['pages'], 'status'))->toBe([200, 200, 200])
-        ->and($report->details['theme']['quality'])->toBe(['seo' => true, 'head' => true, 'footer' => true, 'skipLink' => true, 'lang' => true]);
+        ->and($report->details['theme']['quality'])->toBe(['seo' => true, 'head' => true, 'footer' => true, 'skipLink' => true, 'lang' => true])
+        ->and(array_filter(array_column($report->findings, 'rule'), fn (string $rule): bool => str_contains($rule, 'screenshot')))->toBe([]);
+})->with(['default', 'ashgrove']);
+
+it('ships a screenshot of the home page within the limits for the bundled themes', function (string $slug) {
+    $file = base_path("themes/{$slug}/screenshot.png");
+    [$width, $height] = getimagesize($file) ?: [0, 0];
+
+    expect(filesize($file))->toBeLessThanOrEqual((int) config('verso.extensions.verification.themes.screenshot_max_kb') * 1024)
+        ->and($width)->toBe(1200)->toBeLessThanOrEqual((int) config('verso.extensions.verification.themes.screenshot_max_width'))
+        ->and($height)->toBe(900)->toBeLessThanOrEqual((int) config('verso.extensions.verification.themes.screenshot_max_height'));
 })->with(['default', 'ashgrove']);
 
 it('keeps no preview HTML when the limit is zero', function () {

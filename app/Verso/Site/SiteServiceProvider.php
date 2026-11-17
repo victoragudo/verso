@@ -18,12 +18,16 @@ use App\Verso\Core\Settings\Settings;
 use App\Verso\Core\Support\SiteTime;
 use App\Verso\Editor\BlockRegistry;
 use App\Verso\Plugins\Blocks\PluginBlockAdapter;
+use App\Verso\Plugins\FilterRegistry;
+use App\Verso\Plugins\Filters\HeadTagsFilter;
 use App\Verso\Plugins\Slots\AdminSlot;
 use App\Verso\Plugins\Slots\AdminSlotRegistry;
 use App\Verso\Plugins\Slots\SlotItem;
+use App\Verso\Plugins\View\HeadTag;
 use App\Verso\Site\Actions\SyncMenuItems;
 use App\Verso\Site\Actions\UpdatePermalinks;
 use App\Verso\Site\Blocks\AnnouncementBarBlock;
+use App\Verso\Site\Blocks\ColorSchemeToggleBlock;
 use App\Verso\Site\Blocks\CopyrightBlock;
 use App\Verso\Site\Blocks\LinkColumnsBlock;
 use App\Verso\Site\Blocks\NavigationBlock;
@@ -133,11 +137,13 @@ class SiteServiceProvider extends ServiceProvider
     public const array SITE_BLOCKS = [
         SiteLogoBlock::class, SiteTitleBlock::class, SiteTaglineBlock::class, NavigationBlock::class, SearchBlock::class,
         SocialLinksBlock::class, LinkColumnsBlock::class, CopyrightBlock::class, AnnouncementBarBlock::class,
+        ColorSchemeToggleBlock::class,
     ];
 
     public function boot(): void
     {
         $this->registerSiteBlocks();
+        $this->registerColorSchemeHead();
         AdminRoutes::load(base_path('routes/verso/site.php'));
         Route::group([], base_path('routes/verso/site-public.php'));
 
@@ -206,6 +212,20 @@ class SiteServiceProvider extends ServiceProvider
         }
 
         return $locations;
+    }
+
+    // When a published part has the dark mode switch, the head gets the tiny script that applies the saved choice early.
+    protected function registerColorSchemeHead(): void
+    {
+        $this->app->make(FilterRegistry::class)->add(HeadTagsFilter::class, function (array $tags): array {
+            $theme = $this->app->make(ThemeManager::class)->active()->slug;
+
+            if ($this->app->make(SitePartStore::class)->uses($theme, ColorSchemeToggleBlock::NAME)) {
+                $tags[] = HeadTag::script(code: ColorSchemeToggleBlock::headScript());
+            }
+
+            return $tags;
+        });
     }
 
     protected function registerSiteBlocks(): void

@@ -1,10 +1,12 @@
 <?php
 
+use App\Verso\Site\Http\Controllers\Admin\ChildThemeController;
 use App\Verso\Site\Http\Controllers\Admin\MenuController;
 use App\Verso\Site\Http\Controllers\Admin\PermalinksSeoController;
 use App\Verso\Site\Http\Controllers\Admin\RedirectController;
 use App\Verso\Site\Http\Controllers\Admin\SettingsController;
 use App\Verso\Site\Http\Controllers\Admin\SiteEditorController;
+use App\Verso\Site\Http\Controllers\Admin\TemplatePartsController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('site')->name('site.')->group(function () {
@@ -32,6 +34,8 @@ Route::prefix('site-editor')->name('site-editor')->group(function () {
     Route::get('/', [SiteEditorController::class, 'index']);
     Route::get('preview', [SiteEditorController::class, 'preview'])->name('.preview');
     Route::get('templates', [SiteEditorController::class, 'templates'])->name('.templates');
+    Route::post('child-theme', [ChildThemeController::class, 'store'])->name('.child-theme');
+    Route::put('templates/{template}/parts', [TemplatePartsController::class, 'update'])->name('.templates.parts');
     Route::get('export', [SiteEditorController::class, 'export'])->name('.export');
     Route::post('import', [SiteEditorController::class, 'import'])->name('.import');
     Route::put('styles', [SiteEditorController::class, 'chooseStyle'])->name('.styles');

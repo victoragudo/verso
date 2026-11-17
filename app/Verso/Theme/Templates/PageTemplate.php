@@ -18,6 +18,7 @@ final readonly class PageTemplate
 
     /**
      * @param  list<string>  $types
+     * @param  array<string, string>  $parts  part styles this template uses, like ["header" => "minimal"]
      */
     public function __construct(
         public string $name,
@@ -25,6 +26,7 @@ final readonly class PageTemplate
         public string $view,
         public array $types = self::DEFAULT_TYPES,
         public string $description = '',
+        public array $parts = [],
     ) {}
 
     // Build a template from its theme.json entry. Returns null when the entry is broken.
@@ -58,7 +60,26 @@ final readonly class PageTemplate
             view: $view,
             types: $types,
             description: is_string($config['description'] ?? null) ? trim($config['description']) : '',
+            parts: self::partsFrom($config['parts'] ?? null),
         );
+    }
+
+    /**
+     * Part styles from theme.json, like {"header": "minimal"}. Odd names are left out.
+     *
+     * @return array<string, string>
+     */
+    public static function partsFrom(mixed $parts): array
+    {
+        $clean = [];
+
+        foreach (is_array($parts) ? $parts : [] as $part => $style) {
+            if (is_string($part) && is_string($style) && preg_match(TemplateParts::NAME_PATTERN, $part) === 1 && preg_match(TemplateParts::NAME_PATTERN, $style) === 1) {
+                $clean[$part] = $style;
+            }
+        }
+
+        return $clean;
     }
 
     public function appliesTo(string $type): bool

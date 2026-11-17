@@ -181,6 +181,68 @@ describe('EntryEdit side panel', () => {
     });
 });
 
+describe('EntryEdit header and footer styles', () => {
+    const partChoices = [
+        {
+            name: 'header',
+            label: 'Header',
+            default: 'classic',
+            options: [
+                { value: 'classic', label: 'Classic', description: '' },
+                {
+                    value: 'minimal',
+                    label: 'Minimal',
+                    description: 'Only the logo, no menu.',
+                },
+            ],
+        },
+    ];
+
+    it('shows a style select and sends the saved style back', async () => {
+        screenMatches(WIDE);
+        const user = userEvent.setup();
+        render(
+            <EntryEdit
+                {...props({
+                    ...savedPost,
+                    meta: { parts: { header: 'minimal' } },
+                })}
+                partChoices={partChoices}
+            />,
+        );
+
+        expect(screen.getByLabelText('Header style')).toHaveTextContent(
+            'Minimal',
+        );
+
+        fireEvent.keyDown(window, { key: 's', metaKey: true });
+        const values = sent.put.mock.calls[0][0] as Record<string, unknown>;
+        const payload = sent.transform?.(values) as {
+            meta: Record<string, unknown>;
+        };
+        expect(payload.meta.parts).toEqual({ header: 'minimal' });
+        await user.keyboard('{Escape}');
+    });
+
+    it('sends no styles when the entry keeps the template or site style', () => {
+        screenMatches(WIDE);
+        render(
+            <EntryEdit {...props(savedPost)} partChoices={partChoices} />,
+        );
+
+        expect(screen.getByLabelText('Header style')).toHaveTextContent(
+            'Same as the template or the site',
+        );
+
+        fireEvent.keyDown(window, { key: 's', metaKey: true });
+        const values = sent.put.mock.calls[0][0] as Record<string, unknown>;
+        const payload = sent.transform?.(values) as {
+            meta: Record<string, unknown>;
+        };
+        expect(payload.meta.parts).toBeUndefined();
+    });
+});
+
 describe('EntryEdit full screen layout', () => {
     it('renders its own frame without the admin shell', () => {
         const { container } = render(<EntryEdit {...props(savedPost)} />);

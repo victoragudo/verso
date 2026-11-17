@@ -154,7 +154,19 @@ class ExtensionController extends Controller
         $message = "The {$extensionKind->value} \"{$slug}\" was removed".($deleteData ? ' with its data.' : '. Its data was kept.');
         Inertia::flash('toast', ['type' => 'success', 'message' => $message]);
 
-        return back();
+        return $this->afterRemoval($extensionKind, $slug);
+    }
+
+    // Back to the page the user came from, or to the list when that page was the detail page of the removed item.
+    protected function afterRemoval(ExtensionKind $kind, string $slug): RedirectResponse
+    {
+        $detail = $kind === ExtensionKind::Plugin ? route('admin.plugins.show', $slug) : route('admin.themes.show', $slug);
+
+        if (rtrim(url()->previous(), '/') !== rtrim($detail, '/')) {
+            return back();
+        }
+
+        return to_route('admin.plugins.index', $kind === ExtensionKind::Plugin ? [] : ['tab' => 'themes']);
     }
 
     // Read the kind from the URL and check the user may manage it.

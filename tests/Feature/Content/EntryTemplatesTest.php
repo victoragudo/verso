@@ -21,6 +21,10 @@ describe('editor props', function () {
                     'value' => 'full-width',
                     'label' => 'Full width',
                     'description' => 'Text uses the whole layout width. Good for landing pages and wide tables.',
+                ], [
+                    'value' => 'landing',
+                    'label' => 'Landing page',
+                    'description' => 'Full width page with the minimal header, so visitors stay on the page.',
                 ]]));
     });
 
@@ -86,7 +90,7 @@ describe('saving', function () {
             ])
             ->assertSessionHasErrors('meta.template');
     })->with([
-        'unknown template' => ['page', 'landing'],
+        'unknown template' => ['page', 'photo-gallery'],
         'template of another type' => ['post', 'full-width'],
     ]);
 
