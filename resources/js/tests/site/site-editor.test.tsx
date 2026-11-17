@@ -381,7 +381,42 @@ describe('Colors and fonts', () => {
 
         await userEvent.click(screen.getByRole('button', { name: 'Advanced' }));
 
-        expect(screen.getByLabelText('Corners')).toHaveValue('3px');
+        expect(screen.getByLabelText('Corners')).toHaveValue('3');
+        expect(
+            screen.getByRole('button', { name: 'Corners unit' }),
+        ).toHaveTextContent('px');
+    });
+
+    it('saves a size in another unit or as a custom value', async () => {
+        renderTokens();
+        await userEvent.click(screen.getByRole('button', { name: 'Advanced' }));
+        await userEvent.click(
+            screen.getByRole('button', { name: 'Corners unit' }),
+        );
+        await userEvent.type(
+            screen.getByRole('combobox', { name: 'Search units' }),
+            'rem{Enter}',
+        );
+        const frame = screen.getByTitle(
+            'Preview of your colors and fonts on the home page',
+        );
+
+        expect(frame.getAttribute('src')).toContain(
+            'tokens%5Bradius.base%5D=3rem',
+        );
+
+        fireEvent.change(screen.getByLabelText('Corners'), {
+            target: { value: 'clamp(2px,1vw,12px)' },
+        });
+        await userEvent.click(
+            screen.getByRole('button', { name: 'Save colors and fonts' }),
+        );
+
+        expect(router.put).toHaveBeenLastCalledWith(
+            '/admin/site-editor/global-styles',
+            { values: { 'radius.base': 'clamp(2px, 1vw, 12px)' } },
+            expect.objectContaining({ preserveScroll: true }),
+        );
     });
 
     it('previews changed values and saves only those', async () => {

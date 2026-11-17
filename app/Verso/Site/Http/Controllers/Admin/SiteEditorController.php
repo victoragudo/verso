@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Editor\Blocks\SectionBlock;
 use App\Verso\Editor\Builder\EditorManifest;
+use App\Verso\Editor\Builder\ThemeEditorLimits;
 use App\Verso\Editor\Rules\ValidBlocks;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Site\Blocks\SiteBlockRegistry;
@@ -273,7 +274,7 @@ class SiteEditorController extends Controller
     /**
      * Tokens grouped for the Styles panel, with their values and the font list.
      *
-     * @return array{groups: list<array{name: string, tokens: list<array<string, mixed>>}>, values: array<string, string>, fonts: list<array{value: string, label: string, stack: string}>}
+     * @return array{groups: list<array{name: string, tokens: list<array<string, mixed>>}>, values: array<string, string>, fonts: list<array{value: string, label: string, stack: string}>, units: list<string>|null}
      */
     protected function globalStyles(Theme $theme): array
     {
@@ -281,13 +282,17 @@ class SiteEditorController extends Controller
         $groups = [];
 
         foreach ($globalStyles->tokens($theme) as $id => $token) {
-            $groups[$token['group']][] = ['id' => $id, 'kind' => $token['kind'], 'label' => $token['label'], 'help' => $token['help'], 'default' => $token['default']];
+            $groups[$token['group']][] = [
+                'id' => $id, 'kind' => $token['kind'], 'label' => $token['label'], 'help' => $token['help'], 'default' => $token['default'],
+                'value' => $token['kind'] === 'length' ? $globalStyles->rule()->toArray() : null,
+            ];
         }
 
         return [
             'groups' => array_map(fn (string $name, array $tokens): array => ['name' => $name, 'tokens' => $tokens], array_keys($groups), array_values($groups)),
             'values' => $globalStyles->values($theme),
             'fonts' => $globalStyles->fonts(),
+            'units' => app(ThemeEditorLimits::class)->units(),
         ];
     }
 

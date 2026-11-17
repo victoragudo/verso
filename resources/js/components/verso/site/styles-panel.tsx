@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/collapsible';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { SectionCard } from '@/components/verso/ui';
+import { LengthInput, SectionCard } from '@/components/verso/ui';
 import { cn } from '@/lib/utils';
 import { globalStyles as saveGlobalStyles } from '@/routes/admin/site-editor';
 import type { GlobalStylesData, StyleToken } from '@/types';
@@ -89,6 +89,7 @@ export function StylesPanel({ data, previewUrl, errors = {} }: Props) {
                         token={token}
                         value={values[token.id] ?? token.default}
                         fonts={data.fonts}
+                        units={data.units ?? null}
                         error={errors[`values.${token.id}`]}
                         onChange={(value) => set(token.id, value)}
                     />
@@ -141,8 +142,9 @@ export function StylesPanel({ data, previewUrl, errors = {} }: Props) {
                             </CollapsibleTrigger>
                             <CollapsibleContent className="mt-4 grid gap-6">
                                 <p className="text-sm text-muted-foreground">
-                                    Sizes use units like rem (1rem is the normal
-                                    text size), px or %.
+                                    Sizes take any CSS unit, like rem (1rem is
+                                    the normal text size), px, % or dvh, and
+                                    custom values like clamp(1rem, 2vw, 2rem).
                                 </p>
                                 {advanced.map(renderGroup)}
                             </CollapsibleContent>
@@ -165,12 +167,14 @@ function TokenField({
     token,
     value,
     fonts,
+    units,
     error,
     onChange,
 }: {
     token: StyleToken;
     value: string;
     fonts: GlobalStylesData['fonts'];
+    units: string[] | null;
     error?: string;
     onChange: (value: string) => void;
 }) {
@@ -244,12 +248,15 @@ function TokenField({
     return (
         <div className="grid gap-1.5">
             <Label htmlFor={id}>{token.label}</Label>
-            <Input
+            <LengthInput
                 id={id}
+                label={token.label}
                 value={value}
-                onChange={(event) => onChange(event.target.value)}
+                onChange={(next) => onChange(next ?? token.default)}
+                rule={token.value ?? { negative: false }}
+                units={units}
+                invalid={Boolean(error)}
                 aria-describedby={token.help ? `${id}-help` : undefined}
-                spellCheck={false}
                 placeholder={token.default}
             />
             {help}
