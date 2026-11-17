@@ -3,9 +3,6 @@
 namespace Verso\Plugins\Memberships;
 
 use App\Verso\Content\Models\Entry;
-use App\Verso\Core\Admin\NavGroup;
-use App\Verso\Core\Admin\NavItem;
-use App\Verso\Core\Enums\Capability;
 use App\Verso\Plugins\Filters\ApiEntryFilter;
 use App\Verso\Plugins\Filters\EntryContentFilter;
 use App\Verso\Plugins\PluginServiceProvider;
@@ -44,16 +41,6 @@ class MembershipsServiceProvider extends PluginServiceProvider
         $this->registerEntryPanel(new MembershipPanel);
         $this->registerFilters($access);
         $this->registerSchedule();
-
-        $this->addNavItem(new NavItem(
-            key: 'memberships',
-            label: 'Members',
-            route: 'admin.memberships.members.index',
-            icon: 'memberships',
-            order: 65,
-            capability: Capability::ManageUsers,
-            group: NavGroup::Site,
-        ));
 
         if ($this->app->runningInConsole()) {
             $this->commands([ExpireMembershipsCommand::class]);

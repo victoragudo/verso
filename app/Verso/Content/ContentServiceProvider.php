@@ -7,11 +7,9 @@ use App\Verso\Content\Enums\EntryStatus;
 use App\Verso\Content\Jobs\PublishScheduledEntries;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Support\SlugGenerator;
-use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\Dashboard;
 use App\Verso\Core\Admin\DashboardPanel;
 use App\Verso\Core\Admin\DashboardStat;
-use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
 use Illuminate\Console\Scheduling\Schedule;
@@ -47,7 +45,7 @@ class ContentServiceProvider extends ServiceProvider
 
         // Wait until plugins have registered their types too.
         $this->app->booted(function (): void {
-            $this->registerAdminNav();
+            $this->app->make(ContentAdminNav::class)->register();
             $this->registerDashboardStats();
         });
     }
@@ -80,33 +78,6 @@ class ContentServiceProvider extends ServiceProvider
     {
         Route::bind('contentType', fn (string $value): ContentType => $this->app->make(ContentTypeRegistry::class)->find($value) ?? abort(404));
         Route::bind('taxonomy', fn (string $value): Taxonomy => $this->app->make(TaxonomyRegistry::class)->find($value) ?? abort(404));
-    }
-
-    protected function registerAdminNav(): void
-    {
-        foreach ($this->app->make(ContentTypeRegistry::class)->all() as $type) {
-            AdminNav::add(new NavItem(
-                key: 'entries.'.$type->name,
-                label: $type->pluralLabel,
-                route: 'admin.entries.index',
-                icon: $type->icon,
-                order: $type->menuOrder,
-                capability: Capability::EditOwnEntries,
-                parameters: ['contentType' => $type->name],
-            ));
-        }
-
-        foreach ($this->app->make(TaxonomyRegistry::class)->all() as $taxonomy) {
-            AdminNav::add(new NavItem(
-                key: 'terms.'.$taxonomy->name,
-                label: $taxonomy->pluralLabel,
-                route: 'admin.terms.index',
-                icon: $taxonomy->icon,
-                order: 40 + $taxonomy->menuOrder,
-                capability: Capability::ManageTerms,
-                parameters: ['taxonomy' => $taxonomy->name],
-            ));
-        }
     }
 
     protected function registerDashboardStats(): void

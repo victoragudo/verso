@@ -88,10 +88,10 @@ export default function ShopProductsIndex({
 
     return (
         <>
-            <Head title="Inventory" />
+            <Head title="Products" />
             <PageHeader
                 icon="shop"
-                title="Inventory"
+                title="Products"
                 description="Prices, SKUs and stock of your products."
                 actions={
                     <Button asChild className="min-h-10 md:min-h-9">
@@ -181,5 +181,5 @@ function StockCell({ product }: { product: ShopProductRow }) {
 }
 
 ShopProductsIndex.layout = (props: Props) => ({
-    breadcrumbs: [{ title: 'Inventory', href: props.indexUrl }],
+    breadcrumbs: [{ title: 'Products', href: props.indexUrl }],
 });

@@ -109,6 +109,20 @@ return [
 
         // Rows in each short list on the admin dashboard.
         'dashboard_items' => (int) env('VERSO_ADMIN_DASHBOARD_ITEMS', 5),
+
+        'nav' => [
+            // Days a sidebar item from a newly enabled plugin shows a "New" badge, until the user opens it.
+            'new_badge_days' => (int) env('VERSO_ADMIN_NAV_NEW_BADGE_DAYS', 14),
+
+            // Most sidebar items one plugin may declare in the "admin" part of verso.json.
+            'max_plugin_items' => (int) env('VERSO_ADMIN_NAV_MAX_PLUGIN_ITEMS', 12),
+
+            // Most search words one sidebar item may declare.
+            'max_keywords' => (int) env('VERSO_ADMIN_NAV_MAX_KEYWORDS', 20),
+
+            // Most "opened" sidebar items remembered per user for the "New" badge.
+            'max_seen' => (int) env('VERSO_ADMIN_NAV_MAX_SEEN', 200),
+        ],
     ],
 
     'settings' => [

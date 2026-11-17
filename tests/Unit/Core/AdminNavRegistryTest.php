@@ -44,7 +44,7 @@ it('hides items the user has no capability for', function () {
     $admin = User::factory()->make(['role' => Role::Admin]);
 
     expect($this->registry->forUser($author))->toBe([
-        ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => '/admin', 'icon' => 'dashboard', 'group' => 'content'],
+        ['key' => 'dashboard', 'label' => 'Dashboard', 'href' => '/admin', 'icon' => 'dashboard', 'group' => 'content', 'parent' => null, 'keywords' => [], 'plugin' => null],
     ])->and($this->registry->forUser($admin))->toHaveCount(2);
 });
 
@@ -75,13 +75,16 @@ it('puts items in the content group by default', function () {
 });
 
 it('sends the chosen group to the admin UI', function () {
-    $item = new NavItem(key: 'redirects', label: 'Redirects', route: 'admin.dashboard', icon: 'redirects', group: NavGroup::Site);
+    $item = new NavItem(key: 'redirects', label: 'Redirects', route: 'admin.dashboard', icon: 'redirects', group: NavGroup::Settings, parent: 'site.permalinks', keywords: ['301']);
 
     expect($item->toArray())->toBe([
         'key' => 'redirects',
         'label' => 'Redirects',
         'href' => '/admin',
         'icon' => 'redirects',
-        'group' => 'site',
+        'group' => 'settings',
+        'parent' => 'site.permalinks',
+        'keywords' => ['301'],
+        'plugin' => null,
     ]);
 });

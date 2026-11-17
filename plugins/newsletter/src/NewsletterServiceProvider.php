@@ -2,9 +2,6 @@
 
 namespace Verso\Plugins\Newsletter;
 
-use App\Verso\Core\Admin\NavGroup;
-use App\Verso\Core\Admin\NavItem;
-use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Plugins\Filters\PrivatePathsFilter;
 use App\Verso\Plugins\PluginServiceProvider;
@@ -67,16 +64,6 @@ class NewsletterServiceProvider extends PluginServiceProvider
         $this->addFilter(PrivatePathsFilter::class, fn (array $patterns): array => [...$patterns, '/newsletter']);
 
         $this->registerHeartbeat();
-
-        $this->addNavItem(new NavItem(
-            key: 'newsletter',
-            label: 'Newsletter',
-            route: 'admin.newsletter.campaigns.index',
-            icon: 'newsletter',
-            order: 60,
-            capability: Capability::EditAnyEntry,
-            group: NavGroup::Site,
-        ));
     }
 
     // Puts a heartbeat job on the newsletter queue on a schedule. Nothing is needed with the sync driver.

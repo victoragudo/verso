@@ -2,6 +2,7 @@
 
 namespace App\Verso\Plugins;
 
+use App\Verso\Content\ContentAdminNav;
 use App\Verso\Content\ContentType;
 use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Content\Taxonomy;
@@ -12,6 +13,7 @@ use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Editor\BlockRegistry;
 use App\Verso\Fields\Definitions\FieldGroup;
 use App\Verso\Fields\FieldGroupRegistry;
+use App\Verso\Plugins\Admin\PluginNavPlacement;
 use App\Verso\Plugins\Blocks\PluginBlockAdapter;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Plugins\Contracts\EntryPanel;
@@ -127,12 +129,22 @@ abstract class PluginServiceProvider extends ServiceProvider
 
     protected function registerContentType(ContentType $type): void
     {
-        $this->app->make(ContentTypeRegistry::class)->register($type);
+        $this->app->make(ContentTypeRegistry::class)->register($type, $this->slug());
+        $this->refreshContentNav();
     }
 
     protected function registerTaxonomy(Taxonomy $taxonomy): void
     {
         $this->app->make(TaxonomyRegistry::class)->register($taxonomy);
+        $this->refreshContentNav();
+    }
+
+    // A plugin that boots late (after the app booted) still gets its content in the sidebar.
+    protected function refreshContentNav(): void
+    {
+        if ($this->app->isBooted()) {
+            $this->app->make(ContentAdminNav::class)->register();
+        }
     }
 
     // Load Blade views from resources/views of the plugin under the given namespace.
@@ -142,9 +154,10 @@ abstract class PluginServiceProvider extends ServiceProvider
     }
 
     // Nav items use route(), so they are added once the app has booted.
+    // Core moves the item to the place the plugin declared in verso.json (or under Tools).
     protected function addNavItem(NavItem $item): void
     {
-        $this->app->booted(fn () => AdminNav::add($item));
+        $this->app->booted(fn () => AdminNav::add($this->app->make(PluginNavPlacement::class)->place($this->plugin(), $item)));
     }
 
     /**

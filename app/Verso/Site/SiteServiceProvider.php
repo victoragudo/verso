@@ -183,11 +183,11 @@ class SiteServiceProvider extends ServiceProvider
 
     protected function registerAdminNav(): void
     {
-        AdminNav::add(new NavItem(key: 'site.settings', label: 'Settings', route: 'admin.site.settings.edit', icon: 'settings', order: 90, capability: Capability::ManageSettings, group: NavGroup::Settings));
-        AdminNav::add(new NavItem(key: 'site.permalinks', label: 'Permalinks and SEO', route: 'admin.site.permalinks.edit', icon: 'seo', order: 93, capability: Capability::ManageSettings, group: NavGroup::Settings));
-        AdminNav::add(new NavItem(key: 'site.editor', label: 'Site Editor', route: 'admin.site-editor', icon: 'siteEditor', order: 89, capability: Capability::ManageThemes, group: NavGroup::Site));
-        AdminNav::add(new NavItem(key: 'site.menus', label: 'Menus', route: 'admin.site.menus.index', icon: 'menus', order: 91, capability: Capability::ManageThemes, group: NavGroup::Site));
-        AdminNav::add(new NavItem(key: 'site.redirects', label: 'Redirects', route: 'admin.site.redirects.index', icon: 'redirects', order: 92, capability: Capability::ManageSettings, group: NavGroup::Site));
+        AdminNav::add(new NavItem(key: 'site.settings', label: 'General', route: 'admin.site.settings.edit', icon: 'settings', order: 10, capability: Capability::ManageSettings, group: NavGroup::Settings, keywords: ['site name', 'tagline', 'language', 'timezone', 'reading', 'ajustes', 'general']));
+        AdminNav::add(new NavItem(key: 'site.permalinks', label: 'Permalinks and SEO', route: 'admin.site.permalinks.edit', icon: 'seo', order: 20, capability: Capability::ManageSettings, group: NavGroup::Settings, keywords: ['urls', 'slugs', 'search engines', 'sitemap', 'robots', 'enlaces']));
+        AdminNav::add(new NavItem(key: 'site.redirects', label: 'Redirects', route: 'admin.site.redirects.index', icon: 'redirects', order: 10, capability: Capability::ManageSettings, group: NavGroup::Settings, parent: 'site.permalinks', keywords: ['301', '302', 'moved', 'redirecciones']));
+        AdminNav::add(new NavItem(key: 'site.editor', label: 'Site Editor', route: 'admin.site-editor', icon: 'siteEditor', order: 10, capability: Capability::ManageThemes, group: NavGroup::Design, keywords: ['header', 'footer', 'templates', 'layout', 'editor del sitio']));
+        AdminNav::add(new NavItem(key: 'site.menus', label: 'Menus', route: 'admin.site.menus.index', icon: 'menus', order: 30, capability: Capability::ManageThemes, group: NavGroup::Design, keywords: ['navigation', 'links', 'menús']));
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace App\Verso\Plugins;
 
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Plugins\Admin\PluginNavPlacement;
 use App\Verso\Plugins\Exceptions\PluginCannotBeEnabled;
 use App\Verso\Plugins\Exceptions\PluginNotFound;
 use Composer\Autoload\ClassLoader;
@@ -149,6 +150,9 @@ class PluginManager
 
         $this->app->register($provider);
         $this->registerMigrations($plugin);
+
+        // The sidebar links from verso.json use route(), so they are added once the app has booted.
+        $this->app->booted(fn () => $this->app->make(PluginNavPlacement::class)->register($plugin));
 
         return $this->booted[$plugin->slug] = $provider;
     }

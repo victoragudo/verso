@@ -321,6 +321,10 @@ These stay in `config/*.php` with an env override. Most are structural (cache ke
 | `verso.users.reassign_columns.revisions` |  | user_id |  |  |
 | `verso.users.reassign_columns.media` |  | uploaded_by |  |  |
 | `verso.admin.dashboard_items` | `VERSO_ADMIN_DASHBOARD_ITEMS` | 5 | items | Rows in each short list on the admin dashboard. |
+| `verso.admin.nav.new_badge_days` | `VERSO_ADMIN_NAV_NEW_BADGE_DAYS` | 14 | days | Days a sidebar item from a newly enabled plugin shows a "New" badge, until the user opens it. |
+| `verso.admin.nav.max_plugin_items` | `VERSO_ADMIN_NAV_MAX_PLUGIN_ITEMS` | 12 | items | Most sidebar items one plugin may declare in the "admin" part of verso.json. |
+| `verso.admin.nav.max_keywords` | `VERSO_ADMIN_NAV_MAX_KEYWORDS` | 20 | words | Most search words one sidebar item may declare. |
+| `verso.admin.nav.max_seen` | `VERSO_ADMIN_NAV_MAX_SEEN` | 200 | items | Most opened sidebar items remembered per user for the "New" badge. |
 | `verso.settings.cache_key` | `VERSO_SETTINGS_CACHE_KEY` | verso.settings |  | Cache key that holds all settings. |
 | `verso.settings.cache_ttl` | `VERSO_SETTINGS_CACHE_TTL` | null | seconds | Seconds to keep settings in the cache. Null keeps them forever. |
 | `verso.settings.defaults.site.name` | `APP_NAME` | null |  | Values used when a setting is not stored yet. |

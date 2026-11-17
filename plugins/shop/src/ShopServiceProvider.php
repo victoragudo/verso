@@ -6,8 +6,6 @@ use App\Verso\Content\ContentType;
 use App\Verso\Content\Taxonomy;
 use App\Verso\Core\Admin\Dashboard;
 use App\Verso\Core\Admin\DashboardStat;
-use App\Verso\Core\Admin\NavGroup;
-use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Enums\Role;
 use App\Verso\Core\Settings\Settings;
@@ -186,33 +184,6 @@ class ShopServiceProvider extends PluginServiceProvider
     {
         // Admins always have shop.manage. The shop manager role gives it to people who only run the shop.
         $this->app->make(OptionalRoles::class)->enable(Role::ShopManager);
-
-        $this->addNavItem(new NavItem(
-            key: 'shop.orders',
-            label: 'Orders',
-            route: 'admin.shop.orders.index',
-            icon: 'orders',
-            order: 20,
-            capability: Capability::ManageShop,
-            group: NavGroup::Main,
-        ));
-        $this->addNavItem(new NavItem(
-            key: 'shop.products',
-            label: 'Inventory',
-            route: 'admin.shop.products.index',
-            icon: 'shop',
-            order: 26,
-            capability: Capability::ManageShop,
-        ));
-        $this->addNavItem(new NavItem(
-            key: 'shop.settings',
-            label: 'Shop',
-            route: 'admin.shop.settings.edit',
-            icon: 'shop',
-            order: 60,
-            capability: Capability::ManageShop,
-            group: NavGroup::Settings,
-        ));
 
         $this->app->booted(fn () => $this->app->make(Dashboard::class)->addStat(new DashboardStat(
             key: 'shop.orders_to_ship',

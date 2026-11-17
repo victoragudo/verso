@@ -5,8 +5,6 @@ namespace Verso\Plugins\Analytics;
 use App\Models\User;
 use App\Verso\Core\Admin\Dashboard;
 use App\Verso\Core\Admin\DashboardStat;
-use App\Verso\Core\Admin\NavGroup;
-use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Plugins\Filters\ThemeFooterFilter;
 use App\Verso\Plugins\PluginServiceProvider;
@@ -89,16 +87,6 @@ class AnalyticsServiceProvider extends PluginServiceProvider
         $this->addFilter(ThemeFooterFilter::class, fn (string $html, Request $request): string => $this->shouldTrack($request)
             ? $html.$this->app->make(Beacon::class)->script()
             : $html);
-
-        $this->addNavItem(new NavItem(
-            key: 'analytics',
-            label: 'Analytics',
-            route: 'admin.analytics.index',
-            icon: 'analytics',
-            order: 5,
-            capability: $this->capability(),
-            group: NavGroup::Main,
-        ));
 
         $this->app->booted(fn () => $this->app->make(Dashboard::class)->addStat(new DashboardStat(
             key: 'analytics-visitors-today',

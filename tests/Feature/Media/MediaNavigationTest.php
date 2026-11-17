@@ -9,12 +9,13 @@ it('adds the media library to the admin nav for authors', function () {
     $this->actingAs(User::factory()->author()->create())
         ->get(route('admin.dashboard'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('versoNav', fn ($nav) => collect($nav)->firstWhere('key', 'media') === [
+            ->where('versoNav', fn ($nav) => collect(collect($nav)->firstWhere('key', 'media'))->only(['key', 'label', 'href', 'icon', 'group', 'parent'])->all() === [
                 'key' => 'media',
                 'label' => 'Media',
                 'href' => '/admin/media',
                 'icon' => 'media',
                 'group' => 'content',
+                'parent' => null,
             ])
         );
 });

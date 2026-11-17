@@ -174,6 +174,6 @@ it('adds Forms to the admin sidebar', function () {
     $this->actingAs($this->editor)
         ->get(route('admin.forms.index'))
         ->assertInertia(fn (Assert $page) => $page->where('versoNav', fn ($nav) => collect($nav)->contains(
-            fn ($item) => $item['key'] === 'forms' && $item['icon'] === 'forms' && $item['group'] === 'site',
-        )));
+            fn ($item) => $item['key'] === 'plugin.forms' && $item['icon'] === 'forms' && $item['group'] === 'tools',
+        ))->where('versoNav', fn ($nav) => collect($nav)->where('parent', 'plugin.forms')->pluck('label')->values()->all() === ['Forms', 'Messages']));
 });

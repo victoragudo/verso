@@ -4,12 +4,15 @@ namespace App\Verso\Core\Admin;
 
 use App\Models\User;
 use App\Verso\Core\Enums\Capability;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 
-// One link in the admin sidebar.
+// One link in the admin sidebar. An item with a parent is shown inside that item.
 final readonly class NavItem
 {
     /**
      * @param  array<string, mixed>  $parameters
+     * @param  list<string>  $keywords  extra words (synonyms, other languages) that find the item in the search
      */
     public function __construct(
         public string $key,
@@ -20,31 +23,114 @@ final readonly class NavItem
         public ?Capability $capability = null,
         public array $parameters = [],
         public NavGroup $group = NavGroup::Content,
+        public ?string $parent = null,
+        public array $keywords = [],
+        public ?string $plugin = null,
+        public ?string $fragment = null,
     ) {}
 
-    // True when the user may see this item.
+    // True when the user may see this item: the item capability and the "can:" checks of its route.
     public function visibleTo(?User $user): bool
     {
         if ($user === null) {
             return false;
         }
 
-        return $this->capability === null || $user->hasCapability($this->capability);
+        // A link to a page that does not exist (yet) is never shown.
+        if (! $this->isGroupOnly() && ! Route::has($this->route)) {
+            return false;
+        }
+
+        if ($this->capability !== null && ! $user->hasCapability($this->capability)) {
+            return false;
+        }
+
+        foreach ($this->routeAbilities() as $ability) {
+            if (! Gate::forUser($user)->allows($ability)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // An item with no route only groups its children. It links to its first visible child.
+    public function isGroupOnly(): bool
+    {
+        return $this->route === '';
+    }
+
+    // A copy that lives in another group and under another parent.
+    public function placedIn(NavGroup $group, ?string $parent, ?string $plugin = null): self
+    {
+        return new self(
+            $this->key, $this->label, $this->route, $this->icon, $this->order, $this->capability,
+            $this->parameters, $group, $parent, $this->keywords, $plugin ?? $this->plugin, $this->fragment,
+        );
+    }
+
+    // A copy with another parent, used when the parent is hidden for a user.
+    public function withParent(?string $parent): self
+    {
+        return $this->placedIn($this->group, $parent);
+    }
+
+    // The link of the item, or null for an item that only groups others.
+    public function href(): ?string
+    {
+        if ($this->isGroupOnly()) {
+            return null;
+        }
+
+        $url = route($this->route, $this->parameters, false);
+
+        return $this->fragment === null ? $url : $url.'#'.$this->fragment;
     }
 
     /**
      * The data sent to the admin UI.
      *
-     * @return array{key: string, label: string, href: string, icon: string, group: string}
+     * @return array{key: string, label: string, href: string, icon: string, group: string, parent: string|null, keywords: list<string>, plugin: string|null}
      */
-    public function toArray(): array
+    public function toArray(?string $href = null): array
     {
         return [
             'key' => $this->key,
             'label' => $this->label,
-            'href' => route($this->route, $this->parameters, false),
+            'href' => $href ?? (string) $this->href(),
             'icon' => $this->icon,
             'group' => $this->group->value,
+            'parent' => $this->parent,
+            'keywords' => $this->keywords,
+            'plugin' => $this->plugin,
         ];
+    }
+
+    /**
+     * Abilities from "can:" middleware on the route, without route parameters.
+     *
+     * @return list<string>
+     */
+    protected function routeAbilities(): array
+    {
+        if ($this->isGroupOnly()) {
+            return [];
+        }
+
+        $route = Route::getRoutes()->getByName($this->route);
+
+        if ($route === null) {
+            return [];
+        }
+
+        $abilities = [];
+
+        foreach ($route->gatherMiddleware() as $middleware) {
+            if (is_string($middleware) && str_starts_with($middleware, 'can:') && ! str_contains($middleware, ',')) {
+                $abilities[] = substr($middleware, 4);
+            }
+        }
+
+        return $abilities;
     }
 }

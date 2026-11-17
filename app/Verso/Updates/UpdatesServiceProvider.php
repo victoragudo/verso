@@ -132,9 +132,10 @@ class UpdatesServiceProvider extends ServiceProvider
                 label: 'Updates',
                 route: 'admin.updates.index',
                 icon: 'updates',
-                order: 95,
+                order: 40,
                 capability: Capability::ManageUpdates,
-                group: NavGroup::Settings,
+                group: NavGroup::Administration,
+                keywords: ['upgrade', 'version', 'actualizaciones'],
             ));
 
             $this->app->make(Dashboard::class)->addNotice(new DashboardNotice(

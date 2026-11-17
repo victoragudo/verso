@@ -107,11 +107,11 @@ it('does not let editors change the settings', function () {
     expect(app(AnalyticsSettings::class)->retentionDays())->toBe(30);
 });
 
-it('adds an Analytics link to the admin nav', function () {
+it('puts Analytics inside the dashboard instead of a separate sidebar item', function () {
     $this->actingAs($this->admin)
         ->get(route('admin.dashboard'))
         ->assertInertia(fn (Assert $page) => $page->where('versoNav', fn ($nav) => collect($nav)->contains(
-            fn ($item) => $item['key'] === 'analytics' && $item['icon'] === 'analytics' && $item['group'] === 'main',
+            fn ($item) => $item['key'] === 'analytics.overview' && $item['icon'] === 'analytics' && $item['group'] === 'dashboard' && $item['parent'] === 'dashboard',
         )));
 });
 
