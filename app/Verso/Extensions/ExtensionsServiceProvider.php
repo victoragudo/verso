@@ -3,6 +3,13 @@
 namespace App\Verso\Extensions;
 
 use App\Verso\Extensions\Packages\PackageRules;
+use App\Verso\Plugins\Actions\DisablePlugin;
+use App\Verso\Plugins\Actions\EnablePlugin;
+use App\Verso\Plugins\PluginManager;
+use App\Verso\Theme\Actions\ActivateTheme;
+use App\Verso\Theme\ThemeManager;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\ServiceProvider;
 
 // Boots the extensions module: install, update and remove plugins and themes from zips or a registry.
@@ -11,5 +18,19 @@ class ExtensionsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(PackageRules::class, fn (): PackageRules => PackageRules::fromConfig());
+
+        $this->app->bind(ExtensionInstaller::class, fn (Application $app): ExtensionInstaller => new ExtensionInstaller(
+            inspector: $app->make(Packages\PackageInspector::class),
+            extractor: $app->make(Packages\PackageExtractor::class),
+            plugins: $app->make(PluginManager::class),
+            themes: $app->make(ThemeManager::class),
+            enablePlugin: $app->make(EnablePlugin::class),
+            disablePlugin: $app->make(DisablePlugin::class),
+            activateTheme: $app->make(ActivateTheme::class),
+            files: $app->make(Filesystem::class),
+            storagePath: rtrim((string) config('verso.extensions.storage_path'), '/\\'),
+            stagingTtlMinutes: max(1, (int) config('verso.extensions.staging_ttl_minutes')),
+            backupsKept: max(0, (int) config('verso.extensions.backups_kept')),
+        ));
     }
 }
