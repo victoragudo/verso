@@ -143,6 +143,11 @@ Upload a theme zip (already possible), then run a verification step with the sam
 4. Preview: render home, an entry and an archive with the theme in a sandbox process against demo data and report errors; show screenshots of the result when possible.
 5. Report with risk level and findings (file, line), stored and shown on the review screen and theme detail page. Missing required views or a broken render blocks the install; high risk needs typing the slug to confirm.
 
+### Modern Web Guidance pass on the frontend
+
+Run after phase 4 is merged. For each pattern, search and retrieve the guide with `npx -y modern-web-guidance@latest` and apply it:
+popover and dialog (the hand-written Popover could use the native popover API and anchor positioning, with the guide fallback), date and time picker, searchable select (customizable select), dark mode (color-scheme, light-dark()), data tables, forms and validation, view transitions and entry/exit animations in the default theme, image loading and Core Web Vitals (LCP, CLS, INP), HTML sanitization, accessibility. Then run legacy-scan on resources, themes and plugins.
+
 ### Verso core updates from the admin
 
 1. Current version from a single source (config/verso.php version, matching git tags).
