@@ -17,12 +17,13 @@ it('returns visible notices with something to say, sorted by order', function ()
         key: 'update',
         resolve: fn (User $user) => ['title' => 'Verso 1.2.0 is available', 'description' => 'You run 1.1.4.', 'href' => '/admin/updates', 'action' => 'See the update', 'tone' => 'info'],
         order: 10,
+        icon: 'updates',
     ));
     $dashboard->addNotice(new DashboardNotice(key: 'quiet', resolve: fn (User $user) => null));
 
     expect($dashboard->noticesFor(User::factory()->make(['role' => Role::Editor])))->toBe([
-        ['key' => 'update', 'title' => 'Verso 1.2.0 is available', 'description' => 'You run 1.1.4.', 'href' => '/admin/updates', 'action' => 'See the update', 'tone' => 'info'],
-        ['key' => 'backup', 'title' => 'Last backup is 9 days old', 'description' => null, 'href' => null, 'action' => null, 'tone' => 'warning'],
+        ['key' => 'update', 'icon' => 'updates', 'title' => 'Verso 1.2.0 is available', 'description' => 'You run 1.1.4.', 'href' => '/admin/updates', 'action' => 'See the update', 'tone' => 'info'],
+        ['key' => 'backup', 'icon' => null, 'title' => 'Last backup is 9 days old', 'description' => null, 'href' => null, 'action' => null, 'tone' => 'warning'],
     ]);
 });
 

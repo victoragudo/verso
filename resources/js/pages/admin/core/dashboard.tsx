@@ -1,6 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
     EmptyState,
+    NoticeBanner,
     PageHeader,
     SectionCard,
     StatCard,
@@ -8,15 +9,16 @@ import {
     statusTone,
 } from '@/components/verso/ui';
 import { dashboard } from '@/routes/admin';
-import type { DashboardPanel, DashboardStat } from '@/types';
+import type { DashboardNotice, DashboardPanel, DashboardStat } from '@/types';
 
 type Props = {
     stats: DashboardStat[];
     panels: DashboardPanel[];
+    notices?: DashboardNotice[];
 };
 
 // Admin home: counts from every module and short lists to act on.
-export default function Dashboard({ stats, panels }: Props) {
+export default function Dashboard({ stats, panels, notices = [] }: Props) {
     const { auth, siteName } = usePage().props;
     const firstName = auth.user?.name.split(' ')[0];
 
@@ -28,6 +30,22 @@ export default function Dashboard({ stats, panels }: Props) {
                 title={firstName ? `Welcome back, ${firstName}` : 'Dashboard'}
                 description={`Here is what is going on at ${siteName}.`}
             />
+
+            {notices.length > 0 && (
+                <div className="mb-6 grid gap-3">
+                    {notices.map((notice) => (
+                        <NoticeBanner
+                            key={notice.key}
+                            title={notice.title}
+                            description={notice.description}
+                            tone={notice.tone}
+                            icon={notice.icon ?? undefined}
+                            href={notice.href}
+                            action={notice.action}
+                        />
+                    ))}
+                </div>
+            )}
 
             {stats.length > 0 && (
                 <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">

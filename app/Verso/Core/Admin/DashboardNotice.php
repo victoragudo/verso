@@ -17,6 +17,7 @@ final readonly class DashboardNotice
         public Closure $resolve,
         public ?Capability $capability = null,
         public int $order = 100,
+        public ?string $icon = null,
     ) {}
 
     public function visibleTo(User $user): bool
@@ -27,12 +28,12 @@ final readonly class DashboardNotice
     /**
      * The notice data, or null when there is nothing to say right now.
      *
-     * @return array{key: string, title: string, description: string|null, href: string|null, action: string|null, tone: string}|null
+     * @return array{key: string, icon: string|null, title: string, description: string|null, href: string|null, action: string|null, tone: string}|null
      */
     public function toArray(User $user): ?array
     {
         $data = ($this->resolve)($user);
 
-        return $data === null ? null : ['key' => $this->key, ...$data];
+        return $data === null ? null : ['key' => $this->key, 'icon' => $this->icon, ...$data];
     }
 }

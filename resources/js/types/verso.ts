@@ -37,6 +37,76 @@ export type DashboardPanel = {
     items: DashboardPanelItem[];
 };
 
+// A message box at the top of the dashboard, like a new Verso release.
+export type DashboardNotice = {
+    key: string;
+    icon: string | null;
+    title: string;
+    description: string | null;
+    href: string | null;
+    action: string | null;
+    tone: 'info' | 'warning' | 'success' | 'danger' | 'neutral';
+};
+
+// A Verso release from the release feed, with safe HTML notes.
+export type CoreRelease = {
+    version: string;
+    name: string;
+    notes_html: string;
+    published_at: string | null;
+    pre_release: boolean;
+    security: boolean;
+    page_url: string | null;
+    package_size: number | null;
+    signed: boolean;
+};
+
+export type CoreUpdateStatus =
+    | 'pending'
+    | 'running'
+    | 'completed'
+    | 'failed'
+    | 'rolled_back';
+
+export type CoreUpdateStepStatus =
+    | 'pending'
+    | 'running'
+    | 'done'
+    | 'failed'
+    | 'skipped'
+    | 'warning';
+
+// One row of the core update log.
+export type CoreUpdateSummary = {
+    id: number;
+    from_version: string;
+    to_version: string;
+    status: CoreUpdateStatus;
+    status_label: string;
+    trigger: 'admin' | 'cli' | 'automatic';
+    trigger_label: string;
+    user: string | null;
+    error: string | null;
+    created_at: string | null;
+    started_at: string | null;
+    finished_at: string | null;
+    has_backup: boolean;
+};
+
+export type CoreUpdateStep = {
+    key: string;
+    label: string;
+    status: CoreUpdateStepStatus;
+    message: string | null;
+    at: string | null;
+};
+
+// A core update run with every planned step.
+export type CoreUpdateDetail = CoreUpdateSummary & {
+    finished: boolean;
+    steps: CoreUpdateStep[];
+};
+
 // One block of entry content. See "Blocks" in docs/ARCHITECTURE.md.
 export type Block = {
     id: string;

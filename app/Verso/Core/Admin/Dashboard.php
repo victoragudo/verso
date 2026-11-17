@@ -36,7 +36,7 @@ class Dashboard
     /**
      * The notices this user can see that have something to say, sorted.
      *
-     * @return list<array{key: string, title: string, description: string|null, href: string|null, action: string|null, tone: string}>
+     * @return list<array{key: string, icon: string|null, title: string, description: string|null, href: string|null, action: string|null, tone: string}>
      */
     public function noticesFor(User $user): array
     {

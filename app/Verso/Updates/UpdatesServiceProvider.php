@@ -142,6 +142,7 @@ class UpdatesServiceProvider extends ServiceProvider
                 resolve: fn (User $user): ?array => $this->updateNotice(),
                 capability: Capability::ManageUpdates,
                 order: 10,
+                icon: 'updates',
             ));
         });
     }
