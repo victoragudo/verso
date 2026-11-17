@@ -85,6 +85,16 @@ abstract class PluginServiceProvider extends ServiceProvider
         AdminRoutes::load($this->path($relative));
     }
 
+    // Let "php artisan migrate" find the migrations inside the plugin folder.
+    protected function loadPluginMigrations(): void
+    {
+        $path = $this->app->make(PluginMigrations::class)->path($this->plugin());
+
+        if ($path !== null) {
+            $this->loadMigrationsFrom($path);
+        }
+    }
+
     /**
      * @param  class-string|Closure  $listener
      */
