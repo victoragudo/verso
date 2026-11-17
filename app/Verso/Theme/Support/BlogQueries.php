@@ -13,16 +13,25 @@ class BlogQueries
 {
     public function __construct(protected ResponsiveImages $images) {}
 
-    // The published entry of the same type just before this one, by date.
-    public function previous(Entry $entry): ?Entry
+    /**
+     * The published entries of the same type just before and just after this one, by date, in one query.
+     *
+     * @return array{previous: Entry|null, next: Entry|null}
+     */
+    public function neighbours(Entry $entry): array
     {
-        return $this->neighbour($entry, '<', 'desc');
-    }
+        if ($entry->published_at === null) {
+            return ['previous' => null, 'next' => null];
+        }
 
-    // The published entry of the same type just after this one, by date.
-    public function next(Entry $entry): ?Entry
-    {
-        return $this->neighbour($entry, '>', 'asc');
+        $found = $this->neighbour($entry, '<', 'desc')
+            ->unionAll($this->neighbour($entry, '>', 'asc'))
+            ->get();
+
+        return [
+            'previous' => $found->first(fn (Entry $item): bool => $this->isBefore($item, $entry)),
+            'next' => $found->first(fn (Entry $item): bool => ! $this->isBefore($item, $entry)),
+        ];
     }
 
     /**
@@ -43,13 +52,13 @@ class BlogQueries
             ->published()
             ->whereKeyNot($entry->id)
             ->whereHas('terms', fn (Builder $query) => $query->whereIn('terms.id', $termIds))
-            ->with('terms')
             ->orderByDesc('published_at')
             ->orderByDesc('id')
             ->limit($limit)
             ->get();
 
-        $this->images->preloadEntries($related->all());
+        $avatar = $entry->author?->avatar_media_id;
+        $this->images->preloadEntries($related->all(), $avatar === null ? [] : [(int) $avatar]);
 
         return $related;
     }
@@ -73,13 +82,11 @@ class BlogQueries
             ->values();
     }
 
-    protected function neighbour(Entry $entry, string $operator, string $direction): ?Entry
+    /** @return Builder<Entry> */
+    protected function neighbour(Entry $entry, string $operator, string $direction): Builder
     {
-        if ($entry->published_at === null) {
-            return null;
-        }
-
         return Entry::query()
+            ->select(['id', 'type', 'title', 'slug', 'parent_id', 'status', 'published_at'])
             ->ofType($entry->type)
             ->published()
             ->whereKeyNot($entry->id)
@@ -88,6 +95,12 @@ class BlogQueries
                 ->orWhere(fn (Builder $same) => $same->where('published_at', $entry->published_at)->where('id', $operator, $entry->id)))
             ->orderBy('published_at', $direction)
             ->orderBy('id', $direction)
-            ->first(['id', 'type', 'title', 'slug', 'parent_id', 'status', 'published_at']);
+            ->limit(1);
+    }
+
+    protected function isBefore(Entry $item, Entry $entry): bool
+    {
+        return $item->published_at < $entry->published_at
+            || ($item->published_at == $entry->published_at && $item->id < $entry->id);
     }
 }

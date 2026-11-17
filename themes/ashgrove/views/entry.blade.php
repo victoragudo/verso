@@ -16,8 +16,7 @@
         $leadBlock = $entry->blocks[0] ?? null;
         $leadIsFeatured = is_array($leadBlock) && ($leadBlock['type'] ?? null) === 'image' && is_numeric($featuredId) && (int) ($leadBlock['attrs']['mediaId'] ?? 0) === (int) $featuredId;
         $featured = $leadIsFeatured ? null : $images->media($featuredId);
-        $previous = $blog->previous($entry);
-        $next = $blog->next($entry);
+        ['previous' => $previous, 'next' => $next] = $blog->neighbours($entry);
         $postSettings = app(App\Verso\Theme\Customizer\ThemeCustomizer::class)->values(app(App\Verso\Theme\ThemeManager::class)->active());
         $related = $blog->related($entry, 'category', (int) config('verso.themes.related_posts'));
     @endphp
