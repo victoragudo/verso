@@ -279,6 +279,29 @@ Upload a theme zip (already possible), then run a verification step with the sam
 4. Preview: render home, an entry and an archive with the theme in a sandbox process against demo data and report errors; show screenshots of the result when possible.
 5. Report with risk level and findings (file, line), stored and shown on the review screen and theme detail page. Missing required views or a broken render blocks the install; high risk needs typing the slug to confirm.
 
+Status (feat/theme-verify): done, except the items under Still open.
+
+Done:
+
+- `ThemeVerifier` reuses the plugin engine: `CodeScanner` (shared file walk with the PHP, Blade and JS scanners, also used by `PluginVerifier`), `VerificationReport` scoring and risk levels, `SandboxRunner` and the `plugin_verifications` table.
+- Requirements (`ThemeRequirementsCheck`): name, slug and version (invalid stops the install), description and author, `requires` (Verso) and `php` constraints, slug equal to the folder, parent installed, required views from the theme or its parents (`ThemeManager::missingRequiredViews`), screenshot (`theme.json` "screenshot" or screenshot.png/webp/jpg) type, file size and pixel size, settings schema.
+- Safety (`ThemeScanner` plus the plugin PHP and Blade rules): dangerous calls in `@php` blocks and Blade, PHP files outside views, `{!! !!}` of request or visitor data (high) and other raw output (info), inline event handlers, scripts and styles from hosts not in the theme.json `network` list, remote font services (privacy), forms posting to another host.
+- Quality: `<x-verso-seo>`, `<x-verso-head>` and `<x-verso-footer>` in the theme or its parents, skip link, `lang` on html, images without width and height, scripts without defer or async.
+- Preview: `verso:sandbox-theme` runs in the sandbox process with a temporary SQLite database, writes demo posts with the benchmark seeder, activates the theme and renders home, a post and the archive through the HTTP kernel. Status, time, size and HTML (cut at a limit) are stored; errors point to the view file. The admin shows each page in a sandboxed iframe with a CSP that blocks scripts and all network requests.
+- Report: stored with `kind = theme`; `details.blocking` lists rules that stop the install (`theme.manifest-invalid`, `theme.missing-view`, `theme.parent-missing`, `theme.render-failed`). High risk themes need the slug typed; the "block high risk plugins" switch stays plugin only. Shown on the review screen, on the new theme detail page `admin/themes/{theme}` (with "Run checks again") and as a risk badge on both theme lists.
+- `php artisan verso:verify-theme <folder|zip> [--json] [--no-sandbox]`, which fails on high risk or blocking findings.
+- Limits in `config/verso.php` (`extensions.verification.themes.*`) and System settings: screenshot KB, width and height, demo posts, preview HTML KB; font hosts by env.
+- Bundled themes declare `requires` and `php`. `default` and `ashgrove` pass with low risk and no blocking findings (covered by tests).
+- Tests: fixture themes in `tests/Fixtures/themes` (harbor-light, saltmarsh, driftwood, broken-pier, half-built, orphan-tide), Pest and Vitest.
+
+Migration: `2026_11_20_100000_add_kind_to_plugin_verifications_table` (adds `kind`, default `plugin`, index on kind and slug).
+
+Still open:
+
+- Real screenshots of the rendered pages (needs a headless browser on the server); the iframe preview stands in for now. Theme fonts and images do not load in the preview, because the theme is not installed yet and the CSP blocks requests.
+- The bundled themes have no screenshot file (one low finding each).
+- A Blade error points to the view file but not the line.
+
 ### Modern Web Guidance pass on the frontend
 
 Phase 4 is merged, so this can start. For each pattern, search and retrieve the guide with `npx -y modern-web-guidance@latest` and apply it:

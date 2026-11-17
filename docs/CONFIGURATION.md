@@ -117,6 +117,11 @@ Recommended modes: folders `0755` (one user) or `0775` (shared group with the we
 | `verso.extensions.staging_ttl_minutes` | `VERSO_EXTENSIONS_STAGING_TTL` | 60 | minutes | 5..1440 | security | Minutes an uploaded package waits for consent before it is deleted. |
 | `verso.extensions.backups_kept` | `VERSO_EXTENSIONS_BACKUPS_KEPT` | 3 | items | 0..20 | queues | Backups of older versions kept for each plugin or theme. |
 | `verso.extensions.verification.sandbox.timeout` | `VERSO_VERIFY_SANDBOX_TIMEOUT` | 60 | seconds | 10..600 | security | Seconds the sandbox process may run before it is stopped. |
+| `verso.extensions.verification.themes.screenshot_max_kb` | `VERSO_VERIFY_THEME_SCREENSHOT_MAX_KB` | 1024 | KB | 16..20480 | security | Biggest theme screenshot before the theme check reports it. |
+| `verso.extensions.verification.themes.screenshot_max_width` | `VERSO_VERIFY_THEME_SCREENSHOT_MAX_WIDTH` | 2400 | pixels | 320..10000 | security | Widest theme screenshot before the theme check reports it. |
+| `verso.extensions.verification.themes.screenshot_max_height` | `VERSO_VERIFY_THEME_SCREENSHOT_MAX_HEIGHT` | 1800 | pixels | 240..10000 | security | Tallest theme screenshot before the theme check reports it. |
+| `verso.extensions.verification.themes.preview_posts` | `VERSO_VERIFY_THEME_PREVIEW_POSTS` | 6 | items | 1..50 | security | Demo posts written to the sandbox database before a theme renders. |
+| `verso.extensions.verification.themes.preview_max_kb` | `VERSO_VERIFY_THEME_PREVIEW_MAX_KB` | 256 | KB | 0..2048 | security | HTML kept for each rendered preview page in the theme report. |
 | `verso.updates.download_timeout` | `VERSO_UPDATES_DOWNLOAD_TIMEOUT` | 120 | seconds | 10..3600 | queues | Seconds to wait for a package download. |
 | `verso.updates.max_download_kb` | `VERSO_UPDATES_MAX_DOWNLOAD_KB` | 153600 | KB | 10240..2097152 | queues | Biggest package the updater downloads, in kilobytes. |
 | `verso.updates.backups_kept` | `VERSO_UPDATES_BACKUPS_KEPT` | 2 | items | 1..20 | queues | Backups of earlier versions kept on disk. |

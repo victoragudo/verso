@@ -57,3 +57,17 @@ it('declares every core setting with a config key that exists and a valid defaul
 
     expect($registry->groups())->toHaveCount(6);
 });
+
+it('lets admins change the theme check limits in System settings', function () {
+    $registry = new ConfigRegistry;
+    (new CoreParameters)->register($registry);
+    $keys = array_map(fn (ConfigParameter $parameter): string => $parameter->key, $registry->all());
+
+    expect($keys)->toContain(
+        'verso.extensions.verification.themes.screenshot_max_kb',
+        'verso.extensions.verification.themes.screenshot_max_width',
+        'verso.extensions.verification.themes.screenshot_max_height',
+        'verso.extensions.verification.themes.preview_posts',
+        'verso.extensions.verification.themes.preview_max_kb',
+    );
+});

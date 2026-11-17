@@ -5,6 +5,14 @@ namespace App\Verso\Plugins\Support;
 // Checks a version against a simple constraint like "^0.1", "~1.2", ">=1.0 <2.0" or "1.0 || 2.0".
 final class VersionConstraint
 {
+    // Turn Composer style constraints like ">=8.2, <9" or "^8.2|^9" into the form satisfies() reads.
+    public static function normalizeConstraint(string $constraint): string
+    {
+        $constraint = preg_replace('/(?<!\|)\|(?!\|)/', '||', $constraint) ?? $constraint;
+
+        return trim(str_replace(',', ' ', $constraint));
+    }
+
     public static function satisfies(string $version, string $constraint): bool
     {
         $constraint = trim($constraint);

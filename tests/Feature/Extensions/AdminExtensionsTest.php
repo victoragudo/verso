@@ -119,7 +119,7 @@ it('installs and enables an accepted plugin', function () {
 });
 
 it('installs a theme and sends the admin to the themes page', function () {
-    $staged = app(ExtensionInstaller::class)->stage(PackageZip::theme()->build($this->sandbox->zipPath('lighthouse')), ExtensionKind::Theme);
+    $staged = app(ExtensionInstaller::class)->stage(PackageZip::theme(manifest: ['parent' => 'default'])->build($this->sandbox->zipPath('lighthouse')), ExtensionKind::Theme);
 
     $this->actingAs($this->admin)
         ->post(route('admin.extensions.install', $staged->token))

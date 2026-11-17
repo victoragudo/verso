@@ -117,7 +117,12 @@ class CoreParameters
             new ConfigParameter('verso.builder.custom_code.js_max', $group, 'Longest site or page JavaScript', 'Longest custom JavaScript for the site or one page.', unit: Unit::Characters, min: 1000, max: 1_000_000, env: 'VERSO_CUSTOM_JS_MAX'),
             new ConfigParameter('verso.themes.search_max_length', $group, 'Longest search text', 'Longest text accepted by the site search.', unit: Unit::Characters, min: 10, max: 1000, env: 'VERSO_SEARCH_MAX_LENGTH'),
             new ConfigParameter('verso.extensions.staging_ttl_minutes', $group, 'Uploaded package waits', 'How long an uploaded plugin or theme waits for your consent before it is deleted.', unit: Unit::Minutes, min: 5, max: 1440, env: 'VERSO_EXTENSIONS_STAGING_TTL'),
-            new ConfigParameter('verso.extensions.verification.sandbox.timeout', $group, 'Plugin check time limit', 'How long the safety check of a plugin may run.', unit: Unit::Seconds, min: 10, max: 600, env: 'VERSO_VERIFY_SANDBOX_TIMEOUT'),
+            new ConfigParameter('verso.extensions.verification.sandbox.timeout', $group, 'Plugin and theme check time limit', 'How long the safety check of a plugin or theme may run.', unit: Unit::Seconds, min: 10, max: 600, env: 'VERSO_VERIFY_SANDBOX_TIMEOUT'),
+            new ConfigParameter('verso.extensions.verification.themes.screenshot_max_kb', $group, 'Largest theme screenshot', 'Biggest screenshot file a theme may ship. Bigger ones are reported by the theme check.', unit: Unit::Kilobytes, min: 16, max: 20_480, env: 'VERSO_VERIFY_THEME_SCREENSHOT_MAX_KB'),
+            new ConfigParameter('verso.extensions.verification.themes.screenshot_max_width', $group, 'Widest theme screenshot', 'Widest screenshot a theme may ship.', unit: Unit::Pixels, min: 320, max: 10_000, env: 'VERSO_VERIFY_THEME_SCREENSHOT_MAX_WIDTH'),
+            new ConfigParameter('verso.extensions.verification.themes.screenshot_max_height', $group, 'Tallest theme screenshot', 'Tallest screenshot a theme may ship.', unit: Unit::Pixels, min: 240, max: 10_000, env: 'VERSO_VERIFY_THEME_SCREENSHOT_MAX_HEIGHT'),
+            new ConfigParameter('verso.extensions.verification.themes.preview_posts', $group, 'Demo posts in the theme preview', 'Posts written to the temporary database before a new theme renders its home, a post and an archive.', unit: Unit::Items, min: 1, max: 50, env: 'VERSO_VERIFY_THEME_PREVIEW_POSTS'),
+            new ConfigParameter('verso.extensions.verification.themes.preview_max_kb', $group, 'Preview HTML kept per page', 'HTML of each rendered preview page kept with the theme report. 0 keeps none.', unit: Unit::Kilobytes, min: 0, max: 2048, env: 'VERSO_VERIFY_THEME_PREVIEW_MAX_KB'),
         ];
     }
 

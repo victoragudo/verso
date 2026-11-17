@@ -512,6 +512,7 @@ export type InstalledTheme = {
     parentName: string | null;
     active: boolean;
     removable: boolean;
+    risk: RiskLevel | null;
 };
 
 // A plugin on its detail page, with the network hosts it declares.
@@ -546,11 +547,45 @@ export type SandboxRun = {
         line: number | null;
     }[];
     output: string;
+    // Pages a theme rendered with demo content, with their HTML when it was kept.
+    pages?: PreviewPage[];
 };
 
-// A stored verification report of a plugin.
+// One page a theme rendered in the sandbox.
+export type PreviewPage = {
+    // "home", "entry" or "archive".
+    name: string;
+    path: string;
+    status: number;
+    seconds: number;
+    bytes: number;
+    html: string;
+};
+
+// What the theme checks learned about a theme: its manifest, outside hosts and quality markers.
+export type ThemeReportDetails = {
+    parent: string | null;
+    requires: string | null;
+    php: string | null;
+    screenshot: string | null;
+    network: string[];
+    hosts: string[];
+    quality: Record<ThemeQualityMarker, boolean>;
+};
+
+export type ThemeQualityMarker =
+    | 'seo'
+    | 'head'
+    | 'footer'
+    | 'skipLink'
+    | 'lang';
+
+// A stored verification report of a plugin or theme.
 export type VerificationReport = {
     id: number;
+    kind: ExtensionKind;
+    // Rules that stop the install whatever the risk, like missing theme views.
+    blocking: string[];
     slug: string;
     version: string;
     risk: RiskLevel;
@@ -567,6 +602,8 @@ export type VerificationReport = {
             hosts: string[];
         };
         sandbox?: SandboxRun;
+        theme?: ThemeReportDetails;
+        blocking?: string[];
     };
     source: 'upload' | 'registry' | 'installed';
     checkedAt: string | null;
@@ -638,6 +675,24 @@ export type ThemeInfo = {
     templates: number;
     patterns: number;
     parts: number;
+    // Risk level of the newest verification report, or null when the theme was never checked.
+    risk: RiskLevel | null;
+};
+
+// One installed theme on its detail page.
+export type ThemeDetail = {
+    slug: string;
+    name: string;
+    version: string;
+    description: string;
+    author: string;
+    parent: string | null;
+    parentName: string | null;
+    missingParent: string | null;
+    missingViews: string[];
+    active: boolean;
+    removable: boolean;
+    customizable: boolean;
 };
 
 export type ExtensionKind = 'plugin' | 'theme';

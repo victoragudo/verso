@@ -543,6 +543,32 @@ return [
                 // Most characters of sandbox output kept in a report.
                 'max_output' => (int) env('VERSO_VERIFY_SANDBOX_MAX_OUTPUT', 4000),
             ],
+
+            // Checks run on a theme before it is installed. Scores, weights and the sandbox above apply too.
+            'themes' => [
+                // Biggest theme screenshot, in kilobytes, and its widest and tallest size in pixels.
+                'screenshot_max_kb' => (int) env('VERSO_VERIFY_THEME_SCREENSHOT_MAX_KB', 1024),
+                'screenshot_max_width' => (int) env('VERSO_VERIFY_THEME_SCREENSHOT_MAX_WIDTH', 2400),
+                'screenshot_max_height' => (int) env('VERSO_VERIFY_THEME_SCREENSHOT_MAX_HEIGHT', 1800),
+
+                // Files looked for when theme.json does not name a screenshot.
+                'screenshot_files' => ['screenshot.png', 'screenshot.webp', 'screenshot.jpg', 'screenshot.jpeg'],
+
+                // Image types a screenshot may have.
+                'screenshot_extensions' => ['png', 'webp', 'jpg', 'jpeg', 'avif'],
+
+                // Published demo posts written to the sandbox database before the theme renders.
+                'preview_posts' => (int) env('VERSO_VERIFY_THEME_PREVIEW_POSTS', 6),
+
+                // Most HTML kept for each rendered preview page, in kilobytes. 0 keeps no HTML.
+                'preview_max_kb' => (int) env('VERSO_VERIFY_THEME_PREVIEW_MAX_KB', 256),
+
+                // Hosts that serve web fonts. Loading fonts from them shares visitor data, so it is reported.
+                'remote_font_hosts' => array_values(array_filter(explode(',', (string) env(
+                    'VERSO_VERIFY_THEME_FONT_HOSTS',
+                    'fonts.googleapis.com,fonts.gstatic.com,use.typekit.net,p.typekit.net,fonts.bunny.net,use.fontawesome.com',
+                )))),
+            ],
         ],
     ],
 
