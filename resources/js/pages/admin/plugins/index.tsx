@@ -76,7 +76,7 @@ export default function PluginsIndex({
                     />
                 </SectionCard>
             ) : (
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="auto-grid gap-4 [--grid-min:24rem]">
                     {plugins.map((plugin) => (
                         <PluginCard
                             key={plugin.slug}
