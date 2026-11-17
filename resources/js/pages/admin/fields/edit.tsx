@@ -28,6 +28,7 @@ import type {
     LocationRule,
 } from '@/components/verso/fields/types';
 import { PageHeader, SectionCard } from '@/components/verso/ui';
+import { t } from '@/lib/i18n';
 import {
     create,
     destroy,
@@ -100,15 +101,17 @@ export default function FieldGroupEdit({
         }
     };
 
-    const title = group ? 'Edit field group' : 'New field group';
+    const title = group ? t('Edit field group') : t('New field group');
 
     return (
         <>
             <Head title={title} />
             <PageHeader
                 icon="fields"
-                title={group ? group.title || 'Untitled group' : title}
-                description="Add fields to the entry editor and show them in your theme."
+                title={group ? group.title || t('Untitled group') : title}
+                description={t(
+                    'Add fields to the entry editor and show them in your theme.',
+                )}
                 actions={
                     <>
                         {group && (
@@ -119,7 +122,7 @@ export default function FieldGroupEdit({
                                     })}
                                 >
                                     <Download />
-                                    Export
+                                    {t('Export')}
                                 </a>
                             </Button>
                         )}
@@ -128,7 +131,7 @@ export default function FieldGroupEdit({
                             form={FORM_ID}
                             disabled={processing}
                         >
-                            {group ? 'Save changes' : 'Create group'}
+                            {group ? t('Save changes') : t('Create group')}
                         </Button>
                     </>
                 }
@@ -140,7 +143,7 @@ export default function FieldGroupEdit({
                 className="grid items-start gap-6 @3xl/page:grid-cols-[minmax(0,1fr)_clamp(20rem,24cqi,30rem)]"
             >
                 <div className="grid min-w-0 gap-4">
-                    <SectionCard title="Fields" icon="fields">
+                    <SectionCard title={t('Fields')} icon="fields">
                         <FieldBuilderList
                             fields={data.fields}
                             onChange={(fields) => setData('fields', fields)}
@@ -159,8 +162,10 @@ export default function FieldGroupEdit({
                     </SectionCard>
 
                     <SectionCard
-                        title="Location"
-                        description="Show this group in the editor when these rules match."
+                        title={t('Location')}
+                        description={t(
+                            'Show this group in the editor when these rules match.',
+                        )}
                         icon="site"
                     >
                         <LocationEditor
@@ -184,7 +189,7 @@ export default function FieldGroupEdit({
 
                 <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
                     <SectionCard
-                        title="Settings"
+                        title={t('Settings')}
                         contentClassName="grid gap-4"
                         footer={
                             <>
@@ -197,7 +202,9 @@ export default function FieldGroupEdit({
                                         onClick={() => {
                                             if (
                                                 window.confirm(
-                                                    'Delete this field group? Values saved in entries stay.',
+                                                    t(
+                                                        'Delete this field group? Values saved in entries stay.',
+                                                    ),
                                                 )
                                             ) {
                                                 router.delete(
@@ -209,7 +216,7 @@ export default function FieldGroupEdit({
                                         }}
                                     >
                                         <Trash2 />
-                                        Delete
+                                        {t('Delete')}
                                     </Button>
                                 )}
                                 <Button
@@ -217,13 +224,13 @@ export default function FieldGroupEdit({
                                     size="sm"
                                     disabled={processing}
                                 >
-                                    {group ? 'Save' : 'Create'}
+                                    {group ? t('Save') : t('Create')}
                                 </Button>
                             </>
                         }
                     >
                         <div className="grid gap-2">
-                            <Label htmlFor="title">Title</Label>
+                            <Label htmlFor="title">{t('Title')}</Label>
                             <Input
                                 id="title"
                                 value={data.title}
@@ -248,7 +255,7 @@ export default function FieldGroupEdit({
                             <InputError message={errors.title} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="key">Key</Label>
+                            <Label htmlFor="key">{t('Key')}</Label>
                             <Input
                                 id="key"
                                 value={data.key}
@@ -258,13 +265,16 @@ export default function FieldGroupEdit({
                                 }
                             />
                             <p className="text-xs text-muted-foreground">
-                                Used in exports. Changing it does not move saved
-                                values.
+                                {t(
+                                    'Used in exports. Changing it does not move saved values.',
+                                )}
                             </p>
                             <InputError message={errors.key} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="description">Description</Label>
+                            <Label htmlFor="description">
+                                {t('Description')}
+                            </Label>
                             <Textarea
                                 id="description"
                                 rows={2}
@@ -277,7 +287,7 @@ export default function FieldGroupEdit({
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="position">
-                                Position in the editor
+                                {t('Position in the editor')}
                             </Label>
                             <Select
                                 value={data.position}
@@ -304,7 +314,7 @@ export default function FieldGroupEdit({
                             </Select>
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="order">Order</Label>
+                            <Label htmlFor="order">{t('Order')}</Label>
                             <Input
                                 id="order"
                                 type="number"
@@ -322,7 +332,7 @@ export default function FieldGroupEdit({
                                     setData('active', checked === true)
                                 }
                             />
-                            Active
+                            {t('Active')}
                         </label>
                     </SectionCard>
                 </aside>
@@ -333,9 +343,9 @@ export default function FieldGroupEdit({
 
 FieldGroupEdit.layout = (props: Props) => ({
     breadcrumbs: [
-        { title: 'Custom fields', href: index() },
+        { title: t('Custom fields'), href: index() },
         {
-            title: props.group ? props.group.title : 'New',
+            title: props.group ? props.group.title : t('New field group'),
             href: props.group?.id ? edit(props.group.id) : create(),
         },
     ],

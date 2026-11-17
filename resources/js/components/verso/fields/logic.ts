@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import type {
     ConditionValue,
     FieldCondition,
@@ -258,18 +259,18 @@ export function newField(
 
     return {
         name: `field_${index}`,
-        label: `Field ${index}`,
+        label: t('Field {number}', { number: index }),
         type,
         required: false,
         ...(hasOptions(type)
-            ? { options: [{ value: 'first', label: 'First' }] }
+            ? { options: [{ value: 'first', label: t('First') }] }
             : {}),
         ...(hasSubFields(type)
             ? {
                   fields: [
                       {
                           name: 'text',
-                          label: 'Text',
+                          label: t('Text'),
                           type: 'text' as FieldType,
                           required: false,
                       },

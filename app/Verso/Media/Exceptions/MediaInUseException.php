@@ -3,6 +3,7 @@
 namespace App\Verso\Media\Exceptions;
 
 use App\Verso\Content\Models\Entry;
+use App\Verso\I18n\Translate;
 use Illuminate\Support\Collection;
 use RuntimeException;
 
@@ -14,10 +15,9 @@ class MediaInUseException extends RuntimeException
      */
     public function __construct(public readonly Collection $entries)
     {
-        $count = $entries->count();
-
-        parent::__construct($count === 1
-            ? 'This file is used in 1 entry.'
-            : "This file is used in {$count} entries.");
+        parent::__construct(Translate::icu(
+            '{count, plural, one {This file is used in # entry.} other {This file is used in # entries.}}',
+            ['count' => $entries->count()],
+        ));
     }
 }

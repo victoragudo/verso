@@ -21,6 +21,7 @@ import {
     StatusBadge,
 } from '@/components/verso/ui';
 import type { DataTableColumn } from '@/components/verso/ui';
+import { formatBytes, formatNumber, msg, t, Trans } from '@/lib/i18n';
 import {
     copy,
     create,
@@ -50,9 +51,9 @@ type Props = {
 };
 
 const SOURCE_LABELS: Record<FieldGroupRow['source'], string> = {
-    database: 'Admin',
-    code: 'Plugin code',
-    json: 'JSON file',
+    database: msg('Admin'),
+    code: msg('Plugin code'),
+    json: msg('JSON file'),
 };
 
 // Lists every field group, with import and export.
@@ -67,7 +68,7 @@ export default function FieldGroupsIndex({
     const columns: DataTableColumn<FieldGroupRow>[] = [
         {
             key: 'title',
-            header: 'Field group',
+            header: t('Field group'),
             primary: true,
             wrap: true,
             cell: (group) => (
@@ -92,7 +93,7 @@ export default function FieldGroupsIndex({
         },
         {
             key: 'location',
-            header: 'Shows on',
+            header: t('Shows on'),
             wrap: true,
             cell: (group) => (
                 <span className="text-sm text-muted-foreground">
@@ -102,34 +103,34 @@ export default function FieldGroupsIndex({
         },
         {
             key: 'fields',
-            header: 'Fields',
+            header: t('Fields'),
             className: 'tabular-nums',
-            cell: (group) => group.fields,
+            cell: (group) => formatNumber(group.fields),
         },
         {
             key: 'position',
-            header: 'Position',
+            header: t('Position'),
             hideOnMobile: true,
             cell: (group) =>
-                group.position === 'main' ? 'Main column' : 'Sidebar',
+                group.position === 'main' ? t('Main column') : t('Sidebar'),
         },
         {
             key: 'source',
-            header: 'Source',
+            header: t('Source'),
             cell: (group) => (
                 <StatusBadge
                     tone={group.source === 'database' ? 'info' : 'neutral'}
                 >
-                    {SOURCE_LABELS[group.source]}
+                    {t(SOURCE_LABELS[group.source])}
                 </StatusBadge>
             ),
         },
         {
             key: 'status',
-            header: 'Status',
+            header: t('Status'),
             cell: (group) => (
                 <StatusBadge tone={group.active ? 'success' : 'neutral'}>
-                    {group.active ? 'Active' : 'Off'}
+                    {group.active ? t('Active') : t('Off')}
                 </StatusBadge>
             ),
         },
@@ -137,11 +138,13 @@ export default function FieldGroupsIndex({
 
     return (
         <>
-            <Head title="Custom fields" />
+            <Head title={t('Custom fields')} />
             <PageHeader
                 icon="fields"
-                title="Custom fields"
-                description="Field groups add extra inputs to the entry editor."
+                title={t('Custom fields')}
+                description={t(
+                    'Field groups add extra inputs to the entry editor.',
+                )}
                 actions={
                     <>
                         <Button
@@ -149,20 +152,20 @@ export default function FieldGroupsIndex({
                             onClick={() => setImporting(true)}
                         >
                             <Upload />
-                            Import
+                            {t('Import')}
                         </Button>
                         {groups.length > 0 && (
                             <Button variant="outline" asChild>
                                 <a href={exportMethod.url()}>
                                     <Download />
-                                    Export all
+                                    {t('Export all')}
                                 </a>
                             </Button>
                         )}
                         <Button asChild>
                             <Link href={create()}>
                                 <Plus />
-                                New field group
+                                {t('New field group')}
                             </Link>
                         </Button>
                     </>
@@ -171,14 +174,25 @@ export default function FieldGroupsIndex({
 
             {problemList.length > 0 && (
                 <SectionCard
-                    title="Some field groups could not be read"
+                    title={t('Some field groups could not be read')}
                     className="mb-4"
                     contentClassName="grid gap-1 text-sm"
                 >
                     {problemList.map(([source, message]) => (
                         <p key={source}>
-                            <span className="font-mono">{source}</span>:{' '}
-                            {message}
+                            <Trans
+                                text={t('<source>{path}</source>: {message}', {
+                                    path: source,
+                                    message,
+                                })}
+                                components={{
+                                    source: (text) => (
+                                        <span className="font-mono">
+                                            {text}
+                                        </span>
+                                    ),
+                                }}
+                            />
                         </p>
                     ))}
                 </SectionCard>
@@ -189,34 +203,37 @@ export default function FieldGroupsIndex({
                     rows={groups}
                     columns={columns}
                     rowKey={(group) => group.key}
-                    caption="Field groups"
+                    caption={t('Field groups')}
                     rowActions={(group) => [
                         {
-                            label: 'Edit',
+                            label: t('Edit'),
                             href: group.id ? edit.url(group.id) : undefined,
                             hidden: group.id === null,
                         },
                         {
-                            label: 'Copy here to edit',
+                            label: t('Copy here to edit'),
                             hidden: group.id !== null,
                             onSelect: () => router.post(copy.url(group.key)),
                         },
                         {
-                            label: 'Export JSON',
+                            label: t('Export JSON'),
                             href: exportMethod.url({
                                 query: { key: group.key },
                             }),
                             external: true,
                         },
                         {
-                            label: 'Delete',
+                            label: t('Delete'),
                             destructive: true,
                             hidden: group.id === null,
                             onSelect: () => {
                                 if (
                                     group.id &&
                                     window.confirm(
-                                        `Delete "${group.title}"? Values saved in entries stay.`,
+                                        t(
+                                            'Delete "{title}"? Values saved in entries stay.',
+                                            { title: group.title },
+                                        ),
                                     )
                                 ) {
                                     router.delete(destroy.url(group.id));
@@ -227,13 +244,15 @@ export default function FieldGroupsIndex({
                     empty={
                         <EmptyState
                             icon="fields"
-                            title="No field groups yet."
-                            description="Create one to add fields like a subtitle or a gallery to your entries."
+                            title={t('No field groups yet.')}
+                            description={t(
+                                'Create one to add fields like a subtitle or a gallery to your entries.',
+                            )}
                             action={
                                 <Button variant="outline" asChild>
                                     <Link href={create()}>
                                         <Plus />
-                                        New field group
+                                        {t('New field group')}
                                     </Link>
                                 </Button>
                             }
@@ -281,16 +300,18 @@ function ImportDialog({
             <DialogContent>
                 <form onSubmit={submit} className="grid gap-4">
                     <DialogHeader>
-                        <DialogTitle>Import field groups</DialogTitle>
+                        <DialogTitle>{t('Import field groups')}</DialogTitle>
                         <DialogDescription>
-                            Pick a JSON file exported from Verso (up to {maxKb}{' '}
-                            KB). Groups with the same key are replaced.
+                            {t(
+                                'Pick a JSON file exported from Verso (up to {size}). Groups with the same key are replaced.',
+                                { size: formatBytes(maxKb * 1024) },
+                            )}
                         </DialogDescription>
                     </DialogHeader>
                     <Input
                         type="file"
                         accept="application/json,.json"
-                        aria-label="JSON file"
+                        aria-label={t('JSON file')}
                         onChange={(event) =>
                             form.setData(
                                 'file',
@@ -304,7 +325,7 @@ function ImportDialog({
                             type="submit"
                             disabled={!form.data.file || form.processing}
                         >
-                            Import
+                            {t('Import')}
                         </Button>
                     </DialogFooter>
                 </form>
@@ -313,6 +334,6 @@ function ImportDialog({
     );
 }
 
-FieldGroupsIndex.layout = {
-    breadcrumbs: [{ title: 'Custom fields', href: index() }],
-};
+FieldGroupsIndex.layout = () => ({
+    breadcrumbs: [{ title: t('Custom fields'), href: index() }],
+});

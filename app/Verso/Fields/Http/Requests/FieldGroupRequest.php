@@ -46,9 +46,9 @@ class FieldGroupRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'key.regex' => 'The key must start with a letter and use only a to z, 0 to 9, - and _.',
-            'location.required' => 'Add at least one location rule.',
-            'fields.required' => 'Add at least one field.',
+            'key.regex' => __('The key must start with a letter and use only a to z, 0 to 9, - and _.'),
+            'location.required' => __('Add at least one location rule.'),
+            'fields.required' => __('Add at least one field.'),
         ];
     }
 

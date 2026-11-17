@@ -11,8 +11,8 @@ enum FieldPosition: string
     public function label(): string
     {
         return match ($this) {
-            self::Main => 'Main column',
-            self::Sidebar => 'Sidebar',
+            self::Main => __('Main column'),
+            self::Sidebar => __('Sidebar'),
         };
     }
 }

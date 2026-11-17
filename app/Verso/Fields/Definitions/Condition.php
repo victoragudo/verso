@@ -15,7 +15,7 @@ final readonly class Condition
         public string|int|float|bool|null $value,
     ) {
         if (! in_array($operator, self::OPERATORS, true)) {
-            throw new InvalidFieldDefinition("The condition operator \"{$operator}\" is not valid.");
+            throw new InvalidFieldDefinition(__('The condition operator ":operator" is not valid.', ['operator' => $operator]));
         }
     }
 

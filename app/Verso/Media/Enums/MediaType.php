@@ -29,10 +29,10 @@ enum MediaType: string
     public function label(): string
     {
         return match ($this) {
-            self::Image => 'Images',
-            self::Video => 'Videos',
-            self::Audio => 'Audio',
-            self::Document => 'Documents',
+            self::Image => __('Images'),
+            self::Video => __('Videos'),
+            self::Audio => __('Audio'),
+            self::Document => __('Documents'),
         };
     }
 }

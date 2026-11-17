@@ -3,6 +3,7 @@
 namespace App\Verso\Media\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Verso\I18n\Translate;
 use App\Verso\Media\Actions\DeleteMedia;
 use App\Verso\Media\Actions\UpdateMedia;
 use App\Verso\Media\Actions\UploadMedia;
@@ -66,7 +67,7 @@ class MediaController extends Controller
             return response()->json($this->presenter->item($media, $request->user()), 201);
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'File uploaded.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('File uploaded.')]);
 
         return back();
     }
@@ -79,7 +80,7 @@ class MediaController extends Controller
             return response()->json($this->presenter->item($media, $request->user()));
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'File details saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('File details saved.')]);
 
         return back();
     }
@@ -95,7 +96,10 @@ class MediaController extends Controller
                 return response()->json(['message' => $exception->getMessage(), 'usage' => $exception->entries->count()], 409);
             }
 
-            Inertia::flash('toast', ['type' => 'error', 'message' => $exception->getMessage().' Remove it there first.']);
+            Inertia::flash('toast', ['type' => 'error', 'message' => Translate::icu(
+                '{count, plural, one {This file is used in # entry.} other {This file is used in # entries.}} Remove it there first.',
+                ['count' => $exception->entries->count()],
+            )]);
 
             return back();
         }
@@ -104,7 +108,7 @@ class MediaController extends Controller
             return response()->json(status: 204);
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'File deleted.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('File deleted.')]);
 
         return back();
     }

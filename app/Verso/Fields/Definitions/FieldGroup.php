@@ -34,19 +34,19 @@ final readonly class FieldGroup
         public string $source = self::SOURCE_CODE,
     ) {
         if (preg_match(self::KEY_PATTERN, $key) !== 1 || strlen($key) > self::KEY_MAX_LENGTH) {
-            throw new InvalidFieldDefinition("The field group key \"{$key}\" must start with a letter and use only a to z, 0 to 9, - and _.");
+            throw new InvalidFieldDefinition(__('The field group key ":key" must start with a letter and use only a to z, 0 to 9, - and _.', ['key' => $key]));
         }
 
         if (trim($title) === '') {
-            throw new InvalidFieldDefinition("The field group \"{$key}\" needs a title.");
+            throw new InvalidFieldDefinition(__('The field group ":key" needs a title.', ['key' => $key]));
         }
 
         if ($fields === []) {
-            throw new InvalidFieldDefinition("The field group \"{$key}\" needs at least one field.");
+            throw new InvalidFieldDefinition(__('The field group ":key" needs at least one field.', ['key' => $key]));
         }
 
         if ($location->groups === []) {
-            throw new InvalidFieldDefinition("The field group \"{$key}\" needs at least one location rule.");
+            throw new InvalidFieldDefinition(__('The field group ":key" needs at least one location rule.', ['key' => $key]));
         }
 
         Field::ensureUniqueNames($fields, $key);
@@ -65,7 +65,7 @@ final readonly class FieldGroup
         $fields = [];
         foreach (is_array($data['fields'] ?? null) ? $data['fields'] : [] as $field) {
             if (! is_array($field)) {
-                throw new InvalidFieldDefinition('Every field must be an object.');
+                throw new InvalidFieldDefinition(__('Every field must be an object.'));
             }
 
             $fields[] = Field::fromArray($field, 1, $maxDepth);
@@ -74,7 +74,7 @@ final readonly class FieldGroup
         $count = array_sum(array_map(fn (Field $field): int => $field->count(), $fields));
 
         if ($count > $maxFields) {
-            throw new InvalidFieldDefinition("A field group can hold at most {$maxFields} fields.");
+            throw new InvalidFieldDefinition(__('A field group can hold at most :max fields.', ['max' => $maxFields]));
         }
 
         $text = fn (string $key): string => is_scalar($data[$key] ?? null) ? trim((string) $data[$key]) : '';

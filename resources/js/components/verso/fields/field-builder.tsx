@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { SearchableSelect } from '@/components/verso/ui';
+import { t } from '@/lib/i18n';
 import {
     conditionValueFromText,
     formatOptions,
@@ -86,7 +87,7 @@ export function FieldBuilderList({
         <div className="grid gap-2">
             {fields.length === 0 && (
                 <p className="rounded-md border border-dashed px-3 py-4 text-center text-sm text-muted-foreground">
-                    No fields yet.
+                    {t('No fields yet.')}
                 </p>
             )}
             {fields.map((field, index) => (
@@ -119,8 +120,8 @@ export function FieldBuilderList({
                     value={newType}
                     onValueChange={(value) => setNewType(value as FieldType)}
                     options={typeOptions}
-                    aria-label="Type of the new field"
-                    searchPlaceholder="Search field types"
+                    aria-label={t('Type of the new field')}
+                    searchPlaceholder={t('Search field types')}
                     className="w-full sm:w-52"
                 />
                 <Button
@@ -132,7 +133,7 @@ export function FieldBuilderList({
                     }}
                 >
                     <Plus />
-                    Add field
+                    {t('Add field')}
                 </Button>
             </div>
         </div>
@@ -202,7 +203,7 @@ function FieldCard({
                 >
                     {open ? <ChevronDown /> : <ChevronRight />}
                     <span className="truncate font-medium text-foreground">
-                        {field.label || 'Untitled field'}
+                        {field.label || t('Untitled field')}
                     </span>
                     <span className="hidden truncate font-mono text-xs text-muted-foreground sm:inline">
                         {field.name}
@@ -217,7 +218,7 @@ function FieldCard({
                     size="icon"
                     className="size-8"
                     disabled={index === 0}
-                    aria-label={`Move ${field.label} up`}
+                    aria-label={t('Move {label} up', { label: field.label })}
                     onClick={() => onMove(index - 1)}
                 >
                     <ArrowUp />
@@ -228,7 +229,7 @@ function FieldCard({
                     size="icon"
                     className="size-8"
                     disabled={index === count - 1}
-                    aria-label={`Move ${field.label} down`}
+                    aria-label={t('Move {label} down', { label: field.label })}
                     onClick={() => onMove(index + 1)}
                 >
                     <ArrowDown />
@@ -238,7 +239,7 @@ function FieldCard({
                     variant="ghost"
                     size="icon"
                     className="size-8"
-                    aria-label={`Remove ${field.label}`}
+                    aria-label={t('Remove {label}', { label: field.label })}
                     onClick={onRemove}
                 >
                     <Trash2 />
@@ -248,7 +249,7 @@ function FieldCard({
             {open && (
                 <div className="grid gap-4 border-t p-3 sm:grid-cols-2 sm:p-4">
                     <div className="grid gap-2">
-                        <Label htmlFor={`${id}-label`}>Label</Label>
+                        <Label htmlFor={`${id}-label`}>{t('Label')}</Label>
                         <Input
                             id={`${id}-label`}
                             value={field.label}
@@ -267,7 +268,7 @@ function FieldCard({
                         />
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor={`${id}-name`}>Name</Label>
+                        <Label htmlFor={`${id}-name`}>{t('Name')}</Label>
                         <Input
                             id={`${id}-name`}
                             value={field.name}
@@ -278,7 +279,7 @@ function FieldCard({
                         />
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor={`${id}-type`}>Type</Label>
+                        <Label htmlFor={`${id}-type`}>{t('Type')}</Label>
                         <SearchableSelect
                             id={`${id}-type`}
                             value={field.type}
@@ -302,7 +303,7 @@ function FieldCard({
                                 });
                             }}
                             options={choices.fieldTypes}
-                            searchPlaceholder="Search field types"
+                            searchPlaceholder={t('Search field types')}
                             className="w-full"
                         />
                     </div>
@@ -313,14 +314,16 @@ function FieldCard({
                                 set({ required: checked === true })
                             }
                         />
-                        Required
+                        {t('Required')}
                     </label>
                     <div className="grid gap-2 sm:col-span-2">
-                        <Label htmlFor={`${id}-help`}>Instructions</Label>
+                        <Label htmlFor={`${id}-help`}>
+                            {t('Instructions')}
+                        </Label>
                         <Input
                             id={`${id}-help`}
                             value={field.instructions ?? ''}
-                            placeholder="Shown under the input"
+                            placeholder={t('Shown under the input')}
                             onChange={(event) =>
                                 set({ instructions: event.target.value })
                             }
@@ -330,13 +333,13 @@ function FieldCard({
                     {TEXT_TYPES.includes(field.type) && (
                         <>
                             <NumberSetting
-                                label="Max length"
+                                label={t('Max length')}
                                 value={field.max_length}
                                 onChange={(max_length) => set({ max_length })}
                             />
                             <div className="grid gap-2">
                                 <Label htmlFor={`${id}-placeholder`}>
-                                    Placeholder
+                                    {t('Placeholder')}
                                 </Label>
                                 <Input
                                     id={`${id}-placeholder`}
@@ -352,12 +355,12 @@ function FieldCard({
                     {field.type === 'number' && (
                         <>
                             <NumberSetting
-                                label="Min"
+                                label={t('Min')}
                                 value={field.min}
                                 onChange={(min) => set({ min })}
                             />
                             <NumberSetting
-                                label="Max"
+                                label={t('Max')}
                                 value={field.max}
                                 onChange={(max) => set({ max })}
                             />
@@ -366,7 +369,9 @@ function FieldCard({
 
                     {hasOptions(field.type) && (
                         <div className="grid gap-2 sm:col-span-2">
-                            <Label htmlFor={`${id}-options`}>Options</Label>
+                            <Label htmlFor={`${id}-options`}>
+                                {t('Options')}
+                            </Label>
                             <Textarea
                                 id={`${id}-options`}
                                 rows={4}
@@ -381,8 +386,9 @@ function FieldCard({
                                 }
                             />
                             <p className="text-xs text-muted-foreground">
-                                One per line. Write "value : Label" to show a
-                                different label.
+                                {t(
+                                    'One per line. Write "value : Label" to show a different label.',
+                                )}
                             </p>
                         </div>
                     )}
@@ -395,13 +401,13 @@ function FieldCard({
                                     set({ multiple: checked === true })
                                 }
                             />
-                            Allow many items
+                            {t('Allow many items')}
                         </label>
                     )}
 
                     {field.type === 'entry_relation' && (
                         <ChoiceList
-                            label="Content types (none means all)"
+                            label={t('Content types (none means all)')}
                             options={choices.contentTypes}
                             value={field.content_types ?? []}
                             onChange={(content_types) => set({ content_types })}
@@ -410,7 +416,9 @@ function FieldCard({
 
                     {field.type === 'term_relation' && (
                         <div className="grid gap-2">
-                            <Label htmlFor={`${id}-taxonomy`}>Taxonomy</Label>
+                            <Label htmlFor={`${id}-taxonomy`}>
+                                {t('Taxonomy')}
+                            </Label>
                             <Select
                                 value={field.taxonomy ?? ''}
                                 onValueChange={(taxonomy) => set({ taxonomy })}
@@ -419,7 +427,9 @@ function FieldCard({
                                     id={`${id}-taxonomy`}
                                     className="w-full"
                                 >
-                                    <SelectValue placeholder="Pick a taxonomy" />
+                                    <SelectValue
+                                        placeholder={t('Pick a taxonomy')}
+                                    />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {choices.taxonomies.map((taxonomy) => (
@@ -437,7 +447,7 @@ function FieldCard({
 
                     {field.type === 'user_relation' && (
                         <ChoiceList
-                            label="Roles (none means all)"
+                            label={t('Roles (none means all)')}
                             options={choices.roles}
                             value={field.roles ?? []}
                             onChange={(roles) => set({ roles })}
@@ -451,8 +461,8 @@ function FieldCard({
                             <NumberSetting
                                 label={
                                     field.type === 'repeater'
-                                        ? 'Min rows'
-                                        : 'Min items'
+                                        ? t('Min rows')
+                                        : t('Min items')
                                 }
                                 value={field.min_rows}
                                 onChange={(min_rows) => set({ min_rows })}
@@ -460,8 +470,8 @@ function FieldCard({
                             <NumberSetting
                                 label={
                                     field.type === 'repeater'
-                                        ? 'Max rows'
-                                        : 'Max items'
+                                        ? t('Max rows')
+                                        : t('Max items')
                                 }
                                 value={field.max_rows}
                                 onChange={(max_rows) => set({ max_rows })}
@@ -481,8 +491,8 @@ function FieldCard({
                         <div className="grid gap-2 sm:col-span-2">
                             <span className="text-sm font-medium">
                                 {field.type === 'repeater'
-                                    ? 'Fields of each row'
-                                    : 'Fields of the group'}
+                                    ? t('Fields of each row')
+                                    : t('Fields of the group')}
                             </span>
                             <div className="border-s-2 ps-3">
                                 <FieldBuilderList
@@ -581,7 +591,7 @@ function ConditionSetting({
     return (
         <fieldset className="grid gap-2 sm:col-span-2">
             <legend className="mb-1 text-sm font-medium">
-                Show this field
+                {t('Show this field')}
             </legend>
             <div className="grid gap-2 sm:grid-cols-3">
                 <Select
@@ -599,16 +609,16 @@ function ConditionSetting({
                     }
                 >
                     <SelectTrigger
-                        aria-label="Watched field"
+                        aria-label={t('Watched field')}
                         className="w-full"
                     >
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value={NONE}>Always</SelectItem>
+                        <SelectItem value={NONE}>{t('Always')}</SelectItem>
                         {watchable.map((other) => (
                             <SelectItem key={other.name} value={other.name}>
-                                When {other.label}
+                                {t('When {label}', { label: other.label })}
                             </SelectItem>
                         ))}
                     </SelectContent>
@@ -625,22 +635,24 @@ function ConditionSetting({
                             }
                         >
                             <SelectTrigger
-                                aria-label="Condition operator"
+                                aria-label={t('Condition operator')}
                                 className="w-full"
                             >
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="==">equals</SelectItem>
+                                <SelectItem value="==">
+                                    {t('equals')}
+                                </SelectItem>
                                 <SelectItem value="!=">
-                                    does not equal
+                                    {t('does not equal')}
                                 </SelectItem>
                             </SelectContent>
                         </Select>
                         <Input
                             id={id}
-                            aria-label="Condition value"
-                            placeholder="true, false or a value"
+                            aria-label={t('Condition value')}
+                            placeholder={t('true, false or a value')}
                             value={conditionText(condition.value)}
                             onChange={(event) =>
                                 onChange({

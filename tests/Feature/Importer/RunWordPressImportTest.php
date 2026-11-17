@@ -113,6 +113,16 @@ it('marks the run as failed when the queue gives up', function () {
         ->and($import->fresh()->error)->toBe('Job timed out after 3600 seconds.');
 });
 
+it('writes the failure in the language of the person who started the import', function () {
+    app('translator')->setLoaded(['*' => ['*' => ['es' => ['The import stopped before it finished.' => 'La importación se detuvo antes de terminar.']]]]);
+    $import = Import::factory()->running()->create(['user_id' => User::factory()->admin()->create(['admin_locale' => 'es'])]);
+
+    (new RunWordPressImport($import->id))->failed(null);
+
+    expect($import->fresh()->error)->toBe('La importación se detuvo antes de terminar.')
+        ->and(app()->getLocale())->toBe('en');
+});
+
 it('uses the queue settings from config', function () {
     config(['verso.importer.queue' => 'imports', 'verso.importer.job_timeout' => 900]);
 

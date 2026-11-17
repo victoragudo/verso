@@ -46,7 +46,7 @@ class ImportController extends Controller
 
         RunWordPressImport::dispatch($import->id);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Import started. You can leave this page.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Import started. You can leave this page.')]);
 
         return to_route('admin.import.show', $import);
     }
