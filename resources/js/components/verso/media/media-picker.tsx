@@ -83,10 +83,15 @@ function PickerBody({
     const [error, setError] = useState<string | null>(null);
     const [selected, setSelected] = useState<MediaLibraryItem | null>(null);
     const input = useRef<HTMLInputElement>(null);
+    // Numbers each library request, so a slow old answer can not replace a newer one.
+    const latestRequest = useRef(0);
     const uploader = useMediaUpload();
 
     const load = useCallback(
         async (nextPage: number, append: boolean) => {
+            const request = ++latestRequest.current;
+            const isStale = () => request !== latestRequest.current;
+
             setLoading(true);
             setError(null);
 
@@ -97,19 +102,29 @@ function PickerBody({
                     page: nextPage,
                 });
 
+                if (isStale()) {
+                    return;
+                }
+
                 setItems((current) =>
                     append ? [...current, ...result.data] : result.data,
                 );
                 setPage(result.current_page);
                 setHasMore(result.current_page < result.last_page);
             } catch (exception) {
+                if (isStale()) {
+                    return;
+                }
+
                 setError(
                     exception instanceof Error
                         ? exception.message
                         : 'Could not load the media library.',
                 );
             } finally {
-                setLoading(false);
+                if (!isStale()) {
+                    setLoading(false);
+                }
             }
         },
         [query, accept],

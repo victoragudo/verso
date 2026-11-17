@@ -331,3 +331,44 @@ describe('MediaPicker', () => {
         expect(screen.getByText('Nothing selected')).toBeInTheDocument();
     });
 });
+
+describe('MediaPicker slow responses', () => {
+    it('ignores an old search that answers after a newer one', async () => {
+        let answerFirst: (page: ReturnType<typeof libraryPage>) => void = () =>
+            undefined;
+
+        vi.mocked(fetchLibrary).mockReturnValueOnce(
+            new Promise((resolve) => {
+                answerFirst = resolve;
+            }),
+        );
+        vi.mocked(fetchLibrary).mockResolvedValueOnce(libraryPage([ovens]));
+
+        renderPicker();
+
+        await userEvent.type(
+            screen.getByRole('searchbox', { name: 'Search media' }),
+            'ovens{Enter}',
+        );
+
+        expect(
+            await screen.findByRole('button', { name: 'Stone ovens' }),
+        ).toBeInTheDocument();
+
+        answerFirst(libraryPage([storefront, menu]));
+
+        await waitFor(() =>
+            expect(
+                screen.queryByRole('button', { name: 'winter-menu.pdf' }),
+            ).not.toBeInTheDocument(),
+        );
+        await new Promise((resolve) => setTimeout(resolve, 20));
+
+        expect(
+            screen.queryByRole('button', { name: 'The shop window at dawn' }),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.getByRole('button', { name: 'Stone ovens' }),
+        ).toBeInTheDocument();
+    });
+});
