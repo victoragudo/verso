@@ -18,6 +18,7 @@ use Verso\Plugins\Newsletter\Models\Campaign;
 use Verso\Plugins\Newsletter\Models\CampaignLink;
 use Verso\Plugins\Newsletter\Models\MailingList;
 use Verso\Plugins\Newsletter\NewsletterSettings;
+use Verso\Plugins\Newsletter\Support\QueueHeartbeat;
 
 // Admin pages to write, test, send and measure campaigns.
 class CampaignController
@@ -43,6 +44,7 @@ class CampaignController
         return Inertia::render('admin/plugins/newsletter/campaigns', [
             'campaigns' => $campaigns,
             'urls' => $this->urls(),
+            'queueNotice' => app(QueueHeartbeat::class)->notice(),
         ]);
     }
 
@@ -118,6 +120,7 @@ class CampaignController
     public function show(Campaign $campaign): Response
     {
         return Inertia::render('admin/plugins/newsletter/campaign', [
+            'queueNotice' => app(QueueHeartbeat::class)->notice(),
             'campaign' => [
                 'id' => $campaign->id,
                 'subject' => $campaign->subject,
@@ -141,6 +144,7 @@ class CampaignController
     protected function editor(?Campaign $campaign): Response
     {
         return Inertia::render('admin/plugins/newsletter/campaign-edit', [
+            'queueNotice' => app(QueueHeartbeat::class)->notice(),
             'campaign' => $campaign === null ? null : [
                 'id' => $campaign->id,
                 'subject' => $campaign->subject,
