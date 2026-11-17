@@ -10,6 +10,7 @@ Route::prefix('site')->name('site.')->group(function () {
     Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
 
     Route::get('menus', [MenuController::class, 'index'])->name('menus.index');
+    Route::get('menus/search', [MenuController::class, 'search'])->name('menus.search');
     Route::post('menus', [MenuController::class, 'store'])->name('menus.store');
     Route::put('menus/{menu}', [MenuController::class, 'update'])->name('menus.update');
     Route::put('menus/{menu}/items', [MenuController::class, 'items'])->name('menus.items');
