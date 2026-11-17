@@ -4,11 +4,10 @@ namespace App\Verso\Theme\Http\Middleware;
 
 use App\Verso\Plugins\Filters\ThemeFooterFilter;
 use App\Verso\Plugins\View\ThemeFooter;
+use App\Verso\Theme\Support\HtmlResponse;
 use Closure;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 // Adds the plugin footer HTML before </body> on themes that do not print <x-verso-footer /> themselves.
 // It runs inside the page cache, so cached pages keep the HTML too.
@@ -19,7 +18,7 @@ class InjectThemeFooter
         /** @var Response $response */
         $response = $next($request);
 
-        if ($request->attributes->get(ThemeFooter::PRINTED) === true || ! $this->isHtml($response)) {
+        if ($request->attributes->get(ThemeFooter::PRINTED) === true || ! HtmlResponse::is($response)) {
             return $response;
         }
 
@@ -37,16 +36,5 @@ class InjectThemeFooter
         }
 
         return $response;
-    }
-
-    protected function isHtml(Response $response): bool
-    {
-        if ($response instanceof StreamedResponse || $response instanceof BinaryFileResponse || $response->getContent() === false) {
-            return false;
-        }
-
-        $type = (string) $response->headers->get('Content-Type', 'text/html');
-
-        return str_contains(strtolower($type), 'text/html');
     }
 }
