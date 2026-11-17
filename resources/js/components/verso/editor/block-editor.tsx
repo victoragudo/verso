@@ -153,8 +153,8 @@ const DEFAULT_CUSTOM_CSS_MAX = 2000;
 // Block that "Group in a section" puts picked blocks into.
 const GROUP_BLOCK_TYPE = 'section';
 
-// Text blocks keep a comfortable line length, even when the canvas is wide.
-const TEXT_MEASURE = 'max-w-[80ch]';
+// Text blocks fill the canvas in "Full width" and keep a comfortable line length in "Reading width".
+const TEXT_MEASURE = 'in-data-[content-width=reading]:max-w-[80ch]';
 
 // Blocks picked together, shared with every nested list.
 type SelectionTools = {
@@ -235,7 +235,9 @@ export function BlockEditor({
     // Copies the selected block as JSON, so it can be pasted in another page or tab.
     const copySelected = (data: DataTransfer | null): boolean => {
         const picked =
-            selection.ids.length > 1 ? selectedBlocks(value, selection.ids) : [];
+            selection.ids.length > 1
+                ? selectedBlocks(value, selection.ids)
+                : [];
         const block = findBlock(value, cursorBlockId);
         const copied = picked.length > 0 ? picked : block ? [block] : [];
 
