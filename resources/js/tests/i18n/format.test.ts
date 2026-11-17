@@ -57,9 +57,7 @@ describe('formatMessage', () => {
         expect(
             formatMessage(message, { status: 'published', date: 'May 3' }),
         ).toBe('Live since May 3');
-        expect(formatMessage(message, { status: 'scheduled' })).toBe(
-            'Unknown',
-        );
+        expect(formatMessage(message, { status: 'scheduled' })).toBe('Unknown');
     });
 
     it('supports ordinals', () => {

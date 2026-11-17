@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react';
 import { Check, RefreshCw, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SearchableSelect } from '@/components/verso/ui/searchable-select';
+import { update } from '@/routes/verso/locale';
 import type { InstallRequirement } from '@/types';
 import { Field } from './fields';
 import { StepFrame } from './step-frame';
@@ -57,9 +58,15 @@ export function WelcomeStep({
             >
                 <SearchableSelect
                     value={form.data.language}
-                    onValueChange={(language) =>
-                        form.setData('language', language)
-                    }
+                    onValueChange={(language) => {
+                        form.setData('language', language);
+                        // Show the installer in the picked language right away.
+                        router.put(
+                            update.url(),
+                            { locale: language },
+                            { preserveScroll: true },
+                        );
+                    }}
                     options={Object.entries(languages).map(
                         ([value, label]) => ({
                             value,

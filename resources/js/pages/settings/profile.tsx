@@ -15,6 +15,8 @@ import { edit } from "@/routes/profile";
 import type { Auth } from "@/types";
 import { send } from "@/routes/verification";
 import { Slot } from "@/components/verso/slots";
+import { LanguageSelect } from "@/components/verso/i18n/language-select";
+import { t } from "@/lib/i18n";
 
 type PageProps = {
     auth: Auth;
@@ -170,6 +172,15 @@ export default function Profile({
             </SectionCard>
 
             {publicProfile && <PublicProfileCard profile={publicProfile} />}
+
+            <SectionCard
+                title={t("Language")}
+                description={t(
+                    "The language of the admin, your emails and notifications. The site keeps its own language.",
+                )}
+            >
+                <LanguageSelect withSiteChoice showLabel />
+            </SectionCard>
 
             <Slot name="profile-sections" context={{}} />
 

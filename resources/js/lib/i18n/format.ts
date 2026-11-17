@@ -141,7 +141,11 @@ class Parser {
 
         this.index++;
 
-        if (type === 'plural' || type === 'selectordinal' || type === 'select') {
+        if (
+            type === 'plural' ||
+            type === 'selectordinal' ||
+            type === 'select'
+        ) {
             return this.options(name, type, depth);
         }
 

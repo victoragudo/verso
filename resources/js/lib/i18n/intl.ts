@@ -29,7 +29,10 @@ export function formatNumber(
 }
 
 // A share from 0 to 1, like 0.25 = "25%".
-export function formatPercent(value: number, maximumFractionDigits = 1): string {
+export function formatPercent(
+    value: number,
+    maximumFractionDigits = 1,
+): string {
     return formatNumber(value, { style: 'percent', maximumFractionDigits });
 }
 
@@ -48,7 +51,11 @@ export function formatCurrency(
     options: Intl.NumberFormatOptions = {},
 ): string {
     try {
-        return formatNumber(amount, { style: 'currency', currency, ...options });
+        return formatNumber(amount, {
+            style: 'currency',
+            currency,
+            ...options,
+        });
     } catch {
         return `${formatNumber(amount, { minimumFractionDigits: 2 })} ${currency}`;
     }

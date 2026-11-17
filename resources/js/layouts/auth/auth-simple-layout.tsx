@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import { VersoLogo } from '@/components/verso/brand/verso-logo';
+import { LanguageSelect } from '@/components/verso/i18n/language-select';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
@@ -14,7 +15,7 @@ export default function AuthSimpleLayout({
 
     return (
         <div className="relative grid min-h-svh grid-rows-[auto_minmax(0,1fr)] bg-background lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-1">
-            <header className="z-10 flex justify-center px-4 pt-10 lg:absolute lg:top-10 lg:left-10 lg:p-0">
+            <header className="z-10 flex justify-center px-4 pt-10 lg:absolute lg:top-10 lg:start-10 lg:p-0">
                 <Link
                     href={home()}
                     className="-m-2 flex items-center rounded-md p-2 text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
@@ -30,7 +31,7 @@ export default function AuthSimpleLayout({
 
             <aside
                 aria-label="About Verso"
-                className="relative hidden overflow-hidden border-r border-border bg-muted/60 lg:flex lg:flex-col lg:justify-between lg:p-10 dark:bg-card"
+                className="relative hidden overflow-hidden border-e border-border bg-muted/60 lg:flex lg:flex-col lg:justify-between lg:p-10 dark:bg-card"
             >
                 <div
                     aria-hidden="true"
@@ -38,7 +39,7 @@ export default function AuthSimpleLayout({
                 />
                 <VersoLogo
                     aria-hidden="true"
-                    className="pointer-events-none absolute -top-20 -right-20 size-[22rem] text-foreground/[0.03] dark:text-foreground/[0.02]"
+                    className="pointer-events-none absolute -top-20 -end-20 size-[22rem] text-foreground/[0.03] dark:text-foreground/[0.02]"
                 />
 
                 <span aria-hidden="true" className="h-7" />
@@ -72,6 +73,7 @@ export default function AuthSimpleLayout({
                         </header>
                         {children}
                     </div>
+                    <LanguageSelect className="mt-4 justify-center" />
                 </div>
             </main>
         </div>

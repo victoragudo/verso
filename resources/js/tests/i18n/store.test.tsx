@@ -90,7 +90,9 @@ describe('Intl helpers', () => {
         setMessages('de', {});
 
         expect(formatNumber(1234.5)).toBe('1.234,5');
-        expect(formatCurrency(19.9, 'EUR').replace(/\s/gu, ' ')).toBe('19,90 €');
+        expect(formatCurrency(19.9, 'EUR').replace(/\s/gu, ' ')).toBe(
+            '19,90 €',
+        );
         expect(formatPercent(0.25).replace(/\s/gu, ' ')).toBe('25 %');
     });
 
@@ -131,7 +133,9 @@ describe('Trans', () => {
             <p>
                 <Trans
                     text="Read the <link>guide</link> before you start."
-                    components={{ link: (children) => <a href="/guide">{children}</a> }}
+                    components={{
+                        link: (children) => <a href="/guide">{children}</a>,
+                    }}
                 />
             </p>,
         );
