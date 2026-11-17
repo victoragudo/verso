@@ -20,7 +20,7 @@ class UserInvitationController extends Controller
     {
         $invited = $inviteUser->handle($request->invitationData(), $admin);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Invitation sent to {$invited->email}."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Invitation sent to :email.', ['email' => $invited->email])]);
 
         return back();
     }
@@ -32,7 +32,7 @@ class UserInvitationController extends Controller
 
         $sendInvitation->handle($user, $admin);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Invitation sent again to {$user->email}."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Invitation sent again to :email.', ['email' => $user->email])]);
 
         return back();
     }

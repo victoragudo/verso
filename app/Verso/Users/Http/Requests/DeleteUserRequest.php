@@ -40,8 +40,8 @@ class DeleteUserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'reassign_to.required' => 'Choose who will receive the content of this user.',
-            'reassign_to.not_in' => 'Choose a different user to receive the content.',
+            'reassign_to.required' => __('Choose who will receive the content of this user.'),
+            'reassign_to.not_in' => __('Choose a different user to receive the content.'),
         ];
     }
 

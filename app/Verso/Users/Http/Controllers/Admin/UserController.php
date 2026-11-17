@@ -87,7 +87,7 @@ class UserController extends Controller
     {
         $created = $createUser->handle($request->userData());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$created->name} was added."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name was added.', ['name' => $created->name])]);
 
         return back();
     }
@@ -96,7 +96,7 @@ class UserController extends Controller
     {
         $changeUserRole->handle($user, $request->role(), $request->user());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$user->name} is now {$user->role->label()}."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name is now :role.', ['name' => $user->name, 'role' => $user->role->label()])]);
 
         return back();
     }
@@ -105,7 +105,7 @@ class UserController extends Controller
     {
         $deleteUser->handle($user, $request->reassignTo());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$user->name} was deleted."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name was deleted.', ['name' => $user->name])]);
 
         return back();
     }

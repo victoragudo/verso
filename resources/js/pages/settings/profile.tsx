@@ -1,22 +1,22 @@
-import { Form, Head, usePage } from "@inertiajs/react";
-import { useState } from "react";
-import { Link } from "@inertiajs/react";
-import ProfileController from "@/actions/App/Http/Controllers/Settings/ProfileController";
-import DeleteUser from "@/components/delete-user";
-import InputError from "@/components/input-error";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { SectionCard } from "@/components/verso/ui";
-import { PublicProfileCard } from "@/components/verso/users/public-profile-card";
-import type { PublicProfile } from "@/components/verso/users/public-profile-card";
-import { edit } from "@/routes/profile";
-import type { Auth } from "@/types";
-import { send } from "@/routes/verification";
-import { Slot } from "@/components/verso/slots";
-import { LanguageSelect } from "@/components/verso/i18n/language-select";
-import { t } from "@/lib/i18n";
+import { Form, Head, usePage } from '@inertiajs/react';
+import { useState } from 'react';
+import { Link } from '@inertiajs/react';
+import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
+import DeleteUser from '@/components/delete-user';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { SectionCard } from '@/components/verso/ui';
+import { PublicProfileCard } from '@/components/verso/users/public-profile-card';
+import type { PublicProfile } from '@/components/verso/users/public-profile-card';
+import { edit } from '@/routes/profile';
+import type { Auth } from '@/types';
+import { send } from '@/routes/verification';
+import { Slot } from '@/components/verso/slots';
+import { LanguageSelect } from '@/components/verso/i18n/language-select';
+import { t, Trans } from '@/lib/i18n';
 
 type PageProps = {
     auth: Auth;
@@ -41,11 +41,11 @@ export default function Profile({
 
     return (
         <>
-            <Head title="Profile settings" />
+            <Head title={t('Profile settings')} />
 
             <SectionCard
-                title="Profile"
-                description="Update your name and email address."
+                title={t('Profile')}
+                description={t('Update your name and email address.')}
             >
                 <Form
                     {...ProfileController.update.form()}
@@ -57,7 +57,7 @@ export default function Profile({
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="name">Name</Label>
+                                <Label htmlFor="name">{t('Name')}</Label>
 
                                 <Input
                                     id="name"
@@ -66,7 +66,7 @@ export default function Profile({
                                     name="name"
                                     required
                                     autoComplete="name"
-                                    placeholder="Full name"
+                                    placeholder={t('Full name')}
                                 />
 
                                 <InputError
@@ -76,7 +76,9 @@ export default function Profile({
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
+                                <Label htmlFor="email">
+                                    {t('Email address')}
+                                </Label>
 
                                 <Input
                                     id="email"
@@ -86,7 +88,7 @@ export default function Profile({
                                     name="email"
                                     required
                                     autoComplete="username"
-                                    placeholder="Email address"
+                                    placeholder={t('Email address')}
                                 />
 
                                 <InputError
@@ -99,22 +101,30 @@ export default function Profile({
                                 auth.user.email_verified_at === null && (
                                     <div>
                                         <p className="-mt-4 text-sm text-muted-foreground">
-                                            Your email address is unverified.{" "}
-                                            <Link
-                                                href={send()}
-                                                as="button"
-                                                className="text-brand underline-offset-4 hover:underline"
-                                            >
-                                                Click here to re-send the
-                                                verification email.
-                                            </Link>
+                                            <Trans
+                                                text={t(
+                                                    'Your email address is unverified. <link>Click here to re-send the verification email.</link>',
+                                                )}
+                                                components={{
+                                                    link: (text) => (
+                                                        <Link
+                                                            href={send()}
+                                                            as="button"
+                                                            className="text-brand underline-offset-4 hover:underline"
+                                                        >
+                                                            {text}
+                                                        </Link>
+                                                    ),
+                                                }}
+                                            />
                                         </p>
 
                                         {status ===
-                                            "verification-link-sent" && (
+                                            'verification-link-sent' && (
                                             <div className="mt-2 text-sm font-medium text-success-text">
-                                                A new verification link has been
-                                                sent to your email address.
+                                                {t(
+                                                    'A new verification link has been sent to your email address.',
+                                                )}
                                             </div>
                                         )}
                                     </div>
@@ -136,21 +146,22 @@ export default function Profile({
                                         <input
                                             type="hidden"
                                             name="show_admin_bar"
-                                            value={showAdminBar ? "1" : "0"}
+                                            value={showAdminBar ? '1' : '0'}
                                         />
                                         <Label
                                             htmlFor="show_admin_bar"
                                             className="font-normal"
                                         >
-                                            Show admin bar on the site
+                                            {t('Show admin bar on the site')}
                                         </Label>
                                     </div>
                                     <p
                                         id="show_admin_bar-help"
                                         className="text-sm text-muted-foreground"
                                     >
-                                        A small bar on top of public pages with
-                                        links to the admin.
+                                        {t(
+                                            'A small bar on top of public pages with links to the admin.',
+                                        )}
                                     </p>
                                     <InputError
                                         message={errors.show_admin_bar}
@@ -163,7 +174,7 @@ export default function Profile({
                                     disabled={processing}
                                     data-test="update-profile-button"
                                 >
-                                    Save
+                                    {t('Save')}
                                 </Button>
                             </div>
                         </>
@@ -174,9 +185,9 @@ export default function Profile({
             {publicProfile && <PublicProfileCard profile={publicProfile} />}
 
             <SectionCard
-                title={t("Language")}
+                title={t('Language')}
                 description={t(
-                    "The language of the admin, your emails and notifications. The site keeps its own language.",
+                    'The language of the admin, your emails and notifications. The site keeps its own language.',
                 )}
             >
                 <LanguageSelect withSiteChoice showLabel />
@@ -191,11 +202,11 @@ export default function Profile({
     );
 }
 
-Profile.layout = {
+Profile.layout = () => ({
     breadcrumbs: [
         {
-            title: "Profile settings",
+            title: t('Profile settings'),
             href: edit(),
         },
     ],
-};
+});

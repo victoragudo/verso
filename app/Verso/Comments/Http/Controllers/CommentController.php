@@ -32,8 +32,8 @@ class CommentController extends Controller
 
         $approved = $comment !== null && $comment->isApproved();
         $message = $approved
-            ? 'Thanks! Your comment is now live.'
-            : 'Thanks! Your comment is waiting for moderation.';
+            ? __('Thanks! Your comment is now live.')
+            : __('Thanks! Your comment is waiting for moderation.');
 
         if ($request->expectsJson()) {
             return new JsonResponse([

@@ -34,7 +34,7 @@ class PendingCommentsPanel
             'title' => $comment->excerpt($this->excerptLength),
             'meta' => $comment->entry === null
                 ? $comment->author_name
-                : $comment->author_name.' on '.$comment->entry->title,
+                : __(':author on :title', ['author' => $comment->author_name, 'title' => $comment->entry->title]),
             'href' => $href,
             'status' => $comment->status->value,
         ])->all());

@@ -8,6 +8,7 @@ use App\Verso\Comments\Support\CommentAvailability;
 use App\Verso\Comments\Support\CommentThread;
 use App\Verso\Comments\Support\FormTimer;
 use App\Verso\Content\Models\Entry;
+use App\Verso\I18n\Translate;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\Component;
@@ -57,6 +58,7 @@ class CommentsComponent extends Component
             'timerToken' => app(FormTimer::class)->token(),
             'user' => auth()->user(),
             'maxLength' => (int) config('verso.comments.max_length'),
+            'heading' => Translate::icu('{count, plural, =0 {No comments yet} one {# comment} other {# comments}}', ['count' => $this->count]),
         ]);
     }
 

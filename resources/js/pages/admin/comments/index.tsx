@@ -22,11 +22,17 @@ import type {
     ListViewState,
     RowAction,
 } from '@/components/verso/ui';
+import { msg, t } from '@/lib/i18n';
 import { bulk, index } from '@/routes/admin/comments';
 import type { AdminComment, CommentStatus, Paginated } from '@/types';
 
 type BulkAction =
-    'approve' | 'unapprove' | 'spam' | 'trash' | 'restore' | 'delete';
+    | 'approve'
+    | 'unapprove'
+    | 'spam'
+    | 'trash'
+    | 'restore'
+    | 'delete';
 
 type Props = {
     comments: Paginated<AdminComment>;
@@ -36,21 +42,34 @@ type Props = {
 };
 
 const TABS: { key: 'all' | CommentStatus; label: string }[] = [
-    { key: 'all', label: 'All' },
-    { key: 'pending', label: 'Pending' },
-    { key: 'approved', label: 'Approved' },
-    { key: 'spam', label: 'Spam' },
-    { key: 'trash', label: 'Trash' },
+    { key: 'all', label: msg('All') },
+    { key: 'pending', label: msg('Pending') },
+    { key: 'approved', label: msg('Approved') },
+    { key: 'spam', label: msg('Spam') },
+    { key: 'trash', label: msg('Trash') },
 ];
 
 const ACTION_LABELS: Record<BulkAction, string> = {
-    approve: 'Approve',
-    unapprove: 'Unapprove',
-    spam: 'Spam',
-    trash: 'Trash',
-    restore: 'Restore',
-    delete: 'Delete for good',
+    approve: msg('Approve'),
+    unapprove: msg('Unapprove'),
+    spam: msg('Mark as spam'),
+    trash: msg('Move to trash'),
+    restore: msg('Restore'),
+    delete: msg('Delete for good'),
 };
+
+// Who wrote it and whether it answers another comment, like "Reply by a guest".
+function commentKind(comment: AdminComment): string {
+    if (comment.parent_id) {
+        return comment.is_member
+            ? t('Reply by a member')
+            : t('Reply by a guest');
+    }
+
+    return comment.is_member
+        ? t('Comment by a member')
+        : t('Comment by a guest');
+}
 
 // The bulk actions that make sense in each tab.
 function actionsFor(status: CommentStatus | null): BulkAction[] {
@@ -92,7 +111,7 @@ export default function CommentsIndex({
     const run = (action: BulkAction, ids: number[]) => {
         if (
             action === 'delete' &&
-            !window.confirm('Delete these comments for good?')
+            !window.confirm(t('Delete these comments for good?'))
         ) {
             return;
         }
@@ -107,7 +126,7 @@ export default function CommentsIndex({
     const columns: DataTableColumn<AdminComment>[] = [
         {
             key: 'author',
-            header: 'Author',
+            header: t('Author'),
             primary: true,
             className: 'max-w-56 align-top',
             cell: (comment) => (
@@ -123,7 +142,7 @@ export default function CommentsIndex({
         },
         {
             key: 'comment',
-            header: 'Comment',
+            header: t('Comment'),
             wrap: true,
             className: 'w-full align-top md:whitespace-normal',
             cell: (comment) => (
@@ -134,14 +153,14 @@ export default function CommentsIndex({
         },
         {
             key: 'status',
-            header: 'Status',
+            header: t('Status'),
             className: 'align-top',
             cell: (comment) => <CommentStatusBadge status={comment.status} />,
         },
         {
             key: 'entry',
-            header: 'In reply to',
-            label: 'In reply to',
+            header: t('In reply to'),
+            label: t('In reply to'),
             optional: true,
             defaultFrom: 'md',
             className: 'max-w-48 align-top',
@@ -163,14 +182,14 @@ export default function CommentsIndex({
         },
         {
             key: 'date',
-            header: 'Date',
+            header: t('Date'),
             className: 'whitespace-nowrap align-top text-muted-foreground',
             cell: (comment) => <SiteDate iso={comment.created_at} />,
         },
         {
             key: 'website',
-            header: 'Website',
-            label: 'Website',
+            header: t('Website'),
+            label: t('Website'),
             optional: true,
             defaultFrom: 'xl',
             className: 'max-w-48 align-top',
@@ -190,13 +209,12 @@ export default function CommentsIndex({
         },
         {
             key: 'kind',
-            header: 'Type',
-            label: 'Type',
+            header: t('Type'),
+            label: t('Type'),
             optional: true,
             defaultFrom: '2xl',
             className: 'whitespace-nowrap align-top text-muted-foreground',
-            cell: (comment) =>
-                `${comment.parent_id ? 'Reply' : 'Comment'} by ${comment.is_member ? 'a member' : 'a guest'}`,
+            cell: commentKind,
         },
     ];
 
@@ -204,13 +222,13 @@ export default function CommentsIndex({
         actions
             .filter((action) => action !== 'delete')
             .map((action) => ({
-                label: ACTION_LABELS[action],
+                label: t(ACTION_LABELS[action]),
                 onSelect: () => run(action, [comment.id]),
             }));
 
     const tabs = TABS.map((tab) => ({
         key: tab.key,
-        label: tab.label,
+        label: t(tab.label),
         count: counts[tab.key],
         href: index.url({
             query: { status: tab.key === 'all' ? undefined : tab.key },
@@ -219,18 +237,20 @@ export default function CommentsIndex({
 
     return (
         <>
-            <Head title="Comments" />
+            <Head title={t('Comments')} />
             <PageHeader
                 icon="comments"
-                title="Comments"
-                description="Approve, mark as spam or trash what readers write."
+                title={t('Comments')}
+                description={t(
+                    'Approve, mark as spam or trash what readers write.',
+                )}
             />
 
             <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <FilterTabs
                     tabs={tabs}
                     active={filters.status ?? 'all'}
-                    label="Filter comments"
+                    label={t('Filter comments')}
                 />
                 <div className="flex w-full items-center gap-2 lg:w-auto">
                     <form
@@ -238,13 +258,13 @@ export default function CommentsIndex({
                         role="search"
                         className="relative min-w-0 flex-1 lg:w-72 lg:flex-none"
                     >
-                        <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             type="search"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Search comments"
-                            aria-label="Search comments"
+                            placeholder={t('Search comments')}
+                            aria-label={t('Search comments')}
                             className="ps-9"
                         />
                     </form>
@@ -261,7 +281,12 @@ export default function CommentsIndex({
             {selected.length > 0 && (
                 <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm shadow-xs">
                     <span className="font-medium text-foreground tabular-nums">
-                        {selected.length} selected
+                        {t(
+                            '{count, plural, one {# selected} other {# selected}}',
+                            {
+                                count: selected.length,
+                            },
+                        )}
                     </span>
                     {actions.map((action) => (
                         <Button
@@ -276,7 +301,7 @@ export default function CommentsIndex({
                             onClick={() => run(action, selected)}
                         >
                             {action === 'delete' && <Trash2 />}
-                            {ACTION_LABELS[action]}
+                            {t(ACTION_LABELS[action])}
                         </Button>
                     ))}
                     <Button
@@ -285,7 +310,7 @@ export default function CommentsIndex({
                         className="ms-auto"
                         onClick={() => setSelected([])}
                     >
-                        Clear
+                        {t('Clear')}
                     </Button>
                 </div>
             )}
@@ -296,22 +321,28 @@ export default function CommentsIndex({
                 visibleColumns={view.columns}
                 density={view.density}
                 rowKey={(comment) => comment.id}
-                caption="Comments"
+                caption={t('Comments')}
                 selection={{
                     selected,
                     onChange: setSelected,
                     label: (comment) =>
-                        `Select comment by ${comment.author_name}`,
+                        t('Select comment by {name}', {
+                            name: comment.author_name,
+                        }),
                 }}
-                rowLabel={(comment) => `comment by ${comment.author_name}`}
+                rowLabel={(comment) =>
+                    t('comment by {name}', { name: comment.author_name })
+                }
                 rowActions={rowActions}
                 empty={
                     <EmptyState
                         icon="comments"
                         title={
                             filters.search
-                                ? `No comments match “${filters.search}”.`
-                                : 'No comments here.'
+                                ? t('No comments match “{search}”.', {
+                                      search: filters.search,
+                                  })
+                                : t('No comments here.')
                         }
                         action={
                             filters.search && (
@@ -324,7 +355,7 @@ export default function CommentsIndex({
                                             },
                                         })}
                                     >
-                                        Clear search
+                                        {t('Clear search')}
                                     </Link>
                                 </Button>
                             )
@@ -341,5 +372,5 @@ export default function CommentsIndex({
 }
 
 CommentsIndex.layout = () => ({
-    breadcrumbs: [{ title: 'Comments', href: index() }],
+    breadcrumbs: [{ title: t('Comments'), href: index() }],
 });

@@ -40,13 +40,13 @@ class AcceptInvitationController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Welcome! Your account is ready.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Welcome! Your account is ready.')]);
 
         return to_route('admin.dashboard');
     }
 
     protected function ensureValid(User $user, string $token): void
     {
-        abort_unless($this->invitations->isValid($user, $token), 403, 'This invitation is no longer valid.');
+        abort_unless($this->invitations->isValid($user, $token), 403, __('This invitation is no longer valid.'));
     }
 }

@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { SearchableSelect } from '@/components/verso/ui';
+import { t } from '@/lib/i18n';
 import { destroy } from '@/routes/admin/users';
 import type { AdminUser } from '@/types';
 
@@ -65,15 +66,20 @@ export function DeleteUserDialog({
         >
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Delete {user?.name}?</DialogTitle>
+                    <DialogTitle>
+                        {t('Delete {name}?', { name: user?.name ?? '' })}
+                    </DialogTitle>
                     <DialogDescription>
-                        This cannot be undone. Choose who will own the posts,
-                        pages and files of this user.
+                        {t(
+                            'This cannot be undone. Choose who will own the posts, pages and files of this user.',
+                        )}
                     </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={submit} className="grid gap-4">
                     <div className="grid gap-2">
-                        <Label htmlFor="reassign-to">Give content to</Label>
+                        <Label htmlFor="reassign-to">
+                            {t('Give content to')}
+                        </Label>
                         <SearchableSelect
                             id="reassign-to"
                             value={form.data.reassign_to}
@@ -81,9 +87,9 @@ export function DeleteUserDialog({
                                 form.setData('reassign_to', value)
                             }
                             options={choiceOptions}
-                            placeholder="Choose a user"
-                            searchPlaceholder="Search users"
-                            emptyText="No user matches."
+                            placeholder={t('Choose a user')}
+                            searchPlaceholder={t('Search users')}
+                            emptyText={t('No user matches.')}
                             aria-invalid={Boolean(form.errors.reassign_to)}
                         />
                         <InputError message={form.errors.reassign_to} />
@@ -99,7 +105,7 @@ export function DeleteUserDialog({
                             variant="destructive"
                             disabled={form.processing}
                         >
-                            Delete user
+                            {t('Delete user')}
                         </Button>
                     </DialogFooter>
                 </form>
