@@ -17,6 +17,7 @@ use App\Verso\Plugins\Contracts\Filter;
 use App\Verso\Plugins\Contracts\PluginBlock;
 use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
 use App\Verso\Plugins\Support\PluginMigrator;
+use App\Verso\Theme\ThemeManager;
 use Closure;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -108,6 +109,12 @@ abstract class PluginServiceProvider extends ServiceProvider
         if ($path !== null) {
             $this->loadMigrationsFrom($path);
         }
+    }
+
+    // Add a plugin folder of public views to the "theme" namespace. Themes can override them.
+    protected function loadThemeViews(string $relative = 'resources/views/theme'): void
+    {
+        $this->app->make(ThemeManager::class)->addPluginViews($this->path($relative));
     }
 
     /**

@@ -22,6 +22,7 @@ use App\Verso\Plugins\View\ThemeFooter;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
 
@@ -86,10 +87,21 @@ class PluginsServiceProvider extends ServiceProvider
     // The settings table may not exist yet (fresh install), so a failure means "no plugins".
     public function registerEnabledPlugins(): void
     {
+        $this->prepareEloquent();
+
         try {
             $this->app->make(PluginManager::class)->registerEnabled();
         } catch (Throwable) {
             return;
+        }
+    }
+
+    // Plugins load before the database provider boots. Settings use Eloquent when the cache is cold, so connect it early.
+    protected function prepareEloquent(): void
+    {
+        if (Model::getConnectionResolver() === null && $this->app->bound('db')) {
+            Model::setConnectionResolver($this->app->make('db'));
+            Model::setEventDispatcher($this->app->make('events'));
         }
     }
 }
