@@ -246,7 +246,7 @@ export default function FormsSettings({ settings, providers, urls }: Props) {
 
 FormsSettings.layout = {
     breadcrumbs: [
-        { title: 'Forms', href: '/admin/plugins/forms/list' },
-        { title: 'Settings', href: '/admin/plugins/forms/settings' },
+        { title: 'Forms', href: '/admin/forms' },
+        { title: 'Settings', href: '/admin/forms/settings' },
     ],
 };

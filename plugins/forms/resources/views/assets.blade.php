@@ -133,7 +133,17 @@
 
         function start() {
             Array.prototype.forEach.call(document.querySelectorAll('form.verso-form__form'), setup);
+
         }
+
+        // Browsers skip autofocus when the address has a #fragment, so the first error or the thank you note
+        // gets focus here, after the page has loaded and jumped to the fragment.
+        function focusFirst() {
+            var target = document.querySelector('.verso-form [autofocus]');
+            if (target && document.activeElement !== target) { setTimeout(function () { target.focus(); }, 0); }
+        }
+
+        if (document.readyState === 'complete') { focusFirst(); } else { window.addEventListener('load', focusFirst); }
 
         if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else { start(); }
     })();

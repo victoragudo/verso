@@ -5,12 +5,12 @@ use Verso\Plugins\Forms\Http\Controllers\Admin\FormController;
 use Verso\Plugins\Forms\Http\Controllers\Admin\SettingsController;
 use Verso\Plugins\Forms\Http\Controllers\Admin\SubmissionController;
 
-// Admin pages of the Forms plugin, under /admin/plugins/forms.
-Route::prefix('plugins/forms')->name('forms.')->group(function () {
+// Admin pages of the Forms plugin, under /admin/forms. /admin/plugins/{slug} belongs to the plugin detail page.
+Route::prefix('forms')->name('forms.')->group(function () {
     Route::middleware('can:'.config('forms.capability'))->group(function () {
-        Route::get('list', [FormController::class, 'index'])->name('index');
+        Route::get('/', [FormController::class, 'index'])->name('index');
         Route::get('create', [FormController::class, 'create'])->name('create');
-        Route::post('list', [FormController::class, 'store'])->name('store');
+        Route::post('/', [FormController::class, 'store'])->name('store');
         Route::get('{form}/edit', [FormController::class, 'edit'])->whereNumber('form')->name('edit');
         Route::put('{form}', [FormController::class, 'update'])->whereNumber('form')->name('update');
         Route::delete('{form}', [FormController::class, 'destroy'])->whereNumber('form')->name('destroy');

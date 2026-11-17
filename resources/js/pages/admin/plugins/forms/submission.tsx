@@ -215,7 +215,7 @@ export default function SubmissionShow({ submission, urls }: Props) {
 
 SubmissionShow.layout = {
     breadcrumbs: [
-        { title: 'Forms', href: '/admin/plugins/forms/list' },
-        { title: 'Inbox', href: '/admin/plugins/forms/submissions' },
+        { title: 'Forms', href: '/admin/forms' },
+        { title: 'Inbox', href: '/admin/forms/submissions' },
     ],
 };

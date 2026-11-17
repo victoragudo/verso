@@ -159,5 +159,5 @@ export default function FormsIndex({ forms, urls }: Props) {
 }
 
 FormsIndex.layout = {
-    breadcrumbs: [{ title: 'Forms', href: '/admin/plugins/forms/list' }],
+    breadcrumbs: [{ title: 'Forms', href: '/admin/forms' }],
 };

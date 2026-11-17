@@ -13,7 +13,7 @@
 @if ($withAssets)
     @include('forms::assets')
 @endif
-<section class="verso-form" id="{{ $form->anchor() }}" @if ($heading !== '') aria-labelledby="{{ $headingId }}" @else aria-label="{{ $form->title }}" @endif>
+<div class="verso-form" id="{{ $form->anchor() }}">
     @if ($heading !== '')
         <h2 class="verso-form__title" id="{{ $headingId }}">{{ $heading }}</h2>
     @endif
@@ -150,4 +150,4 @@
             </p>
         </form>
     @endif
-</section>
+</div>

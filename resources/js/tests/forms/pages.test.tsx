@@ -110,14 +110,10 @@ function renderBuilder(saved = true) {
             limits={limits}
             embed={saved ? '<x-forms-form slug="bakery-contact" />' : null}
             urls={{
-                index: '/admin/plugins/forms/list',
-                save: saved
-                    ? '/admin/plugins/forms/7'
-                    : '/admin/plugins/forms/list',
-                destroy: saved ? '/admin/plugins/forms/7' : null,
-                submissions: saved
-                    ? '/admin/plugins/forms/submissions?form=7'
-                    : null,
+                index: '/admin/forms',
+                save: saved ? '/admin/forms/7' : '/admin/forms',
+                destroy: saved ? '/admin/forms/7' : null,
+                submissions: saved ? '/admin/forms/submissions?form=7' : null,
             }}
         />,
     );
@@ -168,7 +164,7 @@ describe('form builder page', () => {
         );
 
         const [url, data] = formMocks.put.mock.lastCall ?? [];
-        expect(url).toBe('/admin/plugins/forms/7');
+        expect(url).toBe('/admin/forms/7');
         expect(data.fields.map((field: FormField) => field.name)).toEqual([
             'name',
             'your_name',
@@ -233,9 +229,9 @@ describe('form builder page', () => {
 describe('forms list page', () => {
     it('lists forms with new message badges and an empty state', () => {
         const urls = {
-            index: '/admin/plugins/forms/list',
-            create: '/admin/plugins/forms/create',
-            inbox: '/admin/plugins/forms/submissions',
+            index: '/admin/forms',
+            create: '/admin/forms/create',
+            inbox: '/admin/forms/submissions',
             settings: null,
         };
         const { unmount } = render(
@@ -249,10 +245,9 @@ describe('forms list page', () => {
                         submissions_count: 12,
                         new_count: 3,
                         updated_at: '2026-11-10T09:00:00+00:00',
-                        edit_url: '/admin/plugins/forms/7/edit',
-                        destroy_url: '/admin/plugins/forms/7',
-                        submissions_url:
-                            '/admin/plugins/forms/submissions?form=7',
+                        edit_url: '/admin/forms/7/edit',
+                        destroy_url: '/admin/forms/7',
+                        submissions_url: '/admin/forms/submissions?form=7',
                     },
                 ]}
                 urls={urls}
@@ -281,7 +276,7 @@ const row = {
     preview: 'We marry on 14 June.',
     form: { id: 7, title: 'Contact the bakery' },
     created_at: '2026-11-16T10:00:00+00:00',
-    url: '/admin/plugins/forms/submissions/41',
+    url: '/admin/forms/submissions/41',
 };
 
 describe('inbox page', () => {
@@ -304,10 +299,10 @@ describe('inbox page', () => {
                 counts={{ inbox: 1, new: 1, read: 0, archived: 0, spam: 4 }}
                 forms={[{ value: '7', label: 'Contact the bakery' }]}
                 urls={{
-                    index: '/admin/plugins/forms/submissions',
-                    forms: '/admin/plugins/forms/list',
-                    bulk: '/admin/plugins/forms/submissions/bulk',
-                    erase: '/admin/plugins/forms/submissions/erase',
+                    index: '/admin/forms/submissions',
+                    forms: '/admin/forms',
+                    bulk: '/admin/forms/submissions/bulk',
+                    erase: '/admin/forms/submissions/erase',
                     export: exportUrl,
                 }}
             />,
@@ -320,7 +315,7 @@ describe('inbox page', () => {
         expect(screen.getAllByText('Inês Carvalho')[0]).toBeInTheDocument();
         expect(screen.getByRole('link', { name: /Spam/ })).toHaveAttribute(
             'href',
-            '/admin/plugins/forms/submissions?status=spam',
+            '/admin/forms/submissions?status=spam',
         );
         expect(
             screen.queryByRole('link', { name: /Export CSV/ }),
@@ -328,14 +323,11 @@ describe('inbox page', () => {
     });
 
     it('offers the CSV export once a form is chosen', () => {
-        renderInbox('/admin/plugins/forms/submissions/export?form=7');
+        renderInbox('/admin/forms/submissions/export?form=7');
 
         expect(
             screen.getByRole('link', { name: /Export CSV/ }),
-        ).toHaveAttribute(
-            'href',
-            '/admin/plugins/forms/submissions/export?form=7',
-        );
+        ).toHaveAttribute('href', '/admin/forms/submissions/export?form=7');
     });
 
     it('runs bulk actions on the chosen messages', async () => {
@@ -354,7 +346,7 @@ describe('inbox page', () => {
         );
 
         expect(router.post).toHaveBeenCalledWith(
-            '/admin/plugins/forms/submissions/bulk',
+            '/admin/forms/submissions/bulk',
             { ids: [41], action: 'archived' },
             expect.anything(),
         );
@@ -366,7 +358,7 @@ describe('inbox page', () => {
         await userEvent.type(screen.getByLabelText('Search'), 'wedding{Enter}');
 
         expect(router.get).toHaveBeenCalledWith(
-            '/admin/plugins/forms/submissions?search=wedding',
+            '/admin/forms/submissions?search=wedding',
             {},
             { preserveState: true },
         );
@@ -396,7 +388,7 @@ describe('message page', () => {
                             file: {
                                 name: 'cake.pdf',
                                 size: 245760,
-                                url: '/admin/plugins/forms/submissions/41/files/sketch',
+                                url: '/admin/forms/submissions/41/files/sketch',
                             },
                         },
                         {
@@ -412,20 +404,17 @@ describe('message page', () => {
                     user_agent: 'Mozilla/5.0',
                 }}
                 urls={{
-                    index: '/admin/plugins/forms/submissions?form=7',
-                    status: '/admin/plugins/forms/submissions/41/status',
-                    destroy: '/admin/plugins/forms/submissions/41',
-                    erase: '/admin/plugins/forms/submissions/erase',
+                    index: '/admin/forms/submissions?form=7',
+                    status: '/admin/forms/submissions/41/status',
+                    destroy: '/admin/forms/submissions/41',
+                    erase: '/admin/forms/submissions/erase',
                 }}
             />,
         );
 
         expect(
             screen.getByRole('link', { name: /cake\.pdf \(240 KB\)/ }),
-        ).toHaveAttribute(
-            'href',
-            '/admin/plugins/forms/submissions/41/files/sketch',
-        );
+        ).toHaveAttribute('href', '/admin/forms/submissions/41/files/sketch');
         expect(
             screen.getByText('The message has many links.'),
         ).toBeInTheDocument();
@@ -436,7 +425,7 @@ describe('message page', () => {
 
         await userEvent.click(screen.getByRole('button', { name: 'Archive' }));
         expect(router.put).toHaveBeenCalledWith(
-            '/admin/plugins/forms/submissions/41/status',
+            '/admin/forms/submissions/41/status',
             { status: 'archived' },
             { preserveScroll: true },
         );

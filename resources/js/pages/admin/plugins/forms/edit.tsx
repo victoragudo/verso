@@ -534,7 +534,7 @@ export default function FormBuilder({
 
 FormBuilder.layout = {
     breadcrumbs: [
-        { title: 'Forms', href: '/admin/plugins/forms/list' },
+        { title: 'Forms', href: '/admin/forms' },
         { title: 'Form builder', href: '#' },
     ],
 };

@@ -185,7 +185,7 @@ export default function SubmissionsIndex({
             key: 'date',
             header: 'Sent',
             hideOnMobile: true,
-            className: 'text-muted-foreground',
+            className: 'whitespace-nowrap text-muted-foreground',
             cell: (row) => <SiteDate iso={row.created_at} />,
         },
     ];
@@ -427,7 +427,7 @@ export default function SubmissionsIndex({
 
 SubmissionsIndex.layout = {
     breadcrumbs: [
-        { title: 'Forms', href: '/admin/plugins/forms/list' },
-        { title: 'Inbox', href: '/admin/plugins/forms/submissions' },
+        { title: 'Forms', href: '/admin/forms' },
+        { title: 'Inbox', href: '/admin/forms/submissions' },
     ],
 };
