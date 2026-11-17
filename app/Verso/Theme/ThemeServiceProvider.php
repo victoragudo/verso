@@ -18,6 +18,7 @@ use App\Verso\Core\Settings\Settings;
 use App\Verso\Site\Models\Menu;
 use App\Verso\Site\Models\MenuItem;
 use App\Verso\Theme\Cache\PageCache;
+use App\Verso\Theme\Console\BenchmarkCommand;
 use App\Verso\Theme\Console\ExportStaticSite;
 use App\Verso\Theme\Customizer\ThemeCustomizer;
 use App\Verso\Theme\Http\Middleware\CachePage;
@@ -63,7 +64,7 @@ class ThemeServiceProvider extends ServiceProvider
         ));
 
         $this->app->singleton(PageCache::class, fn (Application $app): PageCache => new PageCache(
-            cache: $app->make('cache')->store(config('verso.page_cache.store')),
+            cache: $app->make('cache')->store(config('verso.page_cache.store') ?: null),
             enabled: (bool) config('verso.page_cache.enabled'),
             ttl: (int) config('verso.page_cache.ttl'),
             prefix: (string) config('verso.page_cache.prefix'),
@@ -92,7 +93,7 @@ class ThemeServiceProvider extends ServiceProvider
         AdminRoutes::load(base_path('routes/verso/theme.php'));
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ExportStaticSite::class]);
+            $this->commands([ExportStaticSite::class, BenchmarkCommand::class]);
         }
 
         // Public routes go last, so the page catch-all never hides a route from another module.

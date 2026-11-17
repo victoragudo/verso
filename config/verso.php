@@ -490,6 +490,22 @@ return [
         'cache_control' => env('VERSO_PAGE_CACHE_CONTROL', 'public, max-age=0, must-revalidate'),
     ],
 
+    'benchmark' => [
+        // Posts seeded into the temporary database by "php artisan verso:benchmark".
+        'entries' => (int) env('VERSO_BENCHMARK_ENTRIES', 500),
+
+        // Measured requests per route and mode, and requests sent first to warm up caches.
+        'requests' => (int) env('VERSO_BENCHMARK_REQUESTS', 50),
+        'warmup' => (int) env('VERSO_BENCHMARK_WARMUP', 5),
+
+        // Percentile compared with the budgets, like 95 for p95.
+        'percentile' => (int) env('VERSO_BENCHMARK_PERCENTILE', 95),
+
+        // Most milliseconds a page may take with and without the page cache. 0 turns a budget off.
+        'cached_budget_ms' => (float) env('VERSO_BENCHMARK_CACHED_BUDGET_MS', 50),
+        'uncached_budget_ms' => (float) env('VERSO_BENCHMARK_UNCACHED_BUDGET_MS', 250),
+    ],
+
     'export' => [
         // Default folder for "php artisan verso:export".
         'path' => env('VERSO_EXPORT_PATH', 'storage/app/static'),
