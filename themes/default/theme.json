@@ -36,12 +36,14 @@
             "surface": {
                 "label": "Panels",
                 "default": "#f3f1ec",
-                "css": "--surface"
+                "css": "--surface-light",
+                "use": "--surface"
             },
             "border": {
                 "label": "Lines",
                 "default": "#e2ded5",
-                "css": "--border"
+                "css": "--border-light",
+                "use": "--border"
             }
         },
         "font": {
@@ -76,22 +78,23 @@
         "accent_color": {
             "type": "color",
             "label": "Accent color",
-            "help": "Links, buttons and highlights.",
+            "help": "Links, buttons and highlights in light mode. Dark mode keeps its own light accent.",
             "default": "#9a3412",
-            "css": "--accent"
+            "css": "--accent-light"
         },
         "background_color": {
             "type": "color",
             "label": "Background color",
-            "help": "Changing it also replaces the dark mode background.",
+            "help": "Background in light mode. Dark mode keeps its own dark background.",
             "default": "#fbfaf7",
-            "css": "--bg"
+            "css": "--bg-light"
         },
         "text_color": {
             "type": "color",
             "label": "Text color",
+            "help": "Text in light mode. Dark mode keeps its own light text.",
             "default": "#23211d",
-            "css": "--text"
+            "css": "--text-light"
         },
         "body_font": {
             "type": "font",

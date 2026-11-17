@@ -26,9 +26,9 @@ function renderSiteBlock(string $type, array $attrs = []): string
 }
 
 it('registers every site block for saving, rendering and the site editor', function () {
-    $names = ['site-logo', 'site-title', 'site-tagline', 'navigation', 'search', 'social-links', 'link-columns', 'copyright', 'announcement-bar'];
+    $names = ['site-logo', 'site-title', 'site-tagline', 'navigation', 'search', 'social-links', 'link-columns', 'copyright', 'announcement-bar', 'color-scheme-toggle'];
 
-    expect(count(SiteServiceProvider::SITE_BLOCKS))->toBe(9)
+    expect(count(SiteServiceProvider::SITE_BLOCKS))->toBe(10)
         ->and(array_keys(app(SiteBlockRegistry::class)->all()))->toBe($names)
         ->and(array_column(app(SiteBlockRegistry::class)->toArray(), 'label'))->toContain('Logo', 'Menu', 'Announcement bar');
 

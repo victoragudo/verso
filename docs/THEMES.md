@@ -170,6 +170,28 @@ Admins change parts in Site, Site Editor. Theme files are never written; edits l
 - `styles`: design tokens in the groups `color`, `font`, `text`, `spacing`, `radius` and `width`. Each one prints `--verso-<group>-<key>` (blocks use it as `var:<group>.<key>`). `css` is the theme variable an edit writes, `use` is the variable read (for light and dark values), `setting` links the token to a customizer field so both stay in step. Fonts come from the safe self-hosted list in `verso.themes.fonts`.
 - `parts/<key>.json` (outside `views`): starter blocks, `{ "blocks": [...] }`, shown the first time someone edits that part.
 
+## Dark mode switch
+
+The `color-scheme-toggle` site block ("Dark mode switch") lets visitors pick light or dark colors. It follows the Modern Web Guidance pattern:
+
+- With no saved choice the page follows the system setting. The choice is saved in `localStorage` (`verso-color-scheme`, `light` or `dark`); picking the system colors again removes it.
+- The block changes `<meta name="color-scheme">`. When a published part holds the block, `<x-verso-head />` prints a tiny script that applies the saved choice before the first paint, so put `<meta name="color-scheme" content="light dark">` before `<x-verso-head />`.
+- The button is hidden until its script runs and shows the action it will do (moon for dark, sun for light), with text for screen readers.
+
+To support it, write colors with `light-dark()` and map the meta tag back to the `color-scheme` property, as `default` and `ashgrove` do:
+
+```css
+:root {
+    color-scheme: light dark;
+    --paper: light-dark(var(--paper-light), var(--paper-dark));
+
+    &:has(> head > meta[name='color-scheme'][content='dark']) { color-scheme: dark; }
+    &:has(> head > meta[name='color-scheme'][content='light']) { color-scheme: light; }
+}
+```
+
+Customizer colors should write the light variable (`--paper-light`), so dark mode keeps its own colors.
+
 ## Block patterns
 
 A pattern is a JSON file in `patterns/`:
