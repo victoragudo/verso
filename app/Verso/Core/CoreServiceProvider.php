@@ -14,7 +14,10 @@ use App\Verso\Core\Http\Middleware\ApplyRedirects;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Settings\Settings;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\Events\DatabaseRefreshed;
+use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -36,6 +39,9 @@ class CoreServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerCapabilityGate();
+
+        // Settings read before migrate:fresh would otherwise outlive the wiped table.
+        Event::listen([DatabaseRefreshed::class, MigrationsEnded::class], fn () => $this->app->make(Settings::class)->forgetCache());
 
         $this->app->make(Router::class)->aliasMiddleware('verso.redirects', ApplyRedirects::class);
 
