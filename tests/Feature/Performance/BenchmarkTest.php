@@ -92,6 +92,11 @@ describe('command', function () {
     });
 
     it('seeds a temporary database, prints a table and removes the database', function () {
+        // This test checks how the command works, not how fast the machine is, so budgets are loose.
+        config([
+            'verso.benchmark.cached_budget_ms' => 60000.0,
+            'verso.benchmark.uncached_budget_ms' => 60000.0,
+        ]);
         $before = glob(storage_path('framework/verso-benchmark-*')) ?: [];
 
         $this->artisan('verso:benchmark', ['--entries' => 30, '--requests' => 3, '--warmup' => 1])
