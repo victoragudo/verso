@@ -103,5 +103,5 @@ it('renders a page with the full width template of the default theme', function 
 it('renders a page without a template at the normal width', function () {
     Entry::factory()->page()->published()->by($this->author)->create(['title' => 'Harbor Rules', 'slug' => 'harbor-rules']);
 
-    $this->get('/harbor-rules')->assertOk()->assertDontSee('entry--wide', false);
+    $this->get('/harbor-rules')->assertOk()->assertSee('<article class="entry">', false)->assertDontSee('class="entry entry--wide"', false);
 });
