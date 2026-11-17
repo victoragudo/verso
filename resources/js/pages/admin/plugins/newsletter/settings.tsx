@@ -56,7 +56,7 @@ export default function NewsletterSettings({
                 }
             />
             <QueueNotice notice={queueNotice} />
-            <form onSubmit={submit} className="grid max-w-3xl gap-4">
+            <form onSubmit={submit} className="section-grid">
                 <SectionCard
                     title="Sending"
                     description="Batches keep you under the hourly limit of your mail provider."

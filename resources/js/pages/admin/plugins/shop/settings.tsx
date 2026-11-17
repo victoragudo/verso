@@ -83,7 +83,7 @@ export default function ShopSettingsPage({
                 description="Prices, shipping, order emails and how customers pay."
             />
 
-            <form onSubmit={submit} className="flex flex-col gap-4">
+            <form onSubmit={submit} className="section-grid">
                 <SectionCard
                     icon="shop"
                     title="Prices and tax"

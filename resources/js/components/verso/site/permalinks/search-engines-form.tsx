@@ -96,7 +96,11 @@ export function SearchEnginesForm({
     };
 
     return (
-        <form ref={formRef} onSubmit={submit} className="flex flex-col gap-4">
+        <form
+            ref={formRef}
+            onSubmit={submit}
+            className="section-grid [--grid-min:36rem]"
+        >
             <SectionCard
                 icon="shield"
                 title="Visibility"

@@ -84,7 +84,7 @@ export default function FormsSettings({ settings, providers, urls }: Props) {
                     </Button>
                 }
             />
-            <form onSubmit={submit} className="grid max-w-3xl gap-4">
+            <form onSubmit={submit} className="section-grid">
                 <SectionCard
                     title="Privacy and spam checks"
                     description="These checks run on your own site. Nothing is sent to other companies."
@@ -159,7 +159,7 @@ export default function FormsSettings({ settings, providers, urls }: Props) {
                                     setData('captcha_provider', value)
                                 }
                                 options={providers}
-                                className="w-full sm:w-80"
+                                className="w-full"
                             />
                         </div>
                         {usesCaptcha && (
