@@ -129,6 +129,23 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 - A plugin block implements `App\Verso\Plugins\Contracts\PluginBlock`. It can also implement `HasBlockFields` (`description()` and `fields()` returning `BlockField` objects: text, textarea, number, url, toggle or select). The fields give the attrs validation rules and are shared with the entry editor as the `pluginBlocks` prop, so the block shows in the slash menu and the "Add block" menu with a generated form.
 - Enabled plugins are stored in the `plugins.enabled` setting.
 
+### Plugin public views
+
+- `PluginServiceProvider::loadThemeViews('resources/views/theme')` adds a plugin folder to the `theme` view namespace, after the active and fallback theme folders. A theme overrides a plugin view by shipping a file with the same name.
+
+### Shop plugin (`plugins/shop`)
+
+- Enable it on the Plugins page, then run `php artisan migrate` (tables `shop_products`, `shop_product_variants`, `shop_orders`, `shop_order_items`, `shop_order_status_changes`).
+- Products are entries of the `product` content type (route base `shop`, so `/shop/{slug}`). Their shop data lives in `shop_products` (one row per entry): `price` in minor units, `sku`, `track_stock`, `stock`, `gallery` (media ids). Variants (`option_name`, `option_value`, own `stock`, optional `price` and `sku`) live in `shop_product_variants`.
+- Money is always an integer in minor units. `Support\Money` formats and parses amounts (zero decimal currencies from `shop.zero_decimal_currencies`). `Support\Totals::calculate()` adds flat shipping (free from `free_shipping_over`) and tax in basis points (2100 = 21%), rounded half up.
+- Settings use the `shop.*` keys through `Support\ShopSettings` (defaults in `config/shop.php`). Stripe keys are stored encrypted and never sent to the browser.
+- The cart is kept in the session (`Cart\Cart`). `Actions\PlaceOrder` turns it into a pending order and takes items out of stock. `Actions\ChangeOrderStatus` moves orders between `pending`, `paid`, `shipped`, `completed`, `cancelled` and `refunded` (`Enums\OrderStatus::next()`), puts stock back on `cancelled` and `refunded`, keeps a history and fires `Events\OrderStatusChanged`.
+- Payment gateways implement `Payments\PaymentGateway` (`key`, `label`, `description`, `isAvailable`, `start(Order): PaymentStart`, `instructions`) and are added with `app(PaymentGateways::class)->register()`. Built in: `bank_transfer` and `stripe` (Checkout Sessions over the REST API with Laravel Http). The Stripe webhook at `/shop/webhooks/stripe` checks the `Stripe-Signature` header and marks orders paid or cancelled.
+- Public routes (`theme.shop.*`) are never page cached: `/shop`, `/cart`, `/checkout` and the private order page `/checkout/orders/{token}`. Views live in `plugins/shop/resources/views/theme/shop` and `entry-product.blade.php`, so themes can override them.
+- Blocks: `shop-product` (attrs `product`, `showButton`) and `shop-product-grid` (attrs `limit`, `columns`, `sort`).
+- Admin: Orders (`admin.shop.orders.*`, capability `manage_settings`), Inventory (`admin.shop.products.*`, capability `edit_any_entry`) and Shop settings (`admin.shop.settings.*`). Pages are in `resources/js/pages/admin/plugins/shop`.
+- Tests boot the plugin with `Tests\Support\ShopFixtures::boot()`.
+
 ### Public routes (Theme module)
 
 Order matters: `/` (home or front page), `/blog`, `/blog/{slug}`, `/category/{slug}`, `/tag/{slug}`, `/search`, `/feed`, `/sitemap.xml`, `/robots.txt`, then the catch-all `/{path}` for pages (nested slugs). The catch-all must be registered last by the Theme module.
