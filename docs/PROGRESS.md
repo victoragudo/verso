@@ -1,7 +1,7 @@
 # Verso Progress
 
 Shared state file. Every agent updates its own section when it finishes or stops.
-Weekly usage guard: run `.verso-state/usage.sh` (local only). If weekly >= 50, stop, commit work in progress and write state here.
+Weekly usage guard: run `.verso-state/usage.sh` (local only). If weekly >= 60, stop, commit work in progress and write state here.
 
 ## Phase 1: Foundation
 
