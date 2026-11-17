@@ -22,6 +22,7 @@ import {
     type DragEvent,
     useContext,
     useId,
+    useMemo,
     useRef,
     useState,
     useSyncExternalStore,
@@ -54,7 +55,33 @@ import {
 } from '@/builder/clipboard';
 import { recordChange, redo, startHistory, undo } from '@/builder/history';
 import type { History } from '@/builder/history';
-import { findBlock, insertBlocks, locateBlock } from '@/builder/tree';
+import {
+    canvasClass,
+    canvasStyleSheet,
+    CANVAS_CHILDREN_SUFFIX,
+    hasCanvasStyles,
+    styleOptionsFrom,
+} from '@/builder/canvas-styles';
+import { useEditorDevice } from '@/builder/device';
+import {
+    applyPick,
+    cleanSelection,
+    duplicateSelection,
+    EMPTY_SELECTION,
+    extendSelection,
+    groupSelection,
+    moveSelection,
+    pickMode,
+    removeSelection,
+    selectedBlocks,
+} from '@/builder/selection';
+import type { BlockSelection, PickMode } from '@/builder/selection';
+import {
+    findBlock,
+    insertBlocks,
+    locateBlock,
+    parentType,
+} from '@/builder/tree';
 import { cn } from '@/lib/utils';
 import type { Block, BlockPattern, PluginBlockDefinition } from '@/types';
 import { ShortcodeDefinitionsContext } from './shortcode-chip';
@@ -86,6 +113,9 @@ import {
 } from './tree-context';
 import { insertBlocksAfter, patternToBlocks } from './patterns';
 import { MarkToolbar } from './mark-toolbar';
+import { EditorSidePanel } from './editor-side-panel';
+import { SelectionBar } from './selection-bar';
+import type { SelectionActions } from './selection-bar';
 import { SlashMenu } from './slash-menu';
 // Block editor for entry content. Text blocks use Tiptap, other blocks use simple fields.
 export type BlockEditorProps = {
@@ -116,6 +146,24 @@ type NestedBlockEditorProps = {
 
 // Most columns a columns block can have.
 const MAX_COLUMNS = 4;
+
+// Longest custom CSS of one block when the server sends no limit (same default as verso.editor.custom_css_max).
+const DEFAULT_CUSTOM_CSS_MAX = 2000;
+
+// Block that "Group in a section" puts picked blocks into.
+const GROUP_BLOCK_TYPE = 'section';
+
+// Text blocks fill the canvas in "Full width" and keep a comfortable line length in "Reading width".
+const TEXT_MEASURE = 'in-data-[content-width=reading]:max-w-[80ch]';
+
+// Blocks picked together, shared with every nested list.
+type SelectionTools = {
+    ids: string[];
+    pick: (id: string, mode: PickMode) => void;
+    extend: (id: string, direction: 'up' | 'down') => void;
+};
+
+const SelectionContext = createContext<SelectionTools | null>(null);
 
 // Lets nested lists report the block people work on, for the Block tab.
 const SelectBlockContext = createContext<((id: string) => void) | null>(null);
@@ -186,13 +234,18 @@ export function BlockEditor({
 
     // Copies the selected block as JSON, so it can be pasted in another page or tab.
     const copySelected = (data: DataTransfer | null): boolean => {
+        const picked =
+            selection.ids.length > 1
+                ? selectedBlocks(value, selection.ids)
+                : [];
         const block = findBlock(value, cursorBlockId);
+        const copied = picked.length > 0 ? picked : block ? [block] : [];
 
-        if (!block) {
+        if (copied.length === 0) {
             return false;
         }
 
-        const json = blocksToClipboard([block]);
+        const json = blocksToClipboard(copied);
 
         if (data) {
             data.setData(BLOCKS_MIME, json);
@@ -202,7 +255,9 @@ export function BlockEditor({
         }
 
         tree.announce(
-            `${builder.blocks.get(block.type)?.label ?? block.type} block copied.`,
+            copied.length > 1
+                ? `${copied.length} blocks copied.`
+                : `${builder.blocks.get(copied[0].type)?.label ?? copied[0].type} block copied.`,
         );
 
         return true;
@@ -358,210 +413,364 @@ export function BlockEditor({
         setFocusRequestId(null);
     };
 
+    const [device] = useEditorDevice();
+    const styleProperties = builder.styleProperties.all();
+    const canvasCss = useMemo(
+        () =>
+            canvasStyleSheet(value, {
+                options: styleOptionsFrom(styleProperties),
+                device,
+                customCssMax: editor?.customCssMax ?? DEFAULT_CUSTOM_CSS_MAX,
+                holdsChildren: (block) =>
+                    Boolean(builder.blocks.get(block.type)?.acceptsChildren) ||
+                    (block.children?.length ?? 0) > 0,
+            }),
+        [value, device, editor?.customCssMax, styleProperties],
+    );
+    const deviceWidth = builder.breakpoints.get(device)?.maxWidth ?? null;
+
+    const [rawSelection, setSelection] =
+        useState<BlockSelection>(EMPTY_SELECTION);
+    const selection = cleanSelection(value, rawSelection);
+    const many = selection.ids.length > 1;
+
+    // Tells screen readers how many blocks are picked.
+    const changeSelection = (next: BlockSelection) => {
+        setSelection(next);
+
+        if (next.ids.length > 1) {
+            tree.announce(`${next.ids.length} blocks selected.`);
+        } else if (selection.ids.length > 1) {
+            tree.announce('Selection cleared.');
+        }
+    };
+
+    const selectionTools: SelectionTools = {
+        ids: many ? selection.ids : [],
+        pick: (id, mode) =>
+            changeSelection(applyPick(value, selection, id, mode)),
+        extend: (id, direction) =>
+            changeSelection(extendSelection(value, selection, id, direction)),
+    };
+
+    const selectionActions = (): SelectionActions => {
+        const ids = selection.ids;
+        const picked = selectedBlocks(value, ids);
+        const place = locateBlock(value, ids[0] ?? '');
+        const groupType = findBlockType(GROUP_BLOCK_TYPE, types);
+        const parent = parentType(value, place?.parentId ?? null);
+        const canGroup =
+            groupType !== undefined &&
+            canDrop(parent, GROUP_BLOCK_TYPE) &&
+            picked.every((block) => canDrop(GROUP_BLOCK_TYPE, block.type));
+        const moved = (direction: 'up' | 'down') => {
+            const next = moveSelection(value, ids, direction);
+
+            return next === value
+                ? undefined
+                : () => {
+                      onChange(next);
+                      tree.announce(`${ids.length} blocks moved ${direction}.`);
+                  };
+        };
+
+        return {
+            moveUp: moved('up'),
+            moveDown: moved('down'),
+            duplicate() {
+                const result = duplicateSelection(value, ids, cloneBlock);
+                onChange(result.blocks);
+                setSelection({
+                    anchor: result.ids[0],
+                    head: result.ids[result.ids.length - 1],
+                    ids: result.ids,
+                });
+                tree.announce(`${ids.length} blocks duplicated.`);
+            },
+            copy() {
+                void navigator.clipboard
+                    ?.writeText(blocksToClipboard(picked))
+                    .then(() => tree.announce(`${ids.length} blocks copied.`));
+            },
+            group:
+                canGroup && groupType
+                    ? () => {
+                          const section = groupType.create();
+                          onChange(groupSelection(value, ids, section));
+                          setSelection(EMPTY_SELECTION);
+                          setCursorBlockId(section.id);
+                          onSelectBlock?.(section.id);
+                          tree.announce(
+                              `${ids.length} blocks grouped in a section.`,
+                          );
+                      }
+                    : undefined,
+            remove() {
+                onChange(removeSelection(value, ids));
+                setSelection(EMPTY_SELECTION);
+                tree.announce(`${ids.length} blocks deleted.`);
+            },
+            clear: () => changeSelection(EMPTY_SELECTION),
+        };
+    };
+
+    // Keys for picked blocks, used when the focus is not in a text field.
+    const runSelectionKeys = (event: React.KeyboardEvent): boolean => {
+        if (code || inTextField(event.target)) {
+            return false;
+        }
+
+        const row = (event.target as HTMLElement).closest?.('[data-block-id]');
+        const id = row?.getAttribute('data-block-id') ?? cursorBlockId;
+
+        const onlyShift =
+            event.shiftKey && !event.altKey && !event.metaKey && !event.ctrlKey;
+
+        if (
+            onlyShift &&
+            id &&
+            (event.key === 'ArrowUp' || event.key === 'ArrowDown')
+        ) {
+            selectionTools.extend(id, event.key === 'ArrowUp' ? 'up' : 'down');
+
+            return true;
+        }
+
+        if (!many) {
+            return false;
+        }
+
+        if (event.key === 'Escape') {
+            selectionActions().clear();
+
+            return true;
+        }
+
+        if (event.key === 'Delete' || event.key === 'Backspace') {
+            selectionActions().remove();
+
+            return true;
+        }
+
+        return false;
+    };
+
     return (
         <TreeContext.Provider value={treeWithClipboard}>
             <SelectBlockContext.Provider value={onSelectBlock ?? null}>
-                <ActiveEditorContext.Provider value={reportEditor}>
-                    <ShortcodeDefinitionsContext.Provider value={pluginBlocks}>
-                        <div
-                            className="min-w-0 rounded-lg border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-950"
-                            data-test="block-editor"
-                            onKeyDown={runShortcut}
-                            onCopy={(event) => {
-                                if (
-                                    !code &&
-                                    !inTextField(event.target) &&
-                                    copySelected(event.clipboardData)
-                                ) {
-                                    event.preventDefault();
-                                }
-                            }}
-                            onPaste={(event) => {
-                                const text =
-                                    event.clipboardData.getData(BLOCKS_MIME) ||
-                                    event.clipboardData.getData('text/plain');
-
-                                if (
-                                    !code &&
-                                    !inTextField(event.target) &&
-                                    pasteText(text)
-                                ) {
-                                    event.preventDefault();
-                                }
-                            }}
+                <SelectionContext.Provider value={selectionTools}>
+                    <ActiveEditorContext.Provider value={reportEditor}>
+                        <ShortcodeDefinitionsContext.Provider
+                            value={pluginBlocks}
                         >
                             <div
-                                ref={toolbarRef}
-                                role="toolbar"
-                                aria-label="Editor"
-                                {...({ focusgroup: 'toolbar wrap' } as object)}
-                                className="sticky top-0 z-20 flex [scrollbar-width:none] items-center gap-1 overflow-x-auto rounded-t-lg border-b border-zinc-200 bg-white/95 px-2 py-1.5 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95"
+                                className="min-w-0 rounded-lg border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-950"
+                                data-test="block-editor"
+                                onKeyDown={(event) => {
+                                    if (runSelectionKeys(event)) {
+                                        event.preventDefault();
+
+                                        return;
+                                    }
+
+                                    runShortcut(event);
+                                }}
+                                onCopy={(event) => {
+                                    if (
+                                        !code &&
+                                        !inTextField(event.target) &&
+                                        copySelected(event.clipboardData)
+                                    ) {
+                                        event.preventDefault();
+                                    }
+                                }}
+                                onPaste={(event) => {
+                                    const text =
+                                        event.clipboardData.getData(
+                                            BLOCKS_MIME,
+                                        ) ||
+                                        event.clipboardData.getData(
+                                            'text/plain',
+                                        );
+
+                                    if (
+                                        !code &&
+                                        !inTextField(event.target) &&
+                                        pasteText(text)
+                                    ) {
+                                        event.preventDefault();
+                                    }
+                                }}
                             >
-                                {history && (
-                                    <>
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="sm"
-                                            className="size-8 shrink-0 p-0"
-                                            aria-label="Undo"
-                                            title="Undo"
-                                            disabled={
-                                                log.past.length === 0 ||
-                                                code !== null
+                                <div
+                                    ref={toolbarRef}
+                                    role="toolbar"
+                                    aria-label="Editor"
+                                    {...({
+                                        focusgroup: 'toolbar wrap',
+                                    } as object)}
+                                    className="sticky top-0 z-20 flex [scrollbar-width:none] items-center gap-1 overflow-x-auto rounded-t-lg border-b border-zinc-200 bg-white/95 px-2 py-1.5 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95"
+                                >
+                                    {history && (
+                                        <>
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="sm"
+                                                className="size-8 shrink-0 p-0"
+                                                aria-label="Undo"
+                                                title="Undo"
+                                                disabled={
+                                                    log.past.length === 0 ||
+                                                    code !== null
+                                                }
+                                                onClick={undoChange}
+                                            >
+                                                <Undo2 />
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="sm"
+                                                className="size-8 shrink-0 p-0"
+                                                aria-label="Redo"
+                                                title="Redo"
+                                                disabled={
+                                                    log.future.length === 0 ||
+                                                    code !== null
+                                                }
+                                                onClick={redoChange}
+                                            >
+                                                <Redo2 />
+                                            </Button>
+                                            <ToolbarSeparator />
+                                        </>
+                                    )}
+                                    {featureEnabled(editor, 'code_editor') && (
+                                        <ModeSwitch
+                                            mode={code ? 'code' : 'visual'}
+                                            busy={code?.busy ?? false}
+                                            onChange={(mode) =>
+                                                void switchMode(mode)
                                             }
-                                            onClick={undoChange}
-                                        >
-                                            <Undo2 />
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="sm"
-                                            className="size-8 shrink-0 p-0"
-                                            aria-label="Redo"
-                                            title="Redo"
-                                            disabled={
-                                                log.future.length === 0 ||
-                                                code !== null
-                                            }
-                                            onClick={redoChange}
-                                        >
-                                            <Redo2 />
-                                        </Button>
-                                        <ToolbarSeparator />
-                                    </>
-                                )}
-                                {featureEnabled(editor, 'code_editor') && (
-                                    <ModeSwitch
-                                        mode={code ? 'code' : 'visual'}
-                                        busy={code?.busy ?? false}
-                                        onChange={(mode) =>
-                                            void switchMode(mode)
-                                        }
+                                        />
+                                    )}
+                                    {!code &&
+                                        featureEnabled(editor, 'add_panel') && (
+                                            <PanelToggle
+                                                label="Add blocks"
+                                                icon={Plus}
+                                                pressed={panel === 'add'}
+                                                controls={panelId}
+                                                onClick={() =>
+                                                    setPanel(
+                                                        panel === 'add'
+                                                            ? null
+                                                            : 'add',
+                                                    )
+                                                }
+                                            />
+                                        )}
+                                    {!code &&
+                                        featureEnabled(editor, 'list_view') && (
+                                            <PanelToggle
+                                                label="Outline"
+                                                icon={ListTree}
+                                                pressed={panel === 'outline'}
+                                                controls={panelId}
+                                                onClick={() =>
+                                                    setPanel(
+                                                        panel === 'outline'
+                                                            ? null
+                                                            : 'outline',
+                                                    )
+                                                }
+                                            />
+                                        )}
+                                    {!code &&
+                                        builder.toolbarButtons
+                                            .all()
+                                            .filter(
+                                                (button) =>
+                                                    !button.feature ||
+                                                    featureEnabled(
+                                                        editor,
+                                                        button.feature,
+                                                    ),
+                                            )
+                                            .map((button) => {
+                                                const Icon = button.icon;
+
+                                                return (
+                                                    <Button
+                                                        key={button.name}
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        className="h-8 shrink-0 px-2"
+                                                        onClick={() =>
+                                                            button.run({
+                                                                blocks: value,
+                                                                selectedId:
+                                                                    cursorBlockId,
+                                                                setBlocks:
+                                                                    onChange,
+                                                            })
+                                                        }
+                                                    >
+                                                        <Icon />
+                                                        {button.label}
+                                                    </Button>
+                                                );
+                                            })}
+                                    {!code && (
+                                        <>
+                                            <ToolbarSeparator />
+                                            <MarkToolbar
+                                                editor={activeEditor}
+                                            />
+                                            <ToolbarSeparator />
+                                            <InsertToolbar
+                                                types={types}
+                                                onInsert={insertFromToolbar}
+                                            />
+                                            {patterns.length > 0 && (
+                                                <>
+                                                    <ToolbarSeparator className="ml-auto" />
+                                                    <div className="shrink-0">
+                                                        <PatternPicker
+                                                            patterns={patterns}
+                                                            onInsert={
+                                                                insertPattern
+                                                            }
+                                                        />
+                                                    </div>
+                                                </>
+                                            )}
+                                        </>
+                                    )}
+                                </div>
+                                {many && (
+                                    <SelectionBar
+                                        count={selection.ids.length}
+                                        actions={selectionActions()}
                                     />
                                 )}
-                                {!code &&
-                                    featureEnabled(editor, 'add_panel') && (
-                                        <PanelToggle
-                                            label="Add blocks"
-                                            icon={Plus}
-                                            pressed={panel === 'add'}
-                                            controls={panelId}
-                                            onClick={() =>
-                                                setPanel(
-                                                    panel === 'add'
-                                                        ? null
-                                                        : 'add',
-                                                )
-                                            }
-                                        />
-                                    )}
-                                {!code &&
-                                    featureEnabled(editor, 'list_view') && (
-                                        <PanelToggle
-                                            label="Outline"
-                                            icon={ListTree}
-                                            pressed={panel === 'outline'}
-                                            controls={panelId}
-                                            onClick={() =>
-                                                setPanel(
-                                                    panel === 'outline'
-                                                        ? null
-                                                        : 'outline',
-                                                )
-                                            }
-                                        />
-                                    )}
-                                {!code &&
-                                    builder.toolbarButtons
-                                        .all()
-                                        .filter(
-                                            (button) =>
-                                                !button.feature ||
-                                                featureEnabled(
-                                                    editor,
-                                                    button.feature,
-                                                ),
-                                        )
-                                        .map((button) => {
-                                            const Icon = button.icon;
-
-                                            return (
-                                                <Button
-                                                    key={button.name}
-                                                    type="button"
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    className="h-8 shrink-0 px-2"
-                                                    onClick={() =>
-                                                        button.run({
-                                                            blocks: value,
-                                                            selectedId:
-                                                                cursorBlockId,
-                                                            setBlocks: onChange,
-                                                        })
-                                                    }
-                                                >
-                                                    <Icon />
-                                                    {button.label}
-                                                </Button>
-                                            );
-                                        })}
-                                {!code && (
-                                    <>
-                                        <ToolbarSeparator />
-                                        <MarkToolbar editor={activeEditor} />
-                                        <ToolbarSeparator />
-                                        <InsertToolbar
-                                            types={types}
-                                            onInsert={insertFromToolbar}
-                                        />
-                                        {patterns.length > 0 && (
-                                            <>
-                                                <ToolbarSeparator className="ml-auto" />
-                                                <div className="shrink-0">
-                                                    <PatternPicker
-                                                        patterns={patterns}
-                                                        onInsert={insertPattern}
-                                                    />
-                                                </div>
-                                            </>
-                                        )}
-                                    </>
-                                )}
-                            </div>
-                            {panel !== null && (
-                                <aside
+                                <EditorSidePanel
                                     id={panelId}
-                                    aria-label={
-                                        panel === 'add'
-                                            ? 'Add blocks'
-                                            : 'Outline'
+                                    title={
+                                        panel === 'outline'
+                                            ? 'Outline'
+                                            : 'Add blocks'
                                     }
-                                    className="fixed inset-y-0 left-0 z-40 flex w-[min(20rem,100vw)] flex-col gap-3 border-r bg-background p-4 pt-16 shadow-lg"
-                                    onKeyDown={(event) => {
-                                        if (event.key === 'Escape') {
-                                            setPanel(null);
-                                        }
-                                    }}
+                                    description={
+                                        panel === 'outline'
+                                            ? 'Every block of the page as a tree. Drag to move.'
+                                            : 'Drag or click blocks, sections and patterns to add them.'
+                                    }
+                                    open={panel !== null}
+                                    onClose={() => setPanel(null)}
                                 >
-                                    <div className="flex items-center justify-between">
-                                        <h2 className="text-sm font-semibold">
-                                            {panel === 'add'
-                                                ? 'Add blocks'
-                                                : 'Outline'}
-                                        </h2>
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={() => setPanel(null)}
-                                        >
-                                            <X />
-                                            Close
-                                        </Button>
-                                    </div>
                                     {panel === 'add' ? (
                                         <AddPanel
                                             types={types}
@@ -569,38 +778,56 @@ export function BlockEditor({
                                             editor={editor}
                                             onInsert={insertFromPanel}
                                         />
-                                    ) : (
+                                    ) : panel === 'outline' ? (
                                         <div className="min-h-0 flex-1 overflow-y-auto">
                                             <OutlineView
                                                 selectedId={cursorBlockId}
+                                                selectedIds={selectionTools.ids}
+                                                onPick={selectionTools.pick}
                                                 onSelect={(id) => {
                                                     setCursorBlockId(id);
                                                     onSelectBlock?.(id);
                                                 }}
                                             />
                                         </div>
-                                    )}
-                                </aside>
-                            )}
-                            <p aria-live="polite" className="sr-only">
-                                {tree.message}
-                            </p>
-                            <div className="px-2 py-4 sm:px-4">
-                                {code ? (
-                                    <CodeMode state={code} onChange={setCode} />
-                                ) : (
-                                    <BlockList
-                                        value={value}
-                                        onChange={onChange}
-                                        types={types}
-                                        onBlockFocus={setCursorBlockId}
-                                        focusRequestId={focusRequestId}
-                                    />
+                                    ) : null}
+                                </EditorSidePanel>
+                                {canvasCss !== '' && (
+                                    <style data-verso-canvas-styles>
+                                        {canvasCss}
+                                    </style>
                                 )}
+                                <p aria-live="polite" className="sr-only">
+                                    {tree.message}
+                                </p>
+                                <div
+                                    className="mx-auto px-2 py-4 transition-[max-width] duration-200 motion-reduce:transition-none sm:px-4"
+                                    data-device={device}
+                                    style={
+                                        deviceWidth
+                                            ? { maxWidth: `${deviceWidth}px` }
+                                            : undefined
+                                    }
+                                >
+                                    {code ? (
+                                        <CodeMode
+                                            state={code}
+                                            onChange={setCode}
+                                        />
+                                    ) : (
+                                        <BlockList
+                                            value={value}
+                                            onChange={onChange}
+                                            types={types}
+                                            onBlockFocus={setCursorBlockId}
+                                            focusRequestId={focusRequestId}
+                                        />
+                                    )}
+                                </div>
                             </div>
-                        </div>
-                    </ShortcodeDefinitionsContext.Provider>
-                </ActiveEditorContext.Provider>
+                        </ShortcodeDefinitionsContext.Provider>
+                    </ActiveEditorContext.Provider>
+                </SelectionContext.Provider>
             </SelectBlockContext.Provider>
         </TreeContext.Provider>
     );
@@ -740,6 +967,7 @@ function BlockList({
     );
     const reportEditor = useContext(ActiveEditorContext);
     const selectBlock = useContext(SelectBlockContext);
+    const picking = useContext(SelectionContext);
     const [focusId, setFocusId] = useState<string | null>(null);
     const [slashIndex, setSlashIndex] = useState(0);
     const [dismissedSlash, setDismissedSlash] = useState<string | null>(null);
@@ -864,7 +1092,13 @@ function BlockList({
     }
 
     return (
-        <div className="space-y-1">
+        <div
+            className={cn(
+                'space-y-1',
+                parentId !== null &&
+                    canvasClass(parentId) + CANVAS_CHILDREN_SUFFIX,
+            )}
+        >
             {value.map((block, index) => {
                 const query = slashQuery(block);
                 const slashOpen =
@@ -942,10 +1176,30 @@ function BlockList({
                             onBlockFocus?.(block.id);
                             selectBlock?.(block.id);
                         }}
-                        onPointerDownCapture={() => {
+                        onPointerDownCapture={(event) => {
                             onBlockFocus?.(block.id);
                             selectBlock?.(block.id);
+
+                            // Only the deepest block under the pointer is picked.
+                            const target = event.target as HTMLElement;
+
+                            if (
+                                target.closest('[data-block-id]') !==
+                                event.currentTarget
+                            ) {
+                                return;
+                            }
+
+                            const mode = pickMode(event);
+                            picking?.pick(block.id, mode);
+
+                            if (mode !== 'one') {
+                                event.preventDefault();
+                            }
                         }}
+                        data-selected={
+                            picking?.ids.includes(block.id) ? '' : undefined
+                        }
                         onDragOver={(event) => {
                             const box =
                                 event.currentTarget.getBoundingClientRect();
@@ -963,7 +1217,7 @@ function BlockList({
                         }}
                         onDrop={dropHere}
                         className={cn(
-                            'group relative flex gap-1 rounded-md py-1',
+                            'group relative flex gap-1 rounded-md py-1 data-selected:bg-primary/5 data-selected:ring-2 data-selected:ring-primary/60',
                             drag.payload?.kind === 'move' &&
                                 drag.payload.id === block.id &&
                                 'opacity-40',
@@ -1021,24 +1275,33 @@ function BlockList({
                                 onRemove={() => remove(index)}
                             />
                         </div>
-                        <div className="relative min-w-0 flex-1">
+                        <div
+                            className={cn(
+                                'relative min-w-0 flex-1',
+                                hasCanvasStyles(block) && canvasClass(block.id),
+                            )}
+                        >
                             {isText && TextFields ? (
-                                <TextFields
-                                    block={block}
-                                    onChange={(next) => {
-                                        replace(index, next);
+                                <div className={TEXT_MEASURE}>
+                                    <TextFields
+                                        block={block}
+                                        onChange={(next) => {
+                                            replace(index, next);
 
-                                        if (slashQuery(next) !== query) {
-                                            setSlashIndex(0);
+                                            if (slashQuery(next) !== query) {
+                                                setSlashIndex(0);
+                                            }
+                                        }}
+                                        autoFocus={
+                                            focusId === block.id ||
+                                            focusRequestId === block.id
                                         }
-                                    }}
-                                    autoFocus={
-                                        focusId === block.id ||
-                                        focusRequestId === block.id
-                                    }
-                                    onFocus={(editor) => reportEditor?.(editor)}
-                                    {...keys}
-                                />
+                                        onFocus={(editor) =>
+                                            reportEditor?.(editor)
+                                        }
+                                        {...keys}
+                                    />
+                                </div>
                             ) : (
                                 <BlockCard
                                     definition={definition}

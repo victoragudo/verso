@@ -79,12 +79,13 @@ final readonly class StyleProperty
         return array_keys(BlockStyleSchema::KEYWORDS[$this->kind] ?? []);
     }
 
-    /** @return array{path: string, kind: string, label: string, group: string, control: string, options: list<string>} */
+    /** @return array{path: string, kind: string, css: string, label: string, group: string, control: string, options: list<string>} */
     public function toArray(): array
     {
         return [
             'path' => $this->path,
             'kind' => $this->kind,
+            'css' => $this->cssProperty,
             'label' => $this->label,
             'group' => $this->group,
             'control' => $this->control,

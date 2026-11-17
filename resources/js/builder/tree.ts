@@ -112,7 +112,7 @@ export function isInside(
 }
 
 // Changes the children list of one parent (or the page when parentId is null).
-function updateChildren(
+export function updateChildren(
     blocks: Block[],
     parentId: string | null,
     update: (children: Block[]) => Block[],

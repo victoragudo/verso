@@ -78,6 +78,8 @@ html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     scroll-padding-top: 6rem;
+    /* Keeps the page width the same with or without a classic scrollbar, so content never shifts under it. */
+    scrollbar-gutter: stable;
 }
 
 body {

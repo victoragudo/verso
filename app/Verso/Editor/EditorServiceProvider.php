@@ -177,6 +177,7 @@ class EditorServiceProvider extends ServiceProvider
             recentLimit: (int) config('verso.builder.recent_limit'),
             undoSteps: (int) config('verso.builder.undo_steps'),
             undoMergeMs: (int) config('verso.builder.undo_merge_ms'),
+            customCssMax: (int) config('verso.editor.custom_css_max'),
         ));
     }
 

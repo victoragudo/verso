@@ -978,7 +978,7 @@ function EntryEditor({
                     id={FORM_ID}
                     ref={formRef}
                     onSubmit={submit}
-                    className="mx-auto grid w-full max-w-[720px] grid-cols-[minmax(0,1fr)] gap-8 px-4 pt-8 pb-24 sm:px-6 sm:pt-12"
+                    className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-8 px-[clamp(1rem,4cqi,4rem)] pt-8 pb-24 sm:pt-12 in-data-[content-width=reading]:max-w-[52rem]"
                 >
                     <div className="grid gap-2">
                         <textarea

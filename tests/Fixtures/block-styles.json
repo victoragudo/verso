@@ -1,0 +1,363 @@
+{
+    "breakpoints": {
+        "tablet": 1024,
+        "mobile": 640
+    },
+    "customCssMax": 2000,
+    "options": {
+        "spacing.margin.top": [
+            "margin-top",
+            "length"
+        ],
+        "spacing.margin.right": [
+            "margin-right",
+            "length"
+        ],
+        "spacing.margin.bottom": [
+            "margin-bottom",
+            "length"
+        ],
+        "spacing.margin.left": [
+            "margin-left",
+            "length"
+        ],
+        "spacing.padding.top": [
+            "padding-top",
+            "length"
+        ],
+        "spacing.padding.right": [
+            "padding-right",
+            "length"
+        ],
+        "spacing.padding.bottom": [
+            "padding-bottom",
+            "length"
+        ],
+        "spacing.padding.left": [
+            "padding-left",
+            "length"
+        ],
+        "size.width": [
+            "width",
+            "length"
+        ],
+        "size.maxWidth": [
+            "max-width",
+            "length"
+        ],
+        "size.minHeight": [
+            "min-height",
+            "length"
+        ],
+        "layout.display": [
+            "display",
+            "display"
+        ],
+        "layout.direction": [
+            "flex-direction",
+            "direction"
+        ],
+        "layout.wrap": [
+            "flex-wrap",
+            "wrap"
+        ],
+        "layout.gap": [
+            "gap",
+            "length"
+        ],
+        "layout.align": [
+            "align-items",
+            "align"
+        ],
+        "layout.justify": [
+            "justify-content",
+            "justify"
+        ],
+        "layout.columns": [
+            "grid-template-columns",
+            "columns"
+        ],
+        "typography.fontFamily": [
+            "font-family",
+            "token"
+        ],
+        "typography.fontSize": [
+            "font-size",
+            "length"
+        ],
+        "typography.fontWeight": [
+            "font-weight",
+            "weight"
+        ],
+        "typography.lineHeight": [
+            "line-height",
+            "number"
+        ],
+        "typography.letterSpacing": [
+            "letter-spacing",
+            "length"
+        ],
+        "typography.transform": [
+            "text-transform",
+            "transform"
+        ],
+        "color.text": [
+            "color",
+            "color"
+        ],
+        "color.background": [
+            "background-color",
+            "color"
+        ],
+        "color.gradient": [
+            "background-image",
+            "token"
+        ],
+        "color.overlay": [
+            "box-shadow",
+            "overlay"
+        ],
+        "border.width": [
+            "border-width",
+            "length"
+        ],
+        "border.style": [
+            "border-style",
+            "borderStyle"
+        ],
+        "border.radius": [
+            "border-radius",
+            "length"
+        ],
+        "border.color": [
+            "border-color",
+            "color"
+        ],
+        "shadow": [
+            "box-shadow",
+            "token"
+        ],
+        "position.sticky": [
+            "position",
+            "sticky"
+        ],
+        "position.top": [
+            "top",
+            "length"
+        ],
+        "visibility.hidden": [
+            "display",
+            "hidden"
+        ]
+    },
+    "cases": [
+        {
+            "name": "hero section with responsive padding and token background",
+            "attrs": {
+                "design": {
+                    "spacing": {
+                        "padding": {
+                            "top": {
+                                "base": "6rem",
+                                "tablet": "4rem",
+                                "mobile": "2.5rem"
+                            },
+                            "left": "var:spacing.lg",
+                            "right": "var:spacing.lg"
+                        }
+                    },
+                    "color": {
+                        "background": "var:color.surface",
+                        "text": "#1F2A24"
+                    }
+                }
+            },
+            "css": ".vs-x{padding-top:6rem;padding-right:var(--verso-spacing-lg);padding-left:var(--verso-spacing-lg);color:#1f2a24;background-color:var(--verso-color-surface)}@media (max-width:1024px){.vs-x{padding-top:4rem}}@media (max-width:640px){.vs-x{padding-top:2.5rem}}"
+        },
+        {
+            "name": "three column grid that stacks on phones",
+            "attrs": {
+                "design": {
+                    "layout": {
+                        "display": "grid",
+                        "columns": {
+                            "base": 3,
+                            "tablet": 2,
+                            "mobile": 1
+                        },
+                        "gap": "2rem",
+                        "justify": "between",
+                        "align": "center"
+                    }
+                }
+            },
+            "css": ".vs-x{display:grid;gap:2rem;align-items:center;justify-content:space-between;grid-template-columns:repeat(3, minmax(0, 1fr))}@media (max-width:1024px){.vs-x{grid-template-columns:repeat(2, minmax(0, 1fr))}}@media (max-width:640px){.vs-x{grid-template-columns:repeat(1, minmax(0, 1fr))}}"
+        },
+        {
+            "name": "card with border, radius, shadow and overlay",
+            "attrs": {
+                "design": {
+                    "border": {
+                        "width": "1px",
+                        "style": "solid",
+                        "color": "#D9E2DC",
+                        "radius": "12px"
+                    },
+                    "shadow": "var:shadow.md",
+                    "color": {
+                        "overlay": "#00000080"
+                    }
+                }
+            },
+            "css": ".vs-x{box-shadow:inset 0 0 0 100vmax #00000080;border-width:1px;border-style:solid;border-radius:12px;border-color:#d9e2dc;box-shadow:var(--verso-shadow-md)}"
+        },
+        {
+            "name": "heading typography",
+            "attrs": {
+                "design": {
+                    "typography": {
+                        "fontFamily": "var:font.heading",
+                        "fontSize": {
+                            "base": "3rem",
+                            "mobile": "2rem"
+                        },
+                        "fontWeight": 700,
+                        "lineHeight": 1.1,
+                        "letterSpacing": "-0.5px",
+                        "transform": "uppercase"
+                    }
+                }
+            },
+            "css": ".vs-x{font-family:var(--verso-font-heading);font-size:3rem;font-weight:700;line-height:1.1;letter-spacing:-0.5px;text-transform:uppercase}@media (max-width:640px){.vs-x{font-size:2rem}}"
+        },
+        {
+            "name": "sticky header hidden on phones",
+            "attrs": {
+                "design": {
+                    "position": {
+                        "sticky": true,
+                        "top": "0"
+                    },
+                    "visibility": {
+                        "hidden": {
+                            "mobile": true
+                        }
+                    },
+                    "size": {
+                        "maxWidth": "72rem",
+                        "width": "100%",
+                        "minHeight": "4rem"
+                    }
+                }
+            },
+            "css": ".vs-x{width:100%;max-width:72rem;min-height:4rem;position:sticky;top:0}@media (max-width:640px){.vs-x{display:none}}"
+        },
+        {
+            "name": "zero margins as numbers and words",
+            "attrs": {
+                "design": {
+                    "spacing": {
+                        "margin": {
+                            "top": 0,
+                            "bottom": "auto"
+                        }
+                    }
+                }
+            },
+            "css": ".vs-x{margin-top:0;margin-bottom:auto}"
+        },
+        {
+            "name": "custom css only, with blocked parts removed",
+            "attrs": {
+                "customCss": "outline: 2px dashed #b45309; background: url(https://tracker.example/pixel.gif); Color: #14532d; @import x"
+            },
+            "css": ".vs-x{outline:2px dashed #b45309;color:#14532d}"
+        },
+        {
+            "name": "custom css after design",
+            "attrs": {
+                "design": {
+                    "spacing": {
+                        "padding": {
+                            "bottom": "1.5rem"
+                        }
+                    }
+                },
+                "customCss": "text-wrap: balance"
+            },
+            "css": ".vs-x{padding-bottom:1.5rem;text-wrap:balance}"
+        },
+        {
+            "name": "invalid value drops every style",
+            "attrs": {
+                "design": {
+                    "spacing": {
+                        "padding": {
+                            "top": "12 apples"
+                        }
+                    },
+                    "color": {
+                        "text": "#1F2A24"
+                    }
+                }
+            },
+            "css": null
+        },
+        {
+            "name": "unknown screen size drops every style",
+            "attrs": {
+                "design": {
+                    "spacing": {
+                        "padding": {
+                            "top": {
+                                "desktop": "2rem"
+                            }
+                        }
+                    }
+                }
+            },
+            "css": null
+        },
+        {
+            "name": "unknown option drops every style",
+            "attrs": {
+                "design": {
+                    "spacing": {
+                        "margins": "2rem"
+                    }
+                }
+            },
+            "css": null
+        },
+        {
+            "name": "only a tablet value",
+            "attrs": {
+                "design": {
+                    "layout": {
+                        "direction": {
+                            "tablet": "column"
+                        },
+                        "wrap": "wrap"
+                    }
+                }
+            },
+            "css": ".vs-x{flex-wrap:wrap}@media (max-width:1024px){.vs-x{flex-direction:column}}"
+        },
+        {
+            "name": "not visible flag false gives nothing",
+            "attrs": {
+                "design": {
+                    "visibility": {
+                        "hidden": false
+                    }
+                }
+            },
+            "css": null
+        },
+        {
+            "name": "no styles",
+            "attrs": [],
+            "css": null
+        }
+    ]
+}

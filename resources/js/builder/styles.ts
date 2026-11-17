@@ -12,16 +12,52 @@ const TOKEN = /^var:([a-z][a-z0-9]*)\.([a-z0-9][a-z0-9-]{0,40})$/;
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const TOKEN_KINDS = ['length', 'color', 'overlay', 'number', 'token'];
 
-// Fixed words of the keyword kinds.
-export const STYLE_KEYWORDS: Record<string, string[]> = {
-    display: ['block', 'flex', 'grid'],
-    direction: ['row', 'column', 'row-reverse', 'column-reverse'],
-    wrap: ['wrap', 'nowrap'],
-    align: ['start', 'center', 'end', 'stretch', 'baseline'],
-    justify: ['start', 'center', 'end', 'between', 'around', 'evenly'],
-    transform: ['none', 'uppercase', 'lowercase', 'capitalize'],
-    borderStyle: ['none', 'solid', 'dashed', 'dotted'],
+// Fixed words of the keyword kinds: stored word => CSS word (same as BlockStyleSchema::KEYWORDS).
+export const STYLE_KEYWORD_CSS: Record<string, Record<string, string>> = {
+    display: { block: 'block', flex: 'flex', grid: 'grid' },
+    direction: {
+        row: 'row',
+        column: 'column',
+        'row-reverse': 'row-reverse',
+        'column-reverse': 'column-reverse',
+    },
+    wrap: { wrap: 'wrap', nowrap: 'nowrap' },
+    align: {
+        start: 'start',
+        center: 'center',
+        end: 'end',
+        stretch: 'stretch',
+        baseline: 'baseline',
+    },
+    justify: {
+        start: 'start',
+        center: 'center',
+        end: 'end',
+        between: 'space-between',
+        around: 'space-around',
+        evenly: 'space-evenly',
+    },
+    transform: {
+        none: 'none',
+        uppercase: 'uppercase',
+        lowercase: 'lowercase',
+        capitalize: 'capitalize',
+    },
+    borderStyle: {
+        none: 'none',
+        solid: 'solid',
+        dashed: 'dashed',
+        dotted: 'dotted',
+    },
 };
+
+// Fixed words of the keyword kinds.
+export const STYLE_KEYWORDS: Record<string, string[]> = Object.fromEntries(
+    Object.entries(STYLE_KEYWORD_CSS).map(([kind, words]) => [
+        kind,
+        Object.keys(words),
+    ]),
+);
 
 export function isValidStyleValue(kind: string, value: unknown): boolean {
     if (
