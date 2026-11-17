@@ -258,23 +258,71 @@
 }
 
 /*
- * Settings forms: section cards share each row and grow to fill it on wide
- * screens. The last child (the save row) always takes the full width.
+ * Masonry of cards with different heights: cards stack in columns, so a short
+ * card leaves no hole under it. There are never more columns than cards, so
+ * the cards always fill the whole width. Set --grid-min to the smallest column width.
  */
-@utility section-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    align-items: flex-start;
+@utility masonry-grid {
+    --masonry-cols: 1;
+    --masonry-gap: 1rem;
+    columns: var(--grid-min, 24rem) var(--masonry-cols);
+    column-gap: var(--masonry-gap);
 
-    /* Cards grow to share the whole row, so no empty columns stay on the right. */
     & > * {
-        flex: 1 1 var(--grid-min, 32rem);
-        min-inline-size: min(var(--grid-min, 32rem), 100%);
+        break-inside: avoid;
+        margin-block-end: var(--masonry-gap);
     }
 
+    &:has(> :nth-child(2)) {
+        --masonry-cols: 2;
+    }
+    &:has(> :nth-child(3)) {
+        --masonry-cols: 3;
+    }
+    &:has(> :nth-child(4)) {
+        --masonry-cols: 4;
+    }
+    &:has(> :nth-child(5)) {
+        --masonry-cols: 5;
+    }
+    &:has(> :nth-child(6)) {
+        --masonry-cols: 6;
+    }
+}
+
+/*
+ * Settings forms: section cards in a masonry, so short cards leave no holes.
+ * The last child (the save row) takes the full width under all columns.
+ */
+@utility section-grid {
+    --masonry-cols: 1;
+    --masonry-gap: 1rem;
+    columns: var(--grid-min, 32rem) var(--masonry-cols);
+    column-gap: var(--masonry-gap);
+
+    & > * {
+        break-inside: avoid;
+        margin-block-end: var(--masonry-gap);
+    }
+
+    /* A column drops the margin of its last card, so the save row adds its own. */
     & > :last-child {
-        flex-basis: 100%;
+        column-span: all;
+        margin-block: var(--masonry-gap) 0;
+    }
+
+    /* Count only the cards: the save row is not a column. */
+    &:has(> :nth-child(3)) {
+        --masonry-cols: 2;
+    }
+    &:has(> :nth-child(4)) {
+        --masonry-cols: 3;
+    }
+    &:has(> :nth-child(5)) {
+        --masonry-cols: 4;
+    }
+    &:has(> :nth-child(6)) {
+        --masonry-cols: 5;
     }
 }
 

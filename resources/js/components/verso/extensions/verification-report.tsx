@@ -213,7 +213,7 @@ export function VerificationReportCard({
                 }
             />
 
-            <div className="section-grid [--grid-min:24rem]">
+            <div className="masonry-grid">
                 {permissions && (
                     <PermissionsCard
                         permissions={permissions}
