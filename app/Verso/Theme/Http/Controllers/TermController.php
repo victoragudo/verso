@@ -22,7 +22,7 @@ class TermController extends Controller
 
         $query = Entry::query()->whereHas('terms', fn (Builder $terms) => $terms->whereKey($term->id));
 
-        return $theme->view('taxonomy', [
+        return $theme->view($theme->taxonomyView($taxonomy->name), [
             'taxonomy' => $taxonomy,
             'term' => $term,
             'entries' => $listing->paginate($query),

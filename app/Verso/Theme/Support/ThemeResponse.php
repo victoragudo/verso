@@ -55,6 +55,12 @@ class ThemeResponse
         return $this->views->exists($this->name('entry-'.$type)) ? 'entry-'.$type : 'entry';
     }
 
+    // The most specific term archive view: a theme or plugin can add "taxonomy-<name>" (like "taxonomy-product_category").
+    public function taxonomyView(string $taxonomy): string
+    {
+        return $this->views->exists($this->name('taxonomy-'.$taxonomy)) ? 'taxonomy-'.$taxonomy : 'taxonomy';
+    }
+
     protected function name(string $view): string
     {
         return ThemeManager::NAMESPACE.'::'.$view;
