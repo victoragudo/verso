@@ -5,10 +5,12 @@ namespace App\Verso\Editor;
 use App\Verso\Editor\Builder\DropRuleRegistry;
 use App\Verso\Editor\Contracts\InlineExpander;
 use App\Verso\Editor\Styles\BlockStyleCompiler;
+use App\Verso\Editor\Styles\BlockStyleSchema;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Editor\Support\HtmlSanitizer;
 use App\Verso\Editor\Support\UrlSanitizer;
 use Closure;
+use Illuminate\Support\Arr;
 
 // Turns entry blocks into safe HTML using the renderers in the block registry.
 class BlockRenderer
@@ -20,6 +22,12 @@ class BlockRenderer
 
     /** @var array<string, string> CSS of the styled blocks of the running render, by class */
     protected array $collected = [];
+
+    // Edit mode: every block tells the visual editor its id and type, and hidden blocks stay on screen.
+    protected bool $markers = false;
+
+    // Pattern of the first HTML tag of a block, with its attributes.
+    protected const FIRST_TAG = '/^(\s*<[a-z][a-z0-9-]*)(\s[^>]*)?>/i';
 
     public function __construct(
         protected BlockRegistry $registry,
@@ -69,11 +77,82 @@ class BlockRenderer
         $data = BlockData::from($block, $depth);
         $type = $this->registry->find($data->type);
 
-        if ($type === null || $depth >= $this->maxDepth) {
+        if ($type === null || $depth >= $this->maxDepth || $this->skips($data)) {
             return '';
         }
 
-        return $this->applyStyle($type->render($data, $this), $data->attrs);
+        return $this->decorate($type->render($data, $this), $data);
+    }
+
+    // Turns edit mode on or off for the next renders of this request.
+    public function showMarkers(bool $on = true): void
+    {
+        $this->markers = $on;
+    }
+
+    public function showsMarkers(): bool
+    {
+        return $this->markers;
+    }
+
+    // Adds the style class and, in edit mode, the editor markers to the first tag of a rendered block.
+    public function decorate(string $html, BlockData $block): string
+    {
+        $attrs = $this->markers ? $this->withoutHidden($block->attrs) : $block->attrs;
+        $html = $this->applyStyle($html, $attrs);
+
+        return $this->markers ? $this->mark($html, $block) : $html;
+    }
+
+    // True when the block is hidden on every or some screen sizes (attrs.design.visibility.hidden).
+    /** @param array<mixed> $attrs */
+    public function isHidden(array $attrs): bool
+    {
+        $hidden = data_get($attrs, BlockStyleSchema::ATTR.'.'.BlockStyleSchema::HIDDEN_PATH);
+
+        return $hidden === true || (is_array($hidden) && in_array(true, $hidden, true));
+    }
+
+    // A block hidden on every screen size is left out of the page, except in edit mode where it stays visible.
+    public function skips(BlockData $block): bool
+    {
+        if ($this->markers) {
+            return false;
+        }
+
+        $hidden = data_get($block->attrs, BlockStyleSchema::ATTR.'.'.BlockStyleSchema::HIDDEN_PATH);
+
+        return $hidden === true || (is_array($hidden) && ($hidden['base'] ?? null) === true && ! in_array(false, $hidden, true));
+    }
+
+    // data-verso-block, data-verso-type and data-verso-hidden on the first tag, for the visual editor.
+    protected function mark(string $html, BlockData $block): string
+    {
+        if ($block->id === '' || preg_match(self::FIRST_TAG, $html, $tag) !== 1) {
+            return $html;
+        }
+
+        $markers = ' data-verso-block="'.e($block->id).'" data-verso-type="'.e($block->type).'"'
+            .($this->isHidden($block->attrs) ? ' data-verso-hidden' : '');
+
+        return $tag[1].$markers.($tag[2] ?? '').'>'.substr($html, strlen($tag[0]));
+    }
+
+    /**
+     * The attrs without the hidden option, so edit mode still shows hidden blocks.
+     *
+     * @param  array<string, mixed>  $attrs
+     * @return array<string, mixed>
+     */
+    protected function withoutHidden(array $attrs): array
+    {
+        if (! $this->isHidden($attrs)) {
+            return $attrs;
+        }
+
+        Arr::forget($attrs, BlockStyleSchema::ATTR.'.'.BlockStyleSchema::HIDDEN_PATH);
+
+        return $attrs;
     }
 
     // Adds the scoped style class of a block to its first HTML tag and keeps its CSS for the page.
@@ -82,7 +161,7 @@ class BlockRenderer
     {
         $style = $this->styles?->compile($attrs);
 
-        if ($style === null || preg_match('/^(\s*<[a-z][a-z0-9-]*)(\s[^>]*)?>/i', $html, $tag) !== 1) {
+        if ($style === null || preg_match(self::FIRST_TAG, $html, $tag) !== 1) {
             return $html;
         }
 

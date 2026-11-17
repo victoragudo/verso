@@ -4,6 +4,7 @@ namespace App\Verso\Plugins;
 
 use App\Verso\Content\Models\Entry;
 use App\Verso\Editor\BlockRenderer;
+use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Plugins\Filters\BlockHtmlFilter;
 use App\Verso\Plugins\Filters\EntryContentFilter;
@@ -19,7 +20,7 @@ class ContentRenderer
         protected ?BlockOutputCache $cache = null,
     ) {}
 
-    // Entries with only core blocks come from the block cache. Plugin blocks may depend on the visitor, so they are never cached.
+    // Entries with only core blocks come from the block cache. Edit mode output is never cached. Plugin blocks may depend on the visitor, so they are never cached.
     // Shortcodes render plugin blocks (and warnings for admins), so entries with shortcodes are rendered fresh too.
     public function render(Entry $entry): string
     {
@@ -34,7 +35,7 @@ class ContentRenderer
             return $html;
         });
 
-        $html = $this->cache !== null && ! $this->hasPluginBlocks($blocks) && ! $this->hasShortcodes($blocks)
+        $html = $this->cache !== null && ! $this->blocks->showsMarkers() && ! $this->hasPluginBlocks($blocks) && ! $this->hasShortcodes($blocks)
             ? $this->cache->remember($entry, $render)
             : $render();
 
@@ -117,7 +118,7 @@ class ContentRenderer
     }
 
     /**
-     * Plugin blocks are rendered by their plugin, all others by the core renderer.
+     * Plugin blocks are rendered by their plugin (then get their style class, like nested ones), all others by the core renderer.
      * Then the BlockHtmlFilter can change the HTML of the block.
      *
      * @param  array<mixed>  $block
@@ -125,7 +126,13 @@ class ContentRenderer
     public function renderBlock(array $block, ?Entry $entry = null): string
     {
         $plugin = is_string($block['type'] ?? null) ? $this->pluginBlocks->find($block['type']) : null;
-        $html = $plugin !== null ? $plugin->render($block, $entry) : $this->blocks->renderBlock($block);
+
+        if ($plugin !== null) {
+            $data = BlockData::from($block);
+            $html = $this->blocks->skips($data) ? '' : $this->blocks->decorate($plugin->render($block, $entry), $data);
+        } else {
+            $html = $this->blocks->renderBlock($block);
+        }
 
         return BlockHtmlFilter::apply($html, $block, $entry);
     }
