@@ -28,6 +28,12 @@ final readonly class Plugin
         return $this->isValid() && $this->compatible;
     }
 
+    // Folder that holds the plugin database migrations.
+    public function migrationsPath(): string
+    {
+        return $this->path.DIRECTORY_SEPARATOR.'database'.DIRECTORY_SEPARATOR.'migrations';
+    }
+
     public function withEnabled(bool $enabled): self
     {
         return new self($this->slug, $this->path, $this->manifest, $this->errors, $enabled, $this->compatible);

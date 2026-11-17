@@ -73,6 +73,18 @@ abstract class PluginServiceProvider extends ServiceProvider
         $this->app->make(TaxonomyRegistry::class)->register($taxonomy);
     }
 
+    // Let "php artisan migrate" run the migrations in database/migrations of the plugin.
+    protected function loadPluginMigrations(): void
+    {
+        $this->loadMigrationsFrom($this->plugin()->migrationsPath());
+    }
+
+    // Load Blade views from resources/views of the plugin under the given namespace.
+    protected function loadPluginViews(string $namespace): void
+    {
+        $this->loadViewsFrom($this->path('resources/views'), $namespace);
+    }
+
     // Nav items use route(), so they are added once the app has booted.
     protected function addNavItem(NavItem $item): void
     {
