@@ -26,6 +26,8 @@ export type SearchableSelectProps = {
     'aria-label'?: string;
     'aria-describedby'?: string;
     className?: string;
+    // Called with the search text, so a caller can load options from the server.
+    onSearchChange?: (query: string) => void;
 };
 
 type OptionGroup = { name: string; options: SearchableOption[] };
@@ -90,6 +92,7 @@ export function SearchableSelect({
     'aria-label': ariaLabel,
     'aria-describedby': ariaDescribedBy,
     className,
+    onSearchChange,
 }: SearchableSelectProps) {
     const baseId = useId();
     const listboxId = `${baseId}-listbox`;
@@ -132,6 +135,7 @@ export function SearchableSelect({
             Math.max(wrapperRef.current?.offsetWidth ?? 0, MIN_PANEL_WIDTH),
         );
         setQuery(text);
+        onSearchChange?.(text);
         setActiveValue(text ? null : value);
         setOpen(true);
     };
@@ -283,6 +287,7 @@ export function SearchableSelect({
                             value={query}
                             onChange={(event) => {
                                 setQuery(event.target.value);
+                                onSearchChange?.(event.target.value);
                                 setActiveValue(null);
                             }}
                             onKeyDown={onInputKeyDown}

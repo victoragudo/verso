@@ -21,6 +21,12 @@ import {
     panelValuesFromMeta,
 } from '@/components/verso/content/plugin-panel';
 import { EntryStatusBadge } from '@/components/verso/content/status-badge';
+import { FieldGroupsPanel } from '@/components/verso/fields/field-groups-panel';
+import { groupMatches, initialValues } from '@/components/verso/fields/logic';
+import type {
+    FieldGroupDefinition,
+    FieldValues,
+} from '@/components/verso/fields/types';
 import { BlockEditor } from '@/components/verso/editor/block-editor';
 import { SeoPanel, seoFromMeta } from '@/components/verso/site/seo-panel';
 import {
@@ -69,6 +75,7 @@ type Props = {
     commentsOpen: boolean;
     pluginBlocks: PluginBlockDefinition[];
     pluginPanels?: PluginEntryPanel[];
+    fieldGroups?: FieldGroupDefinition[];
     can: { publish: boolean; delete: boolean };
 };
 
@@ -97,6 +104,7 @@ export default function EntryEdit({
     commentsOpen: initialCommentsOpen,
     pluginBlocks,
     pluginPanels = [],
+    fieldGroups = [],
     can,
 }: Props) {
     const type = contentType.name;
@@ -132,6 +140,24 @@ export default function EntryEdit({
             })),
         ],
         [parents],
+    );
+    // Custom field values, saved in meta.fields. Values of groups that do not show stay as they were.
+    const [fieldValues, setFieldValues] = useState<FieldValues>(() => {
+        const saved = (entry?.meta?.fields ?? {}) as FieldValues;
+
+        return {
+            ...saved,
+            ...initialValues(
+                fieldGroups.flatMap((group) => group.fields),
+                saved,
+            ),
+        };
+    });
+    const template =
+        typeof entry?.meta?.template === 'string' ? entry.meta.template : '';
+    const termIds = Object.values(data.terms).flat();
+    const activeFieldGroups = fieldGroups.filter((group) =>
+        groupMatches(group, { contentType: type, template, termIds }),
     );
     const [panelValues, setPanelValues] = useState(() =>
         panelValuesFromMeta(pluginPanels, entry?.meta),
@@ -172,6 +198,9 @@ export default function EntryEdit({
         meta: {
             ...entry?.meta,
             ...panelValues,
+            ...(fieldGroups.length > 0 || entry?.meta?.fields
+                ? { fields: fieldValues }
+                : {}),
             seo,
             comments_open: commentsOpen,
         },
@@ -247,61 +276,71 @@ export default function EntryEdit({
                 onSubmit={submit}
                 className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]"
             >
-                <SectionCard contentClassName="grid gap-5">
-                    <div className="grid gap-2">
-                        <Label htmlFor="title">Title</Label>
-                        <Input
-                            id="title"
-                            value={data.title}
-                            onChange={(event) =>
-                                setData('title', event.target.value)
-                            }
-                            placeholder={`Give your ${label} a title`}
-                            className="h-11 text-lg font-medium md:h-11 md:text-lg"
-                            required
-                        />
-                        <InputError message={errors.title} />
-                    </div>
+                <div className="grid min-w-0 gap-4">
+                    <SectionCard contentClassName="grid gap-5">
+                        <div className="grid gap-2">
+                            <Label htmlFor="title">Title</Label>
+                            <Input
+                                id="title"
+                                value={data.title}
+                                onChange={(event) =>
+                                    setData('title', event.target.value)
+                                }
+                                placeholder={`Give your ${label} a title`}
+                                className="h-11 text-lg font-medium md:h-11 md:text-lg"
+                                required
+                            />
+                            <InputError message={errors.title} />
+                        </div>
 
-                    <div className="grid gap-2">
-                        <Label htmlFor="slug">Slug</Label>
-                        <Input
-                            id="slug"
-                            value={data.slug}
-                            onChange={(event) =>
-                                setData('slug', event.target.value)
-                            }
-                            placeholder="Made from the title when empty"
-                        />
-                        <InputError message={errors.slug} />
-                    </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="slug">Slug</Label>
+                            <Input
+                                id="slug"
+                                value={data.slug}
+                                onChange={(event) =>
+                                    setData('slug', event.target.value)
+                                }
+                                placeholder="Made from the title when empty"
+                            />
+                            <InputError message={errors.slug} />
+                        </div>
 
-                    <div className="grid min-w-0 gap-2">
-                        <Label>Content</Label>
-                        <BlockEditor
-                            key={editorVersion}
-                            value={blocks}
-                            onChange={setBlocks}
-                            pluginBlocks={pluginBlocks}
-                            onActiveEditorChange={setActiveEditor}
-                        />
-                        <InputError message={blockError} />
-                    </div>
+                        <div className="grid min-w-0 gap-2">
+                            <Label>Content</Label>
+                            <BlockEditor
+                                key={editorVersion}
+                                value={blocks}
+                                onChange={setBlocks}
+                                pluginBlocks={pluginBlocks}
+                                onActiveEditorChange={setActiveEditor}
+                            />
+                            <InputError message={blockError} />
+                        </div>
 
-                    <div className="grid gap-2">
-                        <Label htmlFor="excerpt">Excerpt</Label>
-                        <Textarea
-                            id="excerpt"
-                            value={data.excerpt}
-                            onChange={(event) =>
-                                setData('excerpt', event.target.value)
-                            }
-                            placeholder="A short summary for lists and search results"
-                            rows={3}
-                        />
-                        <InputError message={errors.excerpt} />
-                    </div>
-                </SectionCard>
+                        <div className="grid gap-2">
+                            <Label htmlFor="excerpt">Excerpt</Label>
+                            <Textarea
+                                id="excerpt"
+                                value={data.excerpt}
+                                onChange={(event) =>
+                                    setData('excerpt', event.target.value)
+                                }
+                                placeholder="A short summary for lists and search results"
+                                rows={3}
+                            />
+                            <InputError message={errors.excerpt} />
+                        </div>
+                    </SectionCard>
+
+                    <FieldGroupsPanel
+                        groups={activeFieldGroups}
+                        position="main"
+                        values={fieldValues}
+                        onChange={setFieldValues}
+                        errors={errors}
+                    />
+                </div>
 
                 <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
                     <SectionCard
@@ -500,6 +539,14 @@ export default function EntryEdit({
                             )}
                         </SectionCard>
                     ))}
+
+                    <FieldGroupsPanel
+                        groups={activeFieldGroups}
+                        position="sidebar"
+                        values={fieldValues}
+                        onChange={setFieldValues}
+                        errors={errors}
+                    />
 
                     {pluginPanels.map((panel) => (
                         <PluginPanel
