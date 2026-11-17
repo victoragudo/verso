@@ -43,7 +43,7 @@ export function CapabilityFilters({
             >
                 <Search
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                    className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground"
                 />
                 <Input
                     type="search"
@@ -51,7 +51,7 @@ export function CapabilityFilters({
                     onChange={(event) => onSearch(event.target.value)}
                     placeholder="Search capabilities"
                     aria-label="Search capabilities"
-                    className="pl-9"
+                    className="ps-9"
                 />
             </div>
             {groups && onGroup && (

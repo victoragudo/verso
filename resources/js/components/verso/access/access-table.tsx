@@ -9,9 +9,9 @@ import { RiskBadge } from './risk-badge';
 export const HEAD_CELL =
     'sticky top-0 z-20 border-b bg-card px-3 py-2 align-bottom font-medium text-foreground';
 export const CORNER_CELL =
-    'sticky top-0 left-0 z-30 border-r border-b bg-card px-3 py-2 text-start align-bottom font-medium text-foreground';
+    'sticky top-0 start-0 z-30 border-e border-b bg-card px-3 py-2 text-start align-bottom font-medium text-foreground';
 export const ROW_HEAD_CELL =
-    'sticky left-0 z-10 border-r border-b bg-card px-3 py-2 text-start align-top font-normal';
+    'sticky start-0 z-10 border-e border-b bg-card px-3 py-2 text-start align-top font-normal';
 export const BODY_CELL = 'border-b px-2 py-1 text-center align-middle';
 export const FIRST_COLUMN_WIDTH =
     'w-56 min-w-56 @3xl/page:w-80 @3xl/page:min-w-80';
