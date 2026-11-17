@@ -4,6 +4,7 @@ namespace App\Verso\Theme;
 
 use App\Verso\Comments\Enums\CommentStatus;
 use App\Verso\Comments\Models\Comment;
+use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Content\Events\EntryDeleted;
 use App\Verso\Content\Events\EntryPublished;
 use App\Verso\Content\Events\EntrySaved;
@@ -20,11 +21,14 @@ use App\Verso\Editor\BlockRegistry;
 use App\Verso\Plugins\Filters\PublicRoutesFilter;
 use App\Verso\Site\Models\Menu;
 use App\Verso\Site\Models\MenuItem;
+use App\Verso\Theme\AdminBar\AdminBar;
+use App\Verso\Theme\AdminBar\AdminBarContext;
 use App\Verso\Theme\Cache\PageCache;
 use App\Verso\Theme\Console\BenchmarkCommand;
 use App\Verso\Theme\Console\ExportStaticSite;
 use App\Verso\Theme\Customizer\ThemeCustomizer;
 use App\Verso\Theme\Http\Middleware\CachePage;
+use App\Verso\Theme\Http\Middleware\InjectAdminBar;
 use App\Verso\Theme\Http\Middleware\InjectThemeFooter;
 use App\Verso\Theme\Http\Middleware\ServeCachedPage;
 use App\Verso\Theme\Http\Middleware\UseActiveTheme;
@@ -51,8 +55,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 // Boots the theme module: themes, public routes, the page cache and the static export.
 class ThemeServiceProvider extends ServiceProvider
 {
-    // Middleware on every public route, in this order.
-    public const PUBLIC_MIDDLEWARE = ['verso.cache.early', 'web', 'verso.redirects', 'verso.theme', 'verso.cache', 'verso.footer'];
+    // Middleware on every public route, in this order. The admin bar sits outside the page cache, so it is never stored.
+    public const PUBLIC_MIDDLEWARE = ['verso.cache.early', 'web', 'verso.redirects', 'verso.theme', 'verso.adminbar', 'verso.cache', 'verso.footer'];
 
     public function register(): void
     {
@@ -79,6 +83,19 @@ class ThemeServiceProvider extends ServiceProvider
             basePath: base_path(),
         ));
 
+        $this->app->scoped(AdminBarContext::class);
+
+        $this->app->scoped(AdminBar::class, fn (Application $app): AdminBar => new AdminBar(
+            views: $app->make('view'),
+            types: $app->make(ContentTypeRegistry::class),
+            themes: $app->make(ThemeManager::class),
+            settings: $app->make(Settings::class),
+            cache: $app->make(PageCache::class),
+            context: $app->make(AdminBarContext::class),
+            enabled: (bool) config('verso.admin_bar.enabled'),
+            height: (int) config('verso.admin_bar.height'),
+        ));
+
         $this->app->bind(BlockPatterns::class, fn (Application $app): BlockPatterns => new BlockPatterns(
             themes: $app->make(ThemeManager::class),
             blocks: $app->make(BlockRegistry::class),
@@ -102,6 +119,7 @@ class ThemeServiceProvider extends ServiceProvider
         $router->aliasMiddleware('verso.theme', UseActiveTheme::class);
         $router->aliasMiddleware('verso.cache', CachePage::class);
         $router->aliasMiddleware('verso.footer', InjectThemeFooter::class);
+        $router->aliasMiddleware('verso.adminbar', InjectAdminBar::class);
         $router->aliasMiddleware('verso.cache.early', ServeCachedPage::class);
         EncryptCookies::except((string) config('verso.page_cache.bypass_cookie'));
 

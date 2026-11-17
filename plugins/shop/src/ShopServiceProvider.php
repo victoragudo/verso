@@ -52,7 +52,7 @@ use Verso\Plugins\Shop\View\ShopStylesComposer;
 class ShopServiceProvider extends PluginServiceProvider
 {
     // Middleware of the public shop pages. They are never page cached, because they show the cart.
-    public const PUBLIC_MIDDLEWARE = ['web', 'verso.redirects', 'verso.theme', 'verso.footer'];
+    public const PUBLIC_MIDDLEWARE = ['web', 'verso.redirects', 'verso.theme', 'verso.adminbar', 'verso.footer'];
 
     public function register(): void
     {

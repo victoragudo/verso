@@ -175,6 +175,26 @@ Add `?verso-template-debug=1` to any public URL while logged in as a user with t
 | `verso.themes.template_debug.enabled` | `VERSO_TEMPLATE_DEBUG` | `true` |
 | `verso.themes.template_debug.query` | `VERSO_TEMPLATE_DEBUG_QUERY` | `verso-template-debug` |
 
+## Admin bar
+
+Signed in users with the `view_admin_bar` capability (admins only) see a small bar on top of every public page, with links to the dashboard, new entries, the editor of the shown entry and the customizer. Users can turn it off in their profile ("Show admin bar on the site"). Verso adds it right after `<body>` from PHP, so themes need no code for it, and it is never stored in the page cache.
+
+The bar sits at the top of the page and the `<html>` element gets a top padding of the same size, so it pushes the page down. Sticky headers with `top: 0` keep working. A header with `position: fixed` should move below the bar:
+
+```css
+.site-header {
+    position: fixed;
+    top: var(--verso-adminbar-height, 0px);
+}
+```
+
+`--verso-adminbar-height` is only set on pages that show the bar. The bar adds its own "Skip to content" link to the theme `<main id="...">`, is hidden in print and needs no theme CSS.
+
+| Config | Env | Default |
+| --- | --- | --- |
+| `verso.admin_bar.enabled` | `VERSO_ADMIN_BAR` | `true` |
+| `verso.admin_bar.height` | `VERSO_ADMIN_BAR_HEIGHT` | `36` (pixels) |
+
 ## PHP API
 
 | Class | Use |

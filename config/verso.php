@@ -670,6 +670,14 @@ return [
         'cache_control' => env('VERSO_PAGE_CACHE_CONTROL', 'public, max-age=0, must-revalidate'),
     ],
 
+    'admin_bar' => [
+        // Show the admin bar on top of public pages for users who may see it.
+        'enabled' => (bool) env('VERSO_ADMIN_BAR', true),
+
+        // Height of the bar in pixels. Themes read it as the --verso-adminbar-height CSS variable.
+        'height' => (int) env('VERSO_ADMIN_BAR_HEIGHT', 36),
+    ],
+
     'benchmark' => [
         // Posts seeded into the temporary database by "php artisan verso:benchmark".
         'entries' => (int) env('VERSO_BENCHMARK_ENTRIES', 500),

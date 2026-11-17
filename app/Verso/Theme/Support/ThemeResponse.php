@@ -9,6 +9,7 @@ use App\Verso\Content\Taxonomy;
 use App\Verso\Media\ResponsiveImages;
 use App\Verso\Media\View\Components\FeaturedImage;
 use App\Verso\Plugins\ContentRenderer;
+use App\Verso\Theme\AdminBar\AdminBarContext;
 use App\Verso\Theme\Templates\TemplateCandidates;
 use App\Verso\Theme\Templates\TemplateContext;
 use App\Verso\Theme\Templates\TemplateHierarchy;
@@ -27,6 +28,7 @@ class ThemeResponse
         protected LeadImage $leadImage,
         protected TemplateHierarchy $hierarchy,
         protected TemplateResolver $resolver,
+        protected AdminBarContext $adminBar,
     ) {}
 
     /**
@@ -60,6 +62,7 @@ class ThemeResponse
     public function entry(Entry $entry): Response
     {
         $entry->loadMissing(['author', 'terms']);
+        $this->adminBar->viewing($entry);
         $this->images->preloadEntries([$entry]);
 
         $content = $this->content->render($entry);
