@@ -13,6 +13,7 @@ use Composer\InstalledVersions;
 use Illuminate\Support\Facades\File;
 use Tests\Support\ExtensionSandbox;
 use Tests\Support\VerificationFixtures;
+use Verso\Plugins\ReadingTime\ReadingTimeServiceProvider;
 
 beforeEach(function () {
     $this->sandbox = ExtensionSandbox::create();
@@ -132,14 +133,22 @@ it('reports config keys used by the site or another plugin', function () {
 
 it('reports classes and namespaces that already exist', function () {
     File::copyDirectory(base_path('plugins/reading-time'), $this->sandbox->pluginsPath().'/reading-time');
+    // Other tests load the Reading Time provider when they turn the plugin on. Load it here too, so the result never depends on the test order.
+    if (! class_exists(ReadingTimeServiceProvider::class, false)) {
+        require_once base_path('plugins/reading-time/src/ReadingTimeServiceProvider.php');
+    }
+
+    // A provider loaded by an earlier test from a sandbox that is gone counts as removed, so it is no clash.
+    $providerFile = (string) (new ReflectionClass(ReadingTimeServiceProvider::class))->getFileName();
 
     $scan = ($this->check)(VerificationFixtures::path('calendar-clash'));
     $classes = array_values(array_filter(compatFindings($scan), fn (array $finding) => $finding[0] === 'compat.class-clash'));
 
-    expect($classes)->toBe([
+    expect($classes)->toBe(array_values(array_filter([
         ['compat.class-clash', 'The namespace Verso\\Plugins\\ReadingTime\\ is already used by Reading Time.'],
+        is_file($providerFile) ? ['compat.class-clash', 'The class Verso\\Plugins\\ReadingTime\\ReadingTimeServiceProvider already exists on this site.'] : null,
         ['compat.class-clash', 'The class App\\Models\\User already exists on this site.'],
-    ]);
+    ])));
 });
 
 it('reports routes from the sandbox that reuse names or addresses', function () {
