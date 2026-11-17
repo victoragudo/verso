@@ -83,7 +83,7 @@ The script starts temporary containers on free ports (`VERSO_TEST_MYSQL_PORT`, `
 composer run dev
 ```
 
-This starts the Laravel development server and Vite.
+This starts the Laravel development server and Vite. Run `npm test` (or `npx vitest` to watch) for the admin JavaScript tests.
 
 The code is organised in modules under `app/Verso/<Module>`. Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before you change anything: it describes the contracts between modules, the block format and the admin design rules.
 
@@ -102,10 +102,13 @@ php artisan test
 vendor/bin/pint --test
 vendor/bin/phpstan analyse --memory-limit=1G
 npm run types:check
+npm test
 npm run build
 ```
 
-All five must pass before a change is merged. Code that queries the database must also pass on MySQL and PostgreSQL (see [Databases](#databases)).
+All six must pass before a change is merged. Code that queries the database must also pass on MySQL and PostgreSQL (see [Databases](#databases)).
+
+`npm test` runs the admin JavaScript tests with Vitest and jsdom. They live in `resources/js/tests`, next to the code they cover by folder. Use `npm run test:coverage` for a coverage report in `coverage/`.
 
 ## Roadmap
 

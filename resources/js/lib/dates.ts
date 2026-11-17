@@ -19,18 +19,25 @@ function zonedParts(date: Date, timeZone: string): Record<string, string> {
     return Object.fromEntries(parts.map((part) => [part.type, part.value]));
 }
 
+// The date of an ISO string, or null when it is empty or not a date.
+function parseDate(iso: string | null): Date | null {
+    if (!iso) {
+        return null;
+    }
+
+    const date = new Date(iso);
+
+    return Number.isNaN(date.getTime()) ? null : date;
+}
+
 // ISO string to the value of a datetime-local input, in the site time zone.
 export function toLocalInput(
     iso: string | null,
     timeZone: string = DEFAULT_TIMEZONE,
 ): string {
-    if (!iso) {
-        return '';
-    }
+    const date = parseDate(iso);
 
-    const date = new Date(iso);
-
-    if (Number.isNaN(date.getTime())) {
+    if (!date) {
         return '';
     }
 
@@ -50,7 +57,9 @@ export function formatDate(
     iso: string | null,
     timeZone: string = DEFAULT_TIMEZONE,
 ): string {
-    if (!iso) {
+    const date = parseDate(iso);
+
+    if (!date) {
         return '';
     }
 
@@ -58,7 +67,7 @@ export function formatDate(
         dateStyle: 'medium',
         timeStyle: 'short',
         timeZone,
-    }).format(new Date(iso));
+    }).format(date);
 }
 
 // Only the day, like "Nov 17, 2026", in the site time zone.
@@ -66,12 +75,14 @@ export function formatDay(
     iso: string | null,
     timeZone: string = DEFAULT_TIMEZONE,
 ): string {
-    if (!iso) {
+    const date = parseDate(iso);
+
+    if (!date) {
         return '';
     }
 
     return new Intl.DateTimeFormat(undefined, {
         dateStyle: 'medium',
         timeZone,
-    }).format(new Date(iso));
+    }).format(date);
 }
