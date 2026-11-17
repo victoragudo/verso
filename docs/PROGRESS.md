@@ -143,6 +143,16 @@ Status: done, ready to merge.
 - `verso:install` mirrors the steps with Laravel Prompts and has a full non-interactive mode for Docker and CI. Both share `EnvWriter`, `DatabaseConnectionTester`, `DatabaseCreator`, `StepRules` and `InstallPipeline`.
 - Checked: full non-interactive install against MySQL 8.4 and PostgreSQL 17 in temporary Docker containers (database created by the installer, demo content, plugin). Browser walk with SQLite and demo content, screenshots `wizard-*` in `.verso-state/screenshots`.
 
+## Contact forms plugin (feat/forms)
+
+Status: done, ready to merge.
+
+- `plugins/forms`: form builder (11 field types, multi column layout, rules, success message or redirect), `form` block and `<x-forms-form>` component, inbox with status, search, date and form filters, bulk actions, CSV export, privacy delete and retention, queued notification and confirmation emails with placeholders, spam protection on the site (honeypot, time trap, rate limit per IP hash, links, blocked words) and optional Turnstile or hCaptcha.
+- Works with the page cache (fresh token from `/forms/token`) and without JavaScript; accessible markup and focus on the first error. Plugin verification: low risk (score 4: one inline script, one network call for the optional captcha).
+- Core additions: `BlockField::$searchable`, `SeedsDemoContent` and `PluginDemoSeeder`. Demo seeding turns on `forms` and adds the Contact form to the Contact page.
+- Checked in a browser on a fresh `migrate:fresh --seed` (screenshots `forms-*`): send the demo form with JS, client and server errors with focus, admin list, builder, inbox, message and settings.
+- Not checked: real Turnstile or hCaptcha keys, real mail delivery (only the log mailer), screen readers, MySQL and PostgreSQL (CI covers them).
+
 ## What remains
 
 - The GitHub Actions workflows (CI and release) have not run: GitHub refused the first CI run because of the account billing or spending limit, so the CI badge shows failing. No release or tag exists yet, so a real end-to-end core update was never tried; all feed and download calls are faked in tests.
@@ -187,14 +197,3 @@ A "Permalinks and SEO" settings page:
 4. Search engine settings: "discourage search engines" switch (noindex site wide plus robots.txt), robots.txt editor with a safe default and validation, title format and separator, default meta description, default share image, organization or person for schema.org, verification meta tags (Google, Bing), optional IndexNow key and automatic pings to IndexNow on publish.
 5. Tests for every URL pattern (routing and url() generation both ways), redirects from old structures, clashes, sitemap options and robots output.
 
-### Contact forms plugin (plugins/forms)
-
-Contact forms as an extension, not in core (like Contact Form 7 or WPForms, built on the plugin contract):
-
-1. Form builder in the admin: fields (text, email, phone, textarea, select, checkboxes, radio, date with DateTimePicker, file upload with type and size limits, consent checkbox, hidden), labels, placeholders, help text, required and validation rules, multi column layout, submit label and success message or redirect.
-2. A "Form" block (HasBlockFields, pick the form with SearchableSelect) and a Blade component <x-forms-form slug="contact" /> for themes.
-3. Submissions stored in a table with status (new, read, spam, archived), admin inbox with search, filters, detail view, CSV export, retention period from settings and GDPR delete.
-4. Notifications: email to one or more recipients with reply-to set to the sender, optional confirmation email to the sender, templates with field placeholders; queued.
-5. Spam protection without third parties by default: honeypot, time trap, rate limit per IP hash, link count and blocked words; optional Cloudflare Turnstile or hCaptcha keys in settings.
-6. Works with the page cache (fresh CSRF token like comments), accessible markup (labels, fieldset/legend, aria-describedby errors, focus on first error), progressive enhancement (works without JS), Modern Web Guidance for forms and validation.
-7. Seeder creates a demo "Contact" form and puts it on the demo Contact page. Many tests.
