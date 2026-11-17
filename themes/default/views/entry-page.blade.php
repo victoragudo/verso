@@ -24,6 +24,8 @@
             <h1 class="page-title">{{ $entry->title }}</h1>
         </header>
 
+        <x-verso-featured-image :entry="$entry" class="entry-featured-image" :eager="true" :skip-lead-image="true" />
+
         <div class="prose">
             {!! $content !!}
         </div>

@@ -52,8 +52,11 @@ it('nests the team page under about', function () {
 
 it('gives every post real paragraph blocks', function () {
     Entry::ofType('post')->each(function (Entry $entry) {
+        $types = array_column($entry->blocks, 'type');
+
         expect($entry->blocks)->not->toBeEmpty()
-            ->and($entry->blocks[0]['type'])->toBe('paragraph');
+            ->and($types)->toContain('paragraph')
+            ->and(array_diff($types, ['paragraph', 'image']))->toBe([]);
     });
 });
 
@@ -104,8 +107,8 @@ it('adds photos to posts as featured images and image blocks', function () {
     $photo = Media::firstWhere('filename', 'porto-ribeira-at-dusk.jpg');
 
     expect($porto->meta['featured_image'])->toMatchArray(['mediaId' => $photo->id, 'alt' => $photo->alt])
-        ->and($porto->blocks[1]['type'])->toBe('image')
-        ->and($porto->blocks[1]['attrs'])->toMatchArray(['mediaId' => $photo->id, 'alt' => $photo->alt, 'width' => 960])
+        ->and($porto->blocks[0]['type'])->toBe('image')
+        ->and($porto->blocks[0]['attrs'])->toMatchArray(['mediaId' => $photo->id, 'alt' => $photo->alt, 'width' => 960])
         ->and(Entry::ofType('post')->get()->filter(fn (Entry $entry) => isset($entry->meta['featured_image']))->count())->toBe(6);
 });
 
@@ -122,6 +125,12 @@ it('shows the photos and menus on the public site', function () {
         ->assertOk()
         ->assertSee('alt="Colourful houses of the Ribeira district', false)
         ->assertSee('/img/demo/porto-ribeira-at-dusk.jpg', false);
+});
+
+it('shows each demo photo once on its post page', function () {
+    $html = $this->get(Entry::firstWhere('slug', 'a-slow-weekend-in-porto')->path())->getContent();
+
+    expect(substr_count($html, 'alt="Colourful houses of the Ribeira district'))->toBe(1);
 });
 
 it('creates the primary and footer menus', function () {

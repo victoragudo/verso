@@ -49,3 +49,55 @@ it('prints nothing for a video', function () {
 
     expect(trim(featuredImageHtml(['featured_image' => ['mediaId' => $video->id]])))->toBe('');
 });
+
+// Renders the component with skip-lead-image for an entry with blocks.
+function featuredImageWithBlocks(int $mediaId, array $blocks): string
+{
+    return Blade::render('<x-verso-featured-image :entry="$entry" :skip-lead-image="true" />', [
+        'entry' => new Entry(['meta' => ['featured_image' => ['mediaId' => $mediaId]], 'blocks' => $blocks]),
+    ]);
+}
+
+it('skips the featured image when the first block shows the same image', function () {
+    $media = Media::factory()->create(['alt' => 'Sardines on a grill in Alfama.']);
+
+    $html = featuredImageWithBlocks($media->id, [
+        ['id' => 'b_lead', 'type' => 'image', 'attrs' => ['mediaId' => $media->id, 'alt' => 'Sardines on a grill in Alfama.']],
+        ['id' => 'b_text', 'type' => 'paragraph', 'content' => 'June is the month of the sardine festivals.'],
+    ]);
+
+    expect(trim($html))->toBe('');
+});
+
+it('treats a media id stored as text like the same image', function () {
+    $media = Media::factory()->create();
+
+    expect(trim(featuredImageWithBlocks($media->id, [['id' => 'b_lead', 'type' => 'image', 'attrs' => ['mediaId' => (string) $media->id]]])))->toBe('');
+});
+
+it('keeps the featured image when the first block is another image or not an image', function (string $case) {
+    $media = Media::factory()->create();
+    $other = Media::factory()->create();
+
+    $blocks = match ($case) {
+        'other image' => [['id' => 'b_lead', 'type' => 'image', 'attrs' => ['mediaId' => $other->id]]],
+        'later image' => [
+            ['id' => 'b_text', 'type' => 'paragraph', 'content' => 'We started the walk at the river.'],
+            ['id' => 'b_img', 'type' => 'image', 'attrs' => ['mediaId' => $media->id]],
+        ],
+        'image without media' => [['id' => 'b_lead', 'type' => 'image', 'attrs' => ['src' => 'https://images.example.org/cliffs.jpg']]],
+        'no blocks' => [],
+    };
+
+    expect(featuredImageWithBlocks($media->id, $blocks))->toContain('class="verso-featured-image"');
+})->with(['other image', 'later image', 'image without media', 'no blocks']);
+
+it('shows the image even when it leads the content unless asked to skip it', function () {
+    $media = Media::factory()->create();
+
+    $html = Blade::render('<x-verso-featured-image :entry="$entry" />', [
+        'entry' => new Entry(['meta' => ['featured_image' => ['mediaId' => $media->id]], 'blocks' => [['id' => 'b_lead', 'type' => 'image', 'attrs' => ['mediaId' => $media->id]]]]),
+    ]);
+
+    expect($html)->toContain('class="verso-featured-image"');
+});

@@ -92,7 +92,7 @@ class ContentSeeder extends Seeder
     ];
 
     /**
-     * Post title => demo image name from MediaSeeder. The image is the featured image and a block.
+     * Post title => demo image name from MediaSeeder. The image is the featured image and the first block, so the entry page shows it once.
      *
      * @var array<string, string>
      */
@@ -153,7 +153,7 @@ class ContentSeeder extends Seeder
             $blocks = $this->blocks($paragraphs);
 
             if ($image !== null) {
-                array_splice($blocks, 1, 0, [$this->imageBlock($image)]);
+                array_unshift($blocks, $this->imageBlock($image));
             }
 
             $createEntry->handle($index % 3 === 0 ? $author : $admin, 'post', [

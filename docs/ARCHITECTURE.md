@@ -121,7 +121,7 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 
 - Themes live in `themes/<slug>/` with `theme.json` (name, version, description, author, settings schema) and Blade views in `themes/<slug>/views`. The active theme view path is registered as namespace `theme` with a fallback to `themes/default`.
 - Required views: `layouts/app`, `home`, `entry` (plus `entry-<type>` override), `archive`, `taxonomy`, `search`, `404`.
-- `<x-verso-featured-image :entry="$entry" />` prints the entry's featured image (`meta.featured_image.mediaId`) with a srcset, or nothing. The default theme shows it on entry cards.
+- `<x-verso-featured-image :entry="$entry" />` prints the entry's featured image (`meta.featured_image.mediaId`) with a srcset, or nothing. The default theme shows it on entry cards and on the entry page. With `:skip-lead-image="true"` it prints nothing when the first block is an image block with the same `mediaId`, so the image never shows twice.
 
 ### Plugins
 
