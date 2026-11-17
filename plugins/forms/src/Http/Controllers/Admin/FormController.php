@@ -2,7 +2,9 @@
 
 namespace Verso\Plugins\Forms\Http\Controllers\Admin;
 
-use App\Verso\Theme\Cache\PageCache;
+use App\Verso\Shortcodes\ShortcodeRegistry;
+use App\Verso\Shortcodes\Usage\EmbedInvalidator;
+use App\Verso\Shortcodes\Usage\UsageIndex;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -10,12 +12,18 @@ use Inertia\Response;
 use Verso\Plugins\Forms\Actions\SaveForm;
 use Verso\Plugins\Forms\Enums\FieldType;
 use Verso\Plugins\Forms\Enums\SubmissionStatus;
+use Verso\Plugins\Forms\FormsServiceProvider;
 use Verso\Plugins\Forms\Models\Form;
 use Verso\Plugins\Forms\Support\BuilderRules;
 
 // Admin pages to list, build and delete forms.
 class FormController
 {
+    public function __construct(
+        protected ShortcodeRegistry $shortcodes,
+        protected UsageIndex $usage,
+    ) {}
+
     public function index(): Response
     {
         $forms = Form::query()
@@ -34,6 +42,7 @@ class FormController
                 'submissions_count' => (int) $form->getAttribute('submissions_count'),
                 'new_count' => (int) $form->getAttribute('new_count'),
                 'updated_at' => $form->updated_at?->toIso8601String(),
+                'shortcode' => $this->shortcodes->snippet(FormsServiceProvider::BLOCK, ['slug' => $form->slug]),
                 'edit_url' => route('admin.forms.edit', $form),
                 'destroy_url' => route('admin.forms.destroy', $form),
                 'submissions_url' => route('admin.forms.submissions.index', ['form' => $form->id]),
@@ -74,11 +83,11 @@ class FormController
     }
 
     // Deleting a form also deletes its submissions and their files.
-    public function destroy(Form $form, PageCache $cache): RedirectResponse
+    public function destroy(Form $form, EmbedInvalidator $embeds): RedirectResponse
     {
         $form->submissions()->orderBy('id')->each(fn ($submission) => $submission->delete());
         $form->delete();
-        $cache->flush();
+        $embeds->changed(FormsServiceProvider::BLOCK, $form->slug);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "Form {$form->title} deleted."]);
 
@@ -106,6 +115,9 @@ class FormController
                 'textarea_max' => (int) config('forms.textarea_max'),
             ],
             'embed' => $form === null ? null : '<x-forms-form slug="'.$form->slug.'" />',
+            'shortcode' => $form === null ? null : $this->shortcodes->snippet(FormsServiceProvider::BLOCK, ['slug' => $form->slug]),
+            'bladeSnippet' => $form === null ? null : $this->shortcodes->bladeSnippet(FormsServiceProvider::BLOCK, ['slug' => $form->slug]),
+            'usedIn' => $form === null ? [] : $this->usage->usedIn(FormsServiceProvider::BLOCK, [$form->slug], (int) config('verso.shortcodes.used_in_limit')),
             'urls' => [
                 ...$this->urls(),
                 'save' => $form === null ? route('admin.forms.store') : route('admin.forms.update', $form),

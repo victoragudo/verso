@@ -4,6 +4,7 @@ namespace Verso\Plugins\Forms\Blocks;
 
 use App\Verso\Content\Models\Entry;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\EmbeddableBlock;
 use App\Verso\Plugins\Contracts\HasBlockFields;
 use App\Verso\Plugins\Contracts\PluginBlock;
 use App\Verso\Plugins\Enums\BlockFieldType;
@@ -12,7 +13,7 @@ use Verso\Plugins\Forms\Models\Form;
 use Verso\Plugins\Forms\View\FormRenderer;
 
 // A block that shows one of the forms built in the admin.
-class FormBlock implements HasBlockFields, PluginBlock
+class FormBlock implements EmbeddableBlock, HasBlockFields, PluginBlock
 {
     // Select value used before any form exists. Empty values are not allowed in selects.
     public const NO_FORM = 'none';
@@ -30,6 +31,26 @@ class FormBlock implements HasBlockFields, PluginBlock
     public function description(): string
     {
         return 'A contact form, or any other form built under Forms.';
+    }
+
+    public function shortcode(): bool
+    {
+        return true;
+    }
+
+    public function keyAttribute(): ?string
+    {
+        return 'form';
+    }
+
+    public function attributeAliases(): array
+    {
+        return ['slug' => 'form'];
+    }
+
+    public function capability(): ?string
+    {
+        return null;
     }
 
     public function fields(): array
