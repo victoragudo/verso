@@ -19,6 +19,7 @@ import { SettingsIcon } from './settings';
 import { ImporterIcon } from './importer';
 import { ApiIcon } from './api';
 import { CalendarIcon } from './calendar';
+import { ClockIcon } from './clock';
 import { SiteIcon } from './site';
 import { DotIcon } from './dot';
 
@@ -42,6 +43,7 @@ export { SettingsIcon } from './settings';
 export { ImporterIcon } from './importer';
 export { ApiIcon } from './api';
 export { CalendarIcon } from './calendar';
+export { ClockIcon } from './clock';
 export { SiteIcon } from './site';
 export { DotIcon } from './dot';
 
@@ -66,6 +68,7 @@ export const versoIcons = {
     importer: ImporterIcon,
     api: ApiIcon,
     calendar: CalendarIcon,
+    clock: ClockIcon,
     site: SiteIcon,
     dot: DotIcon,
 } satisfies Record<string, ComponentType<IconProps>>;
