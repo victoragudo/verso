@@ -2,14 +2,16 @@ import { Link, router } from '@inertiajs/react';
 import { Download, LayoutTemplate, Upload } from 'lucide-react';
 import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
+import { ChildThemeDialog } from '@/components/verso/site/child-theme-dialog';
 import {
     exportMethod,
     importMethod,
     templates,
 } from '@/routes/admin/site-editor';
 
-// Header buttons of the Site Editor: the templates view, and export and import of the customization as JSON.
-export function CustomizationActions() {
+// Header buttons of the Site Editor: the templates view, export and import of the customization as JSON,
+// and a child theme made from the changes.
+export function CustomizationActions({ themeName }: { themeName?: string }) {
     const fileInput = useRef<HTMLInputElement>(null);
 
     const upload = (file: File | undefined) => {
@@ -46,6 +48,7 @@ export function CustomizationActions() {
                 <Upload aria-hidden="true" />
                 Import
             </Button>
+            {themeName && <ChildThemeDialog themeName={themeName} />}
             <input
                 ref={fileInput}
                 type="file"

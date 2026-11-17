@@ -108,7 +108,7 @@ class PluginsServiceProvider extends ServiceProvider
             route: 'admin.plugins.index',
             icon: 'plugins',
             order: 20,
-            capability: Capability::ManagePlugins,
+            capability: Capability::ActivatePlugins,
             group: NavGroup::Administration,
             keywords: ['extensions', 'add-ons', 'install', 'marketplace', 'complementos', 'extensiones'],
         )));

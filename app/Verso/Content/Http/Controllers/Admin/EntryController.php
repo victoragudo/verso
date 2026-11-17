@@ -4,6 +4,7 @@ namespace App\Verso\Content\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Verso\Access\Permissions\EntryPermissions;
 use App\Verso\Content\Actions\CreateEntry;
 use App\Verso\Content\Actions\RestoreEntry;
 use App\Verso\Content\Actions\TrashEntry;
@@ -28,6 +29,7 @@ use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
 use App\Verso\Theme\Templates\BlockPatterns;
 use App\Verso\Theme\Templates\PageTemplates;
+use App\Verso\Theme\Templates\TemplatePartChoices;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -46,19 +48,22 @@ class EntryController extends Controller
         protected TaxonomyRegistry $taxonomies,
         protected PluginBlockRegistry $pluginBlocks,
         protected EntryListColumns $listColumns,
+        protected EntryPermissions $entryPermissions,
     ) {}
 
     public function index(Request $request, #[CurrentUser] User $user, ContentType $contentType): Response
     {
-        Gate::authorize('viewAny', Entry::class);
+        Gate::authorize('viewAny', [Entry::class, $contentType->name]);
 
         $status = EntryStatus::tryFrom((string) $request->query('status'));
         $search = trim((string) $request->query('search'));
-        $counts = $this->statusCounts($contentType);
+        $ownOrPublished = ! $this->entryPermissions->canReadPrivate($user, $contentType->name) ? $user : null;
+        $counts = $this->statusCounts($contentType, $ownOrPublished);
         $perPage = (int) config('verso.admin.per_page');
 
         $query = Entry::query()
             ->ofType($contentType->name)
+            ->tap(fn (Builder $query) => $this->limitToVisible($query, $ownOrPublished))
             ->with('author:id,name')
             ->when($status === EntryStatus::Trash, fn (Builder $query) => $query->onlyTrashed())
             ->when($status !== null && $status !== EntryStatus::Trash, fn (Builder $query) => $query->where('status', $status))
@@ -82,7 +87,7 @@ class EntryController extends Controller
             'entries' => $entries->through(fn (Entry $entry): array => $this->presenter->row($entry, $user)),
             'filters' => ['status' => $status?->value, 'search' => $search],
             'counts' => $counts,
-            'can' => ['create' => $user->can('create', Entry::class)],
+            'can' => ['create' => $user->can('create', [Entry::class, $contentType->name])],
             'columns' => array_map(fn (ListColumn $column): array => $column->toArray(), $this->listColumns->for($contentType)),
             'listView' => AdminPreferences::of($user)->listViewProps('entries.'.$contentType->name),
         ]);
@@ -107,7 +112,7 @@ class EntryController extends Controller
 
     public function create(#[CurrentUser] User $user, ContentType $contentType): Response
     {
-        Gate::authorize('create', Entry::class);
+        Gate::authorize('create', [Entry::class, $contentType->name]);
 
         return Inertia::render('admin/content/entries/edit', [
             ...$this->editorProps($user, $contentType, null),
@@ -187,11 +192,12 @@ class EntryController extends Controller
      *
      * @return array<string, int>
      */
-    protected function statusCounts(ContentType $contentType): array
+    protected function statusCounts(ContentType $contentType, ?User $ownOrPublished = null): array
     {
         // One query for every status and the trash.
         $trashed = 'case when deleted_at is null then 0 else 1 end';
         $rows = Entry::withTrashed()->ofType($contentType->name)
+            ->tap(fn (Builder $query) => $this->limitToVisible($query, $ownOrPublished))
             ->selectRaw("status, {$trashed} as trashed, count(*) as aggregate")
             ->groupBy('status')
             ->groupByRaw($trashed)
@@ -209,13 +215,27 @@ class EntryController extends Controller
     }
 
     /**
+     * Without "read private" a user sees only their own entries and the published ones of others.
+     *
+     * @param  Builder<Entry>  $query
+     */
+    protected function limitToVisible(Builder $query, ?User $ownOrPublished): void
+    {
+        if ($ownOrPublished !== null) {
+            $query->where(fn (Builder $query) => $query
+                ->where('author_id', $ownOrPublished->id)
+                ->orWhere(fn (Builder $query) => $query->where('status', EntryStatus::Published)->whereNull('deleted_at')));
+        }
+    }
+
+    /**
      * Shared props for the create and edit pages.
      *
      * @return array<string, mixed>
      */
     protected function editorProps(User $user, ContentType $contentType, ?Entry $entry): array
     {
-        $canPublish = $entry === null ? $user->can('publish', Entry::class) : $user->can('publish', $entry);
+        $canPublish = $entry === null ? $user->can('publish', [Entry::class, $contentType->name]) : $user->can('publish', $entry);
 
         return [
             'contentType' => $contentType->toArray(),
@@ -234,6 +254,7 @@ class EntryController extends Controller
                 app(EntryFieldsForm::class)->editorGroups($contentType->name, $user),
             ),
             'pageTemplates' => app(PageTemplates::class)->options($contentType->name),
+            'partChoices' => app(TemplatePartChoices::class)->options(),
             'blockPatterns' => app(BlockPatterns::class)->toArray(),
             'can' => [
                 'publish' => $canPublish,

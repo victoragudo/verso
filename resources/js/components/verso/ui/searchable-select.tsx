@@ -26,6 +26,10 @@ export type SearchableSelectProps = {
     'aria-label'?: string;
     'aria-describedby'?: string;
     className?: string;
+    // Extra classes of the closed select button, like a smaller height.
+    triggerClassName?: string;
+    // Shows the description of the picked option in the closed select. Off for short labels like units.
+    showSelectedDescription?: boolean;
     // Called with the search text, so a caller can load options from the server.
     onSearchChange?: (query: string) => void;
 };
@@ -92,6 +96,8 @@ export function SearchableSelect({
     'aria-label': ariaLabel,
     'aria-describedby': ariaDescribedBy,
     className,
+    triggerClassName,
+    showSelectedDescription = true,
     onSearchChange,
 }: SearchableSelectProps) {
     const baseId = useId();
@@ -235,13 +241,16 @@ export function SearchableSelect({
                     aria-describedby={ariaDescribedBy}
                     data-placeholder={selected ? undefined : ''}
                     onKeyDown={onTriggerKeyDown}
-                    className="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-input bg-card px-3 py-2 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[placeholder]:text-muted-foreground md:h-9 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:ring-destructive/40"
+                    className={cn(
+                        'flex h-10 w-full items-center justify-between gap-2 rounded-md border border-input bg-card px-3 py-2 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[placeholder]:text-muted-foreground md:h-9 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:ring-destructive/40',
+                        triggerClassName,
+                    )}
                 >
                     <span className="flex min-w-0 items-center gap-2">
                         <span className="truncate">
                             {selected?.label ?? placeholder}
                         </span>
-                        {selected?.description && (
+                        {showSelectedDescription && selected?.description && (
                             <span className="truncate text-xs text-muted-foreground tabular-nums">
                                 {selected.description}
                             </span>

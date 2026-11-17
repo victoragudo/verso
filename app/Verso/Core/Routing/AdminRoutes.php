@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 class AdminRoutes
 {
     /** @var list<string> */
-    public const MIDDLEWARE = ['web', 'auth', 'verified'];
+    public const MIDDLEWARE = ['web', 'auth', 'verified', 'verso.view-as'];
 
     public static function load(string $file): void
     {

@@ -9,6 +9,7 @@ use App\Verso\Theme\Templates\PartVariants;
 use App\Verso\Theme\Templates\TemplateCandidates;
 use App\Verso\Theme\Templates\TemplateContext;
 use App\Verso\Theme\Templates\TemplateHierarchy;
+use App\Verso\Theme\Templates\TemplatePartChoices;
 use App\Verso\Theme\Templates\TemplateResolver;
 use App\Verso\Theme\Theme;
 
@@ -22,10 +23,11 @@ class SiteTemplates
         protected TaxonomyRegistry $taxonomies,
         protected PageTemplates $pageTemplates,
         protected PartVariants $variants,
+        protected TemplatePartChoices $partChoices,
     ) {}
 
     /**
-     * @return array{rows: list<array{label: string, kind: string, template: string|null, tried: list<string>}>, parts: list<array{name: string, label: string, style: string}>}
+     * @return array{rows: list<array{label: string, kind: string, template: string|null, tried: list<string>}>, parts: list<array{name: string, label: string, style: string}>, templateParts: array{parts: list<array<string, mixed>>, templates: list<array<string, mixed>>}}
      */
     public function overview(Theme $theme): array
     {
@@ -59,7 +61,36 @@ class SiteTemplates
             $parts[] = ['name' => $name, 'label' => $definition['label'], 'style' => $definition['variants'][$chosen]['label']];
         }
 
-        return ['rows' => $rows, 'parts' => $parts];
+        return ['rows' => $rows, 'parts' => $parts, 'templateParts' => $this->templateParts($theme)];
+    }
+
+    /**
+     * Header and footer styles per page template: what theme.json asks for and what was saved here.
+     *
+     * @return array{parts: list<array<string, mixed>>, templates: list<array<string, mixed>>}
+     */
+    public function templateParts(Theme $theme): array
+    {
+        $parts = $this->partChoices->options($theme);
+
+        if ($parts === []) {
+            return ['parts' => [], 'templates' => []];
+        }
+
+        $saved = $this->partChoices->saved($theme);
+        $templates = [];
+
+        foreach ($this->pageTemplates->all($theme) as $template) {
+            $templates[] = [
+                'name' => $template->name,
+                'label' => $template->label,
+                'themeParts' => (object) $template->parts,
+                'saved' => (object) ($saved[$template->name] ?? []),
+                'styles' => (object) $this->partChoices->forTemplate($theme, $template),
+            ];
+        }
+
+        return ['parts' => $parts, 'templates' => $templates];
     }
 
     /**

@@ -9,6 +9,7 @@ import {
     setStyleValue,
     styleClipboard,
     styleValue,
+    VALUE_KINDS,
     withDesign,
 } from '@/builder/styles';
 import type { StyleValue } from '@/builder/styles';
@@ -16,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { LengthInput } from '@/components/verso/ui/length-input';
 import { cn } from '@/lib/utils';
 
 // Plain names of the style groups, in the order they are shown.
@@ -36,7 +38,6 @@ const DEFAULT_SIZES = ['0', '0.5rem', '1rem', '1.5rem', '2rem', '3rem', '4rem'];
 
 // Short help for values people type.
 const HINTS: Record<string, string> = {
-    length: 'Use a size like 16px, 1.5rem or 50%.',
     color: 'Use a color like #1f6f5c.',
     number: 'Use a number from 0.1 to 4.',
     weight: 'Use 100, 200 ... 900.',
@@ -87,11 +88,9 @@ function TextControl({
     const parsed = parseStyleInput(property.kind, text);
     const invalid = text !== '' && !isValidStyleValue(property.kind, parsed);
     const suggestions =
-        property.kind === 'length'
-            ? (limits.spacing ?? DEFAULT_SIZES)
-            : property.group === 'typography' && property.kind === 'token'
-              ? (limits.fonts ?? []).map((font) => `var:font.${font}`)
-              : [];
+        property.group === 'typography' && property.kind === 'token'
+            ? (limits.fonts ?? []).map((font) => `var:font.${font}`)
+            : [];
 
     return (
         <div className="grid gap-1">
@@ -140,6 +139,44 @@ function TextControl({
                     {HINTS[property.kind] ?? 'This value is not allowed.'}
                 </p>
             )}
+        </div>
+    );
+}
+
+// A number with a unit picker. The value rule of the property decides the units and keywords.
+function LengthControl({
+    property,
+    value,
+    inherited,
+    limits,
+    onChange,
+}: ControlProps) {
+    const id = useId();
+    const rule = property.value ?? { type: property.kind as 'length' };
+
+    return (
+        <div className="grid gap-1">
+            <Label htmlFor={id} className="text-xs">
+                {property.label}
+            </Label>
+            <LengthInput
+                id={id}
+                label={property.label}
+                value={inherited ? undefined : value}
+                onChange={onChange}
+                rule={rule}
+                units={limits.units ?? null}
+                tokens
+                size="sm"
+                suggestions={
+                    (rule.type ?? 'length') === 'length'
+                        ? (limits.spacing ?? DEFAULT_SIZES)
+                        : []
+                }
+                placeholder={
+                    inherited && value !== undefined ? String(value) : 'Default'
+                }
+            />
         </div>
     );
 }
@@ -284,6 +321,7 @@ function ToggleControl({ property, value, onChange }: ControlProps) {
 }
 
 const CONTROLS: Record<string, (props: ControlProps) => React.ReactNode> = {
+    length: LengthControl,
     color: ColorControl,
     select: SelectControl,
     toggle: ToggleControl,
@@ -351,11 +389,14 @@ export function StylesPanel({
                             <summary className="cursor-pointer py-2 text-sm font-medium select-none">
                                 {STYLE_GROUP_LABELS[group] ?? humanize(group)}
                             </summary>
-                            <div className="grid grid-cols-2 gap-3 pb-3">
+                            <div className="auto-grid gap-3 pb-3 [--grid-min:9.5rem]">
                                 {properties.map((property) => {
-                                    const Control =
-                                        CONTROLS[property.control] ??
-                                        TextControl;
+                                    const Control = VALUE_KINDS.includes(
+                                        property.kind,
+                                    )
+                                        ? LengthControl
+                                        : (CONTROLS[property.control] ??
+                                          TextControl);
                                     const { value, inherited } = styleValue(
                                         design,
                                         property.path,
@@ -369,7 +410,7 @@ export function StylesPanel({
                                             className={cn(
                                                 ['toggle', 'color'].includes(
                                                     property.control,
-                                                ) && 'col-span-2',
+                                                ) && 'col-span-full',
                                             )}
                                         >
                                             <Control

@@ -7,8 +7,10 @@ import {
     SheetDescription,
     SheetTitle,
 } from '@/components/ui/sheet';
+import { ViewAsBanner } from '@/components/verso/access/view-as-banner';
 import { HelpPanel } from '@/components/verso/easy/help-panel';
 import { OPEN_NAV_EVENT } from '@/hooks/use-flash-toast';
+import { usePageChangeFocus } from '@/hooks/use-page-change-focus';
 import { useReturnFocus } from '@/hooks/use-return-focus';
 import type { BreadcrumbItem } from '@/types';
 import { CommandMenu, useCommandShortcut } from './command-menu';
@@ -50,6 +52,7 @@ export function AdminShell({ breadcrumbs, children }: Props) {
     useCommandShortcut(openSearch);
 
     useEffect(() => router.on('navigate', () => setNavOpen(false)), []);
+    usePageChangeFocus(ADMIN_CONTENT_ID);
 
     const highlightKey = useNavHighlight();
     const { versoNav } = usePage().props;
@@ -101,12 +104,16 @@ export function AdminShell({ breadcrumbs, children }: Props) {
             </Sheet>
 
             <div className="flex min-h-svh min-w-0 flex-col lg:pl-60">
-                <TopBar
-                    breadcrumbs={breadcrumbs}
-                    onOpenNav={openNav}
-                    onOpenSearch={openSearch}
-                    onOpenHelp={openHelp}
-                />
+                {/* The preview banner and the top bar stay on top together. */}
+                <div className="sticky top-0 z-30">
+                    <ViewAsBanner />
+                    <TopBar
+                        breadcrumbs={breadcrumbs}
+                        onOpenNav={openNav}
+                        onOpenSearch={openSearch}
+                        onOpenHelp={openHelp}
+                    />
+                </div>
                 {/* The page uses all the width; pages adapt with container queries. */}
                 <main
                     id={ADMIN_CONTENT_ID}

@@ -8,6 +8,7 @@ import {
     withDesign,
 } from '@/builder/styles';
 import { findBlock, replaceBlock } from '@/builder/tree';
+import { cssValueRule } from '@/lib/css-value';
 import type { Block } from '@/types';
 
 const hero: Block = {
@@ -33,7 +34,13 @@ describe('isValidStyleValue', () => {
         ['length', 0, true],
         ['length', 'var:spacing.md', true],
         ['length', '24 px', false],
-        ['length', 'calc(1px + 2px)', false],
+        ['length', 'calc(1px + 2px)', true],
+        ['length', 'calc(1px + url(x))', false],
+        ['length', '100dvh', true],
+        ['length', 'clamp(1rem, 2vw, 3rem)', true],
+        ['angle', '45deg', true],
+        ['angle', '45px', false],
+        ['time', '200ms', true],
         ['color', '#1f6f5c', true],
         ['color', 'red', false],
         ['color', '#1f6f5c;background:url(x)', false],
@@ -50,6 +57,20 @@ describe('isValidStyleValue', () => {
         ['token', 'Georgia', false],
     ])('%s %j is %s', (kind, value, valid) => {
         expect(isValidStyleValue(kind, value)).toBe(valid);
+    });
+
+    it('uses the value rule the server sent', () => {
+        const padding = cssValueRule({ negative: false });
+        const lineHeight = cssValueRule({
+            keywords: ['normal'],
+            unitless: true,
+        });
+
+        expect(isValidStyleValue('length', '-1rem', padding)).toBe(false);
+        expect(isValidStyleValue('length', '1rem', padding)).toBe(true);
+        expect(isValidStyleValue('length', 1.6, lineHeight)).toBe(true);
+        expect(isValidStyleValue('length', 'normal', lineHeight)).toBe(true);
+        expect(isValidStyleValue('length', 'auto', lineHeight)).toBe(false);
     });
 });
 

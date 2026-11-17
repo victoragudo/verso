@@ -2,6 +2,7 @@
 
 use App\Providers\AppServiceProvider;
 use App\Providers\FortifyServiceProvider;
+use App\Verso\Access\AccessServiceProvider;
 use App\Verso\Comments\CommentsServiceProvider;
 use App\Verso\Content\ContentServiceProvider;
 use App\Verso\Core\CoreServiceProvider;
@@ -23,6 +24,7 @@ return [
     AppServiceProvider::class,
     FortifyServiceProvider::class,
     CoreServiceProvider::class,
+    AccessServiceProvider::class,
     ContentServiceProvider::class,
     EditorServiceProvider::class,
     MediaServiceProvider::class,

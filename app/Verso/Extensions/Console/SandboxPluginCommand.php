@@ -4,23 +4,18 @@ namespace App\Verso\Extensions\Console;
 
 use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Content\TaxonomyRegistry;
-use App\Verso\Extensions\Verification\Sandbox\SandboxRunner;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Plugins\PluginManager;
 use App\Verso\Plugins\Support\PluginMigrator;
-use Illuminate\Console\Command;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
-use Throwable;
 
 // Runs inside the sandbox process: migrates a temporary database, boots one plugin and rolls its migrations back.
-class SandboxPluginCommand extends Command
+class SandboxPluginCommand extends SandboxCommand
 {
     protected $signature = 'verso:sandbox-plugin {path : Plugin folder inside the sandbox workspace} {--database= : The temporary SQLite file}';
 
     protected $description = 'Boot one plugin in the verification sandbox (used by verso:verify-plugin)';
-
-    protected $hidden = true;
 
     /** @var array<string, mixed> */
     protected array $report = ['migrated' => [], 'rolled_back' => [], 'routes' => [], 'registered' => [], 'errors' => []];
@@ -72,47 +67,6 @@ class SandboxPluginCommand extends Command
         $this->report['registered'] = $this->newKeys($before);
 
         return $this->finish($errors);
-    }
-
-    // The command refuses to run unless the parent set up a separate SQLite file for it.
-    protected function safetyProblem(): ?string
-    {
-        $database = (string) $this->option('database');
-        $configured = (string) config('database.connections.sqlite.database');
-
-        if (getenv(SandboxRunner::ENV_FLAG) !== '1' || $database === '' || config('database.default') !== 'sqlite') {
-            return 'This command only runs inside the verification sandbox.';
-        }
-
-        if (realpath($database) === false || realpath($database) !== realpath($configured)) {
-            return 'The sandbox database is not the configured database.';
-        }
-
-        return null;
-    }
-
-    /**
-     * Run one step and turn any error into report data.
-     *
-     * @param  callable(): ?string  $step
-     * @return array{stage: string, message: string, file?: string|null, line?: int|null}|null
-     */
-    protected function step(string $stage, callable $step): ?array
-    {
-        try {
-            $message = $step();
-        } catch (Throwable $exception) {
-            [$file, $line] = $this->pluginFrame($exception);
-
-            return [
-                'stage' => $stage,
-                'message' => str_replace(dirname((string) $this->option('database')).DIRECTORY_SEPARATOR, '', class_basename($exception).': '.$exception->getMessage()),
-                'file' => $file,
-                'line' => $line,
-            ];
-        }
-
-        return $message === null ? null : ['stage' => $stage, 'message' => $message];
     }
 
     /**
@@ -183,39 +137,5 @@ class SandboxPluginCommand extends Command
     protected function routeKey(Route $route): string
     {
         return implode('|', $route->methods()).' '.$route->uri().' '.($route->getName() ?? '');
-    }
-
-    /**
-     * The first place in the plugin folder where the error happened, as a path inside the plugin.
-     *
-     * @return array{0: string|null, 1: int|null}
-     */
-    protected function pluginFrame(Throwable $exception): array
-    {
-        $base = rtrim((string) realpath((string) $this->argument('path')), DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR;
-        $frames = [['file' => $exception->getFile(), 'line' => $exception->getLine()], ...$exception->getTrace()];
-
-        foreach ($frames as $frame) {
-            $file = (string) ($frame['file'] ?? '');
-
-            if ($file !== '' && str_starts_with($file, $base)) {
-                return [str_replace(DIRECTORY_SEPARATOR, '/', substr($file, strlen($base))), (int) ($frame['line'] ?? 0)];
-            }
-        }
-
-        return [null, null];
-    }
-
-    /**
-     * Print the JSON result after the marker.
-     *
-     * @param  list<array<string, mixed>>  $errors
-     */
-    protected function finish(array $errors): int
-    {
-        $this->report['errors'] = $errors;
-        $this->line(SandboxRunner::MARKER.json_encode($this->report, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE));
-
-        return $errors === [] ? self::SUCCESS : self::FAILURE;
     }
 }

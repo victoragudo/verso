@@ -54,7 +54,7 @@ describe('Dashboard notices', () => {
 });
 
 describe('Dashboard grids', () => {
-    it('fits stats and panels to the width instead of fixed columns', () => {
+    it('fits stats to the width and stacks panels in a masonry', () => {
         render(
             <Dashboard
                 stats={[
@@ -84,7 +84,7 @@ describe('Dashboard grids', () => {
             .closest('.auto-fit-grid');
         const panels = screen
             .getByText('Recent entries')
-            .closest('.auto-fit-grid');
+            .closest('.masonry-grid');
 
         expect(stats).not.toBeNull();
         expect(panels).not.toBeNull();

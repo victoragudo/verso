@@ -35,9 +35,14 @@ class PluginController extends Controller
     {
         $user = $request->user();
         $canThemes = (bool) $user?->can(Capability::ManageThemes->value);
-        $tabs = array_values(array_filter(self::TABS, fn (string $tab): bool => $tab !== 'themes' || $canThemes));
+        $canInstall = (bool) $user?->can(Capability::InstallPlugins->value) || $canThemes;
+        $tabs = array_values(array_filter(self::TABS, fn (string $tab): bool => match ($tab) {
+            'themes' => $canThemes,
+            'add', 'browse' => $canInstall,
+            default => true,
+        }));
         $tab = in_array($request->query('tab'), $tabs, true) ? (string) $request->query('tab') : 'plugins';
-        $risks = $this->latestRisks();
+        $risks = PluginVerification::latestRisks();
 
         return Inertia::render('admin/plugins/index', [
             'tab' => $tab,
@@ -144,6 +149,7 @@ class PluginController extends Controller
     protected function themes(ThemeManager $themes, ExtensionInstaller $installer): array
     {
         $active = $themes->active()->slug;
+        $risks = PluginVerification::latestRisks(ExtensionKind::Theme);
 
         return array_values(array_map(fn (Theme $theme): array => [
             'slug' => $theme->slug,
@@ -153,21 +159,8 @@ class PluginController extends Controller
             'parentName' => $theme->parent === null ? null : $themes->find($theme->parent)?->name,
             'active' => $theme->slug === $active,
             'removable' => $installer->removalProblem(ExtensionKind::Theme, $theme->slug) === null,
+            'risk' => $risks[$theme->slug] ?? null,
         ], $themes->all()));
-    }
-
-    /**
-     * Risk level of the newest report of each plugin.
-     *
-     * @return array<string, string>
-     */
-    protected function latestRisks(): array
-    {
-        return PluginVerification::query()
-            ->whereIn('id', PluginVerification::query()->selectRaw('max(id)')->groupBy('slug'))
-            ->get(['slug', 'risk'])
-            ->mapWithKeys(fn (PluginVerification $verification): array => [$verification->slug => $verification->risk->value])
-            ->all();
     }
 
     public function disable(DisablePlugin $disablePlugin, string $plugin): RedirectResponse

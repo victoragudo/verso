@@ -188,7 +188,7 @@ Status: done, ready to merge.
 - A core update runs inside the old PHP process after the response; bundled plugins in `plugins/` are kept and so never updated by a core update. mysqldump and pg_dump backups were only tested with faked processes.
 - With "delete data", a plugin's settings are found by the `<slug>.` key prefix only. Editors lost access to shop inventory (it now needs `shop.manage`).
 - The manifest cache can miss an in-place edit within the same second that keeps the file size, until the entry expires. The new indexes were not run on MySQL or PostgreSQL yet (CI covers them once it runs).
-- Not checked in a real browser: phone width on the custom fields, templates, plugin detail and Updates pages, the Patterns popover and the template debug panel. Real screen readers, 200% zoom and forced colors were not checked. QA leftovers are listed in docs/QA.md "What remains" (plugin removal on the plugin detail page, focus after Inertia page changes, the newsletter signup block heading level).
+- Not checked in a real browser: phone width on the custom fields, templates, plugin detail and Updates pages, the Patterns popover and the template debug panel. Real screen readers, 200% zoom and forced colors were not checked. QA leftovers are listed in docs/QA.md "What remains"; plugin removal on the plugin detail page, focus after Inertia page changes and the newsletter signup heading level are fixed on feat/pending.
 - `npm run check` (vp check) fails on the intentionally broken fixture `tests/Fixtures/plugins/broken-json/verso.json`; it is not one of the required checks.
 - Some intermediate commits on the merged branches do not pass tests on their own (noted by each module); every merge tip does.
 
@@ -212,7 +212,9 @@ Done on the branch, one commit per step:
 
 Upgrade checklist: run `php artisan migrate` for `2026_11_17_500000_create_site_parts_table` and `2026_11_17_500100_add_display_options_to_menu_items_table`. Cached menu trees from before the upgrade are skipped because the menu cache key carries `MenuCache::FORMAT`, and the renderer reads the new link keys (`mega`, `rel`, `visibility`) with defaults.
 
-Still open: the dark mode toggle block, "Create child theme from these changes", per template choice of parts (a minimal header for landing pages), full templates and dynamic blocks, synced blocks, a per block Styles panel in the editor UI for `attrs.design`, icons on menu items, and the Easy mode spec.
+Done later on feat/pending: the dark mode switch block, "Create child theme from these changes" and the per template choice of parts (see "Pending items (feat/pending)" below).
+
+Still open: full templates and dynamic blocks, synced blocks, a per block Styles panel in the editor UI for `attrs.design`, icons on menu items, and the Easy mode spec.
 
 ### Easy mode: anyone can build a simple site without technical knowledge
 
@@ -279,6 +281,28 @@ Upload a theme zip (already possible), then run a verification step with the sam
 4. Preview: render home, an entry and an archive with the theme in a sandbox process against demo data and report errors; show screenshots of the result when possible.
 5. Report with risk level and findings (file, line), stored and shown on the review screen and theme detail page. Missing required views or a broken render blocks the install; high risk needs typing the slug to confirm.
 
+Status (feat/theme-verify): done, except the items under Still open.
+
+Done:
+
+- `ThemeVerifier` reuses the plugin engine: `CodeScanner` (shared file walk with the PHP, Blade and JS scanners, also used by `PluginVerifier`), `VerificationReport` scoring and risk levels, `SandboxRunner` and the `plugin_verifications` table.
+- Requirements (`ThemeRequirementsCheck`): name, slug and version (invalid stops the install), description and author, `requires` (Verso) and `php` constraints, slug equal to the folder, parent installed, required views from the theme or its parents (`ThemeManager::missingRequiredViews`), screenshot (`theme.json` "screenshot" or screenshot.png/webp/jpg) type, file size and pixel size, settings schema.
+- Safety (`ThemeScanner` plus the plugin PHP and Blade rules): dangerous calls in `@php` blocks and Blade, PHP files outside views, `{!! !!}` of request or visitor data (high) and other raw output (info), inline event handlers, scripts and styles from hosts not in the theme.json `network` list, remote font services (privacy), forms posting to another host.
+- Quality: `<x-verso-seo>`, `<x-verso-head>` and `<x-verso-footer>` in the theme or its parents, skip link, `lang` on html, images without width and height, scripts without defer or async.
+- Preview: `verso:sandbox-theme` runs in the sandbox process with a temporary SQLite database, writes demo posts with the benchmark seeder, activates the theme and renders home, a post and the archive through the HTTP kernel. Status, time, size and HTML (cut at a limit) are stored; errors point to the view file. The admin shows each page in a sandboxed iframe with a CSP that blocks scripts and all network requests.
+- Report: stored with `kind = theme`; `details.blocking` lists rules that stop the install (`theme.manifest-invalid`, `theme.missing-view`, `theme.parent-missing`, `theme.render-failed`). High risk themes need the slug typed; the "block high risk plugins" switch stays plugin only. Shown on the review screen, on the new theme detail page `admin/themes/{theme}` (with "Run checks again") and as a risk badge on both theme lists.
+- `php artisan verso:verify-theme <folder|zip> [--json] [--no-sandbox]`, which fails on high risk or blocking findings.
+- Limits in `config/verso.php` (`extensions.verification.themes.*`) and System settings: screenshot KB, width and height, demo posts, preview HTML KB; font hosts by env.
+- Bundled themes declare `requires` and `php`. `default` and `ashgrove` pass with low risk and no blocking findings (covered by tests).
+- Tests: fixture themes in `tests/Fixtures/themes` (harbor-light, saltmarsh, driftwood, broken-pier, half-built, orphan-tide), Pest and Vitest.
+
+Migration: `2026_11_20_100000_add_kind_to_plugin_verifications_table` (adds `kind`, default `plugin`, index on kind and slug).
+
+Still open:
+
+- Real screenshots of the rendered pages (needs a headless browser on the server); the iframe preview stands in for now. Theme fonts and images do not load in the preview, because the theme is not installed yet and the CSP blocks requests.
+- A Blade error points to the view file but not the line.
+
 ### Modern Web Guidance pass on the frontend
 
 Phase 4 is merged, so this can start. For each pattern, search and retrieve the guide with `npx -y modern-web-guidance@latest` and apply it:
@@ -311,3 +335,83 @@ Lists:
 - The entries list still runs 5 queries (budget 6): eager terms and images, `withCount`, and the status counts give the total.
 
 Checks: 4133+ Pest tests, pint, phpstan, types:check, 938+ Vitest tests and build pass. Screenshots with the `menu-` prefix are in `.verso-state/screenshots`.
+
+## Pending items (feat/pending)
+
+Status: done. One or more commits per item, pushed to `feat/pending`.
+
+1. Dark mode switch: site block `color-scheme-toggle` ("Dark mode switch") in `SiteServiceProvider::SITE_BLOCKS`, so it is in the block registry and the Site Editor. Two state toggle from the Modern Web Guidance pattern: no saved value follows the system, the choice is kept in `localStorage` (`verso-color-scheme`) and set on `<meta name="color-scheme">`, a tiny head script (only when a published part holds the block, `SitePartStore::uses()`) applies it before the first paint, the button is hidden without JavaScript and shows the action with text for screen readers. Default and Ashgrove map the meta tag to `color-scheme` with `light-dark()` and a fallback; default theme customizer colors now write `--bg-light`, `--text-light` and `--accent-light`, so dark mode keeps its own colors.
+2. "Create child theme" in the Site Editor (`ChildThemeFromChanges`, `POST admin/site-editor/child-theme`): theme.json with `parent`, changed customizer values and tokens as defaults plus `assets/theme.css`, published parts as `parts/<key>.json` rendered by `<x-verso-part-blocks>`, the parent screenshot and the part styles in use. The theme is checked on creation; a real child of Ashgrove passes `php artisan verso:verify-theme` with no findings.
+3. Header and footer per template: `templates.<name>.parts` in theme.json, a choice per page template on Site Editor, Templates (`theme.template_parts.<slug>`) and per entry (`entries.meta.parts`, selects in the editor Template card). `TemplatePartChoices` applies them while an entry renders. Default and Ashgrove gain a `minimal` header and a `landing` page template.
+4. Public profile: bio, photo (uploaded to the media library, Glide sizes) and social links on Account settings, Profile; users get a stable `slug`; `/author/{slug}` (views `author-{slug}`, `author`, `archive`) lists the published posts of an author and is a 404 for people without posts. Default and Ashgrove show the author box with social links and link author names. Limits in `verso.users.profile.*` and the System settings registry.
+5. QA leftovers: Remove on the plugin detail page with the shared dialog (back to the list after removal), focus moves to the new page heading after Inertia visits to another path (query only visits like live search keep focus), newsletter signup title level h2 by default with h3 and h4 to pick.
+6. `default` and `ashgrove` ship a 1200x900 `screenshot.png` of their home page (Playwright, demo content), so theme verification has no screenshot finding.
+
+Also: `phpunit.xml` sets `memory_limit` to 512M, because the parallel runner ran out of the default 128 MB while loading the suite.
+
+Migration: `2026_11_16_140300_add_author_page_to_users_table` (adds `users.social_links` and a unique `users.slug`, filled from the names of existing users). New env keys: `VERSO_PROFILE_BIO_MAX`, `VERSO_PROFILE_SOCIAL_LINKS_MAX`, `VERSO_PROFILE_AVATAR_MAX_KB`, `VERSO_AUTHOR_BASE`.
+
+Still open:
+
+- The child theme keeps the part style choices as saved settings of the new theme, not in its theme.json. When a part has a non default style and only the base part was edited, the child shows the edited blocks inside that style file, which can differ from the parent.
+- Menus are not copied into a child theme (they are shared by every theme). Draft parts are left out on purpose.
+- The dark mode switch was checked in a real browser on Ashgrove (switch, saved choice, reload without flash); not on old browsers without `light-dark()`, where the CSS fallback is used.
+- Ashgrove post cards still print the author name without a link; only the author box and the default theme meta link to the author page.
+- Screen readers were not used for the new focus behaviour; it is covered by Vitest only.
+
+Checks: 4259 Pest tests, pint, phpstan, types:check, 992 Vitest tests, build and legacy-scan pass.
+
+
+## CSS units (feat/css-units)
+
+Status: done
+
+Done:
+
+- One shared check for every size value: `App\Verso\Core\Css\CssValueParser` in PHP and `resources/js/lib/css-value.ts` in TypeScript, with `tests/Fixtures/css-values.json` (unit lists and 130 cases) read by Pest and Vitest. It knows every CSS length unit (absolute, text relative, screen with `sv*`, `lv*`, `dv*`, container, `%`), angle and time units, the keywords `auto`, `fit-content`, `min-content`, `max-content`, `none`, `normal`, plain numbers where allowed, and custom values made of `calc()`, `clamp()`, `min()`, `max()` and `var(--name)` only (200 characters, 6 levels). `url()`, other functions, words, `;`, `{`, `}` and comments are refused. Values are stored as clean strings; old plain numbers on a length read as pixels.
+- `CssValueRule` per property (units, keywords, unitless, negative, custom). Every size `StyleProperty` (kinds `length`, `angle`, `time`) carries one, from `CssValueRule::forProperty()` or given by the plugin, and sends it in the editor manifest. Line height is now a `length` with plain numbers and `normal`. New core options: height, min width, max height, right, bottom and left.
+- `LengthInput` (`resources/js/components/verso/ui/length-input.tsx`): number field plus a searchable unit picker (common units first, groups, keywords, No unit, Custom), keeps the number when the unit changes, arrow keys step per unit with Shift for ten, Escape reverts, errors after leaving the field with `aria-invalid` and `aria-describedby`. `SearchableSelect` got `triggerClassName` and `showSelectedDescription`.
+- Used in the block Styles panel (entries and Site Editor parts), Site Editor size tokens (global styles), theme customizer `size` fields and the new `length` field type (optional `units`, `keywords`, range), block fields of the new `BlockFieldType::Length`, and the logo height. Customizer whole numbers in the field unit stay numbers, so saved data and theme.json files keep working.
+- Theme limit `editor.units` in theme.json narrows every unit picker; `editor.spacing` now takes any safe size.
+- Docs: "CSS sizes and units" in `EXTENDING.md`, block styles and customizer in `ARCHITECTURE.md`, `editor` key in `THEMES.md`. The builder example plugin adds an angle property (`effects.rotate`).
+- Checked in a browser: Styles panel unit picker, Shift+arrow steps, search by plain name ("dynamic height" picks dvh), clamp() in Custom mode, error on `url(x)`, saved and printed on the public page as `padding-top:12dvh;font-size:clamp(1.5rem, 1rem + 2vw, 3rem);line-height:1.15;letter-spacing:-0.02em`. Customizer has no horizontal scroll at 390 px.
+
+Still open:
+
+- `editor.units` only limits the pickers; the server accepts any allowed unit, so a theme switch never breaks saved content.
+- The column block `width` (whole percent, no editor control) and image width and height (pixel sizes of the file) were left as numbers.
+- Custom values are checked for safety and units, not for type mixing (`calc(1px + 1deg)` in a length with angle units off is refused, but `calc(1px * 1px)` is not).
+- In inspector panels narrower than about 19rem the Styles panel shows one size per row.
+
+## Roles and permissions (feat/roles)
+
+Status: done, except the items under Still open.
+
+Done:
+
+- Capability registry (`App\Verso\Access`): every capability with label, help text, group (Content, Design, Tools, Administration, Settings, plugin name), section and risk. Sources: core enum, seven capabilities per content type (`entries.<type>.create|edit_own|edit_others|publish|delete_own|delete_others|read_private`), plugins (`capabilities` in `verso.json`) and the active theme (`theme.json`). New core capabilities: `read_private_entries`, `edit_others_media`, `edit_site`, `manage_menus`, `list_users`, `create_users`, `edit_users`, `promote_users`, `delete_users`, `manage_roles`, `install_plugins`, `activate_plugins`, `manage_general_settings`, `manage_permalinks`, `manage_editor_settings`, `manage_fields`. Old names still work; umbrellas imply the new ones. Plugins: `forms.manage`, `forms.messages`, `newsletter.manage`, `memberships.manage`, `analytics.view`.
+- Roles: built-in roles (Administrator locked, Editor, Author, Contributor, Subscriber, Shop manager when the Shop is on) and plugin roles can be changed, cloned and reset but not deleted; custom roles can be created, changed, cloned and deleted. Built-in roles store only their changes, so new plugin defaults still arrive.
+- Users have a main role, extra roles and single grants or denies. Administrators keep everything. Nobody gives what they do not have, nobody raises their own access (taking away your own deny counts), the last administrator (main or extra role) stays.
+- Admin: Administration > Users > Roles with the matrix (grouped, searchable, group filter, "only differences", tri-state "select group", sticky header row and first column, unsaved changes bar), a page per role (members, defaults diff, change log, clone, reset, delete, view as), compare view, and a user access page (main role, extra roles, grant or deny per capability with a live preview). The users list shows every role and follows `can`.
+- Enforcement: every admin route has a `can:` middleware (allow list: dashboard, list views, leaving a preview), checked by a test over all routes, also the bundled plugin routes. Policies use the fine capabilities (entries per type, media, users). Nav items, Cmd+K (built from the nav), dashboard stats, panels, notices and slot widgets are filtered by capability, gate ability or closure. Inertia shares `can` and `viewAs`. Entry lists hide unpublished entries of others without `read_private`. Editor tools, field rules and the analytics role filter look at every role of a user; a cloned role gets the editor tools of its source.
+- Audit log: role and access changes (who, when, what) go to the existing `system_config_changes` table and show on the role and user access pages; the System settings log hides them.
+- View as role: administrators preview the admin as a role, read only, with a banner and an exit button.
+- Docs: EXTENDING.md "Capabilities and roles", ARCHITECTURE.md "Roles and capabilities", CONFIGURATION.md (`verso.access.*`, forms and analytics defaults).
+- Tests: 131 Pest tests in `tests/Feature/Access` (registry, roles, permissions, escalation, every route, dashboard and nav per capability, content types, plugin and theme manifests, view as, migration), 54 Vitest tests for the roles UI. Checked with Playwright as admin and editor at 3440, 1440 and 390.
+
+Migration: `2026_11_21_100000_create_roles_tables` (`roles`, `role_user`, `user_capabilities`).
+
+Upgrade checklist:
+
+1. Run `php artisan migrate`. Nothing is copied: `users.role` stays the main role, the new tables start empty, so every user keeps the access they had.
+2. Editors keep forms, newsletter and media of others through the new plugin defaults. Memberships and Analytics stay admin only (`memberships.manage`, `analytics.view`).
+3. Sites that set `FORMS_CAPABILITY` or `ANALYTICS_CAPABILITY` keep their value. `FORMS_MESSAGES_CAPABILITY` (default `forms.messages`) is new.
+4. Custom code that checked `Capability::ManageUsers` or `ManageSettings` directly still works for admins; prefer the fine capabilities (`list_users`, `manage_general_settings` ...).
+5. Code that reads `$user->role` still gets the main role. Use `$user->roleSlugs()`, `hasRole()` or `User::withRole()` to include extra roles.
+
+Still open:
+
+- Strings are plain English, waiting for the i18n pass.
+- The audit lines of a user show old and new roles and overrides as data; a friendlier "what changed" text could be added.
+- Role page members link to their access page even when the viewer may not manage them (the server answers 403).
+- The public REST API is read only and shows published content only, so it needs no capability; there is no authenticated API yet.

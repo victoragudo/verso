@@ -88,7 +88,7 @@ it('lists the parts of a theme and its parents', function () {
     $themes = app(ThemeManager::class);
 
     expect(app(TemplateParts::class)->available($themes->find('harbor-dusk')))->toBe(['footer', 'footer-minimal', 'header'])
-        ->and(app(TemplateParts::class)->available($themes->find('default')))->toBe(['footer', 'header']);
+        ->and(app(TemplateParts::class)->available($themes->find('default')))->toBe(['footer', 'header', 'header-minimal']);
 });
 
 it('lets a child theme of the default theme replace only the header', function () {

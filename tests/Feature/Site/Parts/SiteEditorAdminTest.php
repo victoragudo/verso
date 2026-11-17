@@ -33,7 +33,7 @@ it('lists the parts of the active theme in plain words', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/site-editor/index')
             ->where('theme.name', 'Ashgrove')
-            ->where('parts', fn ($parts) => collect($parts)->pluck('label', 'key')->all() === ['author-box' => 'Author Box', 'footer' => 'Footer', 'footer-four-columns' => 'Footer: Four Columns', 'header' => 'Header', 'header-centered' => 'Header: Centered'])
+            ->where('parts', fn ($parts) => collect($parts)->pluck('label', 'key')->all() === ['author-box' => 'Author Box', 'footer' => 'Footer', 'footer-four-columns' => 'Footer: Four Columns', 'header' => 'Header', 'header-centered' => 'Header: Centered', 'header-minimal' => 'Header: Minimal'])
             ->where('parts.0.status', 'original')
             ->where('parts.1.status', 'unpublished')
             ->where('parts.3.status', 'published')
@@ -225,10 +225,12 @@ it('sends the colors, fonts and other tokens to the styles panel', function () {
         ->get(route('admin.site-editor'))
         ->assertInertia(fn (Assert $page) => $page
             ->where('globalStyles.groups.0.name', 'color')
-            ->where('globalStyles.groups.0.tokens.0', ['id' => 'color.accent', 'kind' => 'color', 'label' => 'Accent', 'help' => 'Links, buttons and category names.', 'default' => '#2e5e4e'])
+            ->where('globalStyles.groups.0.tokens.0', ['id' => 'color.accent', 'kind' => 'color', 'label' => 'Accent', 'help' => 'Links, buttons and category names.', 'default' => '#2e5e4e', 'value' => null])
             ->where('globalStyles.groups.1.name', 'font')
             ->where('globalStyles.values', fn ($values) => $values['color.accent'] === '#2e5e4e')
             ->where('globalStyles.fonts', fn ($fonts) => collect($fonts)->pluck('value')->contains('newsreader'))
+            ->where('globalStyles.groups', fn ($groups) => collect($groups)->firstWhere('name', 'radius')['tokens'][0]['value']['negative'] === false)
+            ->where('globalStyles.units', null)
         );
 });
 

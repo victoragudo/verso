@@ -24,11 +24,11 @@ class MediaPolicy
         return $user->hasCapability(Capability::UploadFiles);
     }
 
-    // Authors may change their own files. Editors and admins may change any file.
+    // Everyone with upload rights may change their own files. "Edit others' media" allows any file.
     public function update(User $user, Media $media): bool
     {
         return $user->hasCapability(Capability::UploadFiles)
-            && ($media->uploaded_by === $user->id || $user->hasCapability(Capability::EditAnyEntry));
+            && ($media->uploaded_by === $user->id || $user->hasCapability(Capability::EditOthersMedia));
     }
 
     public function delete(User $user, Media $media): bool

@@ -3,6 +3,7 @@
 namespace App\Verso\Users\Http\Requests;
 
 use App\Models\User;
+use App\Verso\Access\Rules\AssignableRole;
 use App\Verso\Core\Enums\Role;
 use App\Verso\Core\Support\OptionalRoles;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -16,7 +17,7 @@ class UpdateUserRoleRequest extends FormRequest
     {
         $target = $this->route('user');
 
-        return $target instanceof User && ($this->user()?->can('update', $target) ?? false);
+        return $target instanceof User && ($this->user()?->can('promote', $target) ?? false);
     }
 
     /**
@@ -25,7 +26,7 @@ class UpdateUserRoleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'role' => ['required', Rule::enum(Role::class)->only(app(OptionalRoles::class)->available())],
+            'role' => ['required', Rule::enum(Role::class)->only(app(OptionalRoles::class)->available()), new AssignableRole($this->user())],
         ];
     }
 

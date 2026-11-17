@@ -94,6 +94,10 @@ Recommended modes: folders `0755` (one user) or `0775` (shared group with the we
 | `verso.builder.custom_code.css_max` | `VERSO_CUSTOM_CSS_MAX` | 50000 | characters | 1000..1000000 | security |  |
 | `verso.builder.custom_code.js_max` | `VERSO_CUSTOM_JS_MAX` | 50000 | characters | 1000..1000000 | security |  |
 | `verso.users.invitation_expires_hours` | `VERSO_INVITATION_EXPIRES_HOURS` | 72 | hours | 1..2160 | security | Hours an invitation link stays valid. |
+| `verso.users.profile.bio_max` | `VERSO_PROFILE_BIO_MAX` | 1000 | characters | 50..20000 | security | Longest profile bio. |
+| `verso.users.profile.social_links_max` | `VERSO_PROFILE_SOCIAL_LINKS_MAX` | 8 | items | 1..50 | security | Most social links on one profile. |
+| `verso.users.profile.avatar_max_kb` | `VERSO_PROFILE_AVATAR_MAX_KB` | 4096 | KB | 16.. | uploads | Biggest profile photo upload. |
+| `verso.users.profile.author_base` | `VERSO_AUTHOR_BASE` | author | | | (env only) | First part of the author page URL. |
 | `verso.admin.per_page` | `VERSO_ADMIN_PER_PAGE` | 20 | items | 5..200 | performance | Rows per page in admin lists. |
 | `verso.comments.throttle_attempts` | `VERSO_COMMENTS_THROTTLE_ATTEMPTS` | 5 | requests | 1..1000 | security | Comments a visitor can send per window (see throttle_minutes). |
 | `verso.comments.throttle_minutes` | `VERSO_COMMENTS_THROTTLE_MINUTES` | 1 | minutes | 1..1440 | security | Length of the throttle window, in minutes. |
@@ -117,6 +121,11 @@ Recommended modes: folders `0755` (one user) or `0775` (shared group with the we
 | `verso.extensions.staging_ttl_minutes` | `VERSO_EXTENSIONS_STAGING_TTL` | 60 | minutes | 5..1440 | security | Minutes an uploaded package waits for consent before it is deleted. |
 | `verso.extensions.backups_kept` | `VERSO_EXTENSIONS_BACKUPS_KEPT` | 3 | items | 0..20 | queues | Backups of older versions kept for each plugin or theme. |
 | `verso.extensions.verification.sandbox.timeout` | `VERSO_VERIFY_SANDBOX_TIMEOUT` | 60 | seconds | 10..600 | security | Seconds the sandbox process may run before it is stopped. |
+| `verso.extensions.verification.themes.screenshot_max_kb` | `VERSO_VERIFY_THEME_SCREENSHOT_MAX_KB` | 1024 | KB | 16..20480 | security | Biggest theme screenshot before the theme check reports it. |
+| `verso.extensions.verification.themes.screenshot_max_width` | `VERSO_VERIFY_THEME_SCREENSHOT_MAX_WIDTH` | 2400 | pixels | 320..10000 | security | Widest theme screenshot before the theme check reports it. |
+| `verso.extensions.verification.themes.screenshot_max_height` | `VERSO_VERIFY_THEME_SCREENSHOT_MAX_HEIGHT` | 1800 | pixels | 240..10000 | security | Tallest theme screenshot before the theme check reports it. |
+| `verso.extensions.verification.themes.preview_posts` | `VERSO_VERIFY_THEME_PREVIEW_POSTS` | 6 | items | 1..50 | security | Demo posts written to the sandbox database before a theme renders. |
+| `verso.extensions.verification.themes.preview_max_kb` | `VERSO_VERIFY_THEME_PREVIEW_MAX_KB` | 256 | KB | 0..2048 | security | HTML kept for each rendered preview page in the theme report. |
 | `verso.updates.download_timeout` | `VERSO_UPDATES_DOWNLOAD_TIMEOUT` | 120 | seconds | 10..3600 | queues | Seconds to wait for a package download. |
 | `verso.updates.max_download_kb` | `VERSO_UPDATES_MAX_DOWNLOAD_KB` | 153600 | KB | 10240..2097152 | queues | Biggest package the updater downloads, in kilobytes. |
 | `verso.updates.backups_kept` | `VERSO_UPDATES_BACKUPS_KEPT` | 2 | items | 1..20 | queues | Backups of earlier versions kept on disk. |
@@ -512,6 +521,9 @@ These stay in `config/*.php` with an env override. Most are structural (cache ke
 | `verso.benchmark.cached_budget_ms` | `VERSO_BENCHMARK_CACHED_BUDGET_MS` | 50 | ms | Most milliseconds a page may take with and without the page cache. 0 turns a budget off. |
 | `verso.benchmark.uncached_budget_ms` | `VERSO_BENCHMARK_UNCACHED_BUDGET_MS` | 250 | ms |  |
 | `verso.system.audit_limit` | `VERSO_SYSTEM_AUDIT_LIMIT` | 30 | items | Changes listed in the audit log of System settings. |
+| `verso.access.audit_limit` | `VERSO_ACCESS_AUDIT_LIMIT` | 30 | items | Role and access changes listed on the roles pages. |
+| `verso.access.members_limit` | `VERSO_ACCESS_MEMBERS_LIMIT` | 50 | users | People listed on a role page. |
+| `verso.access.compare_limit` | `VERSO_ACCESS_COMPARE_LIMIT` | 4 | roles | Roles shown side by side on the compare page. |
 | `verso.fields.json_folder` | `VERSO_FIELDS_JSON_FOLDER` | fields |  | Folder inside a theme or plugin with field group JSON files. |
 | `verso.fields.text_max` | `VERSO_FIELDS_TEXT_MAX` | 255 | characters | Longest value of text, email and url fields, in characters (a field can set a lower max). |
 | `verso.fields.textarea_max` | `VERSO_FIELDS_TEXTAREA_MAX` | 20000 | characters | Longest value of textarea and rich text fields, in characters. |
@@ -529,7 +541,8 @@ These stay in `config/*.php` with an env override. Most are structural (cache ke
 | `verso.demo.avatar_size` | `VERSO_DEMO_AVATAR_SIZE` | 320 | pixels | Width and height of the square demo author photos. |
 | `verso.demo.theme` | `VERSO_DEMO_THEME` | ashgrove |  | Theme the demo seeder turns on. The install wizard recommends it too. |
 | `verso.demo.plugins` | `VERSO_DEMO_PLUGINS` | reading-time,forms |  | Plugins the demo seeder turns on (comma separated slugs). |
-| `forms.capability` | `FORMS_CAPABILITY` | edit_any_entry |  | Capability needed to build forms and read submissions. |
+| `forms.capability` | `FORMS_CAPABILITY` | forms.manage |  | Capability needed to build forms. |
+| `forms.messages_capability` | `FORMS_MESSAGES_CAPABILITY` | forms.messages |  | Capability needed to read, export and delete form messages. |
 | `forms.max_options` | `FORMS_MAX_OPTIONS` | 50 | items | Most options one select, radio or checkbox field may have. |
 | `forms.text_max` | `FORMS_TEXT_MAX` | 255 | characters | Longest text accepted by a text field and by a textarea when the form does not set a limit. |
 | `forms.upload_types` | `FORMS_UPLOAD_TYPES` | pdf,jpg,jpeg,png,webp,gif,txt,csv,doc… |  |  |
@@ -586,7 +599,7 @@ These stay in `config/*.php` with an env override. Most are structural (cache ke
 | `shop.stripe.retry_delay` | `SHOP_STRIPE_RETRY_DELAY` | 300 | ms | Milliseconds to wait between tries. |
 | `analytics.enabled` | `ANALYTICS_ENABLED` | true |  | Turn the beacon on public pages on or off. |
 | `analytics.endpoint` | `ANALYTICS_ENDPOINT` | _verso/collect |  | Path that receives the beacon. It must not clash with a page slug. |
-| `analytics.capability` | `ANALYTICS_CAPABILITY` | manage_settings |  | Capability needed to see the stats and change the analytics settings. |
+| `analytics.capability` | `ANALYTICS_CAPABILITY` | analytics.view |  | Capability needed to see the stats. Changing the analytics settings also needs `manage_settings`. |
 | `analytics.breakpoints.tablet` | `ANALYTICS_TABLET_WIDTH` | 768 | pixels | Screen widths (in CSS pixels) where the tablet and desktop buckets start. |
 | `analytics.breakpoints.desktop` | `ANALYTICS_DESKTOP_WIDTH` | 1024 | pixels |  |
 | `analytics.defaults.retention_days` | `ANALYTICS_RETENTION_DAYS` | 30 | days | Default values of the settings shown on the analytics page. |

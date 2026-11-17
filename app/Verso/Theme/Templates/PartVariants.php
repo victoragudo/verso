@@ -17,6 +17,9 @@ class PartVariants
     /** @var array<string, string> styles shown in this request only, for the preview */
     protected array $previews = [];
 
+    /** @var array<string, string> styles the page being shown asks for, like a minimal header on a landing page */
+    protected array $overrides = [];
+
     public function __construct(
         protected ThemeManager $themes,
         protected Settings $settings,
@@ -78,7 +81,7 @@ class PartVariants
             return null;
         }
 
-        $choice = $this->previews[$name] ?? $this->saved($theme)[$name] ?? null;
+        $choice = $this->previews[$name] ?? $this->overrides[$name] ?? $this->saved($theme)[$name] ?? null;
 
         return is_string($choice) && isset($definition['variants'][$choice]) ? $choice : $definition['default'];
     }
@@ -124,6 +127,16 @@ class PartVariants
         $this->settings->set(self::SETTING.$theme->slug, [...$this->saved($theme), $name => $variant]);
 
         return true;
+    }
+
+    /**
+     * Uses these styles for the page shown in this request, like ["header" => "minimal"]. Unknown styles are ignored.
+     *
+     * @param  array<string, string>  $styles
+     */
+    public function override(array $styles): void
+    {
+        $this->overrides = $styles;
     }
 
     // Shows a style in this request only, for the preview.

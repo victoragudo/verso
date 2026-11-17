@@ -7,7 +7,6 @@ use App\Models\User;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
 use App\Verso\Core\Database\TextSearch;
-use App\Verso\Core\Enums\Capability;
 use App\Verso\Media\Http\Presenters\MediaPresenter;
 use App\Verso\Media\Models\Media;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,7 +22,7 @@ class FieldLookupController extends Controller
 
     public function __invoke(Request $request, MediaPresenter $media): JsonResponse
     {
-        Gate::authorize(Capability::EditOwnEntries->value);
+        Gate::authorize('viewAny', Entry::class);
 
         $data = $request->validate([
             'kind' => ['required', Rule::in(self::KINDS)],

@@ -1,32 +1,83 @@
 /* Verso Default theme. Plain CSS, no JavaScript. */
 :root {
-    --bg: #fbfaf7;
-    --surface: #f3f1ec;
-    --text: #23211d;
-    --muted: #6b665c;
-    --border: #e2ded5;
-    --accent: #9a3412;
-    --accent-soft: #fbe9df;
-    --focus: #1d4ed8;
+    --bg-light: #fbfaf7;
+    --bg-dark: #161512;
+    --surface-light: #f3f1ec;
+    --surface-dark: #201e1a;
+    --text-light: #23211d;
+    --text-dark: #ebe7df;
+    --muted-light: #6b665c;
+    --muted-dark: #a8a196;
+    --border-light: #e2ded5;
+    --border-dark: #34312b;
+    --accent-light: #9a3412;
+    --accent-dark: #f2a774;
+    --accent-soft-light: #fbe9df;
+    --accent-soft-dark: #3a2619;
+    --focus-light: #1d4ed8;
+    --focus-dark: #93c5fd;
+
+    --bg: var(--bg-light);
+    --surface: var(--surface-light);
+    --text: var(--text-light);
+    --muted: var(--muted-light);
+    --border: var(--border-light);
+    --accent: var(--accent-light);
+    --accent-soft: var(--accent-soft-light);
+    --focus: var(--focus-light);
+
     --font-text: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif;
     --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
     --measure: 40rem;
     --wide: 62rem;
     --radius: 6px;
-    color-scheme: light dark;
-}
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --bg: #161512;
-        --surface: #201e1a;
-        --text: #ebe7df;
-        --muted: #a8a196;
-        --border: #34312b;
-        --accent: #f2a774;
-        --accent-soft: #3a2619;
-        --focus: #93c5fd;
+    /* Follows the system by default. The dark mode switch block sets the color-scheme meta tag to "light" or "dark". */
+    color-scheme: light dark;
+
+    &:has(> head > meta[name='color-scheme'][content='dark']) {
+        color-scheme: dark;
+    }
+
+    &:has(> head > meta[name='color-scheme'][content='light']) {
+        color-scheme: light;
+    }
+
+    /* Older browsers without light-dark() read the system setting and the switch here. */
+    @media (prefers-color-scheme: dark) {
+        &:not(:has(> head > meta[name='color-scheme'][content='light'])) {
+            --bg: var(--bg-dark);
+            --surface: var(--surface-dark);
+            --text: var(--text-dark);
+            --muted: var(--muted-dark);
+            --border: var(--border-dark);
+            --accent: var(--accent-dark);
+            --accent-soft: var(--accent-soft-dark);
+            --focus: var(--focus-dark);
+        }
+    }
+
+    &:has(> head > meta[name='color-scheme'][content='dark']) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --accent: var(--accent-dark);
+        --accent-soft: var(--accent-soft-dark);
+        --focus: var(--focus-dark);
+    }
+
+    @supports (color: light-dark(white, black)) {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+        --focus: light-dark(var(--focus-light), var(--focus-dark));
     }
 }
 
@@ -233,6 +284,55 @@ h6 {
 .page-intro {
     margin: 0.75rem 0 0;
     color: var(--muted);
+}
+
+/* Author box under an entry and the author page header. */
+.author-box,
+.author-header.has-avatar {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+}
+
+.author-box > div,
+.author-header > div {
+    min-width: 0;
+}
+
+.author-box {
+    max-width: var(--measure);
+    margin-block-start: 2.5rem;
+    padding: 1.25rem;
+    background: var(--surface);
+    border-radius: var(--radius);
+}
+
+.author-avatar {
+    display: block;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.author-name {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-weight: 600;
+}
+
+.author-bio {
+    margin: 0.4rem 0 0;
+    font-size: 1rem;
+}
+
+.author-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-ui);
+    font-size: 0.875rem;
 }
 
 .entry-list {
@@ -927,6 +1027,60 @@ article.entry--wide {
 
 .verso-search button {
     cursor: pointer;
+}
+
+/* Dark mode switch block: shows the action the button will do, moon for dark and sun for light. */
+.verso-scheme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 2.5rem;
+    min-inline-size: 2.5rem;
+    padding: 0.4rem 0.6rem;
+    font: inherit;
+    border: 1px solid var(--part-rule);
+    border-radius: var(--radius, 6px);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.verso-scheme-toggle[hidden] {
+    display: none;
+}
+
+.verso-scheme-toggle__option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.verso-scheme-toggle__to-light {
+    display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .verso-scheme-toggle__to-dark {
+        display: none;
+    }
+
+    :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .verso-scheme-toggle__to-light {
+        display: inline-flex;
+    }
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) .verso-scheme-toggle__to-dark {
+    display: none;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) .verso-scheme-toggle__to-light {
+    display: inline-flex;
+}
+
+@media (forced-colors: active) {
+    .verso-scheme-toggle {
+        border-color: ButtonText;
+    }
 }
 
 .verso-social {

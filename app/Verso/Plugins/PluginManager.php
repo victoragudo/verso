@@ -2,6 +2,7 @@
 
 namespace App\Verso\Plugins;
 
+use App\Verso\Access\Capabilities\ManifestAccess;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Plugins\Admin\PluginNavPlacement;
 use App\Verso\Plugins\Exceptions\PluginCannotBeEnabled;
@@ -147,6 +148,11 @@ class PluginManager
         /** @var PluginServiceProvider $provider */
         $provider = new $class($this->app);
         $provider->setPlugin($plugin);
+
+        // Capabilities and roles from verso.json, so the roles admin lists them and the gate knows them.
+        if ($plugin->manifest !== null) {
+            $this->app->make(ManifestAccess::class)->register('plugin:'.$plugin->slug, $plugin->manifest->name, $plugin->manifest->capabilities, $plugin->manifest->roles);
+        }
 
         $this->app->register($provider);
         $this->registerMigrations($plugin);

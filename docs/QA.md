@@ -53,11 +53,11 @@ Each fix is its own commit with tests where possible.
 
 - The "unlabeled select" hits in the automated scan are Radix hidden native selects (`aria-hidden`, `tabindex=-1`). The visible comboboxes have names. Not a problem.
 - The admin sidebar is wrapped in `aside` (a complementary landmark) and the nav group titles are paragraphs, not labels of their lists. Low priority.
-- Plugin removal uses the browser `confirm()` dialog instead of the design system alert dialog.
+- Fixed on feat/pending: the plugin detail page removes a plugin with the design system dialog (the list page already did).
 - The extensions upload keeps "Check package" disabled until a file is chosen. Validation on submit would be friendlier.
 - The product inventory page puts the status badge inside the `h1`, so its name reads "Handmade Ceramic Coffee Mug published".
-- The newsletter signup block uses an `h3` title wherever it is placed, so the heading outline can skip a level.
-- Inertia page changes do not move focus to the new page heading. Screen reader users hear no page change. This needs care so that search boxes with live filtering keep focus.
+- Fixed on feat/pending: the newsletter signup title is an h2 by default and the editor can pick h3 or h4.
+- Fixed on feat/pending: after an Inertia visit to another path, focus moves to the page heading; visits that only change the query (live search, filters) and open dialogs keep their focus.
 - The checkout country field accepts any two letters (for example `ZZ`). A country list would be safer.
 - Not checked: screen readers (VoiceOver, NVDA), 200% text zoom, Windows forced colors, the Stripe payment path, the AI assistant against the real API, and the WordPress importer with a real WXR file.
 - Local setup note: a fresh worktree needs `php artisan storage:link` (already in the README), or uploaded images answer 403.

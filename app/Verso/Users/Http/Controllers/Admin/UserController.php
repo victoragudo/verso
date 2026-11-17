@@ -4,6 +4,10 @@ namespace App\Verso\Users\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Verso\Access\Http\Presenters\RolePresenter;
+use App\Verso\Access\Roles\RoleDefinition;
+use App\Verso\Access\Roles\Roles;
+use App\Verso\Access\Support\EscalationGuard;
 use App\Verso\Core\Admin\AdminPreferences;
 use App\Verso\Core\Database\TextSearch;
 use App\Verso\Core\Enums\Role;
@@ -27,13 +31,17 @@ use Inertia\Response;
 // Admin page to list, create, change the role of and delete users.
 class UserController extends Controller
 {
-    public function __construct(protected Invitations $invitations) {}
+    public function __construct(
+        protected Invitations $invitations,
+        protected Roles $roles,
+        protected EscalationGuard $guard,
+    ) {}
 
     public function index(Request $request, #[CurrentUser] User $user): Response
     {
         Gate::authorize('viewAny', User::class);
 
-        $role = Role::tryFrom((string) $request->query('role'));
+        $role = $this->roles->exists((string) $request->query('role')) ? (string) $request->query('role') : null;
         $search = trim((string) $request->query('search'));
 
         $users = $this->filtered($role, $search)
@@ -56,10 +64,16 @@ class UserController extends Controller
         return Inertia::render('admin/users/index', [
             'users' => $users,
             'invitations' => $invitations,
-            'filters' => ['role' => $role?->value, 'search' => $search],
+            'filters' => ['role' => $role, 'search' => $search],
             'counts' => $this->roleCounts(),
+            'roleTabs' => $this->roleTabs(),
+            'can' => ['create' => $user->can('create', User::class)],
             'listView' => AdminPreferences::of($user)->listViewProps('users'),
-            'roles' => array_map(fn (Role $role): array => ['value' => $role->value, 'label' => $role->label()], app(OptionalRoles::class)->available()),
+            // Main roles this user may give (never more than they have themselves).
+            'roles' => array_values(array_map(
+                fn (Role $role): array => ['value' => $role->value, 'label' => $this->roles->find($role->value)->name ?? $role->label()],
+                array_filter(app(OptionalRoles::class)->available(), fn (Role $role): bool => $this->guard->canAssignRole($user, $role->value)),
+            )),
             'reassignOptions' => User::query()
                 ->where('role', '!=', Role::Subscriber)
                 ->orderBy('name')
@@ -80,7 +94,7 @@ class UserController extends Controller
 
     public function updateRole(UpdateUserRoleRequest $request, ChangeUserRole $changeUserRole, User $user): RedirectResponse
     {
-        $changeUserRole->handle($user, $request->role());
+        $changeUserRole->handle($user, $request->role(), $request->user());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "{$user->name} is now {$user->role->label()}."]);
 
@@ -101,12 +115,12 @@ class UserController extends Controller
      *
      * @return Builder<User>
      */
-    protected function filtered(?Role $role, string $search): Builder
+    protected function filtered(?string $role, string $search): Builder
     {
         return User::query()
             ->select('users.*')
             ->selectSub(DB::table('entries')->selectRaw('count(*)')->whereColumn('entries.author_id', 'users.id'), 'entries_count')
-            ->when($role !== null, fn (Builder $query) => $query->where('role', $role))
+            ->when($role !== null, fn (Builder $query) => $query->withRole((string) $role))
             ->when($search !== '', fn (Builder $query) => TextSearch::apply($query, ['name', 'email'], $search));
     }
 
@@ -120,7 +134,13 @@ class UserController extends Controller
             'name' => $row->name,
             'email' => $row->email,
             'role' => $row->role->value,
-            'role_label' => $row->role->label(),
+            'role_label' => $this->roles->find($row->role->value)->name ?? $row->role->label(),
+            // Main role first, then extra roles.
+            'roles' => array_map(fn (string $slug): array => ['slug' => $slug, 'name' => $this->roles->find($slug)->name ?? $slug], $row->roleSlugs()),
+            'can' => [
+                'promote' => $viewer->can('promote', $row),
+                'delete' => $viewer->can('delete', $row),
+            ],
             'invited' => $this->invitations->isPending($row),
             'entries_count' => (int) $row->getAttribute('entries_count'),
             'created_at' => $row->created_at?->toIso8601String(),
@@ -137,18 +157,28 @@ class UserController extends Controller
      */
     protected function roleCounts(): array
     {
-        $counts = User::query()
-            ->toBase()
-            ->select('role', DB::raw('count(*) as aggregate'))
-            ->groupBy('role')
-            ->pluck('aggregate', 'role');
+        $counts = app(RolePresenter::class)->userCounts();
+        $result = ['all' => User::query()->count()];
 
-        $result = ['all' => (int) $counts->sum()];
-
-        foreach (app(OptionalRoles::class)->available() as $role) {
-            $result[$role->value] = (int) ($counts[$role->value] ?? 0);
+        foreach ($this->roles->slugs() as $slug) {
+            $result[$slug] = $counts[$slug] ?? 0;
         }
 
         return $result;
+    }
+
+    /**
+     * Filter tabs: built-in roles always, other roles once someone has them.
+     *
+     * @return list<array{value: string, label: string}>
+     */
+    protected function roleTabs(): array
+    {
+        $counts = app(RolePresenter::class)->userCounts();
+
+        return array_values(array_map(
+            fn (RoleDefinition $role): array => ['value' => $role->slug, 'label' => $role->name],
+            array_filter($this->roles->all(), fn (RoleDefinition $role): bool => Role::tryFrom($role->slug) !== null || ($counts[$role->slug] ?? 0) > 0),
+        ));
     }
 }

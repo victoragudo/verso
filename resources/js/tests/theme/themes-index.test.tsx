@@ -25,6 +25,7 @@ const base: ThemeInfo = {
     templates: 1,
     patterns: 3,
     parts: 2,
+    risk: null,
 };
 
 const themes: ThemeInfo[] = [
@@ -125,5 +126,26 @@ describe('Themes page', () => {
             {},
             { preserveScroll: true },
         );
+    });
+
+    it('shows the risk of checked themes and links each theme to its details', () => {
+        render(
+            <ThemesIndex
+                themes={[{ ...base, risk: 'medium' }, themes[0]]}
+                pageCache={{ enabled: true, ttl: 3600 }}
+            />,
+        );
+
+        const checked = card('Verso Default');
+        const unchecked = card('Harbor Dusk');
+
+        expect(within(checked).getByText('Medium risk')).toBeInTheDocument();
+        expect(
+            within(checked).getByRole('link', { name: 'Details' }),
+        ).toHaveAttribute('href', '/admin/themes/default');
+        expect(within(unchecked).queryByText(/risk$/)).toBeNull();
+        expect(
+            within(unchecked).getByRole('link', { name: 'Check' }),
+        ).toHaveAttribute('href', '/admin/themes/harbor-dusk');
     });
 });

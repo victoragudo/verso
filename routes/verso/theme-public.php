@@ -1,5 +1,6 @@
 <?php
 
+use App\Verso\Theme\Http\Controllers\AuthorController;
 use App\Verso\Theme\Http\Controllers\FeedController;
 use App\Verso\Theme\Http\Controllers\HomeController;
 use App\Verso\Theme\Http\Controllers\PublicPathController;
@@ -13,6 +14,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 Route::get('search', SearchController::class)->name('theme.search');
 Route::get('feed', FeedController::class)->name('theme.feed');
+Route::get(trim((string) config('verso.users.profile.author_base'), '/').'/{author}', AuthorController::class)
+    ->where('author', '[a-z0-9-]+')
+    ->name('theme.author');
 
 Route::get('{path}', PublicPathController::class)
     ->where('path', '.+')

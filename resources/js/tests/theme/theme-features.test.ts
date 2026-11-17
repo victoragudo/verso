@@ -17,6 +17,7 @@ const harbor: ThemeInfo = {
     templates: 0,
     patterns: 0,
     parts: 0,
+    risk: null,
 };
 
 describe('themeFeatures', () => {

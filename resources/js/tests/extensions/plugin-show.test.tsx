@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import PluginShow from '@/pages/admin/plugins/show';
 import { router } from '@/tests/mocks/inertia';
+import { remove } from '@/routes/admin/extensions';
 import { disable, verify } from '@/routes/admin/plugins';
 import type { PluginDetail } from '@/types';
 import { capabilityLabels, verificationReport } from './fixtures';
@@ -29,6 +30,7 @@ const plugin: PluginDetail = {
 describe('PluginShow', () => {
     beforeEach(() => {
         vi.mocked(router.post).mockReset();
+        vi.mocked(router.delete).mockReset();
     });
 
     it('offers to run the checks when the plugin was never checked', async () => {
@@ -98,5 +100,49 @@ describe('PluginShow', () => {
             {},
             { preserveScroll: true },
         );
+    });
+
+    it('removes the plugin with the design system dialog, not the browser confirm', async () => {
+        const confirmSpy = vi.spyOn(window, 'confirm');
+        render(
+            <PluginShow
+                plugin={plugin}
+                verification={null}
+                capabilities={capabilityLabels}
+                versoVersion="0.1.0"
+            />,
+        );
+
+        await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
+
+        expect(screen.getByRole('dialog')).toHaveTextContent(
+            'Remove Harbor Tides?',
+        );
+
+        await userEvent.click(
+            screen.getByRole('button', { name: 'Remove, keep data' }),
+        );
+
+        expect(confirmSpy).not.toHaveBeenCalled();
+        expect(router.delete).toHaveBeenCalledWith(
+            remove.url({ kind: 'plugin', slug: 'harbor-tides' }),
+            expect.objectContaining({ data: { delete_data: false } }),
+        );
+        confirmSpy.mockRestore();
+    });
+
+    it('hides Remove when the plugin cannot be removed', () => {
+        render(
+            <PluginShow
+                plugin={{ ...plugin, removable: false }}
+                verification={null}
+                capabilities={capabilityLabels}
+                versoVersion="0.1.0"
+            />,
+        );
+
+        expect(
+            screen.queryByRole('button', { name: 'Remove' }),
+        ).not.toBeInTheDocument();
     });
 });

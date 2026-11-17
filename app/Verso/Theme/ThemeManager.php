@@ -44,6 +44,16 @@ class ThemeManager
         protected ?ManifestCache $manifests = null,
     ) {}
 
+    // Full path of the themes folder from config. Relative paths start at the project root.
+    public static function configuredPath(): string
+    {
+        $path = (string) config('verso.themes.path');
+
+        return str_starts_with($path, '/') || str_starts_with($path, '\\') || preg_match('#^[A-Za-z]:[\\\\/]#', $path) === 1
+            ? rtrim($path, '/\\')
+            : base_path($path);
+    }
+
     /**
      * Every valid theme, sorted by name. Folders without a valid theme.json are skipped.
      *

@@ -2,7 +2,7 @@
 
 namespace App\Verso\Core\Enums;
 
-// A single permission a user can have through their role.
+// A core permission a user can have through their roles. Plugins and content types add more as plain strings.
 enum Capability: string
 {
     case ManageSettings = 'manage_settings';
@@ -23,6 +23,22 @@ enum Capability: string
     case ManageUpdates = 'manage_updates';
     case ViewAdminBar = 'view_admin_bar';
     case ManageSystem = 'manage_system';
+    case ReadPrivateEntries = 'read_private_entries';
+    case EditOthersMedia = 'edit_others_media';
+    case EditSite = 'edit_site';
+    case ManageMenus = 'manage_menus';
+    case ListUsers = 'list_users';
+    case CreateUsers = 'create_users';
+    case EditUsers = 'edit_users';
+    case PromoteUsers = 'promote_users';
+    case DeleteUsers = 'delete_users';
+    case ManageRoles = 'manage_roles';
+    case InstallPlugins = 'install_plugins';
+    case ActivatePlugins = 'activate_plugins';
+    case ManageGeneralSettings = 'manage_general_settings';
+    case ManagePermalinks = 'manage_permalinks';
+    case ManageEditorSettings = 'manage_editor_settings';
+    case ManageFields = 'manage_fields';
 
     // A short name for people, like "Manage settings".
     public function label(): string

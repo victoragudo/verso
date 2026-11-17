@@ -2,6 +2,7 @@
 
 namespace App\Verso\Theme\Support;
 
+use App\Models\User;
 use App\Verso\Content\ContentType;
 use App\Verso\Content\Models\Term;
 use App\Verso\Content\Taxonomy;
@@ -16,7 +17,13 @@ final readonly class ArchiveContext
         public ?Taxonomy $taxonomy = null,
         public ?Term $term = null,
         public ?string $search = null,
+        public ?User $author = null,
     ) {}
+
+    public static function author(User $author, ?ContentType $contentType = null): self
+    {
+        return new self(ArchiveKind::Author, contentType: $contentType, author: $author);
+    }
 
     public static function home(?ContentType $contentType = null): self
     {

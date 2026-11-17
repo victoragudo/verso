@@ -2,9 +2,9 @@
 
 namespace App\Verso\Editor\Http\Requests;
 
+use App\Verso\Access\Roles\Roles;
 use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Core\Enums\Capability;
-use App\Verso\Core\Enums\Role;
 use App\Verso\Editor\BlockRegistry;
 use App\Verso\Editor\Builder\EditorFeatureRegistry;
 use Illuminate\Foundation\Http\FormRequest;
@@ -15,7 +15,7 @@ class EditorSettingsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can(Capability::ManageSettings->value) ?? false;
+        return $this->user()?->can(Capability::ManageEditorSettings->value) ?? false;
     }
 
     /** @return array<string, mixed> */
@@ -27,7 +27,7 @@ class EditorSettingsRequest extends FormRequest
             'features' => ['required', 'array:'.implode(',', app(EditorFeatureRegistry::class)->keys())],
             'features.*' => ['array:roles,types'],
             'features.*.roles' => ['present', 'array'],
-            'features.*.roles.*' => [Rule::enum(Role::class)],
+            'features.*.roles.*' => [Rule::in(app(Roles::class)->slugs())],
             'features.*.types' => ['nullable', 'array'],
             'features.*.types.*' => [Rule::in($types)],
             'blocks' => ['present', 'array:'.implode(',', $types)],

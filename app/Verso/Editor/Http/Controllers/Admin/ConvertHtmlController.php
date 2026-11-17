@@ -4,7 +4,7 @@ namespace App\Verso\Editor\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Verso\Core\Enums\Capability;
+use App\Verso\Content\Models\Entry;
 use App\Verso\Editor\Builder\EditorAccess;
 use App\Verso\Importer\Content\ContentConverter;
 use App\Verso\Importer\Content\MediaMap;
@@ -21,7 +21,7 @@ class ConvertHtmlController extends Controller
         $user = $request->user();
 
         abort_unless(
-            $user instanceof User && $user->hasCapability(Capability::EditOwnEntries) && $access->enabled('code_editor', $user),
+            $user instanceof User && $user->can('viewAny', Entry::class) && $access->enabled('code_editor', $user),
             403,
         );
 

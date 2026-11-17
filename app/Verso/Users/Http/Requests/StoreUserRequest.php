@@ -4,6 +4,7 @@ namespace App\Verso\Users\Http\Requests;
 
 use App\Concerns\PasswordValidationRules;
 use App\Models\User;
+use App\Verso\Access\Rules\AssignableRole;
 use App\Verso\Core\Enums\Role;
 use App\Verso\Core\Support\OptionalRoles;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -28,7 +29,7 @@ class StoreUserRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)],
-            'role' => ['required', Rule::enum(Role::class)->only(app(OptionalRoles::class)->available())],
+            'role' => ['required', Rule::enum(Role::class)->only(app(OptionalRoles::class)->available()), new AssignableRole($this->user())],
             'password' => $this->passwordRules(),
         ];
     }

@@ -14,6 +14,7 @@ use App\Verso\Fields\Support\EntryFieldsForm;
 use App\Verso\Fields\Values\FieldValidation;
 use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
 use App\Verso\Theme\Templates\PageTemplates;
+use App\Verso\Theme\Templates\TemplatePartChoices;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -25,12 +26,20 @@ class EntryRequest extends FormRequest
 {
     protected ?FieldValidation $fieldValidation = null;
 
+    // The content type of the route, like "post".
+    protected function contentTypeName(): ?string
+    {
+        $type = $this->route('contentType');
+
+        return $type instanceof ContentType ? $type->name : (is_string($type) ? $type : null);
+    }
+
     public function authorize(): bool
     {
         $entry = $this->entry();
 
         return $entry === null
-            ? $this->user()?->can('create', Entry::class) ?? false
+            ? $this->user()?->can('create', [Entry::class, $this->contentTypeName()]) ?? false
             : $this->user()?->can('update', $entry) ?? false;
     }
 
@@ -58,6 +67,7 @@ class EntryRequest extends FormRequest
             'terms.*.*' => ['integer', Rule::exists(Term::class, 'id')],
             ...app(EntryPanelRegistry::class)->rules($type->name),
             ...app(PageTemplates::class)->rules($type->name, $this->entry()),
+            ...app(TemplatePartChoices::class)->rules($this->entry()),
         ];
     }
 
@@ -110,7 +120,7 @@ class EntryRequest extends FormRequest
         /** @var User|null $user */
         $user = $this->user();
         $entry = $this->entry();
-        $canPublish = $user !== null && ($entry === null ? $user->can('publish', Entry::class) : $user->can('publish', $entry));
+        $canPublish = $user !== null && ($entry === null ? $user->can('publish', [Entry::class, $this->contentTypeName()]) : $user->can('publish', $entry));
 
         return $canPublish ? EntryStatus::editable() : [EntryStatus::Draft];
     }

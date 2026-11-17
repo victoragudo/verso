@@ -10,6 +10,26 @@
         "edit_any_entry",
         "manage_settings"
     ],
+    "capabilities": [
+        {
+            "key": "forms.manage",
+            "label": "Build forms",
+            "description": "Create, change and delete forms.",
+            "risk": "medium",
+            "roles": [
+                "editor"
+            ]
+        },
+        {
+            "key": "forms.messages",
+            "label": "Read form messages",
+            "description": "Read, export and delete the messages people send. They hold personal data.",
+            "risk": "high",
+            "roles": [
+                "editor"
+            ]
+        }
+    ],
     "network": [
         "challenges.cloudflare.com",
         "js.hcaptcha.com",

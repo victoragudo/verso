@@ -1,5 +1,6 @@
 <?php
 
+use App\Verso\Core\Enums\Capability;
 use Illuminate\Support\Facades\Route;
 use Verso\Plugins\Shop\Http\Controllers\Admin\OrderController;
 use Verso\Plugins\Shop\Http\Controllers\Admin\ProductController;
@@ -7,7 +8,7 @@ use Verso\Plugins\Shop\Http\Controllers\Admin\SettingsController;
 
 // Shop admin pages, under /admin/shop.
 
-Route::prefix('shop')->name('shop.')->group(function () {
+Route::prefix('shop')->name('shop.')->middleware('can:'.Capability::ManageShop->value)->group(function () {
     Route::get('products', [ProductController::class, 'index'])->name('products.index');
     Route::get('products/{entry}/edit', [ProductController::class, 'edit'])->name('products.edit');
     Route::put('products/{entry}', [ProductController::class, 'update'])->name('products.update');

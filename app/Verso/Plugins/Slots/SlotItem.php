@@ -3,6 +3,7 @@
 namespace App\Verso\Plugins\Slots;
 
 use App\Models\User;
+use App\Verso\Access\Support\Ability;
 use App\Verso\Core\Enums\Capability;
 use Closure;
 use Illuminate\Http\Request;
@@ -18,14 +19,14 @@ final readonly class SlotItem
         public string $key,
         public string $component,
         public ?string $label = null,
-        public ?Capability $capability = null,
+        public Capability|string|Closure|null $capability = null,
         public int $order = 100,
         public array|Closure $props = [],
     ) {}
 
     public function visibleTo(?User $user): bool
     {
-        return $user !== null && ($this->capability === null || $user->hasCapability($this->capability));
+        return $user !== null && Ability::allows($user, $this->capability);
     }
 
     /**

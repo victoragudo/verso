@@ -3,6 +3,7 @@
 namespace App\Verso\Extensions\Models;
 
 use App\Models\User;
+use App\Verso\Extensions\Enums\ExtensionKind;
 use App\Verso\Extensions\Verification\Enums\RiskLevel;
 use App\Verso\Extensions\Verification\Finding;
 use App\Verso\Extensions\Verification\VerificationReport;
@@ -12,9 +13,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * A stored verification report of one plugin version.
+ * A stored verification report of one plugin or theme version.
  *
  * @property int $id
+ * @property ExtensionKind $kind
  * @property string $slug
  * @property string $version
  * @property string $source
@@ -42,12 +44,16 @@ class PluginVerification extends Model
     /** @var list<string> */
     protected $guarded = ['id'];
 
+    /** @var array<string, mixed> */
+    protected $attributes = ['kind' => 'plugin'];
+
     /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
+            'kind' => ExtensionKind::class,
             'risk' => RiskLevel::class,
             'score' => 'integer',
             'findings' => 'array',
@@ -56,10 +62,14 @@ class PluginVerification extends Model
         ];
     }
 
-    // Store a report, then delete the oldest reports of the plugin beyond the configured limit.
-    public static function record(VerificationReport $report, string $source, ?string $sha256 = null, ?string $token = null, ?int $userId = null): self
+    // Details key that lists the rules which stop the install, whatever the risk.
+    public const BLOCKING = 'blocking';
+
+    // Store a report, then delete the oldest reports of the plugin or theme beyond the configured limit.
+    public static function record(VerificationReport $report, string $source, ?string $sha256 = null, ?string $token = null, ?int $userId = null, ExtensionKind $kind = ExtensionKind::Plugin): self
     {
         $verification = self::query()->create([
+            'kind' => $kind,
             'slug' => $report->slug,
             'version' => $report->version,
             'source' => $source,
@@ -72,17 +82,17 @@ class PluginVerification extends Model
             'user_id' => $userId,
         ]);
 
-        self::prune($report->slug);
+        self::prune($report->slug, $kind);
 
         return $verification;
     }
 
-    // Keep the newest reports of a plugin and the report of the installed version.
-    public static function prune(string $slug): void
+    // Keep the newest reports of a plugin or theme and the report of the installed version.
+    public static function prune(string $slug, ExtensionKind $kind = ExtensionKind::Plugin): void
     {
         $keep = max(1, (int) config('verso.extensions.verification.reports_kept'));
 
-        $ids = self::query()->where('slug', $slug)->whereNull('installed_at')->orderByDesc('id')->pluck('id')->all();
+        $ids = self::query()->where('kind', $kind)->where('slug', $slug)->whereNull('installed_at')->orderByDesc('id')->pluck('id')->all();
 
         self::query()->whereIn('id', array_slice($ids, $keep))->delete();
     }
@@ -93,10 +103,24 @@ class PluginVerification extends Model
         return self::query()->where('staging_token', $token)->where('sha256', $sha256)->latest('id')->first();
     }
 
-    // The newest report of an installed plugin.
-    public static function latestFor(string $slug): ?self
+    // The newest report of an installed plugin or theme.
+    public static function latestFor(string $slug, ExtensionKind $kind = ExtensionKind::Plugin): ?self
     {
-        return self::query()->where('slug', $slug)->latest('id')->first();
+        return self::query()->where('kind', $kind)->where('slug', $slug)->latest('id')->first();
+    }
+
+    /**
+     * Risk level of the newest report of each plugin or theme, by slug.
+     *
+     * @return array<string, string>
+     */
+    public static function latestRisks(ExtensionKind $kind = ExtensionKind::Plugin): array
+    {
+        return self::query()
+            ->whereIn('id', self::query()->selectRaw('max(id)')->where('kind', $kind)->groupBy('slug'))
+            ->get(['slug', 'risk'])
+            ->mapWithKeys(fn (self $verification): array => [$verification->slug => $verification->risk->value])
+            ->all();
     }
 
     /**
@@ -112,24 +136,41 @@ class PluginVerification extends Model
         return $this->risk === RiskLevel::High;
     }
 
-    // Why this plugin cannot be installed yet, or null. High risk needs the slug typed again, or is blocked.
+    /**
+     * Rules found in this report that stop the install, like missing theme views or a broken render.
+     *
+     * @return list<string>
+     */
+    public function blockingRules(): array
+    {
+        return array_values(array_map(strval(...), (array) ($this->details[self::BLOCKING] ?? [])));
+    }
+
+    // Why this plugin or theme cannot be installed yet, or null. High risk needs the slug typed again, or is blocked.
+    // The "block high risk" setting only covers plugins, because themes cannot run code outside their views.
     public function installProblem(?string $typedSlug, bool $blockHighRisk): ?string
     {
+        $noun = $this->kind === ExtensionKind::Theme ? 'theme' : 'plugin';
+
+        if ($this->blockingRules() !== []) {
+            return "This {$noun} cannot be installed: ".implode(', ', $this->blockingRules()).'. Fix the findings and upload it again.';
+        }
+
         if (! $this->isHighRisk()) {
             return null;
         }
 
-        if ($blockHighRisk) {
+        if ($blockHighRisk && $this->kind === ExtensionKind::Plugin) {
             return 'This plugin is high risk, and this site blocks high risk plugins.';
         }
 
-        return trim((string) $typedSlug) === $this->slug ? null : "This plugin is high risk. Type \"{$this->slug}\" to confirm the install.";
+        return trim((string) $typedSlug) === $this->slug ? null : "This {$noun} is high risk. Type \"{$this->slug}\" to confirm the install.";
     }
 
     // Mark this report as the one of the installed version.
     public function markInstalled(): void
     {
-        self::query()->where('slug', $this->slug)->whereKeyNot($this->id)->update(['installed_at' => null]);
+        self::query()->where('kind', $this->kind)->where('slug', $this->slug)->whereKeyNot($this->id)->update(['installed_at' => null]);
         $this->forceFill(['installed_at' => now(), 'staging_token' => null])->save();
     }
 
@@ -158,6 +199,8 @@ class PluginVerification extends Model
         return [
             ...$this->report()->toArray(),
             'id' => $this->id,
+            'kind' => $this->kind->value,
+            'blocking' => $this->blockingRules(),
             'source' => $this->source,
             'checkedAt' => $this->created_at?->toIso8601String(),
             'installedAt' => $this->installed_at?->toIso8601String(),

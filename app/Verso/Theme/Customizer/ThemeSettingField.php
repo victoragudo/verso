@@ -2,7 +2,11 @@
 
 namespace App\Verso\Theme\Customizer;
 
+use App\Verso\Core\Css\CssUnits;
+use App\Verso\Core\Css\CssValueParser;
+use App\Verso\Core\Css\CssValueRule;
 use App\Verso\Media\Models\Media;
+use Closure;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
 
@@ -16,11 +20,10 @@ final readonly class ThemeSettingField
 
     protected const COLOR_PATTERN = '/^#[0-9a-f]{6}$/i';
 
-    // Units a size field may use.
-    protected const UNITS = ['px', 'rem', 'em', '%', 'ch'];
-
     /**
      * @param  list<string>  $options  font keys the field offers
+     * @param  list<string>  $units  units a size or length field offers, every length unit when empty
+     * @param  list<string>  $keywords  keywords a size or length field offers, like "none"
      */
     public function __construct(
         public string $key,
@@ -34,6 +37,8 @@ final readonly class ThemeSettingField
         public int $max = 0,
         public string $unit = '',
         public int $maxLength = 0,
+        public array $units = [],
+        public array $keywords = [],
     ) {}
 
     /**
@@ -49,7 +54,7 @@ final readonly class ThemeSettingField
         }
 
         $type = ThemeSettingType::tryFrom((string) ($data['type'] ?? ''))
-            ?? throw new InvalidArgumentException("The setting \"{$key}\" has an unknown type. Use color, font, media, size, text or toggle.");
+            ?? throw new InvalidArgumentException("The setting \"{$key}\" has an unknown type. Use color, font, length, media, size, text or toggle.");
 
         $css = $data['css'] ?? null;
 
@@ -67,10 +72,25 @@ final readonly class ThemeSettingField
             throw new InvalidArgumentException("The setting \"{$key}\" offers fonts that are not in the safe font list.");
         }
 
-        $unit = (string) ($data['unit'] ?? 'px');
+        $sized = in_array($type, [ThemeSettingType::Size, ThemeSettingType::Length], true);
+        $unit = CssUnits::canonical((string) ($data['unit'] ?? 'px')) ?? '';
+        $units = array_map(strval(...), (array) ($data['units'] ?? []));
+        $keywords = array_map(strval(...), (array) ($data['keywords'] ?? []));
 
-        if ($type === ThemeSettingType::Size && ! in_array($unit, self::UNITS, true)) {
-            throw new InvalidArgumentException("The setting \"{$key}\" has an unknown unit. Use ".implode(', ', self::UNITS).'.');
+        if ($sized && ! in_array($unit, CssUnits::lengths(), true)) {
+            throw new InvalidArgumentException("The setting \"{$key}\" has an unknown unit. Use a CSS length unit like px, rem or %.");
+        }
+
+        if ($sized && array_diff($units, CssUnits::lengths()) !== []) {
+            throw new InvalidArgumentException("The setting \"{$key}\" lists units that are not CSS length units.");
+        }
+
+        if ($sized && $units !== [] && ! in_array($unit, $units, true)) {
+            throw new InvalidArgumentException("The setting \"{$key}\" must list its own unit in \"units\".");
+        }
+
+        if ($sized && array_diff($keywords, CssUnits::KEYWORDS) !== []) {
+            throw new InvalidArgumentException("The setting \"{$key}\" has keywords that are not allowed. Use ".implode(', ', CssUnits::KEYWORDS).'.');
         }
 
         $field = new self(
@@ -83,11 +103,13 @@ final readonly class ThemeSettingField
             options: $options,
             min: (int) ($data['min'] ?? 0),
             max: (int) ($data['max'] ?? 0),
-            unit: $type === ThemeSettingType::Size ? $unit : '',
+            unit: $sized ? $unit : '',
             maxLength: $type === ThemeSettingType::Text ? min($textMax, max(1, (int) ($data['max_length'] ?? $textMax))) : 0,
+            units: $sized ? array_values(array_intersect(CssUnits::lengths(), $units)) : [],
+            keywords: $sized ? array_values(array_intersect(CssUnits::KEYWORDS, $keywords)) : [],
         );
 
-        if ($type === ThemeSettingType::Size && $field->min >= $field->max) {
+        if (($type === ThemeSettingType::Size || ($type === ThemeSettingType::Length && $field->max !== 0)) && $field->min >= $field->max) {
             throw new InvalidArgumentException("The setting \"{$key}\" needs a min lower than its max.");
         }
 
@@ -109,7 +131,13 @@ final readonly class ThemeSettingField
             ThemeSettingType::Color => ['nullable', 'string', 'regex:'.self::COLOR_PATTERN],
             ThemeSettingType::Font => ['nullable', 'string', Rule::in($this->options)],
             ThemeSettingType::Media => ['nullable', 'integer', Rule::exists('media', 'id')],
-            ThemeSettingType::Size => ['nullable', 'integer', 'min:'.$this->min, 'max:'.$this->max],
+            ThemeSettingType::Size, ThemeSettingType::Length => ['nullable', function (string $attribute, mixed $value, Closure $fail): void {
+                if (! $this->accepts($this->cast($value))) {
+                    $fail($this->range() !== null
+                        ? "Use a size from {$this->min}{$this->unit} to {$this->max}{$this->unit}, or another CSS unit."
+                        : 'Use a CSS size like 16px, 1.5rem, 50% or clamp(1rem, 2vw, 2rem).');
+                }
+            }],
             ThemeSettingType::Text => ['nullable', 'string', 'max:'.$this->maxLength],
             ThemeSettingType::Toggle => ['nullable', 'boolean'],
         };
@@ -122,21 +150,38 @@ final readonly class ThemeSettingField
             ThemeSettingType::Color => is_string($value) && preg_match(self::COLOR_PATTERN, $value) === 1,
             ThemeSettingType::Font => is_string($value) && in_array($value, $this->options, true),
             ThemeSettingType::Media => is_int($value) && $value > 0,
-            ThemeSettingType::Size => is_int($value) && $value >= $this->min && $value <= $this->max,
+            ThemeSettingType::Size, ThemeSettingType::Length => $this->acceptsLength($value),
             ThemeSettingType::Text => is_string($value) && mb_strlen($value) <= $this->maxLength,
             ThemeSettingType::Toggle => is_bool($value),
         };
     }
 
-    // Turn a form value into the stored type, like "70" into 70.
+    // True for size and length fields, which take any CSS size.
+    public function isLength(): bool
+    {
+        return $this->type === ThemeSettingType::Size || $this->type === ThemeSettingType::Length;
+    }
+
+    // Units, keywords and numbers a size or length field accepts.
+    public function rule(): CssValueRule
+    {
+        return new CssValueRule(units: $this->units === [] ? null : $this->units, keywords: $this->keywords, negative: $this->min < 0);
+    }
+
+    // Turn a form value into the stored type, like "70" into 70. Sizes in the unit of the field stay whole numbers
+    // like before; other sizes are kept as clean CSS text, like "1100px" or "clamp(40rem, 80vw, 72rem)".
     public function cast(mixed $value): mixed
     {
         if ($value === null || $value === '') {
             return null;
         }
 
+        if ($this->isLength()) {
+            return $this->castLength($value);
+        }
+
         return match ($this->type) {
-            ThemeSettingType::Media, ThemeSettingType::Size => is_numeric($value) ? (int) $value : $value,
+            ThemeSettingType::Media => is_numeric($value) ? (int) $value : $value,
             ThemeSettingType::Color => is_string($value) ? strtolower($value) : $value,
             ThemeSettingType::Toggle => filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? $value,
             default => $value,
@@ -157,9 +202,50 @@ final readonly class ThemeSettingField
         return match ($this->type) {
             ThemeSettingType::Color => strtolower((string) $value),
             ThemeSettingType::Font => $fontStacks[(string) $value] ?? null,
-            ThemeSettingType::Size => ((int) $value).$this->unit,
+            ThemeSettingType::Size, ThemeSettingType::Length => is_int($value) ? $value.$this->unit : (new CssValueParser)->normalize($value, $this->rule()),
             default => null,
         };
+    }
+
+    /** @return array{0: int, 1: int}|null the range in the unit of the field, null when the field has none */
+    public function range(): ?array
+    {
+        return $this->max > $this->min ? [$this->min, $this->max] : null;
+    }
+
+    protected function castLength(mixed $value): mixed
+    {
+        if (is_int($value) || (is_string($value) && preg_match('/^-?\d{1,6}$/', trim($value)) === 1)) {
+            return (int) $value;
+        }
+
+        $css = is_numeric($value) ? (new CssValueParser)->normalize($value.$this->unit, $this->rule()) : (new CssValueParser)->normalize($value, $this->rule());
+
+        if ($css === null) {
+            return $value;
+        }
+
+        return preg_match('/^(-?\d{1,6})'.preg_quote($this->unit, '/').'$/', $css, $match) === 1 ? (int) $match[1] : $css;
+    }
+
+    // A whole number in the unit of the field must be inside the range. Other units and custom values cannot be compared.
+    protected function acceptsLength(mixed $value): bool
+    {
+        $range = $this->range();
+
+        if (is_int($value)) {
+            return $range === null || ($value >= $range[0] && $value <= $range[1]);
+        }
+
+        if (! is_string($value) || (new CssValueParser)->normalize($value, $this->rule()) !== $value) {
+            return false;
+        }
+
+        if ($range !== null && preg_match('/^(-?[\d.]+)'.preg_quote($this->unit, '/').'$/', $value, $match) === 1) {
+            return (float) $match[1] >= $range[0] && (float) $match[1] <= $range[1];
+        }
+
+        return true;
     }
 
     // True when the value points at an existing media item.
@@ -186,6 +272,7 @@ final readonly class ThemeSettingField
             'max' => $this->max,
             'unit' => $this->unit,
             'maxLength' => $this->maxLength,
+            'value' => $this->isLength() ? $this->rule()->toArray() : null,
         ];
     }
 }

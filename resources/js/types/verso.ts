@@ -1,5 +1,7 @@
 // Shared Verso types used by the admin UI and every module.
 
+import type { CssValueRule } from '@/lib/css-value';
+
 // Sidebar section keys, in sidebar order. Matches the NavGroup enum.
 export type VersoNavGroup =
     | 'dashboard'
@@ -150,6 +152,7 @@ export type PluginBlockFieldType =
     | 'text'
     | 'textarea'
     | 'number'
+    | 'length'
     | 'url'
     | 'toggle'
     | 'select';
@@ -166,6 +169,8 @@ export type PluginBlockField = {
     min: number | null;
     max: number | null;
     searchable?: boolean;
+    // Length fields only: the units, keywords and numbers the value accepts.
+    value?: CssValueRule | null;
 };
 
 // A block type added by a plugin, shared with the entry editor.
@@ -189,6 +194,23 @@ export type PageTemplateOption = {
     value: string;
     label: string;
     description: string;
+};
+
+// A part with styles (like the header) and the styles a page or template can pick for it.
+export type PartChoice = {
+    name: string;
+    label: string;
+    default: string;
+    options: PageTemplateOption[];
+};
+
+// Header and footer styles saved for one page template in the Site Editor.
+export type TemplatePartsRow = {
+    name: string;
+    label: string;
+    themeParts: Record<string, string>;
+    saved: Record<string, string>;
+    styles: Record<string, string>;
 };
 
 // A ready-made group of blocks from the active theme, inserted with the "Patterns" button.
@@ -453,6 +475,8 @@ export type AdminUser = {
     email: string;
     role: UserRole;
     role_label: string;
+    roles: { slug: string; name: string }[];
+    can: { promote: boolean; delete: boolean };
     invited: boolean;
     entries_count: number;
     created_at: string | null;
@@ -512,6 +536,7 @@ export type InstalledTheme = {
     parentName: string | null;
     active: boolean;
     removable: boolean;
+    risk: RiskLevel | null;
 };
 
 // A plugin on its detail page, with the network hosts it declares.
@@ -546,11 +571,45 @@ export type SandboxRun = {
         line: number | null;
     }[];
     output: string;
+    // Pages a theme rendered with demo content, with their HTML when it was kept.
+    pages?: PreviewPage[];
 };
 
-// A stored verification report of a plugin.
+// One page a theme rendered in the sandbox.
+export type PreviewPage = {
+    // "home", "entry" or "archive".
+    name: string;
+    path: string;
+    status: number;
+    seconds: number;
+    bytes: number;
+    html: string;
+};
+
+// What the theme checks learned about a theme: its manifest, outside hosts and quality markers.
+export type ThemeReportDetails = {
+    parent: string | null;
+    requires: string | null;
+    php: string | null;
+    screenshot: string | null;
+    network: string[];
+    hosts: string[];
+    quality: Record<ThemeQualityMarker, boolean>;
+};
+
+export type ThemeQualityMarker =
+    | 'seo'
+    | 'head'
+    | 'footer'
+    | 'skipLink'
+    | 'lang';
+
+// A stored verification report of a plugin or theme.
 export type VerificationReport = {
     id: number;
+    kind: ExtensionKind;
+    // Rules that stop the install whatever the risk, like missing theme views.
+    blocking: string[];
     slug: string;
     version: string;
     risk: RiskLevel;
@@ -567,6 +626,8 @@ export type VerificationReport = {
             hosts: string[];
         };
         sandbox?: SandboxRun;
+        theme?: ThemeReportDetails;
+        blocking?: string[];
     };
     source: 'upload' | 'registry' | 'installed';
     checkedAt: string | null;
@@ -638,6 +699,24 @@ export type ThemeInfo = {
     templates: number;
     patterns: number;
     parts: number;
+    // Risk level of the newest verification report, or null when the theme was never checked.
+    risk: RiskLevel | null;
+};
+
+// One installed theme on its detail page.
+export type ThemeDetail = {
+    slug: string;
+    name: string;
+    version: string;
+    description: string;
+    author: string;
+    parent: string | null;
+    parentName: string | null;
+    missingParent: string | null;
+    missingViews: string[];
+    active: boolean;
+    removable: boolean;
+    customizable: boolean;
 };
 
 export type ExtensionKind = 'plugin' | 'theme';
@@ -694,6 +773,7 @@ export type PageCacheInfo = {
 export type ThemeSettingType =
     | 'color'
     | 'font'
+    | 'length'
     | 'media'
     | 'size'
     | 'text'
@@ -711,6 +791,8 @@ export type ThemeSettingField = {
     max: number;
     unit: string;
     maxLength: number;
+    // Units, keywords and numbers of a size or length field. Null for other fields.
+    value?: CssValueRule | null;
 };
 
 export type ThemeSettingValue = string | number | boolean | null;
@@ -815,6 +897,8 @@ export type StyleToken = {
     label: string;
     help: string;
     default: string;
+    // Units, keywords and numbers a size token accepts. Null for colors and fonts.
+    value?: CssValueRule | null;
 };
 
 // Colors, fonts and the other tokens of the theme, for the Styles panel.
@@ -822,4 +906,6 @@ export type GlobalStylesData = {
     groups: { name: string; tokens: StyleToken[] }[];
     values: Record<string, string>;
     fonts: { value: string; label: string; stack: string }[];
+    // Units the theme allows, null for every unit.
+    units?: string[] | null;
 };

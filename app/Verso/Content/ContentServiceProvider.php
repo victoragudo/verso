@@ -2,6 +2,8 @@
 
 namespace App\Verso\Content;
 
+use App\Models\User;
+use App\Verso\Access\Permissions\EntryPermissions;
 use App\Verso\Content\Admin\RecentEntriesPanel;
 use App\Verso\Content\Enums\EntryStatus;
 use App\Verso\Content\Jobs\PublishScheduledEntries;
@@ -10,7 +12,6 @@ use App\Verso\Content\Support\SlugGenerator;
 use App\Verso\Core\Admin\Dashboard;
 use App\Verso\Core\Admin\DashboardPanel;
 use App\Verso\Core\Admin\DashboardStat;
-use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Route;
@@ -90,7 +91,7 @@ class ContentServiceProvider extends ServiceProvider
                 label: 'Published '.strtolower($type->pluralLabel),
                 count: fn (): int => Entry::query()->ofType($type->name)->published()->count(),
                 order: $type->menuOrder,
-                capability: Capability::EditOwnEntries,
+                capability: fn (User $user): bool => $user->can('viewAny', [Entry::class, $type->name]),
                 route: 'admin.entries.index',
                 parameters: ['contentType' => $type->name, 'status' => EntryStatus::Published->value],
                 icon: $type->icon,
@@ -102,18 +103,18 @@ class ContentServiceProvider extends ServiceProvider
             label: 'Drafts',
             count: fn (): int => Entry::query()->where('status', EntryStatus::Draft)->count(),
             order: 50,
-            capability: Capability::EditOwnEntries,
+            capability: fn (User $user): bool => $user->can('viewAny', Entry::class),
             icon: 'entries',
         ));
 
         $dashboard->addPanel(new DashboardPanel(
             key: 'recent-entries',
             label: 'Recent entries',
-            items: (new RecentEntriesPanel($this->app->make(ContentTypeRegistry::class), (int) config('verso.admin.dashboard_items')))(...),
+            items: (new RecentEntriesPanel($this->app->make(ContentTypeRegistry::class), (int) config('verso.admin.dashboard_items'), $this->app->make(EntryPermissions::class)))(...),
             icon: 'entries',
             emptyText: 'No entries yet. Write your first post to see it here.',
             order: 10,
-            capability: Capability::EditOwnEntries,
+            capability: fn (User $user): bool => $user->can('viewAny', Entry::class),
         ));
 
         $dashboard->addStat(new DashboardStat(
@@ -121,7 +122,7 @@ class ContentServiceProvider extends ServiceProvider
             label: 'Scheduled',
             count: fn (): int => Entry::query()->where('status', EntryStatus::Scheduled)->count(),
             order: 60,
-            capability: Capability::EditOwnEntries,
+            capability: fn (User $user): bool => $user->can('viewAny', Entry::class),
             icon: 'calendar',
         ));
     }

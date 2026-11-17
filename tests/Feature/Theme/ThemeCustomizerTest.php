@@ -34,7 +34,7 @@ it('saves values in theme settings and outputs only the changed ones as CSS', fu
         ->and(app(Settings::class)->get('theme.default.layout_width'))->toBe(70)
         ->and(app(Settings::class)->has('theme.default.text_color'))->toBeFalse()
         ->and($this->customizer->css($this->theme))
-        ->toBe(":root { --accent: #1d4ed8; --font-text: Georgia, 'Times New Roman', Times, serif; --wide: 70rem; }");
+        ->toBe(":root { --accent-light: #1d4ed8; --font-text: Georgia, 'Times New Roman', Times, serif; --wide: 70rem; }");
 });
 
 it('goes back to the default when a value is cleared', function () {
@@ -59,7 +59,7 @@ it('prints the custom properties, logo and footer text on the public site', func
 
     $this->get('/')
         ->assertOk()
-        ->assertSee(':root { --accent: #0f766e; }', false)
+        ->assertSee(':root { --accent-light: #0f766e; }', false)
         ->assertSee('class="site-logo"', false)
         ->assertSee('Stories from the Atlantic coast since 2019');
 });
@@ -122,7 +122,7 @@ it('renders a live preview with draft values without saving them', function () {
         ->get(route('admin.themes.preview', ['theme' => 'default', 'values' => ['accent_color' => '#be123c', 'layout_width' => 'wide', 'footer_text' => 'Draft footer for the preview']]))
         ->assertOk()
         ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
-        ->assertSee(':root { --accent: #be123c; }', false)
+        ->assertSee(':root { --accent-light: #be123c; }', false)
         ->assertDontSee('--wide: wide', false)
         ->assertSee('Draft footer for the preview');
 
@@ -144,4 +144,22 @@ it('refuses theme packages with an unsafe settings schema', function () {
     } finally {
         unlink($path);
     }
+});
+
+it('saves sizes in any CSS unit and prints them as they are', function () {
+    $this->actingAs($this->admin)
+        ->put(route('admin.themes.customize.update', 'default'), ['values' => ['layout_width' => 'min(92vw, 1200PX)', 'text_width' => '68ch']])
+        ->assertSessionHasNoErrors();
+
+    expect(app(Settings::class)->get('theme.default.layout_width'))->toBe('min(92vw, 1200px)')
+        ->and(app(Settings::class)->get('theme.default.text_width'))->toBe('68ch')
+        ->and($this->customizer->css($this->theme))->toContain('--wide: min(92vw, 1200px);')->toContain('--measure: 68ch;');
+});
+
+it('refuses unsafe sizes and whole numbers outside the range', function () {
+    $this->actingAs($this->admin)
+        ->put(route('admin.themes.customize.update', 'default'), ['values' => ['layout_width' => 'calc(1px); background: url(x)', 'text_width' => '90rem']])
+        ->assertSessionHasErrors(['values.layout_width', 'values.text_width']);
+
+    expect(app(Settings::class)->has('theme.default.layout_width'))->toBeFalse();
 });

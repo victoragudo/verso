@@ -4,6 +4,8 @@
     "version": "1.1.0",
     "description": "A calm, fast and accessible theme for reading. Plain CSS, no JavaScript, light and dark mode.",
     "author": "The Verso contributors",
+    "requires": "^0.1",
+    "php": "^8.4",
     "templates": {
         "full-width": {
             "label": "Full width",
@@ -11,6 +13,33 @@
             "types": [
                 "page"
             ]
+        },
+        "landing": {
+            "label": "Landing page",
+            "description": "Full width page with the minimal header, so visitors stay on the page.",
+            "view": "templates.full-width",
+            "types": [
+                "page"
+            ],
+            "parts": {
+                "header": "minimal"
+            }
+        }
+    },
+    "parts": {
+        "header": {
+            "label": "Header",
+            "default": "standard",
+            "variants": {
+                "standard": {
+                    "label": "Standard",
+                    "description": "Site name on the left, main menu on the right."
+                },
+                "minimal": {
+                    "label": "Minimal",
+                    "description": "Only the site name, no menu. Good for landing pages."
+                }
+            }
         }
     },
     "styles": {
@@ -34,12 +63,14 @@
             "surface": {
                 "label": "Panels",
                 "default": "#f3f1ec",
-                "css": "--surface"
+                "css": "--surface-light",
+                "use": "--surface"
             },
             "border": {
                 "label": "Lines",
                 "default": "#e2ded5",
-                "css": "--border"
+                "css": "--border-light",
+                "use": "--border"
             }
         },
         "font": {
@@ -92,22 +123,23 @@
         "accent_color": {
             "type": "color",
             "label": "Accent color",
-            "help": "Links, buttons and highlights.",
+            "help": "Links, buttons and highlights in light mode. Dark mode keeps its own light accent.",
             "default": "#9a3412",
-            "css": "--accent"
+            "css": "--accent-light"
         },
         "background_color": {
             "type": "color",
             "label": "Background color",
-            "help": "Changing it also replaces the dark mode background.",
+            "help": "Background in light mode. Dark mode keeps its own dark background.",
             "default": "#fbfaf7",
-            "css": "--bg"
+            "css": "--bg-light"
         },
         "text_color": {
             "type": "color",
             "label": "Text color",
+            "help": "Text in light mode. Dark mode keeps its own light text.",
             "default": "#23211d",
-            "css": "--text"
+            "css": "--text-light"
         },
         "body_font": {
             "type": "font",

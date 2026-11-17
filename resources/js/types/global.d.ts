@@ -1,4 +1,5 @@
 import type { SharedSlots } from '@/components/verso/slots/types';
+import type { ViewAsState } from '@/types/access';
 import type { Auth } from '@/types/auth';
 import type { VersoNavItem } from '@/types/verso';
 
@@ -21,8 +22,10 @@ declare module '@inertiajs/core' {
             sidebarOpen: boolean;
             versoNav: VersoNavItem[];
             versoSlots?: SharedSlots;
+            can: Record<string, boolean>;
+            viewAs: ViewAsState | null;
             // The simple admin mode of the signed in person (Easy mode).
-            simpleMode?: boolean;
+            simpleMode?: boolean | null;
             // Name of the current admin route, like "admin.site.menus.index".
             routeName?: string | null;
             [key: string]: unknown;

@@ -2,6 +2,7 @@
 
 namespace App\Verso\Theme\Support;
 
+use App\Models\User;
 use App\Verso\Content\ContentType;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
@@ -13,6 +14,7 @@ use App\Verso\Theme\AdminBar\AdminBarContext;
 use App\Verso\Theme\Templates\TemplateCandidates;
 use App\Verso\Theme\Templates\TemplateContext;
 use App\Verso\Theme\Templates\TemplateHierarchy;
+use App\Verso\Theme\Templates\TemplatePartChoices;
 use App\Verso\Theme\Templates\TemplateResolver;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Http\Response;
@@ -29,6 +31,7 @@ class ThemeResponse
         protected TemplateHierarchy $hierarchy,
         protected TemplateResolver $resolver,
         protected AdminBarContext $adminBar,
+        protected TemplatePartChoices $partChoices,
     ) {}
 
     /**
@@ -64,6 +67,8 @@ class ThemeResponse
         $entry->loadMissing(['author', 'terms']);
         $this->adminBar->viewing($entry);
         $this->images->preloadEntries([$entry]);
+        // The header and footer styles of the entry or its page template, like a minimal header.
+        $this->partChoices->apply($entry);
 
         $content = $this->content->render($entry);
 
@@ -72,10 +77,15 @@ class ThemeResponse
             $content = $this->leadImage->promote($content);
         }
 
-        return $this->render($this->hierarchy->forEntry($entry), [
-            'entry' => $entry,
-            'content' => $content,
-        ]);
+        try {
+            return $this->render($this->hierarchy->forEntry($entry), [
+                'entry' => $entry,
+                'content' => $content,
+            ]);
+        } finally {
+            // The styles belong to this entry only, not to later pages of the same process.
+            $this->partChoices->reset();
+        }
     }
 
     // True when the entry page prints a featured image above the content.
@@ -102,6 +112,16 @@ class ThemeResponse
     public function archive(ContentType $contentType, array $data): Response
     {
         return $this->render($this->hierarchy->forArchive($contentType), ['contentType' => $contentType, ...$data]);
+    }
+
+    /**
+     * The posts of one author, like "/author/clara-moreno".
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function author(User $author, array $data): Response
+    {
+        return $this->render($this->hierarchy->forAuthor($author), ['author' => $author, ...$data]);
     }
 
     /**

@@ -7,47 +7,159 @@
     "options": {
         "spacing.margin.top": [
             "margin-top",
-            "length"
+            "length",
+            {
+                "type": "length",
+                "keywords": [
+                    "auto"
+                ]
+            }
         ],
         "spacing.margin.right": [
             "margin-right",
-            "length"
+            "length",
+            {
+                "type": "length",
+                "keywords": [
+                    "auto"
+                ]
+            }
         ],
         "spacing.margin.bottom": [
             "margin-bottom",
-            "length"
+            "length",
+            {
+                "type": "length",
+                "keywords": [
+                    "auto"
+                ]
+            }
         ],
         "spacing.margin.left": [
             "margin-left",
-            "length"
+            "length",
+            {
+                "type": "length",
+                "keywords": [
+                    "auto"
+                ]
+            }
         ],
         "spacing.padding.top": [
             "padding-top",
-            "length"
+            "length",
+            {
+                "type": "length",
+                "negative": false
+            }
         ],
         "spacing.padding.right": [
             "padding-right",
-            "length"
+            "length",
+            {
+                "type": "length",
+                "negative": false
+            }
         ],
         "spacing.padding.bottom": [
             "padding-bottom",
-            "length"
+            "length",
+            {
+                "type": "length",
+                "negative": false
+            }
         ],
         "spacing.padding.left": [
             "padding-left",
-            "length"
+            "length",
+            {
+                "type": "length",
+                "negative": false
+            }
         ],
         "size.width": [
             "width",
-            "length"
+            "length",
+            {
+                "type": "length",
+                "keywords": [
+                    "auto",
+                    "fit-content",
+                    "min-content",
+                    "max-content"
+                ],
+                "negative": false
+            }
+        ],
+        "size.minWidth": [
+            "min-width",
+            "length",
+            {
+                "type": "length",
+                "keywords": [
+                    "auto",
+                    "fit-content",
+                    "min-content",
+                    "max-content"
+                ],
+                "negative": false
+            }
         ],
         "size.maxWidth": [
             "max-width",
-            "length"
+            "length",
+            {
+                "type": "length",
+                "keywords": [
+                    "none",
+                    "fit-content",
+                    "min-content",
+                    "max-content"
+                ],
+                "negative": false
+            }
+        ],
+        "size.height": [
+            "height",
+            "length",
+            {
+                "type": "length",
+                "keywords": [
+                    "auto",
+                    "fit-content",
+                    "min-content",
+                    "max-content"
+                ],
+                "negative": false
+            }
         ],
         "size.minHeight": [
             "min-height",
-            "length"
+            "length",
+            {
+                "type": "length",
+                "keywords": [
+                    "auto",
+                    "fit-content",
+                    "min-content",
+                    "max-content"
+                ],
+                "negative": false
+            }
+        ],
+        "size.maxHeight": [
+            "max-height",
+            "length",
+            {
+                "type": "length",
+                "keywords": [
+                    "none",
+                    "fit-content",
+                    "min-content",
+                    "max-content"
+                ],
+                "negative": false
+            }
         ],
         "layout.display": [
             "display",
@@ -63,7 +175,14 @@
         ],
         "layout.gap": [
             "gap",
-            "length"
+            "length",
+            {
+                "type": "length",
+                "keywords": [
+                    "normal"
+                ],
+                "negative": false
+            }
         ],
         "layout.align": [
             "align-items",
@@ -83,7 +202,11 @@
         ],
         "typography.fontSize": [
             "font-size",
-            "length"
+            "length",
+            {
+                "type": "length",
+                "negative": false
+            }
         ],
         "typography.fontWeight": [
             "font-weight",
@@ -91,11 +214,25 @@
         ],
         "typography.lineHeight": [
             "line-height",
-            "number"
+            "length",
+            {
+                "type": "length",
+                "keywords": [
+                    "normal"
+                ],
+                "unitless": true,
+                "negative": false
+            }
         ],
         "typography.letterSpacing": [
             "letter-spacing",
-            "length"
+            "length",
+            {
+                "type": "length",
+                "keywords": [
+                    "normal"
+                ]
+            }
         ],
         "typography.transform": [
             "text-transform",
@@ -119,7 +256,11 @@
         ],
         "border.width": [
             "border-width",
-            "length"
+            "length",
+            {
+                "type": "length",
+                "negative": false
+            }
         ],
         "border.style": [
             "border-style",
@@ -127,7 +268,11 @@
         ],
         "border.radius": [
             "border-radius",
-            "length"
+            "length",
+            {
+                "type": "length",
+                "negative": false
+            }
         ],
         "border.color": [
             "border-color",
@@ -143,7 +288,43 @@
         ],
         "position.top": [
             "top",
-            "length"
+            "length",
+            {
+                "type": "length",
+                "keywords": [
+                    "auto"
+                ]
+            }
+        ],
+        "position.right": [
+            "right",
+            "length",
+            {
+                "type": "length",
+                "keywords": [
+                    "auto"
+                ]
+            }
+        ],
+        "position.bottom": [
+            "bottom",
+            "length",
+            {
+                "type": "length",
+                "keywords": [
+                    "auto"
+                ]
+            }
+        ],
+        "position.left": [
+            "left",
+            "length",
+            {
+                "type": "length",
+                "keywords": [
+                    "auto"
+                ]
+            }
         ],
         "visibility.hidden": [
             "display",
@@ -353,6 +534,118 @@
                 }
             },
             "css": null
+        },
+        {
+            "name": "any CSS unit and custom values",
+            "attrs": {
+                "design": {
+                    "spacing": {
+                        "padding": {
+                            "top": "clamp(2rem, 1rem + 4vw, 6rem)",
+                            "left": "5cqi"
+                        },
+                        "margin": {
+                            "top": 24
+                        }
+                    },
+                    "size": {
+                        "width": "min(100%, 72rem)",
+                        "minHeight": {
+                            "base": "100dvh",
+                            "mobile": "80svh"
+                        },
+                        "maxWidth": "none",
+                        "height": "fit-content"
+                    },
+                    "typography": {
+                        "fontSize": "CLAMP(1rem,0.9rem + 0.5vw,1.25rem)",
+                        "lineHeight": "normal",
+                        "letterSpacing": "0.02em"
+                    },
+                    "border": {
+                        "radius": "var(--card-radius, 0.75rem)",
+                        "width": "0.5Q"
+                    }
+                }
+            },
+            "css": ".vs-x{margin-top:24px;padding-top:clamp(2rem, 1rem + 4vw, 6rem);padding-left:5cqi;width:min(100%, 72rem);max-width:none;height:fit-content;min-height:100dvh;font-size:clamp(1rem, 0.9rem + 0.5vw, 1.25rem);line-height:normal;letter-spacing:0.02em;border-width:0.5Q;border-radius:var(--card-radius, 0.75rem)}@media (max-width:640px){.vs-x{min-height:80svh}}"
+        },
+        {
+            "name": "line height as a plain number and as a length",
+            "attrs": {
+                "design": {
+                    "typography": {
+                        "lineHeight": {
+                            "base": 1.6,
+                            "mobile": "1.5rem"
+                        }
+                    }
+                }
+            },
+            "css": ".vs-x{line-height:1.6}@media (max-width:640px){.vs-x{line-height:1.5rem}}"
+        },
+        {
+            "name": "sticky footer bar on the bottom edge",
+            "attrs": {
+                "design": {
+                    "position": {
+                        "sticky": true,
+                        "bottom": "calc(env(safe-area-inset-bottom) + 1rem)"
+                    }
+                }
+            },
+            "css": null
+        },
+        {
+            "name": "negative padding drops every style",
+            "attrs": {
+                "design": {
+                    "spacing": {
+                        "padding": {
+                            "top": "-1rem"
+                        }
+                    },
+                    "color": {
+                        "text": "#1F2A24"
+                    }
+                }
+            },
+            "css": null
+        },
+        {
+            "name": "url in a size drops every style",
+            "attrs": {
+                "design": {
+                    "size": {
+                        "width": "calc(100% - url(x))"
+                    }
+                }
+            },
+            "css": null
+        },
+        {
+            "name": "keyword the property does not take drops every style",
+            "attrs": {
+                "design": {
+                    "size": {
+                        "maxWidth": "auto"
+                    }
+                }
+            },
+            "css": null
+        },
+        {
+            "name": "sticky sidebar offset from the top and left",
+            "attrs": {
+                "design": {
+                    "position": {
+                        "sticky": true,
+                        "top": "calc(var(--header-height) + 1rem)",
+                        "left": "auto"
+                    }
+                }
+            },
+            "css": ".vs-x{position:sticky;top:calc(var(--header-height) + 1rem);left:auto}"
         },
         {
             "name": "no styles",

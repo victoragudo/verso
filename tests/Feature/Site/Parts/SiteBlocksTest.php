@@ -5,12 +5,16 @@ use App\Verso\Core\Settings\Settings;
 use App\Verso\Editor\BlockRegistry;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Rules\ValidBlocks;
+use App\Verso\Media\Models\Media;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Site\Blocks\SiteBlockRegistry;
+use App\Verso\Site\Blocks\SiteLogoBlock;
 use App\Verso\Site\Models\Menu;
 use App\Verso\Site\Models\MenuItem;
 use App\Verso\Site\Parts\SitePartStore;
 use App\Verso\Site\SiteServiceProvider;
+use App\Verso\Theme\Customizer\ThemeCustomizer;
+use App\Verso\Theme\ThemeManager;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
 
@@ -26,9 +30,9 @@ function renderSiteBlock(string $type, array $attrs = []): string
 }
 
 it('registers every site block for saving, rendering and the site editor', function () {
-    $names = ['site-logo', 'site-title', 'site-tagline', 'navigation', 'search', 'social-links', 'link-columns', 'copyright', 'announcement-bar'];
+    $names = ['site-logo', 'site-title', 'site-tagline', 'navigation', 'search', 'social-links', 'link-columns', 'copyright', 'announcement-bar', 'color-scheme-toggle'];
 
-    expect(count(SiteServiceProvider::SITE_BLOCKS))->toBe(9)
+    expect(count(SiteServiceProvider::SITE_BLOCKS))->toBe(10)
         ->and(array_keys(app(SiteBlockRegistry::class)->all()))->toBe($names)
         ->and(array_column(app(SiteBlockRegistry::class)->toArray(), 'label'))->toContain('Logo', 'Menu', 'Announcement bar');
 
@@ -165,3 +169,28 @@ it('shows an edited header with site blocks on the public site of both themes', 
         ->assertSee('display:flex;align-items:center;justify-content:space-between', false)
         ->assertDontSee('class="site-header"', false);
 })->with(['ashgrove', 'default']);
+
+it('takes the logo height in any CSS unit and keeps old pixel numbers', function () {
+    $media = Media::factory()->create(['mime_type' => 'image/png', 'width' => 400, 'height' => 100]);
+    app(ThemeCustomizer::class)->save(app(ThemeManager::class)->active(), ['logo' => $media->id]);
+
+    expect(renderSiteBlock('site-logo', ['height' => 60]))->toContain('height="60"')->toContain('width="240"')
+        ->and(renderSiteBlock('site-logo', ['height' => '48PX']))->toContain('height="48"')
+        ->and(renderSiteBlock('site-logo', ['height' => 9000]))->toContain('height="240"')
+        ->and(renderSiteBlock('site-logo', ['height' => '3rem']))->toContain('style="height:3rem;width:auto"')
+        ->and(renderSiteBlock('site-logo', ['height' => 'clamp(2rem, 6vw, 4rem)']))->toContain('style="height:clamp(2rem, 6vw, 4rem);width:auto"')
+        ->and(renderSiteBlock('site-logo', ['height' => 'url(x)']))->toContain('height="44"');
+});
+
+it('checks the logo height as a CSS size when saving', function () {
+    $field = collect(app(SiteLogoBlock::class)->fields())->firstWhere('name', 'height');
+    $passes = fn (mixed $value): bool => Validator::make(['height' => $value], ['height' => $field->rules()])->passes();
+
+    expect($field->toArray())->toMatchArray(['type' => 'length', 'default' => '44px'])
+        ->and($field->toArray()['value']['negative'])->toBeFalse()
+        ->and($passes(44))->toBeTrue()
+        ->and($passes('2.5rem'))->toBeTrue()
+        ->and($passes('min(10vw, 80px)'))->toBeTrue()
+        ->and($passes('-4px'))->toBeFalse()
+        ->and($passes('44px; background: url(x)'))->toBeFalse();
+});

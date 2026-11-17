@@ -138,7 +138,7 @@ export default function AnalyticsPage({
                 )}
             </SectionCard>
 
-            <div className="mt-4 auto-fit-grid items-start gap-4 [--grid-min:26rem]">
+            <div className="mt-4 masonry-grid [--grid-min:26rem]">
                 <SectionCard
                     icon="pages"
                     title="Top pages"
@@ -164,9 +164,6 @@ export default function AnalyticsPage({
                         emptyText="No visits from other sites in this range."
                     />
                 </SectionCard>
-            </div>
-
-            <div className="mt-4 auto-fit-grid items-start gap-4 [--grid-min:26rem]">
                 <SectionCard
                     icon="devices"
                     title="Devices"

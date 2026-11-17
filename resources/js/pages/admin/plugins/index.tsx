@@ -19,7 +19,7 @@ import {
 import type { VerificationOptions } from '@/components/verso/extensions/add-extension';
 import { RiskBadge } from '@/components/verso/extensions/verification-report';
 import { disable, enable, index, show } from '@/routes/admin/plugins';
-import { index as themesIndex } from '@/routes/admin/themes';
+import { index as themesIndex, show as showTheme } from '@/routes/admin/themes';
 import type {
     ExtensionKind,
     InstalledTheme,
@@ -237,9 +237,14 @@ function ThemeList({
                     }
                     description={theme.description || 'No description.'}
                     actions={
-                        theme.active && (
-                            <StatusBadge tone="success">Active</StatusBadge>
-                        )
+                        <span className="flex flex-wrap justify-end gap-1.5">
+                            {theme.risk !== null && (
+                                <RiskBadge risk={theme.risk} />
+                            )}
+                            {theme.active && (
+                                <StatusBadge tone="success">Active</StatusBadge>
+                            )}
+                        </span>
                     }
                     footer={
                         <>
@@ -258,6 +263,16 @@ function ThemeList({
                                     Remove
                                 </Button>
                             )}
+                            <Button
+                                asChild
+                                size="sm"
+                                variant="ghost"
+                                className="min-h-10 md:min-h-8"
+                            >
+                                <Link href={showTheme.url(theme.slug)}>
+                                    {theme.risk === null ? 'Check' : 'Details'}
+                                </Link>
+                            </Button>
                             <Button
                                 asChild
                                 size="sm"

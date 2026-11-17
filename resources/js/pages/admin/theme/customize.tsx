@@ -14,7 +14,12 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { MediaPicker } from '@/components/verso/media/media-picker';
-import { PageHeader, SectionCard, StatusBadge } from '@/components/verso/ui';
+import {
+    LengthInput,
+    PageHeader,
+    SectionCard,
+    StatusBadge,
+} from '@/components/verso/ui';
 import { customize, index, preview } from '@/routes/admin/themes';
 import { update } from '@/routes/admin/themes/customize';
 import type {
@@ -191,7 +196,7 @@ function SettingField({
     const id = `setting-${field.key}`;
 
     return (
-        <div className="grid gap-2">
+        <div className="@container/field grid gap-2">
             <Label htmlFor={id}>{field.label}</Label>
             <FieldControl
                 id={id}
@@ -205,6 +210,72 @@ function SettingField({
                 <p className="text-xs text-muted-foreground">{field.help}</p>
             )}
             <InputError message={error} />
+        </div>
+    );
+}
+
+// A stored size as CSS: old whole numbers are in the unit of the field, like 62 => "62rem".
+export function sizeValue(
+    value: ThemeSettingValue,
+    field: ThemeSettingField,
+): string | undefined {
+    if (typeof value === 'number') {
+        return `${value}${field.unit}`;
+    }
+
+    return typeof value === 'string' && value !== '' ? value : undefined;
+}
+
+// A size or length field: a slider for the range of the theme, and a length input for any CSS unit.
+function SizeControl({
+    id,
+    field,
+    value,
+    onChange,
+}: {
+    id: string;
+    field: ThemeSettingField;
+    value: ThemeSettingValue;
+    onChange: (value: ThemeSettingValue) => void;
+}) {
+    const current = value ?? field.default;
+    const css = sizeValue(current, field);
+    const hasRange = field.max > field.min;
+    const inUnit =
+        typeof current === 'number'
+            ? current
+            : css !== undefined &&
+                css.endsWith(field.unit) &&
+                /^-?\d+(\.\d+)?$/.test(css.slice(0, -field.unit.length))
+              ? parseFloat(css)
+              : null;
+
+    return (
+        <div className="grid gap-2 @md/field:grid-cols-[minmax(0,1fr)_minmax(10rem,14rem)] @md/field:items-center">
+            {hasRange && (
+                <input
+                    type="range"
+                    min={field.min}
+                    max={field.max}
+                    value={inUnit ?? field.min}
+                    aria-label={`${field.label} in ${field.unit}`}
+                    onChange={(event) => onChange(Number(event.target.value))}
+                    className={
+                        inUnit === null
+                            ? 'h-10 min-w-0 accent-brand opacity-50'
+                            : 'h-10 min-w-0 accent-brand'
+                    }
+                />
+            )}
+            <LengthInput
+                id={id}
+                label={field.label}
+                value={css}
+                rule={field.value ?? undefined}
+                onChange={(next) => onChange(next ?? null)}
+                placeholder={sizeValue(field.default, field)}
+                className={hasRange ? undefined : 'col-span-full'}
+            />
         </div>
     );
 }
@@ -263,24 +334,14 @@ function FieldControl({
                 </Select>
             );
         case 'size':
+        case 'length':
             return (
-                <div className="flex items-center gap-3">
-                    <input
-                        id={id}
-                        type="range"
-                        min={field.min}
-                        max={field.max}
-                        value={Number(value ?? field.default ?? field.min)}
-                        onChange={(event) =>
-                            onChange(Number(event.target.value))
-                        }
-                        className="h-10 min-w-0 flex-1 accent-brand"
-                    />
-                    <span className="w-16 shrink-0 text-right text-sm tabular-nums">
-                        {Number(value ?? field.default ?? field.min)}
-                        {field.unit}
-                    </span>
-                </div>
+                <SizeControl
+                    id={id}
+                    field={field}
+                    value={value}
+                    onChange={onChange}
+                />
             );
         case 'toggle':
             return (

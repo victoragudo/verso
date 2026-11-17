@@ -92,6 +92,21 @@ return [
         // Most pending invitations listed on the users page.
         'pending_invitations_limit' => (int) env('VERSO_PENDING_INVITATIONS_LIMIT', 100),
 
+        // Public profile on the account page, shown by themes in the author box and on the author page.
+        'profile' => [
+            // Longest bio, in characters.
+            'bio_max' => (int) env('VERSO_PROFILE_BIO_MAX', 1000),
+
+            // Most social profile links one person can add.
+            'social_links_max' => (int) env('VERSO_PROFILE_SOCIAL_LINKS_MAX', 8),
+
+            // Biggest profile photo upload, in kilobytes. The media upload limit still applies.
+            'avatar_max_kb' => (int) env('VERSO_PROFILE_AVATAR_MAX_KB', 4096),
+
+            // First part of the author page URL, like /author/clara-moreno.
+            'author_base' => env('VERSO_AUTHOR_BASE', 'author'),
+        ],
+
         // Columns (table => column) that point to a user. They move to another user when a user is deleted.
         'reassign_columns' => [
             'entries' => 'author_id',
@@ -542,6 +557,32 @@ return [
 
                 // Most characters of sandbox output kept in a report.
                 'max_output' => (int) env('VERSO_VERIFY_SANDBOX_MAX_OUTPUT', 4000),
+            ],
+
+            // Checks run on a theme before it is installed. Scores, weights and the sandbox above apply too.
+            'themes' => [
+                // Biggest theme screenshot, in kilobytes, and its widest and tallest size in pixels.
+                'screenshot_max_kb' => (int) env('VERSO_VERIFY_THEME_SCREENSHOT_MAX_KB', 1024),
+                'screenshot_max_width' => (int) env('VERSO_VERIFY_THEME_SCREENSHOT_MAX_WIDTH', 2400),
+                'screenshot_max_height' => (int) env('VERSO_VERIFY_THEME_SCREENSHOT_MAX_HEIGHT', 1800),
+
+                // Files looked for when theme.json does not name a screenshot.
+                'screenshot_files' => ['screenshot.png', 'screenshot.webp', 'screenshot.jpg', 'screenshot.jpeg'],
+
+                // Image types a screenshot may have.
+                'screenshot_extensions' => ['png', 'webp', 'jpg', 'jpeg', 'avif'],
+
+                // Published demo posts written to the sandbox database before the theme renders.
+                'preview_posts' => (int) env('VERSO_VERIFY_THEME_PREVIEW_POSTS', 6),
+
+                // Most HTML kept for each rendered preview page, in kilobytes. 0 keeps no HTML.
+                'preview_max_kb' => (int) env('VERSO_VERIFY_THEME_PREVIEW_MAX_KB', 256),
+
+                // Hosts that serve web fonts. Loading fonts from them shares visitor data, so it is reported.
+                'remote_font_hosts' => array_values(array_filter(explode(',', (string) env(
+                    'VERSO_VERIFY_THEME_FONT_HOSTS',
+                    'fonts.googleapis.com,fonts.gstatic.com,use.typekit.net,p.typekit.net,fonts.bunny.net,use.fontawesome.com',
+                )))),
             ],
         ],
     ],
@@ -1003,6 +1044,16 @@ return [
         // Most milliseconds a page may take with and without the page cache. 0 turns a budget off.
         'cached_budget_ms' => (float) env('VERSO_BENCHMARK_CACHED_BUDGET_MS', 50),
         'uncached_budget_ms' => (float) env('VERSO_BENCHMARK_UNCACHED_BUDGET_MS', 250),
+    ],
+
+    // Roles and permissions admin.
+    'access' => [
+        // Lines of the role change log shown on the roles pages.
+        'audit_limit' => (int) env('VERSO_ACCESS_AUDIT_LIMIT', 30),
+        // People listed on a role page.
+        'members_limit' => (int) env('VERSO_ACCESS_MEMBERS_LIMIT', 50),
+        // Roles shown side by side on the compare page.
+        'compare_limit' => (int) env('VERSO_ACCESS_COMPARE_LIMIT', 4),
     ],
 
     'system' => [

@@ -5,7 +5,7 @@ use Verso\Plugins\Memberships\Http\Controllers\MemberController;
 use Verso\Plugins\Memberships\Http\Controllers\PlanController;
 
 // Admin pages of the Memberships plugin, under /admin/plugins/memberships.
-Route::prefix('plugins/memberships')->name('memberships.')->middleware('can:manage_users')->group(function () {
+Route::prefix('plugins/memberships')->name('memberships.')->middleware('can:memberships.manage')->group(function () {
     Route::get('members', [MemberController::class, 'index'])->name('members.index');
     Route::post('members', [MemberController::class, 'store'])->name('members.store');
     Route::put('members/{membership}', [MemberController::class, 'update'])->name('members.update');

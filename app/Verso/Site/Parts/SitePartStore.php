@@ -114,6 +114,38 @@ class SitePartStore
         return $this->published[$theme][$part] ?? null;
     }
 
+    // True when a published part of the theme (or a preview) holds a block of this type, at any depth.
+    public function uses(string $theme, string $type): bool
+    {
+        $this->published[$theme] ??= $this->loadPublished($theme);
+
+        foreach ([...$this->published[$theme], ...$this->previews[$theme] ?? []] as $blocks) {
+            if ($this->holds($blocks, $type)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param  array<mixed>  $blocks
+     */
+    protected function holds(array $blocks, string $type): bool
+    {
+        foreach ($blocks as $block) {
+            if (! is_array($block)) {
+                continue;
+            }
+
+            if (($block['type'] ?? null) === $type || (is_array($block['children'] ?? null) && $this->holds($block['children'], $type))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * Shows these blocks for a part in this request only, for the editor preview.
      *

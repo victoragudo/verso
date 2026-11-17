@@ -336,7 +336,7 @@ class PackageInspector
             version: (string) $data['version'],
             description: (string) ($data['description'] ?? ''),
             author: (string) ($data['author'] ?? ''),
-            requires: '*',
+            requires: is_string($data['requires'] ?? null) && trim($data['requires']) !== '' ? trim($data['requires']) : '*',
             permissions: [],
             files: $files,
             unpackedBytes: $unpackedBytes,

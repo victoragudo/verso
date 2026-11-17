@@ -7,6 +7,7 @@ import {
     StatusBadge,
 } from '@/components/verso/ui';
 import type { DataTableColumn, StatusTone } from '@/components/verso/ui';
+import { PreviewPages, ThemeChecksCard } from './theme-report';
 import type {
     FindingSeverity,
     RiskLevel,
@@ -34,7 +35,7 @@ const SEVERITY_ORDER: FindingSeverity[] = ['high', 'medium', 'low', 'info'];
 
 // Plain words for each sandbox result.
 const SANDBOX_LABELS: Record<SandboxRun['status'], string> = {
-    passed: 'Booted without errors',
+    passed: 'No errors',
     failed: 'Failed',
     timeout: 'Stopped: took too long',
     crashed: 'Stopped without a result',
@@ -114,18 +115,21 @@ const COLUMNS: DataTableColumn<VerificationFinding>[] = [
 
 type Props = {
     report: VerificationReport;
-    capabilities: Record<string, string>;
+    capabilities?: Record<string, string>;
     actions?: ReactNode;
 };
 
-// The verification report of a plugin: risk, findings, permissions, network hosts and the sandbox run.
+// The verification report of a plugin or theme: risk, findings, what blocks the install, permissions or theme checks, and the sandbox run.
 export function VerificationReportCard({
     report,
-    capabilities,
+    capabilities = {},
     actions,
 }: Props) {
     const permissions = report.details.permissions;
     const sandbox = report.details.sandbox;
+    const theme = report.details.theme;
+    const noun = report.kind === 'theme' ? 'theme' : 'plugin';
+    const blocking = report.blocking ?? [];
 
     return (
         <div className="flex min-w-0 flex-col gap-4">
@@ -172,6 +176,25 @@ export function VerificationReportCard({
                         </div>
                     ))}
                 </dl>
+
+                {blocking.length > 0 && (
+                    <div
+                        role="alert"
+                        className="mt-4 rounded-md bg-danger-soft px-3 py-2 text-sm text-danger-text"
+                    >
+                        <p className="font-medium">
+                            This {noun} cannot be installed until these findings
+                            are fixed:
+                        </p>
+                        <ul className="mt-1 flex flex-wrap gap-1.5">
+                            {blocking.map((rule) => (
+                                <li key={rule} className="font-mono text-xs">
+                                    {rule}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
             </SectionCard>
 
             <DataTable
@@ -185,20 +208,23 @@ export function VerificationReportCard({
                     <EmptyState
                         icon="shield"
                         title="No findings."
-                        description="The checks found nothing risky in this plugin."
+                        description={`The checks found nothing risky in this ${noun}.`}
                     />
                 }
             />
 
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="masonry-grid">
                 {permissions && (
                     <PermissionsCard
                         permissions={permissions}
                         capabilities={capabilities}
                     />
                 )}
-                {sandbox && <SandboxCard sandbox={sandbox} />}
+                {theme && <ThemeChecksCard theme={theme} />}
+                {sandbox && <SandboxCard sandbox={sandbox} kind={noun} />}
             </div>
+
+            {sandbox?.pages && <PreviewPages pages={sandbox.pages} />}
         </div>
     );
 }
@@ -278,12 +304,24 @@ function ListRow({
     );
 }
 
-// Result of booting the plugin in a separate process with a temporary database.
-function SandboxCard({ sandbox }: { sandbox: SandboxRun }) {
+// Result of booting the plugin, or rendering the theme, in a separate process with a temporary database.
+function SandboxCard({
+    sandbox,
+    kind,
+}: {
+    sandbox: SandboxRun;
+    kind: 'plugin' | 'theme';
+}) {
+    const isTheme = kind === 'theme';
+
     return (
         <SectionCard
-            title="Sandbox boot"
-            description="The plugin booted alone with a temporary database."
+            title={isTheme ? 'Sandbox render' : 'Sandbox boot'}
+            description={
+                isTheme
+                    ? 'The theme rendered a home page, a post and the archive with demo posts and a temporary database.'
+                    : 'The plugin booted alone with a temporary database.'
+            }
             actions={
                 <StatusBadge tone={SANDBOX_TONES[sandbox.status]}>
                     {SANDBOX_LABELS[sandbox.status]}
@@ -292,8 +330,24 @@ function SandboxCard({ sandbox }: { sandbox: SandboxRun }) {
         >
             {sandbox.status === 'skipped' ? (
                 <p className="text-sm text-muted-foreground">
-                    The sandbox is turned off, so the plugin was not booted.
+                    {isTheme
+                        ? 'The theme was not rendered: the sandbox is off, or required files are missing.'
+                        : 'The sandbox is turned off, so the plugin was not booted.'}
                 </p>
+            ) : isTheme ? (
+                <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
+                    <dt className="text-muted-foreground">Pages</dt>
+                    <dd className="tabular-nums">
+                        {
+                            (sandbox.pages ?? []).filter(
+                                (page) => page.status === 200,
+                            ).length
+                        }{' '}
+                        of {(sandbox.pages ?? []).length} rendered
+                    </dd>
+                    <dt className="text-muted-foreground">Time</dt>
+                    <dd className="tabular-nums">{sandbox.seconds} s</dd>
+                </dl>
             ) : (
                 <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
                     <dt className="text-muted-foreground">Migrations</dt>

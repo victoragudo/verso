@@ -3,6 +3,7 @@
 namespace App\Verso\Extensions\Enums;
 
 use App\Verso\Core\Enums\Capability;
+use App\Verso\Theme\ThemeManager;
 
 // The two kinds of packages an admin can install: plugins and themes.
 enum ExtensionKind: string
@@ -24,7 +25,7 @@ enum ExtensionKind: string
     {
         return match ($this) {
             self::Plugin => rtrim((string) (array_values((array) config('verso.plugins.paths'))[0] ?? base_path('plugins')), '/\\'),
-            self::Theme => base_path((string) config('verso.themes.path')),
+            self::Theme => ThemeManager::configuredPath(),
         };
     }
 
@@ -32,7 +33,7 @@ enum ExtensionKind: string
     public function capability(): Capability
     {
         return match ($this) {
-            self::Plugin => Capability::ManagePlugins,
+            self::Plugin => Capability::InstallPlugins,
             self::Theme => Capability::ManageThemes,
         };
     }

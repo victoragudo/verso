@@ -1,4 +1,6 @@
-import { DESIGN_ATTR, STYLE_KEYWORD_CSS } from './styles';
+import { cssValueRule, normalizeCssValue } from '@/lib/css-value';
+import type { CssValueRule } from '@/lib/css-value';
+import { DESIGN_ATTR, STYLE_KEYWORD_CSS, styleValueRule } from './styles';
 
 // The CSS rules of block styles, made the same way as BlockStyleCompiler in PHP.
 // tests/Fixtures/block-styles.json holds cases that both the PHP and the TS tests check, so the two never drift.
@@ -9,16 +11,26 @@ export const CUSTOM_CSS_ATTR = 'customCss';
 // Screen sizes a responsive value can name, from the biggest to the smallest.
 export const STYLE_DEVICES = ['base', 'tablet', 'mobile'];
 
-// Option path => [CSS property, value kind].
-export type StyleOptions = Record<string, readonly [string, string]>;
+// Option path => [CSS property, value kind, value rule of size kinds].
+export type StyleOptions = Record<
+    string,
+    readonly [string, string, (Partial<CssValueRule> | null)?]
+>;
 
 // CSS declarations of one block, grouped by screen size.
 export type Declarations = Record<string, string[]>;
 
-const LENGTH = /^(0|auto|-?\d{1,4}(\.\d{1,3})?(px|rem|em|%|vw|vh|ch))$/;
 const TOKEN = /^var:([a-z][a-z0-9]*)\.([a-z0-9][a-z0-9-]{0,40})$/;
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
-const TOKEN_KINDS = ['length', 'color', 'overlay', 'number', 'token'];
+const TOKEN_KINDS = [
+    'length',
+    'angle',
+    'time',
+    'color',
+    'overlay',
+    'number',
+    'token',
+];
 const BLOCKED_CSS = [
     '{',
     '}',
@@ -48,7 +60,11 @@ function read(style: Record<string, unknown>, path: string): unknown {
 }
 
 // The safe CSS value for a stored value, or null when it is not allowed. Same as BlockStyleSchema::css().
-export function styleCssValue(kind: string, value: unknown): string | null {
+export function styleCssValue(
+    kind: string,
+    value: unknown,
+    rule?: Partial<CssValueRule> | null,
+): string | null {
     if (TOKEN_KINDS.includes(kind) && typeof value === 'string') {
         const token = TOKEN.exec(value);
 
@@ -61,11 +77,12 @@ export function styleCssValue(kind: string, value: unknown): string | null {
 
     switch (kind) {
         case 'length':
-            return typeof value === 'string' && LENGTH.test(value)
-                ? value
-                : value === 0
-                  ? '0'
-                  : null;
+        case 'angle':
+        case 'time':
+            return normalizeCssValue(
+                value,
+                styleValueRule(kind, rule ? cssValueRule(rule) : null),
+            );
         case 'color':
         case 'overlay':
             return typeof value === 'string' && HEX.test(value)
@@ -129,7 +146,8 @@ function isValidDesign(
         if (option) {
             return byDevice(value).every(
                 ([device, single]) =>
-                    device !== '' && styleCssValue(option[1], single) !== null,
+                    device !== '' &&
+                    styleCssValue(option[1], single, option[2]) !== null,
             );
         }
 
@@ -174,7 +192,7 @@ export function blockDeclarations(
     const style = isObject(attrs?.[DESIGN_ATTR]) ? attrs[DESIGN_ATTR] : {};
 
     if (isValidDesign(options, style)) {
-        Object.entries(options).forEach(([path, [property, kind]]) => {
+        Object.entries(options).forEach(([path, [property, kind, rule]]) => {
             const value = read(style, path);
 
             if (value === undefined || value === null) {
@@ -182,7 +200,7 @@ export function blockDeclarations(
             }
 
             byDevice(value).forEach(([device, single]) => {
-                const css = styleCssValue(kind, single);
+                const css = styleCssValue(kind, single, rule);
 
                 if (device !== '' && css !== null && css !== '') {
                     declarations[device].push(

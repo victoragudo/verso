@@ -119,7 +119,7 @@ it('installs and enables an accepted plugin', function () {
 });
 
 it('installs a theme and sends the admin to the themes page', function () {
-    $staged = app(ExtensionInstaller::class)->stage(PackageZip::theme()->build($this->sandbox->zipPath('lighthouse')), ExtensionKind::Theme);
+    $staged = app(ExtensionInstaller::class)->stage(PackageZip::theme(manifest: ['parent' => 'default'])->build($this->sandbox->zipPath('lighthouse')), ExtensionKind::Theme);
 
     $this->actingAs($this->admin)
         ->post(route('admin.extensions.install', $staged->token))
@@ -167,6 +167,30 @@ it('removes a plugin and refuses to remove the active theme', function () {
         ->assertInertiaFlash('toast.type', 'error');
 
     $this->actingAs($this->admin)->delete(route('admin.extensions.remove', ['widget', 'default']))->assertNotFound();
+});
+
+it('goes back to the list after removing from a detail page', function () {
+    $installer = app(ExtensionInstaller::class);
+    $installer->install($installer->stage(PackageZip::plugin()->build($this->sandbox->zipPath('tour-dates')), ExtensionKind::Plugin)->token);
+    $installer->install($installer->stage(PackageZip::theme()->build($this->sandbox->zipPath('lighthouse')), ExtensionKind::Theme)->token);
+
+    $this->actingAs($this->admin)
+        ->from(route('admin.plugins.show', 'tour-dates'))
+        ->delete(route('admin.extensions.remove', ['plugin', 'tour-dates']), ['delete_data' => false])
+        ->assertRedirect(route('admin.plugins.index'));
+
+    $this->actingAs($this->admin)
+        ->from(route('admin.themes.show', 'lighthouse'))
+        ->delete(route('admin.extensions.remove', ['theme', 'lighthouse']))
+        ->assertRedirect(route('admin.plugins.index', ['tab' => 'themes']));
+});
+
+it('stays on the detail page when the removal fails', function () {
+    $this->actingAs($this->admin)
+        ->from(route('admin.themes.show', 'default'))
+        ->delete(route('admin.extensions.remove', ['theme', 'default']))
+        ->assertRedirect(route('admin.themes.show', 'default'))
+        ->assertInertiaFlash('toast.type', 'error');
 });
 
 it('marks removable plugins and themes on their pages', function () {

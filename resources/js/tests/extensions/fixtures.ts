@@ -19,6 +19,8 @@ export function verificationReport(
 ): VerificationReport {
     return {
         id: 7,
+        kind: 'plugin',
+        blocking: [],
         slug: 'backup-runner',
         version: '1.2.0',
         risk: 'high',
@@ -52,6 +54,98 @@ export function verificationReport(
                 routes: [],
                 errors: [],
                 output: '',
+            },
+        },
+        source: 'upload',
+        checkedAt: '2026-11-17T09:30:00+00:00',
+        installedAt: null,
+        ...overrides,
+    };
+}
+
+// A stored report of a theme that rendered in the sandbox.
+export function themeReport(
+    overrides: Partial<VerificationReport> = {},
+): VerificationReport {
+    return {
+        id: 12,
+        kind: 'theme',
+        blocking: [],
+        slug: 'harbor-light',
+        version: '1.2.0',
+        risk: 'low',
+        score: 2,
+        counts: { high: 0, medium: 0, low: 1, info: 1 },
+        findings: [
+            {
+                rule: 'theme.image-size',
+                severity: 'low',
+                message:
+                    'An image without width and height makes the page jump while it loads.',
+                file: 'views/partials/entry-card.blade.php',
+                line: 4,
+            },
+            {
+                rule: 'theme.raw-output',
+                severity: 'info',
+                message: 'Prints data without escaping with {!! !!}.',
+                file: 'views/entry.blade.php',
+                line: 11,
+            },
+        ],
+        details: {
+            name: 'Harbor Light',
+            files: 9,
+            blocking: [],
+            theme: {
+                parent: null,
+                requires: '^0.1',
+                php: '^8.4',
+                screenshot: 'screenshot.png',
+                network: ['cdn.jsdelivr.net'],
+                hosts: [],
+                quality: {
+                    seo: true,
+                    head: true,
+                    footer: true,
+                    skipLink: true,
+                    lang: false,
+                },
+            },
+            sandbox: {
+                status: 'passed',
+                seconds: 1.2,
+                migrated: [],
+                rolledBack: [],
+                routes: [],
+                errors: [],
+                output: '',
+                pages: [
+                    {
+                        name: 'home',
+                        path: '/',
+                        status: 200,
+                        seconds: 0.08,
+                        bytes: 24576,
+                        html: '<!DOCTYPE html><html lang="en"><body><h1>Harbor Journal</h1></body></html>',
+                    },
+                    {
+                        name: 'entry',
+                        path: '/blog/slow-travel-through-the-basque-country-part-1',
+                        status: 200,
+                        seconds: 0.05,
+                        bytes: 30720,
+                        html: '<!DOCTYPE html><html lang="en"><body><h1>Slow travel</h1></body></html>',
+                    },
+                    {
+                        name: 'archive',
+                        path: '/blog',
+                        status: 500,
+                        seconds: 0.04,
+                        bytes: 0,
+                        html: '',
+                    },
+                ],
             },
         },
         source: 'upload',

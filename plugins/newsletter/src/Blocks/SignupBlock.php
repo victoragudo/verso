@@ -17,6 +17,11 @@ class SignupBlock implements EmbeddableBlock, HasBlockFields, PluginBlock
     // Select value for "do not add to a list". Empty values are not allowed in selects.
     public const NO_LIST = 'none';
 
+    // Heading levels the title may use. Entry titles are h1, so the default is h2.
+    public const HEADING_LEVELS = ['h2' => 'Heading 2', 'h3' => 'Heading 3', 'h4' => 'Heading 4'];
+
+    public const DEFAULT_HEADING_LEVEL = 'h2';
+
     public function name(): string
     {
         return NewsletterServiceProvider::BLOCK;
@@ -66,6 +71,14 @@ class SignupBlock implements EmbeddableBlock, HasBlockFields, PluginBlock
                 options: [self::NO_LIST => 'No list', ...MailingList::query()->orderBy('name')->pluck('name', 'slug')->all()],
             ),
             new BlockField(name: 'askName', label: 'Ask for a name', type: BlockFieldType::Toggle, default: false),
+            new BlockField(
+                name: 'headingLevel',
+                label: 'Title level',
+                type: BlockFieldType::Select,
+                default: self::DEFAULT_HEADING_LEVEL,
+                options: self::HEADING_LEVELS,
+                help: 'Pick the level that fits the headings around the form, so the page outline does not skip a level.',
+            ),
         ];
     }
 
@@ -80,7 +93,14 @@ class SignupBlock implements EmbeddableBlock, HasBlockFields, PluginBlock
             'button' => $text('button', 'Subscribe'),
             'list' => $text('list') === self::NO_LIST ? '' : $text('list'),
             'askName' => (bool) ($attrs['askName'] ?? false),
+            'headingTag' => $this->headingLevel($attrs['headingLevel'] ?? null),
             'formId' => 'newsletter-'.preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($block['id'] ?? 'signup')),
         ])->render();
+    }
+
+    // A known heading tag from the attrs, else the default.
+    protected function headingLevel(mixed $level): string
+    {
+        return is_string($level) && isset(self::HEADING_LEVELS[$level]) ? $level : self::DEFAULT_HEADING_LEVEL;
     }
 }

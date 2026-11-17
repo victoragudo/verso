@@ -2,6 +2,8 @@
 
 namespace App\Verso\Editor;
 
+use App\Verso\Access\Events\RoleCreated;
+use App\Verso\Access\Events\RoleDeleted;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\NavGroup;
@@ -50,6 +52,7 @@ use App\Verso\Plugins\Filters\HeadTagsFilter;
 use App\Verso\Plugins\Filters\ThemeFooterFilter;
 use App\Verso\Theme\Cache\PageCache;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -124,11 +127,15 @@ class EditorServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Copied roles get the editor tools of their source; deleted roles leave the lists.
+        Event::listen(fn (RoleCreated $event) => $event->role->basedOn === null ? null : $this->app->make(EditorAccess::class)->copyRole($event->role->basedOn, $event->role->slug));
+        Event::listen(fn (RoleDeleted $event) => $this->app->make(EditorAccess::class)->forgetRole($event->role->slug));
+
         AdminRoutes::load(base_path('routes/verso/editor.php'));
         Route::group([], base_path('routes/verso/editor-public.php'));
         $this->registerCustomCodeOutput();
         AdminNav::add(new NavItem(key: 'editor.code', label: 'Custom code', route: 'admin.editor.code.edit', icon: 'code', order: 40, capability: Capability::ManageSettings, group: NavGroup::Design, keywords: ['css', 'javascript', 'scripts', 'código']));
-        AdminNav::add(new NavItem(key: 'editor.settings', label: 'Editor', route: 'admin.editor.settings.edit', icon: 'settings', order: 30, capability: Capability::ManageSettings, group: NavGroup::Settings, keywords: ['blocks', 'builder', 'roles', 'editor settings']));
+        AdminNav::add(new NavItem(key: 'editor.settings', label: 'Editor', route: 'admin.editor.settings.edit', icon: 'settings', order: 30, capability: Capability::ManageEditorSettings, group: NavGroup::Settings, keywords: ['blocks', 'builder', 'roles', 'editor settings']));
     }
 
     // Custom CSS and JavaScript on public pages, through the same filters plugins use.

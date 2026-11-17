@@ -18,12 +18,16 @@ use App\Verso\Core\Settings\Settings;
 use App\Verso\Core\Support\SiteTime;
 use App\Verso\Editor\BlockRegistry;
 use App\Verso\Plugins\Blocks\PluginBlockAdapter;
+use App\Verso\Plugins\FilterRegistry;
+use App\Verso\Plugins\Filters\HeadTagsFilter;
 use App\Verso\Plugins\Slots\AdminSlot;
 use App\Verso\Plugins\Slots\AdminSlotRegistry;
 use App\Verso\Plugins\Slots\SlotItem;
+use App\Verso\Plugins\View\HeadTag;
 use App\Verso\Site\Actions\SyncMenuItems;
 use App\Verso\Site\Actions\UpdatePermalinks;
 use App\Verso\Site\Blocks\AnnouncementBarBlock;
+use App\Verso\Site\Blocks\ColorSchemeToggleBlock;
 use App\Verso\Site\Blocks\CopyrightBlock;
 use App\Verso\Site\Blocks\LinkColumnsBlock;
 use App\Verso\Site\Blocks\NavigationBlock;
@@ -133,11 +137,13 @@ class SiteServiceProvider extends ServiceProvider
     public const array SITE_BLOCKS = [
         SiteLogoBlock::class, SiteTitleBlock::class, SiteTaglineBlock::class, NavigationBlock::class, SearchBlock::class,
         SocialLinksBlock::class, LinkColumnsBlock::class, CopyrightBlock::class, AnnouncementBarBlock::class,
+        ColorSchemeToggleBlock::class,
     ];
 
     public function boot(): void
     {
         $this->registerSiteBlocks();
+        $this->registerColorSchemeHead();
         AdminRoutes::load(base_path('routes/verso/site.php'));
         Route::group([], base_path('routes/verso/site-public.php'));
 
@@ -183,11 +189,11 @@ class SiteServiceProvider extends ServiceProvider
 
     protected function registerAdminNav(): void
     {
-        AdminNav::add(new NavItem(key: 'site.settings', label: 'General', route: 'admin.site.settings.edit', icon: 'settings', order: 10, capability: Capability::ManageSettings, group: NavGroup::Settings, keywords: ['site name', 'tagline', 'language', 'timezone', 'reading', 'ajustes', 'general']));
-        AdminNav::add(new NavItem(key: 'site.permalinks', label: 'Permalinks and SEO', route: 'admin.site.permalinks.edit', icon: 'seo', order: 20, capability: Capability::ManageSettings, group: NavGroup::Settings, keywords: ['urls', 'slugs', 'search engines', 'sitemap', 'robots', 'enlaces']));
-        AdminNav::add(new NavItem(key: 'site.redirects', label: 'Redirects', route: 'admin.site.redirects.index', icon: 'redirects', order: 10, capability: Capability::ManageSettings, group: NavGroup::Settings, parent: 'site.permalinks', keywords: ['301', '302', 'moved', 'redirecciones']));
-        AdminNav::add(new NavItem(key: 'site.editor', label: 'Site Editor', route: 'admin.site-editor', icon: 'siteEditor', order: 10, capability: Capability::ManageThemes, group: NavGroup::Design, keywords: ['header', 'footer', 'templates', 'layout', 'editor del sitio']));
-        AdminNav::add(new NavItem(key: 'site.menus', label: 'Menus', route: 'admin.site.menus.index', icon: 'menus', order: 30, capability: Capability::ManageThemes, group: NavGroup::Design, keywords: ['navigation', 'links', 'menús']));
+        AdminNav::add(new NavItem(key: 'site.settings', label: 'General', route: 'admin.site.settings.edit', icon: 'settings', order: 10, capability: Capability::ManageGeneralSettings, group: NavGroup::Settings, keywords: ['site name', 'tagline', 'language', 'timezone', 'reading', 'ajustes', 'general']));
+        AdminNav::add(new NavItem(key: 'site.permalinks', label: 'Permalinks and SEO', route: 'admin.site.permalinks.edit', icon: 'seo', order: 20, capability: Capability::ManagePermalinks, group: NavGroup::Settings, keywords: ['urls', 'slugs', 'search engines', 'sitemap', 'robots', 'enlaces']));
+        AdminNav::add(new NavItem(key: 'site.redirects', label: 'Redirects', route: 'admin.site.redirects.index', icon: 'redirects', order: 10, capability: Capability::ManagePermalinks, group: NavGroup::Settings, parent: 'site.permalinks', keywords: ['301', '302', 'moved', 'redirecciones']));
+        AdminNav::add(new NavItem(key: 'site.editor', label: 'Site Editor', route: 'admin.site-editor', icon: 'siteEditor', order: 10, capability: Capability::EditSite, group: NavGroup::Design, keywords: ['header', 'footer', 'templates', 'layout', 'editor del sitio']));
+        AdminNav::add(new NavItem(key: 'site.menus', label: 'Menus', route: 'admin.site.menus.index', icon: 'menus', order: 30, capability: Capability::ManageMenus, group: NavGroup::Design, keywords: ['navigation', 'links', 'menús']));
     }
 
     /**
@@ -206,6 +212,20 @@ class SiteServiceProvider extends ServiceProvider
         }
 
         return $locations;
+    }
+
+    // When a published part has the dark mode switch, the head gets the tiny script that applies the saved choice early.
+    protected function registerColorSchemeHead(): void
+    {
+        $this->app->make(FilterRegistry::class)->add(HeadTagsFilter::class, function (array $tags): array {
+            $theme = $this->app->make(ThemeManager::class)->active()->slug;
+
+            if ($this->app->make(SitePartStore::class)->uses($theme, ColorSchemeToggleBlock::NAME)) {
+                $tags[] = HeadTag::script(code: ColorSchemeToggleBlock::headScript());
+            }
+
+            return $tags;
+        });
     }
 
     protected function registerSiteBlocks(): void

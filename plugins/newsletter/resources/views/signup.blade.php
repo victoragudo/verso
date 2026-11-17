@@ -2,7 +2,7 @@
 <form class="verso-newsletter" id="{{ $formId }}" method="post" action="{{ route('newsletter.subscribe') }}">
     @csrf
     @if ($title !== '')
-        <h3 class="verso-newsletter__title">{{ $title }}</h3>
+        <{{ $headingTag }} class="verso-newsletter__title">{{ $title }}</{{ $headingTag }}>
     @endif
     @if ($text !== '')
         <p class="verso-newsletter__text">{{ $text }}</p>

@@ -29,7 +29,7 @@ it('shows the analytics page with the default range', function () {
             ->where('report.referrers.0.value', 'www.instagram.com')
             ->has('report.devices', 3)
             ->where('settings', ['retention_days' => 30, 'ignore_roles' => ['admin']])
-            ->where('roleOptions.0', ['value' => 'admin', 'label' => 'Admin'])
+            ->where('roleOptions.0', ['value' => 'admin', 'label' => 'Administrator'])
             ->where('retentionLimits', ['min' => 1, 'max' => 365])
             ->where('settingsUrl', '/admin/analytics/settings')
         );

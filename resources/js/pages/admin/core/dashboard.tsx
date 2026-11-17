@@ -79,7 +79,7 @@ export default function Dashboard({
             )}
 
             {panels.length > 0 && (
-                <div className="mt-6 auto-fit-grid items-start gap-4 [--grid-min:24rem]">
+                <div className="mt-6 masonry-grid">
                     {panels.map((panel) => (
                         <PanelCard key={panel.key} panel={panel} />
                     ))}
@@ -87,7 +87,7 @@ export default function Dashboard({
             )}
 
             {widgets.length > 0 && (
-                <div className="mt-6 auto-fit-grid items-start gap-4 [--grid-min:24rem]">
+                <div className="mt-6 masonry-grid">
                     <Slot name="dashboard-widgets" context={{}} />
                 </div>
             )}

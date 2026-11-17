@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Editor\Blocks\SectionBlock;
 use App\Verso\Editor\Builder\EditorManifest;
+use App\Verso\Editor\Builder\ThemeEditorLimits;
 use App\Verso\Editor\Rules\ValidBlocks;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Site\Blocks\SiteBlockRegistry;
@@ -42,7 +43,7 @@ class SiteEditorController extends Controller
 
     public function index(): Response
     {
-        Gate::authorize(Capability::ManageThemes->value);
+        Gate::authorize(Capability::EditSite->value);
 
         $theme = $this->themes->active();
         $edited = $this->store->forTheme($theme->slug);
@@ -58,7 +59,7 @@ class SiteEditorController extends Controller
 
     public function edit(Request $request, string $part): Response
     {
-        Gate::authorize(Capability::ManageThemes->value);
+        Gate::authorize(Capability::EditSite->value);
 
         $theme = $this->themes->active();
         $key = $this->partKey($theme, $part);
@@ -82,7 +83,7 @@ class SiteEditorController extends Controller
     // Saves the working copy. Visitors keep seeing the published version.
     public function update(Request $request, string $part): RedirectResponse
     {
-        Gate::authorize(Capability::ManageThemes->value);
+        Gate::authorize(Capability::EditSite->value);
 
         $theme = $this->themes->active();
         $key = $this->partKey($theme, $part);
@@ -93,7 +94,7 @@ class SiteEditorController extends Controller
 
     public function publish(Request $request, string $part): RedirectResponse
     {
-        Gate::authorize(Capability::ManageThemes->value);
+        Gate::authorize(Capability::EditSite->value);
 
         $theme = $this->themes->active();
         $key = $this->partKey($theme, $part);
@@ -107,7 +108,7 @@ class SiteEditorController extends Controller
     // "Restore original": forget the edits so the theme version is used again.
     public function destroy(string $part): RedirectResponse
     {
-        Gate::authorize(Capability::ManageThemes->value);
+        Gate::authorize(Capability::EditSite->value);
 
         $theme = $this->themes->active();
         $key = $this->partKey($theme, $part);
@@ -121,7 +122,7 @@ class SiteEditorController extends Controller
     // Saves the style (variant) of a part, like the "Centered" header.
     public function chooseStyle(Request $request, PartVariants $variants): RedirectResponse
     {
-        Gate::authorize(Capability::ManageThemes->value);
+        Gate::authorize(Capability::EditSite->value);
 
         $data = $request->validate(['part' => ['required', 'string', 'max:100'], 'style' => ['required', 'string', 'max:100']]);
         $theme = $this->themes->active();
@@ -139,7 +140,7 @@ class SiteEditorController extends Controller
     // Saves colors, fonts and the other design tokens of the active theme.
     public function saveGlobalStyles(Request $request, GlobalStyles $globalStyles): RedirectResponse
     {
-        Gate::authorize(Capability::ManageThemes->value);
+        Gate::authorize(Capability::EditSite->value);
 
         $data = $request->validate(['values' => ['required', 'array']]);
         $theme = $this->themes->active();
@@ -161,7 +162,7 @@ class SiteEditorController extends Controller
     // Which template each kind of page uses, and the header and footer styles.
     public function templates(SiteTemplates $templates): Response
     {
-        Gate::authorize(Capability::ManageThemes->value);
+        Gate::authorize(Capability::EditSite->value);
 
         $theme = $this->themes->active();
         $this->themes->registerViews();
@@ -175,7 +176,7 @@ class SiteEditorController extends Controller
     // Downloads the whole customization of the active theme as JSON.
     public function export(SiteCustomization $customization): SymfonyResponse
     {
-        Gate::authorize(Capability::ManageThemes->value);
+        Gate::authorize(Capability::EditSite->value);
 
         $theme = $this->themes->active();
         $json = (string) json_encode($customization->export($theme), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -189,7 +190,7 @@ class SiteEditorController extends Controller
     // Applies a JSON file made by the export to the active theme.
     public function import(Request $request, SiteCustomization $customization): RedirectResponse
     {
-        Gate::authorize(Capability::ManageThemes->value);
+        Gate::authorize(Capability::EditSite->value);
 
         $request->validate(['file' => ['required', 'file', 'max:'.(int) config('verso.site_parts.import_max_kb')]]);
         $data = json_decode((string) $request->file('file')?->get(), true);
@@ -209,7 +210,7 @@ class SiteEditorController extends Controller
     // ?styles[header]=centered tries a style, ?tokens[color.accent]=%23123456 tries a color and ?logo=12 tries a logo (0 for none).
     public function preview(Request $request, PartVariants $variants, GlobalStyles $globalStyles, ThemeCustomizer $customizer): SymfonyResponse
     {
-        Gate::authorize(Capability::ManageThemes->value);
+        Gate::authorize(Capability::EditSite->value);
 
         $slug = $this->themes->active()->slug;
         $this->themes->usePreview($slug);
@@ -280,7 +281,7 @@ class SiteEditorController extends Controller
     /**
      * Tokens grouped for the Styles panel, with their values and the font list.
      *
-     * @return array{groups: list<array{name: string, tokens: list<array<string, mixed>>}>, values: array<string, string>, fonts: list<array{value: string, label: string, stack: string}>}
+     * @return array{groups: list<array{name: string, tokens: list<array<string, mixed>>}>, values: array<string, string>, fonts: list<array{value: string, label: string, stack: string}>, units: list<string>|null}
      */
     protected function globalStyles(Theme $theme): array
     {
@@ -288,13 +289,17 @@ class SiteEditorController extends Controller
         $groups = [];
 
         foreach ($globalStyles->tokens($theme) as $id => $token) {
-            $groups[$token['group']][] = ['id' => $id, 'kind' => $token['kind'], 'label' => $token['label'], 'help' => $token['help'], 'default' => $token['default']];
+            $groups[$token['group']][] = [
+                'id' => $id, 'kind' => $token['kind'], 'label' => $token['label'], 'help' => $token['help'], 'default' => $token['default'],
+                'value' => $token['kind'] === 'length' ? $globalStyles->rule()->toArray() : null,
+            ];
         }
 
         return [
             'groups' => array_map(fn (string $name, array $tokens): array => ['name' => $name, 'tokens' => $tokens], array_keys($groups), array_values($groups)),
             'values' => $globalStyles->values($theme),
             'fonts' => $globalStyles->fonts(),
+            'units' => app(ThemeEditorLimits::class)->units(),
         ];
     }
 
