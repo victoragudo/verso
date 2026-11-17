@@ -14,10 +14,7 @@ import {
 import type { FlatMenuItem } from '@/components/verso/site/menu-tree';
 import type { MenuItemNode } from '@/types';
 
-function node(
-    title: string,
-    children: MenuItemNode[] = [],
-): MenuItemNode {
+function node(title: string, children: MenuItemNode[] = []): MenuItemNode {
     return {
         id: null,
         type: 'entry',

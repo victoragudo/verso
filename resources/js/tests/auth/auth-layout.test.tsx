@@ -72,7 +72,10 @@ describe('PasswordInput', () => {
         render(
             <label>
                 Password
-                <PasswordInput name="password" defaultValue="lisbon-coffee-42" />
+                <PasswordInput
+                    name="password"
+                    defaultValue="lisbon-coffee-42"
+                />
             </label>,
         );
 
