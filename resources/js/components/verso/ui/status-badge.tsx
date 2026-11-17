@@ -35,7 +35,7 @@ const KNOWN_TONES: Record<string, StatusTone> = {
 
 // Picks a tone for a common status word. Unknown words are neutral.
 export function statusTone(status: string): StatusTone {
-    return KNOWN_TONES[status] ?? 'neutral';
+    return Object.hasOwn(KNOWN_TONES, status) ? KNOWN_TONES[status] : 'neutral';
 }
 
 type Props = {
