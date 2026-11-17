@@ -20,6 +20,9 @@ class ThemeManager
     /** @var array<string, Theme>|null */
     protected ?array $themes = null;
 
+    /** @var list<string> */
+    protected array $pluginViewPaths = [];
+
     public function __construct(
         protected Settings $settings,
         protected ViewFactory $views,
@@ -91,7 +94,29 @@ class ThemeManager
     // Register only the fallback views. Safe to call before the database is ready.
     public function registerFallbackViews(): void
     {
-        $this->views->replaceNamespace(self::NAMESPACE, [$this->basePath.'/'.$this->fallbackSlug.'/views']);
+        $this->views->replaceNamespace(self::NAMESPACE, array_values(array_unique([
+            $this->basePath.'/'.$this->fallbackSlug.'/views',
+            ...$this->pluginViewPaths,
+        ])));
+    }
+
+    // Add plugin views after the theme views, so a theme can override any of them.
+    public function addPluginViews(string $path): void
+    {
+        if (in_array($path, $this->pluginViewPaths, true)) {
+            return;
+        }
+
+        $this->pluginViewPaths[] = $path;
+        $this->views->addNamespace(self::NAMESPACE, $path);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function pluginViewPaths(): array
+    {
+        return $this->pluginViewPaths;
     }
 
     /**
@@ -102,6 +127,7 @@ class ThemeManager
         return array_values(array_unique([
             $this->active()->viewsPath(),
             $this->fallback()->viewsPath(),
+            ...$this->pluginViewPaths,
         ]));
     }
 

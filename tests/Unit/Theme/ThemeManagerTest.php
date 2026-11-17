@@ -129,3 +129,28 @@ it('ships a valid default theme', function () {
         expect($theme->hasFile('views/'.$view.'.blade.php'))->toBeTrue("Missing view {$view}");
     }
 });
+
+it('adds plugin views after the theme views', function () {
+    File::ensureDirectoryExists($this->base.'/shop-views');
+    File::put($this->base.'/shop-views/cart.blade.php', 'Plugin cart');
+    File::put($this->base.'/shop-views/home.blade.php', 'Plugin home');
+
+    $this->manager->addPluginViews($this->base.'/shop-views');
+    $this->manager->addPluginViews($this->base.'/shop-views');
+    $this->manager->registerViews();
+
+    expect($this->manager->viewPaths())->toBe([$this->base.'/default/views', $this->base.'/shop-views'])
+        ->and($this->manager->pluginViewPaths())->toBe([$this->base.'/shop-views'])
+        ->and(view('theme::cart')->render())->toBe('Plugin cart')
+        ->and(view('theme::home')->render())->toBe('Default home');
+});
+
+it('keeps plugin views when only the fallback views are registered', function () {
+    File::ensureDirectoryExists($this->base.'/shop-views');
+    File::put($this->base.'/shop-views/checkout.blade.php', 'Plugin checkout');
+
+    $this->manager->addPluginViews($this->base.'/shop-views');
+    $this->manager->registerFallbackViews();
+
+    expect(view('theme::checkout')->render())->toBe('Plugin checkout');
+});
