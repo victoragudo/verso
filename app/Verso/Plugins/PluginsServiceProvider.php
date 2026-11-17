@@ -15,14 +15,11 @@ use App\Verso\Plugins\Console\MakeBlockCommand;
 use App\Verso\Plugins\Console\MakePluginCommand;
 use App\Verso\Plugins\Console\MakeThemeCommand;
 use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
-use App\Verso\Plugins\Events\PluginEnabled;
-use App\Verso\Plugins\Listeners\RunPluginMigrations;
 use App\Verso\Plugins\Support\PluginMigrator;
 use App\Verso\Plugins\View\ThemeFooter;
 use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Support\Facades\Blade;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
 
@@ -49,6 +46,7 @@ class PluginsServiceProvider extends ServiceProvider
         $this->app->singleton(PluginMigrator::class, fn (Application $app): PluginMigrator => new PluginMigrator(
             migrator: $app->make('migrator'),
             relativePath: (string) config('verso.plugins.migrations_path'),
+            runOnEnable: (bool) config('verso.plugins.migrate_on_enable'),
         ));
 
         $this->app->register(ApiServiceProvider::class);
@@ -67,7 +65,6 @@ class PluginsServiceProvider extends ServiceProvider
         AdminRoutes::load(base_path('routes/verso/plugins.php'));
 
         Blade::component('verso-footer', ThemeFooter::class);
-        Event::listen(PluginEnabled::class, RunPluginMigrations::class);
 
         $this->app->booted(fn () => AdminNav::add(new NavItem(
             key: 'plugins',

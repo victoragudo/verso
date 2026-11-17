@@ -92,7 +92,7 @@ class ShopServiceProvider extends PluginServiceProvider
         ));
 
         $this->reserveSlugs();
-        $this->loadMigrationsFrom($this->path('database/migrations'));
+        $this->loadPluginMigrations();
         $this->loadViewsFrom($this->path('resources/views'), 'shop');
         $this->loadThemeViews();
 

@@ -4,7 +4,7 @@ namespace Tests\Support;
 
 use App\Verso\Plugins\PluginDiscovery;
 use App\Verso\Plugins\PluginManager;
-use Illuminate\Support\Facades\Artisan;
+use App\Verso\Plugins\Support\PluginMigrator;
 
 // Points the plugin system at the test plugins in tests/Fixtures/plugins.
 class PluginFixtures
@@ -32,7 +32,7 @@ class PluginFixtures
         $plugin = $manager->get($slug);
         $manager->register($plugin);
 
-        Artisan::call('migrate', ['--path' => $plugin->migrationsPath(), '--realpath' => true]);
+        app(PluginMigrator::class)->migrate($plugin);
 
         $routes = app('router')->getRoutes();
         $routes->refreshNameLookups();

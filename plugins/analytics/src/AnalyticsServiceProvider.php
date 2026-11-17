@@ -65,7 +65,7 @@ class AnalyticsServiceProvider extends PluginServiceProvider
 
     public function boot(): void
     {
-        $this->loadMigrationsFrom($this->path('database/migrations'));
+        $this->loadPluginMigrations();
         $this->loadRoutesFrom($this->path('routes/public.php'));
         $this->loadAdminRoutes('routes/admin.php');
 

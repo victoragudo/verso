@@ -23,7 +23,9 @@ class EnablePlugin
         $plugin = $this->plugins->enable($slug);
 
         try {
-            $this->migrator->migrate($plugin);
+            if ($this->migrator->runsOnEnable()) {
+                $this->migrator->migrate($plugin);
+            }
         } catch (Throwable $exception) {
             if (! $wasEnabled) {
                 $this->plugins->disable($slug);

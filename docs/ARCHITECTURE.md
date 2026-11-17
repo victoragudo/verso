@@ -132,7 +132,6 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 - Composer packages are plugins when their `composer.json` has `extra.verso`: either the manifest object itself (`slug` defaults to the package name part, `version` to the package version) or `true` (or a file name) to read `verso.json` in the package folder. They are read from `vendor/composer/installed.json` (`verso.plugins.composer_installed`). A plugin folder wins over a package with the same slug.
 - Enabled plugins are stored in the `plugins.enabled` setting.
 - `ThemeFooterFilter` (`fn (string $html, Request $request): string`) adds HTML at the end of every public page. Themes print it with `<x-verso-footer />` before `</body>` (the default theme and the `verso:make-theme` stub do). The HTML is printed as it is, never compiled as Blade, and it is stored in the page cache, so it must not depend on the visitor.
-- A plugin can ship migrations in `database/migrations` (`verso.plugins.migrations`). They run when the plugin is enabled (`RunPluginMigrations` listens to `PluginEnabled`); the provider should also call `loadMigrationsFrom()` so `php artisan migrate` picks up new ones.
 
 ### Analytics plugin (`plugins/analytics`)
 
@@ -147,7 +146,7 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 - Module `App\Verso\Extensions`. Admin page `admin.extensions.index` with an Upload tab and a Browse tab (registry), and a consent screen `admin.extensions.review` (`/admin/extensions/review/{token}`) that lists the requested permissions. Nothing is installed before the admin accepts.
 - `PackageInspector` checks every zip before it is unpacked: size (`verso.extensions.max_upload_kb`), unpacked size (`max_unpacked_kb`, also enforced while unpacking), file count, no absolute paths, no `..`, no backslashes or control characters, no symlinks or special files, no encrypted entries, no duplicates, no hidden files, only `allowed_extensions` (plus `allowed_plain_files` like LICENSE). Plugin PHP files must sit in `plugin_php_folders` or the manifest autoload folders. Theme PHP files must be Blade views inside `views/`. The manifest (`verso.json` or `theme.json`) must be at the top, or inside one top folder.
 - `ExtensionInstaller`: `stage()` keeps the zip in `verso.extensions.storage_path/staging/<uuid>` (expires after `staging_ttl_minutes`), `install($token, $activate)` unpacks to a temp folder, moves the old version to `backups/<kind>/<slug>/` (keeps `backups_kept`), moves the new one in place, then enables the plugin (when asked or when it was enabled) or activates the theme. Any failure rolls back to the backup. Older versions are refused. `remove()` disables a plugin, then deletes its folder. The active and fallback themes cannot be removed. Only folders inside the install path (first `verso.plugins.paths` entry, or `verso.themes.path`) are touched.
-- Plugin migrations: a plugin may ship `database/migrations` (`verso.plugins.migrations_path`). `EnablePlugin` runs them; a failure disables the plugin again. Enabled plugins add the folder to the migrator, so `php artisan migrate` runs them too.
+- Plugin migrations: a plugin may ship `database/migrations` (`verso.plugins.migrations_path`). `EnablePlugin` runs them through `PluginMigrator` while `verso.plugins.migrate_on_enable` is on; a failure disables the plugin again. Enabled plugins add the folder to the migrator, so `php artisan migrate` runs them too. A provider can also call `$this->loadPluginMigrations()`.
 - Registry: `verso.extensions.registry.url` (empty turns Browse off) returns JSON, a list or `{"extensions": [...]}`, with `type` (plugin or theme), `name`, `slug`, `version`, `description`, `download_url` (https only) and `sha256`. `StageRegistryPackage` downloads the zip, checks the sha256 sum and that slug and version match, then stages it like an upload.
 
 ### Theme customizer
@@ -179,7 +178,6 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 - The `members-only` block holds child blocks and shows them only to members (optionally of a plan). Others see the teaser.
 - `memberships:expire` runs daily (`memberships.expire_at`) and sends `MembershipExpired`. `AssignMembership` sends `MembershipGranted`.
 - Selling plans later: payments are out of scope. A shop plugin can sell a plan by calling `app(AssignMembership::class)->handle($user, $plan, $expiresAt)` when an order is paid, and listen to `MembershipExpired` to offer a renewal.
-- A plugin can ship migrations in `database/migrations` (config `verso.plugins.migrations`). Enabling the plugin runs them (`PluginMigrations`), and `loadPluginMigrations()` in the provider lets `php artisan migrate` find them.
 
 ### AI Assistant plugin (`plugins/ai-assistant`)
 

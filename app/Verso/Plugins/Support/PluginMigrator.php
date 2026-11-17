@@ -11,7 +11,14 @@ class PluginMigrator
     public function __construct(
         protected Migrator $migrator,
         protected string $relativePath,
+        protected bool $runOnEnable = true,
     ) {}
+
+    // True when enabling a plugin should also run its migrations.
+    public function runsOnEnable(): bool
+    {
+        return $this->runOnEnable;
+    }
 
     // The migrations folder of the plugin, or null when it has none.
     public function path(Plugin $plugin): ?string
