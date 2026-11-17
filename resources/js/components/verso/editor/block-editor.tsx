@@ -31,6 +31,7 @@ import {
     cloneBlock,
     createColumn,
     findBlockType,
+    insertBlockAfter,
     moveItem,
     plainText,
     pluginBlockTypes,
@@ -129,10 +130,22 @@ export function BlockEditor({
     pluginBlocks = [],
 }: BlockEditorProps) {
     const [activeEditor, setActiveEditor] = useState<Editor | null>(null);
+    const [cursorBlockId, setCursorBlockId] = useState<string | null>(null);
+    const [focusRequestId, setFocusRequestId] = useState<string | null>(null);
     const types = [
         ...BLOCK_TYPES.filter((type) => type.type !== 'column'),
         ...pluginBlockTypes(pluginBlocks),
     ];
+
+    // Header buttons add the block under the block that has the cursor.
+    const insertFromToolbar = (definition: BlockTypeDefinition) => {
+        const block = definition.create();
+        onChange(insertBlockAfter(value, cursorBlockId, block));
+        setCursorBlockId(block.id);
+        setFocusRequestId(
+            TEXT_BLOCK_TYPES.includes(block.type) ? block.id : null,
+        );
+    };
 
     return (
         <ActiveEditorContext.Provider value={setActiveEditor}>
@@ -146,18 +159,15 @@ export function BlockEditor({
                         aria-hidden="true"
                         className="mx-1 h-5 w-px bg-zinc-200 dark:bg-zinc-800"
                     />
-                    <InsertToolbar
-                        types={types}
-                        onInsert={(definition) =>
-                            onChange([...value, definition.create()])
-                        }
-                    />
+                    <InsertToolbar types={types} onInsert={insertFromToolbar} />
                 </div>
                 <div className="px-2 py-4 sm:px-4">
                     <BlockList
                         value={value}
                         onChange={onChange}
                         types={types}
+                        onBlockFocus={setCursorBlockId}
+                        focusRequestId={focusRequestId}
                     />
                 </div>
             </div>
@@ -203,7 +213,16 @@ function AddBlockMenu({
 }
 
 // A list of blocks with drag to reorder, the slash menu and keyboard flow between text blocks.
-function BlockList({ value, onChange, types }: NestedBlockEditorProps) {
+function BlockList({
+    value,
+    onChange,
+    types,
+    onBlockFocus,
+    focusRequestId = null,
+}: NestedBlockEditorProps & {
+    onBlockFocus?: (id: string) => void;
+    focusRequestId?: string | null;
+}) {
     const listId = useId();
     const reportEditor = useContext(ActiveEditorContext);
     const [focusId, setFocusId] = useState<string | null>(null);
@@ -343,6 +362,7 @@ function BlockList({ value, onChange, types }: NestedBlockEditorProps) {
                 return (
                     <div
                         key={block.id}
+                        onFocusCapture={() => onBlockFocus?.(block.id)}
                         onDragOver={(event) => {
                             if (
                                 dragIndex === null ||
@@ -419,7 +439,10 @@ function BlockList({ value, onChange, types }: NestedBlockEditorProps) {
                                             setSlashIndex(0);
                                         }
                                     }}
-                                    autoFocus={focusId === block.id}
+                                    autoFocus={
+                                        focusId === block.id ||
+                                        focusRequestId === block.id
+                                    }
                                     onFocus={(editor) => reportEditor?.(editor)}
                                     {...keys}
                                 />

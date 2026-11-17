@@ -267,6 +267,20 @@ export function moveItem<T>(items: T[], from: number, to: number): T[] {
     return next;
 }
 
+// Puts a block right after the block with the given id, or at the end when that id is not found.
+export function insertBlockAfter(
+    blocks: Block[],
+    afterId: string | null,
+    block: Block,
+): Block[] {
+    const index =
+        afterId === null ? -1 : blocks.findIndex((item) => item.id === afterId);
+    const next = [...blocks];
+    next.splice(index === -1 ? blocks.length : index + 1, 0, block);
+
+    return next;
+}
+
 // A deep copy of a block with new ids, used by "Duplicate".
 export function cloneBlock(source: Block): Block {
     return {

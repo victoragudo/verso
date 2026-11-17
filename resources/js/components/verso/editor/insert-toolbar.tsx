@@ -12,7 +12,7 @@ type InsertToolbarProps = {
     onInsert: (definition: BlockTypeDefinition) => void;
 };
 
-// Header buttons that add one block of each type to the end of the content.
+// Header buttons that add one block of each type under the cursor.
 export function InsertToolbar({ types, onInsert }: InsertToolbarProps) {
     return (
         <TooltipProvider delayDuration={200}>
