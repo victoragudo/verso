@@ -11,6 +11,13 @@ use App\Verso\Site\Menus\MenuRenderer;
 // The menu shown in one place of the site (main menu, footer menu...). On small screens it folds into a "Menu" button.
 class NavigationBlock extends SiteBlock
 {
+    // Request attribute set once the fit script is printed.
+    public const SCRIPT_FLAG = 'verso.navigation_script';
+
+    protected const MENU_ICON = '<svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+    protected const CHEVRON_ICON = '<svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12"><path d="M3 4.5 6 7.5l3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
     public function __construct(
         UrlSanitizer $urls,
         protected MenuRenderer $menus,
@@ -60,22 +67,38 @@ class NavigationBlock extends SiteBlock
         }
 
         $id = 'verso-nav-'.$location;
-        $list = '<ul id="'.e($id).'" class="verso-nav__list"'.($this->flag($attrs, 'collapse', true) ? ' popover="auto"' : '').'>'.$this->items($links).'</ul>';
-        $button = $this->flag($attrs, 'collapse', true)
-            ? '<button class="verso-nav__toggle" type="button" popovertarget="'.e($id).'" aria-controls="'.e($id).'">Menu</button>'
+        $collapse = $this->flag($attrs, 'collapse', true);
+        $list = '<ul id="'.e($id).'" class="verso-nav__list"'.($collapse ? ' popover="auto"' : '').'>'.$this->items($links, $id).'</ul>';
+        $button = $collapse
+            ? '<button class="verso-nav__toggle" type="button" popovertarget="'.e($id).'" aria-controls="'.e($id).'">'.self::MENU_ICON.'<span>Menu</span></button>'
             : '';
 
-        return '<nav class="verso-nav" aria-label="'.e($this->text($attrs, 'label', 'Main')).'">'.$button.$list.'</nav>';
+        return '<nav class="verso-nav'.($collapse ? '' : ' is-wide').'" aria-label="'.e($this->text($attrs, 'label', 'Main')).'"'.($collapse ? ' data-verso-nav' : '').'>'
+            .$button.$list.'</nav>'.($collapse ? $this->script() : '');
+    }
+
+    // The fit script once per page: inline links when they fit, the "Menu" popover when they do not.
+    protected function script(): string
+    {
+        $request = request();
+
+        if ($request->attributes->has(self::SCRIPT_FLAG)) {
+            return '';
+        }
+
+        $request->attributes->set(self::SCRIPT_FLAG, true);
+
+        return view('verso-site::blocks.navigation-script')->render();
     }
 
     /**
      * @param  list<mixed>  $links
      */
-    protected function items(array $links): string
+    protected function items(array $links, string $prefix): string
     {
         $html = '';
 
-        foreach ($links as $link) {
+        foreach ($links as $index => $link) {
             if (! is_array($link) || ! is_string($link['url'] ?? null) || ! is_string($link['label'] ?? null)) {
                 continue;
             }
@@ -84,9 +107,12 @@ class NavigationBlock extends SiteBlock
             $current = ($link['active'] ?? false) === true ? ' aria-current="page"' : '';
             $newTab = ($link['new_tab'] ?? false) === true ? ' target="_blank" rel="noopener"' : '';
 
-            $html .= '<li'.($children !== [] ? ' class="has-children"' : '').'><a href="'.e($link['url']).'"'.$current.$newTab.'>'.e($link['label']).'</a>'
-                .($children !== [] ? '<ul class="verso-nav__submenu">'.$this->items(array_values($children)).'</ul>' : '')
-                .'</li>';
+            $submenu = $prefix.'-'.$index;
+            $more = $children === [] ? '' : '<button class="verso-nav__more" type="button" aria-expanded="false" aria-controls="'.e($submenu).'" data-verso-submenu>'
+                .'<span class="visually-hidden">More in '.e($link['label']).'</span>'.self::CHEVRON_ICON.'</button>'
+                .'<ul id="'.e($submenu).'" class="verso-nav__submenu">'.$this->items(array_values($children), $submenu).'</ul>';
+
+            $html .= '<li'.($children !== [] ? ' class="has-children"' : '').'><a href="'.e($link['url']).'"'.$current.$newTab.'>'.e($link['label']).'</a>'.$more.'</li>';
         }
 
         return $html;

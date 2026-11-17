@@ -750,7 +750,7 @@ article.entry--wide {
 }
 
 .verso-nav {
-    position: relative;
+    flex-shrink: 0;
 }
 
 .verso-nav__list,
@@ -768,12 +768,21 @@ article.entry--wide {
     border-radius: var(--radius, 6px);
 }
 
-.verso-nav__list a:hover,
-.verso-nav__list a[aria-current='page'] {
+.verso-nav__list a:hover {
     color: var(--accent);
 }
 
-.verso-nav__toggle {
+.verso-nav__list a[aria-current='page'] {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+}
+
+.verso-nav__toggle,
+.verso-nav__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
     font: inherit;
     padding: 0.5rem 0.75rem;
     border: 1px solid var(--part-rule);
@@ -781,60 +790,116 @@ article.entry--wide {
     background: transparent;
     color: inherit;
     cursor: pointer;
+    anchor-name: --verso-nav-toggle;
+}
+
+.verso-nav__more {
+    padding: 0.35rem;
+    border: 0;
+}
+
+.verso-nav__more[aria-expanded='true'] svg {
+    rotate: 180deg;
+}
+
+.verso-nav :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
 }
 
 .verso-nav__list[popover] {
+    position: fixed;
     inset: auto;
-    margin: 0;
+    inset-block-start: anchor(--verso-nav-toggle bottom);
+    inset-inline-end: 1rem;
+    inline-size: min(80dvw, 24rem);
+    max-inline-size: calc(100dvw - 2rem);
+    block-size: fit-content;
+    max-block-size: calc(100dvh - 6rem);
+    margin: 0.5rem 0 0;
     padding: 0.5rem;
-    min-inline-size: 14rem;
+    overflow: auto;
     border: 1px solid var(--part-rule);
     border-radius: var(--radius, 6px);
     background: var(--part-paper);
     color: var(--part-ink);
-    position-try-fallbacks: flip-inline;
+}
+
+@supports not (inset-block-start: anchor(--verso-nav-toggle bottom)) {
+    .verso-nav__list[popover] {
+        inset-block-start: 4rem;
+    }
+}
+
+.verso-nav__list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
 }
 
 .verso-nav__submenu {
+    flex-basis: 100%;
     padding-inline-start: 1rem;
 }
 
-@media (min-width: 48rem) {
-    .verso-nav__toggle {
-        display: none;
-    }
+.verso-nav.is-measuring * {
+    transition: none !important;
+}
 
-    .verso-nav__list,
-    .verso-nav__list[popover] {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.25rem;
-        position: static;
-        padding: 0;
-        border: 0;
-        min-inline-size: 0;
-        background: transparent;
-    }
+.verso-nav.is-wide .verso-nav__toggle {
+    display: none;
+}
 
-    .verso-nav__list > li {
-        position: relative;
-    }
+.verso-nav.is-wide .verso-nav__list {
+    position: static;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.25rem;
+    inline-size: auto;
+    max-inline-size: none;
+    block-size: auto;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+}
 
-    .verso-nav__submenu {
-        display: none;
-        position: absolute;
-        inset-block-start: 100%;
-        inset-inline-start: 0;
-        z-index: 10;
-        min-inline-size: 12rem;
-        padding: 0.5rem;
-        border: 1px solid var(--part-rule);
-        border-radius: var(--radius, 6px);
-        background: var(--part-paper);
-    }
+.verso-nav.is-wide .verso-nav__list > li {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
 
-    .verso-nav__list > li:is(:hover, :focus-within) > .verso-nav__submenu {
-        display: block;
+.verso-nav.is-wide .verso-nav__submenu[popover] {
+    position: absolute;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline;
+    inset: auto;
+    height: auto;
+    inline-size: max-content;
+    min-inline-size: 12rem;
+    margin: 0.5rem 0 0;
+    padding: 0.5rem;
+    overflow: visible;
+    border: 1px solid var(--part-rule);
+    border-radius: var(--radius, 6px);
+    background: var(--part-paper);
+    color: var(--part-ink);
+}
+
+.verso-nav.is-wide .verso-nav__submenu:not(:popover-open) {
+    display: none;
+}
+
+.verso-nav.is-wide .verso-nav__submenu:popover-open {
+    display: grid;
+}
+
+@media (forced-colors: active) {
+    .verso-nav__list a[aria-current='page'] {
+        text-decoration-color: CanvasText;
     }
 }
 

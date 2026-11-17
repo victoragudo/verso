@@ -63,10 +63,24 @@ it('renders the menu of a location with sub items and a fold button', function (
 
     $html = renderSiteBlock('navigation', ['location' => 'primary', 'label' => 'Main']);
 
-    expect($html)->toContain('<nav class="verso-nav" aria-label="Main"><button class="verso-nav__toggle" type="button" popovertarget="verso-nav-primary"')
-        ->toContain('<ul id="verso-nav-primary" class="verso-nav__list" popover="auto">')
-        ->toContain('<li class="has-children"><a href="'.url('/breads').'">Breads</a><ul class="verso-nav__submenu"><li><a href="'.url('/breads/rye').'">Rye loaf</a></li></ul></li>')
-        ->toContain('target="_blank" rel="noopener">Order online</a>');
+    expect($html)->toContain('<nav class="verso-nav" aria-label="Main" data-verso-nav><button class="verso-nav__toggle" type="button" popovertarget="verso-nav-primary" aria-controls="verso-nav-primary">')
+        ->toContain('<span>Menu</span></button><ul id="verso-nav-primary" class="verso-nav__list" popover="auto">')
+        ->toContain('<li class="has-children"><a href="'.url('/breads').'">Breads</a><button class="verso-nav__more" type="button" aria-expanded="false" aria-controls="verso-nav-primary-0" data-verso-submenu><span class="visually-hidden">More in Breads</span>')
+        ->toContain('<ul id="verso-nav-primary-0" class="verso-nav__submenu"><li><a href="'.url('/breads/rye').'">Rye loaf</a></li></ul></li>')
+        ->toContain('target="_blank" rel="noopener">Order online</a>')
+        ->toContain('<script>');
+});
+
+it('prints the menu fit script once per page', function () {
+    $menu = Menu::factory()->at('primary')->create();
+    MenuItem::factory()->create(['menu_id' => $menu->id, 'label' => 'Breads', 'url' => '/breads']);
+    $footer = Menu::factory()->at('footer')->create();
+    MenuItem::factory()->create(['menu_id' => $footer->id, 'label' => 'Privacy', 'url' => '/privacy']);
+
+    $html = renderSiteBlock('navigation', ['location' => 'primary']).renderSiteBlock('navigation', ['location' => 'footer']);
+
+    expect(substr_count($html, '<script>'))->toBe(1)
+        ->and(substr_count($html, 'data-verso-nav>'))->toBe(2);
 });
 
 it('renders nothing for an empty or unknown menu location', function () {
@@ -79,7 +93,7 @@ it('can show the menu without the fold button', function () {
     MenuItem::factory()->create(['menu_id' => $menu->id, 'label' => 'Privacy', 'url' => '/privacy']);
 
     expect(renderSiteBlock('navigation', ['location' => 'footer', 'label' => 'Legal', 'collapse' => false]))
-        ->not->toContain('popover')->toContain('aria-label="Legal"');
+        ->not->toContain('popover')->not->toContain('<script>')->toContain('<nav class="verso-nav is-wide" aria-label="Legal">');
 });
 
 it('renders a search form for the site search', function () {
