@@ -463,6 +463,43 @@ $this->registerStarterSite(new StarterSite(
 ));
 ```
 
+### Style presets (`Easy\Styles\StylePresetRegistry`)
+
+"Make it yours" (`admin.easy.style`) lists style presets as cards. A preset is a set of global style tokens (see "styles" in docs/THEMES.md), like corners and spacing, plus the font pair picked with it. A theme only gets the tokens it declares and accepts (a token linked to a customizer field also has to pass that field, like the font options or the size range).
+
+- `register(StylePreset)`, `has($key)`, `get($key)` (throws for unknown keys), `find($key)`, `all()` (sorted by `order`, then label), `keys()` and the static `sorted($presets)`.
+- `StylePreset(key, label, description, tokens, fontPair, order)`. `tokens` is token id => value, like `['radius.base' => '12px', 'spacing.large' => '2rem']`. `fontPair` is the key of a font pair, or null.
+- Core presets: `calm`, `bold`, `playful`, `elegant` (tokens `radius.base`, `spacing.small`, `spacing.medium`, `spacing.large`, `spacing.x-large`). A starter site names one in `stylePreset`; the page picks it until the person saves another one (`easy.style_preset`).
+
+### Font pairs (`Easy\Styles\FontPairRegistry`)
+
+- `register(FontPair)`, `has($key)`, `get($key)`, `find($key)`, `all()`, `keys()` and `sorted($pairs)`.
+- `FontPair(key, label, heading, body, sample, order)`. `heading` and `body` are keys of the safe font list `config('verso.themes.fonts')`. `sample` is the sentence the card shows in the pair's fonts.
+- On a theme, the heading font goes to `font.heading` (or `font.ui` when the theme has no heading token) and the body font to `font.body`. A pair shows only when the theme accepts both fonts.
+- Core pairs: `classic`, `modern`, `friendly`, `editorial`, `studio`, `modern-serif`, `warm-contrast`.
+
+```php
+use App\Verso\Easy\Styles\FontPair;
+use App\Verso\Easy\Styles\StylePreset;
+
+// In a plugin provider boot(). Themes call app(StylePresetRegistry::class)->register() or use theme.json.
+$this->registerStylePreset(new StylePreset(
+    key: 'retro',
+    label: 'Retro',
+    description: 'Round corners and wide gaps, like an old diner menu.',
+    tokens: ['radius.base' => '20px', 'spacing.large' => '2.25rem'],
+    fontPair: 'diner',
+    order: 50,
+));
+$this->registerFontPair(new FontPair('diner', 'Diner', heading: 'humanist', body: 'georgia', sample: 'Pancakes all day, coffee refills on the house.'));
+```
+
+A theme can add or change presets and pairs in `theme.json` without PHP: `"easy": {"presets": {"calm": {"tokens": {"radius.base": "4px"}}, "harbor-night": {"label": "Harbor night", "tokens": {...}}}, "fontPairs": {"captain": {"label": "Captain", "heading": "system", "body": "georgia"}}, "fontFiles": {"newsreader": "fonts/newsreader-roman.woff2"}}`. A theme preset with a core key keeps the missing parts of the core one. `fontFiles` points font keys at files in `assets/`, so the font cards in the admin use the real fonts. `Easy\Styles\ThemeStyleOptions` merges all of this for one theme: `presets($theme)`, `fontPairs($theme)`, `fontPairTokens($theme, $pair)`, `colorRoles($theme)` (the palette roles `accent`, `background`, `text`, `muted`, `surface` the theme declares as `color.<role>`), `fontFaces($theme)` and `fits($theme, $tokens, $id, $value)`.
+
+### Contrast checks (`Easy\Styles\ContrastChecker`)
+
+`ratio($a, $b)` (WCAG contrast ratio), `luminance($hex)`, `passes($fg, $bg, $minimum)`, `review($colors)` (warnings for a palette by role: text and quiet text on the background need 4.5, the accent needs 3, text on panels needs 4.5) and `fix($color, $other, $minimum)` (moves a color toward black or white until it passes). `resources/js/lib/easy/contrast.ts` does the same in the browser; `tests/Fixtures/contrast.json` holds the cases both test suites check, so add a case there when you change a rule.
+
 ## Testing
 
 - PHP: `Filters::add(...)` in a test, then call the page or the filter class. `Tests\Support\SharedSlots::item($response, AdminSlot::DashboardWidgets, 'key')` reads a shared slot item.
