@@ -2,11 +2,16 @@
 
 namespace App\Verso\Site\Menus;
 
+use Closure;
+
 // The places where a theme can show a menu, like "primary" or "footer". Themes and plugins can add more.
 class MenuLocations
 {
     /** @var array<string, string> name => label */
     protected array $locations = [];
+
+    /** @var list<Closure(): array<string, string>> lists read the first time locations are needed, like the active theme menus */
+    protected array $deferred = [];
 
     /**
      * @param  array<string, string>  $locations
@@ -23,14 +28,21 @@ class MenuLocations
         $this->locations[$name] = $label;
     }
 
+    // Adds locations later, the first time they are needed. Themes use it, so no database read happens at boot.
+    /** @param Closure(): array<string, string> $locations */
+    public function defer(Closure $locations): void
+    {
+        $this->deferred[] = $locations;
+    }
+
     public function has(string $name): bool
     {
-        return isset($this->locations[$name]);
+        return isset($this->all()[$name]);
     }
 
     public function label(string $name): ?string
     {
-        return $this->locations[$name] ?? null;
+        return $this->all()[$name] ?? null;
     }
 
     /**
@@ -38,6 +50,12 @@ class MenuLocations
      */
     public function all(): array
     {
+        while (($next = array_shift($this->deferred)) !== null) {
+            foreach ($next() as $name => $label) {
+                $this->locations[$name] ??= $label;
+            }
+        }
+
         return $this->locations;
     }
 
@@ -50,7 +68,7 @@ class MenuLocations
     {
         $list = [];
 
-        foreach ($this->locations as $name => $label) {
+        foreach ($this->all() as $name => $label) {
             $list[] = ['name' => $name, 'label' => $label];
         }
 

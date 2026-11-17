@@ -897,6 +897,12 @@ article.entry--wide {
     display: grid;
 }
 
+.verso-nav.is-wide .is-mega > .verso-nav__submenu:popover-open {
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 0.25rem 1rem;
+    inline-size: min(40rem, calc(100dvw - 2rem));
+}
+
 @media (forced-colors: active) {
     .verso-nav__list a[aria-current='page'] {
         text-decoration-color: CanvasText;

@@ -22,8 +22,8 @@
             <ul id="site-menu" class="site-menu" popover="auto">
                 @if ($hasPrimaryMenu)
                     @foreach ($links as $link)
-                        <li @class(['has-children' => $link['children'] !== []])>
-                            <a href="{{ $link['url'] }}" @if ($link['active']) aria-current="page" @endif @if ($link['new_tab']) target="_blank" rel="noopener" @endif>{{ $link['label'] }}</a>
+                        <li @class(['has-children' => $link['children'] !== [], 'is-mega' => $link['mega'] ?? false])>
+                            <a href="{{ $link['url'] }}" @if ($link['active']) aria-current="page" @endif @if ($link['new_tab']) target="_blank" @endif @if (($rel = App\Verso\Site\Menus\MenuRenderer::rel($link)) !== null) rel="{{ $rel }}" @endif>{{ $link['label'] }}</a>
                             @if ($link['children'] !== [])
                                 <button class="submenu-button" type="button" aria-expanded="false" aria-controls="submenu-{{ $loop->index }}" data-submenu>
                                     <span class="visually-hidden">More in {{ $link['label'] }}</span>
@@ -31,7 +31,7 @@
                                 </button>
                                 <ul id="submenu-{{ $loop->index }}" class="submenu">
                                     @foreach ($link['children'] as $child)
-                                        <li><a href="{{ $child['url'] }}" @if ($child['active']) aria-current="page" @endif @if ($child['new_tab']) target="_blank" rel="noopener" @endif>{{ $child['label'] }}</a></li>
+                                        <li><a href="{{ $child['url'] }}" @if ($child['active']) aria-current="page" @endif @if ($child['new_tab']) target="_blank" @endif @if (($childRel = App\Verso\Site\Menus\MenuRenderer::rel($child)) !== null) rel="{{ $childRel }}" @endif>{{ $child['label'] }}</a></li>
                                     @endforeach
                                 </ul>
                             @endif

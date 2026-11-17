@@ -1581,6 +1581,14 @@ a.post-category:hover {
     }
 }
 
+/* Mega menu: sub items of a flagged item as a wide panel. */
+.site-header.is-wide .is-mega > .submenu:popover-open {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 0.25rem 1rem;
+    inline-size: min(40rem, calc(100dvw - 2rem));
+}
+
 /* Header and footer styles picked in the Site Editor. */
 .site-header.is-centered .header-inner {
     flex-wrap: wrap;
@@ -1826,6 +1834,12 @@ a.post-category:hover {
 
 .verso-nav.is-wide .verso-nav__submenu:popover-open {
     display: grid;
+}
+
+.verso-nav.is-wide .is-mega > .verso-nav__submenu:popover-open {
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 0.25rem 1rem;
+    inline-size: min(40rem, calc(100dvw - 2rem));
 }
 
 @media (forced-colors: active) {

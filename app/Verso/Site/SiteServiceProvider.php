@@ -50,6 +50,7 @@ use App\Verso\Site\Sitemap\SitemapCache;
 use App\Verso\Site\Sitemap\SitemapSettings;
 use App\Verso\Site\View\Components\Menu;
 use App\Verso\Site\View\Components\Seo;
+use App\Verso\Theme\ThemeManager;
 use Illuminate\Cache\Events\ForgettingKey;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Blade;
@@ -83,9 +84,12 @@ class SiteServiceProvider extends ServiceProvider
             router: $app->make('router'),
             reserved: array_values(array_map(strval(...), (array) config('verso.permalinks.reserved_paths'))),
         ));
-        $this->app->singleton(MenuLocations::class, fn (): MenuLocations => new MenuLocations(
-            array_map(strval(...), (array) config('verso.menus.locations')),
-        ));
+        $this->app->singleton(MenuLocations::class, function (Application $app): MenuLocations {
+            $locations = new MenuLocations(array_map(strval(...), (array) config('verso.menus.locations')));
+            $locations->defer(fn (): array => $this->themeMenuLocations($app));
+
+            return $locations;
+        });
         $this->app->bind(SyncMenuItems::class, fn (): SyncMenuItems => new SyncMenuItems(
             maxDepth: (int) config('verso.menus.max_depth'),
         ));
@@ -184,6 +188,24 @@ class SiteServiceProvider extends ServiceProvider
         AdminNav::add(new NavItem(key: 'site.editor', label: 'Site Editor', route: 'admin.site-editor', icon: 'siteEditor', order: 89, capability: Capability::ManageThemes, group: NavGroup::Site));
         AdminNav::add(new NavItem(key: 'site.menus', label: 'Menus', route: 'admin.site.menus.index', icon: 'menus', order: 91, capability: Capability::ManageThemes, group: NavGroup::Site));
         AdminNav::add(new NavItem(key: 'site.redirects', label: 'Redirects', route: 'admin.site.redirects.index', icon: 'redirects', order: 92, capability: Capability::ManageSettings, group: NavGroup::Site));
+    }
+
+    /**
+     * Menu locations the active theme declares under "menus" in theme.json.
+     *
+     * @return array<string, string>
+     */
+    protected function themeMenuLocations(Application $app): array
+    {
+        $locations = [];
+
+        foreach ($app->make(ThemeManager::class)->active()->menus as $name => $label) {
+            if (is_string($name) && preg_match('/^[a-z][a-z0-9_-]{0,40}$/', $name) === 1 && is_string($label)) {
+                $locations[$name] = $label;
+            }
+        }
+
+        return $locations;
     }
 
     protected function registerSiteBlocks(): void

@@ -105,14 +105,16 @@ class NavigationBlock extends SiteBlock
 
             $children = is_array($link['children'] ?? null) ? $link['children'] : [];
             $current = ($link['active'] ?? false) === true ? ' aria-current="page"' : '';
-            $newTab = ($link['new_tab'] ?? false) === true ? ' target="_blank" rel="noopener"' : '';
+            $rel = MenuRenderer::rel($link);
+            $newTab = (($link['new_tab'] ?? false) === true ? ' target="_blank"' : '').($rel !== null ? ' rel="'.e($rel).'"' : '');
 
             $submenu = $prefix.'-'.$index;
             $more = $children === [] ? '' : '<button class="verso-nav__more" type="button" aria-expanded="false" aria-controls="'.e($submenu).'" data-verso-submenu>'
                 .'<span class="visually-hidden">More in '.e($link['label']).'</span>'.self::CHEVRON_ICON.'</button>'
                 .'<ul id="'.e($submenu).'" class="verso-nav__submenu">'.$this->items(array_values($children), $submenu).'</ul>';
 
-            $html .= '<li'.($children !== [] ? ' class="has-children"' : '').'><a href="'.e($link['url']).'"'.$current.$newTab.'>'.e($link['label']).'</a>'.$more.'</li>';
+            $classes = trim(($children !== [] ? 'has-children' : '').(($link['mega'] ?? false) === true ? ' is-mega' : ''));
+            $html .= '<li'.($classes !== '' ? ' class="'.$classes.'"' : '').'><a href="'.e($link['url']).'"'.$current.$newTab.'>'.e($link['label']).'</a>'.$more.'</li>';
         }
 
         return $html;

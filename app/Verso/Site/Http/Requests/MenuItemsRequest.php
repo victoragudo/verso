@@ -7,6 +7,7 @@ use App\Verso\Content\Models\Term;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Site\Actions\SyncMenuItems;
 use App\Verso\Site\Enums\MenuItemType;
+use App\Verso\Site\Enums\MenuItemVisibility;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -78,6 +79,10 @@ class MenuItemsRequest extends FormRequest
             $prefix.'.label' => ['nullable', 'required_if:'.$prefix.'.type,custom', 'string', 'max:255'],
             $prefix.'.url' => ['nullable', 'required_if:'.$prefix.'.type,custom', 'string', 'max:2048', 'regex:'.self::URL_PATTERN],
             $prefix.'.open_in_new_tab' => ['boolean'],
+            $prefix.'.mega' => ['boolean'],
+            $prefix.'.rel' => ['nullable', 'array'],
+            $prefix.'.rel.*' => ['string', Rule::in(SyncMenuItems::REL_WORDS)],
+            $prefix.'.visibility' => ['nullable', Rule::enum(MenuItemVisibility::class)],
         ];
     }
 }

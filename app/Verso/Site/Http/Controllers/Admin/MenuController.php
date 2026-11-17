@@ -12,6 +12,7 @@ use App\Verso\Site\Actions\CreateMenu;
 use App\Verso\Site\Actions\DeleteMenu;
 use App\Verso\Site\Actions\SyncMenuItems;
 use App\Verso\Site\Actions\UpdateMenu;
+use App\Verso\Site\Enums\MenuItemVisibility;
 use App\Verso\Site\Http\Requests\MenuItemsRequest;
 use App\Verso\Site\Http\Requests\MenuRequest;
 use App\Verso\Site\Menus\MenuLocations;
@@ -60,6 +61,8 @@ class MenuController extends Controller
             'locations' => $this->locations->toList(),
             'sources' => $this->sources(),
             'maxDepth' => (int) config('verso.menus.max_depth'),
+            'relWords' => SyncMenuItems::REL_WORDS,
+            'visibilities' => array_map(fn (MenuItemVisibility $visibility): array => ['value' => $visibility->value, 'label' => $visibility->label()], MenuItemVisibility::cases()),
         ]);
     }
 
@@ -145,6 +148,9 @@ class MenuController extends Controller
                 'label' => $item->label,
                 'url' => $item->url,
                 'open_in_new_tab' => $item->open_in_new_tab,
+                'mega' => $item->mega,
+                'rel' => $item->rel === null ? [] : explode(' ', $item->rel),
+                'visibility' => $item->visibility->value,
                 'title' => $item->resolvedLabel(),
                 'visible' => $item->isVisible(),
                 'children' => $this->nodes($item->children),

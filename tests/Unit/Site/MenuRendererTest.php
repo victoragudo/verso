@@ -26,11 +26,17 @@ it('returns nested visible links and marks the current page', function () {
         'url' => url('/about'),
         'new_tab' => false,
         'active' => false,
+        'mega' => false,
+        'rel' => null,
+        'visibility' => 'everyone',
         'children' => [[
             'label' => 'Contact',
             'url' => url('/contact'),
             'new_tab' => true,
             'active' => true,
+            'mega' => false,
+            'rel' => null,
+            'visibility' => 'everyone',
             'children' => [],
         ]],
     ]]);

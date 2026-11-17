@@ -3,6 +3,7 @@
 namespace App\Verso\Site\Actions;
 
 use App\Verso\Site\Enums\MenuItemType;
+use App\Verso\Site\Enums\MenuItemVisibility;
 use App\Verso\Site\Models\Menu;
 use App\Verso\Site\Models\MenuItem;
 use Illuminate\Support\Facades\DB;
@@ -11,10 +12,13 @@ use InvalidArgumentException;
 /**
  * Replaces all the items of a menu with a new tree. The order of the list is the menu order.
  *
- * @phpstan-type MenuItemData array{type: string, entry_id?: int|null, term_id?: int|null, label?: string|null, url?: string|null, open_in_new_tab?: bool, children?: list<array<string, mixed>>}
+ * @phpstan-type MenuItemData array{type: string, entry_id?: int|null, term_id?: int|null, label?: string|null, url?: string|null, open_in_new_tab?: bool, mega?: bool, rel?: list<string>|null, visibility?: string|null, children?: list<array<string, mixed>>}
  */
 class SyncMenuItems
 {
+    // Words an editor may add to the rel attribute of a link.
+    public const REL_WORDS = ['nofollow', 'sponsored', 'ugc', 'noreferrer'];
+
     public function __construct(protected int $maxDepth) {}
 
     /**
@@ -69,11 +73,22 @@ class SyncMenuItems
                 'url' => $type === MenuItemType::Custom ? $this->text($data['url'] ?? null) : null,
                 'open_in_new_tab' => (bool) ($data['open_in_new_tab'] ?? false),
                 'position' => $position,
+                'mega' => (bool) ($data['mega'] ?? false),
+                'rel' => self::relText($data['rel'] ?? null),
+                'visibility' => MenuItemVisibility::tryFrom((string) ($data['visibility'] ?? '')) ?? MenuItemVisibility::Everyone,
             ]);
 
             $children = $data['children'] ?? [];
             $this->createItems($menu, is_array($children) ? array_values($children) : [], $item);
         }
+    }
+
+    // Allowed rel words, in a fixed order, as one text like "nofollow sponsored". Null when none.
+    public static function relText(mixed $words): ?string
+    {
+        $words = is_array($words) ? array_values(array_intersect(self::REL_WORDS, $words)) : [];
+
+        return $words === [] ? null : implode(' ', $words);
     }
 
     protected function text(mixed $value): ?string

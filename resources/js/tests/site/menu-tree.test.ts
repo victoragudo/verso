@@ -5,6 +5,7 @@ import {
     canMoveUp,
     flatten,
     indent,
+    moveBlock,
     moveDown,
     moveUp,
     outdent,
@@ -23,6 +24,9 @@ function node(title: string, children: MenuItemNode[] = []): MenuItemNode {
         label: null,
         url: null,
         open_in_new_tab: false,
+        mega: false,
+        rel: [],
+        visibility: 'everyone',
         title,
         visible: true,
         children,
@@ -144,5 +148,49 @@ describe('nesting items', () => {
             'Opening Hours',
             'Directions',
         ]);
+    });
+});
+
+describe('moveBlock', () => {
+    const titles = (items: FlatMenuItem[]) =>
+        items.map((item) => `${item.depth}:${item.title}`);
+
+    it('drops an item with its sub items before another item', () => {
+        expect(titles(moveBlock(footerMenu(), 1, 0, 3))).toEqual([
+            '0:Contact',
+            '1:Opening Hours',
+            '1:Directions',
+            '0:About',
+            '0:Privacy Policy',
+        ]);
+    });
+
+    it('drops an item at the end of the list at the top level', () => {
+        expect(titles(moveBlock(footerMenu(), 2, 5, 3))).toEqual([
+            '0:About',
+            '0:Contact',
+            '1:Directions',
+            '0:Privacy Policy',
+            '0:Opening Hours',
+        ]);
+    });
+
+    it('takes the level of the item it lands before', () => {
+        expect(titles(moveBlock(footerMenu(), 4, 3, 3))).toEqual([
+            '0:About',
+            '0:Contact',
+            '1:Opening Hours',
+            '1:Privacy Policy',
+            '1:Directions',
+        ]);
+    });
+
+    it('ignores drops inside the item itself or that make the menu too deep', () => {
+        const items = footerMenu();
+
+        expect(moveBlock(items, 1, 2, 3)).toBe(items);
+        expect(moveBlock(items, 1, 3, 3)).toBe(items);
+        expect(moveBlock(items, 1, 2, 1)).toBe(items);
+        expect(moveBlock(items, 1, 3, 1)).toBe(items);
     });
 });

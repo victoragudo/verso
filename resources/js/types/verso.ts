@@ -384,10 +384,18 @@ export type MenuItemNode = {
     label: string | null;
     url: string | null;
     open_in_new_tab: boolean;
+    // Shows the sub items as a wide panel in themes that support it.
+    mega: boolean;
+    // Extra rel words of the link, like "nofollow" or "sponsored".
+    rel: string[];
+    visibility: MenuItemVisibility;
     title: string;
     visible: boolean;
     children: MenuItemNode[];
 };
+
+// Who sees a menu item on the site.
+export type MenuItemVisibility = 'everyone' | 'members' | 'guests';
 
 export type MenuSummary = {
     id: number;
