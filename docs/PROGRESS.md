@@ -186,6 +186,22 @@ Status: done, ready to merge.
 
 Phase 4 is merged. Theme verification builds on the plugin verification engine (`app/Verso/Extensions`).
 
+### Site Editor (headers, footers, menus, global styles)
+
+A modular site editor, like full site editing, built on template parts, block patterns, the customizer, menus and admin slots:
+
+1. Block based template parts (header, footer, sidebar and any part a theme declares). Themes ship defaults as files; admins edit them full screen with the block editor; edits are stored in the database as an override layer with revisions and "Restore theme default". Theme files are never changed.
+2. Site blocks for building parts: site logo, site title, tagline, navigation (by menu location), search, button, social links, footer link columns, copyright with automatic year, dark mode toggle, announcement bar. Plugins register their own (shop cart, newsletter signup) through the block registry.
+3. Header and footer variants declared by the theme (centered, logo left, four column footer...), switchable with a live preview.
+4. Menus: locations declared by themes and plugins (primary, footer, legal, social), nested items and a simple mega menu, icons, external links with rel options, visibility by role (members only, guests only), drag and drop with live preview.
+5. Global styles: design tokens (colors, palettes, font families from a safe self-hosted list, type scale, spacing, radius, content and wide widths, dark mode values) declared in theme.json, edited in the admin, output as CSS custom properties. Replaces and extends the current customizer while keeping its saved values.
+6. Templates view: which template each kind of page uses (hierarchy), and per template choice of parts and variants (for example a minimal header for landing pages).
+7. Live preview in an iframe of the real site with desktop, tablet and phone sizes; "Save draft" and "Publish" for all site changes at once; page cache invalidated only for what changed.
+8. Export and import the site customization as JSON, and "Create child theme from these changes".
+9. Permissions (manage_themes), validation and sanitizing through the block contracts, Modern Web Guidance for the editor UI and the generated front end, many Pest and Vitest tests, and a Playwright review at 1440, 1024 and 390 px.
+
+Start after feat/blog-theme is merged (it adds template parts and patterns this builds on).
+
 ### Shortcodes as text form of blocks (embeddable plugin components)
 
 Like WordPress shortcodes, but typed and shared with blocks:
