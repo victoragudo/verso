@@ -55,7 +55,7 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 | Importer | `2026_11_16_160000` to `2026_11_16_169999` |
 | Theme and cache | `2026_11_16_170000` to `2026_11_16_179999` |
 | Custom fields | `2026_11_17_300000` to `2026_11_17_309999` |
-| Extensions | `2026_11_16_180000` to `2026_11_16_189999` (plugin verification reports) |
+| Extensions | `2026_11_16_190000` to `2026_11_16_199999` (plugin verification reports) |
 | Updates | `2026_11_16_180000` to `2026_11_16_189999` |
 
 ## Core contracts (built in the Foundation phase)
