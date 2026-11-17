@@ -51,7 +51,7 @@ class EntryController extends Controller
             ->when($search !== '', fn (Builder $query) => TextSearch::apply($query, ['title'], $search))
             ->when(
                 $contentType->hierarchical,
-                fn (Builder $query) => $query->orderBy('menu_order')->orderBy('title'),
+                fn (Builder $query) => $query->orderBy('menu_order')->orderBy('title')->orderBy('id'),
                 fn (Builder $query) => $query->latest('updated_at')->latest('id'),
             )
             ->paginate((int) config('verso.admin.per_page'))

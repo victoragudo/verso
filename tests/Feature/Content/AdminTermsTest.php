@@ -29,6 +29,27 @@ it('lists terms with entry counts', function () {
         );
 });
 
+it('pages through terms with the same name without repeating any', function () {
+    config(['verso.admin.per_page' => 2]);
+    $ids = collect(['porto', 'porto-ribeira', 'porto-wine', 'porto-food'])
+        ->map(fn (string $slug) => Term::factory()->create(['name' => 'Porto', 'slug' => $slug])->id);
+
+    $seen = collect([1, 2])->flatMap(function (int $page) {
+        $ids = [];
+
+        $this->actingAs($this->editor)
+            ->get(route('admin.terms.index', ['taxonomy' => 'category', 'page' => $page]))
+            ->assertInertia(function (Assert $inertia) use (&$ids) {
+                $inertia->has('terms.data', 2);
+                $ids = array_column($inertia->toArray()['props']['terms']['data'], 'id');
+            });
+
+        return $ids;
+    });
+
+    expect($seen->all())->toBe($ids->all());
+});
+
 it('searches terms', function () {
     Term::factory()->create(['name' => 'Gardening']);
     Term::factory()->create(['name' => 'Photography']);

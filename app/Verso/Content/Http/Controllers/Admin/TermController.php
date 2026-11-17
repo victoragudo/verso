@@ -31,6 +31,7 @@ class TermController extends Controller
             ->withCount('entries')
             ->when($search !== '', fn (Builder $query) => TextSearch::apply($query, ['name'], $search))
             ->orderBy('name')
+            ->orderBy('id')
             ->paginate((int) config('verso.admin.per_page'))
             ->withQueryString()
             ->through(fn (Term $term): array => [
