@@ -870,7 +870,9 @@ function BlockList({
                 const slashOpen =
                     query !== null && dismissedSlash !== `${block.id}:${query}`;
                 const matches = slashOpen ? searchBlockTypes(query, types) : [];
-                const definition = findBlockType(block.type, types);
+                const definition =
+                    findBlockType(block.type, types) ??
+                    builder.blocks.get(block.type);
                 const isText = TEXT_BLOCK_TYPES.includes(block.type);
 
                 const keys = {
@@ -1218,12 +1220,8 @@ function ChildBlocksFields({
     onChange,
     types = [],
 }: BlockFieldProps & { types?: BlockTypeDefinition[] }) {
-    // Plugin boxes keep simple content; other containers follow the drop rules.
-    const innerTypes = builder.blocks.get(block.type)?.fields
-        ? types.filter(
-              (type) => !type.acceptsChildren && type.type !== 'columns',
-          )
-        : types.filter((type) => canDrop(block.type, type.type));
+    // Blocks offered inside follow the drop rules, so plugins and themes can change them.
+    const innerTypes = types.filter((type) => canDrop(block.type, type.type));
     const children = block.children ?? [];
 
     return (
