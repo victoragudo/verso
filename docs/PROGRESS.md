@@ -158,6 +158,18 @@ A "Permalinks and SEO" settings page:
 4. Search engine settings: "discourage search engines" switch (noindex site wide plus robots.txt), robots.txt editor with a safe default and validation, title format and separator, default meta description, default share image, organization or person for schema.org, verification meta tags (Google, Bing), optional IndexNow key and automatic pings to IndexNow on publish.
 5. Tests for every URL pattern (routing and url() generation both ways), redirects from old structures, clashes, sitemap options and robots output.
 
+### Contact forms plugin (plugins/forms)
+
+Contact forms as an extension, not in core (like Contact Form 7 or WPForms, built on the plugin contract):
+
+1. Form builder in the admin: fields (text, email, phone, textarea, select, checkboxes, radio, date with DateTimePicker, file upload with type and size limits, consent checkbox, hidden), labels, placeholders, help text, required and validation rules, multi column layout, submit label and success message or redirect.
+2. A "Form" block (HasBlockFields, pick the form with SearchableSelect) and a Blade component <x-forms-form slug="contact" /> for themes.
+3. Submissions stored in a table with status (new, read, spam, archived), admin inbox with search, filters, detail view, CSV export, retention period from settings and GDPR delete.
+4. Notifications: email to one or more recipients with reply-to set to the sender, optional confirmation email to the sender, templates with field placeholders; queued.
+5. Spam protection without third parties by default: honeypot, time trap, rate limit per IP hash, link count and blocked words; optional Cloudflare Turnstile or hCaptcha keys in settings.
+6. Works with the page cache (fresh CSRF token like comments), accessible markup (labels, fieldset/legend, aria-describedby errors, focus on first error), progressive enhancement (works without JS), Modern Web Guidance for forms and validation.
+7. Seeder creates a demo "Contact" form and puts it on the demo Contact page. Many tests.
+
 ### Verso core updates from the admin
 
 1. Current version from a single source (config/verso.php version, matching git tags).
