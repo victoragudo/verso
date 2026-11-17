@@ -43,6 +43,17 @@ export function SidebarNav({ onNavigate, highlightKey = null }: Props) {
     const navRef = useRef<HTMLElement>(null);
     const openPath = state.openPath;
 
+    // Keep the link of the current page in view, also when it is far down the sidebar.
+    useEffect(() => {
+        const frame = requestAnimationFrame(() => {
+            navRef.current
+                ?.querySelector('[aria-current="page"]')
+                ?.scrollIntoView?.({ block: 'nearest' });
+        });
+
+        return () => cancelAnimationFrame(frame);
+    }, [activeKey]);
+
     useEffect(() => {
         if (!highlightKey) {
             return;
@@ -63,7 +74,7 @@ export function SidebarNav({ onNavigate, highlightKey = null }: Props) {
         const frame = requestAnimationFrame(() => {
             navRef.current
                 ?.querySelector(`[data-nav-key="${CSS.escape(highlightKey)}"]`)
-                ?.scrollIntoView({ block: 'nearest' });
+                ?.scrollIntoView?.({ block: 'nearest' });
         });
 
         return () => cancelAnimationFrame(frame);
@@ -259,7 +270,10 @@ function SidebarItem({
                             )}
                         />
                     )}
-                    <span className="truncate">{node.label}</span>
+                    {/* Long labels wrap instead of being cut, so the full name stays readable. */}
+                    <span className="min-w-0 py-1.5 leading-snug [overflow-wrap:anywhere]">
+                        {node.label}
+                    </span>
                     {isNew && <NewBadge />}
                 </Link>
                 {hasChildren && (
