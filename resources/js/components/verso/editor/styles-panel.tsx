@@ -18,19 +18,21 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LengthInput } from '@/components/verso/ui/length-input';
+import { labelInSentence } from '@/components/verso/editor/blocks/shared';
+import { msg, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 // Plain names of the style groups, in the order they are shown.
 export const STYLE_GROUP_LABELS: Record<string, string> = {
-    spacing: 'Spacing',
-    size: 'Size',
-    layout: 'Layout',
-    typography: 'Text',
-    color: 'Colors',
-    border: 'Border',
-    shadow: 'Shadow',
-    position: 'Position',
-    visibility: 'Visibility',
+    spacing: msg('Spacing'),
+    size: msg('Size'),
+    layout: msg('Layout'),
+    typography: msg('Text'),
+    color: msg('Colors'),
+    border: msg('Border'),
+    shadow: msg('Shadow'),
+    position: msg('Position'),
+    visibility: msg('Visibility'),
 };
 
 // Suggested sizes when the theme sets no spacing scale.
@@ -38,11 +40,11 @@ const DEFAULT_SIZES = ['0', '0.5rem', '1rem', '1.5rem', '2rem', '3rem', '4rem'];
 
 // Short help for values people type.
 const HINTS: Record<string, string> = {
-    color: 'Use a color like #1f6f5c.',
-    number: 'Use a number from 0.1 to 4.',
-    weight: 'Use 100, 200 ... 900.',
-    columns: 'Use 1 to 12.',
-    token: 'Pick a value from the list.',
+    color: msg('Use a color like #1f6f5c.'),
+    number: msg('Use a number from 0.1 to 4.'),
+    weight: msg('Use 100, 200 ... 900.'),
+    columns: msg('Use 1 to 12.'),
+    token: msg('Pick a value from the list.'),
 };
 
 // Groups the style options by their group, keeping the registry order.
@@ -95,7 +97,7 @@ function TextControl({
     return (
         <div className="grid gap-1">
             <Label htmlFor={id} className="text-xs">
-                {property.label}
+                {t(property.label)}
             </Label>
             <Input
                 id={id}
@@ -108,8 +110,10 @@ function TextControl({
                 list={suggestions.length > 0 ? `${id}-list` : undefined}
                 placeholder={
                     inherited && value !== undefined
-                        ? `Same as bigger screens (${String(value)})`
-                        : 'Default'
+                        ? t('Same as bigger screens ({value})', {
+                              value: String(value),
+                          })
+                        : t('Default')
                 }
                 aria-invalid={invalid}
                 aria-describedby={invalid ? `${id}-hint` : undefined}
@@ -136,7 +140,10 @@ function TextControl({
             )}
             {invalid && (
                 <p id={`${id}-hint`} className="text-xs text-destructive">
-                    {HINTS[property.kind] ?? 'This value is not allowed.'}
+                    {t(
+                        HINTS[property.kind] ??
+                            msg('This value is not allowed.'),
+                    )}
                 </p>
             )}
         </div>
@@ -196,7 +203,7 @@ function ColorControl({
         return (
             <fieldset className="grid gap-1">
                 <legend className="mb-1 text-xs font-medium">
-                    {property.label}
+                    {t(property.label)}
                 </legend>
                 <div className="flex flex-wrap gap-1.5">
                     {limits.colors.map((color) => (
@@ -224,7 +231,7 @@ function ColorControl({
     return (
         <div className="grid gap-1">
             <Label htmlFor={id} className="text-xs">
-                {property.label}
+                {t(property.label)}
             </Label>
             <div className="flex items-center gap-1.5">
                 <input
@@ -241,7 +248,9 @@ function ColorControl({
                 />
                 <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">
                     {current ??
-                        (inherited ? 'Same as bigger screens' : 'Default')}
+                        (inherited
+                            ? t('Same as bigger screens')
+                            : t('Default'))}
                 </span>
                 {current !== undefined && (
                     <Button
@@ -250,7 +259,9 @@ function ColorControl({
                         size="sm"
                         className="h-8 px-2"
                         onClick={() => onChange(undefined)}
-                        aria-label={`Clear ${property.label.toLowerCase()}`}
+                        aria-label={t('Clear {property}', {
+                            property: labelInSentence(property.label),
+                        })}
                     >
                         <Eraser />
                     </Button>
@@ -266,7 +277,7 @@ function SelectControl({ property, value, inherited, onChange }: ControlProps) {
     return (
         <div className="grid gap-1">
             <Label htmlFor={id} className="text-xs">
-                {property.label}
+                {t(property.label)}
             </Label>
             <select
                 id={id}
@@ -282,8 +293,10 @@ function SelectControl({ property, value, inherited, onChange }: ControlProps) {
             >
                 <option value="">
                     {inherited && value !== undefined
-                        ? `Same as bigger screens (${humanize(String(value))})`
-                        : 'Default'}
+                        ? t('Same as bigger screens ({value})', {
+                              value: humanize(String(value)),
+                          })
+                        : t('Default')}
                 </option>
                 {property.options.map((option) => (
                     <option key={option} value={option}>
@@ -299,10 +312,10 @@ function ToggleControl({ property, value, onChange }: ControlProps) {
     const id = useId();
     const label =
         property.path === 'visibility.hidden'
-            ? 'Hide on this screen size'
+            ? t('Hide on this screen size')
             : property.path === 'position.sticky'
-              ? 'Stick to the top when scrolling'
-              : property.label;
+              ? t('Stick to the top when scrolling')
+              : t(property.label);
 
     return (
         <div className="flex items-center gap-2">
@@ -357,7 +370,7 @@ export function StylesPanel({
                     onClick={() => styleClipboard.copy(design)}
                 >
                     <Copy />
-                    Copy styles
+                    {t('Copy styles')}
                 </Button>
                 <Button
                     type="button"
@@ -369,7 +382,7 @@ export function StylesPanel({
                     }
                 >
                     <ClipboardPaste />
-                    Paste styles
+                    {t('Paste styles')}
                 </Button>
                 <Button
                     type="button"
@@ -379,7 +392,7 @@ export function StylesPanel({
                     onClick={() => onChange(withDesign(block, {}))}
                 >
                     <Eraser />
-                    Reset
+                    {t('Reset')}
                 </Button>
             </div>
             <div className="divide-y rounded-md border">
@@ -387,7 +400,9 @@ export function StylesPanel({
                     ([group, properties]) => (
                         <details key={group} className="group/styles px-3">
                             <summary className="cursor-pointer py-2 text-sm font-medium select-none">
-                                {STYLE_GROUP_LABELS[group] ?? humanize(group)}
+                                {STYLE_GROUP_LABELS[group]
+                                    ? t(STYLE_GROUP_LABELS[group])
+                                    : humanize(group)}
                             </summary>
                             <div className="auto-grid gap-3 pb-3 [--grid-min:9.5rem]">
                                 {properties.map((property) => {

@@ -9,6 +9,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { t } from '@/lib/i18n';
 import { entry as entryRoute } from '@/routes/admin/editor/code';
 import { update as updateEntry } from '@/routes/admin/editor/code/entry';
 import { CustomCodeFields } from './custom-code-fields';
@@ -62,7 +63,7 @@ export function EntryCustomCode({ entryId }: { entryId: number }) {
             setValue({ css: data.css, js: data.js });
             setCan(data.can ?? { css: false, js: false });
         } catch {
-            setStatus('You can not change the custom code of this page.');
+            setStatus(t('You can not change the custom code of this page.'));
         }
     };
 
@@ -74,10 +75,12 @@ export function EntryCustomCode({ entryId }: { entryId: number }) {
         try {
             const saved = await send(updateEntry.url(entryId), 'PUT', value);
             setValue(saved);
-            setStatus('Custom code saved.');
+            setStatus(t('Custom code saved.'));
         } catch {
             setStatus(
-                'The custom code could not be saved. Check its length and try again.',
+                t(
+                    'The custom code could not be saved. Check its length and try again.',
+                ),
             );
         }
     };
@@ -95,15 +98,16 @@ export function EntryCustomCode({ entryId }: { entryId: number }) {
         >
             <DialogTrigger asChild>
                 <Button type="button" variant="outline" size="sm">
-                    Custom CSS and JavaScript
+                    {t('Custom CSS and JavaScript')}
                 </Button>
             </DialogTrigger>
             <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl">
                 <DialogHeader>
-                    <DialogTitle>Custom code of this page</DialogTitle>
+                    <DialogTitle>{t('Custom code of this page')}</DialogTitle>
                     <DialogDescription>
-                        Saved at once, apart from the page. Visitors see it when
-                        the page is published.
+                        {t(
+                            'Saved at once, apart from the page. Visitors see it when the page is published.',
+                        )}
                     </DialogDescription>
                 </DialogHeader>
                 {value && (
@@ -123,7 +127,7 @@ export function EntryCustomCode({ entryId }: { entryId: number }) {
                         onClick={() => void save()}
                         disabled={!value || (!can.css && !can.js)}
                     >
-                        Save custom code
+                        {t('Save custom code')}
                     </Button>
                 </DialogFooter>
             </DialogContent>

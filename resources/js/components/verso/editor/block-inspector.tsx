@@ -4,6 +4,8 @@ import { useId } from 'react';
 import { builder, featureEnabled } from '@/builder';
 import type { EditorManifest } from '@/builder';
 import { useEditorDevice } from '@/builder/device';
+import { labelInSentence } from '@/components/verso/editor/blocks/shared';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { Block } from '@/types';
 
@@ -34,13 +36,15 @@ export function BlockInspector({ block, onChange, editor }: Props) {
     if (block === null) {
         return (
             <p className="text-sm text-muted-foreground">
-                Click a block in the page to change how it looks. Its menu can
-                move, copy or remove it.
+                {t(
+                    'Click a block in the page to change how it looks. Its menu can move, copy or remove it.',
+                )}
             </p>
         );
     }
 
-    const label = builder.blocks.get(block.type)?.label ?? block.type;
+    const definition = builder.blocks.get(block.type);
+    const label = definition ? t(definition.label) : block.type;
     const panels = builder.inspectorPanels
         .all()
         .filter(
@@ -54,14 +58,14 @@ export function BlockInspector({ block, onChange, editor }: Props) {
             <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-semibold">{label}</p>
                 <fieldset className="flex rounded-md border p-0.5">
-                    <legend className="sr-only">Screen size</legend>
+                    <legend className="sr-only">{t('Screen size')}</legend>
                     {builder.breakpoints.all().map((breakpoint) => {
                         const Icon = DEVICE_ICONS[breakpoint.name] ?? Monitor;
 
                         return (
                             <label
                                 key={breakpoint.name}
-                                title={breakpoint.label}
+                                title={t(breakpoint.label)}
                                 className={cn(
                                     'flex size-7 cursor-pointer items-center justify-center rounded text-muted-foreground has-[:checked]:bg-accent has-[:checked]:text-foreground has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring',
                                 )}
@@ -76,7 +80,7 @@ export function BlockInspector({ block, onChange, editor }: Props) {
                                 />
                                 <Icon className="size-4" aria-hidden />
                                 <span className="sr-only">
-                                    {breakpoint.label}
+                                    {t(breakpoint.label)}
                                 </span>
                             </label>
                         );
@@ -85,10 +89,15 @@ export function BlockInspector({ block, onChange, editor }: Props) {
             </div>
             {device !== 'base' && (
                 <p className="text-xs text-muted-foreground">
-                    Changes here only apply to{' '}
-                    {builder.breakpoints.get(device)?.label.toLowerCase() ??
-                        device}{' '}
-                    screens and smaller.
+                    {t(
+                        'Changes here only apply to {size} screens and smaller.',
+                        {
+                            size: labelInSentence(
+                                builder.breakpoints.get(device)?.label ??
+                                    device,
+                            ),
+                        },
+                    )}
                 </p>
             )}
             {panels.map((panel) => {
@@ -97,7 +106,7 @@ export function BlockInspector({ block, onChange, editor }: Props) {
                 return (
                     <section key={panel.name} className="grid gap-2">
                         <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                            {panel.title}
+                            {t(panel.title)}
                         </h3>
                         <Panel
                             block={block}
@@ -110,7 +119,7 @@ export function BlockInspector({ block, onChange, editor }: Props) {
             })}
             {panels.length === 0 && (
                 <p className="text-sm text-muted-foreground">
-                    This block has no extra settings.
+                    {t('This block has no extra settings.')}
                 </p>
             )}
         </div>

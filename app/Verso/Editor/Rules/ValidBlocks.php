@@ -10,6 +10,7 @@ use App\Verso\Editor\Builder\EditorAccess;
 use App\Verso\Editor\Contracts\Block;
 use App\Verso\Editor\Contracts\RequiresFeature;
 use App\Verso\Editor\Styles\BlockStyleSchema;
+use App\Verso\I18n\Translate;
 use Closure;
 use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -54,7 +55,7 @@ class ValidBlocks implements ValidationRule
         }
 
         if (! is_array($value) || ! array_is_list($value)) {
-            $fail('The content must be a list of blocks.');
+            $fail(Translate::text('The content must be a list of blocks.'));
 
             return;
         }
@@ -72,10 +73,10 @@ class ValidBlocks implements ValidationRule
     // Checks one block and its children. Returns false to stop at the first error.
     protected function check(mixed $block, string $position, int $depth, ?Block $parent, Closure $fail): bool
     {
-        $error = is_array($block) ? $this->error($block, $depth, $parent) : 'it is not a block.';
+        $error = is_array($block) ? $this->error($block, $depth, $parent) : Translate::text('it is not a block.');
 
-        if ($error !== null || ! is_array($block)) {
-            $fail("Block {$position}: {$error}");
+        if ($error !== null) {
+            $fail(Translate::text('Block :position: :problem', ['position' => $position, 'problem' => $error]));
 
             return false;
         }
@@ -97,40 +98,40 @@ class ValidBlocks implements ValidationRule
     protected function error(array $block, int $depth, ?Block $parent): ?string
     {
         if (++$this->count > (int) config('verso.editor.max_blocks')) {
-            return 'there are too many blocks.';
+            return Translate::text('there are too many blocks.');
         }
 
         if ($depth > (int) config('verso.editor.max_depth')) {
-            return 'blocks are nested too deeply.';
+            return Translate::text('blocks are nested too deeply.');
         }
 
         $id = $block['id'] ?? null;
 
         if (! is_string($id) || $id === '' || strlen($id) > 64) {
-            return 'the id must be a text of 1 to 64 characters.';
+            return Translate::text('the id must be a text of 1 to 64 characters.');
         }
 
         if (isset($this->ids[$id])) {
-            return "the id \"{$id}\" is used twice.";
+            return Translate::text('the id ":id" is used twice.', ['id' => $id]);
         }
 
         $this->ids[$id] = true;
         $type = is_string($block['type'] ?? null) ? app(BlockRegistry::class)->find($block['type']) : null;
 
         if ($type === null) {
-            return 'the block type is unknown.';
+            return Translate::text('the block type is unknown.');
         }
 
         if ($this->allowedBlocks !== null && ! in_array($type->name(), $this->allowedBlocks, true) && ! $this->isUnchanged($block)) {
-            return "\"{$type->name()}\" blocks are turned off here.";
+            return Translate::text('":type" blocks are turned off here.', ['type' => $type->name()]);
         }
 
         if ($parent !== null && ! app(DropRuleRegistry::class)->accepts($parent, $type->name())) {
-            return "a \"{$type->name()}\" block cannot be placed inside a \"{$parent->name()}\" block.";
+            return Translate::text('a ":type" block cannot be placed inside a ":parent" block.', ['type' => $type->name(), 'parent' => $parent->name()]);
         }
 
         if (! $this->mayUse($type) && ! $this->isUnchanged($block)) {
-            return "you are not allowed to add \"{$type->name()}\" blocks.";
+            return Translate::text('you are not allowed to add ":type" blocks.', ['type' => $type->name()]);
         }
 
         return $this->shapeError($block, $type) ?? $this->inlineError($block);
@@ -148,7 +149,7 @@ class ValidBlocks implements ValidationRule
             $type = app(BlockRegistry::class)->find($name);
 
             if ($type !== null && ! $this->mayUse($type)) {
-                return "you are not allowed to add \"{$name}\" shortcodes.";
+                return Translate::text('you are not allowed to add ":name" shortcodes.', ['name' => $name]);
             }
         }
 
@@ -160,19 +161,19 @@ class ValidBlocks implements ValidationRule
     protected function shapeError(array $block, Block $type): ?string
     {
         if (isset($block['content']) && ! is_string($block['content'])) {
-            return 'the content must be text.';
+            return Translate::text('the content must be text.');
         }
 
         $children = $block['children'] ?? [];
 
         if (! is_array($children) || ! array_is_list($children)) {
-            return 'the children must be a list of blocks.';
+            return Translate::text('the children must be a list of blocks.');
         }
 
         $attrs = $block['attrs'] ?? [];
 
         if (! is_array($attrs) || ($attrs !== [] && array_is_list($attrs))) {
-            return 'the attrs must be an object.';
+            return Translate::text('the attrs must be an object.');
         }
 
         $rules = $type->rules();
@@ -250,7 +251,7 @@ class ValidBlocks implements ValidationRule
             $errors = app(BlockStyleSchema::class)->errors($attrs[BlockStyleSchema::ATTR]);
 
             if ($errors !== []) {
-                return 'design '.$errors[0];
+                return Translate::text('design :problem', ['problem' => $errors[0]]);
             }
         }
 
@@ -261,7 +262,7 @@ class ValidBlocks implements ValidationRule
         }
 
         if (! is_string($customCss) || mb_strlen($customCss) > (int) config('verso.editor.custom_css_max')) {
-            return 'the custom CSS must be a short text.';
+            return Translate::text('the custom CSS must be a short text.');
         }
 
         if ($this->trusted || $this->isUnchanged($block)) {
@@ -272,7 +273,7 @@ class ValidBlocks implements ValidationRule
 
         return $user instanceof Authorizable && $user->can((string) config('verso.editor.custom_css_capability'))
             ? null
-            : 'you are not allowed to add custom CSS.';
+            : Translate::text('you are not allowed to add custom CSS.');
     }
 
     protected function mayUse(Block $type): bool

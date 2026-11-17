@@ -2,6 +2,7 @@
 
 namespace App\Verso\Shortcodes\Parsing;
 
+use App\Verso\I18n\Translate;
 use Closure;
 
 // Reads shortcodes from a text with a small tokenizer, one character at a time. No eval and no regex on the whole text.
@@ -157,7 +158,7 @@ class ShortcodeParser
         $raw = substr($text, $open, $end - $open);
         $tooDeep = $depth >= $this->limits->maxDepth && str_contains($inner, '[');
         $children = $tooDeep ? [new TextNode($inner)] : $this->parseLevel($inner, $enclosing, $depth + 1);
-        $error = $tag['error'] ?? ($tooDeep ? 'Shortcodes are nested too deeply.' : null);
+        $error = $tag['error'] ?? ($tooDeep ? Translate::text('Shortcodes are nested too deeply.') : null);
 
         return ['node' => new ShortcodeNode($tag['name'], $tag['attrs'], $raw, $inner, $children, $error), 'end' => $end];
     }
@@ -246,7 +247,7 @@ class ShortcodeParser
             $decoded = html_entity_decode($value['value'], ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
             if (mb_strlen($decoded) > $this->limits->maxAttributeLength) {
-                $error ??= "The value of \"{$attribute}\" is too long.";
+                $error ??= Translate::text('The value of ":attribute" is too long.', ['attribute' => $attribute]);
             }
 
             $attrs[$attribute] = $decoded;

@@ -9,6 +9,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Toggle } from '@/components/ui/toggle';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { BlockFieldProps } from './blocks/shared';
 import { boolAttr, stringAttr, withAttrs } from './blocks/shared';
@@ -49,9 +50,9 @@ export function ParagraphBlockFields({
     return (
         <InlineEditor
             {...props}
-            label="Paragraph"
+            label={t('Paragraph')}
             html={block.content ?? ''}
-            placeholder="Type / to choose a block"
+            placeholder={t('Type / to choose a block')}
             onChange={(html) =>
                 onChange({ ...block, content: `<p>${html}</p>` })
             }
@@ -81,7 +82,7 @@ export function HeadingBlockFields({
                 }
             >
                 <SelectTrigger
-                    aria-label="Heading level"
+                    aria-label={t('Heading level')}
                     className="h-8 w-16 shrink-0 text-xs"
                 >
                     <SelectValue />
@@ -96,9 +97,9 @@ export function HeadingBlockFields({
             </Select>
             <InlineEditor
                 {...props}
-                label={`Heading level ${level}`}
+                label={t('Heading level {level}', { level })}
                 html={block.content ?? ''}
-                placeholder="Heading"
+                placeholder={t('Heading')}
                 onChange={(html) => onChange({ ...block, content: html })}
                 className={cn(
                     'text-zinc-900 dark:text-zinc-50',
@@ -124,7 +125,7 @@ export function ListBlockFields({ block, onChange, ...props }: TextBlockProps) {
             <div className="flex shrink-0 gap-1">
                 <Toggle
                     size="sm"
-                    aria-label="Bulleted list"
+                    aria-label={t('Bulleted list')}
                     pressed={!ordered}
                     onPressedChange={() => setOrdered(false)}
                 >
@@ -132,7 +133,7 @@ export function ListBlockFields({ block, onChange, ...props }: TextBlockProps) {
                 </Toggle>
                 <Toggle
                     size="sm"
-                    aria-label="Numbered list"
+                    aria-label={t('Numbered list')}
                     pressed={ordered}
                     onPressedChange={() => setOrdered(true)}
                 >
@@ -143,9 +144,9 @@ export function ListBlockFields({ block, onChange, ...props }: TextBlockProps) {
                 key={ordered ? 'ordered' : 'bulleted'}
                 {...props}
                 variant="list"
-                label={ordered ? 'Numbered list' : 'Bulleted list'}
+                label={ordered ? t('Numbered list') : t('Bulleted list')}
                 html={block.content ?? ''}
-                placeholder="List item"
+                placeholder={t('List item')}
                 onChange={(html) => onChange({ ...block, content: html })}
                 className="text-zinc-700 dark:text-zinc-300 [&_li]:my-1 [&_ol]:list-decimal [&_ol]:ps-6 [&_ul]:list-disc [&_ul]:ps-6"
             />
@@ -163,15 +164,15 @@ export function QuoteBlockFields({
             <InlineEditor
                 {...props}
                 variant="paragraphs"
-                label="Quote"
+                label={t('Quote')}
                 html={block.content ?? ''}
-                placeholder="Quote"
+                placeholder={t('Quote')}
                 onChange={(html) => onChange({ ...block, content: html })}
                 className="text-lg text-zinc-800 italic dark:text-zinc-200 [&_p+p]:mt-2"
             />
             <Input
-                aria-label="Citation"
-                placeholder="Who said it"
+                aria-label={t('Citation')}
+                placeholder={t('Who said it')}
                 value={stringAttr(block, 'citation')}
                 onChange={(event) =>
                     onChange(withAttrs(block, { citation: event.target.value }))

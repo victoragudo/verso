@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { BlockFieldProps } from './shared';
 import { boolAttr, stringAttr, withAttrs } from './shared';
@@ -56,7 +57,13 @@ export function TableBlockFields({ block, onChange }: BlockFieldProps) {
                                             className="border border-zinc-200 p-0 dark:border-zinc-800"
                                         >
                                             <Input
-                                                aria-label={`Row ${rowIndex + 1}, column ${cellIndex + 1}`}
+                                                aria-label={t(
+                                                    'Row {row}, column {column}',
+                                                    {
+                                                        row: rowIndex + 1,
+                                                        column: cellIndex + 1,
+                                                    },
+                                                )}
                                                 value={row[cellIndex] ?? ''}
                                                 onChange={(event) =>
                                                     setCell(
@@ -89,7 +96,7 @@ export function TableBlockFields({ block, onChange }: BlockFieldProps) {
                         setRows([...rows, Array(columnCount).fill('')])
                     }
                 >
-                    <Plus /> Row
+                    <Plus /> {t('Row')}
                 </Button>
                 <Button
                     type="button"
@@ -98,7 +105,7 @@ export function TableBlockFields({ block, onChange }: BlockFieldProps) {
                     disabled={rows.length <= 1}
                     onClick={() => setRows(rows.slice(0, -1))}
                 >
-                    <Minus /> Row
+                    <Minus /> {t('Row')}
                 </Button>
                 <Button
                     type="button"
@@ -106,7 +113,7 @@ export function TableBlockFields({ block, onChange }: BlockFieldProps) {
                     size="sm"
                     onClick={() => setRows(rows.map((row) => [...row, '']))}
                 >
-                    <Plus /> Column
+                    <Plus /> {t('Column')}
                 </Button>
                 <Button
                     type="button"
@@ -119,7 +126,7 @@ export function TableBlockFields({ block, onChange }: BlockFieldProps) {
                         )
                     }
                 >
-                    <Minus /> Column
+                    <Minus /> {t('Column')}
                 </Button>
                 <div className="flex items-center gap-2">
                     <Checkbox
@@ -131,12 +138,14 @@ export function TableBlockFields({ block, onChange }: BlockFieldProps) {
                             )
                         }
                     />
-                    <Label htmlFor={headerId}>First row is a header</Label>
+                    <Label htmlFor={headerId}>
+                        {t('First row is a header')}
+                    </Label>
                 </div>
             </div>
             <Input
-                aria-label="Table caption"
-                placeholder="Caption"
+                aria-label={t('Table caption')}
+                placeholder={t('Caption')}
                 value={stringAttr(block, 'caption')}
                 onChange={(event) =>
                     onChange(withAttrs(block, { caption: event.target.value }))

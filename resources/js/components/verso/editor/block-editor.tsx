@@ -82,6 +82,7 @@ import {
     locateBlock,
     parentType,
 } from '@/builder/tree';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { Block, BlockPattern, PluginBlockDefinition } from '@/types';
 import { ShortcodeDefinitionsContext } from './shortcode-chip';
@@ -106,6 +107,7 @@ import type { CodeModeState } from './code-mode';
 import { OutlineView } from './outline-view';
 import { PatternPicker } from './pattern-picker';
 import {
+    blockLabel,
     MOVE_LABELS,
     TreeContext,
     useBuilderTree,
@@ -229,8 +231,8 @@ export function BlockEditor({
             tree.announce(label);
         }
     };
-    const undoChange = () => travel(undo, 'Change undone.');
-    const redoChange = () => travel(redo, 'Change redone.');
+    const undoChange = () => travel(undo, t('Change undone.'));
+    const redoChange = () => travel(redo, t('Change redone.'));
 
     // Copies the selected block as JSON, so it can be pasted in another page or tab.
     const copySelected = (data: DataTransfer | null): boolean => {
@@ -256,8 +258,15 @@ export function BlockEditor({
 
         tree.announce(
             copied.length > 1
-                ? `${copied.length} blocks copied.`
-                : `${builder.blocks.get(copied[0].type)?.label ?? copied[0].type} block copied.`,
+                ? t(
+                      '{count, plural, one {# block copied.} other {# blocks copied.}}',
+                      {
+                          count: copied.length,
+                      },
+                  )
+                : t('{block} block copied.', {
+                      block: blockLabel(copied[0].type),
+                  }),
         );
 
         return true;
@@ -272,7 +281,9 @@ export function BlockEditor({
 
         insertFromPanel(pasted);
         tree.announce(
-            `${pasted.length === 1 ? 'Block' : `${pasted.length} blocks`} pasted.`,
+            t('{count, plural, one {Block pasted.} other {# blocks pasted.}}', {
+                count: pasted.length,
+            }),
         );
 
         return true;
@@ -335,7 +346,7 @@ export function BlockEditor({
             if (block) {
                 void navigator.clipboard
                     ?.writeText(blocksToClipboard([block]))
-                    .then(() => tree.announce('Block copied.'));
+                    .then(() => tree.announce(t('Block copied.')));
             }
         },
         pasteAfter(id: string) {
@@ -345,7 +356,7 @@ export function BlockEditor({
                 const pasted = blocksFromClipboard(text);
 
                 if (!place || !pasted) {
-                    tree.announce('There are no copied blocks to paste.');
+                    tree.announce(t('There are no copied blocks to paste.'));
 
                     return;
                 }
@@ -358,7 +369,7 @@ export function BlockEditor({
                         pasted,
                     ),
                 );
-                tree.announce('Blocks pasted.');
+                tree.announce(t('Blocks pasted.'));
             });
         },
     };
@@ -439,9 +450,14 @@ export function BlockEditor({
         setSelection(next);
 
         if (next.ids.length > 1) {
-            tree.announce(`${next.ids.length} blocks selected.`);
+            tree.announce(
+                t(
+                    '{count, plural, one {# block selected.} other {# blocks selected.}}',
+                    { count: next.ids.length },
+                ),
+            );
         } else if (selection.ids.length > 1) {
-            tree.announce('Selection cleared.');
+            tree.announce(t('Selection cleared.'));
         }
     };
 
@@ -470,7 +486,17 @@ export function BlockEditor({
                 ? undefined
                 : () => {
                       onChange(next);
-                      tree.announce(`${ids.length} blocks moved ${direction}.`);
+                      tree.announce(
+                          direction === 'up'
+                              ? t(
+                                    '{count, plural, one {# block moved up.} other {# blocks moved up.}}',
+                                    { count: ids.length },
+                                )
+                              : t(
+                                    '{count, plural, one {# block moved down.} other {# blocks moved down.}}',
+                                    { count: ids.length },
+                                ),
+                      );
                   };
         };
 
@@ -485,12 +511,24 @@ export function BlockEditor({
                     head: result.ids[result.ids.length - 1],
                     ids: result.ids,
                 });
-                tree.announce(`${ids.length} blocks duplicated.`);
+                tree.announce(
+                    t(
+                        '{count, plural, one {# block duplicated.} other {# blocks duplicated.}}',
+                        { count: ids.length },
+                    ),
+                );
             },
             copy() {
                 void navigator.clipboard
                     ?.writeText(blocksToClipboard(picked))
-                    .then(() => tree.announce(`${ids.length} blocks copied.`));
+                    .then(() =>
+                        tree.announce(
+                            t(
+                                '{count, plural, one {# block copied.} other {# blocks copied.}}',
+                                { count: ids.length },
+                            ),
+                        ),
+                    );
             },
             group:
                 canGroup && groupType
@@ -501,14 +539,22 @@ export function BlockEditor({
                           setCursorBlockId(section.id);
                           onSelectBlock?.(section.id);
                           tree.announce(
-                              `${ids.length} blocks grouped in a section.`,
+                              t(
+                                  '{count, plural, one {# block grouped in a section.} other {# blocks grouped in a section.}}',
+                                  { count: ids.length },
+                              ),
                           );
                       }
                     : undefined,
             remove() {
                 onChange(removeSelection(value, ids));
                 setSelection(EMPTY_SELECTION);
-                tree.announce(`${ids.length} blocks deleted.`);
+                tree.announce(
+                    t(
+                        '{count, plural, one {# block deleted.} other {# blocks deleted.}}',
+                        { count: ids.length },
+                    ),
+                );
             },
             clear: () => changeSelection(EMPTY_SELECTION),
         };
@@ -605,7 +651,7 @@ export function BlockEditor({
                                 <div
                                     ref={toolbarRef}
                                     role="toolbar"
-                                    aria-label="Editor"
+                                    aria-label={t('Editor')}
                                     {...({
                                         focusgroup: 'toolbar wrap',
                                     } as object)}
@@ -618,8 +664,8 @@ export function BlockEditor({
                                                 variant="ghost"
                                                 size="sm"
                                                 className="size-8 shrink-0 p-0"
-                                                aria-label="Undo"
-                                                title="Undo"
+                                                aria-label={t('Undo')}
+                                                title={t('Undo')}
                                                 disabled={
                                                     log.past.length === 0 ||
                                                     code !== null
@@ -633,8 +679,8 @@ export function BlockEditor({
                                                 variant="ghost"
                                                 size="sm"
                                                 className="size-8 shrink-0 p-0"
-                                                aria-label="Redo"
-                                                title="Redo"
+                                                aria-label={t('Redo')}
+                                                title={t('Redo')}
                                                 disabled={
                                                     log.future.length === 0 ||
                                                     code !== null
@@ -658,7 +704,7 @@ export function BlockEditor({
                                     {!code &&
                                         featureEnabled(editor, 'add_panel') && (
                                             <PanelToggle
-                                                label="Add blocks"
+                                                label={t('Add blocks')}
                                                 icon={Plus}
                                                 pressed={panel === 'add'}
                                                 controls={panelId}
@@ -674,7 +720,7 @@ export function BlockEditor({
                                     {!code &&
                                         featureEnabled(editor, 'list_view') && (
                                             <PanelToggle
-                                                label="Outline"
+                                                label={t('Outline')}
                                                 icon={ListTree}
                                                 pressed={panel === 'outline'}
                                                 controls={panelId}
@@ -719,7 +765,7 @@ export function BlockEditor({
                                                         }
                                                     >
                                                         <Icon />
-                                                        {button.label}
+                                                        {t(button.label)}
                                                     </Button>
                                                 );
                                             })}
@@ -760,13 +806,17 @@ export function BlockEditor({
                                     id={panelId}
                                     title={
                                         panel === 'outline'
-                                            ? 'Outline'
-                                            : 'Add blocks'
+                                            ? t('Outline')
+                                            : t('Add blocks')
                                     }
                                     description={
                                         panel === 'outline'
-                                            ? 'Every block of the page as a tree. Drag to move.'
-                                            : 'Drag or click blocks, sections and patterns to add them.'
+                                            ? t(
+                                                  'Every block of the page as a tree. Drag to move.',
+                                              )
+                                            : t(
+                                                  'Drag or click blocks, sections and patterns to add them.',
+                                              )
                                     }
                                     open={panel !== null}
                                     onClose={() => setPanel(null)}
@@ -846,7 +896,7 @@ function ModeSwitch({
     return (
         <div
             role="group"
-            aria-label="Editor view"
+            aria-label={t('Editor view')}
             className="flex shrink-0 rounded-md bg-muted p-0.5"
         >
             {(['visual', 'code'] as const).map((item) => (
@@ -858,7 +908,7 @@ function ModeSwitch({
                     onClick={() => mode !== item && onChange(item)}
                     className="rounded px-2.5 py-1 text-sm text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs"
                 >
-                    {item === 'visual' ? 'Visual' : 'Code'}
+                    {item === 'visual' ? t('Visual') : t('Code')}
                 </button>
             ))}
         </div>
@@ -913,7 +963,7 @@ function ToolbarSeparator({ className }: { className?: string }) {
 function AddBlockMenu({
     types,
     onAdd,
-    label = 'Add block',
+    label,
 }: {
     types: BlockTypeDefinition[];
     onAdd: (definition: BlockTypeDefinition) => void;
@@ -924,7 +974,7 @@ function AddBlockMenu({
             <DropdownMenuTrigger asChild>
                 <Button type="button" variant="outline" size="sm">
                     <Plus />
-                    {label}
+                    {label ?? t('Add block')}
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="max-h-96 w-60">
@@ -937,7 +987,7 @@ function AddBlockMenu({
                             onSelect={() => onAdd(definition)}
                         >
                             <Icon />
-                            {definition.label}
+                            {t(definition.label)}
                         </DropdownMenuItem>
                     );
                 })}
@@ -1065,7 +1115,7 @@ function BlockList({
                     active && 'border-primary bg-primary/5 text-foreground',
                 )}
             >
-                {drag.payload ? 'Drop here' : 'Empty. Drag blocks here.'}
+                {drag.payload ? t('Drop here') : t('Empty. Drag blocks here.')}
             </div>
         );
     }
@@ -1086,7 +1136,7 @@ function BlockList({
                 onClick={() => insertAt(0, BLOCK_TYPES[0].create())}
                 className="flex min-h-10 w-full items-center rounded-md px-2 text-start text-muted-foreground hover:bg-zinc-50 dark:hover:bg-zinc-900"
             >
-                Start writing, or type / to choose a block
+                {t('Start writing, or type / to choose a block')}
             </button>
         );
     }
@@ -1232,7 +1282,9 @@ function BlockList({
                                 type="button"
                                 draggable
                                 data-drag-handle
-                                aria-label={`Drag to move ${definition?.label ?? block.type} block`}
+                                aria-label={t('Drag to move {block} block', {
+                                    block: blockLabel(block.type),
+                                })}
                                 onDragStart={(event) => {
                                     event.stopPropagation();
                                     event.dataTransfer.effectAllowed = 'move';
@@ -1252,7 +1304,7 @@ function BlockList({
                                 <GripVertical className="size-4" />
                             </button>
                             <BlockMenu
-                                label={definition?.label ?? block.type}
+                                label={blockLabel(block.type)}
                                 isFirst={index === 0}
                                 isLast={index === value.length - 1}
                                 onMoveUp={() => move(index, index - 1)}
@@ -1355,8 +1407,9 @@ function BlockList({
                                         </>
                                     ) : (
                                         <p className="text-sm text-muted-foreground">
-                                            This block type can not be edited
-                                            here.
+                                            {t(
+                                                'This block type can not be edited here.',
+                                            )}
                                         </p>
                                     )}
                                 </BlockCard>
@@ -1398,7 +1451,7 @@ function BlockCard({
         <div className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
             <div className="mb-2 flex items-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 {Icon && <Icon className="size-3.5" />}
-                {definition?.label ?? type}
+                {definition ? t(definition.label) : type}
             </div>
             {children}
         </div>
@@ -1436,7 +1489,7 @@ function BlockMenu({
             <DropdownMenuTrigger asChild>
                 <button
                     type="button"
-                    aria-label={`${label} block options`}
+                    aria-label={t('{block} block options', { block: label })}
                     className="flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800"
                 >
                     <MoreHorizontal className="size-4" />
@@ -1444,33 +1497,33 @@ function BlockMenu({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
                 <DropdownMenuItem disabled={isFirst} onSelect={onMoveUp}>
-                    <ArrowUp /> Move up
+                    <ArrowUp /> {t('Move up')}
                 </DropdownMenuItem>
                 <DropdownMenuItem disabled={isLast} onSelect={onMoveDown}>
-                    <ArrowDown /> Move down
+                    <ArrowDown /> {t('Move down')}
                 </DropdownMenuItem>
                 <DropdownMenuItem disabled={!onMoveInto} onSelect={onMoveInto}>
-                    <ArrowRight /> {MOVE_LABELS.into}
+                    <ArrowRight /> {t(MOVE_LABELS.into)}
                 </DropdownMenuItem>
                 <DropdownMenuItem disabled={!onMoveOut} onSelect={onMoveOut}>
-                    <ArrowLeft /> {MOVE_LABELS.out}
+                    <ArrowLeft /> {t(MOVE_LABELS.out)}
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={onDuplicate}>
-                    <Copy /> Duplicate
+                    <Copy /> {t('Duplicate')}
                 </DropdownMenuItem>
                 {onCopy && (
                     <DropdownMenuItem onSelect={onCopy}>
-                        <ClipboardCopy /> Copy block
+                        <ClipboardCopy /> {t('Copy block')}
                     </DropdownMenuItem>
                 )}
                 {onPaste && (
                     <DropdownMenuItem onSelect={onPaste}>
-                        <ClipboardPaste /> Paste after this block
+                        <ClipboardPaste /> {t('Paste after this block')}
                     </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive" onSelect={onRemove}>
-                    <Trash2 /> Delete
+                    <Trash2 /> {t('Delete')}
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
@@ -1497,7 +1550,7 @@ function ChildBlocksFields({
             />
             <div>
                 <AddBlockMenu
-                    label="Add inside"
+                    label={t('Add inside')}
                     types={innerTypes}
                     onAdd={(definition) =>
                         onChange({
@@ -1556,7 +1609,7 @@ function ColumnsBlockFields({
                         />
                         <div className="mt-2">
                             <AddBlockMenu
-                                label="Add"
+                                label={t('Add')}
                                 types={innerTypes}
                                 onAdd={(definition) =>
                                     setColumns(
@@ -1587,7 +1640,7 @@ function ColumnsBlockFields({
                     disabled={columns.length >= MAX_COLUMNS}
                     onClick={() => setColumns([...columns, createColumn()])}
                 >
-                    <Plus /> Column
+                    <Plus /> {t('Column')}
                 </Button>
                 <Button
                     type="button"
@@ -1596,7 +1649,7 @@ function ColumnsBlockFields({
                     disabled={columns.length <= 1}
                     onClick={() => setColumns(columns.slice(0, -1))}
                 >
-                    Remove last column
+                    {t('Remove last column')}
                 </Button>
             </div>
         </div>

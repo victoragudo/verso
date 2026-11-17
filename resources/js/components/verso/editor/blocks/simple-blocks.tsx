@@ -9,13 +9,14 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { msg, t } from '@/lib/i18n';
 import type { BlockFieldProps } from './shared';
 import { boolAttr, stringAttr, withAttrs } from './shared';
 
 const BUTTON_STYLES = [
-    { value: 'primary', label: 'Primary' },
-    { value: 'secondary', label: 'Secondary' },
-    { value: 'outline', label: 'Outline' },
+    { value: 'primary', label: msg('Primary') },
+    { value: 'secondary', label: msg('Secondary') },
+    { value: 'outline', label: msg('Outline') },
 ];
 
 // Source code typed as plain text, with a language name.
@@ -23,8 +24,8 @@ export function CodeBlockFields({ block, onChange }: BlockFieldProps) {
     return (
         <div className="grid gap-2">
             <Input
-                aria-label="Code language"
-                placeholder="Language, for example php or bash"
+                aria-label={t('Code language')}
+                placeholder={t('Language, for example php or bash')}
                 value={stringAttr(block, 'language')}
                 onChange={(event) =>
                     onChange(withAttrs(block, { language: event.target.value }))
@@ -32,7 +33,7 @@ export function CodeBlockFields({ block, onChange }: BlockFieldProps) {
                 className="h-8 w-56 font-mono text-xs"
             />
             <Textarea
-                aria-label="Code"
+                aria-label={t('Code')}
                 spellCheck={false}
                 value={block.content ?? ''}
                 onChange={(event) =>
@@ -61,7 +62,7 @@ export function HtmlBlockFields({ block, onChange }: BlockFieldProps) {
                 className="bg-zinc-50 font-mono text-sm dark:bg-zinc-900"
             />
             <p className="text-xs text-muted-foreground">
-                Raw HTML is printed as it is. Only admins can save it.
+                {t('Raw HTML is printed as it is. Only admins can save it.')}
             </p>
         </div>
     );
@@ -78,16 +79,16 @@ export function ButtonBlockFields({ block, onChange }: BlockFieldProps) {
     return (
         <div className="grid gap-2 sm:grid-cols-2">
             <Input
-                aria-label="Button label"
-                placeholder="Button label"
+                aria-label={t('Button label')}
+                placeholder={t('Button label')}
                 value={stringAttr(block, 'label')}
                 onChange={(event) =>
                     onChange(withAttrs(block, { label: event.target.value }))
                 }
             />
             <Input
-                aria-label="Button link"
-                placeholder="https://example.org or /contact"
+                aria-label={t('Button link')}
+                placeholder={t('https://example.org or /contact')}
                 value={stringAttr(block, 'url')}
                 onChange={(event) =>
                     onChange(withAttrs(block, { url: event.target.value }))
@@ -97,13 +98,13 @@ export function ButtonBlockFields({ block, onChange }: BlockFieldProps) {
                 value={stringAttr(block, 'style') || 'primary'}
                 onValueChange={(style) => onChange(withAttrs(block, { style }))}
             >
-                <SelectTrigger aria-label="Button style">
+                <SelectTrigger aria-label={t('Button style')}>
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                     {BUTTON_STYLES.map((style) => (
                         <SelectItem key={style.value} value={style.value}>
-                            {style.label}
+                            {t(style.label)}
                         </SelectItem>
                     ))}
                 </SelectContent>
@@ -116,7 +117,7 @@ export function ButtonBlockFields({ block, onChange }: BlockFieldProps) {
                         onChange(withAttrs(block, { newTab: checked === true }))
                     }
                 />
-                <Label htmlFor={newTabId}>Open in a new tab</Label>
+                <Label htmlFor={newTabId}>{t('Open in a new tab')}</Label>
             </div>
         </div>
     );

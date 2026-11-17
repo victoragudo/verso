@@ -15,6 +15,8 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import type { BuilderBlock } from '@/builder';
+import { labelInSentence } from '@/components/verso/editor/blocks/shared';
+import { t } from '@/lib/i18n';
 
 type InsertToolbarProps = {
     types: BuilderBlock[];
@@ -53,7 +55,7 @@ export function InsertToolbar({ types, onInsert }: InsertToolbarProps) {
                 onSelect={() => onInsert(definition)}
             >
                 <Icon aria-hidden="true" />
-                {definition.label}
+                {t(definition.label)}
             </DropdownMenuItem>
         );
     };
@@ -62,7 +64,7 @@ export function InsertToolbar({ types, onInsert }: InsertToolbarProps) {
         <TooltipProvider delayDuration={300}>
             <div
                 role="group"
-                aria-label="Insert block"
+                aria-label={t('Insert block')}
                 className="flex shrink-0 items-center gap-0.5"
             >
                 {primary.map((definition) => {
@@ -75,7 +77,11 @@ export function InsertToolbar({ types, onInsert }: InsertToolbarProps) {
                                     type="button"
                                     variant="ghost"
                                     size="sm"
-                                    aria-label={`Insert ${definition.label.toLowerCase()}`}
+                                    aria-label={t('Insert {block}', {
+                                        block: labelInSentence(
+                                            definition.label,
+                                        ),
+                                    })}
                                     data-test={`insert-${definition.type}`}
                                     className={TOOLBAR_BUTTON_CLASS}
                                     onMouseDown={(event) =>
@@ -87,7 +93,7 @@ export function InsertToolbar({ types, onInsert }: InsertToolbarProps) {
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent side="bottom">
-                                {definition.label}
+                                {t(definition.label)}
                             </TooltipContent>
                         </Tooltip>
                     );
@@ -101,7 +107,7 @@ export function InsertToolbar({ types, onInsert }: InsertToolbarProps) {
                                         type="button"
                                         variant="ghost"
                                         size="sm"
-                                        aria-label="More blocks"
+                                        aria-label={t('More blocks')}
                                         data-test="insert-more"
                                         className={TOOLBAR_BUTTON_CLASS}
                                         onMouseDown={(event) =>
@@ -113,7 +119,7 @@ export function InsertToolbar({ types, onInsert }: InsertToolbarProps) {
                                 </DropdownMenuTrigger>
                             </TooltipTrigger>
                             <TooltipContent side="bottom">
-                                More blocks
+                                {t('More blocks')}
                             </TooltipContent>
                         </Tooltip>
                         <DropdownMenuContent
@@ -128,7 +134,7 @@ export function InsertToolbar({ types, onInsert }: InsertToolbarProps) {
                                         <DropdownMenuSeparator />
                                     )}
                                     <DropdownMenuLabel className="text-xs font-medium tracking-wide text-zinc-500 uppercase">
-                                        Plugins
+                                        {t('Plugins')}
                                     </DropdownMenuLabel>
                                     {plugins.map(menuItem)}
                                 </>

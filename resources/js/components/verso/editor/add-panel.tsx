@@ -4,6 +4,8 @@ import { builder, featureEnabled } from '@/builder';
 import type { BuilderBlock, EditorManifest, InsertItem } from '@/builder';
 import { DRAG_MIME, dragState } from '@/builder/dnd';
 import { Input } from '@/components/ui/input';
+import { labelInSentence } from '@/components/verso/editor/blocks/shared';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { Block, BlockPattern } from '@/types';
 
@@ -52,7 +54,13 @@ export function filterInsertItems(
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
 
     return items.filter((item) => {
-        const text = [item.label, item.description, ...item.keywords]
+        const text = [
+            item.label,
+            t(item.label),
+            item.description,
+            t(item.description),
+            ...item.keywords,
+        ]
             .join(' ')
             .toLowerCase();
 
@@ -128,7 +136,7 @@ export function AddPanel({ types, patterns, editor, onInsert }: Props) {
                 <button
                     type="button"
                     draggable
-                    title={item.description}
+                    title={t(item.description)}
                     onClick={() => {
                         onInsert(item.create());
                         used(item);
@@ -156,7 +164,7 @@ export function AddPanel({ types, patterns, editor, onInsert }: Props) {
                         className="size-5 text-muted-foreground"
                         aria-hidden
                     />
-                    <span className="line-clamp-2">{item.label}</span>
+                    <span className="line-clamp-2">{t(item.label)}</span>
                 </button>
             </li>
         );
@@ -170,7 +178,7 @@ export function AddPanel({ types, patterns, editor, onInsert }: Props) {
             {sources.length > 1 && (
                 <div
                     role="group"
-                    aria-label="What to add"
+                    aria-label={t('What to add')}
                     className="flex gap-1 rounded-md bg-muted p-1"
                 >
                     {sources.map((item) => (
@@ -181,17 +189,21 @@ export function AddPanel({ types, patterns, editor, onInsert }: Props) {
                             onClick={() => setSourceName(item.name)}
                             className="flex-1 rounded px-2 py-1 text-sm text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs"
                         >
-                            {item.label}
+                            {t(item.label)}
                         </button>
                     ))}
                 </div>
             )}
             <div className="relative">
                 <label htmlFor={searchId} className="sr-only">
-                    Search {source?.label.toLowerCase() ?? 'items'}
+                    {source
+                        ? t('Search {items}', {
+                              items: labelInSentence(source.label),
+                          })
+                        : t('Search items')}
                 </label>
                 <Search
-                    className="pointer-events-none absolute top-1/2 start-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+                    className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                     aria-hidden
                 />
                 <Input
@@ -199,12 +211,14 @@ export function AddPanel({ types, patterns, editor, onInsert }: Props) {
                     type="search"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Search"
+                    placeholder={t('Search')}
                     className="ps-8"
                 />
             </div>
             <p className="text-xs text-muted-foreground">
-                Click to add after the selected block, or drag into the page.
+                {t(
+                    'Click to add after the selected block, or drag into the page.',
+                )}
             </p>
             <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-4">
                 {query === '' &&
@@ -218,7 +232,7 @@ export function AddPanel({ types, patterns, editor, onInsert }: Props) {
                                 id={`${searchId}-recent`}
                                 className="mb-1 text-xs font-semibold text-muted-foreground uppercase"
                             >
-                                Recently used
+                                {t('Recently used')}
                             </h3>
                             <ul className="grid grid-cols-3 gap-1">
                                 {recentItems.map(renderItem)}
@@ -235,7 +249,7 @@ export function AddPanel({ types, patterns, editor, onInsert }: Props) {
                             id={`${searchId}-${group.key}`}
                             className="mb-1 text-xs font-semibold text-muted-foreground uppercase"
                         >
-                            {group.label}
+                            {t(group.label)}
                         </h3>
                         <ul className="grid grid-cols-3 gap-1">
                             {group.items.map(renderItem)}
@@ -248,7 +262,7 @@ export function AddPanel({ types, patterns, editor, onInsert }: Props) {
                             'py-6 text-center text-sm text-muted-foreground',
                         )}
                     >
-                        Nothing found. Try another word.
+                        {t('Nothing found. Try another word.')}
                     </p>
                 )}
             </div>

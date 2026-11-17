@@ -15,6 +15,7 @@ use App\Verso\Editor\Builder\EditorFeature;
 use App\Verso\Editor\Builder\EditorFeatureRegistry;
 use App\Verso\Editor\Builder\ThemeEditorLimits;
 use App\Verso\Editor\Http\Requests\EditorSettingsRequest;
+use App\Verso\I18n\Translate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -32,6 +33,8 @@ class EditorSettingsController extends Controller
         return Inertia::render('admin/editor/settings', [
             'features' => array_map(fn (EditorFeature $feature): array => [
                 ...$feature->toArray(),
+                'label' => Translate::text($feature->label),
+                'description' => Translate::text($feature->description),
                 'roles' => $access->roles($feature->key),
                 'types' => $access->types($feature->key),
             ], $features->all()),
@@ -50,7 +53,7 @@ class EditorSettingsController extends Controller
     {
         $access->save($request->features(), $request->blocks());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Editor settings saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Editor settings saved.')]);
 
         return to_route('admin.editor.settings.edit');
     }

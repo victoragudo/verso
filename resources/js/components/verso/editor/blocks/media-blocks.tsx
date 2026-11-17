@@ -12,6 +12,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { MediaPicker } from '@/components/verso/media/media-picker';
+import { msg, t } from '@/lib/i18n';
 import type { GalleryImage, MediaItem } from '@/types';
 import type { BlockFieldProps } from './shared';
 import { boolAttr, stringAttr, withAttrs } from './shared';
@@ -19,10 +20,10 @@ import { boolAttr, stringAttr, withAttrs } from './shared';
 const GALLERY_COLUMNS = ['1', '2', '3', '4', '5', '6'];
 
 const VIDEO_FLAGS = [
-    { key: 'controls', label: 'Show controls', fallback: true },
-    { key: 'autoplay', label: 'Autoplay (muted)', fallback: false },
-    { key: 'loop', label: 'Loop', fallback: false },
-    { key: 'muted', label: 'Muted', fallback: false },
+    { key: 'controls', label: msg('Show controls'), fallback: true },
+    { key: 'autoplay', label: msg('Autoplay (muted)'), fallback: false },
+    { key: 'loop', label: msg('Loop'), fallback: false },
+    { key: 'muted', label: msg('Muted'), fallback: false },
 ];
 
 // Image attrs taken from a media library item.
@@ -61,12 +62,12 @@ export function galleryImages(value: unknown): GalleryImage[] {
 
 // An empty state with a button to pick a file and a field to paste a link.
 function MediaEmptyState({
-    label,
+    linkLabel,
     icon: Icon,
     onPick,
     onUrl,
 }: {
-    label: string;
+    linkLabel: string;
     icon: typeof ImagePlus;
     onPick: () => void;
     onUrl: (url: string) => void;
@@ -77,12 +78,12 @@ function MediaEmptyState({
         <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-zinc-300 px-4 py-6 text-center dark:border-zinc-700">
             <Icon className="size-6 text-muted-foreground" />
             <Button type="button" variant="outline" size="sm" onClick={onPick}>
-                Choose from the media library
+                {t('Choose from the media library')}
             </Button>
             <div className="flex w-full max-w-md gap-2">
                 <Input
-                    aria-label={`${label} link`}
-                    placeholder="Or paste a link"
+                    aria-label={linkLabel}
+                    placeholder={t('Or paste a link')}
                     value={url}
                     onChange={(event) => setUrl(event.target.value)}
                 />
@@ -94,7 +95,7 @@ function MediaEmptyState({
                     onClick={() => onUrl(url.trim())}
                     className="h-9"
                 >
-                    Use
+                    {t('Use')}
                 </Button>
             </div>
         </div>
@@ -116,7 +117,7 @@ export function ImageBlockFields({ block, onChange }: BlockFieldProps) {
         <div className="grid gap-2">
             {src === '' ? (
                 <MediaEmptyState
-                    label="Image"
+                    linkLabel={t('Image link')}
                     icon={ImagePlus}
                     onPick={() => setPicking(true)}
                     onUrl={(url) =>
@@ -132,8 +133,10 @@ export function ImageBlockFields({ block, onChange }: BlockFieldProps) {
                     />
                     <div className="grid gap-2 sm:grid-cols-2">
                         <Input
-                            aria-label="Alt text"
-                            placeholder="Describe the image for screen readers"
+                            aria-label={t('Alt text')}
+                            placeholder={t(
+                                'Describe the image for screen readers',
+                            )}
                             value={stringAttr(block, 'alt')}
                             onChange={(event) =>
                                 onChange(
@@ -144,8 +147,8 @@ export function ImageBlockFields({ block, onChange }: BlockFieldProps) {
                             }
                         />
                         <Input
-                            aria-label="Caption"
-                            placeholder="Caption"
+                            aria-label={t('Caption')}
+                            placeholder={t('Caption')}
                             value={stringAttr(block, 'caption')}
                             onChange={(event) =>
                                 onChange(
@@ -163,7 +166,7 @@ export function ImageBlockFields({ block, onChange }: BlockFieldProps) {
                             size="sm"
                             onClick={() => setPicking(true)}
                         >
-                            Replace
+                            {t('Replace')}
                         </Button>
                         <Button
                             type="button"
@@ -180,7 +183,7 @@ export function ImageBlockFields({ block, onChange }: BlockFieldProps) {
                                 )
                             }
                         >
-                            Remove image
+                            {t('Remove image')}
                         </Button>
                     </div>
                 </figure>
@@ -214,7 +217,7 @@ export function GalleryBlockFields({ block, onChange }: BlockFieldProps) {
         <div className="grid gap-2">
             {images.length === 0 ? (
                 <MediaEmptyState
-                    label="Gallery image"
+                    linkLabel={t('Gallery image link')}
                     icon={ImagePlus}
                     onPick={() => setPicking(true)}
                     onUrl={(url) =>
@@ -237,19 +240,23 @@ export function GalleryBlockFields({ block, onChange }: BlockFieldProps) {
                                 type="button"
                                 variant="secondary"
                                 size="icon"
-                                aria-label={`Remove image ${index + 1}`}
+                                aria-label={t('Remove image {number}', {
+                                    number: index + 1,
+                                })}
                                 onClick={() =>
                                     setImages(
                                         images.filter((_, i) => i !== index),
                                     )
                                 }
-                                className="absolute top-1 end-1 size-8"
+                                className="absolute end-1 top-1 size-8"
                             >
                                 <X />
                             </Button>
                             <Input
-                                aria-label={`Alt text for image ${index + 1}`}
-                                placeholder="Alt text"
+                                aria-label={t('Alt text for image {number}', {
+                                    number: index + 1,
+                                })}
+                                placeholder={t('Alt text')}
                                 value={image.alt}
                                 onChange={(event) =>
                                     setImages(
@@ -273,7 +280,7 @@ export function GalleryBlockFields({ block, onChange }: BlockFieldProps) {
                         className="flex aspect-square min-h-10 items-center justify-center rounded-md border border-dashed border-zinc-300 text-muted-foreground hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
                     >
                         <Plus className="size-5" />
-                        <span className="sr-only">Add an image</span>
+                        <span className="sr-only">{t('Add an image')}</span>
                     </button>
                 </div>
             )}
@@ -284,20 +291,23 @@ export function GalleryBlockFields({ block, onChange }: BlockFieldProps) {
                         onChange(withAttrs(block, { columns: Number(columns) }))
                     }
                 >
-                    <SelectTrigger aria-label="Columns">
+                    <SelectTrigger aria-label={t('Columns')}>
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                         {GALLERY_COLUMNS.map((count) => (
                             <SelectItem key={count} value={count}>
-                                {count} {count === '1' ? 'column' : 'columns'}
+                                {t(
+                                    '{count, plural, one {# column} other {# columns}}',
+                                    { count: Number(count) },
+                                )}
                             </SelectItem>
                         ))}
                     </SelectContent>
                 </Select>
                 <Input
-                    aria-label="Gallery caption"
-                    placeholder="Caption"
+                    aria-label={t('Gallery caption')}
+                    placeholder={t('Caption')}
                     value={stringAttr(block, 'caption')}
                     onChange={(event) =>
                         onChange(
@@ -328,7 +338,7 @@ export function VideoBlockFields({ block, onChange }: BlockFieldProps) {
         <div className="grid gap-2">
             {src === '' ? (
                 <MediaEmptyState
-                    label="Video"
+                    linkLabel={t('Video link')}
                     icon={Film}
                     onPick={() => setPicking(true)}
                     onUrl={(url) =>
@@ -365,15 +375,15 @@ export function VideoBlockFields({ block, onChange }: BlockFieldProps) {
                                     }
                                 />
                                 <Label htmlFor={`${block.id}-${flag.key}`}>
-                                    {flag.label}
+                                    {t(flag.label)}
                                 </Label>
                             </div>
                         ))}
                     </div>
                     <div className="flex gap-2">
                         <Input
-                            aria-label="Caption"
-                            placeholder="Caption"
+                            aria-label={t('Caption')}
+                            placeholder={t('Caption')}
                             value={stringAttr(block, 'caption')}
                             onChange={(event) =>
                                 onChange(
@@ -397,7 +407,7 @@ export function VideoBlockFields({ block, onChange }: BlockFieldProps) {
                                 )
                             }
                         >
-                            Remove video
+                            {t('Remove video')}
                         </Button>
                     </div>
                 </>

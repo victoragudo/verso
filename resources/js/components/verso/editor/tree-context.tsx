@@ -12,14 +12,15 @@ import {
     parentType,
 } from '@/builder/tree';
 import type { MoveDirection } from '@/builder/tree';
+import { msg, t } from '@/lib/i18n';
 import type { Block } from '@/types';
 
 // Plain words for each keyboard move, used in menus and announcements.
 export const MOVE_LABELS: Record<MoveDirection, string> = {
-    up: 'Move up',
-    down: 'Move down',
-    into: 'Move into the block above',
-    out: 'Move out of this group',
+    up: msg('Move up'),
+    down: msg('Move down'),
+    into: msg('Move into the block above'),
+    out: msg('Move out of this group'),
 };
 
 export type BuilderTree = {
@@ -41,8 +42,10 @@ export function useTree(): BuilderTree | null {
     return useContext(TreeContext);
 }
 
-function blockName(type: string): string {
-    return builder.blocks.get(type)?.label ?? type;
+export function blockLabel(type: string): string {
+    const label = builder.blocks.get(type)?.label;
+
+    return label ? t(label) : type;
 }
 
 // Puts focus back on the drag handle of a block after it moved, so keyboard people keep their place.
@@ -74,19 +77,60 @@ export function useBuilderTree(
         timer.current = window.setTimeout(() => setMessage(text), 150);
     };
 
-    const where = (next: Block[], id: string) => {
+    const moved = (next: Block[], id: string, type: string) => {
+        const block = blockLabel(type);
         const place = locateBlock(next, id);
 
         if (!place) {
-            return '';
+            return t('{block} moved.', { block });
         }
 
-        const parent =
-            place.parentId === null
-                ? 'the page'
-                : blockName(parentType(next, place.parentId));
+        const position = {
+            block,
+            position: place.index + 1,
+            total: place.siblings.length,
+        };
 
-        return `position ${place.index + 1} of ${place.siblings.length} in ${parent}`;
+        return place.parentId === null
+            ? t(
+                  '{block} moved to position {position} of {total} in the page.',
+                  position,
+              )
+            : t(
+                  '{block} moved to position {position} of {total} in {parent}.',
+                  {
+                      ...position,
+                      parent: blockLabel(parentType(next, place.parentId)),
+                  },
+              );
+    };
+
+    const added = (next: Block[], id: string, type: string) => {
+        const block = blockLabel(type);
+        const place = locateBlock(next, id);
+
+        if (!place) {
+            return t('{block} added.', { block });
+        }
+
+        const position = {
+            block,
+            position: place.index + 1,
+            total: place.siblings.length,
+        };
+
+        return place.parentId === null
+            ? t(
+                  '{block} added at position {position} of {total} in the page.',
+                  position,
+              )
+            : t(
+                  '{block} added at position {position} of {total} in {parent}.',
+                  {
+                      ...position,
+                      parent: blockLabel(parentType(next, place.parentId)),
+                  },
+              );
     };
 
     return {
@@ -116,9 +160,7 @@ export function useBuilderTree(
 
                 if (next !== blocks) {
                     onChange(next);
-                    announce(
-                        `${blockName(payload.type)} moved to ${where(next, payload.id)}.`,
-                    );
+                    announce(moved(next, payload.id, payload.type));
                 }
 
                 return;
@@ -134,9 +176,7 @@ export function useBuilderTree(
             const first = payload.blocks[0];
 
             if (first) {
-                announce(
-                    `${blockName(first.type)} added at ${where(next, first.id)}.`,
-                );
+                announce(added(next, first.id, first.type));
             }
         },
         canMove: (id, direction) =>
@@ -151,7 +191,7 @@ export function useBuilderTree(
 
             const next = moveBlock(blocks, id, target.parentId, target.index);
             onChange(next);
-            announce(`${blockName(block.type)} moved to ${where(next, id)}.`);
+            announce(moved(next, id, block.type));
             focusHandle(id);
         },
     };

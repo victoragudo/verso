@@ -50,25 +50,28 @@ final readonly class StyleProperty
         $this->value = in_array($kind, self::VALUE_KINDS, true) ? $value ?? CssValueRule::forProperty($cssProperty, $kind) : null;
     }
 
-    // A property for a core option, with the label and control guessed from its path and kind.
-    public static function core(string $path, string $cssProperty, string $kind): self
+    // A property for a core option, with the control guessed from its kind and the label, when none is given, from its path.
+    public static function core(string $path, string $cssProperty, string $kind, ?string $label = null): self
     {
         $words = explode('.', $path);
-        $last = (string) end($words);
-        $label = ucfirst(strtolower((string) preg_replace('/(?<!^)[A-Z]/', ' $0', $last)));
-
-        if (count($words) === 3) {
-            $label = ucfirst($words[1]).' '.strtolower($label);
-        }
 
         return new self(
             path: $path,
             cssProperty: $cssProperty,
             kind: $kind,
-            label: $label,
+            label: $label ?? self::labelFromPath($words),
             group: $words[0],
             control: self::controlFor($kind),
         );
+    }
+
+    /** @param  list<string>  $words */
+    protected static function labelFromPath(array $words): string
+    {
+        $last = (string) end($words);
+        $label = ucfirst(strtolower((string) preg_replace('/(?<!^)[A-Z]/', ' $0', $last)));
+
+        return count($words) === 3 ? ucfirst($words[1]).' '.strtolower($label) : $label;
     }
 
     // The editor control that fits a value kind.

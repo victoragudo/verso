@@ -4,6 +4,7 @@ namespace App\Verso\Editor\Builder;
 
 use App\Models\User;
 use App\Verso\Editor\Support\ElementPolicy;
+use App\Verso\I18n\Translate;
 use App\Verso\Plugins\PluginManager;
 use App\Verso\Theme\ThemeManager;
 
@@ -41,8 +42,8 @@ class EditorManifest
 
         return [
             'version' => Registry::CONTRACT_VERSION,
-            'categories' => $this->categories->toArray(),
-            'styleProperties' => $this->styles->toArray(),
+            'categories' => $this->translated($this->categories->toArray()),
+            'styleProperties' => $this->translated($this->styles->toArray()),
             'breakpoints' => $breakpoints,
             'features' => $this->access->enabledFeatures($user, $type),
             'allowedBlocks' => $this->access->allowedBlocks($type),
@@ -54,6 +55,17 @@ class EditorManifest
             'modules' => $this->modules(),
             'limits' => $limits,
         ];
+    }
+
+    /**
+     * The same items with their labels in the admin language.
+     *
+     * @param  list<array<string, mixed>>  $items
+     * @return list<array<string, mixed>>
+     */
+    protected function translated(array $items): array
+    {
+        return array_map(fn (array $item): array => ['label' => Translate::text((string) $item['label'])] + $item, $items);
     }
 
     /**

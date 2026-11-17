@@ -7,6 +7,7 @@ import {
     PopoverTrigger,
 } from '@/components/ui/popover';
 import { PatternsIcon, SearchIcon } from '@/components/verso/icons';
+import { t } from '@/lib/i18n';
 import type { BlockPattern } from '@/types';
 import { groupPatterns, searchPatterns } from './patterns';
 
@@ -67,13 +68,13 @@ export function PatternPicker({ patterns, onInsert }: PatternPickerProps) {
                     onMouseDown={(event) => event.preventDefault()}
                 >
                     <PatternsIcon size={18} />
-                    Patterns
+                    {t('Patterns')}
                 </Button>
             </PopoverTrigger>
             <PopoverContent
                 sheetOnMobile
                 align="end"
-                aria-label="Insert a pattern"
+                aria-label={t('Insert a pattern')}
                 className="md:w-80"
             >
                 <div className="flex items-center gap-2 border-b px-3">
@@ -84,11 +85,11 @@ export function PatternPicker({ patterns, onInsert }: PatternPickerProps) {
                     <input
                         data-autofocus
                         type="search"
-                        aria-label="Search patterns"
+                        aria-label={t('Search patterns')}
                         aria-controls={listId}
                         autoComplete="off"
                         spellCheck={false}
-                        placeholder="Search patterns"
+                        placeholder={t('Search patterns')}
                         value={query}
                         onChange={(event) => setQuery(event.target.value)}
                         onKeyDown={onSearchKeyDown}
@@ -101,7 +102,7 @@ export function PatternPicker({ patterns, onInsert }: PatternPickerProps) {
                 >
                     {visible.length === 0 && (
                         <p className="px-2 py-6 text-center text-sm text-muted-foreground">
-                            No pattern matches.
+                            {t('No pattern matches.')}
                         </p>
                     )}
                     {groups.map((group) => (

@@ -16,6 +16,7 @@ import {
     FileCode,
     Youtube,
 } from 'lucide-react';
+import { msg, t } from '@/lib/i18n';
 import type {
     Block,
     CoreBlockType,
@@ -61,24 +62,24 @@ function block(
 export const BLOCK_TYPES: BlockTypeDefinition[] = [
     {
         type: 'paragraph',
-        label: 'Paragraph',
-        description: 'Plain text with bold, italic and links.',
+        label: msg('Paragraph'),
+        description: msg('Plain text with bold, italic and links.'),
         icon: Pilcrow,
         keywords: ['text', 'p'],
         create: () => block('paragraph', {}, '<p></p>'),
     },
     {
         type: 'heading',
-        label: 'Heading',
-        description: 'A section title.',
+        label: msg('Heading'),
+        description: msg('A section title.'),
         icon: Heading,
         keywords: ['title', 'h1', 'h2', 'h3'],
         create: () => block('heading', { level: 2 }),
     },
     {
         type: 'list',
-        label: 'List',
-        description: 'A bulleted or numbered list.',
+        label: msg('List'),
+        description: msg('A bulleted or numbered list.'),
         icon: List,
         keywords: ['bullet', 'numbered', 'ul', 'ol'],
         create: () =>
@@ -86,24 +87,24 @@ export const BLOCK_TYPES: BlockTypeDefinition[] = [
     },
     {
         type: 'quote',
-        label: 'Quote',
-        description: 'Words from someone else.',
+        label: msg('Quote'),
+        description: msg('Words from someone else.'),
         icon: Quote,
         keywords: ['blockquote', 'citation'],
         create: () => block('quote', { citation: '' }, '<p></p>'),
     },
     {
         type: 'code',
-        label: 'Code',
-        description: 'Source code shown as it is.',
+        label: msg('Code'),
+        description: msg('Source code shown as it is.'),
         icon: Code,
         keywords: ['pre', 'snippet'],
         create: () => block('code', { language: '' }),
     },
     {
         type: 'image',
-        label: 'Image',
-        description: 'One picture from the media library.',
+        label: msg('Image'),
+        description: msg('One picture from the media library.'),
         icon: ImageIcon,
         keywords: ['photo', 'picture', 'img'],
         create: () =>
@@ -116,8 +117,8 @@ export const BLOCK_TYPES: BlockTypeDefinition[] = [
     },
     {
         type: 'gallery',
-        label: 'Gallery',
-        description: 'A grid of pictures.',
+        label: msg('Gallery'),
+        description: msg('A grid of pictures.'),
         icon: Images,
         keywords: ['photos', 'grid'],
         create: () =>
@@ -125,24 +126,24 @@ export const BLOCK_TYPES: BlockTypeDefinition[] = [
     },
     {
         type: 'embed',
-        label: 'Embed',
-        description: 'A YouTube or Vimeo video.',
+        label: msg('Embed'),
+        description: msg('A YouTube or Vimeo video.'),
         icon: Youtube,
         keywords: ['youtube', 'vimeo', 'video', 'iframe'],
         create: () => block('embed', { url: '', caption: '' }),
     },
     {
         type: 'video',
-        label: 'Video',
-        description: 'A video file from the media library.',
+        label: msg('Video'),
+        description: msg('A video file from the media library.'),
         icon: Film,
         keywords: ['movie', 'mp4'],
         create: () => block('video', { mediaId: null, src: '', caption: '' }),
     },
     {
         type: 'columns',
-        label: 'Columns',
-        description: 'Place blocks side by side.',
+        label: msg('Columns'),
+        description: msg('Place blocks side by side.'),
         icon: Columns2,
         keywords: ['layout', 'grid', 'row'],
         create: () =>
@@ -150,8 +151,8 @@ export const BLOCK_TYPES: BlockTypeDefinition[] = [
     },
     {
         type: 'table',
-        label: 'Table',
-        description: 'Rows and columns of data.',
+        label: msg('Table'),
+        description: msg('Rows and columns of data.'),
         icon: Table,
         keywords: ['grid', 'data'],
         create: () =>
@@ -165,24 +166,25 @@ export const BLOCK_TYPES: BlockTypeDefinition[] = [
     },
     {
         type: 'button',
-        label: 'Button',
-        description: 'A link that looks like a button.',
+        label: msg('Button'),
+        description: msg('A link that looks like a button.'),
         icon: MousePointerClick,
         keywords: ['link', 'cta', 'call to action'],
-        create: () => block('button', { label: '', url: '', style: 'primary' }),
+        create: () =>
+            block('button', { label: msg(''), url: '', style: 'primary' }),
     },
     {
         type: 'separator',
-        label: 'Separator',
-        description: 'A line between two parts.',
+        label: msg('Separator'),
+        description: msg('A line between two parts.'),
         icon: Minus,
         keywords: ['hr', 'divider', 'line'],
         create: () => block('separator'),
     },
     {
         type: 'html',
-        label: 'HTML',
-        description: 'Raw HTML. Only admins can save it.',
+        label: msg('HTML'),
+        description: msg('Raw HTML. Only admins can save it.'),
         icon: FileCode,
         keywords: ['raw', 'custom', 'embed code'],
         create: () => block('html'),
@@ -223,7 +225,8 @@ export function pluginBlockTypes(
     return definitions.map((definition) => ({
         type: definition.name,
         label: definition.label,
-        description: definition.description || 'A block added by a plugin.',
+        description:
+            definition.description || msg('A block added by a plugin.'),
         icon: Puzzle,
         keywords: ['plugin', definition.name.replace(/-/g, ' ')],
         fields: definition.fields,
@@ -252,6 +255,7 @@ export function searchBlockTypes(
     return types.filter(
         (definition) =>
             definition.label.toLowerCase().includes(needle) ||
+            t(definition.label).toLowerCase().includes(needle) ||
             definition.type.includes(needle) ||
             definition.keywords.some((keyword) => keyword.includes(needle)),
     );

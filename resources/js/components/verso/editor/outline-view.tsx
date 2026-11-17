@@ -1,7 +1,7 @@
 import { GripVertical, MoreHorizontal } from 'lucide-react';
 import type { DragEvent } from 'react';
 import { useSyncExternalStore } from 'react';
-import { builder, canDrop } from '@/builder';
+import { canDrop } from '@/builder';
 import {
     DRAG_MIME,
     dragState,
@@ -18,10 +18,11 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { Block } from '@/types';
 import { plainText } from './block-types';
-import { MOVE_LABELS, useTree } from './tree-context';
+import { blockLabel, MOVE_LABELS, useTree } from './tree-context';
 
 const DIRECTIONS: MoveDirection[] = ['up', 'down', 'into', 'out'];
 
@@ -75,7 +76,7 @@ export function OutlineView({
     if (tree.blocks.length === 0) {
         return (
             <p className="text-sm text-muted-foreground">
-                The page is empty. Add a block to start.
+                {t('The page is empty. Add a block to start.')}
             </p>
         );
     }
@@ -144,8 +145,7 @@ export function OutlineView({
     ) => (
         <ul className={cn('grid gap-0.5', depth > 0 && 'ms-3 border-s ps-2')}>
             {blocks.map((block, index) => {
-                const label =
-                    builder.blocks.get(block.type)?.label ?? block.type;
+                const label = blockLabel(block.type);
                 const preview = outlinePreview(block);
                 const spot =
                     drag.spot?.rowId === block.id ? drag.spot.edge : null;
@@ -174,7 +174,9 @@ export function OutlineView({
                                 type="button"
                                 draggable
                                 data-drag-handle
-                                aria-label={`Drag to move ${label} block`}
+                                aria-label={t('Drag to move {block} block', {
+                                    block: label,
+                                })}
                                 onDragStart={(event) => {
                                     event.dataTransfer.effectAllowed = 'move';
                                     event.dataTransfer.setData(
@@ -229,7 +231,9 @@ export function OutlineView({
                                 <DropdownMenuTrigger asChild>
                                     <button
                                         type="button"
-                                        aria-label={`${label} block moves`}
+                                        aria-label={t('{block} block moves', {
+                                            block: label,
+                                        })}
                                         className="flex size-7 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-background"
                                     >
                                         <MoreHorizontal className="size-3.5" />
@@ -249,7 +253,7 @@ export function OutlineView({
                                                 tree.move(block.id, direction)
                                             }
                                         >
-                                            {MOVE_LABELS[direction]}
+                                            {t(MOVE_LABELS[direction])}
                                         </DropdownMenuItem>
                                     ))}
                                 </DropdownMenuContent>
@@ -268,7 +272,7 @@ export function OutlineView({
     );
 
     return (
-        <nav aria-label="Page outline" data-test="outline-view">
+        <nav aria-label={t('Page outline')} data-test="outline-view">
             {renderList(tree.blocks, null, 0)}
         </nav>
     );
