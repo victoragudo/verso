@@ -2,8 +2,8 @@
 
 return [
 
-    // Verso version, used by plugins to check compatibility.
-    'version' => '0.1.0',
+    // Verso version, read from the VERSION file at the root. Plugins and updates use it.
+    'version' => is_file(base_path('VERSION')) ? trim((string) file_get_contents(base_path('VERSION'))) : '0.0.0',
 
     'editor' => [
         // URL schemes allowed in links, images, videos and buttons. Relative URLs are always allowed.
