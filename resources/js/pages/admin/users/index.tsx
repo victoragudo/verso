@@ -27,6 +27,7 @@ import type { AdminUser, Paginated, RoleOption, UserRole } from '@/types';
 
 type Props = {
     users: Paginated<AdminUser>;
+    invitations: AdminUser[];
     filters: { role: UserRole | null; search: string };
     counts: Record<'all' | UserRole, number>;
     roles: RoleOption[];
@@ -36,6 +37,7 @@ type Props = {
 // Lists users with a role filter and search. Admins add, invite, change roles and delete here.
 export default function UsersIndex({
     users,
+    invitations,
     filters,
     counts,
     roles,
@@ -45,8 +47,6 @@ export default function UsersIndex({
     const [search, setSearch] = useState(filters.search);
     const [adding, setAdding] = useState<'create' | 'invite' | null>(null);
     const [deleting, setDeleting] = useState<AdminUser | null>(null);
-    const members = users.data.filter((user) => !user.invited);
-    const invited = users.data.filter((user) => user.invited);
 
     const tabs = [
         { key: 'all' as const, label: 'All' },
@@ -200,7 +200,7 @@ export default function UsersIndex({
             </div>
 
             <DataTable
-                rows={members}
+                rows={users.data}
                 columns={columns}
                 rowKey={(user) => user.id}
                 caption="Users"
@@ -228,7 +228,7 @@ export default function UsersIndex({
                 }
             />
 
-            {invited.length > 0 && (
+            {invitations.length > 0 && (
                 <SectionCard
                     title="Pending invitations"
                     description="These people have not chosen a password yet."
@@ -237,7 +237,7 @@ export default function UsersIndex({
                     contentClassName="p-0"
                 >
                     <ul className="divide-y">
-                        {invited.map((user) => (
+                        {invitations.map((user) => (
                             <li
                                 key={user.id}
                                 className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5"

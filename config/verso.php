@@ -35,6 +35,9 @@ return [
         // Hours an invitation link stays valid.
         'invitation_expires_hours' => (int) env('VERSO_INVITATION_EXPIRES_HOURS', 72),
 
+        // Most pending invitations listed on the users page.
+        'pending_invitations_limit' => (int) env('VERSO_PENDING_INVITATIONS_LIMIT', 100),
+
         // Columns (table => column) that point to a user. They move to another user when a user is deleted.
         'reassign_columns' => [
             'entries' => 'author_id',

@@ -33,21 +33,26 @@ class UserController extends Controller
         $role = Role::tryFrom((string) $request->query('role'));
         $search = trim((string) $request->query('search'));
 
-        $users = User::query()
-            ->select('users.*')
-            ->selectSub(DB::table('entries')->selectRaw('count(*)')->whereColumn('entries.author_id', 'users.id'), 'entries_count')
-            ->when($role !== null, fn (Builder $query) => $query->where('role', $role))
-            ->when($search !== '', fn (Builder $query) => $query->where(
-                fn (Builder $query) => $query->where('name', 'like', '%'.$search.'%')->orWhere('email', 'like', '%'.$search.'%'),
-            ))
+        $users = $this->filtered($role, $search)
+            ->whereNull('invited_at')
             ->orderBy('name')
             ->orderBy('id')
             ->paginate((int) config('verso.admin.per_page'))
             ->withQueryString()
             ->through(fn (User $row): array => $this->row($row, $user));
 
+        $invitations = $this->filtered($role, $search)
+            ->whereNotNull('invited_at')
+            ->latest('invited_at')
+            ->orderBy('id')
+            ->limit(max((int) config('verso.users.pending_invitations_limit'), 1))
+            ->get()
+            ->map(fn (User $row): array => $this->row($row, $user))
+            ->all();
+
         return Inertia::render('admin/users/index', [
             'users' => $users,
+            'invitations' => $invitations,
             'filters' => ['role' => $role?->value, 'search' => $search],
             'counts' => $this->roleCounts(),
             'roles' => array_map(fn (Role $role): array => ['value' => $role->value, 'label' => $role->label()], Role::cases()),
@@ -85,6 +90,22 @@ class UserController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => "{$user->name} was deleted."]);
 
         return back();
+    }
+
+    /**
+     * Users with their entry count, filtered by role and by a name or email search.
+     *
+     * @return Builder<User>
+     */
+    protected function filtered(?Role $role, string $search): Builder
+    {
+        return User::query()
+            ->select('users.*')
+            ->selectSub(DB::table('entries')->selectRaw('count(*)')->whereColumn('entries.author_id', 'users.id'), 'entries_count')
+            ->when($role !== null, fn (Builder $query) => $query->where('role', $role))
+            ->when($search !== '', fn (Builder $query) => $query->where(
+                fn (Builder $query) => $query->where('name', 'like', '%'.$search.'%')->orWhere('email', 'like', '%'.$search.'%'),
+            ));
     }
 
     /**
