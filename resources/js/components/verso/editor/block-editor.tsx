@@ -62,6 +62,8 @@ import { InsertToolbar } from './insert-toolbar';
 import { PluginBlockFields } from './blocks/plugin-block';
 import type { BlockFieldProps } from './blocks/shared';
 import { AddPanel } from './add-panel';
+import { CodeMode, finishCode, startCode } from './code-mode';
+import type { CodeModeState } from './code-mode';
 import { OutlineView } from './outline-view';
 import { PatternPicker } from './pattern-picker';
 import {
@@ -141,6 +143,33 @@ export function BlockEditor({
     const types = editorBlockTypes(editor);
     const tree = useBuilderTree(value, onChange);
     const [panel, setPanel] = useState<'add' | 'outline' | null>(null);
+    const [code, setCode] = useState<CodeModeState | null>(null);
+
+    // Visual to Code writes the blocks as code; Code to Visual reads them back or shows the line with a problem.
+    const switchMode = async (mode: 'visual' | 'code') => {
+        if (mode === 'code') {
+            setPanel(null);
+            setCode(startCode(value));
+
+            return;
+        }
+
+        if (!code || code.busy) {
+            return;
+        }
+
+        setCode({ ...code, busy: true });
+        const result = await finishCode(code);
+
+        if ('error' in result) {
+            setCode({ ...code, busy: false, error: result.error });
+
+            return;
+        }
+
+        onChange(result.blocks);
+        setCode(null);
+    };
     const panelId = useId();
 
     // Panel items go after the selected block when they may go there, otherwise at the end of the page.
@@ -224,50 +253,67 @@ export function BlockEditor({
                                 {...({ focusgroup: 'toolbar wrap' } as object)}
                                 className="sticky top-0 z-20 flex [scrollbar-width:none] items-center gap-1 overflow-x-auto rounded-t-lg border-b border-zinc-200 bg-white/95 px-2 py-1.5 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95"
                             >
-                                {featureEnabled(editor, 'add_panel') && (
-                                    <PanelToggle
-                                        label="Add blocks"
-                                        icon={Plus}
-                                        pressed={panel === 'add'}
-                                        controls={panelId}
-                                        onClick={() =>
-                                            setPanel(
-                                                panel === 'add' ? null : 'add',
-                                            )
+                                {featureEnabled(editor, 'code_editor') && (
+                                    <ModeSwitch
+                                        mode={code ? 'code' : 'visual'}
+                                        busy={code?.busy ?? false}
+                                        onChange={(mode) =>
+                                            void switchMode(mode)
                                         }
                                     />
                                 )}
-                                {featureEnabled(editor, 'list_view') && (
-                                    <PanelToggle
-                                        label="Outline"
-                                        icon={ListTree}
-                                        pressed={panel === 'outline'}
-                                        controls={panelId}
-                                        onClick={() =>
-                                            setPanel(
-                                                panel === 'outline'
-                                                    ? null
-                                                    : 'outline',
-                                            )
-                                        }
-                                    />
-                                )}
-                                <ToolbarSeparator />
-                                <MarkToolbar editor={activeEditor} />
-                                <ToolbarSeparator />
-                                <InsertToolbar
-                                    types={types}
-                                    onInsert={insertFromToolbar}
-                                />
-                                {patterns.length > 0 && (
+                                {!code &&
+                                    featureEnabled(editor, 'add_panel') && (
+                                        <PanelToggle
+                                            label="Add blocks"
+                                            icon={Plus}
+                                            pressed={panel === 'add'}
+                                            controls={panelId}
+                                            onClick={() =>
+                                                setPanel(
+                                                    panel === 'add'
+                                                        ? null
+                                                        : 'add',
+                                                )
+                                            }
+                                        />
+                                    )}
+                                {!code &&
+                                    featureEnabled(editor, 'list_view') && (
+                                        <PanelToggle
+                                            label="Outline"
+                                            icon={ListTree}
+                                            pressed={panel === 'outline'}
+                                            controls={panelId}
+                                            onClick={() =>
+                                                setPanel(
+                                                    panel === 'outline'
+                                                        ? null
+                                                        : 'outline',
+                                                )
+                                            }
+                                        />
+                                    )}
+                                {!code && (
                                     <>
-                                        <ToolbarSeparator className="ml-auto" />
-                                        <div className="shrink-0">
-                                            <PatternPicker
-                                                patterns={patterns}
-                                                onInsert={insertPattern}
-                                            />
-                                        </div>
+                                        <ToolbarSeparator />
+                                        <MarkToolbar editor={activeEditor} />
+                                        <ToolbarSeparator />
+                                        <InsertToolbar
+                                            types={types}
+                                            onInsert={insertFromToolbar}
+                                        />
+                                        {patterns.length > 0 && (
+                                            <>
+                                                <ToolbarSeparator className="ml-auto" />
+                                                <div className="shrink-0">
+                                                    <PatternPicker
+                                                        patterns={patterns}
+                                                        onInsert={insertPattern}
+                                                    />
+                                                </div>
+                                            </>
+                                        )}
                                     </>
                                 )}
                             </div>
@@ -326,19 +372,55 @@ export function BlockEditor({
                                 {tree.message}
                             </p>
                             <div className="px-2 py-4 sm:px-4">
-                                <BlockList
-                                    value={value}
-                                    onChange={onChange}
-                                    types={types}
-                                    onBlockFocus={setCursorBlockId}
-                                    focusRequestId={focusRequestId}
-                                />
+                                {code ? (
+                                    <CodeMode state={code} onChange={setCode} />
+                                ) : (
+                                    <BlockList
+                                        value={value}
+                                        onChange={onChange}
+                                        types={types}
+                                        onBlockFocus={setCursorBlockId}
+                                        focusRequestId={focusRequestId}
+                                    />
+                                )}
                             </div>
                         </div>
                     </ShortcodeDefinitionsContext.Provider>
                 </ActiveEditorContext.Provider>
             </SelectBlockContext.Provider>
         </TreeContext.Provider>
+    );
+}
+
+// Visual and Code buttons; the pressed one is the current view.
+function ModeSwitch({
+    mode,
+    busy,
+    onChange,
+}: {
+    mode: 'visual' | 'code';
+    busy: boolean;
+    onChange: (mode: 'visual' | 'code') => void;
+}) {
+    return (
+        <div
+            role="group"
+            aria-label="Editor view"
+            className="flex shrink-0 rounded-md bg-muted p-0.5"
+        >
+            {(['visual', 'code'] as const).map((item) => (
+                <button
+                    key={item}
+                    type="button"
+                    aria-pressed={mode === item}
+                    disabled={busy}
+                    onClick={() => mode !== item && onChange(item)}
+                    className="rounded px-2.5 py-1 text-sm text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs"
+                >
+                    {item === 'visual' ? 'Visual' : 'Code'}
+                </button>
+            ))}
+        </div>
     );
 }
 

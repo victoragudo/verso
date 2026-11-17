@@ -44,6 +44,9 @@ return [
         // How many items the "Recently used" list of the Add panel keeps.
         'recent_limit' => (int) env('VERSO_BUILDER_RECENT_LIMIT', 6),
 
+        // Longest HTML, in characters, the code view can turn into blocks at once.
+        'convert_max_length' => (int) env('VERSO_BUILDER_CONVERT_MAX_LENGTH', 200000),
+
         // Limits of the HTML element block.
         'element' => [
             'max_attributes' => (int) env('VERSO_BUILDER_ELEMENT_MAX_ATTRIBUTES', 20),

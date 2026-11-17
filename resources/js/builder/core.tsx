@@ -34,6 +34,7 @@ import {
     type TextBlockProps,
 } from '@/components/verso/editor/text-blocks';
 import type { PluginBlockDefinition } from '@/types';
+import { registerCoreSerializers } from './code';
 import type { BuilderApi } from './index';
 import type { BuilderBlock, EditorManifest, InsertItem } from './types';
 
@@ -250,6 +251,8 @@ export function registerCore(api: BuilderApi): void {
             },
         }),
     );
+
+    registerCoreSerializers(api);
 
     Object.entries(BREAKPOINT_LABELS).forEach(([name, label], order) =>
         api.breakpoints.register({ name, label, maxWidth: null, order }),
