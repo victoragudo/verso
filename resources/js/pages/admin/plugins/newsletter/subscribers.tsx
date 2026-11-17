@@ -1,0 +1,504 @@
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Search } from 'lucide-react';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { Pagination } from '@/components/verso/content/pagination';
+import {
+    DataTable,
+    EmptyState,
+    FilterTabs,
+    PageHeader,
+    SectionCard,
+    SiteDate,
+    StatusBadge,
+    statusTone,
+} from '@/components/verso/ui';
+import type { DataTableColumn } from '@/components/verso/ui';
+import type { Paginated } from '@/types';
+
+type Status = 'all' | 'pending' | 'subscribed' | 'unsubscribed';
+
+type SubscriberRow = {
+    id: number;
+    email: string;
+    name: string | null;
+    status: Exclude<Status, 'all'>;
+    source: string;
+    lists: string[];
+    created_at: string | null;
+};
+
+type MailingList = {
+    id: number;
+    name: string;
+    slug: string;
+    subscribers_count: number;
+};
+
+type Props = {
+    subscribers: Paginated<SubscriberRow>;
+    filters: { status: Status; search: string; list: number | null };
+    counts: Record<Status, number>;
+    lists: MailingList[];
+    urls: {
+        index: string;
+        store: string;
+        import: string;
+        export: string;
+        subscriber: string;
+        lists: string;
+        campaigns: string;
+    };
+};
+
+const TABS: { key: Status; label: string }[] = [
+    { key: 'all', label: 'All' },
+    { key: 'subscribed', label: 'Subscribed' },
+    { key: 'pending', label: 'Pending' },
+    { key: 'unsubscribed', label: 'Unsubscribed' },
+];
+
+const NO_LIST = 'none';
+
+const STATUS_TONES: Record<SubscriberRow['status'], string> = {
+    subscribed: 'active',
+    pending: 'pending',
+    unsubscribed: 'draft',
+};
+
+// Subscribers and lists, with forms to add one person, import a CSV and export all.
+export default function SubscribersIndex({
+    subscribers,
+    filters,
+    counts,
+    lists,
+    urls,
+}: Props) {
+    const [search, setSearch] = useState(filters.search);
+    const add = useForm({ email: '', name: '', list_id: NO_LIST });
+    const upload = useForm<{
+        file: File | null;
+        list_id: string;
+        consent: boolean;
+    }>({
+        file: null,
+        list_id: NO_LIST,
+        consent: false,
+    });
+    const list = useForm({ name: '' });
+    const subscriberUrl = (id: number) =>
+        urls.subscriber.replace('__ID__', String(id));
+    const query = (
+        values: Partial<{
+            status: Status;
+            search: string;
+            list: number | null;
+        }>,
+    ) => {
+        const merged = { ...filters, ...values };
+        const params = new URLSearchParams({
+            status: merged.status,
+            search: merged.search,
+        });
+
+        if (merged.list) {
+            params.set('list', String(merged.list));
+        }
+
+        return `${urls.index}?${params.toString()}`;
+    };
+
+    add.transform((values) => ({
+        ...values,
+        list_id: values.list_id === NO_LIST ? null : Number(values.list_id),
+    }));
+    upload.transform((values) => ({
+        ...values,
+        list_id: values.list_id === NO_LIST ? null : Number(values.list_id),
+    }));
+
+    const submitAdd = (event: FormEvent) => {
+        event.preventDefault();
+        add.post(urls.store, {
+            preserveScroll: true,
+            onSuccess: () => add.reset('email', 'name'),
+        });
+    };
+
+    const submitImport = (event: FormEvent) => {
+        event.preventDefault();
+        upload.post(urls.import, {
+            preserveScroll: true,
+            forceFormData: true,
+            onSuccess: () => upload.reset(),
+        });
+    };
+
+    const submitList = (event: FormEvent) => {
+        event.preventDefault();
+        list.post(urls.lists, {
+            preserveScroll: true,
+            onSuccess: () => list.reset(),
+        });
+    };
+
+    const listSelect = (
+        id: string,
+        value: string,
+        onChange: (value: string) => void,
+    ) => (
+        <Select value={value} onValueChange={onChange}>
+            <SelectTrigger id={id} className="w-full">
+                <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+                <SelectItem value={NO_LIST}>No list</SelectItem>
+                {lists.map((item) => (
+                    <SelectItem key={item.id} value={String(item.id)}>
+                        {item.name}
+                    </SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+    );
+
+    const columns: DataTableColumn<SubscriberRow>[] = [
+        {
+            key: 'email',
+            header: 'Subscriber',
+            primary: true,
+            className: 'max-w-0 w-1/2',
+            cell: (row) => (
+                <div className="min-w-0">
+                    <div className="truncate font-medium text-foreground">
+                        {row.email}
+                    </div>
+                    {row.name && (
+                        <div className="truncate text-xs text-muted-foreground">
+                            {row.name}
+                        </div>
+                    )}
+                </div>
+            ),
+        },
+        {
+            key: 'status',
+            header: 'Status',
+            cell: (row) => (
+                <StatusBadge tone={statusTone(STATUS_TONES[row.status])}>
+                    {row.status.charAt(0).toUpperCase() + row.status.slice(1)}
+                </StatusBadge>
+            ),
+        },
+        {
+            key: 'lists',
+            header: 'Lists',
+            hideOnMobile: true,
+            className: 'text-muted-foreground',
+            cell: (row) => (row.lists.length ? row.lists.join(', ') : '-'),
+        },
+        {
+            key: 'created',
+            header: 'Joined',
+            className: 'whitespace-nowrap text-muted-foreground',
+            cell: (row) => <SiteDate iso={row.created_at} dayOnly />,
+        },
+    ];
+
+    return (
+        <>
+            <Head title="Subscribers" />
+            <PageHeader
+                icon="newsletter"
+                title="Subscribers"
+                description="People confirm their address by email before they get campaigns."
+                actions={
+                    <>
+                        <Button asChild variant="outline">
+                            <a href={urls.export}>Export CSV</a>
+                        </Button>
+                        <Button asChild variant="outline">
+                            <Link href={urls.campaigns}>Campaigns</Link>
+                        </Button>
+                    </>
+                }
+            />
+
+            <div className="grid items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
+                <div className="grid gap-4">
+                    <SectionCard
+                        title="Add subscriber"
+                        description="They get a confirmation email."
+                    >
+                        <form onSubmit={submitAdd} className="grid gap-4">
+                            <div className="grid gap-2">
+                                <Label htmlFor="add-email">Email</Label>
+                                <Input
+                                    id="add-email"
+                                    type="email"
+                                    value={add.data.email}
+                                    onChange={(event) =>
+                                        add.setData('email', event.target.value)
+                                    }
+                                    placeholder="reader@example.com"
+                                    required
+                                />
+                                <InputError message={add.errors.email} />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="add-name">Name</Label>
+                                <Input
+                                    id="add-name"
+                                    value={add.data.name}
+                                    onChange={(event) =>
+                                        add.setData('name', event.target.value)
+                                    }
+                                />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="add-list">List</Label>
+                                {listSelect(
+                                    'add-list',
+                                    add.data.list_id,
+                                    (value) => add.setData('list_id', value),
+                                )}
+                            </div>
+                            <Button type="submit" disabled={add.processing}>
+                                Add subscriber
+                            </Button>
+                        </form>
+                    </SectionCard>
+
+                    <SectionCard
+                        title="Import CSV"
+                        description="A column named email, and optionally name."
+                    >
+                        <form onSubmit={submitImport} className="grid gap-4">
+                            <div className="grid gap-2">
+                                <Label htmlFor="import-file">File</Label>
+                                <Input
+                                    id="import-file"
+                                    type="file"
+                                    accept=".csv,text/csv"
+                                    onChange={(event) =>
+                                        upload.setData(
+                                            'file',
+                                            event.target.files?.[0] ?? null,
+                                        )
+                                    }
+                                    required
+                                />
+                                <InputError message={upload.errors.file} />
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="import-list">Add to list</Label>
+                                {listSelect(
+                                    'import-list',
+                                    upload.data.list_id,
+                                    (value) => upload.setData('list_id', value),
+                                )}
+                            </div>
+                            <label className="flex items-start gap-2.5 text-sm">
+                                <Checkbox
+                                    className="mt-0.5"
+                                    checked={upload.data.consent}
+                                    onCheckedChange={(value) =>
+                                        upload.setData(
+                                            'consent',
+                                            value === true,
+                                        )
+                                    }
+                                />
+                                These people agreed to get the newsletter.
+                            </label>
+                            <InputError message={upload.errors.consent} />
+                            <Button
+                                type="submit"
+                                variant="outline"
+                                disabled={upload.processing}
+                            >
+                                Import
+                            </Button>
+                        </form>
+                    </SectionCard>
+
+                    <SectionCard title="Lists" contentClassName="grid gap-3">
+                        {lists.length > 0 && (
+                            <ul className="grid gap-1 text-sm">
+                                {lists.map((item) => (
+                                    <li
+                                        key={item.id}
+                                        className="flex min-h-10 items-center justify-between gap-2"
+                                    >
+                                        <Link
+                                            href={query({ list: item.id })}
+                                            className="truncate hover:underline"
+                                        >
+                                            {item.name}
+                                        </Link>
+                                        <span className="flex items-center gap-2">
+                                            <span className="text-muted-foreground tabular-nums">
+                                                {item.subscribers_count.toLocaleString()}
+                                            </span>
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={() => {
+                                                    if (
+                                                        window.confirm(
+                                                            `Delete the list ${item.name}? Its subscribers stay.`,
+                                                        )
+                                                    ) {
+                                                        router.delete(
+                                                            urls.lists +
+                                                                '/' +
+                                                                item.id,
+                                                            {
+                                                                preserveScroll: true,
+                                                            },
+                                                        );
+                                                    }
+                                                }}
+                                            >
+                                                Delete
+                                            </Button>
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        <form onSubmit={submitList} className="flex gap-2">
+                            <Input
+                                value={list.data.name}
+                                onChange={(event) =>
+                                    list.setData('name', event.target.value)
+                                }
+                                placeholder="Weekly digest"
+                                aria-label="New list name"
+                                required
+                            />
+                            <Button
+                                type="submit"
+                                variant="outline"
+                                disabled={list.processing}
+                            >
+                                Add
+                            </Button>
+                        </form>
+                        <InputError
+                            message={
+                                list.errors.name ??
+                                (list.errors as Record<string, string>).slug
+                            }
+                        />
+                    </SectionCard>
+                </div>
+
+                <div className="flex min-w-0 flex-col gap-4">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <FilterTabs
+                            active={filters.status}
+                            tabs={TABS.map((tab) => ({
+                                ...tab,
+                                href: query({ status: tab.key }),
+                                count: counts[tab.key],
+                            }))}
+                        />
+                        <form
+                            role="search"
+                            className="relative w-full sm:w-64"
+                            onSubmit={(event) => {
+                                event.preventDefault();
+                                router.get(
+                                    query({ search }),
+                                    {},
+                                    { preserveState: true },
+                                );
+                            }}
+                        >
+                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                            <Input
+                                type="search"
+                                value={search}
+                                onChange={(event) =>
+                                    setSearch(event.target.value)
+                                }
+                                placeholder="Search email or name"
+                                aria-label="Search subscribers"
+                                className="pl-9"
+                            />
+                        </form>
+                    </div>
+
+                    <DataTable
+                        rows={subscribers.data}
+                        columns={columns}
+                        rowKey={(row) => row.id}
+                        caption="Subscribers"
+                        rowActions={(row) => [
+                            ...(row.status === 'unsubscribed'
+                                ? []
+                                : [
+                                      {
+                                          label: 'Unsubscribe',
+                                          onSelect: () =>
+                                              router.put(
+                                                  `${subscriberUrl(row.id)}/unsubscribe`,
+                                                  {},
+                                                  { preserveScroll: true },
+                                              ),
+                                      },
+                                  ]),
+                            {
+                                label: 'Delete',
+                                destructive: true,
+                                onSelect: () => {
+                                    if (
+                                        window.confirm(
+                                            `Delete ${row.email} and its history?`,
+                                        )
+                                    ) {
+                                        router.delete(subscriberUrl(row.id), {
+                                            preserveScroll: true,
+                                        });
+                                    }
+                                },
+                            },
+                        ]}
+                        empty={
+                            <EmptyState
+                                icon="newsletter"
+                                title={
+                                    filters.search
+                                        ? `No subscribers match “${filters.search}”.`
+                                        : 'No subscribers here yet.'
+                                }
+                                description="Add the Newsletter signup block to a page, or import a CSV."
+                            />
+                        }
+                    />
+                    <Pagination page={subscribers} />
+                </div>
+            </div>
+        </>
+    );
+}
+
+SubscribersIndex.layout = {
+    breadcrumbs: [
+        { title: 'Subscribers', href: '/admin/plugins/newsletter/subscribers' },
+    ],
+};
