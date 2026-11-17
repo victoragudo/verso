@@ -60,7 +60,7 @@ class ContentSeeder extends Seeder
     public function run(): void
     {
         $admin = User::query()->where('role', Role::Admin->value)->orderBy('id')->firstOrFail();
-        $media = Media::query()->where('path', 'like', MediaSeeder::path('').'%')->get()->keyBy(fn (Media $item): string => pathinfo($item->filename, PATHINFO_FILENAME));
+        $media = Media::query()->whereIn('path', array_map(MediaSeeder::path(...), [...array_keys(MediaSeeder::IMAGES), ...array_keys(MediaSeeder::AVATARS)]))->get()->keyBy(fn (Media $item): string => pathinfo($item->filename, PATHINFO_FILENAME));
         $authors = $this->authors($media) + ['admin' => $admin];
         $blocks = new DemoBlocks($media);
 

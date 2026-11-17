@@ -69,7 +69,7 @@ class DemoBlocks
      */
     protected function gallery(array $names, string $caption): ?array
     {
-        $items = $this->media->only($names)->values();
+        $items = collect($names)->map(fn (string $name): ?Media => $this->media->get($name))->filter()->values();
 
         if ($items->isEmpty()) {
             return null;

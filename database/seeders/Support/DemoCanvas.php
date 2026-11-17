@@ -8,7 +8,7 @@ use GdImage;
 class DemoCanvas
 {
     // Rings used to fake a soft glow with transparent ellipses.
-    protected const GLOW_RINGS = 12;
+    protected const GLOW_RINGS = 28;
 
     public function __construct(
         public GdImage $image,
@@ -44,8 +44,8 @@ class DemoCanvas
     public function glow(array $rgb, float $x, float $y, float $size, int $coreAlpha = 0): void
     {
         for ($ring = self::GLOW_RINGS; $ring >= 1; $ring--) {
-            $scale = 1 + $ring * 0.18;
-            imagefilledellipse($this->image, (int) $x, (int) $y, (int) ($size * $scale), (int) ($size * $scale), $this->color($rgb, 118));
+            $scale = 1 + $ring * 0.08;
+            imagefilledellipse($this->image, (int) $x, (int) $y, (int) ($size * $scale), (int) ($size * $scale), $this->color($rgb, 123));
         }
 
         imagefilledellipse($this->image, (int) $x, (int) $y, (int) $size, (int) $size, $this->color($rgb, $coreAlpha));
@@ -90,19 +90,12 @@ class DemoCanvas
         imagefilledarc($this->image, (int) ($x + $radius), (int) ($y + $radius), (int) $width, (int) $width, 180, 360, $this->color($rgb, $alpha), IMG_ARC_PIE);
     }
 
-    // Darkens the edges a little, like an old lens.
-    public function vignette(): void
+    // Softens hard edges a little, so the picture looks more like a photo.
+    public function soften(int $passes): void
     {
-        $black = [0, 0, 0];
-        $thickness = max(1, (int) (min($this->width, $this->height) * 0.02));
-        imagesetthickness($this->image, $thickness);
-
-        for ($step = 0; $step < 8; $step++) {
-            $inset = $step * $thickness + intdiv($thickness, 2);
-            imagerectangle($this->image, $inset, $inset, $this->width - 1 - $inset, $this->height - 1 - $inset, $this->color($black, 112 + $step * 2));
+        for ($pass = 0; $pass < $passes; $pass++) {
+            imagefilter($this->image, IMG_FILTER_GAUSSIAN_BLUR);
         }
-
-        imagesetthickness($this->image, 1);
     }
 
     // Allocates a color, keeping each channel between 0 and 255. Alpha goes from 0 (solid) to 127 (clear).

@@ -10,6 +10,9 @@ class DemoImagePainter
     // Layers of hills drawn in front of the sky.
     protected const HILL_LAYERS = 3;
 
+    // Blur passes over the finished picture.
+    protected const SOFTEN_PASSES = 2;
+
     // Compositions the painter knows. Unknown names fall back to a landscape.
     public const STYLES = ['landscape', 'sea', 'arches', 'still-life', 'fields', 'portrait'];
 
@@ -57,7 +60,7 @@ class DemoImagePainter
             default => $this->landscape($canvas, $palette, $hills, $seed),
         };
 
-        $canvas->vignette();
+        $canvas->soften(self::SOFTEN_PASSES);
 
         ob_start();
         imagejpeg($image, null, $this->quality);
@@ -95,10 +98,14 @@ class DemoImagePainter
         $canvas->wave($this->rgb($hills[2]), 0.5, 0.025, 1.5, $seed);
         $canvas->gradient($this->rgb($hills[0]), $this->rgb($hills[1]), $horizon, $canvas->height);
 
-        for ($row = 0; $row < 14; $row++) {
-            $y = $horizon + (int) (($canvas->height - $horizon) * ($row / 14) ** 1.6);
-            $half = $canvas->width * (0.02 + $row * 0.012);
-            $canvas->bar($this->rgb($palette['sun']), $sunX - $half, $y, $sunX + $half, $y + 1 + (int) ($row / 4), 70);
+        for ($row = 0; $row < 22; $row++) {
+            $y = $horizon + (int) (($canvas->height - $horizon) * ($row / 22) ** 1.4);
+            $half = $canvas->width * (0.02 + $row * 0.008);
+
+            for ($dash = 0; $dash < 4; $dash++) {
+                $start = $sunX - $half + $half * 2 * (0.5 + 0.5 * sin($row * 2.1 + $dash * 1.7 + $seed));
+                $canvas->bar($this->rgb($palette['sun']), $start - $half * 0.25, $y, $start + $half * 0.2, $y + 1 + intdiv($row, 8), 60 + $dash * 12);
+            }
         }
     }
 
