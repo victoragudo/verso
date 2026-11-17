@@ -9,5 +9,9 @@ parameters:
         - config/
         - database/
         - routes/
+        - plugins/
 
     level: 7
+
+    excludePaths:
+        - plugins/*/config/*
