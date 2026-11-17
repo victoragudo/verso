@@ -21,7 +21,7 @@ final readonly class TableOfContents
         $used = [];
 
         $html = (string) preg_replace_callback('/<h2(\s[^>]*)?>(.*?)<\/h2>/is', function (array $match) use (&$items, &$used): string {
-            $attributes = $match[1] ?? '';
+            $attributes = $match[1];
             $text = trim(html_entity_decode(strip_tags($match[2]), ENT_QUOTES | ENT_HTML5));
 
             if (preg_match('/\sid="([^"]+)"/', $attributes, $existing) === 1) {

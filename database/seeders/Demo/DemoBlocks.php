@@ -38,15 +38,15 @@ class DemoBlocks
             'quote' => $this->make('quote', ['citation' => (string) ($spec[2] ?? '')], '<p>'.e((string) $spec[1]).'</p>'),
             'code' => $this->make('code', ['language' => (string) $spec[1]], (string) $spec[2]),
             'table' => $this->make('table', ['header' => true, 'rows' => array_map(fn (array $row): array => array_map(fn (string $cell): string => e($cell), $row), (array) $spec[1])]),
-            'gallery' => $this->gallery((array) $spec[1], (string) ($spec[2] ?? '')),
+            'gallery' => $this->gallery(array_values(array_map(strval(...), (array) $spec[1])), (string) ($spec[2] ?? '')),
             'image' => $this->image((string) $spec[1]),
             'embed' => $this->make('embed', ['url' => (string) $spec[1], 'caption' => (string) ($spec[2] ?? '')]),
             'button' => $this->make('button', ['label' => (string) $spec[1], 'url' => (string) $spec[2], 'style' => 'secondary']),
             'separator' => $this->make('separator'),
-            'columns' => $this->make('columns', [], '', array_map(fn (array $column): array => $this->make('column', [], '', [
+            'columns' => $this->make('columns', [], '', array_values(array_map(fn (array $column): array => $this->make('column', [], '', [
                 $this->make('heading', ['level' => 3], e((string) $column[0])),
                 $this->make('paragraph', [], '<p>'.e((string) $column[1]).'</p>'),
-            ]), (array) $spec[1])),
+            ]), (array) $spec[1]))),
             default => null,
         };
     }

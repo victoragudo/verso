@@ -47,7 +47,7 @@ class DemoImagePainter
 
         imagealphablending($image, true);
         $canvas = new DemoCanvas($image, max(1, $width), max(1, $height));
-        $hills = array_values(array_pad(array_slice($palette['hills'], 0, self::HILL_LAYERS), self::HILL_LAYERS, $palette['horizon']));
+        $hills = array_pad(array_slice($palette['hills'], 0, self::HILL_LAYERS), self::HILL_LAYERS, $palette['horizon']);
 
         $canvas->gradient($this->rgb($palette['sky']), $this->rgb($palette['horizon']), 0, $canvas->height);
 

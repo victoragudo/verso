@@ -72,7 +72,7 @@ class BlogQueries
     {
         return Term::query()
             ->inTaxonomy($taxonomy)
-            ->withCount(['entries' => fn (Builder $query) => $query->published()])
+            ->withCount(['entries' => $this->onlyPublished(...)])
             ->orderByDesc('entries_count')
             ->orderBy('name')
             ->orderBy('id')
@@ -82,7 +82,20 @@ class BlogQueries
             ->values();
     }
 
-    /** @return Builder<Entry> */
+    /**
+     * @param  Builder<Entry>  $query
+     * @return Builder<Entry>
+     */
+    protected function onlyPublished(Builder $query): Builder
+    {
+        return $query->published();
+    }
+
+    /**
+     * @param  '<'|'>'  $operator
+     * @param  'asc'|'desc'  $direction
+     * @return Builder<Entry>
+     */
     protected function neighbour(Entry $entry, string $operator, string $direction): Builder
     {
         return Entry::query()
