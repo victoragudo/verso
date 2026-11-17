@@ -334,7 +334,7 @@ Resolve them with `$this->app->make(...)` in your plugin service provider `boot(
 | --- | --- | --- |
 | `Editor\BlockRegistry` | `Contracts\Block` (core) or `registerBlock(PluginBlock)` (plugins) | Block types: attrs rules, allowed children, capability, renderer. Plugin blocks may add `HasBlockFields`, `HasChildBlocks`, `HasBlockCategory` (group in the Add panel) and `Editor\Contracts\RequiresFeature` (only roles with an editor feature may add the block). |
 | `Builder\BlockCategoryRegistry` | `BlockCategory(key, label, order)` | Groups of the Add panel, sorted by `order` then label. Core: text 10, media 20, layout 30, site 40, advanced 50, plugins 60. |
-| `Builder\StylePropertyRegistry` | `StyleProperty(path, cssProperty, kind, label, group, control)` | Options of the Styles panel. `path` is where the value lives in `attrs.design` (one to three camelCase words). `kind` is a core value kind (`length`, `color`, `overlay`, `number`, `weight`, `columns`, `sticky`, `hidden`, `token` or a keyword list like `justify`). The style schema validates and the compiler renders new properties, responsive per screen size, so they work on the site at once. |
+| `Builder\StylePropertyRegistry` | `StyleProperty(path, cssProperty, kind, label, group, control, value)` | Options of the Styles panel. `path` is where the value lives in `attrs.design` (one to three camelCase words). `kind` is a core value kind (`length`, `angle`, `time`, `color`, `overlay`, `number`, `weight`, `columns`, `sticky`, `hidden`, `token` or a keyword list like `justify`). Size kinds (`length`, `angle`, `time`) carry a value rule, `value` (see [CSS sizes and units](#css-sizes-and-units)); without one it comes from the CSS property. The style schema validates and the compiler renders new properties, responsive per screen size, so they work on the site at once. |
 | `Builder\DropRuleRegistry` | `register(key, DropRule)`; `DropRule::allows(parent, child): ?bool` | Which block may go inside which. The last rule with an answer wins; with no answer the parent block `acceptsChild()` decides. Used when saving (`ValidBlocks`) and rendering. |
 | `Builder\EditorFeatureRegistry` | `EditorFeature(key, label, description, roles)` | Tools an admin turns on or off per role and content type on Settings, Editor settings. Core: `add_panel`, `list_view`, `styles_panel`, `element_block`, `code_editor`, `custom_css`, `custom_js`. |
 
@@ -364,7 +364,7 @@ Every registry has `register(item)` (returns a function that removes that item),
 | --- | --- | --- |
 | `blocks` | `type` | `label`, `description`, `icon`, `keywords`, `create()`, `category`, `order`, `primary` (toolbar button), `edit` (fields component), `textEdit` (rich text), `acceptsChildren`, `hidden`, `feature`. Server plugin blocks are added for you; a module may register a richer client block with the same type first. |
 | `categories` | `name` | `label`, `order`. The server list replaces the labels when the editor loads. |
-| `styleProperties` | `path` | `kind`, `label`, `group`, `control` (`length`, `color`, `number`, `select`, `toggle`, `token`), `options`. Filled from the server; register the PHP property to make it work. |
+| `styleProperties` | `path` | `kind`, `label`, `group`, `control` (`length`, `color`, `number`, `select`, `toggle`, `token`), `options`, `value` (the value rule of size kinds). Filled from the server; register the PHP property to make it work. |
 | `inspectorPanels` | `name` | `title`, `order`, `feature`, `appliesTo(block)`, `component({ block, onChange, device, limits })`. Shown in the Block tab; `device` is the screen size picked there. Core: `core/styles` (order 20). |
 | `toolbarButtons` | `name` | `label`, `icon`, `order`, `feature`, `run({ blocks, selectedId, setBlocks })`. |
 | `insertSources` | `name` | `label`, `order`, `feature`, `items({ blocks, patterns })` returning `{ key, label, description, icon, category, keywords, create() }`. Each source is a tab of the Add panel. Core: `core/blocks`, `core/patterns`. |
@@ -382,10 +382,70 @@ The Code view writes each block between markers: `<!-- verso:heading#b_k2j3 {"le
 Themes can limit the editor in `theme.json`, so people stay inside the theme design:
 
 ```json
-"editor": { "blocks": ["paragraph", "heading", "image"], "colors": ["#1f6f5c", "#f4efe6"], "fonts": ["body", "heading"], "spacing": ["0.5rem", "1rem", "2rem"] }
+"editor": { "blocks": ["paragraph", "heading", "image"], "colors": ["#1f6f5c", "#f4efe6"], "fonts": ["body", "heading"], "spacing": ["0.5rem", "1rem", "clamp(1rem, 3vw, 2rem)"], "units": ["px", "rem", "%", "vw"] }
 ```
 
-`blocks` limits what every content type may hold (saving also checks it). `colors` turns the color controls into swatches, `fonts` and `spacing` fill the suggestions of the Styles panel.
+`blocks` limits what every content type may hold (saving also checks it). `colors` turns the color controls into swatches, `fonts` and `spacing` fill the suggestions of the Styles panel. `units` limits the unit picker of every length input (Styles panel, Site Editor sizes); custom values may then only use those units. It is an editor limit only: saved values in other units stay valid, so a theme switch never breaks old content.
+
+### CSS sizes and units
+
+Every place that edits a size (Styles panel, Site Editor sizes, theme customizer size and length fields, block fields of type `length`) uses one control and one check, so plugins get all CSS units for free.
+
+**The check.** `App\Verso\Core\Css\CssValueParser::normalize($value, $rule)` (PHP) and `normalizeCssValue(value, rule)` from `@/lib/css-value` (TypeScript) give the clean CSS value or null. They accept:
+
+- a number with a unit: every length unit (absolute `px cm mm Q in pc pt`, text relative `em rem ex rex cap rcap ch rch ic ric lh rlh`, screen `vw vh vi vb vmin vmax` and their `sv*`, `lv*`, `dv*` forms, container `cqw cqh cqi cqb cqmin cqmax`, and `%`), or angle (`deg rad grad turn`) or time (`s ms`) units for those types. Units are matched without case and written the CSS way (`1q` becomes `1Q`);
+- the keywords the rule allows (`auto`, `fit-content`, `min-content`, `max-content`, `none`, `normal`);
+- plain numbers when the rule is `unitless` (line height), `0` on any length, and old plain numbers on a length as pixels (`24` becomes `24px`);
+- custom values: one `calc()`, `clamp()`, `min()`, `max()` or `var(--name[, fallback])` call made only of numbers, units, `+ - * /`, brackets and commas, at most 200 characters and 6 levels deep. `url()`, other functions, words, quotes, `;`, `{`, `}` and comments are refused, so the value is safe inside the scoped `vs-<hash>` rule. The output is written in one form (`clamp(1rem,2vw+1rem,3rem)` becomes `clamp(1rem, 2vw + 1rem, 3rem)`).
+
+`tests/Fixtures/css-values.json` holds the unit lists and the cases both sides must pass; add a case there when you change the parser.
+
+**The rule.** `CssValueRule(type, units, keywords, unitless, negative, custom)` says what one property takes. `type` is a `CssValueType` (`Length`, `Angle`, `Time`, `Number`); `units` null means every unit of the type. `CssValueRule::forProperty('max-width')` gives the rule core uses for a CSS property (for example `max-width` takes `none`, `margin-*` takes `auto` and negatives, `padding-*` refuses negatives, `line-height` takes plain numbers and `normal`). `toArray()` is what the editor receives.
+
+**Declaring units for a style property.** The kind picks the type; pass `value` to change the units or keywords:
+
+```php
+use App\Verso\Core\Css\CssValueRule;
+
+$styles->register(new StyleProperty(
+    path: 'effects.outlineOffset',
+    cssProperty: 'outline-offset',
+    kind: 'length',
+    label: 'Outline offset',
+    group: 'effects',
+    control: 'length',
+    value: new CssValueRule(units: ['px', 'rem', 'em'], keywords: [], negative: true),
+));
+
+$styles->register(new StyleProperty('effects.rotate', 'rotate', 'angle', 'Rotate', 'effects', 'length'));
+```
+
+A unitless only property (like a `z-index` or `flex-grow`) uses `kind: 'length'` with `value: new CssValueRule(CssValueType::Number)`.
+
+**Block fields.** `new BlockField('gap', 'Gap', BlockFieldType::Length, '1rem', value: new CssValueRule(negative: false))` validates with the parser and shows the length input. `$field->css($attrs['gap'] ?? null)` gives the clean value to print.
+
+**The control.** `LengthInput` from `@/components/verso/ui` is a text field with a unit picker:
+
+```tsx
+import { LengthInput } from '@/components/verso/ui';
+
+<Label htmlFor="card-gap">Card gap</Label>
+<LengthInput
+    id="card-gap"
+    label="Card gap"
+    value={gap}
+    onChange={(next) => setGap(next)}
+    rule={{ keywords: ['normal'], negative: false }}
+    units={limits.units}
+    suggestions={['1rem', '2rem']}
+/>
+```
+
+- `value` is the stored value (a CSS string or an old number); `onChange` gets the clean CSS string, or `undefined` when the field is emptied. Only allowed values are sent.
+- `rule` is a full or partial value rule (every length unit by default). `units` applies a theme limit. `tokens` also accepts design tokens like `var:spacing.md`. `size="sm"` fits inspector panels.
+- The unit picker is a searchable list: common units first (`px rem em % vw vh`), then the other groups, the keywords of the rule, "No unit" for unitless rules and "Custom" for a full expression. Units can be found by plain name ("dynamic screen height").
+- Changing the unit keeps the number. Typing a full value like `3vmin` or `auto` switches the picker when the field is left. ArrowUp and ArrowDown step by a size that fits the unit (1 for px, %, deg and ms; 0.1 for rem, em and s; 0.05 for turn), Shift makes ten steps, Escape goes back to the saved value.
+- Errors show only after the field is left, with `aria-invalid` and a message linked by `aria-describedby`.
 
 ### Settings and custom code
 
