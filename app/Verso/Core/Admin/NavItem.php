@@ -75,6 +75,19 @@ final readonly class NavItem
         return $this->placedIn($this->group, $parent);
     }
 
+    // A copy with another label. The old label stays a search keyword, so the search still finds it.
+    public function renamed(string $label): self
+    {
+        if ($label === $this->label) {
+            return $this;
+        }
+
+        return new self(
+            $this->key, $label, $this->route, $this->icon, $this->order, $this->capability, $this->parameters,
+            $this->group, $this->parent, array_values(array_unique([...$this->keywords, $this->label])), $this->plugin, $this->fragment,
+        );
+    }
+
     // The link of the item, or null for an item that only groups others.
     public function href(): ?string
     {

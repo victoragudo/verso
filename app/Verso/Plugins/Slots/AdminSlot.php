@@ -17,6 +17,8 @@ enum AdminSlot: string
     case EntriesRowActions = 'entries-row-actions';
     // A card on the dashboard, under the stats.
     case DashboardWidgets = 'dashboard-widgets';
+    // A card at the top of the dashboard, above the stats, like the launch checklist.
+    case DashboardTop = 'dashboard-top';
     // A tab on the site settings page. The label is the tab name.
     case SettingsTabs = 'settings-tabs';
     // A section at the end of the user profile page.
@@ -32,7 +34,7 @@ enum AdminSlot: string
         return match ($this) {
             self::EntrySidebar, self::EntryPublish, self::EntryToolbar => ['admin.entries.create', 'admin.entries.edit'],
             self::EntriesColumns, self::EntriesRowActions => ['admin.entries.index'],
-            self::DashboardWidgets => ['admin.dashboard'],
+            self::DashboardWidgets, self::DashboardTop => ['admin.dashboard'],
             self::SettingsTabs => ['admin.site.settings.edit'],
             self::ProfileSections => ['profile.edit'],
         };

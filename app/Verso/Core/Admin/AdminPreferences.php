@@ -4,7 +4,7 @@ namespace App\Verso\Core\Admin;
 
 use App\Models\User;
 
-// Admin choices of one user, saved in users.admin_preferences: opened sidebar items and list views.
+// Admin choices of one user, saved in users.admin_preferences: opened sidebar items, list views, simple mode and closed cards.
 final class AdminPreferences
 {
     public const DENSITIES = ['comfortable', 'compact'];
@@ -93,6 +93,43 @@ final class AdminPreferences
         ], fn (mixed $value): bool => $value !== null);
 
         $this->save(['lists' => $lists]);
+    }
+
+    // The simple admin mode the user picked, or null when the user never picked one (the site default applies).
+    public function simpleMode(): ?bool
+    {
+        $value = $this->data()['simple_mode'] ?? null;
+
+        return is_bool($value) ? $value : null;
+    }
+
+    public function setSimpleMode(bool $enabled): void
+    {
+        $this->save(['simple_mode' => $enabled]);
+    }
+
+    /**
+     * Keys of the cards the user closed, like the launch checklist.
+     *
+     * @return list<string>
+     */
+    public function dismissed(): array
+    {
+        $keys = $this->data()['dismissed'] ?? [];
+
+        return array_values(array_filter(is_array($keys) ? $keys : [], 'is_string'));
+    }
+
+    public function hasDismissed(string $key): bool
+    {
+        return in_array($key, $this->dismissed(), true);
+    }
+
+    public function dismiss(string $key): void
+    {
+        if (! $this->hasDismissed($key)) {
+            $this->save(['dismissed' => [...$this->dismissed(), $key]]);
+        }
     }
 
     /**

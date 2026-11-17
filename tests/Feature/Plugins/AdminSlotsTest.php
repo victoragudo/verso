@@ -28,8 +28,10 @@ it('replaces an item with the same key and removes items', function () {
     $this->slots->add(new SlotItem(AdminSlot::ProfileSections, 'newsletter', 'newsletter.profile', label: 'Newsletter'));
     $this->slots->add(new SlotItem(AdminSlot::ProfileSections, 'newsletter', 'newsletter.profile-v2', label: 'Email updates'));
 
-    expect($this->slots->all(AdminSlot::ProfileSections))->toHaveCount(1)
-        ->and($this->slots->all(AdminSlot::ProfileSections)[0]->component)->toBe('newsletter.profile-v2');
+    $newsletter = array_values(array_filter($this->slots->all(AdminSlot::ProfileSections), fn (SlotItem $item): bool => $item->key === 'newsletter'));
+
+    expect($newsletter)->toHaveCount(1)
+        ->and($newsletter[0]->component)->toBe('newsletter.profile-v2');
 
     $this->slots->remove(AdminSlot::ProfileSections, 'newsletter');
 

@@ -11,6 +11,7 @@ export type SlotName =
     | 'entries-columns'
     | 'entries-row-actions'
     | 'dashboard-widgets'
+    | 'dashboard-top'
     | 'settings-tabs'
     | 'profile-sections';
 
@@ -66,6 +67,7 @@ export type SlotContexts = {
     'entries-columns': EntryRowContext;
     'entries-row-actions': EntryRowContext;
     'dashboard-widgets': EmptyContext;
+    'dashboard-top': EmptyContext;
     'settings-tabs': EmptyContext;
     'profile-sections': EmptyContext;
 };
