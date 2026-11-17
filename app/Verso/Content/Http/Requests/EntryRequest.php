@@ -10,6 +10,7 @@ use App\Verso\Content\Models\Term;
 use App\Verso\Core\Support\SiteTime;
 use App\Verso\Editor\Rules\ValidBlocks;
 use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
+use App\Verso\Theme\Templates\PageTemplates;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -51,6 +52,7 @@ class EntryRequest extends FormRequest
             'terms.*' => ['nullable', 'array'],
             'terms.*.*' => ['integer', Rule::exists(Term::class, 'id')],
             ...app(EntryPanelRegistry::class)->rules($type->name),
+            ...app(PageTemplates::class)->rules($type->name, $this->entry()),
         ];
     }
 

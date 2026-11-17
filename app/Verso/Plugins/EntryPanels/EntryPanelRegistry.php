@@ -10,7 +10,7 @@ use InvalidArgumentException;
 class EntryPanelRegistry
 {
     // Meta keys the core editor already uses.
-    public const RESERVED_KEYS = ['seo', 'comments_open', 'featured_image'];
+    public const RESERVED_KEYS = ['seo', 'comments_open', 'featured_image', 'template'];
 
     /** @var array<string, EntryPanel> */
     protected array $panels = [];

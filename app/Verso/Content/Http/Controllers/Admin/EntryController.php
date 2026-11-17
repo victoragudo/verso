@@ -20,6 +20,8 @@ use App\Verso\Content\TaxonomyRegistry;
 use App\Verso\Core\Database\TextSearch;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
+use App\Verso\Theme\Templates\BlockPatterns;
+use App\Verso\Theme\Templates\PageTemplates;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -186,6 +188,8 @@ class EntryController extends Controller
             ),
             'pluginBlocks' => $this->pluginBlocks->toArray(),
             'pluginPanels' => app(EntryPanelRegistry::class)->toArray($contentType->name),
+            'pageTemplates' => app(PageTemplates::class)->options($contentType->name),
+            'blockPatterns' => app(BlockPatterns::class)->toArray(),
             'commentsOpen' => $entry !== null
                 ? app(CommentAvailability::class)->entryAllows($entry)
                 : (bool) config('verso.comments.open_by_default'),
