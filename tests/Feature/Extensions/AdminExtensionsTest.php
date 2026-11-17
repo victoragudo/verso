@@ -23,15 +23,25 @@ afterEach(function () {
     $this->sandbox->destroy();
 });
 
-it('shows the upload tab', function () {
+it('sends old extensions links to the Plugins and themes page', function () {
     $this->actingAs($this->admin)
         ->get(route('admin.extensions.index'))
+        ->assertRedirect(route('admin.plugins.index', ['tab' => 'add']));
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.extensions.index', ['tab' => 'browse']))
+        ->assertRedirect(route('admin.plugins.index', ['tab' => 'browse']));
+});
+
+it('shows the upload tab', function () {
+    $this->actingAs($this->admin)
+        ->get(route('admin.plugins.index', ['tab' => 'add']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('admin/extensions/index')
-            ->where('tab', 'upload')
-            ->where('kinds', ['plugin', 'theme'])
-            ->where('maxUploadKb', (int) config('verso.extensions.max_upload_kb'))
+            ->component('admin/plugins/index')
+            ->where('tab', 'add')
+            ->where('add.kinds', ['plugin', 'theme'])
+            ->where('add.maxUploadKb', (int) config('verso.extensions.max_upload_kb'))
             ->where('registry', null)
         );
 });
@@ -74,9 +84,9 @@ it('shows every problem of an unsafe upload', function () {
     $zip = PackageZip::plugin()->add('../../public/shell.php', '<?php')->symlink('tour-dates/passwords.txt', '/etc/passwd');
 
     $this->actingAs($this->admin)
-        ->from(route('admin.extensions.index'))
+        ->from(route('admin.plugins.index', ['tab' => 'add']))
         ->post(route('admin.extensions.upload'), ['kind' => 'plugin', 'package' => ($this->upload)($zip)])
-        ->assertRedirect(route('admin.extensions.index'))
+        ->assertRedirect(route('admin.plugins.index', ['tab' => 'add']))
         ->assertSessionHasErrors(['package' => "\"../../public/shell.php\" points outside the package folder.\n\"tour-dates/passwords.txt\" is a symbolic link."]);
 });
 
@@ -122,11 +132,11 @@ it('reports a missing or expired upload', function () {
     $token = '7c9e6679-7425-40de-944b-e07fc1f90ae7';
 
     $this->actingAs($this->admin)->get(route('admin.extensions.review', $token))
-        ->assertRedirect(route('admin.extensions.index'))
+        ->assertRedirect(route('admin.plugins.index', ['tab' => 'add']))
         ->assertInertiaFlash('toast.type', 'error');
 
     $this->actingAs($this->admin)->post(route('admin.extensions.install', $token))
-        ->assertRedirect(route('admin.extensions.index'))
+        ->assertRedirect(route('admin.plugins.index', ['tab' => 'add']))
         ->assertInertiaFlash('toast.type', 'error');
 });
 
@@ -135,7 +145,7 @@ it('discards an upload', function () {
 
     $this->actingAs($this->admin)
         ->delete(route('admin.extensions.discard', $staged->token))
-        ->assertRedirect(route('admin.extensions.index'));
+        ->assertRedirect(route('admin.plugins.index', ['tab' => 'add']));
 
     expect(File::exists(dirname($staged->zipPath)))->toBeFalse();
 });
@@ -187,7 +197,7 @@ it('lists registry packages with their installed version', function () {
     $installer->install($installer->stage(PackageZip::plugin('tour-dates', '1.2.0')->build($this->sandbox->zipPath('tour-dates')), ExtensionKind::Plugin)->token);
 
     $this->actingAs($this->admin)
-        ->get(route('admin.extensions.index', ['tab' => 'browse']))
+        ->get(route('admin.plugins.index', ['tab' => 'browse']))
         ->assertInertia(fn (Assert $page) => $page
             ->where('tab', 'browse')
             ->where('registry.configured', true)
@@ -200,14 +210,14 @@ it('lists registry packages with their installed version', function () {
 
 it('shows registry errors and the empty state', function () {
     $this->actingAs($this->admin)
-        ->get(route('admin.extensions.index', ['tab' => 'browse']))
+        ->get(route('admin.plugins.index', ['tab' => 'browse']))
         ->assertInertia(fn (Assert $page) => $page->where('registry.configured', false));
 
     config(['verso.extensions.registry.url' => 'https://registry.verso.example/index.json']);
     Http::fake(['registry.verso.example/*' => Http::response('down', 500)]);
 
     $this->actingAs($this->admin)
-        ->get(route('admin.extensions.index', ['tab' => 'browse']))
+        ->get(route('admin.plugins.index', ['tab' => 'browse']))
         ->assertInertia(fn (Assert $page) => $page->where('registry.error', fn (string $error) => str_contains($error, 'could not be reached')));
 });
 
@@ -228,10 +238,11 @@ it('stages a registry package and refuses a bad checksum', function () {
     expect((string) $response->headers->get('Location'))->toContain('/admin/extensions/review/');
 
     $this->actingAs($this->admin)->post(route('admin.extensions.registry', ['plugin', 'recipe-cards']))
-        ->assertRedirect(route('admin.extensions.index'))
+        ->assertRedirect(route('admin.plugins.index', ['tab' => 'add']))
         ->assertInertiaFlash('toast.message', 'The download of Recipe Cards does not match its sha256 sum, so it was not installed.');
 });
 
-it('adds the extensions page to the admin nav', function () {
-    expect(AdminNav::has('extensions'))->toBeTrue();
+it('merges the extensions page into Plugins and themes in the admin nav', function () {
+    expect(AdminNav::has('extensions'))->toBeFalse()
+        ->and(AdminNav::get('plugins')?->label)->toBe('Plugins and themes');
 });

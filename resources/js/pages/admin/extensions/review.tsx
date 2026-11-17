@@ -7,7 +7,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { VerificationReportCard } from '@/components/verso/extensions/verification-report';
 import { PageHeader, SectionCard, StatusBadge } from '@/components/verso/ui';
-import { discard, index, install } from '@/routes/admin/extensions';
+import { discard, install } from '@/routes/admin/extensions';
+import { index } from '@/routes/admin/plugins';
 import type { StagedExtension, VerificationReport } from '@/types';
 
 type Props = {
@@ -245,7 +246,10 @@ export default function ExtensionReview({
 
 ExtensionReview.layout = {
     breadcrumbs: [
-        { title: 'Extensions', href: index() },
-        { title: 'Review', href: index() },
+        {
+            title: 'Plugins and themes',
+            href: index({ query: { tab: 'add' } }),
+        },
+        { title: 'Review', href: index({ query: { tab: 'add' } }) },
     ],
 };

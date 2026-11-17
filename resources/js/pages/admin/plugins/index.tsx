@@ -5,18 +5,44 @@ import { RemoveExtensionDialog } from '@/components/verso/extensions/remove-exte
 import type { RemovableExtension } from '@/components/verso/extensions/remove-extension-dialog';
 import {
     EmptyState,
+    FilterTabs,
     PageHeader,
     SectionCard,
     StatusBadge,
 } from '@/components/verso/ui';
 import type { StatusTone } from '@/components/verso/ui';
+import {
+    BrowseList,
+    UploadCard,
+    VerificationCard,
+} from '@/components/verso/extensions/add-extension';
+import type { VerificationOptions } from '@/components/verso/extensions/add-extension';
 import { RiskBadge } from '@/components/verso/extensions/verification-report';
-import { index as extensionsIndex } from '@/routes/admin/extensions';
 import { disable, enable, index, show } from '@/routes/admin/plugins';
-import type { PluginInfo, PluginStatus } from '@/types';
+import { index as themesIndex } from '@/routes/admin/themes';
+import type {
+    ExtensionKind,
+    InstalledTheme,
+    PluginInfo,
+    PluginStatus,
+    RegistryListing,
+} from '@/types';
+
+type Tab = 'plugins' | 'themes' | 'add' | 'browse';
+
+type AddProps = {
+    kinds: ExtensionKind[];
+    maxUploadKb: number;
+    verification: VerificationOptions;
+};
 
 type Props = {
+    tab: Tab;
+    tabs: Tab[];
     plugins: PluginInfo[];
+    themes: InstalledTheme[];
+    add: AddProps | null;
+    registry: RegistryListing | null;
     capabilities: Record<string, string>;
     versoVersion: string;
 };
@@ -29,71 +55,228 @@ export const STATUS_TONES: Record<PluginStatus, StatusTone> = {
     incompatible: 'warning',
 };
 
-// Lists the plugins on disk, with buttons to enable or disable them.
+const TAB_LABELS: Record<Tab, string> = {
+    plugins: 'Installed plugins',
+    themes: 'Installed themes',
+    add: 'Add new',
+    browse: 'Browse',
+};
+
+// One page for everything you install: plugins, themes, uploads and the registry.
 export default function PluginsIndex({
+    tab,
+    tabs,
     plugins,
+    themes,
+    add,
+    registry,
     capabilities,
     versoVersion,
 }: Props) {
-    const toggle = (plugin: PluginInfo) => {
-        const action = plugin.enabled ? disable : enable;
-        router.post(action.url(plugin.slug), {}, { preserveScroll: true });
-    };
-
     const [removing, setRemoving] = useState<RemovableExtension | null>(null);
-
-    const removePlugin = (plugin: PluginInfo) =>
-        setRemoving({ kind: 'plugin', slug: plugin.slug, name: plugin.name });
 
     return (
         <>
-            <Head title="Plugins" />
+            <Head title="Plugins and themes" />
             <PageHeader
                 icon="plugins"
-                title="Plugins"
-                description={`Plugins add features to your site. This site runs Verso ${versoVersion}.`}
+                title="Plugins and themes"
+                description={`Plugins add features and themes change the look of your site. This site runs Verso ${versoVersion}.`}
                 actions={
-                    <Button asChild className="min-h-10 md:min-h-9">
-                        <Link href={extensionsIndex.url()}>Add plugin</Link>
-                    </Button>
+                    tab !== 'add' && (
+                        <Button asChild className="min-h-10 md:min-h-9">
+                            <Link href={index.url({ query: { tab: 'add' } })}>
+                                Add new
+                            </Link>
+                        </Button>
+                    )
                 }
             />
 
-            {plugins.length === 0 ? (
-                <SectionCard>
-                    <EmptyState
-                        icon="plugins"
-                        title="No plugins found."
-                        description={
-                            <>
-                                Create one with{' '}
-                                <code className="rounded bg-muted px-1 py-0.5 text-xs text-foreground">
-                                    php artisan verso:make-plugin
-                                </code>
-                                .
-                            </>
-                        }
-                    />
-                </SectionCard>
-            ) : (
-                <div className="auto-grid gap-4 [--grid-min:24rem]">
-                    {plugins.map((plugin) => (
-                        <PluginCard
-                            key={plugin.slug}
-                            plugin={plugin}
-                            capabilities={capabilities}
-                            onToggle={() => toggle(plugin)}
-                            onRemove={() => removePlugin(plugin)}
-                        />
-                    ))}
-                </div>
+            <div className="mb-4">
+                <FilterTabs
+                    label="Plugins and themes"
+                    active={tab}
+                    tabs={tabs.map((key) => ({
+                        key,
+                        label: TAB_LABELS[key],
+                        href: index.url({
+                            query: { tab: key === 'plugins' ? undefined : key },
+                        }),
+                        count: key === 'plugins' ? plugins.length : undefined,
+                    }))}
+                />
+            </div>
+
+            {tab === 'plugins' && (
+                <PluginList
+                    plugins={plugins}
+                    capabilities={capabilities}
+                    onRemove={(plugin) =>
+                        setRemoving({
+                            kind: 'plugin',
+                            slug: plugin.slug,
+                            name: plugin.name,
+                        })
+                    }
+                />
             )}
+
+            {tab === 'themes' && (
+                <ThemeList
+                    themes={themes}
+                    onRemove={(theme) =>
+                        setRemoving({
+                            kind: 'theme',
+                            slug: theme.slug,
+                            name: theme.name,
+                        })
+                    }
+                />
+            )}
+
+            {tab === 'add' && add && (
+                <UploadCard kinds={add.kinds} maxUploadKb={add.maxUploadKb} />
+            )}
+
+            {tab === 'browse' && <BrowseList listing={registry} />}
+
+            {(tab === 'add' || tab === 'browse') &&
+                add?.kinds.includes('plugin') && (
+                    <VerificationCard options={add.verification} />
+                )}
 
             <RemoveExtensionDialog
                 extension={removing}
                 onClose={() => setRemoving(null)}
             />
         </>
+    );
+}
+
+// The installed plugins, or an empty state.
+function PluginList({
+    plugins,
+    capabilities,
+    onRemove,
+}: {
+    plugins: PluginInfo[];
+    capabilities: Record<string, string>;
+    onRemove: (plugin: PluginInfo) => void;
+}) {
+    const toggle = (plugin: PluginInfo) => {
+        const action = plugin.enabled ? disable : enable;
+        router.post(action.url(plugin.slug), {}, { preserveScroll: true });
+    };
+
+    if (plugins.length === 0) {
+        return (
+            <SectionCard>
+                <EmptyState
+                    icon="plugins"
+                    title="No plugins found."
+                    description={
+                        <>
+                            Create one with{' '}
+                            <code className="rounded bg-muted px-1 py-0.5 text-xs text-foreground">
+                                php artisan verso:make-plugin
+                            </code>
+                            .
+                        </>
+                    }
+                />
+            </SectionCard>
+        );
+    }
+
+    return (
+        <div className="auto-grid gap-4 [--grid-min:24rem]">
+            {plugins.map((plugin) => (
+                <PluginCard
+                    key={plugin.slug}
+                    plugin={plugin}
+                    capabilities={capabilities}
+                    onToggle={() => toggle(plugin)}
+                    onRemove={() => onRemove(plugin)}
+                />
+            ))}
+        </div>
+    );
+}
+
+// The installed themes. Activating and customizing stay on Design, Themes.
+function ThemeList({
+    themes,
+    onRemove,
+}: {
+    themes: InstalledTheme[];
+    onRemove: (theme: InstalledTheme) => void;
+}) {
+    if (themes.length === 0) {
+        return (
+            <SectionCard>
+                <EmptyState icon="themes" title="No themes found." />
+            </SectionCard>
+        );
+    }
+
+    return (
+        <div className="auto-grid gap-4 [--grid-min:24rem]">
+            {themes.map((theme) => (
+                <SectionCard
+                    key={theme.slug}
+                    className="flex flex-col"
+                    contentClassName="flex-1"
+                    title={
+                        <span className="flex flex-wrap items-baseline gap-x-2">
+                            {theme.name}
+                            <span className="text-xs font-normal text-muted-foreground tabular-nums">
+                                v{theme.version}
+                            </span>
+                        </span>
+                    }
+                    description={theme.description || 'No description.'}
+                    actions={
+                        theme.active && (
+                            <StatusBadge tone="success">Active</StatusBadge>
+                        )
+                    }
+                    footer={
+                        <>
+                            <span className="mr-auto min-w-0 truncate text-xs text-muted-foreground">
+                                {theme.parentName
+                                    ? `Child of ${theme.parentName}`
+                                    : theme.slug}
+                            </span>
+                            {theme.removable && (
+                                <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    className="min-h-10 md:min-h-8"
+                                    onClick={() => onRemove(theme)}
+                                >
+                                    Remove
+                                </Button>
+                            )}
+                            <Button
+                                asChild
+                                size="sm"
+                                variant="outline"
+                                className="min-h-10 md:min-h-8"
+                            >
+                                <Link href={themesIndex.url()}>
+                                    {theme.active ? 'Customize' : 'Activate'}
+                                </Link>
+                            </Button>
+                        </>
+                    }
+                >
+                    <p className="text-sm text-muted-foreground">
+                        Activate and customize themes in Design, Themes.
+                    </p>
+                </SectionCard>
+            ))}
+        </div>
     );
 }
 
@@ -195,6 +378,26 @@ function PluginCard({
                     )}
                 </div>
 
+                {plugin.location && (
+                    <p className="text-sm">
+                        <span className="text-muted-foreground">
+                            Where it is:{' '}
+                        </span>
+                        {plugin.location.href ? (
+                            <Link
+                                href={plugin.location.href}
+                                className="font-medium text-brand hover:underline"
+                            >
+                                {plugin.location.path.join(' > ')}
+                            </Link>
+                        ) : (
+                            <span className="font-medium text-foreground">
+                                {plugin.location.path.join(' > ')}
+                            </span>
+                        )}
+                    </p>
+                )}
+
                 {plugin.problems.length > 0 && (
                     <ul className="list-disc rounded-md bg-danger-soft py-2 pr-3 pl-7 text-sm text-danger-text">
                         {plugin.problems.map((problem) => (
@@ -210,7 +413,7 @@ function PluginCard({
 PluginsIndex.layout = {
     breadcrumbs: [
         {
-            title: 'Plugins',
+            title: 'Plugins and themes',
             href: index(),
         },
     ],
