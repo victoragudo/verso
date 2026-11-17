@@ -48,6 +48,7 @@ export const CORE_BLOCK_CATEGORIES: Record<string, string> = {
     column: 'layout',
     separator: 'layout',
     button: 'layout',
+    section: 'layout',
     html: 'advanced',
 };
 
@@ -105,6 +106,10 @@ export function coreDropRule(
     api: BuilderApi,
 ): (parent: string, child: string) => boolean | null {
     return (parent, child) => {
+        if (parent === 'root') {
+            return child !== 'column';
+        }
+
         if (parent === 'columns') {
             return child === 'column';
         }
@@ -198,6 +203,27 @@ export function registerCore(api: BuilderApi): void {
         component: StylesPanel,
     });
 
+    // Keyboard moves for the selected block, the same as the drag actions.
+    (
+        [
+            ['up', 'ArrowUp', 'Move the block up'],
+            ['down', 'ArrowDown', 'Move the block down'],
+            ['into', 'ArrowRight', 'Move the block into the block above'],
+            ['out', 'ArrowLeft', 'Move the block out of its group'],
+        ] as const
+    ).forEach(([direction, key, label]) =>
+        api.shortcuts.register({
+            name: `core/move-${direction}`,
+            keys: `Alt+Shift+${key}`,
+            label,
+            run: ({ selectedId, move }) => {
+                if (selectedId) {
+                    move(selectedId, direction);
+                }
+            },
+        }),
+    );
+
     Object.entries(BREAKPOINT_LABELS).forEach(([name, label], order) =>
         api.breakpoints.register({ name, label, maxWidth: null, order }),
     );
@@ -212,8 +238,8 @@ export function registerPluginBlocks(
         if (!api.blocks.has(definition.type)) {
             api.blocks.register({
                 ...definition,
-                category: 'plugins',
-                order: 1000,
+                category: CORE_BLOCK_CATEGORIES[definition.type] ?? 'plugins',
+                order: definition.type in CORE_BLOCK_CATEGORIES ? 100 : 1000,
             } satisfies BuilderBlock);
         }
     });

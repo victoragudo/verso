@@ -16,10 +16,11 @@ class EditorManifest
         protected EditorAccess $access,
         protected ThemeEditorLimits $theme,
         protected array $breakpoints,
+        protected int $recentLimit = 6,
     ) {}
 
     /**
-     * @return array{version: int, categories: list<array<string, mixed>>, styleProperties: list<array<string, mixed>>, breakpoints: list<array{key: string, maxWidth: int|null}>, features: list<string>, allowedBlocks: list<string>|null, limits: array<string, list<string>|null>}
+     * @return array{version: int, categories: list<array<string, mixed>>, styleProperties: list<array<string, mixed>>, breakpoints: list<array{key: string, maxWidth: int|null}>, features: list<string>, allowedBlocks: list<string>|null, recentLimit: int, limits: array<string, list<string>|null>}
      */
     public function for(?User $user, ?string $type = null): array
     {
@@ -39,6 +40,7 @@ class EditorManifest
             'breakpoints' => $breakpoints,
             'features' => $this->access->enabledFeatures($user, $type),
             'allowedBlocks' => $this->access->allowedBlocks($type),
+            'recentLimit' => $this->recentLimit,
             'limits' => $limits,
         ];
     }

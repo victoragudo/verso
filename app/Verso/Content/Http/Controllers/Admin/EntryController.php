@@ -17,6 +17,7 @@ use App\Verso\Content\Models\Revision;
 use App\Verso\Content\Models\Term;
 use App\Verso\Content\TaxonomyRegistry;
 use App\Verso\Core\Database\TextSearch;
+use App\Verso\Editor\Blocks\SectionBlock;
 use App\Verso\Editor\Builder\EditorManifest;
 use App\Verso\Fields\Definitions\FieldGroup;
 use App\Verso\Fields\Support\EntryFieldsForm;
@@ -189,6 +190,7 @@ class EntryController extends Controller
                 $canPublish ? EntryStatus::editable() : [EntryStatus::Draft],
             ),
             'pluginBlocks' => $this->pluginBlocks->toArray(),
+            'coreBlocks' => [SectionBlock::editorDefinition()],
             'editor' => app(EditorManifest::class)->for($user, $contentType->name),
             'pluginPanels' => app(EntryPanelRegistry::class)->toArray($contentType->name),
             'fieldGroups' => array_map(

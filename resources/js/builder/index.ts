@@ -87,3 +87,30 @@ export function editorBlockTypes(
                 (allowed === null || allowed.includes(block.type)),
         );
 }
+
+function isMac(): boolean {
+    return /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+}
+
+// True when a key event matches a shortcut like "Mod+Shift+D" or "Alt+Shift+ArrowUp".
+export function matchesShortcut(
+    event: Pick<
+        KeyboardEvent,
+        'key' | 'altKey' | 'shiftKey' | 'ctrlKey' | 'metaKey'
+    >,
+    keys: string,
+): boolean {
+    const parts = keys.split('+');
+    const key = parts.pop() ?? '';
+    const mod = parts.includes('Mod');
+    const ctrl = parts.includes('Ctrl') || (mod && !isMac());
+    const meta = parts.includes('Meta') || (mod && isMac());
+
+    return (
+        event.key.toLowerCase() === key.toLowerCase() &&
+        event.altKey === parts.includes('Alt') &&
+        event.shiftKey === parts.includes('Shift') &&
+        event.ctrlKey === ctrl &&
+        event.metaKey === meta
+    );
+}

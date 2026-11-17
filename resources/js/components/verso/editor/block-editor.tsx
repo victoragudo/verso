@@ -1,12 +1,17 @@
 import type { Editor } from '@tiptap/react';
 import {
     ArrowDown,
+    ArrowLeft,
+    ArrowRight,
     ArrowUp,
     Copy,
     GripVertical,
+    ListTree,
+    type LucideIcon,
     MoreHorizontal,
     Plus,
     Trash2,
+    X,
 } from 'lucide-react';
 import {
     createContext,
@@ -15,6 +20,7 @@ import {
     useId,
     useRef,
     useState,
+    useSyncExternalStore,
 } from 'react';
 import { useRovingToolbar } from '@/hooks/use-roving-toolbar';
 import { Button } from '@/components/ui/button';
@@ -25,9 +31,17 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { builder, editorBlockTypes } from '@/builder';
+import {
+    builder,
+    editorBlockTypes,
+    featureEnabled,
+    matchesShortcut,
+} from '@/builder';
 import type { EditorManifest } from '@/builder';
+import { DRAG_MIME, dragState, edgeFromPointer } from '@/builder/dnd';
+import type { DropSpot } from '@/builder/dnd';
 import { prepareBuilder } from '@/builder/setup';
+import { insertBlocks, locateBlock } from '@/builder/tree';
 import { cn } from '@/lib/utils';
 import type { Block, BlockPattern, PluginBlockDefinition } from '@/types';
 import { ShortcodeDefinitionsContext } from './shortcode-chip';
@@ -46,7 +60,15 @@ import {
 import { InsertToolbar } from './insert-toolbar';
 import { PluginBlockFields } from './blocks/plugin-block';
 import type { BlockFieldProps } from './blocks/shared';
+import { AddPanel } from './add-panel';
+import { OutlineView } from './outline-view';
 import { PatternPicker } from './pattern-picker';
+import {
+    MOVE_LABELS,
+    TreeContext,
+    useBuilderTree,
+    useTree,
+} from './tree-context';
 import { insertBlocksAfter, patternToBlocks } from './patterns';
 import { MarkToolbar } from './mark-toolbar';
 import { SlashMenu } from './slash-menu';
@@ -71,12 +93,8 @@ type NestedBlockEditorProps = {
     types: BlockTypeDefinition[];
 };
 
-type DropTarget = { index: number; after: boolean };
-
 // Most columns a columns block can have.
 const MAX_COLUMNS = 4;
-
-const DRAG_TYPE = 'application/x-verso-block';
 
 // Lets nested lists report the block people work on, for the Block tab.
 const SelectBlockContext = createContext<((id: string) => void) | null>(null);
@@ -120,6 +138,50 @@ export function BlockEditor({
     };
     prepareBuilder(editor, pluginBlocks);
     const types = editorBlockTypes(editor);
+    const tree = useBuilderTree(value, onChange);
+    const [panel, setPanel] = useState<'add' | 'outline' | null>(null);
+    const panelId = useId();
+
+    // Panel items go after the selected block when they may go there, otherwise at the end of the page.
+    const insertFromPanel = (added: Block[]) => {
+        const place = cursorBlockId ? locateBlock(value, cursorBlockId) : null;
+        const payload = {
+            kind: 'insert',
+            key: 'panel',
+            blocks: added,
+        } as const;
+        const next =
+            place && tree.accepts(payload, place.parentId)
+                ? insertBlocks(value, place.parentId, place.index + 1, added)
+                : insertBlocks(value, null, value.length, added);
+        onChange(next);
+
+        if (added[0]) {
+            setCursorBlockId(added[0].id);
+            onSelectBlock?.(added[0].id);
+        }
+    };
+
+    // Runs the registered keyboard shortcuts, like Alt+Shift+ArrowUp to move a block.
+    const runShortcut = (event: React.KeyboardEvent) => {
+        const shortcut = builder.shortcuts
+            .all()
+            .find(
+                (item) =>
+                    (!item.feature || featureEnabled(editor, item.feature)) &&
+                    matchesShortcut(event, item.keys),
+            );
+
+        if (shortcut) {
+            event.preventDefault();
+            shortcut.run({
+                blocks: value,
+                selectedId: cursorBlockId,
+                setBlocks: onChange,
+                move: tree.move,
+            });
+        }
+    };
 
     // Header buttons add the block under the block that has the cursor.
     const insertFromToolbar = (definition: BlockTypeDefinition) => {
@@ -145,51 +207,167 @@ export function BlockEditor({
     };
 
     return (
-        <SelectBlockContext.Provider value={onSelectBlock ?? null}>
-            <ActiveEditorContext.Provider value={reportEditor}>
-                <ShortcodeDefinitionsContext.Provider value={pluginBlocks}>
-                    <div
-                        className="min-w-0 rounded-lg border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-950"
-                        data-test="block-editor"
-                    >
+        <TreeContext.Provider value={tree}>
+            <SelectBlockContext.Provider value={onSelectBlock ?? null}>
+                <ActiveEditorContext.Provider value={reportEditor}>
+                    <ShortcodeDefinitionsContext.Provider value={pluginBlocks}>
                         <div
-                            ref={toolbarRef}
-                            role="toolbar"
-                            aria-label="Editor"
-                            {...({ focusgroup: 'toolbar wrap' } as object)}
-                            className="sticky top-0 z-20 flex [scrollbar-width:none] items-center gap-1 overflow-x-auto rounded-t-lg border-b border-zinc-200 bg-white/95 px-2 py-1.5 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95"
+                            className="min-w-0 rounded-lg border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-950"
+                            data-test="block-editor"
+                            onKeyDown={runShortcut}
                         >
-                            <MarkToolbar editor={activeEditor} />
-                            <ToolbarSeparator />
-                            <InsertToolbar
-                                types={types}
-                                onInsert={insertFromToolbar}
-                            />
-                            {patterns.length > 0 && (
-                                <>
-                                    <ToolbarSeparator className="ml-auto" />
-                                    <div className="shrink-0">
-                                        <PatternPicker
-                                            patterns={patterns}
-                                            onInsert={insertPattern}
-                                        />
+                            <div
+                                ref={toolbarRef}
+                                role="toolbar"
+                                aria-label="Editor"
+                                {...({ focusgroup: 'toolbar wrap' } as object)}
+                                className="sticky top-0 z-20 flex [scrollbar-width:none] items-center gap-1 overflow-x-auto rounded-t-lg border-b border-zinc-200 bg-white/95 px-2 py-1.5 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95"
+                            >
+                                {featureEnabled(editor, 'add_panel') && (
+                                    <PanelToggle
+                                        label="Add blocks"
+                                        icon={Plus}
+                                        pressed={panel === 'add'}
+                                        controls={panelId}
+                                        onClick={() =>
+                                            setPanel(
+                                                panel === 'add' ? null : 'add',
+                                            )
+                                        }
+                                    />
+                                )}
+                                {featureEnabled(editor, 'list_view') && (
+                                    <PanelToggle
+                                        label="Outline"
+                                        icon={ListTree}
+                                        pressed={panel === 'outline'}
+                                        controls={panelId}
+                                        onClick={() =>
+                                            setPanel(
+                                                panel === 'outline'
+                                                    ? null
+                                                    : 'outline',
+                                            )
+                                        }
+                                    />
+                                )}
+                                <ToolbarSeparator />
+                                <MarkToolbar editor={activeEditor} />
+                                <ToolbarSeparator />
+                                <InsertToolbar
+                                    types={types}
+                                    onInsert={insertFromToolbar}
+                                />
+                                {patterns.length > 0 && (
+                                    <>
+                                        <ToolbarSeparator className="ml-auto" />
+                                        <div className="shrink-0">
+                                            <PatternPicker
+                                                patterns={patterns}
+                                                onInsert={insertPattern}
+                                            />
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+                            {panel !== null && (
+                                <aside
+                                    id={panelId}
+                                    aria-label={
+                                        panel === 'add'
+                                            ? 'Add blocks'
+                                            : 'Outline'
+                                    }
+                                    className="fixed inset-y-0 left-0 z-40 flex w-[min(20rem,100vw)] flex-col gap-3 border-r bg-background p-4 pt-16 shadow-lg"
+                                    onKeyDown={(event) => {
+                                        if (event.key === 'Escape') {
+                                            setPanel(null);
+                                        }
+                                    }}
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <h2 className="text-sm font-semibold">
+                                            {panel === 'add'
+                                                ? 'Add blocks'
+                                                : 'Outline'}
+                                        </h2>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => setPanel(null)}
+                                        >
+                                            <X />
+                                            Close
+                                        </Button>
                                     </div>
-                                </>
+                                    {panel === 'add' ? (
+                                        <AddPanel
+                                            types={types}
+                                            patterns={patterns}
+                                            editor={editor}
+                                            onInsert={insertFromPanel}
+                                        />
+                                    ) : (
+                                        <div className="min-h-0 flex-1 overflow-y-auto">
+                                            <OutlineView
+                                                selectedId={cursorBlockId}
+                                                onSelect={(id) => {
+                                                    setCursorBlockId(id);
+                                                    onSelectBlock?.(id);
+                                                }}
+                                            />
+                                        </div>
+                                    )}
+                                </aside>
                             )}
+                            <p aria-live="polite" className="sr-only">
+                                {tree.message}
+                            </p>
+                            <div className="px-2 py-4 sm:px-4">
+                                <BlockList
+                                    value={value}
+                                    onChange={onChange}
+                                    types={types}
+                                    onBlockFocus={setCursorBlockId}
+                                    focusRequestId={focusRequestId}
+                                />
+                            </div>
                         </div>
-                        <div className="px-2 py-4 sm:px-4">
-                            <BlockList
-                                value={value}
-                                onChange={onChange}
-                                types={types}
-                                onBlockFocus={setCursorBlockId}
-                                focusRequestId={focusRequestId}
-                            />
-                        </div>
-                    </div>
-                </ShortcodeDefinitionsContext.Provider>
-            </ActiveEditorContext.Provider>
-        </SelectBlockContext.Provider>
+                    </ShortcodeDefinitionsContext.Provider>
+                </ActiveEditorContext.Provider>
+            </SelectBlockContext.Provider>
+        </TreeContext.Provider>
+    );
+}
+
+// A toolbar button that opens or closes a side panel.
+function PanelToggle({
+    label,
+    icon: Icon,
+    pressed,
+    controls,
+    onClick,
+}: {
+    label: string;
+    icon: LucideIcon;
+    pressed: boolean;
+    controls: string;
+    onClick: () => void;
+}) {
+    return (
+        <Button
+            type="button"
+            variant={pressed ? 'secondary' : 'ghost'}
+            size="sm"
+            aria-pressed={pressed}
+            aria-controls={controls}
+            onClick={onClick}
+            className="h-8 shrink-0 px-2"
+        >
+            <Icon />
+            {label}
+        </Button>
     );
 }
 
@@ -251,18 +429,23 @@ function BlockList({
     types,
     onBlockFocus,
     focusRequestId = null,
+    parentId = null,
 }: NestedBlockEditorProps & {
+    parentId?: string | null;
     onBlockFocus?: (id: string) => void;
     focusRequestId?: string | null;
 }) {
-    const listId = useId();
+    const tree = useTree();
+    const drag = useSyncExternalStore(
+        dragState.subscribe,
+        dragState.get,
+        dragState.get,
+    );
     const reportEditor = useContext(ActiveEditorContext);
     const selectBlock = useContext(SelectBlockContext);
     const [focusId, setFocusId] = useState<string | null>(null);
     const [slashIndex, setSlashIndex] = useState(0);
     const [dismissedSlash, setDismissedSlash] = useState<string | null>(null);
-    const [dragIndex, setDragIndex] = useState<number | null>(null);
-    const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
 
     const replace = (index: number, block: Block) =>
         onChange(value.map((item, i) => (i === index ? block : item)));
@@ -299,21 +482,81 @@ function BlockList({
         setFocusId(TEXT_BLOCK_TYPES.includes(block.type) ? block.id : null);
     };
 
-    const handleDrop = (event: DragEvent) => {
-        event.preventDefault();
+    // Shows the drop marker for a spot in this list, when the dragged blocks may go there.
+    const pointAt = (event: DragEvent, spot: DropSpot) => {
+        const payload = dragState.get().payload;
 
-        if (dragIndex !== null && dropTarget !== null) {
-            const target = dropTarget.index + (dropTarget.after ? 1 : 0);
-            move(dragIndex, dragIndex < target ? target - 1 : target);
+        if (!payload || !tree || !tree.accepts(payload, parentId)) {
+            return;
         }
 
-        setDragIndex(null);
-        setDropTarget(null);
+        event.preventDefault();
+        event.stopPropagation();
+        const place =
+            payload.kind === 'move'
+                ? locateBlock(tree.blocks, payload.id)
+                : null;
+        const noMove =
+            place !== null &&
+            place.parentId === parentId &&
+            (spot.index === place.index || spot.index === place.index + 1);
+        dragState.point(noMove ? null : spot);
     };
+
+    const dropHere = (event: DragEvent) => {
+        const { payload, spot } = dragState.get();
+
+        if (!payload || !tree) {
+            return;
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (spot) {
+            tree.drop(payload, spot);
+        }
+
+        dragState.end();
+    };
+
+    if (value.length === 0 && parentId !== null) {
+        const active =
+            drag.spot?.parentId === parentId && drag.spot.rowId === null;
+
+        return (
+            <div
+                onDragOver={(event) =>
+                    pointAt(event, {
+                        parentId,
+                        index: 0,
+                        rowId: null,
+                        edge: 'inside',
+                    })
+                }
+                onDrop={dropHere}
+                className={cn(
+                    'flex min-h-12 items-center justify-center rounded-md border border-dashed px-2 text-center text-xs text-muted-foreground',
+                    active && 'border-primary bg-primary/5 text-foreground',
+                )}
+            >
+                {drag.payload ? 'Drop here' : 'Empty. Drag blocks here.'}
+            </div>
+        );
+    }
 
     if (value.length === 0) {
         return (
             <button
+                onDragOver={(event) =>
+                    pointAt(event, {
+                        parentId,
+                        index: 0,
+                        rowId: null,
+                        edge: 'inside',
+                    })
+                }
+                onDrop={dropHere}
                 type="button"
                 onClick={() => insertAt(0, BLOCK_TYPES[0].create())}
                 className="flex min-h-10 w-full items-center rounded-md px-2 text-left text-muted-foreground hover:bg-zinc-50 dark:hover:bg-zinc-900"
@@ -395,39 +638,38 @@ function BlockList({
                 return (
                     <div
                         key={block.id}
+                        data-block-id={block.id}
                         onFocusCapture={() => {
                             onBlockFocus?.(block.id);
                             selectBlock?.(block.id);
                         }}
-                        onPointerDownCapture={() => selectBlock?.(block.id)}
+                        onPointerDownCapture={() => {
+                            onBlockFocus?.(block.id);
+                            selectBlock?.(block.id);
+                        }}
                         onDragOver={(event) => {
-                            if (
-                                dragIndex === null ||
-                                !event.dataTransfer.types.includes(DRAG_TYPE)
-                            ) {
-                                return;
-                            }
-
-                            event.preventDefault();
-                            event.stopPropagation();
                             const box =
                                 event.currentTarget.getBoundingClientRect();
-                            setDropTarget({
-                                index,
-                                after: event.clientY > box.top + box.height / 2,
+                            const edge = edgeFromPointer(
+                                event.clientY,
+                                box,
+                                false,
+                            );
+                            pointAt(event, {
+                                parentId,
+                                index: index + (edge === 'after' ? 1 : 0),
+                                rowId: block.id,
+                                edge,
                             });
                         }}
-                        onDrop={(event) => {
-                            if (dragIndex !== null) {
-                                event.stopPropagation();
-                                handleDrop(event);
-                            }
-                        }}
+                        onDrop={dropHere}
                         className={cn(
                             'group relative flex gap-1 rounded-md py-1',
-                            dragIndex === index && 'opacity-40',
-                            dropTarget?.index === index &&
-                                (dropTarget.after
+                            drag.payload?.kind === 'move' &&
+                                drag.payload.id === block.id &&
+                                'opacity-40',
+                            drag.spot?.rowId === block.id &&
+                                (drag.spot.edge === 'after'
                                     ? 'shadow-[0_2px_0_0_var(--color-blue-600)]'
                                     : 'shadow-[0_-2px_0_0_var(--color-blue-600)]'),
                         )}
@@ -436,19 +678,22 @@ function BlockList({
                             <button
                                 type="button"
                                 draggable
+                                data-drag-handle
                                 aria-label={`Drag to move ${definition?.label ?? block.type} block`}
                                 onDragStart={(event) => {
+                                    event.stopPropagation();
                                     event.dataTransfer.effectAllowed = 'move';
                                     event.dataTransfer.setData(
-                                        DRAG_TYPE,
-                                        listId,
+                                        DRAG_MIME,
+                                        block.id,
                                     );
-                                    setDragIndex(index);
+                                    dragState.start({
+                                        kind: 'move',
+                                        id: block.id,
+                                        type: block.type,
+                                    });
                                 }}
-                                onDragEnd={() => {
-                                    setDragIndex(null);
-                                    setDropTarget(null);
-                                }}
+                                onDragEnd={() => dragState.end()}
                                 className="flex size-7 cursor-grab items-center justify-center rounded text-muted-foreground hover:bg-zinc-100 hover:text-zinc-700 active:cursor-grabbing dark:hover:bg-zinc-800"
                             >
                                 <GripVertical className="size-4" />
@@ -459,6 +704,16 @@ function BlockList({
                                 isLast={index === value.length - 1}
                                 onMoveUp={() => move(index, index - 1)}
                                 onMoveDown={() => move(index, index + 1)}
+                                onMoveInto={
+                                    tree?.canMove(block.id, 'into')
+                                        ? () => tree.move(block.id, 'into')
+                                        : undefined
+                                }
+                                onMoveOut={
+                                    tree?.canMove(block.id, 'out')
+                                        ? () => tree.move(block.id, 'out')
+                                        : undefined
+                                }
                                 onDuplicate={() =>
                                     insertAt(index + 1, cloneBlock(block))
                                 }
@@ -581,6 +836,8 @@ function BlockMenu({
     isLast,
     onMoveUp,
     onMoveDown,
+    onMoveInto,
+    onMoveOut,
     onDuplicate,
     onRemove,
 }: {
@@ -589,6 +846,8 @@ function BlockMenu({
     isLast: boolean;
     onMoveUp: () => void;
     onMoveDown: () => void;
+    onMoveInto?: () => void;
+    onMoveOut?: () => void;
     onDuplicate: () => void;
     onRemove: () => void;
 }) {
@@ -609,6 +868,12 @@ function BlockMenu({
                 </DropdownMenuItem>
                 <DropdownMenuItem disabled={isLast} onSelect={onMoveDown}>
                     <ArrowDown /> Move down
+                </DropdownMenuItem>
+                <DropdownMenuItem disabled={!onMoveInto} onSelect={onMoveInto}>
+                    <ArrowRight /> {MOVE_LABELS.into}
+                </DropdownMenuItem>
+                <DropdownMenuItem disabled={!onMoveOut} onSelect={onMoveOut}>
+                    <ArrowLeft /> {MOVE_LABELS.out}
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={onDuplicate}>
                     <Copy /> Duplicate
@@ -636,6 +901,7 @@ function ChildBlocksFields({
     return (
         <div className="mt-3 grid gap-2 rounded-md border border-dashed border-zinc-200 p-2 dark:border-zinc-800">
             <BlockList
+                parentId={block.id}
                 value={children}
                 types={innerTypes}
                 onChange={(next) => onChange({ ...block, children: next })}
@@ -686,6 +952,7 @@ function ColumnsBlockFields({
                         className="min-w-0 rounded-md border border-dashed border-zinc-200 p-2 dark:border-zinc-800"
                     >
                         <BlockList
+                            parentId={column.id}
                             value={column.children ?? []}
                             types={innerTypes}
                             onChange={(children) =>

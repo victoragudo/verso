@@ -127,6 +127,7 @@ class EditorServiceProvider extends ServiceProvider
             access: $app->make(EditorAccess::class),
             theme: $app->make(ThemeEditorLimits::class),
             breakpoints: array_map(intval(...), (array) config('verso.editor.breakpoints')),
+            recentLimit: (int) config('verso.builder.recent_limit'),
         ));
     }
 

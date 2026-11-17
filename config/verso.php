@@ -41,6 +41,9 @@ return [
     ],
 
     'builder' => [
+        // How many items the "Recently used" list of the Add panel keeps.
+        'recent_limit' => (int) env('VERSO_BUILDER_RECENT_LIMIT', 6),
+
         // Roles that may use each editor feature, until an admin changes it on the "Editor settings" page.
         // Each value is a comma separated list of roles.
         'features' => [

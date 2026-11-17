@@ -97,6 +97,8 @@ type Props = {
     statuses: { value: EntryStatus; label: string }[];
     revisions: RevisionSummary[];
     pluginBlocks: PluginBlockDefinition[];
+    // Core blocks the server describes like plugin blocks, such as the section.
+    coreBlocks?: PluginBlockDefinition[];
     editor?: EditorManifest;
     pluginPanels?: PluginEntryPanel[];
     fieldGroups?: FieldGroupDefinition[];
@@ -156,6 +158,9 @@ function initialMeta(
 
 // Creates or edits one entry. The key gives a fresh form when "create"
 // redirects to "edit", because Inertia keeps the same page component.
+// One shared empty list, so the editor keeps the same block list between renders.
+const NO_CORE_BLOCKS: PluginBlockDefinition[] = [];
+
 export default function EntryEdit(props: Props) {
     return <EntryEditor key={props.entry?.id ?? 'new'} {...props} />;
 }
@@ -169,6 +174,7 @@ function EntryEditor({
     statuses,
     revisions,
     pluginBlocks,
+    coreBlocks = NO_CORE_BLOCKS,
     editor,
     pluginPanels = [],
     fieldGroups = [],
@@ -211,6 +217,10 @@ function EntryEditor({
     );
     const [template, setTemplate] = useState(() =>
         templateFromMeta(entry?.meta),
+    );
+    const editorBlocks = useMemo(
+        () => [...coreBlocks, ...pluginBlocks],
+        [coreBlocks, pluginBlocks],
     );
     const pageTemplateOptions = useMemo(
         () => templateOptions(pageTemplates, template),
@@ -979,7 +989,7 @@ function EntryEditor({
                             key={editorVersion}
                             value={blocks}
                             onChange={setBlocks}
-                            pluginBlocks={pluginBlocks}
+                            pluginBlocks={editorBlocks}
                             editor={editor}
                             onSelectBlock={setSelectedBlockId}
                             patterns={blockPatterns}

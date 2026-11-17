@@ -110,7 +110,9 @@ export type BuilderCodeSerializer = {
     parse: (inner: string, attrs: Record<string, unknown>) => Block;
 };
 
-export type ShortcutContext = ToolbarContext;
+export type ShortcutContext = ToolbarContext & {
+    move: (id: string, direction: 'up' | 'down' | 'into' | 'out') => void;
+};
 
 // A keyboard shortcut, like "Mod+Shift+D". "Mod" is Ctrl, or Cmd on a Mac.
 export type BuilderShortcut = {
@@ -137,6 +139,8 @@ export type EditorManifest = {
     breakpoints: { key: string; maxWidth: number | null }[];
     features: string[];
     allowedBlocks: string[] | null;
+    // How many items the "Recently used" list of the Add panel keeps.
+    recentLimit?: number;
     limits: {
         colors: string[] | null;
         fonts: string[] | null;

@@ -91,6 +91,9 @@ it('sends the editor manifest to the entry editor', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->where('editor.version', 1)
             ->where('editor.allowedBlocks', null)
+            ->where('editor.recentLimit', 6)
+            ->where('coreBlocks.0.name', 'section')
+            ->where('coreBlocks.0.children', true)
             ->where('editor.features', fn ($features) => collect($features)->contains('code_editor'))
             ->has('editor.styleProperties'));
 });

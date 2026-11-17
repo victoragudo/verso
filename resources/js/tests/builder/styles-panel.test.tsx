@@ -100,7 +100,9 @@ describe('BlockInspector', () => {
             />,
         );
 
-        expect(screen.queryByTestId('styles-panel')).not.toBeInTheDocument();
+        expect(
+            document.querySelector('[data-test="styles-panel"]'),
+        ).not.toBeInTheDocument();
         expect(
             screen.getByText('This block has no extra settings.'),
         ).toBeInTheDocument();
