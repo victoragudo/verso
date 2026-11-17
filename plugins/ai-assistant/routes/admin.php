@@ -12,7 +12,11 @@ Route::prefix('ai-assistant')->name('ai-assistant.')->group(function () {
         Route::post('seo', [AiActionController::class, 'seo'])->name('seo');
         Route::post('alt-text', [AiActionController::class, 'altText'])->name('alt-text');
         Route::post('translate', [AiActionController::class, 'translate'])->name('translate');
+        Route::post('section-text', [AiActionController::class, 'sectionText'])->name('section-text');
+        Route::post('headlines', [AiActionController::class, 'headlines'])->name('headlines');
     });
+
+    Route::put('business', [AiActionController::class, 'saveBusiness'])->middleware('can:ai.use')->name('business.update');
 
     Route::middleware('can:manage_settings')->group(function () {
         Route::get('/', [AiAdminController::class, 'index'])->name('index');

@@ -22,6 +22,11 @@ class AiInputTooLong extends AiException
         return new self("The entry has too many text pieces to translate at once (more than {$limit}).");
     }
 
+    public static function sectionPieces(int $limit): self
+    {
+        return new self("This section has too many texts for the helper (more than {$limit}). Split it into smaller sections.");
+    }
+
     public function status(): int
     {
         return 422;

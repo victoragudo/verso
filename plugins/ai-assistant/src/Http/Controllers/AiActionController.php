@@ -14,9 +14,12 @@ use Verso\Plugins\AiAssistant\AiSettings;
 use Verso\Plugins\AiAssistant\Exceptions\AiException;
 use Verso\Plugins\AiAssistant\Exceptions\AiRateLimited;
 use Verso\Plugins\AiAssistant\Http\Requests\AltTextRequest;
+use Verso\Plugins\AiAssistant\Http\Requests\BusinessRequest;
 use Verso\Plugins\AiAssistant\Http\Requests\EntryTextRequest;
+use Verso\Plugins\AiAssistant\Http\Requests\HeadlinesRequest;
 use Verso\Plugins\AiAssistant\Http\Requests\OutlineRequest;
 use Verso\Plugins\AiAssistant\Http\Requests\RewriteRequest;
+use Verso\Plugins\AiAssistant\Http\Requests\SectionTextRequest;
 use Verso\Plugins\AiAssistant\Http\Requests\TranslateRequest;
 
 // JSON endpoints used by the editor panel. They return a preview and never save anything.
@@ -77,6 +80,35 @@ class AiActionController extends Controller
             $request->blocks(),
             $request->string('locale')->toString(),
         ));
+    }
+
+    // New texts for one section of the page editor, as a copy of the section.
+    public function sectionText(SectionTextRequest $request, AiSettings $settings): JsonResponse
+    {
+        return $this->respond($request, fn (User $user): array => $this->assistant->sectionText(
+            $user,
+            $request->section(),
+            $request->string('business')->trim()->toString(),
+            $settings->site(),
+        ));
+    }
+
+    public function headlines(HeadlinesRequest $request): JsonResponse
+    {
+        return $this->respond($request, fn (User $user): array => $this->assistant->headlines(
+            $user,
+            $request->string('headline')->trim()->toString(),
+            $request->string('context')->trim()->toString(),
+            $request->string('business')->trim()->toString(),
+        ));
+    }
+
+    // Keeps the business description for the next time. It is a helper setting, not page content.
+    public function saveBusiness(BusinessRequest $request, AiSettings $settings): JsonResponse
+    {
+        $settings->saveBusinessDescription($request->string('business')->toString());
+
+        return response()->json(['result' => ['business' => $settings->businessDescription()]]);
     }
 
     /**
