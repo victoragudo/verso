@@ -13,8 +13,9 @@
         @else
             <nav class="site-nav" aria-label="Main">
                 <ul>
-                    @if (Route::has('theme.archive.post'))
-                        <li><a href="{{ route('theme.archive.post') }}" @if (request()->is('blog')) aria-current="page" @endif>Blog</a></li>
+                    @php($blogUrl = app(App\Verso\Site\Permalinks\Permalinks::class)->archiveUrl('post'))
+                    @if ($blogUrl !== null)
+                        <li><a href="{{ $blogUrl }}" @if (rtrim(url()->current(), '/') === rtrim($blogUrl, '/')) aria-current="page" @endif>Blog</a></li>
                     @endif
                     @foreach ($navigation as $page)
                         <li><a href="{{ $page->url() }}" @if (url()->current() === $page->url()) aria-current="page" @endif>{{ $page->title }}</a></li>

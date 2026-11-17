@@ -15,6 +15,7 @@ final readonly class EntrySeo
         public ?string $canonical = null,
         public bool $noindex = false,
         public ?string $ogImage = null,
+        public bool $sitemapExclude = false,
     ) {}
 
     public static function fromEntry(Entry $entry): self
@@ -37,13 +38,14 @@ final readonly class EntrySeo
             canonical: self::link($data['canonical'] ?? null),
             noindex: filter_var($data['noindex'] ?? false, FILTER_VALIDATE_BOOLEAN),
             ogImage: self::link($data['og_image'] ?? null),
+            sitemapExclude: filter_var($data['sitemap_exclude'] ?? false, FILTER_VALIDATE_BOOLEAN),
         );
     }
 
     /**
      * The shape stored in entries.meta.seo.
      *
-     * @return array{title: string|null, description: string|null, canonical: string|null, noindex: bool, og_image: string|null}
+     * @return array{title: string|null, description: string|null, canonical: string|null, noindex: bool, og_image: string|null, sitemap_exclude: bool}
      */
     public function toArray(): array
     {
@@ -53,6 +55,7 @@ final readonly class EntrySeo
             'canonical' => $this->canonical,
             'noindex' => $this->noindex,
             'og_image' => $this->ogImage,
+            'sitemap_exclude' => $this->sitemapExclude,
         ];
     }
 

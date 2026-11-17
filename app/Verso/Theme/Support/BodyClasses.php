@@ -4,12 +4,14 @@ namespace App\Verso\Theme\Support;
 
 use App\Verso\Content\Models\Entry;
 use App\Verso\Plugins\Filters\BodyClassFilter;
+use App\Verso\Site\Permalinks\ResolvedPath;
+use App\Verso\Theme\Http\Controllers\PublicPathController;
 use Illuminate\Http\Request;
 
 // Builds the CSS classes of the <body> of a public page, then lets plugins change them.
 class BodyClasses
 {
-    /** Route name prefixes and the classes they add. */
+    /** Route name prefixes and the classes they add (plugin routes may still use them). */
     protected const ROUTE_CLASSES = [
         'theme.archive.' => ['archive', 'type-'],
         'theme.term.' => ['taxonomy', 'taxonomy-'],
@@ -29,8 +31,19 @@ class BodyClasses
      */
     public function base(?Entry $entry = null): array
     {
+        // "single" is used and not "entry", so the theme's .entry article rules never hit <body>.
         if ($entry !== null) {
-            return ['entry', 'type-'.$entry->type, 'entry-'.$entry->slug];
+            return ['single', 'type-'.$entry->type, 'slug-'.$entry->slug];
+        }
+
+        $resolved = $this->request->attributes->get(PublicPathController::ATTRIBUTE);
+
+        if ($resolved instanceof ResolvedPath && $resolved->type !== null) {
+            return ['archive', 'type-'.$resolved->type->name];
+        }
+
+        if ($resolved instanceof ResolvedPath && $resolved->taxonomy !== null) {
+            return ['taxonomy', 'taxonomy-'.$resolved->taxonomy->name];
         }
 
         $route = (string) $this->request->route()?->getName();

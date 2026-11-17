@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
-// Admin page for the general site settings: identity, reading options and robots.txt.
+// Admin page for the general site settings: identity, reading and discussion.
 class SettingsController extends Controller
 {
     public function edit(UpdateSiteSettings $settings): Response
@@ -31,10 +31,8 @@ class SettingsController extends Controller
                 'timezone' => (string) $values['site.timezone'],
                 'posts_per_page' => (int) $values['reading.posts_per_page'],
                 'front_page' => $values['reading.front_page'] === null ? null : (int) $values['reading.front_page'],
-                'discourage_search' => (bool) $values['reading.discourage_search'],
                 'comments_enabled' => (bool) $values['comments.enabled'],
                 'revisions_limit' => (int) $values['content.revisions_limit'],
-                'robots_txt' => (string) $values['seo.robots_txt'],
             ],
             'options' => [
                 'locales' => array_values((array) config('verso.site.locales')),
@@ -43,7 +41,7 @@ class SettingsController extends Controller
                     ->map(fn (Entry $page): array => ['id' => $page->id, 'title' => $page->title])
                     ->all(),
             ],
-            'robotsUrl' => url('/robots.txt'),
+            'seoUrl' => route('admin.site.permalinks.edit'),
         ]);
     }
 

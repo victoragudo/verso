@@ -17,10 +17,8 @@ function validSiteSettings(array $overrides = []): array
         'timezone' => 'Europe/Lisbon',
         'posts_per_page' => 12,
         'front_page' => null,
-        'discourage_search' => false,
         'comments_enabled' => true,
         'revisions_limit' => 40,
-        'robots_txt' => "User-agent: *\r\nDisallow: /drafts",
         ...$overrides,
     ];
 }
@@ -43,14 +41,14 @@ it('shows the settings page with the current values', function () {
             ->where('settings.name', 'Porto Cycling Club')
             ->where('settings.tagline', 'Just another Verso site')
             ->where('settings.front_page', null)
-            ->where('settings.discourage_search', false)
             ->where('settings.comments_enabled', true)
             ->where('settings.revisions_limit', 25)
             ->has('options.pages', 1)
             ->where('options.pages.0.id', $about->id)
             ->where('options.locales', config('verso.site.locales'))
             ->has('options.timezones')
-            ->where('robotsUrl', url('/robots.txt'))
+            ->where('seoUrl', route('admin.site.permalinks.edit'))
+            ->missing('settings.robots_txt')
         );
 });
 
@@ -59,7 +57,7 @@ it('saves the settings', function () {
     $about = Entry::factory()->page()->published()->create();
 
     $this->actingAs($this->admin)
-        ->put(route('admin.site.settings.update'), validSiteSettings(['front_page' => $about->id, 'discourage_search' => true]))
+        ->put(route('admin.site.settings.update'), validSiteSettings(['front_page' => $about->id, 'discourage_search' => true, 'robots_txt' => 'Disallow: /']))
         ->assertRedirect(route('admin.site.settings.edit'));
 
     $settings = app(Settings::class);
@@ -71,9 +69,9 @@ it('saves the settings', function () {
         ->and($settings->get('site.timezone'))->toBe('Europe/Lisbon')
         ->and($settings->get('reading.posts_per_page'))->toBe(12)
         ->and($settings->get('reading.front_page'))->toBe($about->id)
-        ->and($settings->get('reading.discourage_search'))->toBeTrue()
+        ->and($settings->get('reading.discourage_search'))->toBeFalse()
         ->and($settings->get('content.revisions_limit'))->toBe(40)
-        ->and($settings->get('seo.robots_txt'))->toBe("User-agent: *\nDisallow: /drafts");
+        ->and($settings->get('seo.robots_txt'))->toBe("User-agent: *\nDisallow: /admin\n");
 
     Event::assertDispatched(SiteSettingsUpdated::class);
 });

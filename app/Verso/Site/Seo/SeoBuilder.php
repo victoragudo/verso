@@ -6,6 +6,7 @@ use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Core\Support\SiteTime;
 use App\Verso\Plugins\Filters\SeoMetaFilter;
+use App\Verso\Site\Permalinks\Permalinks;
 use Illuminate\Support\Str;
 
 // Builds the SEO data (meta, Open Graph, Twitter and JSON-LD) of a page.
@@ -19,6 +20,7 @@ class SeoBuilder
     public function __construct(
         protected Settings $settings,
         protected SiteTime $time,
+        protected SeoSettings $seo,
     ) {}
 
     // SEO data for an entry page, or for a general page (home, archive) when $entry is null. Plugins can change it.
@@ -36,9 +38,9 @@ class SeoBuilder
         $seo = EntrySeo::fromEntry($entry);
         $url = $entry->url();
         $pageTitle = $seo->title ?? $title ?? $this->withSiteName($entry->title);
-        $pageDescription = $seo->description ?? $this->shorten($description ?? $entry->excerpt) ?? $this->tagline();
+        $pageDescription = $seo->description ?? $this->shorten($description ?? $entry->excerpt) ?? $this->defaultDescription();
         $canonical = $this->absolute($seo->canonical) ?? $url;
-        $image = $this->absolute($seo->ogImage);
+        $image = $this->absolute($seo->ogImage) ?? $this->seo->defaultImageUrl();
         $isArticle = $this->isArticle($entry);
 
         $openGraph = $this->openGraph($pageTitle, $pageDescription, $canonical, $image, $isArticle ? 'article' : 'website');
@@ -51,7 +53,7 @@ class SeoBuilder
             ]);
         }
 
-        $schema = [$this->webSite(), $this->entryNode($entry, $pageTitle, $pageDescription, $canonical, $image)];
+        $schema = [...$this->siteNodes(), $this->entryNode($entry, $pageTitle, $pageDescription, $canonical, $image)];
 
         if (! $entry->isFrontPage()) {
             $schema[] = $this->breadcrumbs($entry);
@@ -72,18 +74,28 @@ class SeoBuilder
     {
         $tagline = $this->tagline();
         $pageTitle = $title !== null ? $this->withSiteName($title) : $this->withSeparator($this->siteName(), $tagline);
-        $pageDescription = $this->shorten($description) ?? $tagline;
+        $pageDescription = $this->shorten($description) ?? $this->defaultDescription();
         $canonical = url()->current();
+        $image = $this->seo->defaultImageUrl();
 
         return new SeoPage(
             title: $pageTitle,
             description: $pageDescription,
             canonical: $canonical,
             robots: $this->robots(false),
-            openGraph: $this->openGraph($pageTitle, $pageDescription, $canonical, null, 'website'),
-            twitter: $this->twitter($pageTitle, $pageDescription, null),
-            schema: [$this->webSite()],
+            openGraph: $this->openGraph($pageTitle, $pageDescription, $canonical, $image, 'website'),
+            twitter: $this->twitter($pageTitle, $pageDescription, $image),
+            schema: $this->siteNodes(),
         );
+    }
+
+    // The WebSite node, plus the Organization or Person behind the site when it is set.
+    /** @return list<array<string, mixed>> */
+    public function siteNodes(): array
+    {
+        $publisher = $this->seo->publisher($this->siteUrl());
+
+        return $publisher === null ? [$this->webSite()] : [$this->webSite(), $publisher];
     }
 
     // The WebSite node with a SearchAction so search engines can show a search box.
@@ -115,8 +127,10 @@ class SeoBuilder
         $crumbs = [['name' => $this->siteName(), 'url' => $this->siteUrl().'/']];
         $type = $entry->contentType();
 
-        if ($type->hasArchive && trim($type->routeBase, '/') !== '') {
-            $crumbs[] = ['name' => $type->pluralLabel, 'url' => url('/'.trim($type->routeBase, '/'))];
+        $archive = app(Permalinks::class)->archiveUrl($type->name);
+
+        if ($archive !== null) {
+            $crumbs[] = ['name' => $type->pluralLabel, 'url' => $archive];
         }
 
         foreach ($entry->ancestors() as $ancestor) {
@@ -168,7 +182,9 @@ class SeoBuilder
             ...$common,
             'mainEntityOfPage' => $canonical,
             'author' => $entry->author === null ? null : ['@type' => 'Person', 'name' => $entry->author->name],
-            'publisher' => ['@type' => 'Organization', 'name' => $this->siteName(), 'url' => $this->siteUrl().'/'],
+            'publisher' => $this->seo->publisher($this->siteUrl()) === null
+                ? ['@type' => 'Organization', 'name' => $this->siteName(), 'url' => $this->siteUrl().'/']
+                : ['@id' => $this->siteUrl().'/#'.$this->seo->schemaType()],
         ], fn (mixed $value): bool => $value !== null);
     }
 
@@ -201,16 +217,23 @@ class SeoBuilder
     // The whole site can be hidden from search engines in the settings.
     protected function robots(bool $noindex): ?string
     {
-        if ((bool) $this->settings->get('reading.discourage_search')) {
+        if ($this->seo->discourage()) {
             return 'noindex, nofollow';
         }
 
         return $noindex ? 'noindex, follow' : null;
     }
 
+    // The page title from the title format setting.
     protected function withSiteName(string $title): string
     {
-        return $this->withSeparator($title, $this->siteName());
+        return $this->seo->title($title, $this->siteName(), $this->tagline());
+    }
+
+    // The default meta description from the settings, else the tagline.
+    protected function defaultDescription(): ?string
+    {
+        return $this->shorten($this->seo->defaultDescription()) ?? $this->tagline();
     }
 
     protected function withSeparator(string $first, ?string $second): string
@@ -219,7 +242,7 @@ class SeoBuilder
             return $first;
         }
 
-        return $first.config('verso.seo.title_separator').$second;
+        return $first.$this->seo->separator().$second;
     }
 
     protected function shorten(?string $text): ?string

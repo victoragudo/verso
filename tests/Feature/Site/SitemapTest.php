@@ -162,5 +162,5 @@ it('serves the default robots.txt', function () {
 it('blocks all robots when the site discourages search engines', function () {
     app(Settings::class)->set('reading.discourage_search', true);
 
-    expect($this->get('/robots.txt')->getContent())->toStartWith("User-agent: *\nDisallow: /\n");
+    expect($this->get('/robots.txt')->getContent())->toBe("User-agent: *\nDisallow: /\n");
 });

@@ -9,7 +9,9 @@ use App\Verso\Content\Models\Term;
 use App\Verso\Content\Taxonomy;
 use App\Verso\Content\TaxonomyRegistry;
 use App\Verso\Core\Support\SiteTime;
+use App\Verso\Media\Models\Media;
 use App\Verso\Plugins\Filters\SitemapEntriesFilter;
+use App\Verso\Site\Permalinks\Permalinks;
 use App\Verso\Site\Seo\EntrySeo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -23,6 +25,8 @@ class SitemapBuilder
     // File names of taxonomy sitemaps start with this, like "sitemap-taxonomy-category.xml".
     public const TAXONOMY_PREFIX = 'taxonomy-';
 
+    public const IMAGE_XMLNS = 'http://www.google.com/schemas/sitemap-image/1.1';
+
     public function __construct(
         protected ContentTypeRegistry $types,
         protected SiteTime $time,
@@ -32,6 +36,10 @@ class SitemapBuilder
         protected ?TaxonomyRegistry $taxonomies = null,
         /** @var list<string> */
         protected array $excludedTaxonomies = [],
+        /** @var list<int> */
+        protected array $excludedEntries = [],
+        protected bool $includeImages = false,
+        protected string $lastModified = 'updated',
     ) {}
 
     // The /sitemap.xml file: a list of the sitemap files of every type with public entries.
@@ -47,7 +55,7 @@ class SitemapBuilder
                 continue;
             }
 
-            $lastModified = (clone $query)->max('updated_at');
+            $lastModified = (clone $query)->max($this->dateColumn());
 
             $this->writeIndexFiles($xml, $type->name, $count, $lastModified);
         }
@@ -66,6 +74,26 @@ class SitemapBuilder
         }
 
         return $this->endDocument($xml);
+    }
+
+    /**
+     * How many URLs each sitemap holds, for the admin status. Keys are the sitemap names.
+     *
+     * @return array<string, int>
+     */
+    public function counts(): array
+    {
+        $counts = [];
+
+        foreach ($this->types() as $type) {
+            $counts[$type->name] = $this->entries($type)->count();
+        }
+
+        foreach ($this->taxonomies() as $taxonomy) {
+            $counts[self::TAXONOMY_PREFIX.$taxonomy->name] = $this->terms($taxonomy)->count();
+        }
+
+        return $counts;
     }
 
     // One sitemap file of term archives, or null when the taxonomy or page does not exist.
@@ -116,7 +144,7 @@ class SitemapBuilder
         $taxonomies = [];
 
         foreach ($this->taxonomies?->all() ?? [] as $taxonomy) {
-            if (trim($taxonomy->routeBase, '/') !== '' && ! in_array($taxonomy->name, $this->excludedTaxonomies, true)) {
+            if (app(Permalinks::class)->taxonomyBase($taxonomy) !== '' && ! in_array($taxonomy->name, $this->excludedTaxonomies, true)) {
                 $taxonomies[$taxonomy->name] = $taxonomy;
             }
         }
@@ -184,8 +212,11 @@ class SitemapBuilder
 
         $urls = [];
 
+        $images = $this->includeImages ? $this->featuredImages($entries->all()) : [];
+
         foreach ($entries as $entry) {
-            $urls[] = new SitemapUrl($entry->url(), $entry->updated_at === null ? null : $this->time->iso($entry->updated_at));
+            $date = $this->lastModified === 'published' ? $entry->published_at : $entry->updated_at;
+            $urls[] = new SitemapUrl($entry->url(), $date === null ? null : $this->time->iso($date), $images[$entry->id] ?? []);
         }
 
         return $this->urlSet($type->name, $page, $urls);
@@ -198,13 +229,20 @@ class SitemapBuilder
      */
     protected function urlSet(string $name, int $page, array $urls): string
     {
-        $xml = $this->startDocument('urlset');
+        $urls = SitemapEntriesFilter::apply($urls, $name, $page);
+        $withImages = array_filter($urls, fn (SitemapUrl $url): bool => $url->images !== []) !== [];
+        $xml = $this->startDocument('urlset', $withImages);
 
-        foreach (SitemapEntriesFilter::apply($urls, $name, $page) as $url) {
+        foreach ($urls as $url) {
             $xml->startElement('url');
             $xml->writeElement('loc', $url->location);
             if ($url->lastModified !== null) {
                 $xml->writeElement('lastmod', $url->lastModified);
+            }
+            foreach ($url->images as $image) {
+                $xml->startElement('image:image');
+                $xml->writeElement('image:loc', $image);
+                $xml->endElement();
             }
             $xml->endElement();
         }
@@ -255,16 +293,56 @@ class SitemapBuilder
         return $types;
     }
 
-    // Published entries of a type, without those hidden from search engines.
+    // Published entries of a type, without those hidden from search engines or left out of the sitemap.
     /** @return Builder<Entry> */
     protected function entries(ContentType $type): Builder
     {
         $noindex = 'meta->'.EntrySeo::META_KEY.'->noindex';
+        $excluded = 'meta->'.EntrySeo::META_KEY.'->sitemap_exclude';
 
         return Entry::query()
             ->ofType($type->name)
             ->published()
-            ->where(fn (Builder $query) => $query->whereNull($noindex)->orWhere($noindex, false));
+            ->when($this->excludedEntries !== [], fn (Builder $query) => $query->whereNotIn('id', $this->excludedEntries))
+            ->where(fn (Builder $query) => $query->whereNull($noindex)->orWhere($noindex, false))
+            ->where(fn (Builder $query) => $query->whereNull($excluded)->orWhere($excluded, false));
+    }
+
+    protected function dateColumn(): string
+    {
+        return $this->lastModified === 'published' ? 'published_at' : 'updated_at';
+    }
+
+    /**
+     * Featured image URLs by entry id, loaded with one query.
+     *
+     * @param  array<int, Entry>  $entries
+     * @return array<int, list<string>>
+     */
+    protected function featuredImages(array $entries): array
+    {
+        $ids = [];
+
+        foreach ($entries as $entry) {
+            $featured = $entry->meta['featured_image'] ?? null;
+
+            if (is_array($featured) && is_numeric($featured['mediaId'] ?? null)) {
+                $ids[$entry->id] = (int) $featured['mediaId'];
+            }
+        }
+
+        $media = $ids === [] ? collect() : Media::query()->whereIn('id', array_unique($ids))->get()->keyBy('id');
+        $images = [];
+
+        foreach ($ids as $entryId => $mediaId) {
+            $item = $media->get($mediaId);
+
+            if ($item instanceof Media && $item->isImage()) {
+                $images[$entryId] = [url($item->url())];
+            }
+        }
+
+        return $images;
     }
 
     protected function maxUrls(): int
@@ -272,7 +350,7 @@ class SitemapBuilder
         return max($this->maxUrls, 1);
     }
 
-    protected function startDocument(string $root): XMLWriter
+    protected function startDocument(string $root, bool $withImages = false): XMLWriter
     {
         $xml = new XMLWriter;
         $xml->openMemory();
@@ -280,6 +358,9 @@ class SitemapBuilder
         $xml->startDocument('1.0', 'UTF-8');
         $xml->startElement($root);
         $xml->writeAttribute('xmlns', self::XMLNS);
+        if ($withImages) {
+            $xml->writeAttribute('xmlns:image', self::IMAGE_XMLNS);
+        }
 
         return $xml;
     }

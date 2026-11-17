@@ -1,6 +1,7 @@
 <?php
 
 use App\Verso\Site\Http\Controllers\Admin\MenuController;
+use App\Verso\Site\Http\Controllers\Admin\PermalinksSeoController;
 use App\Verso\Site\Http\Controllers\Admin\RedirectController;
 use App\Verso\Site\Http\Controllers\Admin\SettingsController;
 use Illuminate\Support\Facades\Route;
@@ -8,6 +9,11 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('site')->name('site.')->group(function () {
     Route::get('settings', [SettingsController::class, 'edit'])->name('settings.edit');
     Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
+
+    Route::get('permalinks', [PermalinksSeoController::class, 'edit'])->name('permalinks.edit');
+    Route::put('permalinks', [PermalinksSeoController::class, 'updatePermalinks'])->name('permalinks.update');
+    Route::put('permalinks/sitemap', [PermalinksSeoController::class, 'updateSitemap'])->name('permalinks.sitemap');
+    Route::put('permalinks/search', [PermalinksSeoController::class, 'updateSearch'])->name('permalinks.search');
 
     Route::get('menus', [MenuController::class, 'index'])->name('menus.index');
     Route::get('menus/search', [MenuController::class, 'search'])->name('menus.search');

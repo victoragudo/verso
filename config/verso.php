@@ -78,6 +78,8 @@ return [
             'plugins.enabled' => [],
             'reading.discourage_search' => false,
             'seo.robots_txt' => "User-agent: *\nDisallow: /admin\n",
+            'permalinks.trailing_slash' => (bool) env('VERSO_PERMALINKS_TRAILING_SLASH', false),
+            'permalinks.lowercase' => (bool) env('VERSO_PERMALINKS_LOWERCASE', false),
             'comments.enabled' => (bool) env('VERSO_COMMENTS_ENABLED', true),
             'updates.channel' => env('VERSO_UPDATES_CHANNEL', 'stable'),
             'updates.automatic' => env('VERSO_UPDATES_AUTOMATIC', 'off'),
@@ -226,8 +228,58 @@ return [
         'search_path' => env('VERSO_SEARCH_PATH', '/search'),
         'search_param' => env('VERSO_SEARCH_PARAM', 'q'),
 
+        // Default page title format. Tokens: {title}, {sep}, {site} and {tagline}.
+        'title_format' => env('VERSO_SEO_TITLE_FORMAT', '{title}{sep}{site}'),
+
+        // The robots.txt rules used until the admin saves others, and by the "Use safe default" button.
+        'robots_default' => "User-agent: *\nDisallow: /admin\n",
+
+        // Longest title separator and schema.org name allowed, in characters.
+        'separator_max_length' => (int) env('VERSO_SEO_SEPARATOR_MAX_LENGTH', 10),
+        'schema_name_max_length' => (int) env('VERSO_SEO_SCHEMA_NAME_MAX_LENGTH', 120),
+
+        // Longest verification code allowed, in characters.
+        'verification_max_length' => (int) env('VERSO_SEO_VERIFICATION_MAX_LENGTH', 120),
+
+        // Most "same as" profile links for the schema.org organization or person.
+        'same_as_max' => (int) env('VERSO_SEO_SAME_AS_MAX', 10),
+
+        // IndexNow: tells search engines about new and changed pages right away.
+        'indexnow' => [
+            'endpoint' => env('VERSO_INDEXNOW_ENDPOINT', 'https://api.indexnow.org/indexnow'),
+            'timeout' => (int) env('VERSO_INDEXNOW_TIMEOUT', 10),
+            'queue' => env('VERSO_INDEXNOW_QUEUE', 'default'),
+            'key_min_length' => (int) env('VERSO_INDEXNOW_KEY_MIN_LENGTH', 8),
+            'key_max_length' => (int) env('VERSO_INDEXNOW_KEY_MAX_LENGTH', 128),
+        ],
+
         // Twitter handle of the site, like "@versocms". Empty means none.
         'twitter_site' => env('VERSO_TWITTER_SITE', ''),
+    ],
+
+    'permalinks' => [
+        // Taxonomy used by the {category} token, and the slug used when an entry has no category.
+        'category_taxonomy' => env('VERSO_PERMALINKS_CATEGORY_TAXONOMY', 'category'),
+        'uncategorized' => env('VERSO_PERMALINKS_UNCATEGORIZED', 'uncategorized'),
+
+        // How many older structures per type are kept to redirect old links.
+        'previous_kept' => (int) env('VERSO_PERMALINKS_PREVIOUS_KEPT', 10),
+
+        // Longest URL structure or base allowed, in characters.
+        'max_length' => (int) env('VERSO_PERMALINKS_MAX_LENGTH', 120),
+
+        // First path parts that no structure or base may use, because Verso or Laravel serve them.
+        'reserved_paths' => ['admin', 'api', 'search', 'feed', 'img', 'login', 'logout', 'register', 'install', 'storage', 'build', 'up', 'sitemap.xml', 'robots.txt', '_verso', 'dashboard', 'settings', 'password', 'email', 'user'],
+
+        // Presets offered in the admin. {slug} holds the whole path for hierarchical types like pages.
+        'presets' => [
+            'plain' => '/{slug}',
+            'blog' => '/blog/{slug}',
+            'month' => '/{year}/{month}/{slug}',
+            'day' => '/{year}/{month}/{day}/{slug}',
+            'category' => '/{category}/{slug}',
+            'numeric' => '/archives/{id}',
+        ],
     ],
 
     'sitemap' => [
@@ -237,8 +289,20 @@ return [
         // Prefix of the sitemap cache keys.
         'cache_prefix' => env('VERSO_SITEMAP_CACHE_PREFIX', 'verso.sitemap'),
 
+        // Sitemap on or off until the admin saves the setting.
+        'enabled' => (bool) env('VERSO_SITEMAP_ENABLED', true),
+
+        // Add <image:image> rows for featured images until the admin saves the setting.
+        'include_images' => (bool) env('VERSO_SITEMAP_INCLUDE_IMAGES', false),
+
         // Most URLs in one sitemap file. Bigger types are split in pages.
         'max_urls' => (int) env('VERSO_SITEMAP_MAX_URLS', 5000),
+
+        // Most published entries offered in the "Leave out of the sitemap" picker.
+        'entry_picker_limit' => (int) env('VERSO_SITEMAP_ENTRY_PICKER_LIMIT', 500),
+
+        // Highest value the admin may pick for max_urls (the sitemap protocol allows 50000).
+        'max_urls_limit' => (int) env('VERSO_SITEMAP_MAX_URLS_LIMIT', 50000),
 
         // Content types left out of the sitemap.
         'exclude_types' => [],

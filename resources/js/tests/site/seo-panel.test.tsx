@@ -20,6 +20,7 @@ const empty: EntrySeoFields = {
     canonical: null,
     noindex: false,
     og_image: null,
+    sitemap_exclude: false,
 };
 
 // Holds the SEO fields in state like the entry form does.
@@ -79,6 +80,27 @@ describe('seoFromMeta', () => {
             canonical: 'https://harborlane.example/menu',
             noindex: true,
             og_image: '/img/menu.jpg',
+            sitemap_exclude: false,
+        });
+    });
+
+    it('reads the sitemap switch', () => {
+        expect(
+            seoFromMeta({ seo: { sitemap_exclude: true } }).sitemap_exclude,
+        ).toBe(true);
+    });
+
+    it('lets the editor leave an entry out of the sitemap', async () => {
+        const onChange = vi.fn();
+        render(<Panel onChange={onChange} />);
+
+        await userEvent.click(
+            screen.getByRole('checkbox', { name: /Leave out of the sitemap/ }),
+        );
+
+        expect(onChange).toHaveBeenLastCalledWith({
+            ...empty,
+            sitemap_exclude: true,
         });
     });
 

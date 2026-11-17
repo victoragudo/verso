@@ -15,12 +15,8 @@ use Illuminate\Http\Response;
 // Lists the published entries of one term, like "/category/travel".
 class TermController extends Controller
 {
-    public function __invoke(EntryListing $listing, ThemeResponse $theme, string $slug, Taxonomy $taxonomy): Response
+    public function __invoke(EntryListing $listing, ThemeResponse $theme, Taxonomy $taxonomy, Term $term): Response
     {
-        $term = Term::query()->inTaxonomy($taxonomy->name)->where('slug', $slug)->first();
-
-        abort_if($term === null, 404);
-
         // A plain id list from the pivot uses the term_id index instead of checking every entry.
         $query = Entry::query()->whereIn('id', fn (QueryBuilder $pivot) => $pivot
             ->select('entry_id')
