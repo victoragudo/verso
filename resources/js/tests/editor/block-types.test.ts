@@ -32,6 +32,7 @@ const pricingTable: PluginBlockDefinition = {
     name: 'pricing-table',
     label: 'Pricing table',
     description: 'Plans and prices side by side.',
+    children: false,
     fields: [
         field({ name: 'currency', label: 'Currency', default: 'EUR' }),
         field({ name: 'plans', label: 'Plans', type: 'number', default: 3 }),
@@ -225,6 +226,7 @@ describe('pluginBlockTypes', () => {
                 name: 'countdown',
                 label: 'Countdown',
                 description: '',
+                children: false,
                 fields: [
                     field({ name: 'days', type: 'number', default: 0 }),
                     field({ name: 'loop', type: 'toggle', default: false }),
@@ -297,6 +299,7 @@ describe('searchBlockTypes', () => {
                 name: 'faq-accordion',
                 label: 'FAQ accordion',
                 description: '',
+                children: false,
                 fields: [],
             },
         ]);

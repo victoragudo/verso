@@ -49,7 +49,7 @@ describe('PageHeader', () => {
     it('draws the fallback ring for an unknown key', () => {
         const expected = iconMarkup('dot');
         const { container } = render(
-            <PageHeader title="Newsletter" icon="newsletter" />,
+            <PageHeader title="Podcasts" icon="podcasts" />,
         );
 
         expect(container.querySelector('svg')?.innerHTML).toBe(expected);

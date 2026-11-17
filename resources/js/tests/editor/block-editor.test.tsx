@@ -9,6 +9,7 @@ const recipeCard: PluginBlockDefinition = {
     name: 'recipe-card',
     label: 'Recipe card',
     description: 'Ingredients, steps and baking time.',
+    children: false,
     fields: [
         {
             name: 'servings',
@@ -203,14 +204,11 @@ describe('BlockEditor', () => {
         expect(screen.getByLabelText(/Servings/)).toHaveValue(4);
     });
 
-    it('appends a block from the Add block menu', async () => {
+    it('appends a block from the insert toolbar', async () => {
         const { last } = renderEditor([paragraph('b_p1', '<p>Hello</p>')]);
 
         await userEvent.click(
-            screen.getByRole('button', { name: 'Add block' }),
-        );
-        await userEvent.click(
-            await screen.findByRole('menuitem', { name: 'Separator' }),
+            screen.getByRole('button', { name: 'Insert separator' }),
         );
 
         expect(last().map((block) => block.type)).toEqual([

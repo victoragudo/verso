@@ -21,9 +21,9 @@ const emptyRect = {
     toJSON: () => ({}),
 };
 
-// Adds a browser API to an object only when jsdom does not have it.
+// Adds a browser API to an object only when jsdom does not have it (missing or undefined).
 function stub(target: object, name: string, value: unknown): void {
-    if (!(name in target)) {
+    if ((target as Record<string, unknown>)[name] === undefined) {
         Object.defineProperty(target, name, {
             value,
             configurable: true,
