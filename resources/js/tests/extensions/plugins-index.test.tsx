@@ -60,6 +60,7 @@ const harbor: InstalledTheme = {
     parentName: null,
     active: true,
     removable: false,
+    risk: null,
 };
 
 function renderPage(tab: 'plugins' | 'themes' | 'add' | 'browse') {

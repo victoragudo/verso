@@ -3,6 +3,7 @@ import { Check } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { RemoveExtensionDialog } from '@/components/verso/extensions/remove-extension-dialog';
+import { RiskBadge } from '@/components/verso/extensions/verification-report';
 import type { RemovableExtension } from '@/components/verso/extensions/remove-extension-dialog';
 import {
     EmptyState,
@@ -11,7 +12,7 @@ import {
     StatusBadge,
 } from '@/components/verso/ui';
 import { index as extensionsIndex } from '@/routes/admin/extensions';
-import { activate, customize, index } from '@/routes/admin/themes';
+import { activate, customize, index, show } from '@/routes/admin/themes';
 import { clear } from '@/routes/admin/themes/cache';
 import { themeFeatures } from '@/lib/theme-features';
 import type { PageCacheInfo, ThemeInfo } from '@/types';
@@ -117,9 +118,12 @@ function ThemeCard({
                     <h2 className="min-w-0 text-sm font-semibold break-words text-foreground">
                         {theme.name}
                     </h2>
-                    {theme.active && (
-                        <StatusBadge tone="success">Active</StatusBadge>
-                    )}
+                    <div className="flex flex-wrap justify-end gap-1.5">
+                        {theme.risk !== null && <RiskBadge risk={theme.risk} />}
+                        {theme.active && (
+                            <StatusBadge tone="success">Active</StatusBadge>
+                        )}
+                    </div>
                 </div>
                 <p className="text-xs text-muted-foreground tabular-nums">
                     Version {theme.version}
@@ -178,6 +182,11 @@ function ThemeCard({
                         <Link href={customize.url(theme.slug)}>Customize</Link>
                     </Button>
                 )}
+                <Button asChild variant="ghost" className="min-h-10 md:min-h-9">
+                    <Link href={show.url(theme.slug)}>
+                        {theme.risk === null ? 'Check' : 'Details'}
+                    </Link>
+                </Button>
                 {theme.removable && (
                     <Button
                         variant="ghost"

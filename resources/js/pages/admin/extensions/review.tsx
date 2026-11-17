@@ -31,9 +31,13 @@ export default function ExtensionReview({
     const [confirmSlug, setConfirmSlug] = useState('');
     const [error, setError] = useState<string | undefined>();
     const isPlugin = pkg.kind === 'plugin';
+    const noun = isPlugin ? 'plugin' : 'theme';
+    const blockingRules = verification?.blocking ?? [];
     const isHighRisk = verification?.risk === 'high';
-    const isBlocked = isHighRisk && blockHighRisk;
-    const needsSlug = isHighRisk && !blockHighRisk;
+    // The "block high risk" switch only covers plugins. Blocking findings stop any install.
+    const isBlocked =
+        blockingRules.length > 0 || (isHighRisk && blockHighRisk && isPlugin);
+    const needsSlug = isHighRisk && !isBlocked;
     const canAccept =
         !processing &&
         !staged.isDowngrade &&
@@ -164,12 +168,8 @@ export default function ExtensionReview({
                                 <dd>{pkg.author}</dd>
                             </>
                         )}
-                        {isPlugin && (
-                            <>
-                                <dt className="text-muted-foreground">Needs</dt>
-                                <dd>Verso {pkg.requires}</dd>
-                            </>
-                        )}
+                        <dt className="text-muted-foreground">Needs</dt>
+                        <dd>Verso {pkg.requires}</dd>
                         <dt className="text-muted-foreground">Files</dt>
                         <dd className="tabular-nums">
                             {pkg.fileCount} (
@@ -185,15 +185,16 @@ export default function ExtensionReview({
 
                     {isBlocked && (
                         <p className="mt-4 rounded-md bg-danger-soft px-3 py-2 text-sm text-danger-text">
-                            This plugin is high risk, and this site blocks high
-                            risk plugins.
+                            {blockingRules.length > 0
+                                ? `This ${noun} cannot be installed: ${blockingRules.join(', ')}. Fix the findings and upload it again.`
+                                : 'This plugin is high risk, and this site blocks high risk plugins.'}
                         </p>
                     )}
 
                     {needsSlug && (
                         <div className="mt-4 grid gap-2">
                             <p className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger-text">
-                                This plugin is high risk. Read the findings
+                                This {noun} is high risk. Read the findings
                                 before you install it.
                             </p>
                             <Label htmlFor="confirm-slug">
