@@ -25,11 +25,13 @@ use App\Verso\Theme\Listeners\FlushPageCache;
 use App\Verso\Theme\Support\ThemeComposer;
 use App\Verso\Theme\Support\ThemeResponse;
 use App\Verso\Theme\Templates\TemplateDebug;
+use App\Verso\Theme\Templates\TemplateParts;
 use Illuminate\Cache\Events\KeyForgotten;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
@@ -85,6 +87,7 @@ class ThemeServiceProvider extends ServiceProvider
         $this->app->make(ThemeManager::class)->registerFallbackViews();
 
         $this->loadViewsFrom(resource_path('views/verso/theme'), 'verso-theme');
+        $this->registerTemplatePartDirective();
 
         View::composer(ThemeManager::NAMESPACE.'::*', ThemeComposer::class.'@compose');
         View::composer(ThemeManager::NAMESPACE.'::layouts.app', ThemeComposer::class.'@composeLayout');
@@ -155,6 +158,12 @@ class ThemeServiceProvider extends ServiceProvider
 
         Comment::saved($flushForComment);
         Comment::deleted($flushForComment);
+    }
+
+    // @templatePart('footer', 'minimal') includes parts/footer-minimal, or parts/footer, with the current view data.
+    protected function registerTemplatePartDirective(): void
+    {
+        Blade::directive('templatePart', fn (string $expression): string => '<?php if (($__versoPart = app(\\'.TemplateParts::class.'::class)->view('.$expression.')) !== null) { echo $__env->make($__versoPart, \\Illuminate\\Support\\Arr::except(get_defined_vars(), [\'__data\', \'__path\', \'__versoPart\']))->render(); } ?>');
     }
 
     // A missing public page shows the 404 view of the active theme.
