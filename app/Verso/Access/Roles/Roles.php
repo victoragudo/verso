@@ -38,7 +38,8 @@ class Roles
 
             if ($code !== null) {
                 $roles[$stored->slug] = $code->locked ? $code : $this->applyChanges($code, $stored);
-            } elseif (! $this->registry->isDeclared($stored->slug)) {
+            } elseif (! $this->registry->isDeclared($stored->slug) && $stored->removed_capabilities === null) {
+                // Changes to a plugin role whose plugin is off have "removed" set: they wait for the plugin.
                 $custom[$stored->slug] = $this->custom($stored);
             }
         }

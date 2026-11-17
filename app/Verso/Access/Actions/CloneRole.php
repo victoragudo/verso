@@ -22,7 +22,7 @@ class CloneRole
         $name = trim((string) $name) !== '' ? trim((string) $name) : "{$source->name} (copy)";
 
         return $this->saveRole->handle($actor, null, [
-            'slug' => $this->freeSlug(Str::snake(Str::ascii($name))),
+            'slug' => $this->freeSlug(Str::ascii($name)),
             'name' => $name,
             'description' => $source->description,
             'capabilities' => $source->capabilities,

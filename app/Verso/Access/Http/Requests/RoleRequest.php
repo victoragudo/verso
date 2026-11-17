@@ -2,6 +2,7 @@
 
 namespace App\Verso\Access\Http\Requests;
 
+use App\Verso\Access\Actions\CloneRole;
 use App\Verso\Access\Capabilities\CapabilityRegistry;
 use App\Verso\Access\Roles\RoleDefinition;
 use App\Verso\Access\Roles\RoleRegistry;
@@ -36,12 +37,12 @@ class RoleRequest extends FormRequest
         ];
     }
 
-    // The slug given, or one made from the name.
+    // The slug given, or a free one made from the name ("SEO manager" gives "seo_manager").
     public function slug(): string
     {
         $slug = (string) ($this->validated('slug') ?? '');
 
-        return $slug !== '' ? $slug : Str::snake(Str::ascii((string) $this->validated('name')));
+        return $slug !== '' ? $slug : app(CloneRole::class)->freeSlug(Str::ascii((string) $this->validated('name')));
     }
 
     /** @return list<string> */

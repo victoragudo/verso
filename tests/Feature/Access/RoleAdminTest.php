@@ -62,6 +62,18 @@ it('creates a custom role, starting from another role', function () {
         ->and(ConfigChange::query()->where('action', AccessAudit::ROLE_CREATE)->where('key', 'guest_writer')->exists())->toBeTrue();
 });
 
+it('makes a readable free slug from the name', function () {
+    customRole('seo_manager', [], 'SEO manager');
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.roles.store'), ['name' => 'SEO manager', 'capabilities' => ['manage_permalinks']])
+        ->assertRedirect(route('admin.roles.show', 'seo_manager_2'));
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.roles.store'), ['name' => 'Ação social'])
+        ->assertRedirect(route('admin.roles.show', 'acao_social'));
+});
+
 it('refuses a slug that another role uses and unknown capabilities', function () {
     $this->actingAs($this->admin)
         ->post(route('admin.roles.store'), ['name' => 'Editor', 'slug' => 'editor', 'capabilities' => ['rule_the_world']])

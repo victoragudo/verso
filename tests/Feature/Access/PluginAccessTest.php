@@ -88,3 +88,27 @@ it('lets every bundled plugin manifest pass the new checks', function () {
         expect(PluginManifest::fromFile($file))->toBeInstanceOf(PluginManifest::class);
     }
 });
+
+it('keeps changes to a plugin role hidden while the plugin is off', function () {
+    Illuminate\Support\Facades\DB::table('roles')->insert([
+        'slug' => 'event_host',
+        'name' => 'Event host',
+        'capabilities' => json_encode(['manage_menus']),
+        'removed_capabilities' => json_encode([]),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    PluginFixtures::use();
+    app(Roles::class)->flush();
+
+    expect(app(Roles::class)->exists('event_host'))->toBeFalse();
+
+    $manager = PluginFixtures::use();
+    $manager->enable('event-calendar');
+    $manager->register($manager->get('event-calendar'));
+    app(Roles::class)->flush();
+
+    expect(app(Roles::class)->find('event_host')->capabilities)->toContain('manage_menus', 'event-calendar.manage')
+        ->and(app(Roles::class)->find('event_host')->modified)->toBeTrue();
+});
