@@ -24,7 +24,7 @@ class MarkPageCacheBypass
         if ($needed && ! $request->cookies->has($name)) {
             $response->headers->setCookie(new Cookie($name, '1', $this->expires(), '/', null, $request->isSecure(), true, false, Cookie::SAMESITE_LAX));
         } elseif (! $needed && $request->cookies->has($name)) {
-            $response->headers->clearCookie($name, '/', null, $request->isSecure(), true, false, Cookie::SAMESITE_LAX);
+            $response->headers->clearCookie($name, '/', null, $request->isSecure(), true, Cookie::SAMESITE_LAX);
         }
 
         return $response;

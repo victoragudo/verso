@@ -94,7 +94,9 @@ class BenchmarkSeeder
 
         DB::table('terms')->insert($rows);
 
-        return DB::table('terms')->orderBy('id')->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
+        $ids = DB::table('terms')->orderBy('id')->pluck('id')->all();
+
+        return array_values(array_map(intval(...), $ids));
     }
 
     /**
@@ -112,7 +114,9 @@ class BenchmarkSeeder
             DB::table('entries')->insert($rows);
         }
 
-        return DB::table('entries')->where('type', 'post')->orderByDesc('published_at')->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
+        $ids = DB::table('entries')->where('type', 'post')->orderByDesc('published_at')->pluck('id')->all();
+
+        return array_values(array_map(intval(...), $ids));
     }
 
     /**
