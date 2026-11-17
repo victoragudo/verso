@@ -478,6 +478,39 @@ return [
         'allowed_query' => ['page'],
     ],
 
+    'fields' => [
+        // Folder inside a theme or plugin with field group JSON files.
+        'json_folder' => env('VERSO_FIELDS_JSON_FOLDER', 'fields'),
+
+        // Longest value of text, email and url fields, in characters (a field can set a lower max).
+        'text_max' => (int) env('VERSO_FIELDS_TEXT_MAX', 255),
+
+        // Longest value of textarea and rich text fields, in characters.
+        'textarea_max' => (int) env('VERSO_FIELDS_TEXTAREA_MAX', 20000),
+
+        // Most rows a repeater can hold and most images in a gallery, when the field sets no max.
+        'max_rows' => (int) env('VERSO_FIELDS_MAX_ROWS', 100),
+
+        // How deep repeaters and groups can be nested.
+        'max_depth' => (int) env('VERSO_FIELDS_MAX_DEPTH', 4),
+
+        // Most fields one field group can hold, counting nested fields.
+        'max_fields' => (int) env('VERSO_FIELDS_MAX_FIELDS', 200),
+
+        // Biggest JSON file accepted by the import, in kilobytes.
+        'import_max_kb' => (int) env('VERSO_FIELDS_IMPORT_MAX_KB', 512),
+
+        // Results returned by the relation search in the entry editor.
+        'search_limit' => (int) env('VERSO_FIELDS_SEARCH_LIMIT', 20),
+
+        // Image sizes attribute used by field images in themes and the API.
+        'image_sizes' => env('VERSO_FIELDS_IMAGE_SIZES', '(min-width: 1024px) 960px, 100vw'),
+
+        // PHP date formats used when @field prints a date or a date time.
+        'date_format' => env('VERSO_FIELDS_DATE_FORMAT', 'j F Y'),
+        'date_time_format' => env('VERSO_FIELDS_DATE_TIME_FORMAT', 'j F Y, H:i'),
+    ],
+
     'export' => [
         // Default folder for "php artisan verso:export".
         'path' => env('VERSO_EXPORT_PATH', 'storage/app/static'),
