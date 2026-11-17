@@ -1,0 +1,67 @@
+{
+    "name": "Ashgrove",
+    "slug": "ashgrove",
+    "version": "1.0.0",
+    "description": "An editorial blog theme: a large lead story, a calm grid of recent posts, a table of contents, author boxes and related posts. Light and dark mode, self-hosted fonts, no build step.",
+    "author": "The Verso contributors",
+    "templates": {
+        "wide": {
+            "label": "Wide page",
+            "description": "No narrow text column. Good for galleries, tables and landing pages.",
+            "types": ["page"]
+        }
+    },
+    "settings": {
+        "accent_color": {
+            "type": "color",
+            "label": "Accent color",
+            "help": "Links, buttons and category names. Pick a dark color: it must stay readable on the light background.",
+            "default": "#2e5e4e",
+            "css": "--accent-light"
+        },
+        "heading_font": {
+            "type": "font",
+            "label": "Heading font",
+            "help": "Titles and headings.",
+            "default": "newsreader",
+            "options": ["newsreader", "instrument-sans", "charter", "georgia", "system"],
+            "css": "--font-heading"
+        },
+        "body_font": {
+            "type": "font",
+            "label": "Body font",
+            "help": "Articles and long text.",
+            "default": "newsreader",
+            "options": ["newsreader", "charter", "georgia", "instrument-sans", "system", "humanist"],
+            "css": "--font-body"
+        },
+        "logo": {
+            "type": "media",
+            "label": "Logo",
+            "help": "Shown instead of the site name in the header. The site name stays as hidden text."
+        },
+        "layout_width": {
+            "type": "size",
+            "label": "Layout width",
+            "help": "Widest size of the header, the post grid and the footer.",
+            "default": 76,
+            "min": 60,
+            "max": 96,
+            "unit": "rem",
+            "css": "--wide"
+        },
+        "show_author_box": {
+            "type": "toggle",
+            "label": "Show the author box",
+            "help": "A short bio and photo of the author under each post.",
+            "default": true
+        },
+        "footer_text": {
+            "type": "text",
+            "label": "Footer text",
+            "help": "A short line about the site, shown in the footer.",
+            "default": "",
+            "max_length": 240
+        }
+    }
+}
