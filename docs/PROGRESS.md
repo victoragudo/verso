@@ -214,6 +214,21 @@ A modular site editor, like full site editing, built on template parts, block pa
 
 Start after feat/blog-theme is merged (it adds template parts and patterns this builds on).
 
+### Site Editor phase 2: a full builder, no extra plugins needed
+
+Goal: nobody needs a page builder, header/footer builder, mega menu or popup plugin. Builds on the Site Editor (feat/site-editor).
+
+1. Universal block styles: spacing, size, flex/grid layout, typography, colors and gradients, background images with focal point and overlay, borders, radius, shadows, sticky position, z-index, visibility per device; every value responsive (base, tablet, mobile); rendered as scoped classes; copy and paste styles between blocks; style presets ("Card", "Hero") saved globally.
+2. Layout blocks: container/section with nesting, grid, columns, stack, spacer, divider shapes.
+3. Content and interactive blocks without plugins: tabs, accordion, toggle, slider/carousel, image comparison, lightbox gallery, video background, icon (bundled icon set), icon list, counter, progress bar, testimonial, pricing table, team member, timeline, call to action, alert, map (OpenStreetMap embed without tracking), countdown, social share, table of contents, modal/popup trigger. All accessible and built with Modern Web Guidance patterns, minimal JS loaded only when the block is on the page.
+4. Theme builder: edit full templates (single per type, archive, search, 404, page templates) with dynamic blocks (title, featured image, content, excerpt, date, author, terms, custom fields, reading time, breadcrumbs) and a query loop block (filters, order, pagination, layouts). Conditions to apply a template (by type, term, author, page).
+5. Header and footer builder: sticky and transparent headers, header on scroll changes, mega menus with blocks inside, mobile menu designer, multiple headers by condition.
+6. Popups and banners: modal, slide-in, top bar and cookie notice built with blocks; triggers (time, scroll, exit intent, click), frequency, conditions by page, device and role; no tracking by default.
+7. Reusable synced blocks and a design library: save any selection as a synced block or a pattern; import and export as JSON; theme and plugin patterns in one searchable library.
+8. Editor experience: undo/redo across the whole document, list view (outline tree with drag and drop), breadcrumb of the selected block, keyboard shortcuts, multi select, copy/paste blocks between pages, device preview with per-device editing, zoomed out view, revisions with visual diff.
+9. Performance and safety: generated CSS per page cached and invalidated with the usage index, no layout shift, no inline style injection, sanitized custom CSS for admins only, capabilities for who can edit templates, styles and custom CSS.
+10. Many tests (Pest, Vitest) and a Playwright review building a real landing page from scratch at 1440, 1024 and 390 px.
+
 ### Theme verification before install
 
 Upload a theme zip (already possible), then run a verification step with the same engine as plugins before the consent screen:
