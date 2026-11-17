@@ -282,3 +282,9 @@ Upload a theme zip (already possible), then run a verification step with the sam
 Phase 4 is merged, so this can start. For each pattern, search and retrieve the guide with `npx -y modern-web-guidance@latest` and apply it:
 popover and dialog (the hand-written Popover could use the native popover API and anchor positioning, with the guide fallback), date and time picker, searchable select (customizable select), dark mode (color-scheme, light-dark()), data tables, forms and validation, view transitions and entry/exit animations in the default theme, image loading and Core Web Vitals (LCP, CLS, INP), HTML sanitization, accessibility. Then run legacy-scan on resources, themes and plugins.
 
+
+### Admin configuration (feat/admin-config)
+
+Done: inventory of every operational parameter with classes (a) to (e) and the PHP and web server limit study in `docs/CONFIGURATION.md`; configuration registry and boot overlay (env priority, config:cache safe, invalid values reported); System settings page (groups, plugin groups, search, units, reset, changed filter, effective upload limits, PHP limit snippets and a consented Apply to `.user.ini` or `.htaccess`, audit log); Server health page (PHP, extensions, ini scopes, folders, modes, risky states, dry run and safe fixes); runtime memory and time raise in imports, image work, updates and exports; `manage_system` capability.
+
+Ideas for later: show the effective upload limit on the media, import and extension upload screens; a `verso:system` command to read and set registry values from the shell; an HTTP self check that `.env` and `storage` return 403 or 404.
