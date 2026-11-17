@@ -8,6 +8,7 @@ use App\Verso\Editor\Styles\BlockStyleCompiler;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Editor\Support\HtmlSanitizer;
 use App\Verso\Editor\Support\UrlSanitizer;
+use Closure;
 
 // Turns entry blocks into safe HTML using the renderers in the block registry.
 class BlockRenderer
@@ -34,12 +35,19 @@ class BlockRenderer
      */
     public function render(array $blocks): string
     {
+        return $this->withStyles(fn (): string => $this->renderList($blocks, 0));
+    }
+
+    // Runs a render (also one that calls renderBlock() block by block, like entry content)
+    // and puts the CSS of its styled blocks in front, once.
+    public function withStyles(Closure $render): string
+    {
         if ($this->rendering++ === 0) {
             $this->collected = [];
         }
 
         try {
-            $html = $this->renderList($blocks, 0);
+            $html = $render();
         } finally {
             $this->rendering--;
         }

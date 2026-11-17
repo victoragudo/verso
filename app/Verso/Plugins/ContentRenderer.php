@@ -24,7 +24,7 @@ class ContentRenderer
     public function render(Entry $entry): string
     {
         $blocks = $entry->blocks ?? [];
-        $render = function () use ($blocks, $entry): string {
+        $render = fn (): string => $this->blocks->withStyles(function () use ($blocks, $entry): string {
             $html = '';
 
             foreach ($blocks as $block) {
@@ -32,7 +32,7 @@ class ContentRenderer
             }
 
             return $html;
-        };
+        });
 
         $html = $this->cache !== null && ! $this->hasPluginBlocks($blocks) && ! $this->hasShortcodes($blocks)
             ? $this->cache->remember($entry, $render)

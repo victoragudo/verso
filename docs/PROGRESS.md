@@ -240,7 +240,7 @@ Done on the branch, one commit per step:
 7. Custom CSS and JavaScript site wide (Settings, Custom code) and per page (dialog in the entry editor), admins only, CSS cleaned, JavaScript served as an external file.
 8. docs/EXTENDING.md documents every registry with its contract version; `plugins/builder-example` adds a block, a style property, an inspector panel and a drop rule.
 
-Upgrade checklist: run `php artisan migrate` for `2026_11_18_100000_create_custom_code_table`. New env keys are in `.env.example` (`VERSO_BUILDER_*`, `VERSO_CUSTOM_*`).
+Upgrade checklist: run `php artisan migrate` for `2026_11_18_100000_create_custom_code_table`. New env keys are in `.env.example` (`VERSO_BUILDER_*`, `VERSO_CUSTOM_*`). Entry pages now print the styles of styled blocks; the block cache key carries `BlockOutputCache::FORMAT`, so cached entry HTML from before the upgrade is not reused.
 
 Still open for part 2: a live styled preview in the canvas (styles show on the site and in the Site Editor preview), template conditions in a registry, multi select, and the Easy mode spec.
 
