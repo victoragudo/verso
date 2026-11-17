@@ -12,6 +12,9 @@ use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Enums\Role;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Core\Support\OptionalRoles;
+use App\Verso\Easy\Sections\SectionContent;
+use App\Verso\Easy\Sections\SectionKit;
+use App\Verso\Easy\Sections\SectionTemplate;
 use App\Verso\Plugins\Filters\AdminEntryColumnsFilter;
 use App\Verso\Plugins\Filters\AdminEntryRowFilter;
 use App\Verso\Plugins\Filters\PrivatePathsFilter;
@@ -137,6 +140,21 @@ class ShopServiceProvider extends PluginServiceProvider
 
         $this->registerBlock($this->app->make(ProductBlock::class));
         $this->registerBlock($this->app->make(ProductGridBlock::class));
+        $this->registerSection(new SectionTemplate(
+            key: 'shop-products',
+            label: 'Products',
+            description: 'A grid of the newest products from your shop.',
+            builder: fn (SectionContent $content, SectionKit $kit): array => [$kit->section([
+                $kit->heading($content->heading),
+                $content->text !== '' ? $kit->paragraph($content->text) : null,
+                $kit->block(ProductGridBlock::NAME, ['limit' => 6, 'columns' => '3', 'sort' => 'newest', 'category' => ProductGridBlock::ALL_CATEGORIES]),
+            ], label: $content->heading)],
+            icon: 'shop',
+            category: 'sales',
+            keywords: ['products', 'shop', 'store', 'productos', 'tienda'],
+            plugin: 'shop',
+            defaults: new SectionContent(heading: 'Our products'),
+        ));
 
         // Price or stock changes reach the pages that embed the product, by slug or by id.
         Product::saved(fn (Product $product) => $this->app->make(EmbedInvalidator::class)->changed(

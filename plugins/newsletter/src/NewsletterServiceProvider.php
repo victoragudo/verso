@@ -3,6 +3,9 @@
 namespace Verso\Plugins\Newsletter;
 
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Easy\Sections\SectionContent;
+use App\Verso\Easy\Sections\SectionKit;
+use App\Verso\Easy\Sections\SectionTemplate;
 use App\Verso\Plugins\Filters\PrivatePathsFilter;
 use App\Verso\Plugins\PluginServiceProvider;
 use App\Verso\Shortcodes\Usage\EmbedInvalidator;
@@ -50,6 +53,21 @@ class NewsletterServiceProvider extends PluginServiceProvider
         }
 
         $this->registerBlock(new SignupBlock);
+        $this->registerSection(new SectionTemplate(
+            key: 'newsletter',
+            label: 'Newsletter signup',
+            description: 'A short line and a form to join your newsletter.',
+            builder: fn (SectionContent $content, SectionKit $kit): array => [$kit->section([
+                $kit->block(self::BLOCK, ['title' => $content->heading, 'text' => $content->text, 'button' => $content->extraText('button', 'Subscribe'), 'list' => SignupBlock::NO_LIST]),
+            ], ['color' => ['background' => SectionKit::COLOR_SURFACE], 'border' => ['radius' => SectionKit::RADIUS], 'spacing' => ['padding' => [
+                'left' => SectionKit::SPACE_LARGE, 'right' => SectionKit::SPACE_LARGE,
+            ]]], $content->heading)],
+            icon: 'newsletter',
+            category: 'action',
+            keywords: ['newsletter', 'email', 'subscribe', 'signup', 'boletín'],
+            plugin: 'newsletter',
+            defaults: new SectionContent(heading: 'Get the newsletter', text: 'News and offers once a month. Leave any time.'),
+        ));
 
         // A renamed list changes the signup forms that point to it.
         $listChanged = fn (MailingList $list) => $this->app->make(EmbedInvalidator::class)->changed(

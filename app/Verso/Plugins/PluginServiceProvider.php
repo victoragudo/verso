@@ -10,6 +10,10 @@ use App\Verso\Content\TaxonomyRegistry;
 use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Routing\AdminRoutes;
+use App\Verso\Easy\Sections\SectionLibrary;
+use App\Verso\Easy\Sections\SectionTemplate;
+use App\Verso\Easy\Starters\StarterSite;
+use App\Verso\Easy\Starters\StarterSiteRegistry;
 use App\Verso\Editor\BlockRegistry;
 use App\Verso\Fields\Definitions\FieldGroup;
 use App\Verso\Fields\FieldGroupRegistry;
@@ -89,6 +93,18 @@ abstract class PluginServiceProvider extends ServiceProvider
     {
         $this->app->make(PluginBlockRegistry::class)->register($block, $this->plugin->slug ?? '');
         $this->app->make(BlockRegistry::class)->register(new PluginBlockAdapter($block));
+    }
+
+    // Adds a ready section to the Easy mode section gallery. Set its plugin, so it only shows while this plugin is on.
+    protected function registerSection(SectionTemplate $section): void
+    {
+        $this->app->make(SectionLibrary::class)->register($section);
+    }
+
+    // Adds a starter site to the guided start ("What is your site for?").
+    protected function registerStarterSite(StarterSite $site): void
+    {
+        $this->app->make(StarterSiteRegistry::class)->register($site);
     }
 
     // Adds a box to the entry editor side panel. Its values are saved in the entry meta.
