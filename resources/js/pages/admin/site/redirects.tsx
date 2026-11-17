@@ -261,6 +261,7 @@ export default function RedirectsIndex({
                         columns={columns}
                         rowKey={(redirect) => redirect.id}
                         caption="Redirects"
+                        rowLabel={(redirect) => redirect.from_path}
                         rowActions={(redirect) => [
                             {
                                 label: 'Delete',

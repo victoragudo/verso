@@ -425,3 +425,63 @@ describe('DataTable selection', () => {
         expect(onChange).toHaveBeenLastCalledWith([]);
     });
 });
+
+describe('DataTable row labels', () => {
+    const editAction = (post: Post) => [
+        { label: 'Edit', href: `/admin/entries/post/${post.id}/edit` },
+    ];
+
+    it('names each row menu after its row in the table and on the cards', () => {
+        render(
+            <DataTable
+                rows={posts}
+                columns={columns}
+                rowKey={(p) => p.id}
+                rowActions={editAction}
+                rowLabel={(post) => post.title}
+            />,
+        );
+
+        expect(
+            screen.getAllByRole('button', {
+                name: 'Actions for Opening a second shop in Porto',
+            }),
+        ).toHaveLength(2);
+        expect(
+            screen.queryByRole('button', { name: 'Row actions' }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('gives every row menu a different name', () => {
+        const { container } = render(
+            <DataTable
+                rows={posts}
+                columns={columns}
+                rowKey={(p) => p.id}
+                rowActions={editAction}
+                rowLabel={(post) => post.title}
+            />,
+        );
+
+        const names = within(container.querySelector('table')!)
+            .getAllByRole('button')
+            .map((button) => button.getAttribute('aria-label'));
+
+        expect(new Set(names).size).toBe(posts.length);
+    });
+
+    it('keeps the generic name when no row label is given', () => {
+        render(
+            <DataTable
+                rows={posts}
+                columns={columns}
+                rowKey={(p) => p.id}
+                rowActions={editAction}
+            />,
+        );
+
+        expect(
+            screen.getAllByRole('button', { name: 'Row actions' }),
+        ).toHaveLength(6);
+    });
+});

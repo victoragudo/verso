@@ -204,6 +204,7 @@ export default function UsersIndex({
                 columns={columns}
                 rowKey={(user) => user.id}
                 caption="Users"
+                rowLabel={(user) => user.name}
                 rowActions={rowActions}
                 empty={
                     <EmptyState

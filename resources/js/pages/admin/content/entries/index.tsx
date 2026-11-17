@@ -229,6 +229,7 @@ export default function EntriesIndex({
                     onChange: setSelected,
                     label: (entry) => `Select ${entry.title || 'Untitled'}`,
                 }}
+                rowLabel={(entry) => entry.title || 'Untitled'}
                 rowActions={(entry) => rowActions(type, entry)}
                 empty={
                     <EmptyState

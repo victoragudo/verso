@@ -302,6 +302,7 @@ export default function MembersIndex({
                         columns={columns}
                         rowKey={(member) => member.id}
                         caption="Members"
+                        rowLabel={(member) => member.user.name}
                         rowActions={(member) => [
                             member.status === 'active'
                                 ? {

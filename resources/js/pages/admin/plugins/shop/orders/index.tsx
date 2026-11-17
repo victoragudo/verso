@@ -144,6 +144,7 @@ export default function ShopOrdersIndex({
                     columns={columns}
                     rowKey={(order) => order.id}
                     caption="Orders"
+                    rowLabel={(order) => `order ${order.number}`}
                     rowActions={(order) => [
                         { label: 'Open order', href: order.url },
                     ]}
