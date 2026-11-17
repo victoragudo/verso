@@ -28,20 +28,20 @@ class ColorSchemeToggleBlock extends SiteBlock
 
     public function label(): string
     {
-        return 'Dark mode switch';
+        return __('Dark mode switch');
     }
 
     public function description(): string
     {
-        return 'A button that switches the site between light and dark colors.';
+        return __('A button that switches the site between light and dark colors.');
     }
 
     public function fields(): array
     {
         return [
-            new BlockField('darkLabel', 'Text for switching to dark', BlockFieldType::Text, 'Switch to dark mode', max: 60),
-            new BlockField('lightLabel', 'Text for switching to light', BlockFieldType::Text, 'Switch to light mode', max: 60),
-            new BlockField('showText', 'Show the text next to the icon', BlockFieldType::Toggle, false, help: 'Without it, only screen readers read the text.'),
+            new BlockField('darkLabel', __('Text for switching to dark'), BlockFieldType::Text, 'Switch to dark mode', max: 60),
+            new BlockField('lightLabel', __('Text for switching to light'), BlockFieldType::Text, 'Switch to light mode', max: 60),
+            new BlockField('showText', __('Show the text next to the icon'), BlockFieldType::Toggle, false, help: __('Without it, only screen readers read the text.')),
         ];
     }
 

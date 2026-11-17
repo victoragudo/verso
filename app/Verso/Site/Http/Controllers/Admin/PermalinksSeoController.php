@@ -3,6 +3,7 @@
 namespace App\Verso\Site\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Verso\Content\Admin\ContentLabels;
 use App\Verso\Content\ContentType;
 use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Content\Models\Entry;
@@ -40,6 +41,7 @@ class PermalinksSeoController extends Controller
         protected SitemapSettings $sitemap,
         protected SeoSettings $seo,
         protected Settings $settings,
+        protected ContentLabels $labels,
     ) {}
 
     public function edit(SitemapBuilder $builder): Response
@@ -51,7 +53,7 @@ class PermalinksSeoController extends Controller
             'types' => array_values(array_map($this->typeData(...), $this->types->all())),
             'taxonomies' => array_values(array_map(fn (Taxonomy $taxonomy): array => [
                 'name' => $taxonomy->name,
-                'label' => $taxonomy->label,
+                'label' => $this->labels->taxonomyLabel($taxonomy),
                 'defaultBase' => trim($taxonomy->routeBase, '/'),
                 'sample' => 'travel',
             ], $this->taxonomies->all())),
@@ -79,17 +81,17 @@ class PermalinksSeoController extends Controller
     {
         $update->handle($request->values());
 
-        return $this->saved('URL structure saved. Old links redirect to the new ones.', 'permalinks');
+        return $this->saved(__('URL structure saved. Old links redirect to the new ones.'), 'permalinks');
     }
 
     public function updateSitemap(SitemapSettingsRequest $request): RedirectResponse
     {
-        return $this->save($request->settings(), 'Sitemap settings saved.', 'sitemap');
+        return $this->save($request->settings(), __('Sitemap settings saved.'), 'sitemap');
     }
 
     public function updateSearch(SearchEngineSettingsRequest $request): RedirectResponse
     {
-        return $this->save($request->settings(), 'Search engine settings saved.', 'search');
+        return $this->save($request->settings(), __('Search engine settings saved.'), 'search');
     }
 
     /** @param  array<string, mixed>  $values */
@@ -145,8 +147,8 @@ class PermalinksSeoController extends Controller
 
         return [
             'name' => $type->name,
-            'label' => $type->label,
-            'pluralLabel' => $type->pluralLabel,
+            'label' => $this->labels->typeLabel($type),
+            'pluralLabel' => $this->labels->typePluralLabel($type),
             'hierarchical' => $type->hierarchical,
             'hasArchive' => $type->hasArchive,
             'defaultStructure' => PermalinkSettings::defaultPattern($type),
@@ -200,9 +202,16 @@ class PermalinksSeoController extends Controller
             ->map(fn (Entry $entry): array => [
                 'value' => (string) $entry->id,
                 'label' => $entry->title,
-                'group' => $this->types->find($entry->type)->pluralLabel ?? $entry->type,
+                'group' => $this->groupLabel($entry->type),
             ])
             ->all());
+    }
+
+    protected function groupLabel(string $type): string
+    {
+        $contentType = $this->types->find($type);
+
+        return $contentType === null ? $type : $this->labels->typePluralLabel($contentType);
     }
 
     /** @return list<int> */

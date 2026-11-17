@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/verso/ui';
+import { t } from '@/lib/i18n';
 
 // The sticky row with the save button at the end of each settings form.
 export function SaveBar({
@@ -15,7 +16,7 @@ export function SaveBar({
         <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-3 rounded-lg border bg-card px-4 py-3 shadow-xs">
             {dirty && (
                 <StatusBadge tone="warning" className="me-auto">
-                    Unsaved changes
+                    {t('Unsaved changes')}
                 </StatusBadge>
             )}
             <Button

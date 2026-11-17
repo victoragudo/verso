@@ -21,6 +21,7 @@ import {
     SectionCard,
 } from '@/components/verso/ui';
 import type { DataTableColumn } from '@/components/verso/ui';
+import { formatNumber, msg, t } from '@/lib/i18n';
 import { destroy, index, store } from '@/routes/admin/site/redirects';
 import type { Paginated, RedirectRow } from '@/types';
 
@@ -35,14 +36,14 @@ type Props = {
 };
 
 const SORT_LABELS: Record<Sort, string> = {
-    recent: 'Newest first',
-    hits: 'Most hits',
-    path: 'Path A to Z',
+    recent: msg('Newest first'),
+    hits: msg('Most hits'),
+    path: msg('Path A to Z'),
 };
 
 const STATUS_LABELS: Record<number, string> = {
-    301: '301 Permanent',
-    302: '302 Temporary',
+    301: msg('301 Permanent'),
+    302: msg('302 Temporary'),
 };
 
 // Lists redirects with their hit counts, with a form to add one.
@@ -82,7 +83,13 @@ export default function RedirectsIndex({
     };
 
     const remove = (redirect: RedirectRow) => {
-        if (window.confirm(`Delete the redirect from ${redirect.from_path}?`)) {
+        if (
+            window.confirm(
+                t('Delete the redirect from {path}?', {
+                    path: redirect.from_path,
+                }),
+            )
+        ) {
             router.delete(destroy.url(redirect.id), { preserveScroll: true });
         }
     };
@@ -90,7 +97,7 @@ export default function RedirectsIndex({
     const columns: DataTableColumn<RedirectRow>[] = [
         {
             key: 'from',
-            header: 'From',
+            header: t('From'),
             primary: true,
             className: 'max-w-0 w-1/2',
             cell: (redirect) => (
@@ -101,7 +108,7 @@ export default function RedirectsIndex({
         },
         {
             key: 'to',
-            header: 'To',
+            header: t('To'),
             className: 'max-w-0 w-1/2',
             cell: (redirect) => (
                 <span className="flex min-w-0 items-center gap-1 font-mono text-xs">
@@ -112,43 +119,40 @@ export default function RedirectsIndex({
         },
         {
             key: 'type',
-            header: 'Type',
+            header: t('Type'),
             className: 'whitespace-nowrap text-muted-foreground',
             cell: (redirect) => redirect.status_code,
         },
         {
             key: 'hits',
-            header: 'Hits',
+            header: t('Hits'),
             className: 'whitespace-nowrap md:text-end',
-            cell: (redirect) => redirect.hits.toLocaleString(),
+            cell: (redirect) => formatNumber(redirect.hits),
         },
     ];
 
     return (
         <>
-            <Head title="Redirects" />
+            <Head title={t('Redirects')} />
             <PageHeader
                 icon="redirects"
-                title="Redirects"
-                description={
-                    <>
-                        Send visitors of old links to the right page.{' '}
-                        <span className="tabular-nums">
-                            {totalHits.toLocaleString()}
-                        </span>{' '}
-                        hits so far.
-                    </>
-                }
+                title={t('Redirects')}
+                description={t(
+                    'Send visitors of old links to the right page. {count, plural, one {# hit} other {# hits}} so far.',
+                    { count: totalHits },
+                )}
             />
 
             <div className="grid items-start gap-4 @3xl/page:grid-cols-[clamp(20rem,22cqi,28rem)_minmax(0,1fr)]">
                 <SectionCard
-                    title="Add redirect"
-                    description="Saving an existing path replaces its target."
+                    title={t('Add redirect')}
+                    description={t(
+                        'Saving an existing path replaces its target.',
+                    )}
                 >
                     <form onSubmit={submit} className="grid gap-4">
                         <div className="grid gap-2">
-                            <Label htmlFor="from_path">From path</Label>
+                            <Label htmlFor="from_path">{t('From path')}</Label>
                             <Input
                                 id="from_path"
                                 value={data.from_path}
@@ -161,20 +165,20 @@ export default function RedirectsIndex({
                             <InputError message={errors.from_path} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="to_path">To</Label>
+                            <Label htmlFor="to_path">{t('To')}</Label>
                             <Input
                                 id="to_path"
                                 value={data.to_path}
                                 onChange={(event) =>
                                     setData('to_path', event.target.value)
                                 }
-                                placeholder="/blog/new-post or https://"
+                                placeholder={t('/blog/new-post or https://')}
                                 required
                             />
                             <InputError message={errors.to_path} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="status_code">Type</Label>
+                            <Label htmlFor="status_code">{t('Type')}</Label>
                             <Select
                                 value={data.status_code}
                                 onValueChange={(value) =>
@@ -193,7 +197,9 @@ export default function RedirectsIndex({
                                             key={code}
                                             value={String(code)}
                                         >
-                                            {STATUS_LABELS[code] ?? code}
+                                            {STATUS_LABELS[code]
+                                                ? t(STATUS_LABELS[code])
+                                                : code}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
@@ -205,7 +211,7 @@ export default function RedirectsIndex({
                             disabled={processing}
                             className="min-h-10 md:min-h-9"
                         >
-                            Add redirect
+                            {t('Add redirect')}
                         </Button>
                     </form>
                 </SectionCard>
@@ -220,15 +226,15 @@ export default function RedirectsIndex({
                             role="search"
                             className="relative w-full sm:w-64"
                         >
-                            <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                            <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
                                 type="search"
                                 value={search}
                                 onChange={(event) =>
                                     setSearch(event.target.value)
                                 }
-                                placeholder="Search paths"
-                                aria-label="Search paths"
+                                placeholder={t('Search paths')}
+                                aria-label={t('Search paths')}
                                 className="ps-9"
                             />
                         </form>
@@ -239,8 +245,8 @@ export default function RedirectsIndex({
                             }
                         >
                             <SelectTrigger
-                                className="w-full sm:w-40"
-                                aria-label="Sort"
+                                className="w-full sm:w-auto sm:min-w-40"
+                                aria-label={t('Sort')}
                             >
                                 <SelectValue />
                             </SelectTrigger>
@@ -248,7 +254,7 @@ export default function RedirectsIndex({
                                 {(Object.keys(SORT_LABELS) as Sort[]).map(
                                     (sort) => (
                                         <SelectItem key={sort} value={sort}>
-                                            {SORT_LABELS[sort]}
+                                            {t(SORT_LABELS[sort])}
                                         </SelectItem>
                                     ),
                                 )}
@@ -260,11 +266,11 @@ export default function RedirectsIndex({
                         rows={redirects.data}
                         columns={columns}
                         rowKey={(redirect) => redirect.id}
-                        caption="Redirects"
+                        caption={t('Redirects')}
                         rowLabel={(redirect) => redirect.from_path}
                         rowActions={(redirect) => [
                             {
-                                label: 'Delete',
+                                label: t('Delete'),
                                 destructive: true,
                                 onSelect: () => remove(redirect),
                             },
@@ -274,13 +280,17 @@ export default function RedirectsIndex({
                                 icon="redirects"
                                 title={
                                     filters.search
-                                        ? `No redirects match “${filters.search}”.`
-                                        : 'No redirects yet.'
+                                        ? t('No redirects match “{search}”.', {
+                                              search: filters.search,
+                                          })
+                                        : t('No redirects yet.')
                                 }
                                 description={
                                     filters.search
                                         ? undefined
-                                        : 'Add one with the form to send an old link to a new page.'
+                                        : t(
+                                              'Add one with the form to send an old link to a new page.',
+                                          )
                                 }
                             />
                         }
@@ -293,5 +303,5 @@ export default function RedirectsIndex({
 }
 
 RedirectsIndex.layout = {
-    breadcrumbs: [{ title: 'Redirects', href: index() }],
+    breadcrumbs: [{ title: msg('Redirects'), href: index() }],
 };

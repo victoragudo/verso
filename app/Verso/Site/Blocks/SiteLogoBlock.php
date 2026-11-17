@@ -36,19 +36,19 @@ class SiteLogoBlock extends SiteBlock
 
     public function label(): string
     {
-        return 'Logo';
+        return __('Logo');
     }
 
     public function description(): string
     {
-        return 'Your logo, linked to the home page.';
+        return __('Your logo, linked to the home page.');
     }
 
     public function fields(): array
     {
         return [
             $this->heightField(),
-            new BlockField('linkHome', 'Link to the home page', BlockFieldType::Toggle, true),
+            new BlockField('linkHome', __('Link to the home page'), BlockFieldType::Toggle, true),
         ];
     }
 

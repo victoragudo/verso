@@ -25,18 +25,18 @@ class CopyrightBlock extends SiteBlock
 
     public function label(): string
     {
-        return 'Copyright';
+        return __('Copyright');
     }
 
     public function description(): string
     {
-        return 'A copyright line with the year always up to date.';
+        return __('A copyright line with the year always up to date.');
     }
 
     public function fields(): array
     {
         return [
-            new BlockField('text', 'Text', BlockFieldType::Text, self::DEFAULT_TEXT, help: '{year} shows the current year and {site} your site name.', max: 300),
+            new BlockField('text', __('Text'), BlockFieldType::Text, self::DEFAULT_TEXT, help: __('{year} shows the current year and {site} your site name.'), max: 300),
         ];
     }
 

@@ -49,7 +49,7 @@ class SettingsController extends Controller
     {
         $settings->handle($request->settings());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Settings saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Settings saved.')]);
 
         return to_route('admin.site.settings.edit');
     }

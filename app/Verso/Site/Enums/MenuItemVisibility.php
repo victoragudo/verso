@@ -12,9 +12,9 @@ enum MenuItemVisibility: string
     public function label(): string
     {
         return match ($this) {
-            self::Everyone => 'Everyone',
-            self::Members => 'Signed in members only',
-            self::Guests => 'Visitors who are not signed in',
+            self::Everyone => __('Everyone'),
+            self::Members => __('Signed in members only'),
+            self::Guests => __('Visitors who are not signed in'),
         };
     }
 

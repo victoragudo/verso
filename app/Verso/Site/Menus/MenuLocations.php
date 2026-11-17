@@ -2,6 +2,7 @@
 
 namespace App\Verso\Site\Menus;
 
+use App\Verso\I18n\Translate;
 use Closure;
 
 // The places where a theme can show a menu, like "primary" or "footer". Themes and plugins can add more.
@@ -68,10 +69,16 @@ class MenuLocations
     {
         $list = [];
 
-        foreach ($this->all() as $name => $label) {
+        foreach ($this->translated() as $name => $label) {
             $list[] = ['name' => $name, 'label' => $label];
         }
 
         return $list;
+    }
+
+    /** @return array<string, string> */
+    public function translated(): array
+    {
+        return array_map(fn (string $label): string => Translate::text($label), $this->all());
     }
 }

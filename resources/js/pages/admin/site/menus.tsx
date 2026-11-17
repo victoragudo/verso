@@ -54,6 +54,7 @@ import {
     StatusBadge,
     SearchableSelect,
 } from '@/components/verso/ui';
+import { msg, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import {
     destroy,
@@ -109,9 +110,9 @@ const SEARCH_DELAY_MS = 250;
 const FILTER_FROM_ITEMS = 8;
 
 const TYPE_LABELS: Record<MenuItemType, string> = {
-    entry: 'Entry',
-    term: 'Term',
-    custom: 'Link',
+    entry: msg('Entry'),
+    term: msg('Term'),
+    custom: msg('Link'),
 };
 
 // Menu builder: pick a menu, add entries, terms and links, then nest and order them.
@@ -139,11 +140,11 @@ export default function MenusIndex({
 
     return (
         <>
-            <Head title="Menus" />
+            <Head title={t('Menus')} />
             <PageHeader
                 icon="menus"
-                title="Menus"
-                description="Build the navigation your theme shows."
+                title={t('Menus')}
+                description={t('Build the navigation your theme shows.')}
                 actions={
                     <>
                         {menus.length > 0 && menu && (
@@ -155,9 +156,9 @@ export default function MenusIndex({
                                     )
                                 }
                                 options={menuOptions}
-                                searchPlaceholder="Search menus"
-                                emptyText="No menu matches."
-                                aria-label="Menu to edit"
+                                searchPlaceholder={t('Search menus')}
+                                emptyText={t('No menu matches.')}
+                                aria-label={t('Menu to edit')}
                                 className="w-full sm:w-56"
                             />
                         )}
@@ -166,7 +167,7 @@ export default function MenusIndex({
                             className="min-h-10 md:min-h-9"
                         >
                             <Plus />
-                            New menu
+                            {t('New menu')}
                         </Button>
                     </>
                 }
@@ -186,15 +187,15 @@ export default function MenusIndex({
                 <SectionCard>
                     <EmptyState
                         icon="menus"
-                        title="No menus yet."
-                        description="Create one to start."
+                        title={t('No menus yet.')}
+                        description={t('Create one to start.')}
                         action={
                             <Button
                                 variant="outline"
                                 onClick={() => setCreating(true)}
                             >
                                 <Plus />
-                                New menu
+                                {t('New menu')}
                             </Button>
                         }
                     />
@@ -204,7 +205,7 @@ export default function MenusIndex({
             <Dialog open={creating} onOpenChange={setCreating}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>New menu</DialogTitle>
+                        <DialogTitle>{t('New menu')}</DialogTitle>
                     </DialogHeader>
                     <MenuSettingsForm
                         menu={null}
@@ -257,18 +258,18 @@ function MenuSettingsForm({
     return (
         <form onSubmit={submit} className="grid gap-4">
             <div className="grid gap-2">
-                <Label htmlFor={`${prefix}-name`}>Name</Label>
+                <Label htmlFor={`${prefix}-name`}>{t('Name')}</Label>
                 <Input
                     id={`${prefix}-name`}
                     value={data.name}
                     onChange={(event) => setData('name', event.target.value)}
-                    placeholder="Main navigation"
+                    placeholder={t('Main navigation')}
                     required
                 />
                 <InputError message={errors.name} />
             </div>
             <div className="grid gap-2">
-                <Label htmlFor={`${prefix}-location`}>Show in</Label>
+                <Label htmlFor={`${prefix}-location`}>{t('Show in')}</Label>
                 <Select
                     value={data.location}
                     onValueChange={(value) => setData('location', value)}
@@ -277,7 +278,9 @@ function MenuSettingsForm({
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value={NO_LOCATION}>Nowhere yet</SelectItem>
+                        <SelectItem value={NO_LOCATION}>
+                            {t('Nowhere yet')}
+                        </SelectItem>
                         {locations.map((location) => (
                             <SelectItem
                                 key={location.name}
@@ -295,7 +298,7 @@ function MenuSettingsForm({
                 disabled={processing}
                 className="min-h-10 md:min-h-9"
             >
-                {menu ? 'Save menu' : 'Create menu'}
+                {menu ? t('Save menu') : t('Create menu')}
             </Button>
         </form>
     );
@@ -341,7 +344,7 @@ function MenuBuilder({
             const next = moveBlock(items, from, to, maxDepth);
 
             if (next === items) {
-                setAnnouncement('That spot would make the menu too deep.');
+                setAnnouncement(t('That spot would make the menu too deep.'));
 
                 return;
             }
@@ -349,7 +352,16 @@ function MenuBuilder({
             const moved = items[from];
             change(next);
             setAnnouncement(
-                `Moved ${moved.label || moved.title} to position ${next.findIndex((item) => item.key === moved.key) + 1} of ${next.length}.`,
+                t(
+                    'Moved {name} to position {position, number} of {total, number}.',
+                    {
+                        name: moved.label || moved.title,
+                        position:
+                            next.findIndex((item) => item.key === moved.key) +
+                            1,
+                        total: next.length,
+                    },
+                ),
             );
         },
     });
@@ -381,7 +393,9 @@ function MenuBuilder({
     };
 
     const removeMenu = () => {
-        if (window.confirm(`Delete the menu "${menu.name}"?`)) {
+        if (
+            window.confirm(t('Delete the menu “{name}”?', { name: menu.name }))
+        ) {
             router.delete(destroy.url(menu.id));
         }
     };
@@ -391,13 +405,16 @@ function MenuBuilder({
             <div className="flex min-w-0 flex-col gap-4">
                 <SectionCard
                     icon="menus"
-                    title="Structure"
-                    description={`Drag the handles or use the arrows to order and nest items, up to ${maxDepth} levels.`}
+                    title={t('Structure')}
+                    description={t(
+                        'Drag the handles or use the arrows to order and nest items, up to {count, plural, one {# level} other {# levels}}.',
+                        { count: maxDepth },
+                    )}
                     actions={
                         <>
                             {dirty && (
                                 <StatusBadge tone="warning">
-                                    Unsaved changes
+                                    {t('Unsaved changes')}
                                 </StatusBadge>
                             )}
                             <Button
@@ -405,7 +422,7 @@ function MenuBuilder({
                                 disabled={saving}
                                 className="min-h-10 md:min-h-9"
                             >
-                                Save items
+                                {t('Save items')}
                             </Button>
                         </>
                     }
@@ -424,8 +441,10 @@ function MenuBuilder({
                     {items.length === 0 && (
                         <EmptyState
                             icon="menus"
-                            title="This menu is empty."
-                            description="Add entries, terms or links with the panels next to it."
+                            title={t('This menu is empty.')}
+                            description={t(
+                                'Add entries, terms or links with the panels next to it.',
+                            )}
                             className="py-8"
                         />
                     )}
@@ -496,8 +515,8 @@ function MenuBuilder({
 
                 <SectionCard
                     icon="settings"
-                    title="Menu settings"
-                    description="Name this menu and pick where it shows."
+                    title={t('Menu settings')}
+                    description={t('Name this menu and pick where it shows.')}
                     footer={
                         <Button
                             type="button"
@@ -507,7 +526,7 @@ function MenuBuilder({
                             onClick={removeMenu}
                         >
                             <Trash2 />
-                            Delete menu
+                            {t('Delete menu')}
                         </Button>
                     }
                 >
@@ -621,7 +640,7 @@ function SourcePicker({
                         setSearchError(
                             error instanceof Error
                                 ? error.message
-                                : 'Could not search this list.',
+                                : t('Could not search this list.'),
                         );
                     }
                 })
@@ -656,7 +675,7 @@ function SourcePicker({
         <SectionCard title={source.label} contentClassName="grid gap-3">
             {source.items.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                    Nothing published yet.
+                    {t('Nothing published yet.')}
                 </p>
             ) : (
                 <>
@@ -666,8 +685,12 @@ function SourcePicker({
                             type="search"
                             value={filter}
                             onChange={(event) => setFilter(event.target.value)}
-                            placeholder={`Search ${source.label.toLowerCase()}`}
-                            aria-label={`Search ${source.label.toLowerCase()}`}
+                            placeholder={t('Search {list}', {
+                                list: source.label.toLowerCase(),
+                            })}
+                            aria-label={t('Search {list}', {
+                                list: source.label.toLowerCase(),
+                            })}
                         />
                     )}
                     <div
@@ -701,14 +724,16 @@ function SourcePicker({
                             query !== '' &&
                             visible.length === 0 && (
                                 <p className="px-2 text-sm text-muted-foreground">
-                                    No matches.
+                                    {t('No matches.')}
                                 </p>
                             )}
                     </div>
                     {source.hasMore && query === '' && (
                         <p className="text-xs text-muted-foreground">
-                            Showing the first {source.items.length}. Search to
-                            find more.
+                            {t(
+                                'Showing the first {count, number}. Search to find more.',
+                                { count: source.items.length },
+                            )}
                         </p>
                     )}
                     <Button
@@ -722,8 +747,11 @@ function SourcePicker({
                             setPicked([]);
                         }}
                     >
-                        Add to menu
-                        {picked.length > 0 && ` (${picked.length})`}
+                        {picked.length > 0
+                            ? t('Add to menu ({count, number})', {
+                                  count: picked.length,
+                              })
+                            : t('Add to menu')}
                     </Button>
                 </>
             )}
@@ -753,19 +781,19 @@ function CustomLinkForm({
     };
 
     return (
-        <SectionCard title="Custom link">
+        <SectionCard title={t('Custom link')}>
             <form onSubmit={submit} className="grid gap-3">
                 <div className="grid gap-2">
-                    <Label htmlFor="custom-url">URL</Label>
+                    <Label htmlFor="custom-url">{t('URL')}</Label>
                     <Input
                         id="custom-url"
                         value={url}
                         onChange={(event) => setUrl(event.target.value)}
-                        placeholder="https:// or /contact"
+                        placeholder={t('https:// or /contact')}
                     />
                 </div>
                 <div className="grid gap-2">
-                    <Label htmlFor="custom-label">Link text</Label>
+                    <Label htmlFor="custom-label">{t('Link text')}</Label>
                     <Input
                         id="custom-label"
                         value={label}
@@ -778,7 +806,7 @@ function CustomLinkForm({
                     size="sm"
                     className="min-h-10 md:min-h-8"
                 >
-                    Add to menu
+                    {t('Add to menu')}
                 </Button>
             </form>
         </SectionCard>
@@ -838,8 +866,11 @@ function MenuItemRow({
                 <button
                     type="button"
                     data-drag-handle
-                    aria-label={`Drag ${name} to move it. The arrow buttons move it with the keyboard.`}
-                    title="Drag to move"
+                    aria-label={t(
+                        'Drag {name} to move it. The arrow buttons move it with the keyboard.',
+                        { name },
+                    )}
+                    title={t('Drag to move')}
                     className="flex size-10 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground select-none [-webkit-user-select:none] hover:bg-accent focus-visible:bg-accent focus-visible:outline-none active:cursor-grabbing md:size-8"
                     {...dragHandle}
                 >
@@ -849,33 +880,42 @@ function MenuItemRow({
                     {name}
                 </span>
                 {!item.visible && (
-                    <StatusBadge tone="warning">Hidden</StatusBadge>
+                    <StatusBadge tone="warning">{t('Hidden')}</StatusBadge>
                 )}
-                <Badge variant="secondary">{TYPE_LABELS[item.type]}</Badge>
+                <Badge variant="secondary">{t(TYPE_LABELS[item.type])}</Badge>
                 <div className="flex flex-wrap items-center">
-                    <IconButton label={`Move ${name} up`} onClick={onUp}>
+                    <IconButton
+                        label={t('Move {name} up', { name })}
+                        onClick={onUp}
+                    >
                         <ChevronUp />
                     </IconButton>
-                    <IconButton label={`Move ${name} down`} onClick={onDown}>
+                    <IconButton
+                        label={t('Move {name} down', { name })}
+                        onClick={onDown}
+                    >
                         <ChevronDown />
                     </IconButton>
                     <IconButton
-                        label={`Move ${name} out one level`}
+                        label={t('Move {name} out one level', { name })}
                         onClick={onOutdent}
                     >
                         <ChevronLeft />
                     </IconButton>
                     <IconButton
-                        label={`Nest ${name} under the item above`}
+                        label={t('Nest {name} under the item above', { name })}
                         onClick={onIndent}
                     >
                         <ChevronRight />
                     </IconButton>
-                    <IconButton label={`Edit ${name}`} onClick={onEdit}>
+                    <IconButton
+                        label={t('Edit {name}', { name })}
+                        onClick={onEdit}
+                    >
                         <Pencil />
                     </IconButton>
                     <IconButton
-                        label={`Remove ${name}`}
+                        label={t('Remove {name}', { name })}
                         onClick={onRemove}
                         className="text-destructive-foreground"
                     >
@@ -886,7 +926,9 @@ function MenuItemRow({
             {editing && (
                 <div className="grid gap-3 border-t p-3 sm:grid-cols-2">
                     <div className="grid gap-2">
-                        <Label htmlFor={`${item.key}-label`}>Link text</Label>
+                        <Label htmlFor={`${item.key}-label`}>
+                            {t('Link text')}
+                        </Label>
                         <Input
                             id={`${item.key}-label`}
                             value={item.label ?? ''}
@@ -900,7 +942,9 @@ function MenuItemRow({
                     </div>
                     {item.type === 'custom' && (
                         <div className="grid gap-2">
-                            <Label htmlFor={`${item.key}-url`}>URL</Label>
+                            <Label htmlFor={`${item.key}-url`}>
+                                {t('URL')}
+                            </Label>
                             <Input
                                 id={`${item.key}-url`}
                                 value={item.url ?? ''}
@@ -917,11 +961,11 @@ function MenuItemRow({
                                 onChange({ open_in_new_tab: checked === true })
                             }
                         />
-                        Open in a new tab
+                        {t('Open in a new tab')}
                     </label>
                     <div className="grid gap-2">
                         <Label htmlFor={`${item.key}-visibility`}>
-                            Who sees it
+                            {t('Who sees it')}
                         </Label>
                         <select
                             id={`${item.key}-visibility`}
@@ -949,15 +993,17 @@ function MenuItemRow({
                                     onChange({ mega: checked === true })
                                 }
                             />
-                            Show sub items as a wide panel (mega menu)
+                            {t('Show sub items as a wide panel (mega menu)')}
                         </label>
                     )}
                     <fieldset className="grid gap-2 sm:col-span-2">
                         <legend className="mb-1 text-sm font-medium">
-                            Link type for search engines
+                            {t('Link type for search engines')}
                         </legend>
                         <p className="text-xs text-muted-foreground">
-                            Mark paid or untrusted links. Most links need none.
+                            {t(
+                                'Mark paid or untrusted links. Most links need none.',
+                            )}
                         </p>
                         <div className="flex flex-wrap gap-x-4 gap-y-1">
                             {relWords.map((word) => (
@@ -1019,5 +1065,5 @@ function IconButton({
 }
 
 MenusIndex.layout = {
-    breadcrumbs: [{ title: 'Menus', href: index() }],
+    breadcrumbs: [{ title: msg('Menus'), href: index() }],
 };

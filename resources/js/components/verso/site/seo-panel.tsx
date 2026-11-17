@@ -20,6 +20,7 @@ import { SocialPreview } from '@/components/verso/seo/social-preview';
 import { SectionCard } from '@/components/verso/ui';
 import { analyze, DEFAULT_ANALYSIS_CONFIG } from '@/lib/seo-analysis';
 import type { AnalysisConfig, AnalysisResult } from '@/lib/seo-analysis';
+import { formatNumber, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { Block, EntrySeoFields } from '@/types';
 
@@ -149,7 +150,7 @@ export function SeoPanel({
     return (
         <SectionCard
             icon="seo"
-            title="SEO"
+            title={t('SEO')}
             contentClassName="grid grid-cols-[minmax(0,1fr)] gap-4"
             actions={
                 result && result.rating !== 'none' ? (
@@ -195,7 +196,7 @@ export function SeoPanel({
             </div>
 
             <div className="grid min-w-0 gap-2">
-                <Label htmlFor="seo-title">SEO title</Label>
+                <Label htmlFor="seo-title">{t('SEO title')}</Label>
                 <Input
                     id="seo-title"
                     value={value.title ?? ''}
@@ -209,7 +210,7 @@ export function SeoPanel({
             </div>
 
             <div className="grid min-w-0 gap-2">
-                <Label htmlFor="seo-description">Meta description</Label>
+                <Label htmlFor="seo-description">{t('Meta description')}</Label>
                 <Textarea
                     id="seo-description"
                     value={value.description ?? ''}
@@ -525,7 +526,7 @@ function Counter({ length, hint }: { length: number; hint: number }) {
                 length > hint ? 'text-warning-text' : 'text-muted-foreground',
             )}
         >
-            {length} / {hint}
+            {formatNumber(length)} / {formatNumber(hint)}
         </p>
     );
 }

@@ -9,7 +9,7 @@ use App\Verso\Plugins\Enums\BlockFieldType;
 class AnnouncementBarBlock extends SiteBlock
 {
     // Color choices the themes style.
-    public const TONES = ['accent' => 'Accent color', 'dark' => 'Dark', 'light' => 'Light'];
+    public const TONES = ['accent', 'dark', 'light'];
 
     public function name(): string
     {
@@ -18,22 +18,28 @@ class AnnouncementBarBlock extends SiteBlock
 
     public function label(): string
     {
-        return 'Announcement bar';
+        return __('Announcement bar');
     }
 
     public function description(): string
     {
-        return 'A short message across the top of the page.';
+        return __('A short message across the top of the page.');
     }
 
     public function fields(): array
     {
         return [
-            new BlockField('text', 'Message', BlockFieldType::Text, '', help: 'Keep it short, one line on phones.', required: true, max: 200),
-            new BlockField('linkLabel', 'Link text', BlockFieldType::Text, '', max: 60),
-            new BlockField('url', 'Link address', BlockFieldType::Url, ''),
-            new BlockField('tone', 'Color', BlockFieldType::Select, 'accent', self::TONES),
+            new BlockField('text', __('Message'), BlockFieldType::Text, '', help: __('Keep it short, one line on phones.'), required: true, max: 200),
+            new BlockField('linkLabel', __('Link text'), BlockFieldType::Text, '', max: 60),
+            new BlockField('url', __('Link address'), BlockFieldType::Url, ''),
+            new BlockField('tone', __('Color'), BlockFieldType::Select, 'accent', $this->toneOptions()),
         ];
+    }
+
+    /** @return array<string, string> */
+    protected function toneOptions(): array
+    {
+        return ['accent' => __('Accent color'), 'dark' => __('Dark'), 'light' => __('Light')];
     }
 
     protected function html(array $attrs): string
@@ -44,7 +50,7 @@ class AnnouncementBarBlock extends SiteBlock
             return '';
         }
 
-        $tone = array_key_exists($this->text($attrs, 'tone'), self::TONES) ? $this->text($attrs, 'tone') : 'accent';
+        $tone = in_array($this->text($attrs, 'tone'), self::TONES, true) ? $this->text($attrs, 'tone') : 'accent';
         $url = $this->url($this->text($attrs, 'url'));
         $label = $this->text($attrs, 'linkLabel');
         $link = $url !== null && $label !== '' ? ' '.$this->link($url, $label) : '';

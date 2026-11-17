@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Field, ToggleRow } from '@/components/verso/site/settings-fields';
 import { SearchableSelect, SectionCard } from '@/components/verso/ui';
+import { t, Trans } from '@/lib/i18n';
 import { search } from '@/routes/admin/site/permalinks';
 import type { SearchEngineSettings } from '@/types';
 import { MediaField } from './media-field';
@@ -103,31 +104,40 @@ export function SearchEnginesForm({
         >
             <SectionCard
                 icon="shield"
-                title="Visibility"
+                title={t('Visibility')}
                 contentClassName="grid gap-4"
             >
                 <ToggleRow
                     checked={data.discourage}
                     onChange={(checked) => setData('discourage', checked)}
-                    label="Discourage search engines"
-                    hint="Adds noindex to every page and blocks all robots in robots.txt. Use it for a site that is not ready."
+                    label={t('Discourage search engines')}
+                    hint={t(
+                        'Adds noindex to every page and blocks all robots in robots.txt. Use it for a site that is not ready.',
+                    )}
                 />
                 <Field
                     label="robots.txt"
                     id="robots_txt"
                     error={fieldErrors.robots_txt}
                     hint={
-                        <>
-                            The sitemap line is added for you. Live at{' '}
-                            <a
-                                href={robotsUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="break-all text-brand hover:underline"
-                            >
-                                {robotsUrl}
-                            </a>
-                        </>
+                        <Trans
+                            text={t(
+                                'The sitemap line is added for you. Live at <link>{url}</link>',
+                                { url: robotsUrl },
+                            )}
+                            components={{
+                                link: (text) => (
+                                    <a
+                                        href={robotsUrl}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="break-all text-brand hover:underline"
+                                    >
+                                        {text}
+                                    </a>
+                                ),
+                            }}
+                        />
                     }
                 >
                     <Textarea
@@ -149,7 +159,7 @@ export function SearchEnginesForm({
                             className="min-h-10 md:min-h-8"
                             onClick={() => setData('robots_txt', robotsDefault)}
                         >
-                            Use safe default
+                            {t('Use safe default')}
                         </Button>
                     </div>
                 </Field>
@@ -157,15 +167,19 @@ export function SearchEnginesForm({
 
             <SectionCard
                 icon="seo"
-                title="Titles and defaults"
-                description="Used when an entry has no SEO title, description or share image of its own."
+                title={t('Titles and defaults')}
+                description={t(
+                    'Used when an entry has no SEO title, description or share image of its own.',
+                )}
                 contentClassName="grid gap-4 md:grid-cols-2"
             >
                 <Field
-                    label="Title format"
+                    label={t('Title format')}
                     id="title_format"
                     error={fieldErrors.title_format}
-                    hint={`Tokens: ${TITLE_TOKENS.join(', ')}`}
+                    hint={t('Tokens: {tokens}', {
+                        tokens: TITLE_TOKENS.join(', '),
+                    })}
                 >
                     <Input
                         id="title_format"
@@ -178,7 +192,7 @@ export function SearchEnginesForm({
                     />
                 </Field>
                 <Field
-                    label="Separator"
+                    label={t('Separator')}
                     id="title_separator"
                     error={fieldErrors.title_separator}
                 >
@@ -193,7 +207,7 @@ export function SearchEnginesForm({
                 </Field>
                 <div className="md:col-span-2">
                     <span className="text-xs font-medium text-muted-foreground">
-                        Example title
+                        {t('Example title')}
                     </span>
                     <output
                         aria-live="polite"
@@ -203,11 +217,12 @@ export function SearchEnginesForm({
                             data.title_format,
                             data.title_separator,
                             site,
+                            t('Winter Menu'),
                         )}
                     </output>
                 </div>
                 <Field
-                    label="Default meta description"
+                    label={t('Default meta description')}
                     id="default_description"
                     error={fieldErrors.default_description}
                     className="md:col-span-2"
@@ -223,29 +238,31 @@ export function SearchEnginesForm({
                     />
                 </Field>
                 <Field
-                    label="Default share image"
+                    label={t('Default share image')}
                     id="default_image"
                     error={fieldErrors.default_image}
-                    hint="Shown when a page is shared on social networks. 1200 × 630 pixels works best."
+                    hint={t(
+                        'Shown when a page is shared on social networks. 1200 × 630 pixels works best.',
+                    )}
                     className="md:col-span-2"
                 >
                     <MediaField
                         id="default_image"
                         value={data.default_image}
                         onChange={(media) => setData('default_image', media)}
-                        emptyText="No image yet"
+                        emptyText={t('No image yet')}
                     />
                 </Field>
             </SectionCard>
 
             <SectionCard
                 icon="site"
-                title="Who runs this site"
-                description="Shown to search engines as schema.org data."
+                title={t('Who runs this site')}
+                description={t('Shown to search engines as schema.org data.')}
                 contentClassName="grid gap-4 md:grid-cols-2"
             >
                 <Field
-                    label="Type"
+                    label={t('Type')}
                     id="schema_type"
                     error={fieldErrors.schema_type}
                 >
@@ -259,8 +276,8 @@ export function SearchEnginesForm({
                             )
                         }
                         options={[
-                            { value: 'organization', label: 'Organization' },
-                            { value: 'person', label: 'Person' },
+                            { value: 'organization', label: t('Organization') },
+                            { value: 'person', label: t('Person') },
                         ]}
                         className="w-full"
                     />
@@ -268,12 +285,12 @@ export function SearchEnginesForm({
                 <Field
                     label={
                         data.schema_type === 'person'
-                            ? 'Full name'
-                            : 'Organization name'
+                            ? t('Full name')
+                            : t('Organization name')
                     }
                     id="schema_name"
                     error={fieldErrors.schema_name}
-                    hint="Empty leaves this data out."
+                    hint={t('Empty leaves this data out.')}
                 >
                     <Input
                         id="schema_name"
@@ -290,7 +307,9 @@ export function SearchEnginesForm({
                     />
                 </Field>
                 <Field
-                    label={data.schema_type === 'person' ? 'Photo' : 'Logo'}
+                    label={
+                        data.schema_type === 'person' ? t('Photo') : t('Logo')
+                    }
                     id="schema_logo"
                     error={fieldErrors.schema_logo}
                     className="md:col-span-2"
@@ -299,14 +318,16 @@ export function SearchEnginesForm({
                         id="schema_logo"
                         value={data.schema_logo}
                         onChange={(media) => setData('schema_logo', media)}
-                        emptyText="No image yet"
+                        emptyText={t('No image yet')}
                     />
                 </Field>
                 <Field
-                    label="Profiles"
+                    label={t('Profiles')}
                     id="schema_same_as"
                     error={sameAsError}
-                    hint="One link per line, like your Instagram or LinkedIn page."
+                    hint={t(
+                        'One link per line, like your Instagram or LinkedIn page.',
+                    )}
                     className="md:col-span-2"
                 >
                     <Textarea
@@ -325,8 +346,10 @@ export function SearchEnginesForm({
 
             <SectionCard
                 icon="shield"
-                title="Verification"
-                description="Paste only the code from the content attribute of the meta tag."
+                title={t('Verification')}
+                description={t(
+                    'Paste only the code from the content attribute of the meta tag.',
+                )}
                 contentClassName="grid gap-4 md:grid-cols-2"
             >
                 <Field
@@ -366,7 +389,9 @@ export function SearchEnginesForm({
             <SectionCard
                 icon="updates"
                 title="IndexNow"
-                description="Tells Bing, Yandex and other engines about new posts right away."
+                description={t(
+                    'Tells Bing, Yandex and other engines about new posts right away.',
+                )}
                 contentClassName="grid gap-4"
             >
                 <ToggleRow
@@ -381,15 +406,17 @@ export function SearchEnginesForm({
                                     : current.indexnow_key,
                         }));
                     }}
-                    label="Ping IndexNow when an entry is published"
-                    hint="Sends only the address of the new page."
+                    label={t('Ping IndexNow when an entry is published')}
+                    hint={t('Sends only the address of the new page.')}
                 />
                 {data.indexnow_enabled && (
                     <Field
-                        label="Key"
+                        label={t('Key')}
                         id="indexnow_key"
                         error={fieldErrors.indexnow_key}
-                        hint={`Served at ${siteUrl.replace(/\/$/, '')}/${data.indexnow_key || 'key'}.txt`}
+                        hint={t('Served at {url}', {
+                            url: `${siteUrl.replace(/\/$/, '')}/${data.indexnow_key || 'key'}.txt`,
+                        })}
                     >
                         <div className="flex flex-wrap gap-2">
                             <Input
@@ -410,7 +437,7 @@ export function SearchEnginesForm({
                                     setData('indexnow_key', newIndexNowKey())
                                 }
                             >
-                                New key
+                                {t('New key')}
                             </Button>
                         </div>
                     </Field>
@@ -420,7 +447,7 @@ export function SearchEnginesForm({
             <SaveBar
                 dirty={form.isDirty}
                 processing={processing}
-                label="Save search engine settings"
+                label={t('Save search engine settings')}
             />
         </form>
     );

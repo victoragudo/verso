@@ -22,17 +22,17 @@ class SiteTitleBlock extends SiteBlock
 
     public function label(): string
     {
-        return 'Site name';
+        return __('Site name');
     }
 
     public function description(): string
     {
-        return 'The name of your site, from the settings.';
+        return __('The name of your site, from the settings.');
     }
 
     public function fields(): array
     {
-        return [new BlockField('linkHome', 'Link to the home page', BlockFieldType::Toggle, true)];
+        return [new BlockField('linkHome', __('Link to the home page'), BlockFieldType::Toggle, true)];
     }
 
     protected function html(array $attrs): string

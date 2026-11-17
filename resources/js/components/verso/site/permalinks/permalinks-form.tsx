@@ -8,6 +8,7 @@ import {
     SearchableSelect,
     SectionCard,
 } from '@/components/verso/ui';
+import { formatList, msg, t } from '@/lib/i18n';
 import {
     buildPermalink,
     patternProblem,
@@ -25,12 +26,12 @@ import { focusFirstError, SaveBar } from './save-bar';
 const CUSTOM = 'custom';
 
 const PRESET_LABELS: Record<string, string> = {
-    plain: 'Post name',
-    blog: 'Base and name',
-    month: 'Month and name',
-    day: 'Day and name',
-    category: 'Category and name',
-    numeric: 'Numeric',
+    plain: msg('Post name'),
+    blog: msg('Base and name'),
+    month: msg('Month and name'),
+    day: msg('Day and name'),
+    category: msg('Category and name'),
+    numeric: msg('Numeric'),
 };
 
 type Props = {
@@ -61,9 +62,9 @@ export function PermalinksForm({
         () => [
             ...Object.entries(presets).map(([key, pattern]) => ({
                 value: key,
-                label: `${PRESET_LABELS[key] ?? key}  ${pattern}`,
+                label: `${PRESET_LABELS[key] ? t(PRESET_LABELS[key]) : key}  ${pattern}`,
             })),
-            { value: CUSTOM, label: 'Custom structure' },
+            { value: CUSTOM, label: t('Custom structure') },
         ],
         [presets],
     );
@@ -104,12 +105,17 @@ export function PermalinksForm({
                         title={type.pluralLabel}
                         description={
                             type.hierarchical
-                                ? 'Nested entries put their parents in {slug}, like about/team.'
-                                : `How the address of one ${type.label.toLowerCase()} is built.`
+                                ? t(
+                                      'Nested entries put their parents in {token}, like about/team.',
+                                      { token: '{slug}' },
+                                  )
+                                : t('How the address of one {type} is built.', {
+                                      type: type.label.toLowerCase(),
+                                  })
                         }
                         contentClassName="grid gap-4 md:grid-cols-2"
                     >
-                        <Field label="Structure" id={`${id}-preset`}>
+                        <Field label={t('Structure')} id={`${id}-preset`}>
                             <SearchableSelect
                                 id={`${id}-preset`}
                                 value={presetFor(pattern, presets)}
@@ -118,13 +124,13 @@ export function PermalinksForm({
                                     setStructure(type.name, presets[key])
                                 }
                                 options={presetOptions}
-                                searchPlaceholder="Search structures"
-                                emptyText="No structure matches."
+                                searchPlaceholder={t('Search structures')}
+                                emptyText={t('No structure matches.')}
                                 className="w-full"
                             />
                         </Field>
                         <Field
-                            label="Pattern"
+                            label={t('Pattern')}
                             id={id}
                             error={
                                 fieldErrors[`structures.${type.name}`] ??
@@ -157,20 +163,23 @@ export function PermalinksForm({
                         </Field>
                         <Preview
                             className="md:col-span-2"
-                            label="Example"
+                            label={t('Example')}
                             url={`${origin}${buildPermalink(pattern, type.sample, data.trailing_slash)}`}
                         />
                         {type.hasArchive && (
                             <Field
-                                label="Archive base"
+                                label={t('Archive base')}
                                 id={`archive-${type.name}`}
                                 error={
                                     fieldErrors[`archive_bases.${type.name}`]
                                 }
                                 hint={
                                     archiveBase === ''
-                                        ? 'Empty turns the archive page off.'
-                                        : `The list of all ${type.pluralLabel.toLowerCase()}: ${origin}${withTrailingSlash(`/${archiveBase}`, data.trailing_slash)}`
+                                        ? t('Empty turns the archive page off.')
+                                        : t('The list of all {types}: {url}', {
+                                              types: type.pluralLabel.toLowerCase(),
+                                              url: `${origin}${withTrailingSlash(`/${archiveBase}`, data.trailing_slash)}`,
+                                          })
                                 }
                                 className="md:col-span-2"
                             >
@@ -192,8 +201,10 @@ export function PermalinksForm({
                         )}
                         {type.previous.length > 0 && (
                             <p className="text-xs text-muted-foreground md:col-span-2">
-                                Old links keep working. They are sent with a 301
-                                redirect from: {type.previous.join(', ')}
+                                {t(
+                                    'Old links keep working. They are sent with a 301 redirect from: {patterns}',
+                                    { patterns: formatList(type.previous) },
+                                )}
                             </p>
                         )}
                     </SectionCard>
@@ -202,8 +213,10 @@ export function PermalinksForm({
 
             <SectionCard
                 icon="categories"
-                title="Taxonomy bases"
-                description="The first part of the address of category and tag pages."
+                title={t('Taxonomy bases')}
+                description={t(
+                    'The first part of the address of category and tag pages.',
+                )}
                 contentClassName="grid gap-4 md:grid-cols-2"
             >
                 {taxonomies.map((taxonomy) => {
@@ -241,36 +254,42 @@ export function PermalinksForm({
 
             <SectionCard
                 icon="settings"
-                title="Options"
-                description="Small rules for every address on the site."
+                title={t('Options')}
+                description={t('Small rules for every address on the site.')}
                 contentClassName="grid gap-3"
             >
                 <ToggleRow
                     checked={data.trailing_slash}
                     onChange={(checked) => setData('trailing_slash', checked)}
-                    label="End addresses with a slash"
-                    hint="Links and canonical tags use /blog/my-post/ instead of /blog/my-post."
+                    label={t('End addresses with a slash')}
+                    hint={t(
+                        'Links and canonical tags use /blog/my-post/ instead of /blog/my-post.',
+                    )}
                 />
                 {data.trailing_slash && trailingSlashNotice && (
                     <NoticeBanner
                         tone="warning"
                         icon="warning"
-                        title="Your web server removes trailing slashes"
-                        description="public/.htaccess sends /blog/ to /blog. Remove the Redirect Trailing Slashes rule, or links will point to a redirect."
+                        title={t('Your web server removes trailing slashes')}
+                        description={t(
+                            'public/.htaccess sends /blog/ to /blog. Remove the Redirect Trailing Slashes rule, or links will point to a redirect.',
+                        )}
                     />
                 )}
                 <ToggleRow
                     checked={data.lowercase}
                     onChange={(checked) => setData('lowercase', checked)}
-                    label="Send mixed case addresses to lowercase"
-                    hint="/Blog/My-Post gets a 301 redirect to /blog/my-post."
+                    label={t('Send mixed case addresses to lowercase')}
+                    hint={t(
+                        '/Blog/My-Post gets a 301 redirect to /blog/my-post.',
+                    )}
                 />
             </SectionCard>
 
             <SaveBar
                 dirty={form.isDirty}
                 processing={processing}
-                label="Save URL structure"
+                label={t('Save URL structure')}
             />
         </form>
     );
@@ -286,7 +305,7 @@ function TokenList({
 }) {
     return (
         <span className="flex flex-wrap items-center gap-1.5">
-            <span>Add:</span>
+            <span>{t('Add:')}</span>
             {tokens.map((token) => (
                 <button
                     key={token}

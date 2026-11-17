@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { search } from '@/routes/admin/site/menus';
 import type { MenuItemType, MenuSourceItem } from '@/types';
 
@@ -26,7 +27,7 @@ export async function searchMenuSource(
     );
 
     if (!response.ok) {
-        throw new Error('Could not search this list.');
+        throw new Error(t('Could not search this list.'));
     }
 
     return (await response.json()) as MenuSearchResult;
