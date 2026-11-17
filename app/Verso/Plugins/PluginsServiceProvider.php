@@ -39,7 +39,12 @@ class PluginsServiceProvider extends ServiceProvider
         $this->app->register(ApiServiceProvider::class);
         $this->app->register(InstallServiceProvider::class);
 
-        $this->registerEnabledPlugins();
+        // Other providers (like the cache) must be registered before plugins read their settings.
+        if ($this->app->isBooted()) {
+            $this->registerEnabledPlugins();
+        } else {
+            $this->app->booting(fn () => $this->registerEnabledPlugins());
+        }
     }
 
     public function boot(): void
@@ -62,7 +67,7 @@ class PluginsServiceProvider extends ServiceProvider
     }
 
     // The settings table may not exist yet (fresh install), so a failure means "no plugins".
-    protected function registerEnabledPlugins(): void
+    public function registerEnabledPlugins(): void
     {
         try {
             $this->app->make(PluginManager::class)->registerEnabled();
