@@ -130,7 +130,7 @@ function CampaignEditor({
             <form
                 id={FORM_ID}
                 onSubmit={submit}
-                className="grid items-start gap-6 form-width @3xl/page:grid-cols-[minmax(0,1fr)_clamp(20rem,24cqi,30rem)]"
+                className="grid items-start gap-6 @3xl/page:grid-cols-[minmax(0,1fr)_clamp(20rem,24cqi,30rem)]"
             >
                 <SectionCard contentClassName="grid gap-5">
                     <div className="grid gap-2">

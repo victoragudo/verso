@@ -94,7 +94,7 @@ export default function ImportIndex({ imports, maxUploadKb }: Props) {
             >
                 <form
                     onSubmit={submit}
-                    className="flex flex-col gap-4 form-width sm:flex-row sm:items-start"
+                    className="flex flex-col gap-4 sm:flex-row sm:items-start"
                 >
                     <div className="grid min-w-0 flex-1 gap-2">
                         <Label htmlFor="file">Export file (.xml)</Label>

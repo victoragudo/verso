@@ -258,14 +258,6 @@
 }
 
 /*
- * Edit forms stop growing on very wide screens, so a row of fields stays
- * easy to scan. The fields inside still fill their cells.
- */
-@utility form-width {
-    max-inline-size: 128rem;
-}
-
-/*
  * Settings forms: section cards in two or three columns when the page is
  * wide. The last child (the save row) always takes the full width.
  */

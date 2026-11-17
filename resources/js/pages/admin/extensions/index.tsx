@@ -167,7 +167,7 @@ function UploadCard({
     };
 
     return (
-        <form onSubmit={submit} className="form-width">
+        <form onSubmit={submit}>
             <SectionCard
                 icon="importer"
                 title="Upload a zip file"

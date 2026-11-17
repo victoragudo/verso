@@ -158,7 +158,7 @@ export default function FormBuilder({
 
             <form
                 onSubmit={submit}
-                className="grid gap-6 form-width @3xl/page:grid-cols-[minmax(0,1fr)_clamp(20rem,24cqi,30rem)]"
+                className="grid gap-6 @3xl/page:grid-cols-[minmax(0,1fr)_clamp(20rem,24cqi,30rem)]"
             >
                 <div className="grid min-w-0 content-start gap-4">
                     <SectionCard title="Details">
