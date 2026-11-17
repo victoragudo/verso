@@ -2,7 +2,10 @@
 
 namespace App\Verso\Extensions;
 
+use App\Verso\Extensions\Packages\PackageExtractor;
+use App\Verso\Extensions\Packages\PackageInspector;
 use App\Verso\Extensions\Packages\PackageRules;
+use App\Verso\Extensions\Registry\RegistryClient;
 use App\Verso\Plugins\Actions\DisablePlugin;
 use App\Verso\Plugins\Actions\EnablePlugin;
 use App\Verso\Plugins\PluginManager;
@@ -20,8 +23,8 @@ class ExtensionsServiceProvider extends ServiceProvider
         $this->app->bind(PackageRules::class, fn (): PackageRules => PackageRules::fromConfig());
 
         $this->app->bind(ExtensionInstaller::class, fn (Application $app): ExtensionInstaller => new ExtensionInstaller(
-            inspector: $app->make(Packages\PackageInspector::class),
-            extractor: $app->make(Packages\PackageExtractor::class),
+            inspector: $app->make(PackageInspector::class),
+            extractor: $app->make(PackageExtractor::class),
             plugins: $app->make(PluginManager::class),
             themes: $app->make(ThemeManager::class),
             enablePlugin: $app->make(EnablePlugin::class),
@@ -31,6 +34,17 @@ class ExtensionsServiceProvider extends ServiceProvider
             storagePath: rtrim((string) config('verso.extensions.storage_path'), '/\\'),
             stagingTtlMinutes: max(1, (int) config('verso.extensions.staging_ttl_minutes')),
             backupsKept: max(0, (int) config('verso.extensions.backups_kept')),
+        ));
+
+        $this->app->bind(RegistryClient::class, fn (Application $app): RegistryClient => new RegistryClient(
+            cache: $app->make('cache')->store(),
+            files: $app->make(Filesystem::class),
+            url: trim((string) config('verso.extensions.registry.url')),
+            timeout: max(1, (int) config('verso.extensions.registry.timeout')),
+            cacheTtl: max(0, (int) config('verso.extensions.registry.cache_ttl')),
+            cacheKey: (string) config('verso.extensions.registry.cache_key'),
+            downloadSchemes: array_values(array_map(strval(...), (array) config('verso.extensions.registry.download_schemes'))),
+            maxDownloadBytes: max(1, (int) config('verso.extensions.max_upload_kb')) * 1024,
         ));
     }
 }
