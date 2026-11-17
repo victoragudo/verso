@@ -14,6 +14,7 @@ use App\Verso\Site\Parts\SiteCustomization;
 use App\Verso\Site\Parts\SitePartDefaults;
 use App\Verso\Site\Parts\SitePartStore;
 use App\Verso\Site\Parts\SiteTemplates;
+use App\Verso\Theme\Customizer\ThemeCustomizer;
 use App\Verso\Theme\Http\Controllers\HomeController;
 use App\Verso\Theme\Styles\GlobalStyles;
 use App\Verso\Theme\Templates\BlockPatterns;
@@ -205,8 +206,8 @@ class SiteEditorController extends Controller
     }
 
     // The home page with the saved drafts, for the preview frame.
-    // ?styles[header]=centered tries a style and ?tokens[color.accent]=%23123456 tries a color.
-    public function preview(Request $request, PartVariants $variants, GlobalStyles $globalStyles): SymfonyResponse
+    // ?styles[header]=centered tries a style, ?tokens[color.accent]=%23123456 tries a color and ?logo=12 tries a logo (0 for none).
+    public function preview(Request $request, PartVariants $variants, GlobalStyles $globalStyles, ThemeCustomizer $customizer): SymfonyResponse
     {
         Gate::authorize(Capability::ManageThemes->value);
 
@@ -220,7 +221,13 @@ class SiteEditorController extends Controller
             }
         }
 
-        $globalStyles->preview($this->themes->active(), (array) $request->query('tokens', []));
+        $theme = $this->themes->active();
+        $globalStyles->preview($theme, (array) $request->query('tokens', []));
+        $logoField = $customizer->logoField($theme);
+
+        if ($logoField !== null && $request->query->has('logo')) {
+            $customizer->previewValue($theme, $logoField, $request->integer('logo') ?: null);
+        }
 
         /** @var SymfonyResponse $response */
         $response = app()->call([app(HomeController::class), '__invoke']);

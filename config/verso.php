@@ -1126,6 +1126,16 @@ return [
             'default_zoom' => (int) env('VERSO_EASY_MAP_ZOOM', 15),
             'height' => (int) env('VERSO_EASY_MAP_HEIGHT', 360),
         ],
+
+        // "Make it yours": wait this long (milliseconds) after the last pick before the preview reloads.
+        'preview_delay' => (int) env('VERSO_EASY_PREVIEW_DELAY', 350),
+
+        // Logo colors: the logo is shrunk to this many pixels on its longest side before reading colors,
+        // and at most this many main colors are kept.
+        'palette' => [
+            'sample_size' => (int) env('VERSO_EASY_PALETTE_SAMPLE_SIZE', 96),
+            'max_colors' => (int) env('VERSO_EASY_PALETTE_MAX_COLORS', 6),
+        ],
     ],
 
 ];

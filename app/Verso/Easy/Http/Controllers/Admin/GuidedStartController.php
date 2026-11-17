@@ -5,6 +5,7 @@ namespace App\Verso\Easy\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Verso\Content\Models\Entry;
+use App\Verso\Core\Enums\Capability;
 use App\Verso\Easy\Actions\InstallStarterSite;
 use App\Verso\Easy\Http\Requests\InstallStarterRequest;
 use App\Verso\Easy\Starters\StarterSiteRegistry;
@@ -38,6 +39,6 @@ class GuidedStartController extends Controller
         $report = $install->handle($user, (string) $request->validated('starter'));
         Inertia::flash('toast', ['type' => 'success', 'message' => $report->message()]);
 
-        return to_route('admin.dashboard');
+        return to_route($user->can(Capability::ManageThemes->value) ? 'admin.easy.style' : 'admin.dashboard');
     }
 }

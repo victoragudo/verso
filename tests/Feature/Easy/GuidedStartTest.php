@@ -57,10 +57,10 @@ it('tells the page when the site already has pages and which starter was chosen'
         ->assertInertia(fn (Assert $page) => $page->where('hasPages', true)->where('current', 'portfolio'));
 });
 
-it('installs the chosen starter and opens the dashboard with a message', function () {
+it('installs the chosen starter and opens "Make it yours" with a message', function () {
     $this->actingAs($this->admin)
         ->post(route('admin.easy.start.store'), ['starter' => 'restaurant'])
-        ->assertRedirect(route('admin.dashboard'))
+        ->assertRedirect(route('admin.easy.style'))
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Your site is ready: 4 pages from the "Restaurant or cafe" starter.']);
 
     expect(Entry::query()->ofType('page')->pluck('slug')->all())->toContain('home', 'menu', 'about', 'visit-us')

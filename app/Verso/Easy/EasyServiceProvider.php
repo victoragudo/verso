@@ -29,7 +29,7 @@ use App\Verso\Plugins\PluginManager;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
-// Boots Easy mode: ready sections, starter sites, the map block and the guided start.
+// Boots Easy mode: ready sections, starter sites, style presets, font pairs, the map block, the guided start and "Make it yours".
 class EasyServiceProvider extends ServiceProvider
 {
     public function register(): void
@@ -88,6 +88,16 @@ class EasyServiceProvider extends ServiceProvider
                 group: NavGroup::Design,
                 keywords: ['starter site', 'ready made site', 'template', 'wizard', 'setup', 'plantilla', 'asistente'],
             ));
+            AdminNav::add(new NavItem(
+                key: 'easy-style',
+                label: 'Make it yours',
+                route: 'admin.easy.style',
+                icon: 'palette',
+                order: 6,
+                capability: Capability::ManageThemes,
+                group: NavGroup::Design,
+                keywords: ['logo', 'colors', 'colours', 'palette', 'fonts', 'style', 'brand', 'look', 'colores', 'fuentes', 'estilo'],
+            ));
 
             $this->app->make(Dashboard::class)->addNotice(new DashboardNotice(
                 key: 'easy-start',
@@ -95,6 +105,14 @@ class EasyServiceProvider extends ServiceProvider
                 capability: Capability::ManageSettings,
                 order: 20,
                 icon: 'starter',
+            ));
+
+            $this->app->make(Dashboard::class)->addNotice(new DashboardNotice(
+                key: 'easy-style',
+                resolve: fn (User $user): ?array => $this->styleNotice(),
+                capability: Capability::ManageThemes,
+                order: 21,
+                icon: 'palette',
             ));
         });
     }
@@ -123,6 +141,28 @@ class EasyServiceProvider extends ServiceProvider
             'description' => 'Tell us what your site is for and get pages, menus and sample text in one click.',
             'href' => $href,
             'action' => 'Choose a site',
+            'tone' => 'info',
+        ];
+    }
+
+    /**
+     * The "Make it yours" notice: shown after a starter site is chosen, until the style is saved once.
+     *
+     * @return array{title: string, description: string, href: string, action: string, tone: string}|null
+     */
+    protected function styleNotice(): ?array
+    {
+        $state = $this->app->make(EasyState::class);
+
+        if (! $state->hasStarter() || $state->hasStyled()) {
+            return null;
+        }
+
+        return [
+            'title' => 'Make it yours',
+            'description' => 'Add your logo, take colors from it and pick fonts. You see the site change as you go.',
+            'href' => route('admin.easy.style', absolute: false),
+            'action' => 'Choose colors and fonts',
             'tone' => 'info',
         ];
     }

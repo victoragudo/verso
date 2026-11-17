@@ -102,11 +102,18 @@ class ThemeCustomizer
     // The media item chosen in the first media field (the logo), or null.
     public function logo(Theme $theme): ?Media
     {
-        $values = $this->values($theme);
+        $key = $this->logoField($theme);
+        $value = $key === null ? null : $this->values($theme)[$key];
 
+        return is_int($value) ? Media::query()->find($value) : null;
+    }
+
+    // Key of the first media field, which holds the logo, or null when the theme has none.
+    public function logoField(Theme $theme): ?string
+    {
         foreach ($this->schema($theme)->fields as $key => $field) {
-            if ($field->type === ThemeSettingType::Media && is_int($values[$key])) {
-                return Media::query()->find($values[$key]);
+            if ($field->type === ThemeSettingType::Media) {
+                return $key;
             }
         }
 
@@ -122,6 +129,12 @@ class ThemeCustomizer
     {
         $this->previewSlug = $theme->slug;
         $this->previewValues = array_filter($values, fn (mixed $value, mixed $key): bool => is_string($key), ARRAY_FILTER_USE_BOTH);
+    }
+
+    // Adds one draft value to the preview values of this request, like the logo picked in "Make it yours".
+    public function previewValue(Theme $theme, string $key, mixed $value): void
+    {
+        $this->usePreview($theme, [...($this->previewSlug === $theme->slug ? $this->previewValues : []), $key => $value]);
     }
 
     /**
