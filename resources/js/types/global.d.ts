@@ -14,6 +14,7 @@ declare module '@inertiajs/core' {
             name: string;
             siteName: string;
             siteTimezone: string;
+            versoVersion: string;
             auth: Auth;
             sidebarOpen: boolean;
             versoNav: VersoNavItem[];

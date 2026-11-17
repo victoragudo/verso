@@ -101,6 +101,7 @@
 
 :root {
     /* Light theme: zinc grays, white surfaces, one blue accent. */
+    color-scheme: light;
     --background: oklch(0.985 0 0);
     --foreground: oklch(0.21 0.006 285.885);
     --body: oklch(0.37 0.013 285.805);
@@ -151,6 +152,7 @@
 
 .dark {
     /* Dark theme: deep zinc, a lighter blue accent. */
+    color-scheme: dark;
     --background: oklch(0.141 0.005 285.823);
     --foreground: oklch(0.985 0 0);
     --body: oklch(0.871 0.006 286.286);
@@ -220,5 +222,52 @@
     input[type='number'],
     time {
         font-variant-numeric: tabular-nums;
+    }
+}
+
+/* A fine paper grid for the sign in brand panel, faded toward the edges. */
+.auth-paper {
+    background-image:
+        linear-gradient(
+            to right,
+            color-mix(in oklab, var(--foreground) 7%, transparent) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            to bottom,
+            color-mix(in oklab, var(--foreground) 7%, transparent) 1px,
+            transparent 1px
+        );
+    background-size: 24px 24px;
+    background-position: -1px -1px;
+    mask-image: radial-gradient(
+        ellipse 80% 70% at 30% 45%,
+        black 20%,
+        transparent 75%
+    );
+}
+
+/* The sign in card fades in once; it also rises when motion is allowed. */
+@keyframes auth-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes auth-rise-in {
+    from {
+        opacity: 0;
+        translate: 0 12px;
+        filter: blur(4px);
+    }
+}
+
+.auth-enter {
+    animation: auth-fade-in 300ms ease-out both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .auth-enter {
+        animation-name: auth-rise-in;
     }
 }
