@@ -325,6 +325,8 @@ return [
             // URL schemes allowed for package downloads.
             'download_schemes' => ['https'],
         ],
+        // Folder inside a plugin that holds its migrations. They run when the plugin is enabled.
+        'migrations' => env('VERSO_PLUGINS_MIGRATIONS', 'database/migrations'),
     ],
 
     'api' => [

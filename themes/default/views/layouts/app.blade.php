@@ -63,5 +63,6 @@
             @include('theme::partials.search-form', ['search' => '', 'inputId' => 'footer-search'])
         </div>
     </footer>
+    <x-verso-footer />
 </body>
 </html>
