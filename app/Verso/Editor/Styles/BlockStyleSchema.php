@@ -2,6 +2,9 @@
 
 namespace App\Verso\Editor\Styles;
 
+use App\Verso\Core\Css\CssValueParser;
+use App\Verso\Core\Css\CssValueRule;
+use App\Verso\Editor\Builder\StyleProperty;
 use App\Verso\Editor\Builder\StylePropertyRegistry;
 
 // The style options every block can carry in attrs.design ("style" is taken by the button look). Each option maps to one CSS property and one value kind.
@@ -17,7 +20,7 @@ class BlockStyleSchema
     // Screen sizes a responsive value can name. "base" is every screen.
     public const DEVICES = ['base', 'tablet', 'mobile'];
 
-    // Option path in attrs.style => [CSS property, value kind].
+    // Option path in attrs.design => [CSS property, value kind]. Size kinds get their value rule from CssValueRule::forProperty().
     public const OPTIONS = [
         'spacing.margin.top' => ['margin-top', 'length'],
         'spacing.margin.right' => ['margin-right', 'length'],
@@ -28,8 +31,11 @@ class BlockStyleSchema
         'spacing.padding.bottom' => ['padding-bottom', 'length'],
         'spacing.padding.left' => ['padding-left', 'length'],
         'size.width' => ['width', 'length'],
+        'size.minWidth' => ['min-width', 'length'],
         'size.maxWidth' => ['max-width', 'length'],
+        'size.height' => ['height', 'length'],
         'size.minHeight' => ['min-height', 'length'],
+        'size.maxHeight' => ['max-height', 'length'],
         'layout.display' => ['display', 'display'],
         'layout.direction' => ['flex-direction', 'direction'],
         'layout.wrap' => ['flex-wrap', 'wrap'],
@@ -40,7 +46,7 @@ class BlockStyleSchema
         'typography.fontFamily' => ['font-family', 'token'],
         'typography.fontSize' => ['font-size', 'length'],
         'typography.fontWeight' => ['font-weight', 'weight'],
-        'typography.lineHeight' => ['line-height', 'number'],
+        'typography.lineHeight' => ['line-height', 'length'],
         'typography.letterSpacing' => ['letter-spacing', 'length'],
         'typography.transform' => ['text-transform', 'transform'],
         'color.text' => ['color', 'color'],
@@ -54,6 +60,9 @@ class BlockStyleSchema
         'shadow' => ['box-shadow', 'token'],
         'position.sticky' => ['position', 'sticky'],
         'position.top' => ['top', 'length'],
+        'position.right' => ['right', 'length'],
+        'position.bottom' => ['bottom', 'length'],
+        'position.left' => ['left', 'length'],
         'visibility.hidden' => ['display', 'hidden'],
     ];
 
@@ -68,29 +77,34 @@ class BlockStyleSchema
         'borderStyle' => ['none' => 'none', 'solid' => 'solid', 'dashed' => 'dashed', 'dotted' => 'dotted'],
     ];
 
-    // A length like 1.5rem, 24px, 50%, 0 or auto, or a design token.
-    protected const LENGTH = '/^(0|auto|-?\d{1,4}(\.\d{1,3})?(px|rem|em|%|vw|vh|ch))$/';
-
     // A design token like "var:spacing.md" or "var:color.accent". It becomes var(--verso-spacing-md).
     protected const TOKEN = '/^var:([a-z][a-z0-9]*)\.([a-z0-9][a-z0-9-]{0,40})$/';
 
     // Value kinds that may use a design token.
-    protected const TOKEN_KINDS = ['length', 'color', 'overlay', 'number', 'token'];
+    protected const TOKEN_KINDS = ['length', 'angle', 'time', 'color', 'overlay', 'number', 'token'];
 
     // A hex color like #1f6f5c or #1f6f5c80.
     protected const HEX = '/^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i';
 
+    protected CssValueParser $values;
+
     // With a registry, the options come from it, so plugins can add their own. Without one, the core options are used.
-    public function __construct(protected ?StylePropertyRegistry $properties = null) {}
+    public function __construct(protected ?StylePropertyRegistry $properties = null)
+    {
+        $this->values = new CssValueParser;
+    }
 
     /**
-     * Every style option: path => [CSS property, value kind].
+     * Every style option: path => [CSS property, value kind, value rule of size kinds].
      *
-     * @return array<string, array{0: string, 1: string}>
+     * @return array<string, array{0: string, 1: string, 2: CssValueRule|null}>
      */
     public function options(): array
     {
-        return $this->properties?->options() ?? self::OPTIONS;
+        return $this->properties?->options() ?? array_map(
+            fn (array $option): array => [$option[0], $option[1], in_array($option[1], StyleProperty::VALUE_KINDS, true) ? CssValueRule::forProperty($option[0], $option[1]) : null],
+            self::OPTIONS,
+        );
     }
 
     /**
@@ -110,7 +124,7 @@ class BlockStyleSchema
             $errors[] = "{$path}: is not a style option.";
         }
 
-        foreach ($this->options() as $path => [, $kind]) {
+        foreach ($this->options() as $path => [, $kind, $rule]) {
             $value = data_get($style, $path);
 
             if ($value === null) {
@@ -124,7 +138,7 @@ class BlockStyleSchema
                     break;
                 }
 
-                if ($this->css($kind, $single) === null) {
+                if ($this->css($kind, $single, $rule) === null) {
                     $errors[] = "{$path}: the value is not allowed.";
 
                     break;
@@ -155,15 +169,15 @@ class BlockStyleSchema
         return $values;
     }
 
-    // The safe CSS value for a stored value, or null when it is not allowed.
-    public function css(string $kind, mixed $value): ?string
+    // The safe CSS value for a stored value, or null when it is not allowed. Size kinds use their value rule.
+    public function css(string $kind, mixed $value, ?CssValueRule $rule = null): ?string
     {
         if (in_array($kind, self::TOKEN_KINDS, true) && is_string($value) && preg_match(self::TOKEN, $value, $token) === 1) {
             return 'var(--verso-'.$token[1].'-'.$token[2].')';
         }
 
         return match ($kind) {
-            'length' => is_string($value) && preg_match(self::LENGTH, $value) === 1 ? $value : (is_int($value) && $value === 0 ? '0' : null),
+            'length', 'angle', 'time' => $this->values->normalize($value, $rule ?? CssValueRule::forProperty('', $kind)),
             'color' => is_string($value) && preg_match(self::HEX, $value) === 1 ? strtolower($value) : null,
             'overlay' => is_string($value) && preg_match(self::HEX, $value) === 1 ? strtolower($value) : null,
             'number' => is_int($value) || is_float($value) ? ($value > 0 && $value <= 4 ? (string) $value : null) : null,

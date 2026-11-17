@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\User;
+use App\Verso\Core\Css\CssUnits;
+use App\Verso\Core\Css\CssValueParser;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Builder\BlockCategory;
@@ -40,7 +42,7 @@ function themeLimits(array $editor): ThemeEditorLimits
     $themes = Mockery::mock(ThemeManager::class);
     $themes->shouldReceive('active')->andReturn(new Theme(slug: 'harbor', name: 'Harbor', path: '/themes/harbor', editor: $editor));
 
-    return new ThemeEditorLimits($themes);
+    return new ThemeEditorLimits($themes, new CssValueParser);
 }
 
 function validationError(array $blocks, ValidBlocks $rule): ?string
@@ -76,6 +78,7 @@ it('registers every core style option with a control', function () {
             'group' => 'spacing',
             'control' => 'length',
             'options' => [],
+            'value' => ['type' => 'length', 'units' => CssUnits::lengths(), 'keywords' => [], 'unitless' => false, 'negative' => false, 'custom' => true],
         ])
         ->and($properties->find('layout.justify')?->control)->toBe('select')
         ->and($properties->find('layout.justify')?->options())->toBe(['start', 'center', 'end', 'between', 'around', 'evenly'])
@@ -159,14 +162,16 @@ it('reads the theme editor limits and drops unsafe values', function () {
         'blocks' => ['paragraph', 'heading', '<b>'],
         'colors' => ['#1f6f5c', 'red;', '#fff'],
         'fonts' => ['body', 'heading'],
-        'spacing' => ['1rem', '2rem', 'calc(1px)'],
+        'spacing' => ['1rem', '2rem', 'clamp(1rem, 4cqi, 3rem)', 'url(x)', '-1rem', 'red'],
+        'units' => ['px', 'REM', '%', 'furlong', 'px'],
     ]);
 
     expect($limits->toArray())->toBe([
         'blocks' => ['paragraph', 'heading'],
         'colors' => ['#1f6f5c', '#fff'],
         'fonts' => ['body', 'heading'],
-        'spacing' => ['1rem', '2rem'],
+        'spacing' => ['1rem', '2rem', 'clamp(1rem, 4cqi, 3rem)'],
+        'units' => ['px', 'rem', '%'],
     ])
         ->and(themeLimits([])->blocks())->toBeNull();
 });
@@ -216,7 +221,7 @@ it('builds the editor manifest for a user and content type', function () {
             ['key' => 'mobile', 'maxWidth' => 640],
         ])
         ->and(array_column($manifest['categories'], 'key'))->toContain('layout')
-        ->and($manifest['limits'])->toHaveKeys(['colors', 'fonts', 'spacing']);
+        ->and($manifest['limits'])->toHaveKeys(['colors', 'fonts', 'spacing', 'units']);
 });
 
 it('lets a plugin add an editor feature', function () {

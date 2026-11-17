@@ -38,6 +38,9 @@ final readonly class CssValueRule
     /** @var list<string> */
     public array $units;
 
+    /** @var list<string> */
+    public array $keywords;
+
     /**
      * @param  list<string>|null  $units  allowed units, null for every unit of the type
      * @param  list<string>  $keywords  allowed keywords, from CssUnits::KEYWORDS
@@ -45,7 +48,7 @@ final readonly class CssValueRule
     public function __construct(
         public CssValueType $type = CssValueType::Length,
         ?array $units = null,
-        public array $keywords = [],
+        array $keywords = [],
         public bool $unitless = false,
         public bool $negative = true,
         public bool $custom = true,
@@ -62,6 +65,7 @@ final readonly class CssValueRule
         }
 
         $this->units = array_values(array_intersect($known, $units));
+        $this->keywords = array_values(array_intersect(CssUnits::KEYWORDS, $keywords));
     }
 
     // The rule of a style kind and CSS property, like line-height that also takes plain numbers.

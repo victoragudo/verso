@@ -37,7 +37,7 @@ export function canvasClass(id: string): string {
     return CANVAS_CLASS_PREFIX + id.replace(/[^a-zA-Z0-9_-]/g, '_');
 }
 
-// Option path => [CSS property, kind], from the style options the server sent.
+// Option path => [CSS property, kind, value rule], from the style options the server sent.
 export function styleOptionsFrom(
     properties: BuilderStyleProperty[],
 ): StyleOptions {
@@ -46,7 +46,11 @@ export function styleOptionsFrom(
             .filter((property) => property.css)
             .map((property) => [
                 property.path,
-                [property.css as string, property.kind] as const,
+                [
+                    property.css as string,
+                    property.kind,
+                    property.value ?? null,
+                ] as const,
             ]),
     );
 }

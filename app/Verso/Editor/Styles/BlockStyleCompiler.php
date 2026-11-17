@@ -86,7 +86,7 @@ class BlockStyleCompiler
             return $declarations;
         }
 
-        foreach ($this->schema->options() as $path => [$property, $kind]) {
+        foreach ($this->schema->options() as $path => [$property, $kind, $rule]) {
             $value = data_get($style, $path);
 
             if ($value === null) {
@@ -94,7 +94,7 @@ class BlockStyleCompiler
             }
 
             foreach ($this->schema->byDevice($value) as $device => $single) {
-                $css = $this->schema->css($kind, $single);
+                $css = $this->schema->css($kind, $single, $rule);
 
                 if ($device !== '' && $css !== null && $css !== '') {
                     $declarations[$device][] = $property.':'.($kind === 'overlay' ? 'inset 0 0 0 100vmax '.$css : $css);

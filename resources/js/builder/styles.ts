@@ -1,3 +1,5 @@
+import { cssValueRule, isValidCssValue } from '@/lib/css-value';
+import type { CssValueRule } from '@/lib/css-value';
 import type { Block } from '@/types';
 
 // Attr that holds the style options of a block (same as BlockStyleSchema::ATTR in PHP).
@@ -7,10 +9,28 @@ export type StyleValue = string | number | boolean;
 export type Design = Record<string, unknown>;
 
 // The same safe value checks as BlockStyleSchema in PHP, so the editor never saves a value the server refuses.
-const LENGTH = /^(0|auto|-?\d{1,4}(\.\d{1,3})?(px|rem|em|%|vw|vh|ch))$/;
 const TOKEN = /^var:([a-z][a-z0-9]*)\.([a-z0-9][a-z0-9-]{0,40})$/;
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
-const TOKEN_KINDS = ['length', 'color', 'overlay', 'number', 'token'];
+const TOKEN_KINDS = [
+    'length',
+    'angle',
+    'time',
+    'color',
+    'overlay',
+    'number',
+    'token',
+];
+
+// Kinds checked by a value rule: units, keywords and plain numbers (same as StyleProperty::VALUE_KINDS).
+export const VALUE_KINDS = ['length', 'angle', 'time'];
+
+// The value rule of a size kind. Without one from the server, any value of the kind is allowed.
+export function styleValueRule(
+    kind: string,
+    rule?: CssValueRule | null,
+): CssValueRule {
+    return rule ?? cssValueRule({ type: kind as CssValueRule['type'] });
+}
 
 // Fixed words of the keyword kinds: stored word => CSS word (same as BlockStyleSchema::KEYWORDS).
 export const STYLE_KEYWORD_CSS: Record<string, Record<string, string>> = {
@@ -59,7 +79,11 @@ export const STYLE_KEYWORDS: Record<string, string[]> = Object.fromEntries(
     ]),
 );
 
-export function isValidStyleValue(kind: string, value: unknown): boolean {
+export function isValidStyleValue(
+    kind: string,
+    value: unknown,
+    rule?: CssValueRule | null,
+): boolean {
     if (
         TOKEN_KINDS.includes(kind) &&
         typeof value === 'string' &&
@@ -70,9 +94,9 @@ export function isValidStyleValue(kind: string, value: unknown): boolean {
 
     switch (kind) {
         case 'length':
-            return (
-                (typeof value === 'string' && LENGTH.test(value)) || value === 0
-            );
+        case 'angle':
+        case 'time':
+            return isValidCssValue(value, styleValueRule(kind, rule));
         case 'color':
         case 'overlay':
             return typeof value === 'string' && HEX.test(value);
@@ -236,7 +260,7 @@ export function blockDesign(block: Block): Design {
 
 // The block with a new design. An empty design is removed from the attrs.
 export function withDesign(block: Block, design: Design): Block {
-    const attrs = { ...(block.attrs ?? {}) };
+    const attrs = { ...block.attrs };
 
     if (Object.keys(design).length === 0) {
         delete attrs[DESIGN_ATTR];

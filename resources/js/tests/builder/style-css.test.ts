@@ -87,6 +87,10 @@ describe('styleCssValue', () => {
         ['length', '1.5rem', '1.5rem'],
         ['length', 0, '0'],
         ['length', '12 apples', null],
+        ['length', 24, '24px'],
+        ['length', 'CLAMP(1rem,2vw,3rem)', 'clamp(1rem, 2vw, 3rem)'],
+        ['angle', '0.25TURN', '0.25turn'],
+        ['time', '150ms', '150ms'],
         ['color', '#1F6F5C', '#1f6f5c'],
         ['color', 'red', null],
         ['color', 'var:color.accent', 'var(--verso-color-accent)'],
@@ -97,6 +101,17 @@ describe('styleCssValue', () => {
         ['hidden', false, ''],
     ])('%s %j gives %j', (kind, value, expected) => {
         expect(styleCssValue(kind, value)).toBe(expected);
+    });
+});
+
+describe('styleCssValue with a value rule', () => {
+    it('applies the keywords and limits the server sent', () => {
+        const maxWidth = { keywords: ['none'], negative: false };
+
+        expect(styleCssValue('length', 'none', maxWidth)).toBe('none');
+        expect(styleCssValue('length', 'auto', maxWidth)).toBeNull();
+        expect(styleCssValue('length', '-2rem', maxWidth)).toBeNull();
+        expect(styleCssValue('length', '1.4', { unitless: true })).toBe('1.4');
     });
 });
 

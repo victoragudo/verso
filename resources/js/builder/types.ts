@@ -3,6 +3,7 @@ import type { ComponentType, ReactNode } from 'react';
 import type { BlockTypeDefinition } from '@/components/verso/editor/block-types';
 import type { BlockFieldProps } from '@/components/verso/editor/blocks/shared';
 import type { TextBlockProps } from '@/components/verso/editor/text-blocks';
+import type { CssValueRule } from '@/lib/css-value';
 import type { Block } from '@/types';
 
 // Version of the builder contract. It changes only when a change breaks plugins.
@@ -36,6 +37,8 @@ export type BuilderStyleProperty = {
     group: string;
     control: string;
     options: string[];
+    // Units, keywords and plain numbers a size kind (length, angle, time) accepts. Null for other kinds.
+    value?: CssValueRule | null;
     order?: number;
 };
 
@@ -162,5 +165,7 @@ export type EditorManifest = {
         colors: string[] | null;
         fonts: string[] | null;
         spacing: string[] | null;
+        // Units the theme allows in the unit picker, null for every unit.
+        units?: string[] | null;
     };
 };
