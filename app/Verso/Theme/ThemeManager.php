@@ -3,6 +3,7 @@
 namespace App\Verso\Theme;
 
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Core\Support\ManifestCache;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\View\FileViewFinder;
 use InvalidArgumentException;
@@ -31,6 +32,7 @@ class ThemeManager
         protected ViewFactory $views,
         protected string $basePath,
         protected string $fallbackSlug = 'default',
+        protected ?ManifestCache $manifests = null,
     ) {}
 
     /**
@@ -173,24 +175,47 @@ class ThemeManager
      */
     protected function discover(): array
     {
+        $directories = array_values(array_filter(
+            glob($this->basePath.'/*', GLOB_ONLYDIR) ?: [],
+            fn (string $directory): bool => preg_match(self::SLUG_PATTERN, basename($directory)) === 1,
+        ));
+
+        $files = array_map(fn (string $directory): string => $directory.'/theme.json', $directories);
+        $read = fn (): array => $this->readManifests($directories);
+        $manifests = $this->manifests?->remember('themes', $files, $read) ?? $read();
+
         $themes = [];
 
-        foreach (glob($this->basePath.'/*', GLOB_ONLYDIR) ?: [] as $directory) {
-            if (preg_match(self::SLUG_PATTERN, basename($directory)) !== 1) {
-                continue;
+        foreach ($manifests as $directory => $manifest) {
+            if (is_array($manifest)) {
+                $theme = Theme::fromManifest((string) $directory, $manifest);
+                $themes[$theme->slug] = $theme;
             }
-
-            try {
-                $theme = Theme::fromDirectory($directory);
-            } catch (InvalidArgumentException) {
-                continue;
-            }
-
-            $themes[$theme->slug] = $theme;
         }
 
         uasort($themes, fn (Theme $a, Theme $b): int => strcasecmp($a->name, $b->name));
 
         return $themes;
+    }
+
+    /**
+     * The theme.json of each folder, or null when it is missing or broken.
+     *
+     * @param  list<string>  $directories
+     * @return array<string, array<mixed>|null>
+     */
+    protected function readManifests(array $directories): array
+    {
+        $manifests = [];
+
+        foreach ($directories as $directory) {
+            try {
+                $manifests[$directory] = Theme::readManifest($directory);
+            } catch (InvalidArgumentException) {
+                $manifests[$directory] = null;
+            }
+        }
+
+        return $manifests;
     }
 }

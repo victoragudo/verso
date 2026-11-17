@@ -15,6 +15,7 @@ use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Models\Redirect;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Core\Support\ManifestCache;
 use App\Verso\Site\Models\Menu;
 use App\Verso\Site\Models\MenuItem;
 use App\Verso\Theme\Cache\PageCache;
@@ -53,6 +54,7 @@ class ThemeServiceProvider extends ServiceProvider
             views: $app->make('view'),
             basePath: base_path((string) config('verso.themes.path')),
             fallbackSlug: (string) config('verso.themes.fallback'),
+            manifests: $app->make(ManifestCache::class),
         ));
 
         $this->app->singleton(ThemeCustomizer::class, fn (Application $app): ThemeCustomizer => new ThemeCustomizer(

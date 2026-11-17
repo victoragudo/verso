@@ -467,6 +467,20 @@ return [
         'setting_text_max' => (int) env('VERSO_THEME_SETTING_TEXT_MAX', 500),
     ],
 
+    'manifest_cache' => [
+        // Keep theme and plugin manifests (and the plugin list from Composer) in the cache.
+        'enabled' => (bool) env('VERSO_MANIFEST_CACHE', true),
+
+        // Cache store for manifests. "file" is fast and needs no database query. Empty uses the default store.
+        'store' => env('VERSO_MANIFEST_CACHE_STORE', 'file'),
+
+        // Seconds to keep an entry. Changed files get a new key at once, so this only cleans up old entries.
+        'ttl' => (int) env('VERSO_MANIFEST_CACHE_TTL', 604800),
+
+        // Prefix of the manifest cache keys.
+        'prefix' => env('VERSO_MANIFEST_CACHE_PREFIX', 'verso.manifest'),
+    ],
+
     'page_cache' => [
         // Turn the full page cache for guests on or off.
         'enabled' => (bool) env('VERSO_PAGE_CACHE', true),

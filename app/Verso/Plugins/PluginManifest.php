@@ -36,6 +36,16 @@ final readonly class PluginManifest
     // Read and check the manifest file inside a plugin folder.
     public static function fromFile(string $file, bool $matchFolder = true): self
     {
+        return self::fromArray(self::decode($file), dirname($file), $matchFolder);
+    }
+
+    /**
+     * The decoded manifest file. Throws when it is missing, not JSON or not an object.
+     *
+     * @return array<mixed>
+     */
+    public static function decode(string $file): array
+    {
         if (! is_file($file)) {
             throw new InvalidManifest($file, ['The manifest file does not exist.']);
         }
@@ -50,7 +60,7 @@ final readonly class PluginManifest
             throw new InvalidManifest($file, ['The manifest must be a JSON object.']);
         }
 
-        return self::fromArray($data, dirname($file), $matchFolder);
+        return $data;
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Core\Support\ManifestCache;
 use App\Verso\Install\InstallServiceProvider;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Plugins\Console\MakeBlockCommand;
@@ -31,11 +32,12 @@ class PluginsServiceProvider extends ServiceProvider
         $this->app->singleton(FilterRegistry::class);
         $this->app->singleton(PluginBlockRegistry::class);
         $this->app->singleton(EntryPanelRegistry::class);
-        $this->app->singleton(PluginDiscovery::class, fn (): PluginDiscovery => new PluginDiscovery(
+        $this->app->singleton(PluginDiscovery::class, fn (Application $app): PluginDiscovery => new PluginDiscovery(
             paths: array_values(array_map(strval(...), (array) config('verso.plugins.paths'))),
             manifestName: (string) config('verso.plugins.manifest'),
             versoVersion: (string) config('verso.version'),
             composerInstalled: config('verso.plugins.composer_installed') !== null ? (string) config('verso.plugins.composer_installed') : null,
+            manifests: $app->make(ManifestCache::class),
         ));
         $this->app->singleton(PluginManager::class, fn (Application $app): PluginManager => new PluginManager(
             app: $app,
