@@ -8,9 +8,9 @@ use Verso\Plugins\Newsletter\Http\Controllers\PublicController;
 // Public newsletter routes: signup, double opt-in, unsubscribe and tracking.
 Route::middleware('web')->prefix('newsletter')->name('newsletter.')->group(function () {
     Route::post('subscribe', [PublicController::class, 'subscribe'])->middleware('throttle:newsletter-signup')->name('subscribe');
-    Route::get('confirm/{subscriber}', [PublicController::class, 'confirm'])->middleware('signed')->whereNumber('subscriber')->name('confirm');
+    Route::get('confirm/{subscriber}', [PublicController::class, 'confirm'])->middleware(['signed', 'verso.theme'])->whereNumber('subscriber')->name('confirm');
     Route::match(['get', 'post'], 'unsubscribe/{subscriber}', [PublicController::class, 'unsubscribe'])
-        ->middleware('signed')
+        ->middleware(['signed', 'verso.theme'])
         ->whereNumber('subscriber')
         ->withoutMiddleware([PreventRequestForgery::class, ValidateCsrfToken::class])
         ->name('unsubscribe');

@@ -29,6 +29,7 @@ class NewsletterServiceProvider extends PluginServiceProvider
     {
         $this->loadPluginMigrations();
         $this->loadPluginViews('newsletter');
+        $this->loadThemeViews();
         $this->loadAdminRoutes('routes/admin.php');
 
         RateLimiter::for('newsletter-signup', fn (Request $request): Limit => Limit::perMinute(max(1, (int) config('newsletter.signup_rate_limit')))->by((string) $request->ip()));

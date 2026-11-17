@@ -2,7 +2,7 @@
 
 namespace Verso\Plugins\Newsletter\Http\Controllers;
 
-use App\Verso\Core\Settings\Settings;
+use App\Verso\Theme\Support\ThemeResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -70,12 +70,11 @@ class PublicController
         return redirect()->away($target->url);
     }
 
+    // A short page in the active theme layout. It is never cached, because it belongs to one subscriber.
     protected function message(string $title, string $message): Response
     {
-        return response()->view('newsletter::message', [
-            'title' => $title,
-            'message' => $message,
-            'siteName' => (string) app(Settings::class)->get('site.name', config('app.name')),
-        ])->header('Cache-Control', 'no-store, private');
+        return app(ThemeResponse::class)
+            ->view('newsletter.message', ['title' => $title, 'message' => $message])
+            ->header('Cache-Control', 'no-store, private');
     }
 }

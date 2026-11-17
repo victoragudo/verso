@@ -168,6 +168,7 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 
 - Tables: `newsletter_lists`, `newsletter_subscribers` (status `pending`, `subscribed`, `unsubscribed`), `newsletter_list_subscriber`, `newsletter_campaigns` (status `draft`, `sending`, `sent`, `blocks` JSON), `newsletter_deliveries` (one row per campaign and subscriber, with a token for tracking) and `newsletter_links`.
 - Double opt-in: `Subscribe` stores the address as pending and mails a temporary signed link (`newsletter.confirm`, valid `newsletter.confirm_hours`). Every campaign has a signed unsubscribe link (`newsletter.unsubscribe`, GET or one-click POST) and `List-Unsubscribe` headers.
+- The confirm and unsubscribe result pages render the theme view `newsletter.message` (in the plugin `resources/views/theme`, so themes can override it) inside the active theme layout, with `noindex` and `Cache-Control: no-store, private`.
 - The `newsletter-signup` block posts to `newsletter.subscribe` (throttled, honeypot field). The answer is the same for new and known addresses.
 - Campaign HTML comes from the block renderer (`ContentRenderer::renderChildren`). `SendCampaign` creates the deliveries and queues `SendCampaignBatch` jobs: batch size and delay come from the newsletter settings (`newsletter.batch_size`, `newsletter.batch_delay`, config fallbacks).
 - Open and click tracking are off by default. When on, a 1x1 pixel (`newsletter.open`) and click links (`newsletter.click`, only to links saved for that campaign) are added per delivery. Test sends are never tracked.
