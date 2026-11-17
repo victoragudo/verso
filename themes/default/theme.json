@@ -52,6 +52,24 @@
                 "setting": "ui_font"
             }
         },
+        "spacing": {
+            "small": {
+                "label": "Small",
+                "default": "0.5rem"
+            },
+            "medium": {
+                "label": "Medium",
+                "default": "1rem"
+            },
+            "large": {
+                "label": "Large",
+                "default": "1.5rem"
+            },
+            "x-large": {
+                "label": "Extra large",
+                "default": "3rem"
+            }
+        },
         "radius": {
             "base": {
                 "label": "Corners",

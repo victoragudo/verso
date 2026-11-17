@@ -119,8 +119,7 @@ it('describes the signup block for the editor with the lists', function () {
     $this->actingAs(User::factory()->editor()->create())
         ->get(route('admin.entries.create', 'post'))
         ->assertInertia(fn ($page) => $page
-            ->where('pluginBlocks.0.name', 'newsletter-signup')
-            ->where('pluginBlocks.0.fields.3.options.1.value', 'weekly-digest')
+            ->where('pluginBlocks', fn ($blocks) => collect($blocks)->firstWhere('name', 'newsletter-signup')['fields'][3]['options'][1]['value'] === 'weekly-digest')
         );
 });
 

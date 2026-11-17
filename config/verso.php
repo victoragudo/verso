@@ -1098,4 +1098,34 @@ return [
         'plugins' => array_values(array_filter(explode(',', (string) env('VERSO_DEMO_PLUGINS', 'reading-time,forms')))),
     ],
 
+    'easy' => [
+        // Send a new admin to the guided start ("What is your site for?") right after the install.
+        'guided_start_after_install' => (bool) env('VERSO_EASY_GUIDED_START_AFTER_INSTALL', true),
+
+        // Folder on the media disk for the sample pictures of starter sites.
+        'media_folder' => env('VERSO_EASY_MEDIA_FOLDER', 'easy'),
+
+        // Size and JPEG quality of the sample pictures. Portraits are square.
+        'image_width' => (int) env('VERSO_EASY_IMAGE_WIDTH', 1200),
+        'image_height' => (int) env('VERSO_EASY_IMAGE_HEIGHT', 800),
+        'image_quality' => (int) env('VERSO_EASY_IMAGE_QUALITY', 80),
+        'portrait_size' => (int) env('VERSO_EASY_PORTRAIT_SIZE', 480),
+
+        // Page templates that give starter pages the full width, first match of the active theme wins.
+        'wide_templates' => array_values(array_filter(explode(',', (string) env('VERSO_EASY_WIDE_TEMPLATES', 'full-width,wide')))),
+
+        // Slug of the form the contact section shows when the Forms plugin is on.
+        'contact_form' => env('VERSO_EASY_CONTACT_FORM', 'contact'),
+
+        'map' => [
+            // OpenStreetMap page that shows a map in a frame, and the page linked under it.
+            'embed_url' => env('VERSO_EASY_MAP_EMBED_URL', 'https://www.openstreetmap.org/export/embed.html'),
+            'link_url' => env('VERSO_EASY_MAP_LINK_URL', 'https://www.openstreetmap.org/'),
+
+            // Zoom of a new map (1 shows the world, 19 one street) and height of the map frame in pixels.
+            'default_zoom' => (int) env('VERSO_EASY_MAP_ZOOM', 15),
+            'height' => (int) env('VERSO_EASY_MAP_HEIGHT', 360),
+        ],
+    ],
+
 ];
