@@ -81,10 +81,13 @@ php artisan test
 vendor/bin/pint --test
 vendor/bin/phpstan analyse --memory-limit=1G
 npm run types:check
+npm test
 npm run build
 ```
 
-All five must pass before a change is merged.
+All six must pass before a change is merged.
+
+`npm test` runs the admin JavaScript tests with Vitest and jsdom. They live in `resources/js/tests`, next to the code they cover by folder. Use `npm run test:coverage` for a coverage report in `coverage/`.
 
 ## Roadmap
 
