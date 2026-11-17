@@ -11,6 +11,7 @@ import {
 } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyConfirmationController';
 import PasskeyVerify from '@/components/passkey-verify';
 
+// Asks for the password again before a sensitive action.
 export default function ConfirmPassword() {
     return (
         <>
@@ -34,8 +35,9 @@ export default function ConfirmPassword() {
                             <PasswordInput
                                 id="password"
                                 name="password"
-                                placeholder="Password"
+                                required
                                 autoComplete="current-password"
+                                className="h-10"
                                 autoFocus
                             />
 
@@ -44,7 +46,7 @@ export default function ConfirmPassword() {
 
                         <div className="flex items-center">
                             <Button
-                                className="w-full"
+                                className="h-10 w-full md:h-10"
                                 disabled={processing}
                                 data-test="confirm-password-button"
                             >

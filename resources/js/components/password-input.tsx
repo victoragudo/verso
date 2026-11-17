@@ -1,34 +1,75 @@
-import { Eye, EyeOff } from 'lucide-react';
-import type { ComponentProps, Ref } from 'react';
-import { useState } from 'react';
+import { ArrowBigUp, Eye, EyeOff } from 'lucide-react';
+import type { ComponentProps, KeyboardEvent, Ref } from 'react';
+import { useId, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
+type Props = Omit<ComponentProps<'input'>, 'type'> & {
+    ref?: Ref<HTMLInputElement>;
+};
+
+// A password field with a show or hide button and a Caps Lock hint.
 export default function PasswordInput({
     className,
     ref,
+    id,
+    onKeyDown,
+    onKeyUp,
+    onBlur,
     ...props
-}: Omit<ComponentProps<'input'>, 'type'> & { ref?: Ref<HTMLInputElement> }) {
+}: Props) {
+    const generatedId = useId();
+    const inputId = id ?? generatedId;
     const [showPassword, setShowPassword] = useState(false);
+    const [capsLockOn, setCapsLockOn] = useState(false);
+
+    const readCapsLock = (event: KeyboardEvent<HTMLInputElement>) => {
+        setCapsLockOn(event.getModifierState?.('CapsLock') ?? false);
+    };
 
     return (
         <div className="relative">
             <Input
+                id={inputId}
                 type={showPassword ? 'text' : 'password'}
-                className={cn('pr-10', className)}
+                className={cn(capsLockOn ? 'pr-28' : 'pr-11', className)}
                 ref={ref}
+                onKeyDown={(event) => {
+                    readCapsLock(event);
+                    onKeyDown?.(event);
+                }}
+                onKeyUp={(event) => {
+                    readCapsLock(event);
+                    onKeyUp?.(event);
+                }}
+                onBlur={(event) => {
+                    setCapsLockOn(false);
+                    onBlur?.(event);
+                }}
                 {...props}
             />
+            <span
+                role="status"
+                className="pointer-events-none absolute inset-y-0 right-10 flex items-center"
+            >
+                {capsLockOn && (
+                    <span className="flex items-center gap-1 rounded-sm bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning-text">
+                        <ArrowBigUp aria-hidden="true" className="size-3.5" />
+                        Caps Lock is on
+                    </span>
+                )}
+            </span>
             <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-3 text-muted-foreground hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
+                aria-controls={inputId}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
             >
                 {showPassword ? (
-                    <EyeOff className="size-4" />
+                    <EyeOff aria-hidden="true" className="size-4" />
                 ) : (
-                    <Eye className="size-4" />
+                    <Eye aria-hidden="true" className="size-4" />
                 )}
             </button>
         </div>

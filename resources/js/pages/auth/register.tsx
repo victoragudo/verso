@@ -13,6 +13,7 @@ type Props = {
     passwordRules: string;
 };
 
+// The sign up form for a new account.
 export default function Register({ passwordRules }: Props) {
     return (
         <>
@@ -36,6 +37,7 @@ export default function Register({ passwordRules }: Props) {
                                     autoComplete="name"
                                     name="name"
                                     placeholder="Full name"
+                                    className="h-10"
                                 />
                                 <InputError
                                     message={errors.name}
@@ -49,9 +51,11 @@ export default function Register({ passwordRules }: Props) {
                                     id="email"
                                     type="email"
                                     required
-                                    autoComplete="email"
+                                    autoComplete="username"
+                                    spellCheck={false}
                                     name="email"
-                                    placeholder="email@example.com"
+                                    placeholder="you@example.com"
+                                    className="h-10"
                                 />
                                 <InputError message={errors.email} />
                             </div>
@@ -63,7 +67,7 @@ export default function Register({ passwordRules }: Props) {
                                     required
                                     autoComplete="new-password"
                                     name="password"
-                                    placeholder="Password"
+                                    className="h-10"
                                     passwordrules={passwordRules}
                                 />
                                 <InputError message={errors.password} />
@@ -78,7 +82,7 @@ export default function Register({ passwordRules }: Props) {
                                     required
                                     autoComplete="new-password"
                                     name="password_confirmation"
-                                    placeholder="Confirm password"
+                                    className="h-10"
                                     passwordrules={passwordRules}
                                 />
                                 <InputError
@@ -88,10 +92,11 @@ export default function Register({ passwordRules }: Props) {
 
                             <Button
                                 type="submit"
-                                className="mt-2 w-full"
+                                className="mt-2 h-10 w-full md:h-10"
+                                disabled={processing}
                                 data-test="register-user-button"
                             >
-                                {processing && <Spinner />}
+                                {processing && <Spinner aria-hidden="true" />}
                                 Create account
                             </Button>
                         </div>
