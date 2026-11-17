@@ -258,20 +258,23 @@
 }
 
 /*
- * Settings forms: section cards in two or three columns when the page is
- * wide. The last child (the save row) always takes the full width.
+ * Settings forms: section cards share each row and grow to fill it on wide
+ * screens. The last child (the save row) always takes the full width.
  */
 @utility section-grid {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 1rem;
-    align-items: start;
-    grid-template-columns: repeat(
-        auto-fit,
-        minmax(min(var(--grid-min, 32rem), 100%), 1fr)
-    );
+    align-items: flex-start;
+
+    /* Cards grow to share the whole row, so no empty columns stay on the right. */
+    & > * {
+        flex: 1 1 var(--grid-min, 32rem);
+        min-inline-size: min(var(--grid-min, 32rem), 100%);
+    }
 
     & > :last-child {
-        grid-column: 1 / -1;
+        flex-basis: 100%;
     }
 }
 
