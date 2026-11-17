@@ -39,6 +39,8 @@ enum Capability: string
     case ManagePermalinks = 'manage_permalinks';
     case ManageEditorSettings = 'manage_editor_settings';
     case ManageFields = 'manage_fields';
+    case ViewSeo = 'seo.view';
+    case ManageSeo = 'seo.manage';
 
     // A short name for people, like "Manage settings".
     public function label(): string
@@ -48,6 +50,8 @@ enum Capability: string
             self::ManageShop => 'Manage the shop',
             self::ViewAdminBar => 'See the admin bar on the site',
             self::ManageSystem => 'Manage system settings and server health',
+            self::ViewSeo => 'See the SEO overview and the 404 monitor',
+            self::ManageSeo => 'Fix SEO issues, check links and turn 404s into redirects',
             default => ucfirst(str_replace('_', ' ', $this->value)),
         };
     }

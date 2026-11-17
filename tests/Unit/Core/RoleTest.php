@@ -56,3 +56,11 @@ it('lets admins and editors use the AI assistant but nobody else', function (Rol
 it('maps the ai.use ability to its capability', function () {
     expect(Capability::fromAbility('ai.use'))->toBe(Capability::UseAi);
 });
+
+it('lets editors see and fix SEO issues, but not authors', function () {
+    expect(Role::Editor->has(Capability::ViewSeo))->toBeTrue()
+        ->and(Role::Editor->has(Capability::ManageSeo))->toBeTrue()
+        ->and(Role::Author->has(Capability::ViewSeo))->toBeFalse()
+        ->and(Capability::ViewSeo->value)->toBe('seo.view')
+        ->and(Capability::ManageSeo->label())->toBe('Fix SEO issues, check links and turn 404s into redirects');
+});

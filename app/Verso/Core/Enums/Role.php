@@ -30,6 +30,8 @@ enum Role: string
                 Capability::UseAi,
                 Capability::ReadPrivateEntries,
                 Capability::EditOthersMedia,
+                Capability::ViewSeo,
+                Capability::ManageSeo,
             ],
             self::Author => [
                 Capability::EditOwnEntries,
