@@ -5,6 +5,7 @@ use App\Verso\Access\Capabilities\CapabilityRegistry;
 use App\Verso\Access\Roles\Roles;
 use App\Verso\Plugins\Exceptions\InvalidManifest;
 use App\Verso\Plugins\PluginManifest;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\PluginFixtures;
 
 require_once __DIR__.'/Helpers.php';
@@ -90,7 +91,7 @@ it('lets every bundled plugin manifest pass the new checks', function () {
 });
 
 it('keeps changes to a plugin role hidden while the plugin is off', function () {
-    Illuminate\Support\Facades\DB::table('roles')->insert([
+    DB::table('roles')->insert([
         'slug' => 'event_host',
         'name' => 'Event host',
         'capabilities' => json_encode(['manage_menus']),

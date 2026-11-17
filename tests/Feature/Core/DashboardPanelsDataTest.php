@@ -1,9 +1,9 @@
 <?php
 
 use App\Models\User;
+use App\Verso\Access\Permissions\EntryPermissions;
 use App\Verso\Comments\Admin\PendingCommentsPanel;
 use App\Verso\Comments\Models\Comment;
-use App\Verso\Access\Permissions\EntryPermissions;
 use App\Verso\Content\Admin\RecentEntriesPanel;
 use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Content\Models\Entry;
