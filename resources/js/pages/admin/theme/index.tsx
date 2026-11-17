@@ -1,13 +1,16 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Check } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { RemoveExtensionDialog } from '@/components/verso/extensions/remove-extension-dialog';
+import type { RemovableExtension } from '@/components/verso/extensions/remove-extension-dialog';
 import {
     EmptyState,
     PageHeader,
     SectionCard,
     StatusBadge,
 } from '@/components/verso/ui';
-import { index as extensionsIndex, remove } from '@/routes/admin/extensions';
+import { index as extensionsIndex } from '@/routes/admin/extensions';
 import { activate, customize, index } from '@/routes/admin/themes';
 import { clear } from '@/routes/admin/themes/cache';
 import type { PageCacheInfo, ThemeInfo } from '@/types';
@@ -22,13 +25,10 @@ export default function ThemesIndex({ themes, pageCache }: Props) {
     const activateTheme = (theme: ThemeInfo) =>
         router.post(activate.url(theme.slug), {}, { preserveScroll: true });
 
-    const removeTheme = (theme: ThemeInfo) => {
-        if (window.confirm(`Remove ${theme.name}? Its files are deleted.`)) {
-            router.delete(remove.url({ kind: 'theme', slug: theme.slug }), {
-                preserveScroll: true,
-            });
-        }
-    };
+    const [removing, setRemoving] = useState<RemovableExtension | null>(null);
+
+    const removeTheme = (theme: ThemeInfo) =>
+        setRemoving({ kind: 'theme', slug: theme.slug, name: theme.name });
 
     const clearCache = () =>
         router.post(clear.url(), {}, { preserveScroll: true });
@@ -90,6 +90,11 @@ export default function ThemesIndex({ themes, pageCache }: Props) {
                     ))}
                 </div>
             )}
+
+            <RemoveExtensionDialog
+                extension={removing}
+                onClose={() => setRemoving(null)}
+            />
         </>
     );
 }

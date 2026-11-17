@@ -1,5 +1,8 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { RemoveExtensionDialog } from '@/components/verso/extensions/remove-extension-dialog';
+import type { RemovableExtension } from '@/components/verso/extensions/remove-extension-dialog';
 import {
     EmptyState,
     PageHeader,
@@ -7,7 +10,7 @@ import {
     StatusBadge,
 } from '@/components/verso/ui';
 import type { StatusTone } from '@/components/verso/ui';
-import { index as extensionsIndex, remove } from '@/routes/admin/extensions';
+import { index as extensionsIndex } from '@/routes/admin/extensions';
 import { disable, enable, index } from '@/routes/admin/plugins';
 import type { PluginInfo, PluginStatus } from '@/types';
 
@@ -36,17 +39,10 @@ export default function PluginsIndex({
         router.post(action.url(plugin.slug), {}, { preserveScroll: true });
     };
 
-    const removePlugin = (plugin: PluginInfo) => {
-        if (
-            window.confirm(
-                `Remove ${plugin.name}? It is disabled first, then its files are deleted.`,
-            )
-        ) {
-            router.delete(remove.url({ kind: 'plugin', slug: plugin.slug }), {
-                preserveScroll: true,
-            });
-        }
-    };
+    const [removing, setRemoving] = useState<RemovableExtension | null>(null);
+
+    const removePlugin = (plugin: PluginInfo) =>
+        setRemoving({ kind: 'plugin', slug: plugin.slug, name: plugin.name });
 
     return (
         <>
@@ -91,6 +87,11 @@ export default function PluginsIndex({
                     ))}
                 </div>
             )}
+
+            <RemoveExtensionDialog
+                extension={removing}
+                onClose={() => setRemoving(null)}
+            />
         </>
     );
 }

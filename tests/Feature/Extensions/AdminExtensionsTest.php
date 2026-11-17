@@ -148,7 +148,7 @@ it('removes a plugin and refuses to remove the active theme', function () {
         ->from(route('admin.plugins.index'))
         ->delete(route('admin.extensions.remove', ['plugin', 'tour-dates']))
         ->assertRedirect(route('admin.plugins.index'))
-        ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'The plugin "tour-dates" was removed.']);
+        ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'The plugin "tour-dates" was removed. Its data was kept.']);
 
     expect(File::exists($this->sandbox->pluginsPath().'/tour-dates'))->toBeFalse();
 
