@@ -9,7 +9,7 @@
             · <a href="{{ url('/feed') }}">RSS</a>
         </p>
         @if (($themeSettings['footer_text'] ?? '') !== '')
-            <p class="footer-text">{{ $themeSettings['footer_text'] }}</p>
+            <div class="footer-text">@shortcodes($themeSettings['footer_text'], 'footer')</div>
         @endif
         <x-verso-menu location="footer" label="Footer" class="footer-nav" />
         @include('theme::partials.search-form', ['search' => '', 'inputId' => 'footer-search'])

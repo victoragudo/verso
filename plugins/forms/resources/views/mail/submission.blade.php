@@ -8,7 +8,7 @@
 <body style="margin:0;padding:24px;background:#f4f4f5;font-family:system-ui,sans-serif;color:#3f3f46">
     <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e4e4e7;border-radius:8px;padding:24px">
         <p style="margin:0 0 16px;font-size:13px;color:#71717a">{{ $formTitle }}</p>
-        <div style="font-size:15px;line-height:1.6">@foreach (preg_split('/\R/', (string) $body) ?: [] as $line){{ $line }}<br>@endforeach</div>
+        <div style="font-size:15px;line-height:1.6">@foreach (preg_split('/\R/', (string) $body) ?: [] as $line)@shortcodes($line, 'form_email')<br>@endforeach</div>
         @if ($adminUrl)
             <p style="margin:24px 0 0"><a href="{{ $adminUrl }}" style="color:#2563eb">Open in the inbox</a></p>
         @endif
