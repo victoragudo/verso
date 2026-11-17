@@ -7,4 +7,7 @@ Route::prefix('themes')->name('themes.')->group(function () {
     Route::get('/', [ThemeController::class, 'index'])->name('index');
     Route::post('cache/clear', [ThemeController::class, 'clearCache'])->name('cache.clear');
     Route::post('{theme}/activate', [ThemeController::class, 'activate'])->name('activate');
+    Route::get('{theme}/customize', [ThemeController::class, 'customize'])->name('customize');
+    Route::put('{theme}/customize', [ThemeController::class, 'saveCustomization'])->name('customize.update');
+    Route::get('{theme}/preview', [ThemeController::class, 'preview'])->name('preview');
 });

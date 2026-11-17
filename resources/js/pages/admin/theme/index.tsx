@@ -1,4 +1,4 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -7,7 +7,8 @@ import {
     SectionCard,
     StatusBadge,
 } from '@/components/verso/ui';
-import { activate, index } from '@/routes/admin/themes';
+import { index as extensionsIndex, remove } from '@/routes/admin/extensions';
+import { activate, customize, index } from '@/routes/admin/themes';
 import { clear } from '@/routes/admin/themes/cache';
 import type { PageCacheInfo, ThemeInfo } from '@/types';
 
@@ -21,6 +22,14 @@ export default function ThemesIndex({ themes, pageCache }: Props) {
     const activateTheme = (theme: ThemeInfo) =>
         router.post(activate.url(theme.slug), {}, { preserveScroll: true });
 
+    const removeTheme = (theme: ThemeInfo) => {
+        if (window.confirm(`Remove ${theme.name}? Its files are deleted.`)) {
+            router.delete(remove.url({ kind: 'theme', slug: theme.slug }), {
+                preserveScroll: true,
+            });
+        }
+    };
+
     const clearCache = () =>
         router.post(clear.url(), {}, { preserveScroll: true });
 
@@ -32,13 +41,18 @@ export default function ThemesIndex({ themes, pageCache }: Props) {
                 title="Themes"
                 description="Choose how your public site looks. Themes live in the themes folder."
                 actions={
-                    <Button
-                        variant="outline"
-                        onClick={clearCache}
-                        className="min-h-10 md:min-h-9"
-                    >
-                        Clear page cache
-                    </Button>
+                    <>
+                        <Button
+                            variant="outline"
+                            onClick={clearCache}
+                            className="min-h-10 md:min-h-9"
+                        >
+                            Clear page cache
+                        </Button>
+                        <Button asChild className="min-h-10 md:min-h-9">
+                            <Link href={extensionsIndex.url()}>Add theme</Link>
+                        </Button>
+                    </>
                 }
             />
 
@@ -71,6 +85,7 @@ export default function ThemesIndex({ themes, pageCache }: Props) {
                             key={theme.slug}
                             theme={theme}
                             onActivate={() => activateTheme(theme)}
+                            onRemove={() => removeTheme(theme)}
                         />
                     ))}
                 </div>
@@ -83,9 +98,11 @@ export default function ThemesIndex({ themes, pageCache }: Props) {
 function ThemeCard({
     theme,
     onActivate,
+    onRemove,
 }: {
     theme: ThemeInfo;
     onActivate: () => void;
+    onRemove: () => void;
 }) {
     return (
         <article className="flex min-w-0 flex-col rounded-lg border bg-card shadow-xs">
@@ -106,7 +123,7 @@ function ThemeCard({
                     {theme.description || 'No description.'}
                 </p>
             </div>
-            <div className="flex items-center rounded-b-lg border-t bg-muted/40 px-4 py-3 sm:px-5">
+            <div className="flex flex-wrap items-center gap-2 rounded-b-lg border-t bg-muted/40 px-4 py-3 sm:px-5">
                 {theme.active ? (
                     <Button
                         variant="ghost"
@@ -122,6 +139,24 @@ function ThemeCard({
                         className="min-h-10 md:min-h-9"
                     >
                         Activate
+                    </Button>
+                )}
+                {theme.customizable && (
+                    <Button
+                        asChild
+                        variant="outline"
+                        className="min-h-10 md:min-h-9"
+                    >
+                        <Link href={customize.url(theme.slug)}>Customize</Link>
+                    </Button>
+                )}
+                {theme.removable && (
+                    <Button
+                        variant="ghost"
+                        onClick={onRemove}
+                        className="ml-auto min-h-10 md:min-h-9"
+                    >
+                        Remove
                     </Button>
                 )}
             </div>

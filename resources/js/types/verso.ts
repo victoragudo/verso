@@ -464,3 +464,21 @@ export type PageCacheInfo = {
     enabled: boolean;
     ttl: number;
 };
+
+export type ThemeSettingType = 'color' | 'font' | 'media' | 'size' | 'text';
+
+// One customizer field from the theme.json settings schema.
+export type ThemeSettingField = {
+    key: string;
+    type: ThemeSettingType;
+    label: string;
+    help: string;
+    default: string | number | null;
+    options: string[];
+    min: number;
+    max: number;
+    unit: string;
+    maxLength: number;
+};
+
+export type ThemeSettingValue = string | number | null;
