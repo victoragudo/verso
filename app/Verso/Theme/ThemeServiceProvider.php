@@ -12,6 +12,7 @@ use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\NavGroup;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
+use App\Verso\Core\Models\Redirect;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Site\Models\Menu;
@@ -20,6 +21,8 @@ use App\Verso\Theme\Cache\PageCache;
 use App\Verso\Theme\Console\ExportStaticSite;
 use App\Verso\Theme\Customizer\ThemeCustomizer;
 use App\Verso\Theme\Http\Middleware\CachePage;
+use App\Verso\Theme\Http\Middleware\MarkPageCacheBypass;
+use App\Verso\Theme\Http\Middleware\ServeCachedPage;
 use App\Verso\Theme\Http\Middleware\UseActiveTheme;
 use App\Verso\Theme\Listeners\FlushPageCache;
 use App\Verso\Theme\Support\ThemeComposer;
@@ -27,6 +30,7 @@ use App\Verso\Theme\Support\ThemeResponse;
 use Illuminate\Cache\Events\KeyForgotten;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Event;
@@ -40,7 +44,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 class ThemeServiceProvider extends ServiceProvider
 {
     // Middleware on every public route, in this order.
-    public const PUBLIC_MIDDLEWARE = ['web', 'verso.redirects', 'verso.theme', 'verso.cache'];
+    public const PUBLIC_MIDDLEWARE = ['verso.cache.early', 'web', 'verso.redirects', 'verso.theme', 'verso.cache'];
 
     public function register(): void
     {
@@ -65,6 +69,8 @@ class ThemeServiceProvider extends ServiceProvider
             ttl: (int) config('verso.page_cache.ttl'),
             prefix: (string) config('verso.page_cache.prefix'),
             allowedQuery: array_values(array_map(strval(...), (array) config('verso.page_cache.allowed_query'))),
+            bypassCookie: (string) config('verso.page_cache.bypass_cookie'),
+            cacheControl: (string) config('verso.page_cache.cache_control'),
         ));
     }
 
@@ -73,6 +79,9 @@ class ThemeServiceProvider extends ServiceProvider
         $router = $this->app->make(Router::class);
         $router->aliasMiddleware('verso.theme', UseActiveTheme::class);
         $router->aliasMiddleware('verso.cache', CachePage::class);
+        $router->aliasMiddleware('verso.cache.early', ServeCachedPage::class);
+        $router->pushMiddlewareToGroup('web', MarkPageCacheBypass::class);
+        EncryptCookies::except((string) config('verso.page_cache.bypass_cookie'));
 
         $this->app->make(ThemeManager::class)->registerFallbackViews();
 
@@ -113,7 +122,7 @@ class ThemeServiceProvider extends ServiceProvider
         Route::middleware(self::PUBLIC_MIDDLEWARE)->group(base_path('routes/verso/theme-public.php'));
     }
 
-    // Content, terms, menus, public comments and settings changes empty the page cache.
+    // Content, terms, menus, redirects, public comments and settings changes empty the page cache.
     protected function registerCacheInvalidation(): void
     {
         Event::listen([EntrySaved::class, EntryPublished::class, EntryDeleted::class], FlushPageCache::class);
@@ -131,6 +140,9 @@ class ThemeServiceProvider extends ServiceProvider
 
         Term::saved($flush);
         Term::deleted($flush);
+
+        Redirect::saved($flush);
+        Redirect::deleted($flush);
 
         Menu::saved($flush);
         Menu::deleted($flush);

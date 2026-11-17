@@ -482,6 +482,12 @@ return [
 
         // Query parameters that can be part of a cached URL. Other parameters skip the cache.
         'allowed_query' => ['page'],
+
+        // Cookie set for signed in visitors and pending notices. Visitors with it never get a stored page.
+        'bypass_cookie' => env('VERSO_PAGE_CACHE_BYPASS_COOKIE', 'verso_nocache'),
+
+        // Cache-Control header of pages served from the cache. Browsers check them again with ETag and Last-Modified.
+        'cache_control' => env('VERSO_PAGE_CACHE_CONTROL', 'public, max-age=0, must-revalidate'),
     ],
 
     'export' => [

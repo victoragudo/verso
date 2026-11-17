@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 // Serves public pages to guests from the page cache, and saves pages that are not cached yet.
+// Most hits are already answered by ServeCachedPage before the session starts.
 class CachePage
 {
     public function __construct(protected PageCache $cache) {}
