@@ -2,6 +2,7 @@
 
 namespace App\Verso\Site\Menus;
 
+use App\Verso\Site\Enums\MenuItemVisibility;
 use App\Verso\Site\Models\Menu;
 use App\Verso\Site\Models\MenuItem;
 use Illuminate\Database\Eloquent\Collection;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Collection;
 /**
  * Turns the menu of a theme location into plain links for the public site.
  *
- * @phpstan-type MenuLink array{label: string, url: string, new_tab: bool, active: bool, children: list<mixed>}
+ * @phpstan-type MenuLink array{label: string, url: string, new_tab: bool, active: bool, mega?: bool, rel?: string|null, visibility?: string, children: list<mixed>}
  */
 class MenuRenderer
 {
@@ -28,7 +29,7 @@ class MenuRenderer
         /** @var list<MenuLink> $links */
         $links = $this->cached($location)['links'];
 
-        return $this->markActive($links, $currentUrl === null ? null : rtrim($currentUrl, '/'));
+        return $this->markActive($this->visible($links, auth()->check()), $currentUrl === null ? null : rtrim($currentUrl, '/'));
     }
 
     // True when a menu with at least one item is assigned to the location.
@@ -72,11 +73,48 @@ class MenuRenderer
                 'url' => $url,
                 'new_tab' => $item->open_in_new_tab,
                 'active' => false,
+                'mega' => $item->mega,
+                'rel' => $item->rel,
+                'visibility' => $item->visibility->value,
                 'children' => $this->build($item->children),
             ];
         }
 
         return $links;
+    }
+
+    // The rel attribute value of a link: its rel words, plus "noopener" when it opens a new tab.
+    /** @param array<string, mixed> $link */
+    public static function rel(array $link): ?string
+    {
+        $words = array_filter([is_string($link['rel'] ?? null) ? $link['rel'] : null, ($link['new_tab'] ?? false) === true ? 'noopener' : null]);
+
+        return $words === [] ? null : implode(' ', $words);
+    }
+
+    /**
+     * Drops the links the visitor may not see (members only or guests only), with their children.
+     * Links cached by an older Verso have no visibility and are shown to everyone.
+     *
+     * @param  list<MenuLink>  $links
+     * @return list<MenuLink>
+     */
+    protected function visible(array $links, bool $signedIn): array
+    {
+        $visible = [];
+
+        foreach ($links as $link) {
+            if (! (MenuItemVisibility::tryFrom((string) ($link['visibility'] ?? '')) ?? MenuItemVisibility::Everyone)->allows($signedIn)) {
+                continue;
+            }
+
+            /** @var list<MenuLink> $children */
+            $children = $link['children'];
+            $link['children'] = $this->visible($children, $signedIn);
+            $visible[] = $link;
+        }
+
+        return $visible;
     }
 
     /**

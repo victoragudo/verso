@@ -16,11 +16,23 @@ use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Core\Support\SiteTime;
+use App\Verso\Editor\BlockRegistry;
+use App\Verso\Plugins\Blocks\PluginBlockAdapter;
 use App\Verso\Plugins\Slots\AdminSlot;
 use App\Verso\Plugins\Slots\AdminSlotRegistry;
 use App\Verso\Plugins\Slots\SlotItem;
 use App\Verso\Site\Actions\SyncMenuItems;
 use App\Verso\Site\Actions\UpdatePermalinks;
+use App\Verso\Site\Blocks\AnnouncementBarBlock;
+use App\Verso\Site\Blocks\CopyrightBlock;
+use App\Verso\Site\Blocks\LinkColumnsBlock;
+use App\Verso\Site\Blocks\NavigationBlock;
+use App\Verso\Site\Blocks\SearchBlock;
+use App\Verso\Site\Blocks\SiteBlockRegistry;
+use App\Verso\Site\Blocks\SiteLogoBlock;
+use App\Verso\Site\Blocks\SiteTaglineBlock;
+use App\Verso\Site\Blocks\SiteTitleBlock;
+use App\Verso\Site\Blocks\SocialLinksBlock;
 use App\Verso\Site\Events\SiteSettingsUpdated;
 use App\Verso\Site\Listeners\InvalidateSitemap;
 use App\Verso\Site\Listeners\NormalizeEntrySeo;
@@ -29,6 +41,7 @@ use App\Verso\Site\Menus\MenuCache;
 use App\Verso\Site\Menus\MenuLocations;
 use App\Verso\Site\Models\Menu as MenuModel;
 use App\Verso\Site\Models\MenuItem;
+use App\Verso\Site\Parts\SitePartStore;
 use App\Verso\Site\Permalinks\PermalinkClashes;
 use App\Verso\Site\Permalinks\Permalinks;
 use App\Verso\Site\Permalinks\PermalinkSettings;
@@ -37,6 +50,7 @@ use App\Verso\Site\Sitemap\SitemapCache;
 use App\Verso\Site\Sitemap\SitemapSettings;
 use App\Verso\Site\View\Components\Menu;
 use App\Verso\Site\View\Components\Seo;
+use App\Verso\Theme\ThemeManager;
 use Illuminate\Cache\Events\ForgettingKey;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Blade;
@@ -70,9 +84,12 @@ class SiteServiceProvider extends ServiceProvider
             router: $app->make('router'),
             reserved: array_values(array_map(strval(...), (array) config('verso.permalinks.reserved_paths'))),
         ));
-        $this->app->singleton(MenuLocations::class, fn (): MenuLocations => new MenuLocations(
-            array_map(strval(...), (array) config('verso.menus.locations')),
-        ));
+        $this->app->singleton(MenuLocations::class, function (Application $app): MenuLocations {
+            $locations = new MenuLocations(array_map(strval(...), (array) config('verso.menus.locations')));
+            $locations->defer(fn (): array => $this->themeMenuLocations($app));
+
+            return $locations;
+        });
         $this->app->bind(SyncMenuItems::class, fn (): SyncMenuItems => new SyncMenuItems(
             maxDepth: (int) config('verso.menus.max_depth'),
         ));
@@ -80,6 +97,10 @@ class SiteServiceProvider extends ServiceProvider
             cache: $app->make('cache.store'),
             prefix: (string) config('verso.menus.cache_prefix'),
             ttl: (int) config('verso.menus.cache_ttl'),
+        ));
+        $this->app->singleton(SiteBlockRegistry::class);
+        $this->app->scoped(SitePartStore::class, fn (): SitePartStore => new SitePartStore(
+            maxRevisions: (int) config('verso.site_parts.max_revisions'),
         ));
         $this->app->singleton(SitemapCache::class, fn (Application $app): SitemapCache => new SitemapCache(
             cache: $app->make('cache.store'),
@@ -108,8 +129,15 @@ class SiteServiceProvider extends ServiceProvider
         });
     }
 
+    // Blocks for building headers and footers. They are shared with the editor like plugin blocks.
+    public const array SITE_BLOCKS = [
+        SiteLogoBlock::class, SiteTitleBlock::class, SiteTaglineBlock::class, NavigationBlock::class, SearchBlock::class,
+        SocialLinksBlock::class, LinkColumnsBlock::class, CopyrightBlock::class, AnnouncementBarBlock::class,
+    ];
+
     public function boot(): void
     {
+        $this->registerSiteBlocks();
         AdminRoutes::load(base_path('routes/verso/site.php'));
         Route::group([], base_path('routes/verso/site-public.php'));
 
@@ -157,7 +185,38 @@ class SiteServiceProvider extends ServiceProvider
     {
         AdminNav::add(new NavItem(key: 'site.settings', label: 'Settings', route: 'admin.site.settings.edit', icon: 'settings', order: 90, capability: Capability::ManageSettings, group: NavGroup::Settings));
         AdminNav::add(new NavItem(key: 'site.permalinks', label: 'Permalinks and SEO', route: 'admin.site.permalinks.edit', icon: 'seo', order: 93, capability: Capability::ManageSettings, group: NavGroup::Settings));
+        AdminNav::add(new NavItem(key: 'site.editor', label: 'Site Editor', route: 'admin.site-editor', icon: 'siteEditor', order: 89, capability: Capability::ManageThemes, group: NavGroup::Site));
         AdminNav::add(new NavItem(key: 'site.menus', label: 'Menus', route: 'admin.site.menus.index', icon: 'menus', order: 91, capability: Capability::ManageThemes, group: NavGroup::Site));
         AdminNav::add(new NavItem(key: 'site.redirects', label: 'Redirects', route: 'admin.site.redirects.index', icon: 'redirects', order: 92, capability: Capability::ManageSettings, group: NavGroup::Site));
+    }
+
+    /**
+     * Menu locations the active theme declares under "menus" in theme.json.
+     *
+     * @return array<string, string>
+     */
+    protected function themeMenuLocations(Application $app): array
+    {
+        $locations = [];
+
+        foreach ($app->make(ThemeManager::class)->active()->menus as $name => $label) {
+            if (is_string($name) && preg_match('/^[a-z][a-z0-9_-]{0,40}$/', $name) === 1 && is_string($label)) {
+                $locations[$name] = $label;
+            }
+        }
+
+        return $locations;
+    }
+
+    protected function registerSiteBlocks(): void
+    {
+        $siteBlocks = $this->app->make(SiteBlockRegistry::class);
+        $blocks = $this->app->make(BlockRegistry::class);
+
+        foreach (self::SITE_BLOCKS as $class) {
+            $block = $this->app->make($class);
+            $siteBlocks->register($block);
+            $blocks->register(new PluginBlockAdapter($block));
+        }
     }
 }

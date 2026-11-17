@@ -8,7 +8,136 @@
         "wide": {
             "label": "Wide page",
             "description": "No narrow text column. Good for galleries, tables and landing pages.",
-            "types": ["page"]
+            "types": [
+                "page"
+            ]
+        }
+    },
+    "menus": {
+        "social": "Social links",
+        "legal": "Legal links"
+    },
+    "parts": {
+        "header": {
+            "label": "Header",
+            "default": "classic",
+            "variants": {
+                "classic": {
+                    "label": "Classic",
+                    "description": "Logo on the left, menu and search on the right."
+                },
+                "centered": {
+                    "label": "Centered",
+                    "description": "Logo in the middle with the menu below it."
+                }
+            }
+        },
+        "footer": {
+            "label": "Footer",
+            "default": "simple",
+            "variants": {
+                "simple": {
+                    "label": "Simple",
+                    "description": "Site name, footer menu and copyright in one row."
+                },
+                "four-columns": {
+                    "label": "Four columns",
+                    "description": "About, menu, reading links and copyright in four columns."
+                }
+            }
+        }
+    },
+    "styles": {
+        "color": {
+            "accent": {
+                "label": "Accent",
+                "help": "Links, buttons and category names.",
+                "setting": "accent_color",
+                "use": "--accent"
+            },
+            "background": {
+                "label": "Background",
+                "default": "#f6f7f3",
+                "css": "--paper-light",
+                "use": "--paper"
+            },
+            "text": {
+                "label": "Text",
+                "default": "#1b2420",
+                "css": "--ink-light",
+                "use": "--ink"
+            },
+            "muted": {
+                "label": "Quiet text",
+                "help": "Dates, captions and other small text.",
+                "default": "#545f59",
+                "css": "--muted-light",
+                "use": "--muted"
+            },
+            "surface": {
+                "label": "Panels",
+                "help": "Footer and boxes.",
+                "default": "#eceee8",
+                "css": "--surface-light",
+                "use": "--surface"
+            }
+        },
+        "font": {
+            "heading": {
+                "label": "Headings",
+                "setting": "heading_font"
+            },
+            "body": {
+                "label": "Text",
+                "setting": "body_font"
+            },
+            "ui": {
+                "label": "Menus and buttons",
+                "default": "instrument-sans",
+                "css": "--font-ui"
+            }
+        },
+        "spacing": {
+            "small": {
+                "label": "Small",
+                "default": "0.5rem",
+                "css": "--space-1"
+            },
+            "medium": {
+                "label": "Medium",
+                "default": "1rem",
+                "css": "--space-2"
+            },
+            "large": {
+                "label": "Large",
+                "default": "1.5rem",
+                "css": "--space-3"
+            },
+            "x-large": {
+                "label": "Extra large",
+                "default": "2.5rem",
+                "css": "--space-4"
+            }
+        },
+        "radius": {
+            "base": {
+                "label": "Corners",
+                "help": "Roundness of images, buttons and boxes.",
+                "default": "3px",
+                "css": "--radius"
+            }
+        },
+        "width": {
+            "wide": {
+                "label": "Page width",
+                "setting": "layout_width"
+            },
+            "content": {
+                "label": "Text column",
+                "help": "Width of the text in posts and pages.",
+                "default": "36rem",
+                "css": "--measure"
+            }
         }
     },
     "settings": {
@@ -24,7 +153,13 @@
             "label": "Heading font",
             "help": "Titles and headings.",
             "default": "newsreader",
-            "options": ["newsreader", "instrument-sans", "charter", "georgia", "system"],
+            "options": [
+                "newsreader",
+                "instrument-sans",
+                "charter",
+                "georgia",
+                "system"
+            ],
             "css": "--font-heading"
         },
         "body_font": {
@@ -32,7 +167,14 @@
             "label": "Body font",
             "help": "Articles and long text.",
             "default": "newsreader",
-            "options": ["newsreader", "charter", "georgia", "instrument-sans", "system", "humanist"],
+            "options": [
+                "newsreader",
+                "charter",
+                "georgia",
+                "instrument-sans",
+                "system",
+                "humanist"
+            ],
             "css": "--font-body"
         },
         "logo": {

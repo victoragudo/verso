@@ -5,9 +5,11 @@ namespace App\Verso\Editor\Rules;
 use App\Verso\Editor\BlockRegistry;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Contracts\Block;
+use App\Verso\Editor\Styles\BlockStyleSchema;
 use Closure;
 use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 
@@ -163,7 +165,15 @@ class ValidBlocks implements ValidationRule
             return 'the attrs must be an object.';
         }
 
-        $validator = Validator::make($attrs, $type->rules());
+        $rules = $type->rules();
+        $shared = array_values(array_diff([BlockStyleSchema::ATTR, BlockStyleSchema::CUSTOM_CSS_ATTR], array_keys($rules)));
+        $styleError = $this->styleError($block, Arr::only($attrs, $shared));
+
+        if ($styleError !== null) {
+            return $styleError;
+        }
+
+        $validator = Validator::make(Arr::except($attrs, $shared), $rules);
 
         return $validator->fails() ? lcfirst((string) $validator->errors()->first()) : null;
     }
@@ -217,6 +227,42 @@ class ValidBlocks implements ValidationRule
         }
 
         return $this->storedById;
+    }
+
+    // Every block may carry attrs.design, unless it uses that name for its own field. Custom CSS needs its own capability.
+    /**
+     * @param  array<mixed>  $block
+     * @param  array<mixed>  $attrs
+     */
+    protected function styleError(array $block, array $attrs): ?string
+    {
+        if (array_key_exists(BlockStyleSchema::ATTR, $attrs)) {
+            $errors = app(BlockStyleSchema::class)->errors($attrs[BlockStyleSchema::ATTR]);
+
+            if ($errors !== []) {
+                return 'design '.$errors[0];
+            }
+        }
+
+        $customCss = $attrs[BlockStyleSchema::CUSTOM_CSS_ATTR] ?? null;
+
+        if (! array_key_exists(BlockStyleSchema::CUSTOM_CSS_ATTR, $attrs)) {
+            return null;
+        }
+
+        if (! is_string($customCss) || mb_strlen($customCss) > (int) config('verso.editor.custom_css_max')) {
+            return 'the custom CSS must be a short text.';
+        }
+
+        if ($this->trusted || $this->isUnchanged($block)) {
+            return null;
+        }
+
+        $user = $this->user ?? Auth::user();
+
+        return $user instanceof Authorizable && $user->can((string) config('verso.editor.custom_css_capability'))
+            ? null
+            : 'you are not allowed to add custom CSS.';
     }
 
     protected function mayUse(Block $type): bool

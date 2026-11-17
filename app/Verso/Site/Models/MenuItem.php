@@ -5,6 +5,7 @@ namespace App\Verso\Site\Models;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
 use App\Verso\Site\Enums\MenuItemType;
+use App\Verso\Site\Enums\MenuItemVisibility;
 use Database\Factories\MenuItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -27,6 +28,9 @@ use Illuminate\Support\Carbon;
  * @property string|null $label
  * @property string|null $url
  * @property bool $open_in_new_tab
+ * @property bool $mega
+ * @property string|null $rel
+ * @property MenuItemVisibility $visibility
  * @property int $position
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -36,7 +40,7 @@ use Illuminate\Support\Carbon;
  * @property-read Entry|null $entry
  * @property-read Term|null $term
  */
-#[Fillable(['menu_id', 'parent_id', 'type', 'entry_id', 'term_id', 'label', 'url', 'open_in_new_tab', 'position'])]
+#[Fillable(['menu_id', 'parent_id', 'type', 'entry_id', 'term_id', 'label', 'url', 'open_in_new_tab', 'position', 'mega', 'rel', 'visibility'])]
 #[UseFactory(MenuItemFactory::class)]
 class MenuItem extends Model
 {
@@ -58,6 +62,8 @@ class MenuItem extends Model
             'type' => MenuItemType::class,
             'open_in_new_tab' => 'boolean',
             'position' => 'integer',
+            'mega' => 'boolean',
+            'visibility' => MenuItemVisibility::class,
         ];
     }
 

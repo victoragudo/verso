@@ -180,3 +180,34 @@ function shiftBlock(
         i >= index && i < end ? { ...item, depth: item.depth + by } : item,
     );
 }
+
+// Moves an item, with its sub items, to just before the item at "to" (or to the end).
+// The moved items take the level of the item they land before, or the top level at the end.
+// Returns the same list when the move lands inside the item itself or makes the menu too deep.
+export function moveBlock(
+    items: FlatMenuItem[],
+    from: number,
+    to: number,
+    maxDepth: number,
+): FlatMenuItem[] {
+    const end = blockEnd(items, from);
+
+    if (to >= from && to <= end) {
+        return items;
+    }
+
+    const depth = to < items.length ? items[to].depth : 0;
+
+    if (depth + blockHeight(items, from) > maxDepth) {
+        return items;
+    }
+
+    const shift = depth - items[from].depth;
+    const block = items
+        .slice(from, end)
+        .map((item) => ({ ...item, depth: item.depth + shift }));
+    const rest = [...items.slice(0, from), ...items.slice(end)];
+    const at = to > from ? to - block.length : to;
+
+    return [...rest.slice(0, at), ...block, ...rest.slice(at)];
+}

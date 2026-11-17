@@ -19,6 +19,7 @@ use App\Verso\Core\Settings\Settings;
 use App\Verso\Core\Support\ManifestCache;
 use App\Verso\Editor\BlockRegistry;
 use App\Verso\Plugins\Filters\PublicRoutesFilter;
+use App\Verso\Site\Events\SitePartPublished;
 use App\Verso\Site\Models\Menu;
 use App\Verso\Site\Models\MenuItem;
 use App\Verso\Theme\AdminBar\AdminBar;
@@ -34,9 +35,11 @@ use App\Verso\Theme\Http\Middleware\InjectThemeFooter;
 use App\Verso\Theme\Http\Middleware\ServeCachedPage;
 use App\Verso\Theme\Http\Middleware\UseActiveTheme;
 use App\Verso\Theme\Listeners\FlushPageCache;
+use App\Verso\Theme\Styles\GlobalStyles;
 use App\Verso\Theme\Support\ThemeComposer;
 use App\Verso\Theme\Support\ThemeResponse;
 use App\Verso\Theme\Templates\BlockPatterns;
+use App\Verso\Theme\Templates\PartVariants;
 use App\Verso\Theme\Templates\TemplateDebug;
 use App\Verso\Theme\Templates\TemplateParts;
 use Illuminate\Cache\Events\ForgettingKey;
@@ -85,6 +88,15 @@ class ThemeServiceProvider extends ServiceProvider
         ));
 
         $this->app->scoped(AdminBarContext::class);
+        $this->app->scoped(PartVariants::class);
+        $this->app->scoped(GlobalStyles::class, fn (Application $app): GlobalStyles => new GlobalStyles(
+            settings: $app->make(Settings::class),
+            customizer: $app->make(ThemeCustomizer::class),
+            fontStacks: array_filter(array_map(
+                fn (mixed $font): string => (string) (is_array($font) ? ($font['stack'] ?? '') : ''),
+                (array) config('verso.themes.fonts'),
+            )),
+        ));
 
         $this->app->scoped(AdminBar::class, fn (Application $app): AdminBar => new AdminBar(
             views: $app->make('view'),
@@ -179,7 +191,7 @@ class ThemeServiceProvider extends ServiceProvider
     // Content, terms, menus, redirects, public comments and settings changes empty the page cache.
     protected function registerCacheInvalidation(): void
     {
-        Event::listen([EntrySaved::class, EntryPublished::class, EntryDeleted::class], FlushPageCache::class);
+        Event::listen([EntrySaved::class, EntryPublished::class, EntryDeleted::class, SitePartPublished::class], FlushPageCache::class);
 
         $flush = function (): void {
             $this->app->make(PageCache::class)->flush();
@@ -214,9 +226,10 @@ class ThemeServiceProvider extends ServiceProvider
     }
 
     // @templatePart('footer', 'minimal') includes parts/footer-minimal, or parts/footer, with the current view data.
+    // A part edited and published in the Site Editor is shown instead of its theme file.
     protected function registerTemplatePartDirective(): void
     {
-        Blade::directive('templatePart', fn (string $expression): string => '<?php if (($__versoPart = app(\\'.TemplateParts::class.'::class)->view('.$expression.')) !== null) { echo $__env->make($__versoPart, \\Illuminate\\Support\\Arr::except(get_defined_vars(), [\'__data\', \'__path\', \'__versoPart\']))->render(); } ?>');
+        Blade::directive('templatePart', fn (string $expression): string => '<?php echo app(\\'.TemplateParts::class.'::class)->render(\\Illuminate\\Support\\Arr::except(get_defined_vars(), [\'__data\', \'__path\']), '.$expression.'); ?>');
     }
 
     // A missing public page shows the 404 view of the active theme.

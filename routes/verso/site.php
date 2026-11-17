@@ -4,6 +4,7 @@ use App\Verso\Site\Http\Controllers\Admin\MenuController;
 use App\Verso\Site\Http\Controllers\Admin\PermalinksSeoController;
 use App\Verso\Site\Http\Controllers\Admin\RedirectController;
 use App\Verso\Site\Http\Controllers\Admin\SettingsController;
+use App\Verso\Site\Http\Controllers\Admin\SiteEditorController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('site')->name('site.')->group(function () {
@@ -25,4 +26,18 @@ Route::prefix('site')->name('site.')->group(function () {
     Route::get('redirects', [RedirectController::class, 'index'])->name('redirects.index');
     Route::post('redirects', [RedirectController::class, 'store'])->name('redirects.store');
     Route::delete('redirects/{redirect}', [RedirectController::class, 'destroy'])->name('redirects.destroy');
+});
+
+Route::prefix('site-editor')->name('site-editor')->group(function () {
+    Route::get('/', [SiteEditorController::class, 'index']);
+    Route::get('preview', [SiteEditorController::class, 'preview'])->name('.preview');
+    Route::get('templates', [SiteEditorController::class, 'templates'])->name('.templates');
+    Route::get('export', [SiteEditorController::class, 'export'])->name('.export');
+    Route::post('import', [SiteEditorController::class, 'import'])->name('.import');
+    Route::put('styles', [SiteEditorController::class, 'chooseStyle'])->name('.styles');
+    Route::put('global-styles', [SiteEditorController::class, 'saveGlobalStyles'])->name('.global-styles');
+    Route::get('{part}', [SiteEditorController::class, 'edit'])->name('.edit');
+    Route::put('{part}', [SiteEditorController::class, 'update'])->name('.update');
+    Route::post('{part}/publish', [SiteEditorController::class, 'publish'])->name('.publish');
+    Route::delete('{part}', [SiteEditorController::class, 'destroy'])->name('.destroy');
 });

@@ -141,6 +141,35 @@ Parts are views in `views/parts/`. A variant is a file named `<part>-<variant>`.
 
 The part gets the data of the view that includes it. A missing part prints nothing. Parts follow the same child, parent, default order, so a child theme can replace only `parts/header.blade.php`. The default theme layout uses `@templatePart('header')` and `@templatePart('footer')`.
 
+## Site Editor
+
+Admins change parts in Site, Site Editor. Theme files are never written; edits live in `site_parts` and win over the file (see "Site Editor and block styles" in ARCHITECTURE.md). A theme can help in four places of `theme.json`:
+
+```json
+{
+    "menus": { "social": "Social links" },
+    "parts": {
+        "header": {
+            "label": "Header",
+            "default": "classic",
+            "variants": {
+                "classic": { "label": "Classic", "description": "Logo on the left." },
+                "centered": { "label": "Centered", "description": "Logo in the middle." }
+            }
+        }
+    },
+    "styles": {
+        "color": { "accent": { "label": "Accent", "setting": "accent_color", "use": "--accent" } },
+        "radius": { "base": { "label": "Corners", "default": "3px", "css": "--radius" } }
+    }
+}
+```
+
+- `menus`: extra menu locations, added to the ones from config and plugins.
+- `parts`: styles of a part. The default style uses `parts/<name>`, another style uses `parts/<name>-<style>`; a style is offered only when its file exists. `@templatePart('header')` uses the chosen style; an explicit variant in the view still wins.
+- `styles`: design tokens in the groups `color`, `font`, `text`, `spacing`, `radius` and `width`. Each one prints `--verso-<group>-<key>` (blocks use it as `var:<group>.<key>`). `css` is the theme variable an edit writes, `use` is the variable read (for light and dark values), `setting` links the token to a customizer field so both stay in step. Fonts come from the safe self-hosted list in `verso.themes.fonts`.
+- `parts/<key>.json` (outside `views`): starter blocks, `{ "blocks": [...] }`, shown the first time someone edits that part.
+
 ## Block patterns
 
 A pattern is a JSON file in `patterns/`:

@@ -301,6 +301,23 @@ Order matters: `/` (home or front page), `/search`, `/feed`, `/sitemap.xml`, `/r
 - Query budgets live in `tests/Support/QueryBudget.php`. A new query on a key page must fit the budget, and list pages must not grow with the number of entries.
 - `php artisan verso:benchmark [--entries=] [--requests=] [--warmup=]` seeds a temporary SQLite database in a child process and fails when a route is over the `verso.benchmark` budgets.
 
+### Site Editor and block styles
+
+The Site Editor lets people build the whole site with blocks, so no page builder, header, footer or mega menu plugin is needed. The parts in place now:
+
+- **Edited parts** (`App\Verso\Site\Parts\SitePartStore`, tables `site_parts` and `site_part_revisions`). One row per theme and part key (`header`, `footer-minimal`). `blocks` is the working copy (draft), `published_blocks` is what visitors see. Publishing keeps a revision (`verso.site_parts.max_revisions`) and fires `SitePartPublished`, which empties the page cache. "Restore original" deletes the row. Theme files are never written. `@templatePart` asks `TemplateParts::render()`, which tries the edited variant, the variant file, the edited base part and the base file, in that order. `SitePartStore::preview()` shows unsaved blocks for one request (the editor preview).
+- **Block styles** (`App\Verso\Editor\Styles`). Every block, core, site or plugin, can carry `attrs.design` (not `style`: the button block uses that name for its look; a block that declares its own `design` or `customCss` field keeps it). `BlockStyleSchema::OPTIONS` lists each option path (`spacing.padding.top`, `layout.columns`, `typography.fontFamily`, `color.overlay`, `border.radius`, `shadow`, `position.sticky`, `visibility.hidden`...) with its CSS property and value kind. A value is plain or responsive: `{"base": "3rem", "tablet": "2rem", "mobile": "1rem"}` (widths in `verso.editor.breakpoints`). Values are lengths, hex colors, fixed keywords or design tokens like `var:color.accent`, printed as `var(--verso-color-accent)`. Free CSS text is never accepted in `design`. `ValidBlocks` checks styles for every block; `attrs.customCss` (declarations only, sanitized) needs `verso.editor.custom_css_capability`.
+- **Rendering**. `BlockRenderer` asks `BlockStyleCompiler` for one class per distinct style (`vs-<hash>`), adds it to the first tag of the block HTML and prints all rules once in a `<style data-verso-block-styles>` before the outermost render. Block renderers do not need to know about styles.
+- **Section block** (`section`): a box that holds any blocks, nested sections too, with a choice of HTML element. With `layout` styles it is the flex or grid primitive of headers, footers and landing pages, next to `columns`.
+
+Planned phases that build on this without changing the stored format:
+
+1. Site blocks (logo, title, tagline, navigation by menu location, search, button, social links, link columns, copyright, announcement bar) registered in the block registry.
+2. Site Editor admin: list of parts, full screen editing with live preview, Save draft, Publish changes, Undo and Restore original. Plain words in the UI ("Header", "Footer", "Colors", "Fonts"), big visual choices and an "Advanced" disclosure for the raw style options.
+3. Variants from theme.json and global styles: theme.json tokens become the `--verso-*` custom properties used by `var:` values.
+4. Full templates (single, archive, search, 404, page templates) stored like parts, with dynamic blocks (post title, featured image, content, meta, author, terms, custom fields, query loop with filters and pagination) that read the current entry or query from the render context.
+5. Synced blocks: a `synced` block that points to a stored block list by id; editing it updates every place that uses it, and the embed usage index records where it is used for cache invalidation.
+
 ## Database portability
 
 Every query must work the same on SQLite, MySQL 8.4 and PostgreSQL 17. CI runs the full suite on all three (`.github/workflows/ci.yml`), and `scripts/test-databases.sh` does the same locally with Docker.

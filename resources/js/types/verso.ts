@@ -384,10 +384,18 @@ export type MenuItemNode = {
     label: string | null;
     url: string | null;
     open_in_new_tab: boolean;
+    // Shows the sub items as a wide panel in themes that support it.
+    mega: boolean;
+    // Extra rel words of the link, like "nofollow" or "sponsored".
+    rel: string[];
+    visibility: MenuItemVisibility;
     title: string;
     visible: boolean;
     children: MenuItemNode[];
 };
+
+// Who sees a menu item on the site.
+export type MenuItemVisibility = 'everyone' | 'members' | 'guests';
 
 export type MenuSummary = {
     id: number;
@@ -729,4 +737,55 @@ export type SearchEngineSettings = {
     verification_bing: string;
     indexnow_enabled: boolean;
     indexnow_key: string;
+};
+
+// Where a header, footer or other part of the theme stands in the Site Editor.
+export type SitePartStatus = 'original' | 'unpublished' | 'published';
+
+// One part of the active theme, as listed in the Site Editor.
+export type SitePartSummary = {
+    key: string;
+    label: string;
+    status: SitePartStatus;
+    editedAt: string | null;
+    revisions: number;
+};
+
+// Preview sizes of the Site Editor. Null fills the space.
+export type SitePreviewWidths = {
+    desktop: number | null;
+    tablet: number | null;
+    phone: number | null;
+};
+
+// One style a theme offers for a part, like the "Centered" header.
+export type SitePartVariant = {
+    key: string;
+    label: string;
+    description: string;
+    part: string;
+};
+
+// A part with more than one style, and the style in use.
+export type SitePartStyle = {
+    name: string;
+    label: string;
+    chosen: string;
+    variants: SitePartVariant[];
+};
+
+// One design token of the theme, like the accent color or the heading font.
+export type StyleToken = {
+    id: string;
+    kind: 'color' | 'font' | 'length';
+    label: string;
+    help: string;
+    default: string;
+};
+
+// Colors, fonts and the other tokens of the theme, for the Styles panel.
+export type GlobalStylesData = {
+    groups: { name: string; tokens: StyleToken[] }[];
+    values: Record<string, string>;
+    fonts: { value: string; label: string; stack: string }[];
 };

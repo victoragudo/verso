@@ -4,6 +4,7 @@ import {
     ChevronLeft,
     ChevronRight,
     ChevronUp,
+    GripVertical,
     Pencil,
     Plus,
     Trash2,
@@ -36,6 +37,7 @@ import {
     flatten,
     indent,
     moveDown,
+    moveBlock,
     moveUp,
     newKey,
     outdent,
@@ -44,6 +46,7 @@ import {
 } from '@/components/verso/site/menu-tree';
 import type { FlatMenuItem } from '@/components/verso/site/menu-tree';
 import { searchMenuSource } from '@/components/verso/site/menu-search';
+import { useMenuDrag } from '@/components/verso/site/use-menu-drag';
 import {
     EmptyState,
     PageHeader,
@@ -62,6 +65,7 @@ import {
 import type {
     MenuItemNode,
     MenuItemType,
+    MenuItemVisibility,
     MenuLocation,
     MenuSource,
     MenuSourceItem,
@@ -81,6 +85,8 @@ type Props = {
     locations: MenuLocation[];
     sources: { entries: MenuSource[]; terms: MenuSource[] };
     maxDepth: number;
+    relWords: string[];
+    visibilities: { value: MenuItemVisibility; label: string }[];
 };
 
 type MenuItemPayload = {
@@ -90,6 +96,9 @@ type MenuItemPayload = {
     label: string | null;
     url: string | null;
     open_in_new_tab: boolean;
+    mega: boolean;
+    rel: string[];
+    visibility: MenuItemVisibility;
     children: MenuItemPayload[];
 };
 
@@ -112,6 +121,8 @@ export default function MenusIndex({
     locations,
     sources,
     maxDepth,
+    relWords,
+    visibilities,
 }: Props) {
     const [creating, setCreating] = useState(false);
     const menuOptions = useMemo(
@@ -168,6 +179,8 @@ export default function MenusIndex({
                     locations={locations}
                     sources={sources}
                     maxDepth={maxDepth}
+                    relWords={relWords}
+                    visibilities={visibilities}
                 />
             ) : (
                 <SectionCard>
@@ -294,11 +307,15 @@ function MenuBuilder({
     locations,
     sources,
     maxDepth,
+    relWords,
+    visibilities,
 }: {
     menu: SelectedMenu;
     locations: MenuLocation[];
     sources: { entries: MenuSource[]; terms: MenuSource[] };
     maxDepth: number;
+    relWords: string[];
+    visibilities: { value: MenuItemVisibility; label: string }[];
 }) {
     const [items, setItems] = useState<FlatMenuItem[]>(() =>
         flatten(menu.items),
@@ -311,10 +328,31 @@ function MenuBuilder({
         key.startsWith('items'),
     );
 
+    const [announcement, setAnnouncement] = useState('');
+
     const change = (next: FlatMenuItem[]) => {
         setItems(next);
         setDirty(true);
     };
+
+    const { listRef, drag, handleProps } = useMenuDrag({
+        count: items.length,
+        onDrop: (from, to) => {
+            const next = moveBlock(items, from, to, maxDepth);
+
+            if (next === items) {
+                setAnnouncement('That spot would make the menu too deep.');
+
+                return;
+            }
+
+            const moved = items[from];
+            change(next);
+            setAnnouncement(
+                `Moved ${moved.label || moved.title} to position ${next.findIndex((item) => item.key === moved.key) + 1} of ${next.length}.`,
+            );
+        },
+    });
 
     const add = (added: Omit<FlatMenuItem, 'key' | 'depth'>[]) =>
         change([
@@ -354,7 +392,7 @@ function MenuBuilder({
                 <SectionCard
                     icon="menus"
                     title="Structure"
-                    description={`Use the arrows to order and nest items, up to ${maxDepth} levels.`}
+                    description={`Drag the handles or use the arrows to order and nest items, up to ${maxDepth} levels.`}
                     actions={
                         <>
                             {dirty && (
@@ -391,43 +429,69 @@ function MenuBuilder({
                             className="py-8"
                         />
                     )}
-                    {items.map((item, position) => (
-                        <MenuItemRow
-                            key={item.key}
-                            item={item}
-                            editing={editing === item.key}
-                            onEdit={() =>
-                                setEditing(
-                                    editing === item.key ? null : item.key,
-                                )
-                            }
-                            onChange={(values) => patch(item.key, values)}
-                            onUp={
-                                canMoveUp(items, position)
-                                    ? () => change(moveUp(items, position))
-                                    : undefined
-                            }
-                            onDown={
-                                canMoveDown(items, position)
-                                    ? () => change(moveDown(items, position))
-                                    : undefined
-                            }
-                            onIndent={
-                                canIndent(items, position, maxDepth)
-                                    ? () =>
-                                          change(
-                                              indent(items, position, maxDepth),
-                                          )
-                                    : undefined
-                            }
-                            onOutdent={
-                                item.depth > 0
-                                    ? () => change(outdent(items, position))
-                                    : undefined
-                            }
-                            onRemove={() => change(remove(items, position))}
-                        />
-                    ))}
+                    <p role="status" className="sr-only">
+                        {announcement}
+                    </p>
+                    <div ref={listRef} className="grid gap-2">
+                        {items.map((item, position) => (
+                            <MenuItemRow
+                                key={item.key}
+                                item={item}
+                                relWords={relWords}
+                                visibilities={visibilities}
+                                dragHandle={handleProps(position)}
+                                dragging={drag?.from === position}
+                                dropBefore={
+                                    drag !== null &&
+                                    drag.to === position &&
+                                    drag.to !== drag.from &&
+                                    drag.to !== drag.from + 1
+                                }
+                                dropAfter={
+                                    drag !== null &&
+                                    position === items.length - 1 &&
+                                    drag.to === items.length &&
+                                    drag.from !== items.length - 1
+                                }
+                                editing={editing === item.key}
+                                onEdit={() =>
+                                    setEditing(
+                                        editing === item.key ? null : item.key,
+                                    )
+                                }
+                                onChange={(values) => patch(item.key, values)}
+                                onUp={
+                                    canMoveUp(items, position)
+                                        ? () => change(moveUp(items, position))
+                                        : undefined
+                                }
+                                onDown={
+                                    canMoveDown(items, position)
+                                        ? () =>
+                                              change(moveDown(items, position))
+                                        : undefined
+                                }
+                                onIndent={
+                                    canIndent(items, position, maxDepth)
+                                        ? () =>
+                                              change(
+                                                  indent(
+                                                      items,
+                                                      position,
+                                                      maxDepth,
+                                                  ),
+                                              )
+                                        : undefined
+                                }
+                                onOutdent={
+                                    item.depth > 0
+                                        ? () => change(outdent(items, position))
+                                        : undefined
+                                }
+                                onRemove={() => change(remove(items, position))}
+                            />
+                        ))}
+                    </div>
                 </SectionCard>
 
                 <SectionCard
@@ -500,6 +564,9 @@ function linkItem(
         label: null,
         url: null,
         open_in_new_tab: false,
+        mega: false,
+        rel: [],
+        visibility: 'everyone',
         title: source.title,
         visible: true,
         ...values,
@@ -515,6 +582,9 @@ function toPayload(nodes: MenuItemNode[]): MenuItemPayload[] {
         label: node.label,
         url: node.url,
         open_in_new_tab: node.open_in_new_tab,
+        mega: node.mega,
+        rel: node.rel,
+        visibility: node.visibility,
         children: toPayload(node.children),
     }));
 }
@@ -718,6 +788,12 @@ function CustomLinkForm({
 // One item in the structure list, with order and nesting controls.
 function MenuItemRow({
     item,
+    relWords,
+    visibilities,
+    dragHandle,
+    dragging,
+    dropBefore,
+    dropAfter,
     editing,
     onEdit,
     onChange,
@@ -728,6 +804,12 @@ function MenuItemRow({
     onRemove,
 }: {
     item: FlatMenuItem;
+    relWords: string[];
+    visibilities: { value: MenuItemVisibility; label: string }[];
+    dragHandle: ReturnType<ReturnType<typeof useMenuDrag>['handleProps']>;
+    dragging: boolean;
+    dropBefore: boolean;
+    dropAfter: boolean;
     editing: boolean;
     onEdit: () => void;
     onChange: (values: Partial<FlatMenuItem>) => void;
@@ -741,10 +823,28 @@ function MenuItemRow({
 
     return (
         <div
-            className="ml-[calc(var(--depth)*0.75rem)] min-w-0 rounded-md border bg-card sm:ml-[calc(var(--depth)*1.5rem)]"
+            data-menu-row
+            className={cn(
+                'relative ml-[calc(var(--depth)*0.75rem)] min-w-0 rounded-md border bg-card has-[[data-drag-handle]:focus-visible]:ring-[3px] has-[[data-drag-handle]:focus-visible]:ring-ring/50 sm:ml-[calc(var(--depth)*1.5rem)]',
+                dragging && 'z-10 scale-[1.01] shadow-md',
+                dropBefore &&
+                    'before:pointer-events-none before:absolute before:inset-x-0 before:-top-1.5 before:h-0.5 before:rounded-full before:bg-primary',
+                dropAfter &&
+                    'after:pointer-events-none after:absolute after:inset-x-0 after:-bottom-1.5 after:h-0.5 after:rounded-full after:bg-primary',
+            )}
             style={{ '--depth': item.depth } as CSSProperties}
         >
-            <div className="flex flex-wrap items-center gap-2 p-2 pl-3">
+            <div className="flex flex-wrap items-center gap-2 p-2 pl-1">
+                <button
+                    type="button"
+                    data-drag-handle
+                    aria-label={`Drag ${name} to move it. The arrow buttons move it with the keyboard.`}
+                    title="Drag to move"
+                    className="flex size-10 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground select-none [-webkit-user-select:none] hover:bg-accent focus-visible:bg-accent focus-visible:outline-none active:cursor-grabbing md:size-8"
+                    {...dragHandle}
+                >
+                    <GripVertical aria-hidden="true" className="size-4" />
+                </button>
                 <span className="min-w-0 flex-1 basis-32 truncate text-sm font-medium text-foreground">
                     {name}
                 </span>
@@ -819,6 +919,71 @@ function MenuItemRow({
                         />
                         Open in a new tab
                     </label>
+                    <div className="grid gap-2">
+                        <Label htmlFor={`${item.key}-visibility`}>
+                            Who sees it
+                        </Label>
+                        <select
+                            id={`${item.key}-visibility`}
+                            value={item.visibility}
+                            onChange={(event) =>
+                                onChange({
+                                    visibility: event.target
+                                        .value as MenuItemVisibility,
+                                })
+                            }
+                            className="h-10 rounded-md border bg-background px-3 text-sm md:h-9"
+                        >
+                            {visibilities.map((option) => (
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    {item.depth === 0 && (
+                        <label className="flex min-h-10 cursor-pointer items-center gap-2 self-end text-sm md:min-h-8">
+                            <Checkbox
+                                checked={item.mega}
+                                onCheckedChange={(checked) =>
+                                    onChange({ mega: checked === true })
+                                }
+                            />
+                            Show sub items as a wide panel (mega menu)
+                        </label>
+                    )}
+                    <fieldset className="grid gap-2 sm:col-span-2">
+                        <legend className="mb-1 text-sm font-medium">
+                            Link type for search engines
+                        </legend>
+                        <p className="text-xs text-muted-foreground">
+                            Mark paid or untrusted links. Most links need none.
+                        </p>
+                        <div className="flex flex-wrap gap-x-4 gap-y-1">
+                            {relWords.map((word) => (
+                                <label
+                                    key={word}
+                                    className="flex min-h-10 cursor-pointer items-center gap-2 text-sm md:min-h-8"
+                                >
+                                    <Checkbox
+                                        checked={item.rel.includes(word)}
+                                        onCheckedChange={(checked) =>
+                                            onChange({
+                                                rel:
+                                                    checked === true
+                                                        ? [...item.rel, word]
+                                                        : item.rel.filter(
+                                                              (rel) =>
+                                                                  rel !== word,
+                                                          ),
+                                            })
+                                        }
+                                    />
+                                    {word}
+                                </label>
+                            ))}
+                        </div>
+                    </fieldset>
                 </div>
             )}
         </div>

@@ -21,6 +21,18 @@ return [
         // Longest text a plugin block text field can hold, in characters.
         'plugin_text_max' => (int) env('VERSO_EDITOR_PLUGIN_TEXT_MAX', 1000),
 
+        // Largest screen width in pixels of each screen size used by responsive block styles.
+        'breakpoints' => [
+            'tablet' => (int) env('VERSO_BREAKPOINT_TABLET', 1024),
+            'mobile' => (int) env('VERSO_BREAKPOINT_MOBILE', 640),
+        ],
+
+        // Capability a user needs to save custom CSS on a block.
+        'custom_css_capability' => env('VERSO_EDITOR_CUSTOM_CSS_CAPABILITY', 'manage_settings'),
+
+        // Longest custom CSS one block can hold, in characters.
+        'custom_css_max' => (int) env('VERSO_EDITOR_CUSTOM_CSS_MAX', 2000),
+
         // Privacy friendly players used by the embed block.
         'embed' => [
             'youtube_url' => env('VERSO_EMBED_YOUTUBE_URL', 'https://www.youtube-nocookie.com/embed/'),
@@ -329,6 +341,27 @@ return [
 
         // Prefix of the menu cache keys.
         'cache_prefix' => env('VERSO_MENU_CACHE_PREFIX', 'verso.menus'),
+    ],
+
+    'site_parts' => [
+        // Revisions kept for each edited part (header, footer...). Older ones are deleted on publish.
+        'max_revisions' => (int) env('VERSO_SITE_PART_REVISIONS', 20),
+
+        // Milliseconds the Site Editor waits after the last change before it saves a draft and refreshes the preview.
+        'autosave_delay' => (int) env('VERSO_SITE_EDITOR_AUTOSAVE_DELAY', 1200),
+
+        // How many changes "Undo" can step back in the Site Editor.
+        'undo_steps' => (int) env('VERSO_SITE_EDITOR_UNDO_STEPS', 50),
+
+        // Largest customization file the Site Editor imports, in kilobytes.
+        'import_max_kb' => (int) env('VERSO_SITE_EDITOR_IMPORT_MAX_KB', 2048),
+
+        // Preview widths in pixels of the Site Editor. Null fills the space.
+        'preview_widths' => [
+            'desktop' => null,
+            'tablet' => (int) env('VERSO_SITE_EDITOR_TABLET_WIDTH', 768),
+            'phone' => (int) env('VERSO_SITE_EDITOR_PHONE_WIDTH', 390),
+        ],
     ],
 
     'plugins' => [
