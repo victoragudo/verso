@@ -149,17 +149,6 @@ it('runs the same checks on registry packages', function () {
         ->and(array_column($verification->findings, 'rule'))->toContain('permission.undeclared-network');
 });
 
-it('does not verify themes', function () {
-    $file = new UploadedFile(PackageZip::theme()->build($this->sandbox->zipPath('lighthouse')), 'lighthouse.zip', 'application/zip', null, true);
-    $response = $this->actingAs($this->admin)->post(route('admin.extensions.upload'), ['kind' => 'theme', 'package' => $file]);
-
-    $this->actingAs($this->admin)
-        ->get((string) $response->headers->get('Location'))
-        ->assertInertia(fn (Assert $page) => $page->where('verification', null));
-
-    expect(PluginVerification::query()->count())->toBe(0);
-});
-
 it('shows the plugin check settings on the Add new tab', function () {
     $this->actingAs($this->admin)
         ->get(route('admin.plugins.index', ['tab' => 'add']))

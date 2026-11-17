@@ -73,7 +73,7 @@ class CompatibilityCheck
         ]);
 
         foreach ($constraints as $file => $constraint) {
-            $normalized = $this->normalizeConstraint($constraint);
+            $normalized = VersionConstraint::normalizeConstraint($constraint);
 
             if (! VersionConstraint::isValid($normalized)) {
                 $scan->add('compat.php-version', Severity::Low, "The PHP version constraint \"{$constraint}\" could not be read.", $file);
@@ -111,7 +111,7 @@ class CompatibilityCheck
             }
 
             $version = ltrim((string) InstalledVersions::getPrettyVersion($package), 'v');
-            $normalized = $this->normalizeConstraint($constraint);
+            $normalized = VersionConstraint::normalizeConstraint($constraint);
 
             if (preg_match('/^\d+(\.\d+)*$/', $version) === 1 && VersionConstraint::isValid($normalized) && ! VersionConstraint::satisfies($version, $normalized)) {
                 $scan->add('compat.composer-require', Severity::Medium, "The plugin needs {$package} {$constraint}, but this site has {$version}.", 'composer.json');
@@ -361,14 +361,6 @@ class CompatibilityCheck
         }
 
         return $this->isInside((string) (new ReflectionClass($block))->getFileName(), $same->path);
-    }
-
-    // Composer allows "|" and "," in constraints. Verso reads "||" and spaces.
-    protected function normalizeConstraint(string $constraint): string
-    {
-        $constraint = preg_replace('/(?<!\|)\|(?!\|)/', '||', $constraint) ?? $constraint;
-
-        return trim(str_replace(',', ' ', $constraint));
     }
 
     /**

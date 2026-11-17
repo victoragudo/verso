@@ -67,7 +67,7 @@ class ThemeServiceProvider extends ServiceProvider
         $this->app->singleton(ThemeManager::class, fn (Application $app): ThemeManager => new ThemeManager(
             settings: $app->make(Settings::class),
             views: $app->make('view'),
-            basePath: base_path((string) config('verso.themes.path')),
+            basePath: ThemeManager::configuredPath(),
             fallbackSlug: (string) config('verso.themes.fallback'),
             manifests: $app->make(ManifestCache::class),
         ));

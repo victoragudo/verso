@@ -5,18 +5,19 @@ namespace App\Verso\Extensions;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Extensions\Actions\DeleteExtensionData;
 use App\Verso\Extensions\Console\SandboxPluginCommand;
+use App\Verso\Extensions\Console\SandboxThemeCommand;
 use App\Verso\Extensions\Console\VerifyPluginCommand;
+use App\Verso\Extensions\Console\VerifyThemeCommand;
 use App\Verso\Extensions\Packages\PackageExtractor;
 use App\Verso\Extensions\Packages\PackageInspector;
 use App\Verso\Extensions\Packages\PackageRules;
 use App\Verso\Extensions\Registry\RegistryClient;
 use App\Verso\Extensions\Verification\CapabilityMap;
-use App\Verso\Extensions\Verification\Checks\CompatibilityCheck;
-use App\Verso\Extensions\Verification\Checks\PermissionCheck;
-use App\Verso\Extensions\Verification\PluginVerifier;
+use App\Verso\Extensions\Verification\CodeScanner;
 use App\Verso\Extensions\Verification\Sandbox\SandboxRunner;
 use App\Verso\Extensions\Verification\Scanners\AssetScanner;
 use App\Verso\Extensions\Verification\Scanners\PhpScanner;
+use App\Verso\Extensions\Verification\Scanners\ThemeScanner;
 use App\Verso\Plugins\Actions\DisablePlugin;
 use App\Verso\Plugins\Actions\EnablePlugin;
 use App\Verso\Plugins\PluginManager;
@@ -62,7 +63,7 @@ class ExtensionsServiceProvider extends ServiceProvider
         $this->registerVerification();
     }
 
-    // Bind the plugin verifier, its scanners and the sandbox with values from config.
+    // Bind the plugin and theme verifiers, their scanners and the sandbox with values from config.
     protected function registerVerification(): void
     {
         $this->app->bind(PhpScanner::class, fn (Application $app): PhpScanner => new PhpScanner(
@@ -79,12 +80,13 @@ class ExtensionsServiceProvider extends ServiceProvider
             maxOutput: max(200, (int) config('verso.extensions.verification.sandbox.max_output')),
         ));
 
-        $this->app->bind(PluginVerifier::class, fn (Application $app): PluginVerifier => new PluginVerifier(
+        $this->app->bind(ThemeScanner::class, fn (): ThemeScanner => new ThemeScanner(
+            fontHosts: array_values(array_map(fn (mixed $host): string => strtolower(trim((string) $host)), (array) config('verso.extensions.verification.themes.remote_font_hosts'))),
+        ));
+
+        $this->app->bind(CodeScanner::class, fn (Application $app): CodeScanner => new CodeScanner(
             php: $app->make(PhpScanner::class),
             assets: $app->make(AssetScanner::class),
-            permissions: $app->make(PermissionCheck::class),
-            compatibility: $app->make(CompatibilityCheck::class),
-            sandbox: $app->make(SandboxRunner::class),
             maxFileBytes: max(1, (int) config('verso.extensions.verification.max_file_kb')) * 1024,
             scriptExtensions: array_values(array_map(fn (mixed $extension): string => strtolower((string) $extension), (array) config('verso.extensions.verification.script_extensions'))),
         ));
@@ -95,7 +97,7 @@ class ExtensionsServiceProvider extends ServiceProvider
         AdminRoutes::load(base_path('routes/verso/extensions.php'));
 
         if ($this->app->runningInConsole()) {
-            $this->commands([VerifyPluginCommand::class, SandboxPluginCommand::class]);
+            $this->commands([VerifyPluginCommand::class, SandboxPluginCommand::class, VerifyThemeCommand::class, SandboxThemeCommand::class]);
         }
     }
 }

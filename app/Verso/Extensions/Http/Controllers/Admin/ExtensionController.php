@@ -93,12 +93,13 @@ class ExtensionController extends Controller
         return Inertia::render('admin/extensions/review', [
             'staged' => $staged->toArray(),
             'capabilities' => Capability::labels(),
-            'verification' => $verification?->toReportArray(),
+            'verification' => $verification->toReportArray(),
             'blockHighRisk' => $settings->blocksHighRisk(),
         ]);
     }
 
-    // Install after consent. High risk plugins need the slug typed again, unless they are blocked.
+    // Install after consent. High risk packages need the slug typed again, unless they are blocked.
+    // Themes with missing views or a broken render are never installed.
     public function install(Request $request, ExtensionInstaller $installer, VerifyStagedPackage $verify, VerificationSettings $settings, string $token): RedirectResponse
     {
         $activate = $request->boolean('activate');
@@ -107,7 +108,7 @@ class ExtensionController extends Controller
             $staged = $installer->staged($token);
             Gate::authorize($staged->package->kind->capability()->value);
             $verification = $verify->handle($staged, $request->user()?->id);
-            $problem = $verification?->installProblem($request->string('confirm_slug')->toString(), $settings->blocksHighRisk());
+            $problem = $verification->installProblem($request->string('confirm_slug')->toString(), $settings->blocksHighRisk());
 
             if ($problem !== null) {
                 return back()->withErrors(['confirm_slug' => $problem]);
@@ -118,7 +119,7 @@ class ExtensionController extends Controller
             return $this->failed($exception->getMessage());
         }
 
-        $verification?->markInstalled();
+        $verification->markInstalled();
         Inertia::flash('toast', ['type' => 'success', 'message' => $result->message()]);
 
         return to_route($result->kind === ExtensionKind::Plugin ? 'admin.plugins.index' : 'admin.themes.index');

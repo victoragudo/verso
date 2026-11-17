@@ -4,8 +4,10 @@ namespace App\Verso\Theme\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Verso\Core\Enums\Capability;
+use App\Verso\Extensions\Actions\VerifyInstalledTheme;
 use App\Verso\Extensions\Enums\ExtensionKind;
 use App\Verso\Extensions\ExtensionInstaller;
+use App\Verso\Extensions\Models\PluginVerification;
 use App\Verso\Theme\Actions\ActivateTheme;
 use App\Verso\Theme\Cache\PageCache;
 use App\Verso\Theme\Customizer\ThemeCustomizer;
@@ -23,7 +25,7 @@ use Inertia\Response;
 use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
-// Admin page to see the installed themes and choose the active one.
+// Admin pages to see the installed themes, check one and choose the active one.
 class ThemeController extends Controller
 {
     public function index(ThemeManager $themes, PageCache $cache, ExtensionInstaller $installer, PageTemplates $templates, BlockPatterns $patterns, TemplateParts $parts): Response
@@ -31,6 +33,7 @@ class ThemeController extends Controller
         Gate::authorize(Capability::ManageThemes->value);
 
         $active = $themes->active()->slug;
+        $risks = PluginVerification::latestRisks(ExtensionKind::Theme);
 
         return Inertia::render('admin/theme/index', [
             'themes' => array_values(array_map(fn (Theme $theme): array => [
@@ -43,12 +46,48 @@ class ThemeController extends Controller
                 'templates' => count($templates->all($theme)),
                 'patterns' => count($patterns->all($theme)),
                 'parts' => count($parts->available($theme)),
+                'risk' => $risks[$theme->slug] ?? null,
             ], $themes->all())),
             'pageCache' => [
                 'enabled' => $cache->enabled(),
                 'ttl' => (int) config('verso.page_cache.ttl'),
             ],
         ]);
+    }
+
+    // One theme with its details and its newest verification report.
+    public function show(ThemeManager $themes, ExtensionInstaller $installer, string $theme): Response
+    {
+        Gate::authorize(Capability::ManageThemes->value);
+
+        $found = $themes->find($theme) ?? abort(404);
+
+        return Inertia::render('admin/theme/show', [
+            'theme' => [
+                ...$found->toArray(),
+                'parentName' => $found->parent === null ? null : $themes->find($found->parent)?->name,
+                'missingParent' => $themes->missingParent($found),
+                'missingViews' => $themes->missingRequiredViews($found),
+                'active' => $themes->active()->slug === $found->slug,
+                'removable' => $installer->removalProblem(ExtensionKind::Theme, $found->slug) === null,
+                'customizable' => $found->settings !== [],
+            ],
+            'verification' => PluginVerification::latestFor($found->slug, ExtensionKind::Theme)?->toReportArray(),
+            'versoVersion' => (string) config('verso.version'),
+        ]);
+    }
+
+    // Run the checks again on the installed files.
+    public function verify(Request $request, ThemeManager $themes, VerifyInstalledTheme $verify, string $theme): RedirectResponse
+    {
+        Gate::authorize(Capability::ManageThemes->value);
+
+        $found = $themes->find($theme) ?? abort(404);
+        $verification = $verify->handle($found, $request->user()?->id);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Checks finished: '.strtolower($verification->risk->label()).'.']);
+
+        return to_route('admin.themes.show', $found->slug);
     }
 
     public function activate(ThemeManager $themes, ActivateTheme $activateTheme, string $theme): RedirectResponse

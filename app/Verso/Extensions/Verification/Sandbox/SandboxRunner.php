@@ -9,7 +9,7 @@ use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 
-// Boots a plugin in a separate PHP process with its own temporary SQLite database.
+// Boots a plugin, or renders a theme, in a separate PHP process with its own temporary SQLite database.
 class SandboxRunner
 {
     // The sandbox command prints its JSON result after this marker.
@@ -35,32 +35,84 @@ class SandboxRunner
     // Copy the plugin into an empty workspace and boot it there with only this plugin.
     public function run(string $pluginPath, string $slug): SandboxResult
     {
+        return $this->inWorkspace('verso:sandbox-plugin', function (string $workspace) use ($pluginPath, $slug): string {
+            $target = $workspace.DIRECTORY_SEPARATOR.'plugins'.DIRECTORY_SEPARATOR.$slug;
+            $this->files->copyDirectory($pluginPath, $target);
+
+            return $target;
+        });
+    }
+
+    /**
+     * Copy the theme, its installed parents and the fallback theme into an empty workspace, then render pages with it.
+     *
+     * @param  array<string, string>  $support  slug => folder of other themes the theme needs, like its parents
+     */
+    public function runTheme(string $themePath, string $slug, array $support = []): SandboxResult
+    {
+        return $this->inWorkspace('verso:sandbox-theme', function (string $workspace) use ($themePath, $slug, $support): string {
+            $themes = $workspace.DIRECTORY_SEPARATOR.'themes';
+
+            foreach ($support as $supportSlug => $path) {
+                if ($supportSlug !== $slug) {
+                    $this->files->copyDirectory($path, $themes.DIRECTORY_SEPARATOR.$supportSlug);
+                }
+            }
+
+            $this->files->copyDirectory($themePath, $themes.DIRECTORY_SEPARATOR.$slug);
+
+            return $themes.DIRECTORY_SEPARATOR.$slug;
+        }, fn (string $workspace): array => [
+            'VERSO_THEMES_PATH' => $workspace.DIRECTORY_SEPARATOR.'themes',
+            'VERSO_PAGE_CACHE' => 'false',
+            'VERSO_BLOCK_CACHE' => 'false',
+            'VERSO_INSTALL_REDIRECT' => 'false',
+            // The child reads config from the environment, so the values of this process are passed on.
+            'VERSO_VERIFY_THEME_PREVIEW_POSTS' => (string) (int) config('verso.extensions.verification.themes.preview_posts'),
+            'VERSO_VERIFY_THEME_PREVIEW_MAX_KB' => (string) (int) config('verso.extensions.verification.themes.preview_max_kb'),
+        ]);
+    }
+
+    /**
+     * Make a workspace with empty plugin, theme and view folders and a fresh SQLite file, run the command, then delete it all.
+     *
+     * @param  callable(string): string  $prepare  copies the files in and returns the folder given to the command
+     * @param  (callable(string): array<string, string>)|null  $environment  extra environment values for the workspace
+     */
+    protected function inWorkspace(string $command, callable $prepare, ?callable $environment = null): SandboxResult
+    {
         if (! $this->enabled) {
             return SandboxResult::skipped();
         }
 
         $workspace = $this->workPath.DIRECTORY_SEPARATOR.Str::uuid();
-        $plugins = $workspace.DIRECTORY_SEPARATOR.'plugins';
         $database = $workspace.DIRECTORY_SEPARATOR.'database.sqlite';
 
         try {
-            $this->files->ensureDirectoryExists($plugins, 0755, true);
-            $this->files->ensureDirectoryExists($workspace.DIRECTORY_SEPARATOR.'views', 0755, true);
-            $this->files->copyDirectory($pluginPath, $plugins.DIRECTORY_SEPARATOR.$slug);
-            $this->files->put($database, '');
+            foreach (['plugins', 'themes', 'views'] as $folder) {
+                $this->files->ensureDirectoryExists($workspace.DIRECTORY_SEPARATOR.$folder, 0755, true);
+            }
 
-            return $this->runProcess($workspace, $plugins.DIRECTORY_SEPARATOR.$slug, $database);
+            $this->files->put($database, '');
+            $target = $prepare($workspace);
+
+            $env = [...$this->environment($workspace, $database), ...($environment === null ? [] : $environment($workspace))];
+
+            return $this->runProcess($command, $target, $database, $env);
         } finally {
             $this->files->deleteDirectory($workspace);
         }
     }
 
-    protected function runProcess(string $workspace, string $pluginPath, string $database): SandboxResult
+    /**
+     * @param  array<string, string>  $env
+     */
+    protected function runProcess(string $command, string $target, string $database, array $env): SandboxResult
     {
         $process = new Process(
-            command: [$this->php(), base_path('artisan'), 'verso:sandbox-plugin', $pluginPath, '--database='.$database, '--no-interaction'],
+            command: [$this->php(), base_path('artisan'), $command, $target, '--database='.$database, '--no-interaction'],
             cwd: base_path(),
-            env: $this->environment($workspace, $database),
+            env: $env,
             timeout: $this->timeout,
         );
 
@@ -82,7 +134,7 @@ class SandboxRunner
         }
 
         try {
-            $data = json_decode(trim(substr($output, $position + strlen(self::MARKER))), true, 32, JSON_THROW_ON_ERROR);
+            $data = json_decode(trim(substr($output, $position + strlen(self::MARKER))), true, 64, JSON_THROW_ON_ERROR);
         } catch (JsonException) {
             return new SandboxResult(SandboxResult::CRASHED, $seconds, output: $log);
         }
@@ -116,7 +168,8 @@ class SandboxRunner
             'APP_ROUTES_CACHE' => $cache.DIRECTORY_SEPARATOR.'routes.php',
             'APP_EVENTS_CACHE' => $cache.DIRECTORY_SEPARATOR.'events.php',
             'VIEW_COMPILED_PATH' => $workspace.DIRECTORY_SEPARATOR.'views',
-            'VERSO_PLUGINS_PATHS' => dirname($database).DIRECTORY_SEPARATOR.'plugins',
+            'VERSO_PLUGINS_PATHS' => $workspace.DIRECTORY_SEPARATOR.'plugins',
+
             'VERSO_PLUGINS_COMPOSER_INSTALLED' => '',
             'VERSO_PLUGINS_MIGRATE_ON_ENABLE' => 'false',
         ];
