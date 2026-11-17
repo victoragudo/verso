@@ -9,18 +9,25 @@ use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Core\Support\ManifestCache;
+use App\Verso\Editor\BlockRenderer;
 use App\Verso\Install\InstallServiceProvider;
+use App\Verso\Media\Models\Media;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Plugins\Console\MakeBlockCommand;
 use App\Verso\Plugins\Console\MakePluginCommand;
 use App\Verso\Plugins\Console\MakeThemeCommand;
 use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
 use App\Verso\Plugins\Support\PluginConfig;
+use App\Verso\Plugins\Events\PluginDisabled;
+use App\Verso\Plugins\Events\PluginEnabled;
 use App\Verso\Plugins\Support\PluginMigrator;
 use App\Verso\Plugins\View\ThemeFooter;
+use Illuminate\Cache\Events\ForgettingKey;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
 
@@ -32,16 +39,28 @@ class PluginsServiceProvider extends ServiceProvider
         $this->app->singleton(FilterRegistry::class);
         $this->app->singleton(PluginBlockRegistry::class);
         $this->app->singleton(EntryPanelRegistry::class);
-        $this->app->singleton(PluginDiscovery::class, fn (): PluginDiscovery => new PluginDiscovery(
+        $this->app->singleton(PluginDiscovery::class, fn (Application $app): PluginDiscovery => new PluginDiscovery(
             paths: array_values(array_map(strval(...), (array) config('verso.plugins.paths'))),
             manifestName: (string) config('verso.plugins.manifest'),
             versoVersion: (string) config('verso.version'),
             composerInstalled: config('verso.plugins.composer_installed') !== null ? (string) config('verso.plugins.composer_installed') : null,
+            manifests: $app->make(ManifestCache::class),
         ));
         $this->app->singleton(PluginManager::class, fn (Application $app): PluginManager => new PluginManager(
             app: $app,
             discovery: $app->make(PluginDiscovery::class),
             settings: $app->make(Settings::class),
+        ));
+
+        $this->app->singleton(BlockOutputCache::class, fn (Application $app): BlockOutputCache => new BlockOutputCache(
+            cache: config('verso.block_cache.enabled') ? $app->make('cache')->store(config('verso.block_cache.store') ?: null) : null,
+            prefix: (string) config('verso.block_cache.prefix'),
+            ttl: (int) config('verso.block_cache.ttl'),
+        ));
+        $this->app->bind(ContentRenderer::class, fn (Application $app): ContentRenderer => new ContentRenderer(
+            blocks: $app->make(BlockRenderer::class),
+            pluginBlocks: $app->make(PluginBlockRegistry::class),
+            cache: $app->make(BlockOutputCache::class),
         ));
 
         $this->app->singleton(PluginMigrator::class, fn (Application $app): PluginMigrator => new PluginMigrator(
@@ -72,6 +91,8 @@ class PluginsServiceProvider extends ServiceProvider
         AdminRoutes::load(base_path('routes/verso/plugins.php'));
 
         Blade::component('verso-footer', ThemeFooter::class);
+
+        $this->registerBlockCacheInvalidation();
 
         $this->app->booted(fn () => AdminNav::add(new NavItem(
             key: 'plugins',
@@ -122,5 +143,20 @@ class PluginsServiceProvider extends ServiceProvider
             Model::setConnectionResolver($this->app->make('db'));
             Model::setEventDispatcher($this->app->make('events'));
         }
+    }
+
+    // Image blocks show media details, and plugins or settings can change how blocks render.
+    protected function registerBlockCacheInvalidation(): void
+    {
+        $flush = fn () => $this->app->make(BlockOutputCache::class)->flush();
+
+        Media::saved($flush);
+        Media::deleted($flush);
+        Event::listen([PluginEnabled::class, PluginDisabled::class], $flush);
+        Event::listen(function (ForgettingKey $event) use ($flush): void {
+            if ($event->key === config('verso.settings.cache_key')) {
+                $flush();
+            }
+        });
     }
 }

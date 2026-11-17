@@ -4,6 +4,8 @@ namespace App\Verso\Theme\Cache;
 
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Symfony\Component\HttpFoundation\Request as BaseRequest;
 use Symfony\Component\HttpFoundation\Response;
 
 // Full page cache for guests. Flushing bumps a version number, so old pages are never read again.
@@ -21,7 +23,31 @@ class PageCache
         protected int $ttl = 3600,
         protected string $prefix = 'verso.page',
         protected array $allowedQuery = ['page'],
+        protected string $bypassCookie = 'verso_nocache',
+        protected string $cacheControl = 'public, max-age=0, must-revalidate',
     ) {}
+
+    public function bypassCookie(): string
+    {
+        return $this->bypassCookie;
+    }
+
+    // True when a request may get a stored page before the session starts.
+    // Signed in visitors and visitors with a notice waiting carry the bypass cookie.
+    public function acceptsEarly(BaseRequest $request): bool
+    {
+        if (! $this->enabled() || ! $request->isMethodCacheable() || $request->cookies->has($this->bypassCookie)) {
+            return false;
+        }
+
+        foreach (array_keys($request->cookies->all()) as $name) {
+            if (str_starts_with((string) $name, 'remember_')) {
+                return false;
+            }
+        }
+
+        return array_diff(array_keys($request->query->all()), $this->allowedQuery) === [];
+    }
 
     public function enabled(): bool
     {
@@ -50,7 +76,8 @@ class PageCache
             && ! str_contains((string) $response->headers->get('Cache-Control'), 'no-store');
     }
 
-    public function get(Request $request): ?Response
+    // The stored page with its validators and cache headers, or a 304 when the browser copy is still fresh.
+    public function get(BaseRequest $request): ?Response
     {
         $stored = $this->cache->get($this->key($request));
 
@@ -59,16 +86,45 @@ class PageCache
         }
 
         $contentType = is_string($stored['type'] ?? null) ? $stored['type'] : 'text/html; charset=UTF-8';
+        $response = new Response($stored['content'], 200, ['Content-Type' => $contentType]);
 
-        return new Response($stored['content'], 200, ['Content-Type' => $contentType]);
+        $this->addValidators(
+            $response,
+            is_string($stored['etag'] ?? null) ? $stored['etag'] : $this->etag($stored['content']),
+            is_int($stored['time'] ?? null) ? $stored['time'] : Carbon::now()->getTimestamp(),
+        );
+        $response->headers->set('Cache-Control', $this->cacheControl);
+        $response->isNotModified($request);
+
+        return $response;
     }
 
-    public function put(Request $request, Response $response): void
+    // Saves the page and gives the live response the same validators.
+    public function put(BaseRequest $request, Response $response): void
     {
+        $content = (string) $response->getContent();
+        $etag = $this->etag($content);
+        $time = Carbon::now()->getTimestamp();
+
         $this->cache->put($this->key($request), [
-            'content' => (string) $response->getContent(),
+            'content' => $content,
             'type' => (string) $response->headers->get('Content-Type', 'text/html; charset=UTF-8'),
+            'etag' => $etag,
+            'time' => $time,
         ], $this->ttl);
+
+        $this->addValidators($response, $etag, $time);
+    }
+
+    public function etag(string $content): string
+    {
+        return '"'.hash('xxh128', $content).'"';
+    }
+
+    protected function addValidators(Response $response, string $etag, int $time): void
+    {
+        $response->headers->set('ETag', $etag);
+        $response->setLastModified(Carbon::createFromTimestamp($time));
     }
 
     // Drop every cached page at once.
@@ -78,12 +134,12 @@ class PageCache
     }
 
     // The cache key for a request: host, path and the allowed query values.
-    public function key(Request $request): string
+    public function key(BaseRequest $request): string
     {
-        $query = array_intersect_key($request->query(), array_flip($this->allowedQuery));
+        $query = array_intersect_key($request->query->all(), array_flip($this->allowedQuery));
         ksort($query);
 
-        $url = $request->getSchemeAndHttpHost().'/'.trim($request->path(), '/').'?'.http_build_query($query);
+        $url = $request->getSchemeAndHttpHost().'/'.trim($request->getPathInfo(), '/').'?'.http_build_query($query);
 
         return $this->prefix.':'.$this->version().':'.sha1($url);
     }

@@ -4,13 +4,14 @@ namespace App\Verso\Theme\Support;
 
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Media\ResponsiveImages;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 
 // Paginates published entries, newest first, with the "posts per page" setting.
 class EntryListing
 {
-    public function __construct(protected Settings $settings) {}
+    public function __construct(protected Settings $settings, protected ResponsiveImages $images) {}
 
     /**
      * A page of published entries. Asking for a page after the last one gives a 404.
@@ -28,6 +29,8 @@ class EntryListing
             ->withQueryString();
 
         abort_if($entries->currentPage() > 1 && $entries->isEmpty(), 404);
+
+        $this->images->preloadEntries($entries->items());
 
         return $entries;
     }

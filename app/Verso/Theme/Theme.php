@@ -24,6 +24,16 @@ final readonly class Theme
     // Build a theme from its folder. Throws when theme.json is missing or broken.
     public static function fromDirectory(string $path): self
     {
+        return self::fromManifest($path, self::readManifest($path));
+    }
+
+    /**
+     * The decoded theme.json of a folder. Throws when it is missing or broken.
+     *
+     * @return array<mixed>
+     */
+    public static function readManifest(string $path): array
+    {
         $file = $path.'/theme.json';
 
         if (! is_file($file)) {
@@ -40,6 +50,16 @@ final readonly class Theme
             throw new InvalidArgumentException("The theme.json in [{$path}] must be an object.");
         }
 
+        return $manifest;
+    }
+
+    /**
+     * Build a theme from its folder and decoded theme.json.
+     *
+     * @param  array<mixed>  $manifest
+     */
+    public static function fromManifest(string $path, array $manifest): self
+    {
         $slug = basename($path);
 
         return new self(

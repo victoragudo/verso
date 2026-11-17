@@ -3,6 +3,8 @@
 namespace App\Verso\Theme\Support;
 
 use App\Verso\Content\Models\Entry;
+use App\Verso\Media\ResponsiveImages;
+use App\Verso\Media\View\Components\FeaturedImage;
 use App\Verso\Plugins\ContentRenderer;
 use App\Verso\Theme\ThemeManager;
 use Illuminate\Contracts\View\Factory as ViewFactory;
@@ -15,6 +17,8 @@ class ThemeResponse
     public function __construct(
         protected ViewFactory $views,
         protected ContentRenderer $content,
+        protected ResponsiveImages $images,
+        protected LeadImage $leadImage,
     ) {}
 
     /**
@@ -37,11 +41,25 @@ class ThemeResponse
     public function entry(Entry $entry): Response
     {
         $entry->loadMissing(['author', 'terms']);
+        $this->images->preloadEntries([$entry]);
+
+        $content = $this->content->render($entry);
+
+        // Without a featured image on top, the first image of the content is the lead image.
+        if (! $this->showsFeaturedImage($entry)) {
+            $content = $this->leadImage->promote($content);
+        }
 
         return $this->view($this->entryView($entry->type), [
             'entry' => $entry,
-            'content' => $this->content->render($entry),
+            'content' => $content,
         ]);
+    }
+
+    // True when the entry page prints a featured image above the content.
+    public function showsFeaturedImage(Entry $entry): bool
+    {
+        return (new FeaturedImage($this->images, $entry, skipLeadImage: true))->shouldRender();
     }
 
     public function notFound(): Response

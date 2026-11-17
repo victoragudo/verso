@@ -242,15 +242,29 @@ class Entry extends Model
     {
         $ancestors = [];
         $seen = [$this->id => true];
-        $current = $this->parent;
+        $current = $this->loadedParent();
 
         while ($current !== null && ! isset($seen[$current->id]) && count($ancestors) < self::MAX_DEPTH) {
             $seen[$current->id] = true;
             array_unshift($ancestors, $current);
-            $current = $current->parent;
+            $current = $current->loadedParent();
         }
 
         return $ancestors;
+    }
+
+    // The parent entry. It skips the query when there is no parent and keeps the result for later calls.
+    public function loadedParent(): ?Entry
+    {
+        if ($this->parent_id === null) {
+            return null;
+        }
+
+        if (! $this->relationLoaded('parent')) {
+            $this->setRelation('parent', $this->parent()->first());
+        }
+
+        return $this->getRelation('parent');
     }
 
     // Slugs of the parents and this entry, like "about/team".

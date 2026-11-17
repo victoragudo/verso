@@ -257,6 +257,12 @@ return [
 
         // Most entries and terms offered in the menu builder lists.
         'picker_limit' => (int) env('VERSO_MENU_PICKER_LIMIT', 50),
+
+        // Seconds to keep built menu trees in the cache. 0 turns the menu cache off.
+        'cache_ttl' => (int) env('VERSO_MENU_CACHE_TTL', 86400),
+
+        // Prefix of the menu cache keys.
+        'cache_prefix' => env('VERSO_MENU_CACHE_PREFIX', 'verso.menus'),
     ],
 
     'plugins' => [
@@ -464,6 +470,34 @@ return [
         'setting_text_max' => (int) env('VERSO_THEME_SETTING_TEXT_MAX', 500),
     ],
 
+    'manifest_cache' => [
+        // Keep theme and plugin manifests (and the plugin list from Composer) in the cache.
+        'enabled' => (bool) env('VERSO_MANIFEST_CACHE', true),
+
+        // Cache store for manifests. "file" is fast and needs no database query. Empty uses the default store.
+        'store' => env('VERSO_MANIFEST_CACHE_STORE', 'file'),
+
+        // Seconds to keep an entry. Changed files get a new key at once, so this only cleans up old entries.
+        'ttl' => (int) env('VERSO_MANIFEST_CACHE_TTL', 604800),
+
+        // Prefix of the manifest cache keys.
+        'prefix' => env('VERSO_MANIFEST_CACHE_PREFIX', 'verso.manifest'),
+    ],
+
+    'block_cache' => [
+        // Keep the HTML of core blocks per entry. Entries with plugin blocks are always rendered fresh.
+        'enabled' => (bool) env('VERSO_BLOCK_CACHE', true),
+
+        // Cache store for block HTML. "file" needs no database query per entry. Empty uses the default store.
+        'store' => env('VERSO_BLOCK_CACHE_STORE', 'file'),
+
+        // Seconds to keep the HTML of one entry.
+        'ttl' => (int) env('VERSO_BLOCK_CACHE_TTL', 86400),
+
+        // Prefix of the block cache keys.
+        'prefix' => env('VERSO_BLOCK_CACHE_PREFIX', 'verso.blocks'),
+    ],
+
     'page_cache' => [
         // Turn the full page cache for guests on or off.
         'enabled' => (bool) env('VERSO_PAGE_CACHE', true),
@@ -479,6 +513,28 @@ return [
 
         // Query parameters that can be part of a cached URL. Other parameters skip the cache.
         'allowed_query' => ['page'],
+
+        // Cookie set for signed in visitors and pending notices. Visitors with it never get a stored page.
+        'bypass_cookie' => env('VERSO_PAGE_CACHE_BYPASS_COOKIE', 'verso_nocache'),
+
+        // Cache-Control header of pages served from the cache. Browsers check them again with ETag and Last-Modified.
+        'cache_control' => env('VERSO_PAGE_CACHE_CONTROL', 'public, max-age=0, must-revalidate'),
+    ],
+
+    'benchmark' => [
+        // Posts seeded into the temporary database by "php artisan verso:benchmark".
+        'entries' => (int) env('VERSO_BENCHMARK_ENTRIES', 500),
+
+        // Measured requests per route and mode, and requests sent first to warm up caches.
+        'requests' => (int) env('VERSO_BENCHMARK_REQUESTS', 50),
+        'warmup' => (int) env('VERSO_BENCHMARK_WARMUP', 5),
+
+        // Percentile compared with the budgets, like 95 for p95.
+        'percentile' => (int) env('VERSO_BENCHMARK_PERCENTILE', 95),
+
+        // Most milliseconds a page may take with and without the page cache. 0 turns a budget off.
+        'cached_budget_ms' => (float) env('VERSO_BENCHMARK_CACHED_BUDGET_MS', 50),
+        'uncached_budget_ms' => (float) env('VERSO_BENCHMARK_UNCACHED_BUDGET_MS', 250),
     ],
 
     'export' => [

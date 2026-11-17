@@ -5,6 +5,7 @@ namespace App\Verso\Theme\Support;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Core\Support\SiteTime;
+use App\Verso\Media\ResponsiveImages;
 use App\Verso\Plugins\ContentRenderer;
 use Illuminate\Support\Collection;
 use XMLWriter;
@@ -16,6 +17,7 @@ class FeedBuilder
         protected Settings $settings,
         protected ContentRenderer $content,
         protected SiteTime $time,
+        protected ResponsiveImages $images,
     ) {}
 
     /**
@@ -25,7 +27,7 @@ class FeedBuilder
      */
     public function entries(string $type, int $limit): Collection
     {
-        return Entry::query()
+        $entries = Entry::query()
             ->ofType($type)
             ->published()
             ->with('author')
@@ -34,6 +36,10 @@ class FeedBuilder
             ->limit(max(1, $limit))
             ->get()
             ->toBase();
+
+        $this->images->preloadEntries($entries);
+
+        return $entries;
     }
 
     /**

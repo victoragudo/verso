@@ -216,6 +216,16 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 
 Order matters: `/` (home or front page), `/blog`, `/blog/{slug}`, `/category/{slug}`, `/tag/{slug}`, `/search`, `/feed`, `/sitemap.xml`, `/robots.txt`, then the catch-all `/{path}` for pages (nested slugs). The catch-all must be registered last by the Theme module.
 
+### Performance and caches
+
+- Details, numbers and the benchmark are in `docs/PERFORMANCE.md`.
+- Public routes use `ThemeServiceProvider::PUBLIC_MIDDLEWARE`: `verso.cache.early` (`ServeCachedPage`, before the session starts), `web`, `verso.redirects`, `verso.theme`, `verso.cache` (`CachePage`, stores misses). `MarkPageCacheBypass` (end of the `web` group, in `bootstrap/app.php`) sets the `verso_nocache` cookie (`verso.page_cache.bypass_cookie`) for signed in visitors and pending flash data; visitors with it never get an early hit. Cached pages carry `ETag` and `Last-Modified` and answer `304`.
+- Caches with their own invalidation: `Site\Menus\MenuCache` (menu trees per location, used by `MenuRenderer::links()` and `hasItems()`), `Core\Support\ManifestCache` (theme and plugin manifests and Composer plugin packages, keyed by file inode, times and size), `Plugins\BlockOutputCache` (core block HTML per entry, keyed by a hash of the blocks; entries with plugin blocks are never cached; `EntryContentFilter` always runs after it). Code that changes what blocks render outside the blocks themselves must call `BlockOutputCache::flush()`.
+- `Media\ResponsiveImages` is scoped to one request. Call `preloadEntries($entries)` before rendering a list of entries so their images load with one query.
+- `Model::preventLazyLoading()` is on outside production. Eager load relations or use `Entry::loadedParent()`.
+- Query budgets live in `tests/Support/QueryBudget.php`. A new query on a key page must fit the budget, and list pages must not grow with the number of entries.
+- `php artisan verso:benchmark [--entries=] [--requests=] [--warmup=]` seeds a temporary SQLite database in a child process and fails when a route is over the `verso.benchmark` budgets.
+
 ## Database portability
 
 Every query must work the same on SQLite, MySQL 8.4 and PostgreSQL 17. CI runs the full suite on all three (`.github/workflows/ci.yml`), and `scripts/test-databases.sh` does the same locally with Docker.

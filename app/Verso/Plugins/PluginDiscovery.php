@@ -2,6 +2,7 @@
 
 namespace App\Verso\Plugins;
 
+use App\Verso\Core\Support\ManifestCache;
 use App\Verso\Plugins\Exceptions\InvalidManifest;
 
 // Finds plugins: folders inside the plugin paths that hold a manifest file, and Composer packages with extra.verso.
@@ -18,6 +19,7 @@ class PluginDiscovery
         protected string $manifestName,
         protected string $versoVersion,
         protected ?string $composerInstalled = null,
+        protected ?ManifestCache $manifests = null,
     ) {}
 
     /**
@@ -29,11 +31,9 @@ class PluginDiscovery
     {
         $plugins = [];
 
-        foreach ($this->paths as $path) {
-            foreach ($this->pluginFolders($path) as $folder) {
-                $slug = basename($folder);
-                $plugins[$slug] ??= $this->load($folder);
-            }
+        foreach ($this->folderManifests() as $folder => $manifest) {
+            $slug = basename((string) $folder);
+            $plugins[$slug] ??= $this->fromManifest((string) $folder, $manifest);
         }
 
         foreach ($this->composerPackages() as $package) {
@@ -49,10 +49,62 @@ class PluginDiscovery
     // Read one plugin folder. A broken manifest gives a plugin with errors, not an exception.
     public function load(string $folder): Plugin
     {
+        return $this->fromManifest($folder, $this->readManifest($folder));
+    }
+
+    /**
+     * The decoded manifest of every plugin folder, in path order, from the manifest cache when the files did not change.
+     *
+     * @return array<string, array{data?: array<mixed>, errors?: list<string>}>
+     */
+    protected function folderManifests(): array
+    {
+        $folders = [];
+
+        foreach ($this->paths as $path) {
+            array_push($folders, ...$this->pluginFolders($path));
+        }
+
+        $read = function () use ($folders): array {
+            $manifests = [];
+
+            foreach ($folders as $folder) {
+                $manifests[$folder] ??= $this->readManifest($folder);
+            }
+
+            return $manifests;
+        };
+
+        $files = array_map(fn (string $folder): string => $folder.DIRECTORY_SEPARATOR.$this->manifestName, $folders);
+
+        return $this->manifests?->remember('plugins', $files, $read) ?? $read();
+    }
+
+    /**
+     * @return array{data?: array<mixed>, errors?: list<string>}
+     */
+    protected function readManifest(string $folder): array
+    {
+        try {
+            return ['data' => PluginManifest::decode($folder.DIRECTORY_SEPARATOR.$this->manifestName)];
+        } catch (InvalidManifest $exception) {
+            return ['errors' => $exception->errors];
+        }
+    }
+
+    /**
+     * @param  array{data?: array<mixed>, errors?: list<string>}  $manifest
+     */
+    protected function fromManifest(string $folder, array $manifest): Plugin
+    {
         $slug = basename($folder);
 
         try {
-            $manifest = PluginManifest::fromFile($folder.DIRECTORY_SEPARATOR.$this->manifestName);
+            if (! isset($manifest['data'])) {
+                throw new InvalidManifest($folder, $manifest['errors'] ?? ['The manifest could not be read.']);
+            }
+
+            $manifest = PluginManifest::fromArray($manifest['data'], $folder);
         } catch (InvalidManifest $exception) {
             return new Plugin(slug: $slug, path: $folder, manifest: null, errors: $exception->errors);
         }
@@ -126,7 +178,18 @@ class PluginDiscovery
             return [];
         }
 
-        $data = json_decode((string) file_get_contents($this->composerInstalled), true);
+        // installed.json can be hundreds of kilobytes, so the short list of plugin packages is cached.
+        $read = fn (): array => $this->readComposerPackages((string) $this->composerInstalled);
+
+        return $this->manifests?->remember('composer', [$this->composerInstalled], $read) ?? $read();
+    }
+
+    /**
+     * @return list<array{name: string, version: string, path: string, extra: mixed}>
+     */
+    protected function readComposerPackages(string $installed): array
+    {
+        $data = json_decode((string) file_get_contents($installed), true);
 
         if (! is_array($data)) {
             return [];
@@ -134,7 +197,7 @@ class PluginDiscovery
 
         // Composer 2 wraps the list in "packages", Composer 1 stores a plain list.
         $packages = isset($data['packages']) && is_array($data['packages']) ? $data['packages'] : $data;
-        $composerDir = dirname($this->composerInstalled);
+        $composerDir = dirname($installed);
         $found = [];
 
         foreach ($packages as $package) {

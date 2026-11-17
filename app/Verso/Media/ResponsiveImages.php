@@ -2,15 +2,57 @@
 
 namespace App\Verso\Media;
 
+use App\Verso\Content\Models\Entry;
 use App\Verso\Media\Models\Media;
+use App\Verso\Media\Support\MediaUsage;
 
-// Finds the media of an image block and gives its responsive img attributes.
+// Finds the media of an image block and gives its responsive img attributes. One instance lives for one request.
 class ResponsiveImages
 {
     /** @var array<int, Media|null> */
     protected array $found = [];
 
-    public function __construct(protected ImageUrl $urls) {}
+    public function __construct(protected ImageUrl $urls, protected MediaUsage $usage) {}
+
+    /**
+     * Loads the media of many entries with one query, so lists do not run one query per image.
+     *
+     * @param  iterable<Entry>  $entries
+     */
+    public function preloadEntries(iterable $entries): void
+    {
+        $ids = [];
+
+        foreach ($entries as $entry) {
+            array_push($ids, ...$this->usage->mediaIds($entry));
+        }
+
+        $this->preload($ids);
+    }
+
+    /**
+     * @param  list<int>  $ids
+     */
+    public function preload(array $ids): void
+    {
+        $missing = array_values(array_diff(array_unique($ids), array_keys($this->found)));
+
+        if ($missing === []) {
+            return;
+        }
+
+        $media = Media::query()->whereKey($missing)->get()->keyBy('id');
+
+        foreach ($missing as $id) {
+            $this->found[$id] = $media->get($id);
+        }
+    }
+
+    // Forgets loaded media, for long running processes.
+    public function forget(): void
+    {
+        $this->found = [];
+    }
 
     /**
      * Attributes with a srcset for a resizable image, or null when the media is missing.
