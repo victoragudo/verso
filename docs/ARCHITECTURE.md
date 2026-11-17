@@ -107,6 +107,7 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 
 - `type` is a registered block name. Core blocks: `paragraph`, `heading` (attrs.level 1 to 6), `list` (attrs.ordered), `quote`, `code` (attrs.language), `image` (attrs.mediaId, src, alt, caption, width, height), `gallery` (attrs.mediaIds), `embed` (attrs.url), `columns` (children are `column` blocks), `column`, `separator`, `button` (attrs.url, label, style), `html` (raw, admin only), `table`, `video`.
 - PHP `App\Verso\Editor\BlockRegistry` maps types to `App\Verso\Editor\Contracts\Block` renderers. `App\Verso\Editor\BlockRenderer::render(array $blocks): string` returns safe HTML. Inline HTML is sanitized against an allow list. Unknown block types render nothing.
+- `ValidBlocks($user, stored: $entry->blocks)` lets a user without a block's capability (like `html`) save an entry again when that block is kept unchanged from the stored blocks (same id, type, content and attrs). Any change still needs the capability.
 - The JS editor component lives at `resources/js/components/verso/editor/block-editor.tsx` with props `{ value: Block[]; onChange: (blocks: Block[]) => void }`. Types live in `resources/js/types/verso.ts`.
 
 ### Media

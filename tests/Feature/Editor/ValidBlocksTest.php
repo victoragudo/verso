@@ -149,3 +149,58 @@ it('can be reused for several values', function () {
     expect(blocksError($blocks, $rule))->toBeNull()
         ->and(blocksError($blocks, $rule))->toBeNull();
 });
+
+it('lets an editor keep a raw html block an admin saved before', function () {
+    $editor = User::factory()->editor()->create();
+    $stored = [
+        ['id' => 'b_intro', 'type' => 'paragraph', 'content' => '<p>Opening hours</p>'],
+        ['id' => 'b_map', 'type' => 'html', 'attrs' => [], 'content' => '<iframe src="https://maps.example.org/harbour"></iframe>'],
+    ];
+    $sent = [
+        ['id' => 'b_map', 'type' => 'html', 'content' => '<iframe src="https://maps.example.org/harbour"></iframe>'],
+        ['id' => 'b_intro', 'type' => 'paragraph', 'content' => '<p>Opening hours, updated for summer</p>'],
+    ];
+
+    expect(blocksError($sent, new ValidBlocks($editor, stored: $stored)))->toBeNull();
+});
+
+it('still needs the html capability when the stored html changes', function () {
+    $editor = User::factory()->editor()->create();
+    $stored = [['id' => 'b_map', 'type' => 'html', 'content' => '<iframe src="https://maps.example.org/harbour"></iframe>']];
+    $sent = [['id' => 'b_map', 'type' => 'html', 'content' => '<script>steal()</script>']];
+
+    expect(blocksError($sent, new ValidBlocks($editor, stored: $stored)))->toBe('Block 1: you are not allowed to add "html" blocks.');
+});
+
+it('still needs the html capability for a new html block next to a stored one', function () {
+    $editor = User::factory()->editor()->create();
+    $stored = [['id' => 'b_map', 'type' => 'html', 'content' => '<div id="map"></div>']];
+    $sent = [
+        ['id' => 'b_map', 'type' => 'html', 'content' => '<div id="map"></div>'],
+        ['id' => 'b_new', 'type' => 'html', 'content' => '<div id="map"></div>'],
+    ];
+
+    expect(blocksError($sent, new ValidBlocks($editor, stored: $stored)))->toBe('Block 2: you are not allowed to add "html" blocks.');
+});
+
+it('still needs the html capability when the attrs or type of a stored block change', function () {
+    $editor = User::factory()->editor()->create();
+    $stored = [
+        ['id' => 'b_map', 'type' => 'html', 'attrs' => ['label' => 'Map'], 'content' => '<div id="map"></div>'],
+        ['id' => 'b_note', 'type' => 'paragraph', 'content' => '<script>steal()</script>'],
+    ];
+
+    expect(blocksError([['id' => 'b_map', 'type' => 'html', 'attrs' => ['label' => 'Other'], 'content' => '<div id="map"></div>']], new ValidBlocks($editor, stored: $stored)))
+        ->toBe('Block 1: you are not allowed to add "html" blocks.')
+        ->and(blocksError([['id' => 'b_note', 'type' => 'html', 'content' => '<script>steal()</script>']], new ValidBlocks($editor, stored: $stored)))
+        ->toBe('Block 1: you are not allowed to add "html" blocks.');
+});
+
+it('finds unchanged html blocks moved into or out of columns', function () {
+    $author = User::factory()->author()->create();
+    $stored = [['id' => 'b_cols', 'type' => 'columns', 'children' => [
+        ['id' => 'b_col', 'type' => 'column', 'children' => [['id' => 'b_embed', 'type' => 'html', 'content' => '<div class="booking"></div>']]],
+    ]]];
+
+    expect(blocksError([['id' => 'b_embed', 'type' => 'html', 'content' => '<div class="booking"></div>']], new ValidBlocks($author, stored: $stored)))->toBeNull();
+});
