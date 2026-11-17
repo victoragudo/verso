@@ -12,8 +12,10 @@ use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Editor\BlockRegistry;
 use App\Verso\Plugins\Blocks\PluginBlockAdapter;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
+use App\Verso\Plugins\Contracts\EntryPanel;
 use App\Verso\Plugins\Contracts\Filter;
 use App\Verso\Plugins\Contracts\PluginBlock;
+use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
 use Closure;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -53,6 +55,12 @@ abstract class PluginServiceProvider extends ServiceProvider
     {
         $this->app->make(PluginBlockRegistry::class)->register($block);
         $this->app->make(BlockRegistry::class)->register(new PluginBlockAdapter($block));
+    }
+
+    // Adds a box to the entry editor side panel. Its values are saved in the entry meta.
+    protected function registerEntryPanel(EntryPanel $panel): void
+    {
+        $this->app->make(EntryPanelRegistry::class)->register($panel);
     }
 
     /**

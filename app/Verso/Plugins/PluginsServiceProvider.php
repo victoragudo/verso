@@ -14,6 +14,7 @@ use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Plugins\Console\MakeBlockCommand;
 use App\Verso\Plugins\Console\MakePluginCommand;
 use App\Verso\Plugins\Console\MakeThemeCommand;
+use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
 use App\Verso\Plugins\Events\PluginEnabled;
 use App\Verso\Plugins\Listeners\RunPluginMigrations;
 use Illuminate\Contracts\Foundation\Application;
@@ -28,6 +29,7 @@ class PluginsServiceProvider extends ServiceProvider
     {
         $this->app->singleton(FilterRegistry::class);
         $this->app->singleton(PluginBlockRegistry::class);
+        $this->app->singleton(EntryPanelRegistry::class);
         $this->app->singleton(PluginDiscovery::class, fn (): PluginDiscovery => new PluginDiscovery(
             paths: array_values(array_map(strval(...), (array) config('verso.plugins.paths'))),
             manifestName: (string) config('verso.plugins.manifest'),

@@ -18,6 +18,7 @@ use App\Verso\Content\Models\Revision;
 use App\Verso\Content\Models\Term;
 use App\Verso\Content\TaxonomyRegistry;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
+use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -183,6 +184,7 @@ class EntryController extends Controller
                 $canPublish ? EntryStatus::editable() : [EntryStatus::Draft],
             ),
             'pluginBlocks' => $this->pluginBlocks->toArray(),
+            'pluginPanels' => app(EntryPanelRegistry::class)->toArray($contentType->name),
             'commentsOpen' => $entry !== null
                 ? app(CommentAvailability::class)->entryAllows($entry)
                 : (bool) config('verso.comments.open_by_default'),

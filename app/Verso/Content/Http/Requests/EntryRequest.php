@@ -9,6 +9,7 @@ use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
 use App\Verso\Core\Support\SiteTime;
 use App\Verso\Editor\Rules\ValidBlocks;
+use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -49,6 +50,7 @@ class EntryRequest extends FormRequest
             'terms' => ['nullable', 'array'],
             'terms.*' => ['nullable', 'array'],
             'terms.*.*' => ['integer', Rule::exists(Term::class, 'id')],
+            ...app(EntryPanelRegistry::class)->rules($type->name),
         ];
     }
 
@@ -112,8 +114,9 @@ class EntryRequest extends FormRequest
         // Take the whole blocks array, so nested children and attrs are kept as sent.
         /** @var list<array<string, mixed>> $blocks */
         $blocks = array_values((array) $this->input('blocks', []));
+        // Take the whole meta, because plugin panel rules would make validated() drop other keys.
         /** @var array<string, mixed> $meta */
-        $meta = (array) $this->validated('meta', []);
+        $meta = (array) $this->input('meta', []);
 
         $terms = [];
         foreach ((array) $this->validated('terms', []) as $taxonomy => $ids) {

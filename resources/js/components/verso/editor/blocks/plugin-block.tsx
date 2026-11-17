@@ -15,6 +15,7 @@ import { boolAttr, stringAttr, withAttrs } from './shared';
 
 type PluginBlockFieldsProps = BlockFieldProps & {
     fields: PluginBlockField[];
+    className?: string;
 };
 
 // Builds one input per field that the plugin block describes.
@@ -22,6 +23,7 @@ export function PluginBlockFields({
     block,
     onChange,
     fields,
+    className = 'grid gap-3 sm:grid-cols-2',
 }: PluginBlockFieldsProps) {
     if (fields.length === 0) {
         return (
@@ -44,7 +46,7 @@ export function PluginBlockFields({
     };
 
     return (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className={className}>
             {fields.map((field) => (
                 <PluginField
                     key={field.name}
