@@ -3,6 +3,7 @@
 namespace App\Verso\Media\Models;
 
 use App\Models\User;
+use App\Verso\Core\Database\JsonArray;
 use App\Verso\Core\Database\TextSearch;
 use App\Verso\Media\Enums\MediaType;
 use App\Verso\Media\ImageUrl;
@@ -58,7 +59,7 @@ class Media extends Model
             'width' => 'integer',
             'height' => 'integer',
             'uploaded_by' => 'integer',
-            'meta' => 'array',
+            'meta' => JsonArray::class,
         ];
     }
 
