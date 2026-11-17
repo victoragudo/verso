@@ -39,8 +39,6 @@ class ParagraphBlock extends BaseBlock
     // A <p> with the text, or nothing when it holds only spaces and line breaks.
     protected function paragraph(string $html): string
     {
-        $html = trim($html);
-
         return trim(str_replace('<br>', '', $html)) === '' ? '' : '<p>'.$html.'</p>';
     }
 }

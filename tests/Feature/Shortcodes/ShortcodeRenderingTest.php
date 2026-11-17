@@ -51,9 +51,9 @@ it('renders a shortcode alone in a paragraph as the form block, without a wrappi
 it('splits the paragraph around an inline shortcode', function () {
     $html = app(ContentRenderer::class)->render(pageWithParagraph('Questions? <strong>Write</strong> to us: [form slug="bakery-contact"] We answer in a day.'));
 
-    expect($html)->toStartWith('<p>Questions? <strong>Write</strong> to us:</p>')
+    expect($html)->toStartWith('<p>Questions? <strong>Write</strong> to us: </p>')
         ->toContain('id="form-bakery-contact"')
-        ->toEndWith('<p>We answer in a day.</p>');
+        ->toEndWith('<p> We answer in a day.</p>');
 });
 
 it('gives the same HTML for the block, the shortcode and the Blade embed', function () {
