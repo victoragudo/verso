@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Verso\Content\Models\Entry;
+use App\Verso\Fields\Models\FieldGroupRecord;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Plugins\ContentRenderer;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -62,6 +63,18 @@ it('hides restricted content in the feed', function () {
     restrictedPost('members');
 
     $this->get('/feed')->assertOk()->assertDontSee('Sardine prices in Peniche');
+});
+
+it('hides custom fields of restricted entries in the API', function () {
+    FieldGroupRecord::factory()->create(['fields' => [['name' => 'harbor_tip', 'label' => 'Harbor tip', 'type' => 'text']]]);
+    $post = restrictedPost('members');
+    $post->update(['meta' => [...$post->meta, 'fields' => ['harbor_tip' => 'Ask for the morning catch']]]);
+
+    $guest = $this->getJson("/api/v1/entries/post/{$post->slug}")->assertOk();
+    $member = $this->actingAs(memberOf($this->plans['reader']))->getJson("/api/v1/entries/post/{$post->slug}")->assertOk();
+
+    expect($guest->getContent())->not->toContain('morning catch')
+        ->and($member->json('data.fields.harbor_tip'))->toBe('Ask for the morning catch');
 });
 
 it('hides restricted content and blocks in the API', function () {
