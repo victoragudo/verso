@@ -31,6 +31,8 @@ import {
 } from '@/components/ui/select';
 import {
     canIndent,
+    canMoveDown,
+    canMoveUp,
     flatten,
     indent,
     moveDown,
@@ -400,8 +402,16 @@ function MenuBuilder({
                                 )
                             }
                             onChange={(values) => patch(item.key, values)}
-                            onUp={() => change(moveUp(items, position))}
-                            onDown={() => change(moveDown(items, position))}
+                            onUp={
+                                canMoveUp(items, position)
+                                    ? () => change(moveUp(items, position))
+                                    : undefined
+                            }
+                            onDown={
+                                canMoveDown(items, position)
+                                    ? () => change(moveDown(items, position))
+                                    : undefined
+                            }
                             onIndent={
                                 canIndent(items, position, maxDepth)
                                     ? () =>
@@ -721,8 +731,8 @@ function MenuItemRow({
     editing: boolean;
     onEdit: () => void;
     onChange: (values: Partial<FlatMenuItem>) => void;
-    onUp: () => void;
-    onDown: () => void;
+    onUp?: () => void;
+    onDown?: () => void;
     onIndent?: () => void;
     onOutdent?: () => void;
     onRemove: () => void;
