@@ -7,5 +7,6 @@
     @if ($image['width']) width="{{ $image['width'] }}" @endif
     @if ($image['height']) height="{{ $image['height'] }}" @endif
     loading="{{ $eager ? 'eager' : 'lazy' }}"
+    @if ($eager) fetchpriority="high" @endif
     decoding="async"
 >
