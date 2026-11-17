@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use App\Verso\Core\Settings\Settings;
 use Carbon\CarbonImmutable;
 use Tests\Support\AnalyticsPlugin;
@@ -121,14 +122,45 @@ it('returns at least today for the last days', function () {
 it('reads settings with config defaults and clamps the retention', function () {
     $settings = app(AnalyticsSettings::class);
 
-    expect($settings->toArray())->toBe(['retention_days' => 30, 'ignore_admins' => true]);
+    expect($settings->toArray())->toBe(['retention_days' => 30, 'ignore_roles' => ['admin']]);
 
-    $settings->update(14, false);
-    expect($settings->retentionDays())->toBe(14)->and($settings->ignoreAdmins())->toBeFalse();
+    $settings->update(14, ['editor']);
+    expect($settings->retentionDays())->toBe(14)->and($settings->ignoredRoles())->toBe(['editor']);
 
     app(Settings::class)->set(AnalyticsSettings::RETENTION_DAYS, 9000);
     expect($settings->retentionDays())->toBe(365);
 
     app(Settings::class)->set(AnalyticsSettings::RETENTION_DAYS, -4);
     expect($settings->retentionDays())->toBe(1);
+});
+
+it('reads the ignored roles from config until they are saved', function () {
+    config(['analytics.defaults.ignore_roles' => ['admin', 'editor', 'pirate']]);
+
+    expect(app(AnalyticsSettings::class)->ignoredRoles())->toBe(['admin', 'editor']);
+});
+
+it('keeps the old admins switch working until roles are saved', function (bool $legacy, array $roles) {
+    app(Settings::class)->set(AnalyticsSettings::LEGACY_IGNORE_ADMINS, $legacy);
+
+    expect(app(AnalyticsSettings::class)->ignoredRoles())->toBe($roles);
+})->with([
+    'switch on' => [true, ['admin']],
+    'switch off' => [false, []],
+]);
+
+it('drops unknown and repeated roles when saving', function () {
+    $settings = app(AnalyticsSettings::class);
+    $settings->update(30, ['author', 'sommelier', 'author', 'shop_manager']);
+
+    expect($settings->ignoredRoles())->toBe(['author', 'shop_manager']);
+});
+
+it('tells which signed-in users are ignored', function () {
+    $settings = app(AnalyticsSettings::class);
+    $settings->update(30, ['admin', 'editor']);
+
+    expect($settings->ignores(User::factory()->editor()->make()))->toBeTrue()
+        ->and($settings->ignores(User::factory()->author()->make()))->toBeFalse()
+        ->and($settings->ignores(null))->toBeFalse();
 });

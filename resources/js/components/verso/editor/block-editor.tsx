@@ -13,8 +13,10 @@ import {
     type DragEvent,
     useContext,
     useId,
+    useRef,
     useState,
 } from 'react';
+import { useRovingToolbar } from '@/hooks/use-roving-toolbar';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -24,7 +26,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import type { Block, PluginBlockDefinition } from '@/types';
+import type { Block, BlockPattern, PluginBlockDefinition } from '@/types';
 import {
     BLOCK_TYPES,
     type BlockTypeDefinition,
@@ -54,6 +56,8 @@ import {
 } from './blocks/simple-blocks';
 import { TableBlockFields } from './blocks/table-block';
 import { InsertToolbar } from './insert-toolbar';
+import { PatternPicker } from './pattern-picker';
+import { insertBlocksAfter, patternToBlocks } from './patterns';
 import { MarkToolbar } from './mark-toolbar';
 import { SlashMenu } from './slash-menu';
 import {
@@ -69,6 +73,8 @@ export type BlockEditorProps = {
     value: Block[];
     onChange: (blocks: Block[]) => void;
     pluginBlocks?: PluginBlockDefinition[];
+    // Block patterns of the active theme, listed by the "Patterns" button.
+    patterns?: BlockPattern[];
     // Called when another text block gets focus, so tools outside can read its selection.
     onActiveEditorChange?: (editor: Editor) => void;
 };
@@ -130,11 +136,14 @@ export function BlockEditor({
     value,
     onChange,
     pluginBlocks = [],
+    patterns = [],
     onActiveEditorChange,
 }: BlockEditorProps) {
     const [activeEditor, setActiveEditor] = useState<Editor | null>(null);
     const [cursorBlockId, setCursorBlockId] = useState<string | null>(null);
     const [focusRequestId, setFocusRequestId] = useState<string | null>(null);
+    const toolbarRef = useRef<HTMLDivElement>(null);
+    useRovingToolbar(toolbarRef);
     const reportEditor = (editor: Editor) => {
         setActiveEditor(editor);
         onActiveEditorChange?.(editor);
@@ -154,19 +163,46 @@ export function BlockEditor({
         );
     };
 
+    // A pattern adds its blocks, with new ids, under the block that has the cursor.
+    const insertPattern = (pattern: BlockPattern) => {
+        const added = patternToBlocks(pattern);
+
+        if (added.length === 0) {
+            return;
+        }
+
+        onChange(insertBlocksAfter(value, cursorBlockId, added));
+        setCursorBlockId(added[added.length - 1].id);
+        setFocusRequestId(null);
+    };
+
     return (
         <ActiveEditorContext.Provider value={reportEditor}>
             <div
                 className="rounded-lg border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-950"
                 data-test="block-editor"
             >
-                <div className="sticky top-0 z-20 flex flex-wrap items-center gap-x-1 gap-y-1 rounded-t-lg border-b border-zinc-200 bg-white/95 px-2 py-1.5 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
+                <div
+                    ref={toolbarRef}
+                    role="toolbar"
+                    aria-label="Editor"
+                    {...({ focusgroup: 'toolbar wrap' } as object)}
+                    className="sticky top-0 z-20 flex [scrollbar-width:none] items-center gap-1 overflow-x-auto rounded-t-lg border-b border-zinc-200 bg-white/95 px-2 py-1.5 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95"
+                >
                     <MarkToolbar editor={activeEditor} />
-                    <div
-                        aria-hidden="true"
-                        className="mx-1 h-5 w-px bg-zinc-200 dark:bg-zinc-800"
-                    />
+                    <ToolbarSeparator />
                     <InsertToolbar types={types} onInsert={insertFromToolbar} />
+                    {patterns.length > 0 && (
+                        <>
+                            <ToolbarSeparator className="ml-auto" />
+                            <div className="shrink-0">
+                                <PatternPicker
+                                    patterns={patterns}
+                                    onInsert={insertPattern}
+                                />
+                            </div>
+                        </>
+                    )}
                 </div>
                 <div className="px-2 py-4 sm:px-4">
                     <BlockList
@@ -179,6 +215,20 @@ export function BlockEditor({
                 </div>
             </div>
         </ActiveEditorContext.Provider>
+    );
+}
+
+// A thin vertical line between groups of the editor toolbar.
+function ToolbarSeparator({ className }: { className?: string }) {
+    return (
+        <span
+            role="separator"
+            aria-orientation="vertical"
+            className={cn(
+                'mx-1 h-5 w-0 shrink-0 border-l border-zinc-200 dark:border-zinc-800',
+                className,
+            )}
+        />
     );
 }
 
@@ -290,7 +340,7 @@ function BlockList({
             <button
                 type="button"
                 onClick={() => insertAt(0, BLOCK_TYPES[0].create())}
-                className="flex min-h-10 w-full items-center rounded-md px-2 text-left text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-900"
+                className="flex min-h-10 w-full items-center rounded-md px-2 text-left text-muted-foreground hover:bg-zinc-50 dark:hover:bg-zinc-900"
             >
                 Start writing, or type / to choose a block
             </button>
@@ -419,7 +469,7 @@ function BlockList({
                                     setDragIndex(null);
                                     setDropTarget(null);
                                 }}
-                                className="flex size-7 cursor-grab items-center justify-center rounded text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 active:cursor-grabbing dark:hover:bg-zinc-800"
+                                className="flex size-7 cursor-grab items-center justify-center rounded text-muted-foreground hover:bg-zinc-100 hover:text-zinc-700 active:cursor-grabbing dark:hover:bg-zinc-800"
                             >
                                 <GripVertical className="size-4" />
                             </button>
@@ -493,7 +543,7 @@ function BlockList({
                                             }
                                         />
                                     ) : (
-                                        <p className="text-sm text-zinc-500">
+                                        <p className="text-sm text-muted-foreground">
                                             This block type can not be edited
                                             here.
                                         </p>
@@ -535,7 +585,7 @@ function BlockCard({
 
     return (
         <div className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
-            <div className="mb-2 flex items-center gap-1.5 text-xs font-medium tracking-wide text-zinc-500 uppercase">
+            <div className="mb-2 flex items-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 {Icon && <Icon className="size-3.5" />}
                 {definition?.label ?? type}
             </div>
@@ -568,7 +618,7 @@ function BlockMenu({
                 <button
                     type="button"
                     aria-label={`${label} block options`}
-                    className="flex size-7 items-center justify-center rounded text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800"
+                    className="flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800"
                 >
                     <MoreHorizontal className="size-4" />
                 </button>

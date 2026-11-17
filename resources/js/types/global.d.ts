@@ -1,3 +1,4 @@
+import type { SharedSlots } from '@/components/verso/slots/types';
 import type { Auth } from '@/types/auth';
 import type { VersoNavItem } from '@/types/verso';
 
@@ -13,9 +14,11 @@ declare module '@inertiajs/core' {
             name: string;
             siteName: string;
             siteTimezone: string;
+            versoVersion: string;
             auth: Auth;
             sidebarOpen: boolean;
             versoNav: VersoNavItem[];
+            versoSlots?: SharedSlots;
             [key: string]: unknown;
         };
     }

@@ -9,7 +9,10 @@ use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
 use App\Verso\Core\Support\SiteTime;
 use App\Verso\Editor\Rules\ValidBlocks;
+use App\Verso\Fields\Support\EntryFieldsForm;
+use App\Verso\Fields\Values\FieldValidation;
 use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
+use App\Verso\Theme\Templates\PageTemplates;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -19,6 +22,8 @@ use Illuminate\Validation\Validator;
 // Validates the entry editor form for create and update.
 class EntryRequest extends FormRequest
 {
+    protected ?FieldValidation $fieldValidation = null;
+
     public function authorize(): bool
     {
         $entry = $this->entry();
@@ -51,6 +56,7 @@ class EntryRequest extends FormRequest
             'terms.*' => ['nullable', 'array'],
             'terms.*.*' => ['integer', Rule::exists(Term::class, 'id')],
             ...app(EntryPanelRegistry::class)->rules($type->name),
+            ...app(PageTemplates::class)->rules($type->name, $this->entry()),
         ];
     }
 
@@ -70,6 +76,10 @@ class EntryRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
+                foreach ($this->fieldValidation()->errors as $key => $message) {
+                    $validator->errors()->add($key, $message);
+                }
+
                 if ($this->input('status') === EntryStatus::Scheduled->value && ! $validator->errors()->has('published_at') && $this->publishedAt()?->isPast()) {
                     $validator->errors()->add('published_at', 'The scheduled date must be in the future.');
                 }
@@ -117,6 +127,11 @@ class EntryRequest extends FormRequest
         // Take the whole meta, because plugin panel rules would make validated() drop other keys.
         /** @var array<string, mixed> $meta */
         $meta = (array) $this->input('meta', []);
+        $fieldValues = $this->fieldValidation()->values;
+
+        if ($fieldValues !== [] || array_key_exists('fields', $meta)) {
+            $meta['fields'] = $fieldValues;
+        }
 
         $terms = [];
         foreach ((array) $this->validated('terms', []) as $taxonomy => $ids) {
@@ -135,6 +150,34 @@ class EntryRequest extends FormRequest
             'meta' => $meta,
             'terms' => $terms,
         ];
+    }
+
+    // Custom field values checked against the field groups that show for this entry.
+    public function fieldValidation(): FieldValidation
+    {
+        if ($this->fieldValidation !== null) {
+            return $this->fieldValidation;
+        }
+
+        $termIds = [];
+        foreach ((array) $this->input('terms', []) as $ids) {
+            foreach ((array) $ids as $id) {
+                if (is_numeric($id)) {
+                    $termIds[] = (int) $id;
+                }
+            }
+        }
+
+        /** @var User|null $user */
+        $user = $this->user();
+
+        return $this->fieldValidation = app(EntryFieldsForm::class)->validate(
+            $this->contentType()->name,
+            $user,
+            (array) $this->input('meta', []),
+            $termIds,
+            $this->entry(),
+        );
     }
 
     public function contentType(): ContentType

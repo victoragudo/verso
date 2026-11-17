@@ -9,6 +9,14 @@
         @include('theme::shop.partials.nav')
     </header>
 
+    @if ($categories->isNotEmpty())
+        <nav class="shop-categories" aria-label="Product categories">
+            @foreach ($categories as $category)
+                <a href="{{ $category->path() }}">{{ $category->name }}</a>
+            @endforeach
+        </nav>
+    @endif
+
     @if ($products->isEmpty())
         <p class="empty">There are no products for sale yet.</p>
     @else

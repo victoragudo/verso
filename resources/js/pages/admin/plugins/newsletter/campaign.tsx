@@ -9,6 +9,8 @@ import {
     StatCard,
 } from '@/components/verso/ui';
 import type { DataTableColumn } from '@/components/verso/ui';
+import { QueueNotice } from '@/components/verso/newsletter/queue-notice';
+import type { QueueNoticeData } from '@/components/verso/newsletter/queue-notice';
 
 type Stats = {
     recipients: number;
@@ -22,6 +24,7 @@ type Stats = {
 type LinkRow = { id: number; url: string; clicks: number };
 
 type Props = {
+    queueNotice?: QueueNoticeData | null;
     campaign: {
         id: number;
         subject: string;
@@ -43,7 +46,13 @@ function rate(part: number, total: number): string {
 }
 
 // Delivery, open and click numbers of one campaign.
-export default function CampaignStats({ campaign, stats, links, urls }: Props) {
+export default function CampaignStats({
+    campaign,
+    stats,
+    links,
+    urls,
+    queueNotice = null,
+}: Props) {
     const columns: DataTableColumn<LinkRow>[] = [
         {
             key: 'url',
@@ -90,6 +99,7 @@ export default function CampaignStats({ campaign, stats, links, urls }: Props) {
                     </Button>
                 }
             />
+            <QueueNotice notice={queueNotice} />
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <StatCard

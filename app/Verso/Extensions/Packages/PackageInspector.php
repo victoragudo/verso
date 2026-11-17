@@ -297,6 +297,7 @@ class PackageInspector
             permissions: array_map(fn (Capability $capability): string => $capability->value, $manifest->permissions),
             files: $files,
             unpackedBytes: $unpackedBytes,
+            network: $manifest->network,
         );
     }
 

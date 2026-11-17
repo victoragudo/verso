@@ -29,7 +29,7 @@ type Props = {
     users: Paginated<AdminUser>;
     invitations: AdminUser[];
     filters: { role: UserRole | null; search: string };
-    counts: Record<'all' | UserRole, number>;
+    counts: Partial<Record<'all' | UserRole, number>>;
     roles: RoleOption[];
     reassignOptions: { id: number; name: string }[];
 };
@@ -54,7 +54,7 @@ export default function UsersIndex({
     ].map((tab) => ({
         key: tab.key,
         label: tab.label,
-        count: counts[tab.key],
+        count: counts[tab.key] ?? 0,
         href: index.url({
             query: { role: tab.key === 'all' ? undefined : tab.key },
         }),
@@ -204,6 +204,7 @@ export default function UsersIndex({
                 columns={columns}
                 rowKey={(user) => user.id}
                 caption="Users"
+                rowLabel={(user) => user.name}
                 rowActions={rowActions}
                 empty={
                     <EmptyState

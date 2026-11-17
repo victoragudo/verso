@@ -28,7 +28,8 @@ it('shows the analytics page with the default range', function () {
             ->where('report.pages.0.value', '/menu')
             ->where('report.referrers.0.value', 'www.instagram.com')
             ->has('report.devices', 3)
-            ->where('settings', ['retention_days' => 30, 'ignore_admins' => true])
+            ->where('settings', ['retention_days' => 30, 'ignore_roles' => ['admin']])
+            ->where('roleOptions.0', ['value' => 'admin', 'label' => 'Admin'])
             ->where('retentionLimits', ['min' => 1, 'max' => 365])
             ->where('settingsUrl', '/admin/analytics/settings')
         );
@@ -68,13 +69,21 @@ it('sends guests to the login page', function () {
 it('saves the settings', function () {
     $this->actingAs($this->admin)
         ->from(route('admin.analytics.index'))
-        ->put(route('admin.analytics.settings.update'), ['retention_days' => 60, 'ignore_admins' => false])
+        ->put(route('admin.analytics.settings.update'), ['retention_days' => 60, 'ignore_roles' => ['editor', 'author']])
         ->assertRedirect(route('admin.analytics.index'));
 
     $settings = app(AnalyticsSettings::class);
 
     expect($settings->retentionDays())->toBe(60)
-        ->and($settings->ignoreAdmins())->toBeFalse();
+        ->and($settings->ignoredRoles())->toBe(['editor', 'author']);
+});
+
+it('saves an empty role list so every signed-in visit counts', function () {
+    $this->actingAs($this->admin)
+        ->put(route('admin.analytics.settings.update'), ['retention_days' => 30, 'ignore_roles' => []])
+        ->assertSessionHasNoErrors();
+
+    expect(app(AnalyticsSettings::class)->ignoredRoles())->toBe([]);
 });
 
 it('checks the settings', function (array $data, string $field) {
@@ -82,15 +91,17 @@ it('checks the settings', function (array $data, string $field) {
         ->put(route('admin.analytics.settings.update'), $data)
         ->assertSessionHasErrors($field);
 })->with([
-    'zero days' => [['retention_days' => 0, 'ignore_admins' => true], 'retention_days'],
-    'too many days' => [['retention_days' => 400, 'ignore_admins' => true], 'retention_days'],
-    'text days' => [['retention_days' => 'a month', 'ignore_admins' => true], 'retention_days'],
-    'missing switch' => [['retention_days' => 30], 'ignore_admins'],
+    'zero days' => [['retention_days' => 0, 'ignore_roles' => ['admin']], 'retention_days'],
+    'too many days' => [['retention_days' => 400, 'ignore_roles' => ['admin']], 'retention_days'],
+    'text days' => [['retention_days' => 'a month', 'ignore_roles' => ['admin']], 'retention_days'],
+    'missing roles' => [['retention_days' => 30], 'ignore_roles'],
+    'unknown role' => [['retention_days' => 30, 'ignore_roles' => ['sommelier']], 'ignore_roles.0'],
+    'repeated role' => [['retention_days' => 30, 'ignore_roles' => ['admin', 'admin']], 'ignore_roles.0'],
 ]);
 
 it('does not let editors change the settings', function () {
     $this->actingAs(User::factory()->editor()->create())
-        ->put(route('admin.analytics.settings.update'), ['retention_days' => 5, 'ignore_admins' => false])
+        ->put(route('admin.analytics.settings.update'), ['retention_days' => 5, 'ignore_roles' => []])
         ->assertForbidden();
 
     expect(app(AnalyticsSettings::class)->retentionDays())->toBe(30);

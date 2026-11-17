@@ -7,6 +7,7 @@ use Verso\Plugins\Analytics\Models\AnalyticsEvent;
 use Verso\Plugins\Analytics\Support\AnalyticsClock;
 use Verso\Plugins\Analytics\Support\BotDetector;
 use Verso\Plugins\Analytics\Support\PageView;
+use Verso\Plugins\Analytics\Support\PathExclusions;
 use Verso\Plugins\Analytics\Support\VisitorHasher;
 
 // Saves one anonymous page view, unless the visitor opted out, is a bot or sent bad data.
@@ -15,15 +16,12 @@ class RecordPageView
     // Letters, digits, dots and dashes, with an optional port.
     protected const HOST_PATTERN = '/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d{1,5})?$/';
 
-    /**
-     * @param  list<string>  $ignoredPrefixes  paths that start with one of these are never counted
-     */
     public function __construct(
         protected BotDetector $bots,
         protected VisitorHasher $hasher,
         protected AnalyticsClock $clock,
+        protected PathExclusions $exclusions,
         protected int $maxPathLength,
-        protected array $ignoredPrefixes = [],
     ) {}
 
     // Returns true when the view was saved.
@@ -55,9 +53,12 @@ class RecordPageView
     }
 
     // A path like "/blog/hello". The query string and fragment are dropped, a trailing slash too.
+    // Private paths, secret tokens and links with sensitive query keys give null.
     public function cleanPath(string $path): ?string
     {
-        $path = (string) preg_replace('/[?#].*$/s', '', trim($path));
+        $path = trim($path);
+        $query = (string) parse_url('http://site.invalid'.(str_starts_with($path, '/') ? $path : '/'), PHP_URL_QUERY);
+        $path = (string) preg_replace('/[?#].*$/s', '', $path);
 
         if (! str_starts_with($path, '/') || str_starts_with($path, '//') || preg_match('/[\x00-\x1F\x7F]/', $path) === 1) {
             return null;
@@ -69,15 +70,7 @@ class RecordPageView
             return null;
         }
 
-        foreach ($this->ignoredPrefixes as $prefix) {
-            $prefix = '/'.trim($prefix, '/');
-
-            if ($prefix !== '/' && ($path === $prefix || str_starts_with($path, $prefix.'/'))) {
-                return null;
-            }
-        }
-
-        return $path;
+        return $this->exclusions->excludes($path, $query) ? null : $path;
     }
 
     // The host of another site that linked here, or null for direct visits and links inside the site.

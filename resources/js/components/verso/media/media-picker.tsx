@@ -196,7 +196,7 @@ function PickerBody({
 
             <div className="min-h-64 flex-1 overflow-y-auto">
                 {error ? (
-                    <p className="py-12 text-center text-sm text-destructive">
+                    <p className="py-12 text-center text-sm text-destructive-foreground">
                         {error}
                     </p>
                 ) : items.length === 0 && !loading ? (

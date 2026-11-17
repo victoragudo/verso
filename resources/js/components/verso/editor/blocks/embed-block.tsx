@@ -49,7 +49,7 @@ export function EmbedBlockFields({ block, onChange }: BlockFieldProps) {
                 </div>
             ) : (
                 url !== '' && (
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-muted-foreground">
                         Only YouTube and Vimeo show a player. Other links are
                         shown as a plain link.
                     </p>

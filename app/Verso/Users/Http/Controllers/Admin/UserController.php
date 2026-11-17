@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Verso\Core\Database\TextSearch;
 use App\Verso\Core\Enums\Role;
+use App\Verso\Core\Support\OptionalRoles;
 use App\Verso\Users\Actions\ChangeUserRole;
 use App\Verso\Users\Actions\CreateUser;
 use App\Verso\Users\Actions\DeleteUser;
@@ -56,7 +57,7 @@ class UserController extends Controller
             'invitations' => $invitations,
             'filters' => ['role' => $role?->value, 'search' => $search],
             'counts' => $this->roleCounts(),
-            'roles' => array_map(fn (Role $role): array => ['value' => $role->value, 'label' => $role->label()], Role::cases()),
+            'roles' => array_map(fn (Role $role): array => ['value' => $role->value, 'label' => $role->label()], app(OptionalRoles::class)->available()),
             'reassignOptions' => User::query()
                 ->where('role', '!=', Role::Subscriber)
                 ->orderBy('name')
@@ -140,7 +141,7 @@ class UserController extends Controller
 
         $result = ['all' => (int) $counts->sum()];
 
-        foreach (Role::cases() as $role) {
+        foreach (app(OptionalRoles::class)->available() as $role) {
             $result[$role->value] = (int) ($counts[$role->value] ?? 0);
         }
 

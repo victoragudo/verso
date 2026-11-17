@@ -9,6 +9,7 @@ use App\Verso\Content\Models\Term;
 use App\Verso\Content\Taxonomy;
 use App\Verso\Content\TaxonomyRegistry;
 use App\Verso\Core\Support\SiteTime;
+use App\Verso\Plugins\Filters\SitemapEntriesFilter;
 use App\Verso\Site\Seo\EntrySeo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -86,19 +87,17 @@ class SitemapBuilder
             return null;
         }
 
-        $xml = $this->startDocument('urlset');
+        $urls = [];
 
         foreach ($terms as $term) {
-            $xml->startElement('url');
-            $xml->writeElement('loc', $term->url());
             $lastModified = $term->getAttribute('last_entry_update');
-            if ($lastModified !== null) {
-                $xml->writeElement('lastmod', (string) $this->time->iso(Carbon::parse((string) $lastModified)));
-            }
-            $xml->endElement();
+            $urls[] = new SitemapUrl(
+                $term->url(),
+                $lastModified === null ? null : $this->time->iso(Carbon::parse((string) $lastModified)),
+            );
         }
 
-        return $this->endDocument($xml);
+        return $this->urlSet(self::TAXONOMY_PREFIX.$taxonomy->name, $page, $urls);
     }
 
     // The taxonomy name in a file name like "taxonomy-category" or "taxonomy-tag-2", or null for other files.
@@ -183,13 +182,29 @@ class SitemapBuilder
             return null;
         }
 
-        $xml = $this->startDocument('urlset');
+        $urls = [];
 
         foreach ($entries as $entry) {
+            $urls[] = new SitemapUrl($entry->url(), $entry->updated_at === null ? null : $this->time->iso($entry->updated_at));
+        }
+
+        return $this->urlSet($type->name, $page, $urls);
+    }
+
+    /**
+     * Writes a <urlset> file after the SitemapEntriesFilter.
+     *
+     * @param  list<SitemapUrl>  $urls
+     */
+    protected function urlSet(string $name, int $page, array $urls): string
+    {
+        $xml = $this->startDocument('urlset');
+
+        foreach (SitemapEntriesFilter::apply($urls, $name, $page) as $url) {
             $xml->startElement('url');
-            $xml->writeElement('loc', $entry->url());
-            if ($entry->updated_at !== null) {
-                $xml->writeElement('lastmod', (string) $this->time->iso($entry->updated_at));
+            $xml->writeElement('loc', $url->location);
+            if ($url->lastModified !== null) {
+                $xml->writeElement('lastmod', $url->lastModified);
             }
             $xml->endElement();
         }

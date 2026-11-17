@@ -2,6 +2,7 @@
 
 namespace Verso\Plugins\Shop\Support;
 
+use App\Verso\Content\Models\Term;
 use App\Verso\Media\ImageUrl;
 use App\Verso\Media\Models\Media;
 use App\Verso\Media\ResponsiveImages;
@@ -33,9 +34,9 @@ class Storefront
      *
      * @return LengthAwarePaginator<int, Product>
      */
-    public function paginate(string $sort, int $perPage): LengthAwarePaginator
+    public function paginate(string $sort, int $perPage, ?Term $category = null): LengthAwarePaginator
     {
-        return $this->query($sort)->paginate(max(1, $perPage))->withQueryString();
+        return $this->query($sort, $category)->paginate(max(1, $perPage))->withQueryString();
     }
 
     /**
@@ -43,9 +44,52 @@ class Storefront
      *
      * @return Collection<int, Product>
      */
-    public function take(string $sort, int $limit): Collection
+    public function take(string $sort, int $limit, ?Term $category = null): Collection
     {
-        return $this->query($sort)->limit(max(1, $limit))->get();
+        return $this->query($sort, $category)->limit(max(1, $limit))->get();
+    }
+
+    // A product category by slug, or null.
+    public function category(string $slug): ?Term
+    {
+        $slug = trim($slug);
+
+        return $slug === '' ? null : Term::query()->inTaxonomy(Product::CATEGORY_TAXONOMY)->where('slug', $slug)->first();
+    }
+
+    /**
+     * Every product category, sorted by name.
+     *
+     * @return Collection<int, Term>
+     */
+    public function categories(): Collection
+    {
+        return Term::query()->inTaxonomy(Product::CATEGORY_TAXONOMY)->orderBy('name')->orderBy('id')->get();
+    }
+
+    /**
+     * The category and all categories below it, so a parent category also lists the products of its children.
+     *
+     * @return list<int>
+     */
+    public function categoryIds(Term $category): array
+    {
+        $ids = [$category->id];
+        $level = [$category->id];
+
+        while ($level !== []) {
+            $level = Term::query()
+                ->inTaxonomy(Product::CATEGORY_TAXONOMY)
+                ->whereIn('parent_id', $level)
+                ->whereNotIn('id', $ids)
+                ->pluck('id')
+                ->map(fn (mixed $id): int => (int) $id)
+                ->values()
+                ->all();
+            $ids = [...$ids, ...$level];
+        }
+
+        return $ids;
     }
 
     // One sellable product by its entry slug or id.
@@ -113,13 +157,18 @@ class Storefront
     }
 
     /** @return Builder<Product> */
-    protected function query(string $sort): Builder
+    protected function query(string $sort, ?Term $category = null): Builder
     {
         $query = Product::query()
             ->sellable()
             ->with(['entry', 'variants'])
             ->select('shop_products.*')
             ->join('entries', 'entries.id', '=', 'shop_products.entry_id');
+
+        if ($category !== null) {
+            $ids = $this->categoryIds($category);
+            $query->whereHas('entry.terms', fn (Builder $terms) => $terms->whereIn('terms.id', $ids));
+        }
 
         return match ($sort) {
             'price_asc' => $query->orderBy('shop_products.price')->orderBy('entries.title'),

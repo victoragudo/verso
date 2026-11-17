@@ -448,6 +448,7 @@ export default function SubscribersIndex({
                         columns={columns}
                         rowKey={(row) => row.id}
                         caption="Subscribers"
+                        rowLabel={(row) => row.email}
                         rowActions={(row) => [
                             ...(row.status === 'unsubscribed'
                                 ? []

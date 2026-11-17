@@ -13,6 +13,8 @@ use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Http\Middleware\ApplyRedirects;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Core\Support\ManifestCache;
+use App\Verso\Core\Support\OptionalRoles;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Events\DatabaseRefreshed;
 use Illuminate\Database\Events\MigrationsEnded;
@@ -28,6 +30,12 @@ class CoreServiceProvider extends ServiceProvider
     {
         $this->app->singleton(AdminNavRegistry::class);
         $this->app->singleton(Dashboard::class);
+        $this->app->singleton(OptionalRoles::class);
+        $this->app->singleton(ManifestCache::class, fn (Application $app): ManifestCache => new ManifestCache(
+            cache: config('verso.manifest_cache.enabled') ? $app->make('cache')->store(config('verso.manifest_cache.store') ?: null) : null,
+            prefix: (string) config('verso.manifest_cache.prefix'),
+            ttl: (int) config('verso.manifest_cache.ttl'),
+        ));
         $this->app->singleton(Settings::class, fn (Application $app): Settings => new Settings(
             cache: $app->make('cache.store'),
             cacheKey: (string) config('verso.settings.cache_key'),

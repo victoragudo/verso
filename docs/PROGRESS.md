@@ -106,32 +106,50 @@ Checks on main: 2467 Pest tests (parallel), pint, phpstan, types:check, 308 Vite
 
 Smoke test in a browser (screenshots `phase3-*` in `.verso-state/screenshots`): log in as admin, enable AI Assistant, Analytics, Memberships, Newsletter and Shop, open every new admin page (no errors, no sideways scroll at 1440px), create and publish a product with a price and SKU, buy it as a guest with bank transfer (order ORD-00001, thank-you page), add a newsletter signup block to a page, subscribe as a guest and confirm with the emailed link, see the visits in Analytics, change the accent color in the theme customizer and see `--accent` on the public home page.
 
+## Phase 4: Platform depth
+
+Status: done. Every branch is merged into main with `--no-ff` (in this order: hardening, performance, hooks, fields, templates, verify, updates, qa) and kept on the remote. No module stopped early.
+
+| Module | Branch | Status | Notes |
+| --- | --- | --- | --- |
+| Phase 3 fixes | feat/hardening | merged | Analytics skips private paths (PrivatePathsFilter), plugin config works with `config:cache`, shop cancels stale pending orders, product categories and `shop.manage` with a Shop manager role, newsletter pages in the theme layout and a queue heartbeat notice, analytics ignores chosen roles, `verso.footer` middleware, remove plugin or theme with or without its data. |
+| Performance | feat/performance | merged | Lazy loading throws outside production, query budget tests, menu, manifest and block caches, page cache served before the session with ETag and 304, `verso:benchmark`, new indexes, eager first image in the default theme. docs/PERFORMANCE.md. |
+| Hooks and slots | feat/hooks | merged | 13 new typed filters (entry query, search, block HTML, head tags, body class, SEO, sitemap, feed, mail, admin nav, entry rows, permissions, uploads, public routes) and 8 admin slots with a React slot registry. SEO card, comments switch and AI panel are slot components. docs/EXTENDING.md. |
+| Custom fields | feat/fields | merged | Field groups from the admin, JSON files and code, 22 field types, repeaters, conditional logic, location rules, validation, theme helpers (`field()`, `@field`), REST API `fields`. |
+| Theme templates | feat/templates | merged | Child themes, template hierarchy with TemplateCandidatesFilter, page templates, template parts, block patterns, template debug panel, `verso:make-theme --parent`. docs/THEMES.md. |
+| Plugin verification | feat/verify | merged | Static scan, permissions and network hosts, compatibility and clashes, sandbox boot, risk report on the consent screen and the plugin detail page, "Block high risk plugins", `verso:verify-plugin`. |
+| Core updates | feat/updates | merged | VERSION file, release feed check, Updates page, one click update with backups and rollback, `verso:update`, release workflow and `scripts/build-release.sh`. |
+| Browser QA | feat/qa | merged | 16 accessibility and polish fixes from a full browser pass in light and dark mode at 1440px and 390px. Report in docs/QA.md. |
+
+Integration work on main (each its own commit):
+
+- Merge resolutions: public middleware is `verso.cache.early, web, verso.redirects, verso.theme, verso.cache, verso.footer`; home, archive and term pages use the template hierarchy and pass the `ArchiveContext` for the entry query filter; the entry editor puts the page template card and the sidebar field groups into the slot-ordered side panel, so field group template rules follow the template picked in the editor (before, only the saved value counted); `capabilities` props use `Capability::labels()`.
+- The entry editor crashed for every content type with taxonomies (the term counter was used before it was defined, since the hooks branch). Fixed, with a Vitest render test.
+- Four tests lazy loaded relations and failed with lazy loading turned off; they now eager load.
+- The shop capability has a readable label, and field group location rules offer only roles that are available.
+- The plugin verification migration moved to its own range (`2026_11_16_190000`), because the updates module already uses `2026_11_16_180000`. A database that ran the old name needs its `migrations` row renamed (done for the local database) or `migrate:fresh`.
+- Also on main during this pass: a new Verso logo, favicon and split auth layout with calmer, more accessible auth forms (separate work, its own commits).
+
+Checks on main: 3330 Pest tests (parallel), pint, phpstan, types:check, 514 Vitest tests and build all pass.
+
+Smoke test in a browser on a fresh `migrate:fresh --seed` (screenshots `phase4-*` in `.verso-state/screenshots`): log in as admin; create the field group "Travel details" with a text field and see it in the new post editor, save a post with it (stored in `meta.fields`); create a page with the "Full width" page template (stored in `meta.template`); upload the `weather-widget` fixture plugin zip and read its high risk report (score 34, undeclared network hosts with file and line, slug confirmation); open the Updates page (version 0.1.0, not checked yet, settings); as a guest, `/blog` returns MISS then HIT, and a request with its ETag in `If-None-Match` returns 304.
+
 ## What remains
 
-- The GitHub Actions workflow has not run yet: the first run on main (17 Nov 2026) was refused by GitHub because of the account billing or spending limit, so the CI badge shows failing. Fix the billing in the GitHub settings and re-run the workflow.
-- Analytics records shop paths such as `/checkout/orders/<uuid>` (the order token) as page views. Shop and other private paths should be left out of the beacon.
-- Plugin config is loaded with `mergeConfigFrom`, which Laravel skips when the config is cached, so `php artisan config:cache` leaves plugin config empty.
-- The shop has no job to cancel old pending Stripe orders (their stock stays reserved), no product categories, and uses `manage_settings` for orders.
-- Newsletter sending needs a queue worker when `QUEUE_CONNECTION` is not `sync`. Its confirm and unsubscribe pages are a standalone Blade view, not the theme layout.
-- "Ignore logged-in admins" in Analytics covers only the admin role. Third-party themes get the beacon only if they add `<x-verso-footer />`.
-- A plugin's tables and a removed theme's settings stay after removal (no data loss, but no cleanup either).
-- The AI Assistant has not been tried against the real Anthropic API (needs a key).
-- Not checked in a browser at phone width: the new plugin admin pages and the customizer. Not checked in a real browser: the menu picker server search and the comment-form token script in an old browser.
-- The members only and memberships flows (assign a member, view a restricted entry) were covered by feature tests only, not the smoke test.
+- The GitHub Actions workflows (CI and release) have not run: GitHub refused the first CI run because of the account billing or spending limit, so the CI badge shows failing. No release or tag exists yet, so a real end-to-end core update was never tried; all feed and download calls are faked in tests.
+- The AI Assistant has not been tried against the real Anthropic API (needs a key), and the Stripe path was not tried in a browser.
+- Plugin admin components come in through a Vite glob at build time: a plugin installed from a zip shows its React slot components only after `npm run build`.
+- The sandbox route clash check only works when the sandbox runs. When updating an enabled plugin, content type and taxonomy clashes are skipped.
+- A core update runs inside the old PHP process after the response; bundled plugins in `plugins/` are kept and so never updated by a core update. mysqldump and pg_dump backups were only tested with faked processes.
+- With "delete data", a plugin's settings are found by the `<slug>.` key prefix only. Editors lost access to shop inventory (it now needs `shop.manage`).
+- The manifest cache can miss an in-place edit within the same second that keeps the file size, until the entry expires. The new indexes were not run on MySQL or PostgreSQL yet (CI covers them once it runs).
+- Not checked in a real browser: phone width on the custom fields, templates, plugin detail and Updates pages, the Patterns popover and the template debug panel. Real screen readers, 200% zoom and forced colors were not checked. QA leftovers are listed in docs/QA.md "What remains" (plugin removal on the plugin detail page, focus after Inertia page changes, the newsletter signup block heading level).
+- `npm run check` (vp check) fails on the intentionally broken fixture `tests/Fixtures/plugins/broken-json/verso.json`; it is not one of the required checks.
+- Some intermediate commits on the merged branches do not pass tests on their own (noted by each module); every merge tip does.
 
 ## Next up (requested, not started)
 
-Start these now that phase 3 is merged into main. They build on the extensions manager (zip checks, staging, backups and rollback).
-
-### Plugin verification before install
-
-A verification step between upload and the consent screen in the Plugins section:
-
-1. Static code scan: eval, exec, shell_exec, system, passthru, proc_open, obfuscation (base64_decode or gzinflate feeding eval), dynamic includes, file writes outside the plugin folder, raw SQL, outbound HTTP hosts.
-2. Declared permissions in verso.json compared with what the code really uses.
-3. Compatibility: Verso and PHP versions, Composer requirements, clashes of routes, slugs, tables and class names with installed plugins.
-4. Sandbox boot: load the plugin in a separate process with a temporary SQLite database, run its migrations and boot its provider.
-5. Report with a risk level (low, medium, high) and findings with file and line. High risk needs an explicit confirmation. Reports are stored and shown in the plugin detail page.
+Phase 4 is merged. Theme verification builds on the plugin verification engine (`app/Verso/Extensions`).
 
 ### Theme verification before install
 
@@ -145,14 +163,27 @@ Upload a theme zip (already possible), then run a verification step with the sam
 
 ### Modern Web Guidance pass on the frontend
 
-Run after phase 4 is merged. For each pattern, search and retrieve the guide with `npx -y modern-web-guidance@latest` and apply it:
+Phase 4 is merged, so this can start. For each pattern, search and retrieve the guide with `npx -y modern-web-guidance@latest` and apply it:
 popover and dialog (the hand-written Popover could use the native popover API and anchor positioning, with the guide fallback), date and time picker, searchable select (customizable select), dark mode (color-scheme, light-dark()), data tables, forms and validation, view transitions and entry/exit animations in the default theme, image loading and Core Web Vitals (LCP, CLS, INP), HTML sanitization, accessibility. Then run legacy-scan on resources, themes and plugins.
 
-### Verso core updates from the admin
+### Permalinks, sitemap and SEO settings in the admin
 
-1. Current version from a single source (config/verso.php version, matching git tags).
-2. Update check against a configurable release feed (default: GitHub releases of victoragudo/verso), cached daily, with a dashboard notice and an Updates page showing the changelog.
-3. Release packages built by a GitHub Actions workflow on tag: zip with vendor and built assets, plus a sha256 file (and an optional signature).
-4. One click update: verify checksum, maintenance mode, backup of files and database (SQLite copy, mysqldump or pg_dump when available), replace core files while keeping .env, storage, plugins, themes and uploads, run migrations, clear caches, health check, automatic rollback on failure. Update log stored and shown.
-5. CLI equivalent: php artisan verso:update (with --check and --rollback).
-6. Settings: update channel (stable or beta), automatic security updates on or off.
+A "Permalinks and SEO" settings page:
+
+1. Post URL structure presets like WordPress plus a custom pattern with tokens: /blog/{slug} (current), /{slug}, /{year}/{month}/{slug}, /{year}/{month}/{day}/{slug}, /{category}/{slug}, /archives/{id}, custom such as /articles/{year}/{slug}. Per content type bases (also for plugin types like products), category and tag bases, optional trailing slash, lowercase enforcement, live preview of an example URL, validation against reserved slugs and route clashes.
+2. Changing the structure keeps old links working: automatic 301 redirects (or a pattern based fallback resolver) from the previous structure, and the page cache, sitemap and menus are refreshed.
+3. Sitemap settings: on or off, which content types and taxonomies to include, exclude single entries (also from the entry SEO panel), include images, entries per sitemap file, last modified source; a link to view the sitemap and its status.
+4. Search engine settings: "discourage search engines" switch (noindex site wide plus robots.txt), robots.txt editor with a safe default and validation, title format and separator, default meta description, default share image, organization or person for schema.org, verification meta tags (Google, Bing), optional IndexNow key and automatic pings to IndexNow on publish.
+5. Tests for every URL pattern (routing and url() generation both ways), redirects from old structures, clashes, sitemap options and robots output.
+
+### Contact forms plugin (plugins/forms)
+
+Contact forms as an extension, not in core (like Contact Form 7 or WPForms, built on the plugin contract):
+
+1. Form builder in the admin: fields (text, email, phone, textarea, select, checkboxes, radio, date with DateTimePicker, file upload with type and size limits, consent checkbox, hidden), labels, placeholders, help text, required and validation rules, multi column layout, submit label and success message or redirect.
+2. A "Form" block (HasBlockFields, pick the form with SearchableSelect) and a Blade component <x-forms-form slug="contact" /> for themes.
+3. Submissions stored in a table with status (new, read, spam, archived), admin inbox with search, filters, detail view, CSV export, retention period from settings and GDPR delete.
+4. Notifications: email to one or more recipients with reply-to set to the sender, optional confirmation email to the sender, templates with field placeholders; queued.
+5. Spam protection without third parties by default: honeypot, time trap, rate limit per IP hash, link count and blocked words; optional Cloudflare Turnstile or hCaptcha keys in settings.
+6. Works with the page cache (fresh CSRF token like comments), accessible markup (labels, fieldset/legend, aria-describedby errors, focus on first error), progressive enhancement (works without JS), Modern Web Guidance for forms and validation.
+7. Seeder creates a demo "Contact" form and puts it on the demo Contact page. Many tests.

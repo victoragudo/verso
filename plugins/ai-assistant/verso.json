@@ -7,6 +7,7 @@
     "provider": "Verso\\Plugins\\AiAssistant\\AiAssistantServiceProvider",
     "requires": "^0.1",
     "permissions": ["ai.use"],
+    "network": ["api.anthropic.com"],
     "autoload": {
         "psr-4": {
             "Verso\\Plugins\\AiAssistant\\": "src/"

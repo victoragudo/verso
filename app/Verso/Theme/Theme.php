@@ -9,7 +9,8 @@ use JsonException;
 final readonly class Theme
 {
     /**
-     * @param  array<string, mixed>  $settings
+     * @param  array<string, mixed>  $settings  settings schema, with the fields of the parent themes
+     * @param  array<string, mixed>  $templates  page templates from theme.json, with the ones of the parent themes
      */
     public function __construct(
         public string $slug,
@@ -19,10 +20,22 @@ final readonly class Theme
         public string $description = '',
         public string $author = '',
         public array $settings = [],
+        public ?string $parent = null,
+        public array $templates = [],
     ) {}
 
     // Build a theme from its folder. Throws when theme.json is missing or broken.
     public static function fromDirectory(string $path): self
+    {
+        return self::fromManifest($path, self::readManifest($path));
+    }
+
+    /**
+     * The decoded theme.json of a folder. Throws when it is missing or broken.
+     *
+     * @return array<mixed>
+     */
+    public static function readManifest(string $path): array
     {
         $file = $path.'/theme.json';
 
@@ -40,6 +53,16 @@ final readonly class Theme
             throw new InvalidArgumentException("The theme.json in [{$path}] must be an object.");
         }
 
+        return $manifest;
+    }
+
+    /**
+     * Build a theme from its folder and decoded theme.json.
+     *
+     * @param  array<mixed>  $manifest
+     */
+    public static function fromManifest(string $path, array $manifest): self
+    {
         $slug = basename($path);
 
         return new self(
@@ -50,7 +73,30 @@ final readonly class Theme
             description: self::text($manifest, 'description'),
             author: self::text($manifest, 'author'),
             settings: is_array($manifest['settings'] ?? null) ? $manifest['settings'] : [],
+            parent: self::text($manifest, 'parent') ?: null,
+            templates: is_array($manifest['templates'] ?? null) ? $manifest['templates'] : [],
         );
+    }
+
+    // A copy with the settings and templates of the parent themes added. The child wins on the same key.
+    public function inheriting(self $parent): self
+    {
+        return new self(
+            slug: $this->slug,
+            name: $this->name,
+            path: $this->path,
+            version: $this->version,
+            description: $this->description,
+            author: $this->author,
+            settings: array_replace($parent->settings, $this->settings),
+            parent: $this->parent,
+            templates: array_replace($parent->templates, $this->templates),
+        );
+    }
+
+    public function isChild(): bool
+    {
+        return $this->parent !== null;
     }
 
     public function viewsPath(): string
@@ -70,7 +116,7 @@ final readonly class Theme
     }
 
     /**
-     * @return array{slug: string, name: string, version: string, description: string, author: string}
+     * @return array{slug: string, name: string, version: string, description: string, author: string, parent: string|null}
      */
     public function toArray(): array
     {
@@ -80,6 +126,7 @@ final readonly class Theme
             'version' => $this->version,
             'description' => $this->description,
             'author' => $this->author,
+            'parent' => $this->parent,
         ];
     }
 

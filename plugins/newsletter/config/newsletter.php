@@ -32,4 +32,10 @@ return [
     // Queue used for sending campaigns. Empty uses the default queue.
     'queue' => env('NEWSLETTER_QUEUE', ''),
 
+    // How often a heartbeat job is put on the queue (a cron expression). A worker that runs it proves campaigns can be sent.
+    'heartbeat_schedule' => env('NEWSLETTER_HEARTBEAT_SCHEDULE', '*/5 * * * *'),
+
+    // Minutes without a heartbeat before the admin shows a "no queue worker" notice.
+    'heartbeat_stale_minutes' => (int) env('NEWSLETTER_HEARTBEAT_STALE_MINUTES', 15),
+
 ];

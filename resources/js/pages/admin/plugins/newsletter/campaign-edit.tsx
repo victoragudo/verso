@@ -16,6 +16,8 @@ import {
 import { BlockEditor } from '@/components/verso/editor/block-editor';
 import { PageHeader, SectionCard } from '@/components/verso/ui';
 import type { Block, PluginBlockDefinition } from '@/types';
+import { QueueNotice } from '@/components/verso/newsletter/queue-notice';
+import type { QueueNoticeData } from '@/components/verso/newsletter/queue-notice';
 
 type Campaign = {
     id: number;
@@ -29,6 +31,7 @@ type Campaign = {
 };
 
 type Props = {
+    queueNotice?: QueueNoticeData | null;
     campaign: Campaign | null;
     defaults: { track_opens: boolean; track_clicks: boolean };
     lists: { id: number; name: string }[];
@@ -45,13 +48,20 @@ type Props = {
 const EVERYONE = 'everyone';
 const FORM_ID = 'campaign-form';
 
+// The key gives a fresh form when "create" redirects to "edit", because
+// Inertia keeps the same page component.
+export default function CampaignEdit(props: Props) {
+    return <CampaignEditor key={props.campaign?.id ?? 'new'} {...props} />;
+}
+
 // Writes a campaign with the block editor, then sends a test or the real thing.
-export default function CampaignEdit({
+function CampaignEditor({
     campaign,
     defaults,
     lists,
     pluginBlocks,
     urls,
+    queueNotice = null,
 }: Props) {
     const form = useForm({
         subject: campaign?.subject ?? '',
@@ -115,6 +125,7 @@ export default function CampaignEdit({
                     </>
                 }
             />
+            <QueueNotice notice={queueNotice} />
 
             <form
                 id={FORM_ID}
@@ -268,7 +279,7 @@ export default function CampaignEdit({
                                     <Button
                                         type="button"
                                         variant="ghost"
-                                        className="text-destructive"
+                                        className="text-destructive-foreground"
                                         onClick={() => {
                                             if (
                                                 urls.destroy &&

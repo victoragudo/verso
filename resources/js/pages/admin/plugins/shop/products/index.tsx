@@ -130,6 +130,7 @@ export default function ShopProductsIndex({
                     columns={columns}
                     rowKey={(product) => product.id}
                     caption="Products"
+                    rowLabel={(product) => product.title}
                     rowActions={(product) => [
                         {
                             label: 'Edit price and stock',

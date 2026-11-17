@@ -3,6 +3,7 @@
 namespace App\Verso\Theme;
 
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Core\Support\ManifestCache;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\View\FileViewFinder;
 use InvalidArgumentException;
@@ -15,7 +16,10 @@ class ThemeManager
     public const NAMESPACE = 'theme';
 
     // Theme slugs are folder names: lowercase letters, digits, dashes and underscores.
-    protected const SLUG_PATTERN = '/^[a-z0-9][a-z0-9_-]*$/';
+    public const SLUG_PATTERN = '/^[a-z0-9][a-z0-9_-]*$/';
+
+    // Stylesheet of a theme, printed inline by the layout.
+    public const STYLESHEET = 'assets/theme.css';
 
     /** @var array<string, Theme>|null */
     protected ?array $themes = null;
@@ -31,6 +35,7 @@ class ThemeManager
         protected ViewFactory $views,
         protected string $basePath,
         protected string $fallbackSlug = 'default',
+        protected ?ManifestCache $manifests = null,
     ) {}
 
     /**
@@ -80,6 +85,10 @@ class ThemeManager
     {
         $theme = $this->find($slug) ?? throw new InvalidArgumentException("Unknown theme [{$slug}].");
 
+        if (($parent = $this->missingParent($theme)) !== null) {
+            throw new InvalidArgumentException("The parent theme [{$parent}] of [{$theme->slug}] is not installed.");
+        }
+
         $this->settings->set('theme.active', $theme->slug);
         $this->registerViews();
 
@@ -127,27 +136,74 @@ class ThemeManager
     }
 
     /**
+     * View folders in lookup order: the active theme, its parents, the fallback theme, then plugins.
+     *
      * @return list<string>
      */
     public function viewPaths(): array
     {
         return array_values(array_unique([
-            $this->active()->viewsPath(),
+            ...array_map(fn (Theme $theme): string => $theme->viewsPath(), $this->lineage($this->active())),
             $this->fallback()->viewsPath(),
             ...$this->pluginViewPaths,
         ]));
     }
 
-    // The CSS of the active theme (assets/theme.css), or of the fallback theme.
+    /**
+     * The theme, then its parent, then the parent of the parent. Stops at a missing parent or a loop.
+     *
+     * @return non-empty-list<Theme>
+     */
+    public function lineage(Theme $theme): array
+    {
+        $lineage = [$theme];
+        $seen = [$theme->slug => true];
+
+        while ($theme->parent !== null && ! isset($seen[$theme->parent]) && ($parent = $this->find($theme->parent)) !== null) {
+            $lineage[] = $parent;
+            $seen[$parent->slug] = true;
+            $theme = $parent;
+        }
+
+        return $lineage;
+    }
+
+    // The slug of a parent theme that is not installed (or that points back in a loop), or null.
+    public function missingParent(Theme $theme): ?string
+    {
+        $lineage = $this->lineage($theme);
+
+        return end($lineage)->parent;
+    }
+
+    // The CSS of the active theme and its parents (parents first), or of the fallback theme.
     public function styles(): string
     {
-        foreach ([$this->active(), $this->fallback()] as $theme) {
-            if ($theme->hasFile('assets/theme.css')) {
-                return (string) file_get_contents($theme->filePath('assets/theme.css'));
+        $styles = [];
+
+        foreach (array_reverse($this->lineage($this->active())) as $theme) {
+            if ($theme->hasFile(self::STYLESHEET)) {
+                $styles[] = (string) file_get_contents($theme->filePath(self::STYLESHEET));
             }
         }
 
-        return '';
+        if ($styles === [] && $this->fallback()->hasFile(self::STYLESHEET)) {
+            $styles[] = (string) file_get_contents($this->fallback()->filePath(self::STYLESHEET));
+        }
+
+        return implode("\n", $styles);
+    }
+
+    // Full path of a theme file, looked up in the theme and then in its parents. Null when none has it.
+    public function locateFile(Theme $theme, string $file): ?string
+    {
+        foreach ($this->lineage($theme) as $candidate) {
+            if ($candidate->hasFile($file)) {
+                return $candidate->filePath($file);
+            }
+        }
+
+        return null;
     }
 
     // Show this theme instead of the active one for the rest of the request.
@@ -173,24 +229,77 @@ class ThemeManager
      */
     protected function discover(): array
     {
+        $directories = array_values(array_filter(
+            glob($this->basePath.'/*', GLOB_ONLYDIR) ?: [],
+            fn (string $directory): bool => preg_match(self::SLUG_PATTERN, basename($directory)) === 1,
+        ));
+
+        $files = array_map(fn (string $directory): string => $directory.'/theme.json', $directories);
+        $read = fn (): array => $this->readManifests($directories);
+        $manifests = $this->manifests?->remember('themes', $files, $read) ?? $read();
+
         $themes = [];
 
-        foreach (glob($this->basePath.'/*', GLOB_ONLYDIR) ?: [] as $directory) {
-            if (preg_match(self::SLUG_PATTERN, basename($directory)) !== 1) {
-                continue;
+        foreach ($manifests as $directory => $manifest) {
+            if (is_array($manifest)) {
+                $theme = Theme::fromManifest((string) $directory, $manifest);
+                $themes[$theme->slug] = $theme;
             }
-
-            try {
-                $theme = Theme::fromDirectory($directory);
-            } catch (InvalidArgumentException) {
-                continue;
-            }
-
-            $themes[$theme->slug] = $theme;
         }
 
         uasort($themes, fn (Theme $a, Theme $b): int => strcasecmp($a->name, $b->name));
 
-        return $themes;
+        return array_map(fn (Theme $theme): Theme => $this->inherit($theme, $themes), $themes);
+    }
+
+    /**
+     * Add the settings and templates of every parent, from the oldest parent down to the theme.
+     *
+     * @param  array<string, Theme>  $themes
+     */
+    protected function inherit(Theme $theme, array $themes): Theme
+    {
+        $parents = [];
+        $seen = [$theme->slug => true];
+        $current = $theme;
+
+        while ($current->parent !== null && ! isset($seen[$current->parent]) && isset($themes[$current->parent])) {
+            $current = $themes[$current->parent];
+            $seen[$current->slug] = true;
+            $parents[] = $current;
+        }
+
+        if ($parents === []) {
+            return $theme;
+        }
+
+        $base = array_pop($parents);
+
+        foreach (array_reverse($parents) as $parent) {
+            $base = $parent->inheriting($base);
+        }
+
+        return $theme->inheriting($base);
+    }
+
+    /**
+     * The theme.json of each folder, or null when it is missing or broken.
+     *
+     * @param  list<string>  $directories
+     * @return array<string, array<mixed>|null>
+     */
+    protected function readManifests(array $directories): array
+    {
+        $manifests = [];
+
+        foreach ($directories as $directory) {
+            try {
+                $manifests[$directory] = Theme::readManifest($directory);
+            } catch (InvalidArgumentException) {
+                $manifests[$directory] = null;
+            }
+        }
+
+        return $manifests;
     }
 }

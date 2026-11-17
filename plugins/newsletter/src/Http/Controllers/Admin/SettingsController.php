@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 use Verso\Plugins\Newsletter\NewsletterSettings;
+use Verso\Plugins\Newsletter\Support\QueueHeartbeat;
 
 // Admin page for sending options: batches, sender and tracking.
 class SettingsController
@@ -17,6 +18,7 @@ class SettingsController
     {
         return Inertia::render('admin/plugins/newsletter/settings', [
             'settings' => $this->settings->toArray(),
+            'queueNotice' => app(QueueHeartbeat::class)->notice(),
             'defaults' => ['from_address' => (string) config('mail.from.address'), 'from_name' => (string) config('mail.from.name')],
             'urls' => ['update' => route('admin.newsletter.settings.update'), 'campaigns' => route('admin.newsletter.campaigns.index')],
         ]);

@@ -13,6 +13,7 @@ type Props = {
     passwordRules: string;
 };
 
+// The sign up form for a new account.
 export default function Register({ passwordRules }: Props) {
     return (
         <>
@@ -33,10 +34,10 @@ export default function Register({ passwordRules }: Props) {
                                     type="text"
                                     required
                                     autoFocus
-                                    tabIndex={1}
                                     autoComplete="name"
                                     name="name"
                                     placeholder="Full name"
+                                    className="h-10"
                                 />
                                 <InputError
                                     message={errors.name}
@@ -50,10 +51,11 @@ export default function Register({ passwordRules }: Props) {
                                     id="email"
                                     type="email"
                                     required
-                                    tabIndex={2}
-                                    autoComplete="email"
+                                    autoComplete="username"
+                                    spellCheck={false}
                                     name="email"
-                                    placeholder="email@example.com"
+                                    placeholder="you@example.com"
+                                    className="h-10"
                                 />
                                 <InputError message={errors.email} />
                             </div>
@@ -63,10 +65,9 @@ export default function Register({ passwordRules }: Props) {
                                 <PasswordInput
                                     id="password"
                                     required
-                                    tabIndex={3}
                                     autoComplete="new-password"
                                     name="password"
-                                    placeholder="Password"
+                                    className="h-10"
                                     passwordrules={passwordRules}
                                 />
                                 <InputError message={errors.password} />
@@ -79,10 +80,9 @@ export default function Register({ passwordRules }: Props) {
                                 <PasswordInput
                                     id="password_confirmation"
                                     required
-                                    tabIndex={4}
                                     autoComplete="new-password"
                                     name="password_confirmation"
-                                    placeholder="Confirm password"
+                                    className="h-10"
                                     passwordrules={passwordRules}
                                 />
                                 <InputError
@@ -92,20 +92,18 @@ export default function Register({ passwordRules }: Props) {
 
                             <Button
                                 type="submit"
-                                className="mt-2 w-full"
-                                tabIndex={5}
+                                className="mt-2 h-10 w-full md:h-10"
+                                disabled={processing}
                                 data-test="register-user-button"
                             >
-                                {processing && <Spinner />}
+                                {processing && <Spinner aria-hidden="true" />}
                                 Create account
                             </Button>
                         </div>
 
                         <div className="text-center text-sm text-muted-foreground">
                             Already have an account?{' '}
-                            <TextLink href={login()} tabIndex={6}>
-                                Log in
-                            </TextLink>
+                            <TextLink href={login()}>Log in</TextLink>
                         </div>
                     </>
                 )}

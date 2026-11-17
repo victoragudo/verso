@@ -101,6 +101,7 @@
 
 :root {
     /* Light theme: zinc grays, white surfaces, one blue accent. */
+    color-scheme: light;
     --background: oklch(0.985 0 0);
     --foreground: oklch(0.21 0.006 285.885);
     --body: oklch(0.37 0.013 285.805);
@@ -113,13 +114,13 @@
     --secondary: oklch(0.967 0.001 286.375);
     --secondary-foreground: oklch(0.21 0.006 285.885);
     --muted: oklch(0.967 0.001 286.375);
-    --muted-foreground: oklch(0.552 0.016 285.938);
+    --muted-foreground: oklch(0.52 0.016 285.938);
     --accent: oklch(0.967 0.001 286.375);
     --accent-foreground: oklch(0.21 0.006 285.885);
     --brand: oklch(0.546 0.245 262.881);
     --brand-soft: oklch(0.97 0.014 254.604);
     --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
+    --destructive-foreground: oklch(0.505 0.213 27.518);
     --border: oklch(0.92 0.004 286.32);
     --input: oklch(0.871 0.006 286.286);
     --ring: oklch(0.546 0.245 262.881);
@@ -151,6 +152,7 @@
 
 .dark {
     /* Dark theme: deep zinc, a lighter blue accent. */
+    color-scheme: dark;
     --background: oklch(0.141 0.005 285.823);
     --foreground: oklch(0.985 0 0);
     --body: oklch(0.871 0.006 286.286);
@@ -169,7 +171,7 @@
     --brand: oklch(0.707 0.165 254.624);
     --brand-soft: oklch(0.282 0.091 267.935);
     --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
+    --destructive-foreground: oklch(0.704 0.191 22.216);
     --border: oklch(0.274 0.006 286.033);
     --input: oklch(0.37 0.013 285.805);
     --ring: oklch(0.707 0.165 254.624);
@@ -220,5 +222,52 @@
     input[type='number'],
     time {
         font-variant-numeric: tabular-nums;
+    }
+}
+
+/* A fine paper grid for the sign in brand panel, faded toward the edges. */
+.auth-paper {
+    background-image:
+        linear-gradient(
+            to right,
+            color-mix(in oklab, var(--foreground) 7%, transparent) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            to bottom,
+            color-mix(in oklab, var(--foreground) 7%, transparent) 1px,
+            transparent 1px
+        );
+    background-size: 24px 24px;
+    background-position: -1px -1px;
+    mask-image: radial-gradient(
+        ellipse 80% 70% at 30% 45%,
+        black 20%,
+        transparent 75%
+    );
+}
+
+/* The sign in card fades in once; it also rises when motion is allowed. */
+@keyframes auth-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes auth-rise-in {
+    from {
+        opacity: 0;
+        translate: 0 12px;
+        filter: blur(4px);
+    }
+}
+
+.auth-enter {
+    animation: auth-fade-in 300ms ease-out both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .auth-enter {
+        animation-name: auth-rise-in;
     }
 }

@@ -45,3 +45,11 @@ yarn-error.log
 /opencode.jsonc
 /.verso-state
 /coverage
+/dist
+/.gemini
+/GEMINI.md
+/.windsurf
+/.github/copilot-instructions.md
+*.code-workspace
+/.playwright-mcp
+/dist

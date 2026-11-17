@@ -10,6 +10,9 @@ use App\Verso\Theme\Actions\ActivateTheme;
 use App\Verso\Theme\Cache\PageCache;
 use App\Verso\Theme\Customizer\ThemeCustomizer;
 use App\Verso\Theme\Http\Controllers\HomeController;
+use App\Verso\Theme\Templates\BlockPatterns;
+use App\Verso\Theme\Templates\PageTemplates;
+use App\Verso\Theme\Templates\TemplateParts;
 use App\Verso\Theme\Theme;
 use App\Verso\Theme\ThemeManager;
 use Illuminate\Http\RedirectResponse;
@@ -17,12 +20,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 // Admin page to see the installed themes and choose the active one.
 class ThemeController extends Controller
 {
-    public function index(ThemeManager $themes, PageCache $cache, ExtensionInstaller $installer): Response
+    public function index(ThemeManager $themes, PageCache $cache, ExtensionInstaller $installer, PageTemplates $templates, BlockPatterns $patterns, TemplateParts $parts): Response
     {
         Gate::authorize(Capability::ManageThemes->value);
 
@@ -31,9 +35,14 @@ class ThemeController extends Controller
         return Inertia::render('admin/theme/index', [
             'themes' => array_values(array_map(fn (Theme $theme): array => [
                 ...$theme->toArray(),
+                'parentName' => $theme->parent === null ? null : $themes->find($theme->parent)?->name,
+                'missingParent' => $themes->missingParent($theme),
                 'active' => $theme->slug === $active,
                 'removable' => $installer->removalProblem(ExtensionKind::Theme, $theme->slug) === null,
                 'customizable' => $theme->settings !== [],
+                'templates' => count($templates->all($theme)),
+                'patterns' => count($patterns->all($theme)),
+                'parts' => count($parts->available($theme)),
             ], $themes->all())),
             'pageCache' => [
                 'enabled' => $cache->enabled(),
@@ -48,7 +57,13 @@ class ThemeController extends Controller
 
         abort_unless($themes->exists($theme), 404);
 
-        $activated = $activateTheme->handle($theme);
+        try {
+            $activated = $activateTheme->handle($theme);
+        } catch (InvalidArgumentException $exception) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => $exception->getMessage()]);
+
+            return back();
+        }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "{$activated->name} is now the active theme."]);
 

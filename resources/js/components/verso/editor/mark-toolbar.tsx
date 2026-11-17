@@ -70,9 +70,9 @@ export function MarkToolbar({ editor }: { editor: Editor | null }) {
 
     return (
         <div
-            role="toolbar"
+            role="group"
             aria-label="Text formatting"
-            className="flex flex-wrap items-center gap-1"
+            className="flex shrink-0 items-center gap-0.5"
             onMouseDown={(event) => {
                 if (!(event.target instanceof HTMLInputElement)) {
                     event.preventDefault();

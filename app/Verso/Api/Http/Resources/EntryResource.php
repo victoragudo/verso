@@ -4,6 +4,7 @@ namespace App\Verso\Api\Http\Resources;
 
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
+use App\Verso\Fields\Theme\EntryFieldValues;
 use App\Verso\Plugins\ContentRenderer;
 use App\Verso\Plugins\Filters\ApiEntryFilter;
 use Illuminate\Http\Request;
@@ -59,6 +60,7 @@ class EntryResource extends JsonResource
                     'url' => $term->url(),
                 ])->values()->all())
                 ->all(),
+            'fields' => (object) app(EntryFieldValues::class)->json($entry),
         ];
 
         if ($this->withContent) {

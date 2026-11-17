@@ -80,7 +80,7 @@ it('keeps a history with the user and a note', function () {
 
     $this->change->handle($this->order, OrderStatus::Paid, $admin, 'Transfer arrived on Monday.');
 
-    $history = $this->order->fresh()->statusChanges;
+    $history = $this->order->fresh()->statusChanges()->with('user')->get();
 
     expect($history)->toHaveCount(2)
         ->and($history->last()->from_status)->toBe(OrderStatus::Pending)

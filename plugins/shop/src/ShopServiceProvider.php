@@ -3,28 +3,37 @@
 namespace Verso\Plugins\Shop;
 
 use App\Verso\Content\ContentType;
+use App\Verso\Content\Taxonomy;
 use App\Verso\Core\Admin\Dashboard;
 use App\Verso\Core\Admin\DashboardStat;
 use App\Verso\Core\Admin\NavGroup;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
+use App\Verso\Core\Enums\Role;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Core\Support\OptionalRoles;
+use App\Verso\Plugins\Filters\PrivatePathsFilter;
 use App\Verso\Plugins\PluginServiceProvider;
 use App\Verso\Theme\Cache\PageCache;
 use App\Verso\Theme\ThemeManager;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
+use Verso\Plugins\Shop\Actions\CancelStalePendingOrders;
+use Verso\Plugins\Shop\Actions\ChangeOrderStatus;
 use Verso\Plugins\Shop\Blocks\ProductBlock;
 use Verso\Plugins\Shop\Blocks\ProductGridBlock;
 use Verso\Plugins\Shop\Cart\Cart;
+use Verso\Plugins\Shop\Console\CancelPendingOrdersCommand;
 use Verso\Plugins\Shop\Enums\OrderStatus;
 use Verso\Plugins\Shop\Events\OrderPlaced;
 use Verso\Plugins\Shop\Events\OrderStatusChanged;
 use Verso\Plugins\Shop\Http\Controllers\StripeWebhookController;
+use Verso\Plugins\Shop\Jobs\CancelPendingOrders;
 use Verso\Plugins\Shop\Listeners\SendOrderEmails;
 use Verso\Plugins\Shop\Models\Order;
 use Verso\Plugins\Shop\Models\Product;
@@ -35,6 +44,7 @@ use Verso\Plugins\Shop\Payments\Stripe\StripeClient;
 use Verso\Plugins\Shop\Payments\Stripe\StripeSignature;
 use Verso\Plugins\Shop\Support\Money;
 use Verso\Plugins\Shop\Support\ShopSettings;
+use Verso\Plugins\Shop\View\ProductCategoryComposer;
 use Verso\Plugins\Shop\View\ProductPageComposer;
 use Verso\Plugins\Shop\View\ShopStylesComposer;
 
@@ -42,7 +52,7 @@ use Verso\Plugins\Shop\View\ShopStylesComposer;
 class ShopServiceProvider extends PluginServiceProvider
 {
     // Middleware of the public shop pages. They are never page cached, because they show the cart.
-    public const PUBLIC_MIDDLEWARE = ['web', 'verso.redirects', 'verso.theme'];
+    public const PUBLIC_MIDDLEWARE = ['web', 'verso.redirects', 'verso.theme', 'verso.footer'];
 
     public function register(): void
     {
@@ -70,6 +80,16 @@ class ShopServiceProvider extends PluginServiceProvider
         $this->app->singleton(ShopStylesComposer::class, fn (): ShopStylesComposer => new ShopStylesComposer(
             $this->path('resources/css/shop.css'),
         ));
+        $this->app->bind(CancelStalePendingOrders::class, fn (Application $app): CancelStalePendingOrders => new CancelStalePendingOrders(
+            changeStatus: $app->make(ChangeOrderStatus::class),
+            defaultMinutes: (int) config('shop.pending_orders.cancel_after_minutes'),
+            gatewayMinutes: array_map(intval(...), array_filter(
+                (array) config('shop.pending_orders.gateway_minutes'),
+                fn (mixed $minutes, mixed $gateway): bool => is_string($gateway) && is_numeric($minutes),
+                ARRAY_FILTER_USE_BOTH,
+            )),
+            chunk: (int) config('shop.pending_orders.chunk'),
+        ));
         $this->app->singleton(PaymentGateways::class, function (Application $app): PaymentGateways {
             $gateways = new PaymentGateways;
             $gateways->register($app->make(BankTransferGateway::class));
@@ -89,6 +109,17 @@ class ShopServiceProvider extends PluginServiceProvider
             routeBase: trim((string) config('shop.routes.product_base'), '/'),
             icon: 'product',
             menuOrder: 25,
+            taxonomies: [Product::CATEGORY_TAXONOMY],
+        ));
+        $this->registerTaxonomy(new Taxonomy(
+            name: Product::CATEGORY_TAXONOMY,
+            label: 'Product category',
+            pluralLabel: 'Product categories',
+            hierarchical: true,
+            contentTypes: [Product::TYPE],
+            routeBase: trim((string) config('shop.routes.category_base'), '/'),
+            icon: 'categories',
+            menuOrder: 30,
         ));
 
         $this->reserveSlugs();
@@ -100,10 +131,13 @@ class ShopServiceProvider extends PluginServiceProvider
         $this->registerBlock($this->app->make(ProductGridBlock::class));
 
         $this->registerRoutes();
+        $this->registerPrivatePaths();
         $this->registerAdmin();
         $this->registerEvents();
+        $this->registerSchedule();
 
         View::composer(ThemeManager::NAMESPACE.'::entry-'.Product::TYPE, ProductPageComposer::class);
+        View::composer(ThemeManager::NAMESPACE.'::taxonomy-'.Product::CATEGORY_TAXONOMY, ProductCategoryComposer::class);
         View::composer(ThemeManager::NAMESPACE.'::layouts.app', ShopStylesComposer::class);
     }
 
@@ -125,15 +159,30 @@ class ShopServiceProvider extends PluginServiceProvider
         $this->loadAdminRoutes('routes/admin.php');
     }
 
+    // The cart, checkout, order pages and the webhook belong to one visitor, so stats leave them out.
+    protected function registerPrivatePaths(): void
+    {
+        $this->addFilter(PrivatePathsFilter::class, fn (array $patterns): array => [
+            ...$patterns,
+            ...array_map(
+                fn (string $key): string => '/'.trim((string) config("shop.routes.{$key}"), '/'),
+                ['cart', 'checkout', 'stripe_webhook'],
+            ),
+        ]);
+    }
+
     protected function registerAdmin(): void
     {
+        // Admins always have shop.manage. The shop manager role gives it to people who only run the shop.
+        $this->app->make(OptionalRoles::class)->enable(Role::ShopManager);
+
         $this->addNavItem(new NavItem(
             key: 'shop.orders',
             label: 'Orders',
             route: 'admin.shop.orders.index',
             icon: 'orders',
             order: 20,
-            capability: Capability::ManageSettings,
+            capability: Capability::ManageShop,
             group: NavGroup::Main,
         ));
         $this->addNavItem(new NavItem(
@@ -142,7 +191,7 @@ class ShopServiceProvider extends PluginServiceProvider
             route: 'admin.shop.products.index',
             icon: 'shop',
             order: 26,
-            capability: Capability::EditAnyEntry,
+            capability: Capability::ManageShop,
         ));
         $this->addNavItem(new NavItem(
             key: 'shop.settings',
@@ -150,7 +199,7 @@ class ShopServiceProvider extends PluginServiceProvider
             route: 'admin.shop.settings.edit',
             icon: 'shop',
             order: 60,
-            capability: Capability::ManageSettings,
+            capability: Capability::ManageShop,
             group: NavGroup::Settings,
         ));
 
@@ -159,7 +208,7 @@ class ShopServiceProvider extends PluginServiceProvider
             label: 'Orders to ship',
             count: fn (): int => Order::query()->where('status', OrderStatus::Paid->value)->count(),
             order: 15,
-            capability: Capability::ManageSettings,
+            capability: Capability::ManageShop,
             route: 'admin.shop.orders.index',
             parameters: ['status' => OrderStatus::Paid->value],
             icon: 'orders',
@@ -181,12 +230,27 @@ class ShopServiceProvider extends PluginServiceProvider
         });
     }
 
+    // Unpaid orders are cancelled on a schedule, so their stock is not held forever.
+    protected function registerSchedule(): void
+    {
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->job(new CancelPendingOrders)
+                ->cron((string) config('shop.pending_orders.schedule'))
+                ->name('shop:cancel-pending')
+                ->withoutOverlapping();
+        });
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([CancelPendingOrdersCommand::class]);
+        }
+    }
+
     // Pages cannot use the shop, cart or checkout paths.
     protected function reserveSlugs(): void
     {
         $paths = array_map(
             fn (string $key): string => trim(explode('/', trim((string) config("shop.routes.{$key}"), '/'))[0]),
-            ['product_base', 'shop', 'cart', 'checkout'],
+            ['product_base', 'shop', 'cart', 'checkout', 'category_base'],
         );
 
         config(['verso.content.reserved_slugs' => array_values(array_unique([

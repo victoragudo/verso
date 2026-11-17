@@ -37,7 +37,7 @@ function runImport(?User $user = null): ImportReport
 
 function importedEntry(int $wordpressId): Entry
 {
-    return Entry::withTrashed()->get()->firstOrFail(fn (Entry $entry) => ($entry->meta['wordpress']['id'] ?? null) === (string) $wordpressId);
+    return Entry::withTrashed()->with('terms')->get()->firstOrFail(fn (Entry $entry) => ($entry->meta['wordpress']['id'] ?? null) === (string) $wordpressId);
 }
 
 it('imports posts, pages and custom post types', function () {

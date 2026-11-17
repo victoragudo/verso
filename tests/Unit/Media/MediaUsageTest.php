@@ -76,3 +76,23 @@ it('walks blocks without crashing on odd data', function () {
         ->and($this->usage->blocksUse([mediaImageBlock('5')], 5))->toBeTrue()
         ->and($this->usage->blocksUse([mediaImageBlock('5a')], 5))->toBeFalse();
 });
+
+it('lists every media id an entry uses once', function () {
+    $entry = new Entry([
+        'type' => 'post',
+        'title' => 'A rainy day at the Rijksmuseum',
+        'slug' => 'a-rainy-day-at-the-rijksmuseum',
+        'meta' => ['featured_image' => ['mediaId' => 12], 'featured_media_id' => '7'],
+        'blocks' => [
+            ['id' => 'b_img001', 'type' => 'image', 'attrs' => ['mediaId' => 12], 'content' => '', 'children' => []],
+            ['id' => 'b_cols01', 'type' => 'columns', 'attrs' => [], 'content' => '', 'children' => [
+                ['id' => 'b_gal001', 'type' => 'gallery', 'attrs' => ['mediaIds' => [3, '4', 'not-a-number', 0]], 'content' => '', 'children' => []],
+            ]],
+        ],
+    ]);
+
+    $ids = app(MediaUsage::class)->mediaIds($entry);
+    sort($ids);
+
+    expect($ids)->toBe([3, 4, 7, 12]);
+});

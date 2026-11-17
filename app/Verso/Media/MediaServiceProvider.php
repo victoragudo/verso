@@ -50,6 +50,8 @@ class MediaServiceProvider extends ServiceProvider
             $this->stringList(config('verso.media.usage_meta_keys')),
         ));
 
+        $this->app->scoped(ResponsiveImages::class);
+
         $this->app->bind(MediaPresenter::class, fn (): MediaPresenter => new MediaPresenter(
             (int) config('verso.media.images.thumbnail_size'),
         ));

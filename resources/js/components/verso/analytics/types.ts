@@ -32,5 +32,7 @@ export type AnalyticsReport = {
 
 export type AnalyticsSettings = {
     retention_days: number;
-    ignore_admins: boolean;
+    ignore_roles: string[];
 };
+
+export type RoleOption = { value: string; label: string };

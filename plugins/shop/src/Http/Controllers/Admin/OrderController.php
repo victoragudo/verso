@@ -30,7 +30,7 @@ class OrderController extends Controller
 
     public function index(Request $request): Response
     {
-        Gate::authorize(Capability::ManageSettings->value);
+        Gate::authorize(Capability::ManageShop->value);
 
         $status = OrderStatus::tryFrom((string) $request->query('status', ''));
         $search = trim((string) $request->query('search', ''));
@@ -76,7 +76,7 @@ class OrderController extends Controller
 
     public function show(Order $order): Response
     {
-        Gate::authorize(Capability::ManageSettings->value);
+        Gate::authorize(Capability::ManageShop->value);
 
         $order->load(['items', 'statusChanges.user']);
         $format = fn (int $amount): string => $this->money->format($amount, $order->currency);
@@ -140,7 +140,7 @@ class OrderController extends Controller
 
     public function updateStatus(Request $request, Order $order, ChangeOrderStatus $changeStatus): RedirectResponse
     {
-        Gate::authorize(Capability::ManageSettings->value);
+        Gate::authorize(Capability::ManageShop->value);
 
         $data = $request->validate([
             'status' => ['required', Rule::enum(OrderStatus::class)],

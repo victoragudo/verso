@@ -12,23 +12,35 @@ use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\NavGroup;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
+use App\Verso\Core\Models\Redirect;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Core\Support\ManifestCache;
+use App\Verso\Editor\BlockRegistry;
+use App\Verso\Plugins\Filters\PublicRoutesFilter;
 use App\Verso\Site\Models\Menu;
 use App\Verso\Site\Models\MenuItem;
 use App\Verso\Theme\Cache\PageCache;
+use App\Verso\Theme\Console\BenchmarkCommand;
 use App\Verso\Theme\Console\ExportStaticSite;
 use App\Verso\Theme\Customizer\ThemeCustomizer;
 use App\Verso\Theme\Http\Middleware\CachePage;
+use App\Verso\Theme\Http\Middleware\InjectThemeFooter;
+use App\Verso\Theme\Http\Middleware\ServeCachedPage;
 use App\Verso\Theme\Http\Middleware\UseActiveTheme;
 use App\Verso\Theme\Listeners\FlushPageCache;
 use App\Verso\Theme\Support\ThemeComposer;
 use App\Verso\Theme\Support\ThemeResponse;
-use Illuminate\Cache\Events\KeyForgotten;
+use App\Verso\Theme\Templates\BlockPatterns;
+use App\Verso\Theme\Templates\TemplateDebug;
+use App\Verso\Theme\Templates\TemplateParts;
+use Illuminate\Cache\Events\ForgettingKey;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
@@ -40,7 +52,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 class ThemeServiceProvider extends ServiceProvider
 {
     // Middleware on every public route, in this order.
-    public const PUBLIC_MIDDLEWARE = ['web', 'verso.redirects', 'verso.theme', 'verso.cache'];
+    public const PUBLIC_MIDDLEWARE = ['verso.cache.early', 'web', 'verso.redirects', 'verso.theme', 'verso.cache', 'verso.footer'];
 
     public function register(): void
     {
@@ -49,6 +61,7 @@ class ThemeServiceProvider extends ServiceProvider
             views: $app->make('view'),
             basePath: base_path((string) config('verso.themes.path')),
             fallbackSlug: (string) config('verso.themes.fallback'),
+            manifests: $app->make(ManifestCache::class),
         ));
 
         $this->app->singleton(ThemeCustomizer::class, fn (Application $app): ThemeCustomizer => new ThemeCustomizer(
@@ -59,12 +72,27 @@ class ThemeServiceProvider extends ServiceProvider
             ),
         ));
 
+        $this->app->scoped(TemplateDebug::class, fn (Application $app): TemplateDebug => new TemplateDebug(
+            views: $app->make('view'),
+            enabled: (bool) config('verso.themes.template_debug.enabled'),
+            queryParameter: (string) config('verso.themes.template_debug.query'),
+            basePath: base_path(),
+        ));
+
+        $this->app->bind(BlockPatterns::class, fn (Application $app): BlockPatterns => new BlockPatterns(
+            themes: $app->make(ThemeManager::class),
+            blocks: $app->make(BlockRegistry::class),
+            maxFileBytes: max(0, (int) config('verso.themes.pattern_max_kb')) * 1024,
+        ));
+
         $this->app->singleton(PageCache::class, fn (Application $app): PageCache => new PageCache(
-            cache: $app->make('cache')->store(config('verso.page_cache.store')),
+            cache: $app->make('cache')->store(config('verso.page_cache.store') ?: null),
             enabled: (bool) config('verso.page_cache.enabled'),
             ttl: (int) config('verso.page_cache.ttl'),
             prefix: (string) config('verso.page_cache.prefix'),
             allowedQuery: array_values(array_map(strval(...), (array) config('verso.page_cache.allowed_query'))),
+            bypassCookie: (string) config('verso.page_cache.bypass_cookie'),
+            cacheControl: (string) config('verso.page_cache.cache_control'),
         ));
     }
 
@@ -73,8 +101,14 @@ class ThemeServiceProvider extends ServiceProvider
         $router = $this->app->make(Router::class);
         $router->aliasMiddleware('verso.theme', UseActiveTheme::class);
         $router->aliasMiddleware('verso.cache', CachePage::class);
+        $router->aliasMiddleware('verso.footer', InjectThemeFooter::class);
+        $router->aliasMiddleware('verso.cache.early', ServeCachedPage::class);
+        EncryptCookies::except((string) config('verso.page_cache.bypass_cookie'));
 
         $this->app->make(ThemeManager::class)->registerFallbackViews();
+
+        $this->loadViewsFrom(resource_path('views/verso/theme'), 'verso-theme');
+        $this->registerTemplatePartDirective();
 
         View::composer(ThemeManager::NAMESPACE.'::*', ThemeComposer::class.'@compose');
         View::composer(ThemeManager::NAMESPACE.'::layouts.app', ThemeComposer::class.'@composeLayout');
@@ -85,7 +119,7 @@ class ThemeServiceProvider extends ServiceProvider
         AdminRoutes::load(base_path('routes/verso/theme.php'));
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ExportStaticSite::class]);
+            $this->commands([ExportStaticSite::class, BenchmarkCommand::class]);
         }
 
         // Public routes go last, so the page catch-all never hides a route from another module.
@@ -110,10 +144,14 @@ class ThemeServiceProvider extends ServiceProvider
             return;
         }
 
+        Route::middleware(self::PUBLIC_MIDDLEWARE)->group(function (Router $router): void {
+            PublicRoutesFilter::apply($router);
+        });
+
         Route::middleware(self::PUBLIC_MIDDLEWARE)->group(base_path('routes/verso/theme-public.php'));
     }
 
-    // Content, terms, menus, public comments and settings changes empty the page cache.
+    // Content, terms, menus, redirects, public comments and settings changes empty the page cache.
     protected function registerCacheInvalidation(): void
     {
         Event::listen([EntrySaved::class, EntryPublished::class, EntryDeleted::class], FlushPageCache::class);
@@ -123,7 +161,7 @@ class ThemeServiceProvider extends ServiceProvider
         };
 
         // The Settings service forgets its cache key after every change.
-        Event::listen(function (KeyForgotten $event) use ($flush): void {
+        Event::listen(function (ForgettingKey $event) use ($flush): void {
             if ($event->key === config('verso.settings.cache_key')) {
                 $flush();
             }
@@ -131,6 +169,9 @@ class ThemeServiceProvider extends ServiceProvider
 
         Term::saved($flush);
         Term::deleted($flush);
+
+        Redirect::saved($flush);
+        Redirect::deleted($flush);
 
         Menu::saved($flush);
         Menu::deleted($flush);
@@ -145,6 +186,12 @@ class ThemeServiceProvider extends ServiceProvider
 
         Comment::saved($flushForComment);
         Comment::deleted($flushForComment);
+    }
+
+    // @templatePart('footer', 'minimal') includes parts/footer-minimal, or parts/footer, with the current view data.
+    protected function registerTemplatePartDirective(): void
+    {
+        Blade::directive('templatePart', fn (string $expression): string => '<?php if (($__versoPart = app(\\'.TemplateParts::class.'::class)->view('.$expression.')) !== null) { echo $__env->make($__versoPart, \\Illuminate\\Support\\Arr::except(get_defined_vars(), [\'__data\', \'__path\', \'__versoPart\']))->render(); } ?>');
     }
 
     // A missing public page shows the 404 view of the active theme.

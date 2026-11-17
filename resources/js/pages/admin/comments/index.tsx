@@ -248,6 +248,7 @@ export default function CommentsIndex({ comments, filters, counts }: Props) {
                     label: (comment) =>
                         `Select comment by ${comment.author_name}`,
                 }}
+                rowLabel={(comment) => `comment by ${comment.author_name}`}
                 rowActions={rowActions}
                 empty={
                     <EmptyState

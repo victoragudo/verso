@@ -294,7 +294,7 @@ function MediaDetails({
                         <Button
                             type="button"
                             variant="outline"
-                            className="text-destructive"
+                            className="text-destructive-foreground"
                             onClick={remove}
                             disabled={deleting || detail === null}
                         >

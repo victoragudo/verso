@@ -5,6 +5,7 @@ namespace App\Verso\Media\Actions;
 use App\Models\User;
 use App\Verso\Media\Enums\MediaType;
 use App\Verso\Media\Models\Media;
+use App\Verso\Plugins\Filters\UploadRulesFilter;
 use Illuminate\Contracts\Filesystem\Factory as FilesystemFactory;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -40,7 +41,7 @@ class UploadMedia
      */
     public function handle(UploadedFile $file, ?User $uploader = null, array $data = []): Media
     {
-        $this->validate($file);
+        $this->validate($file, $uploader);
 
         $mime = (string) $file->getMimeType();
         [$width, $height] = $this->dimensions($file, $mime);
@@ -72,15 +73,19 @@ class UploadMedia
     }
 
     /**
-     * Upload rules: a valid file, an allowed type and not too big.
+     * Upload rules: a valid file, an allowed type and not too big. Plugins can change them with the UploadRulesFilter.
      *
      * @throws ValidationException
      */
-    public function validate(UploadedFile $file): void
+    public function validate(UploadedFile $file, ?User $uploader = null): void
     {
-        Validator::make(['file' => $file], [
-            'file' => ['required', 'file', 'max:'.$this->maxKilobytes, 'mimetypes:'.implode(',', $this->allowedMimes)],
-        ])->validate();
+        $rules = UploadRulesFilter::apply(
+            ['required', 'file', 'max:'.$this->maxKilobytes, 'mimetypes:'.implode(',', $this->allowedMimes)],
+            $file,
+            $uploader,
+        );
+
+        Validator::make(['file' => $file], ['file' => $rules])->validate();
     }
 
     /**

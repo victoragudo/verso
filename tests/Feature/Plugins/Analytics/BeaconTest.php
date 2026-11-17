@@ -44,7 +44,8 @@ it('sends only the path, the referrer host and a width bucket', function () {
         ->toContain('w<768?"mobile":w<1024?"tablet":"desktop"')
         ->not->toContain('cookie')
         ->not->toContain('localStorage')
-        ->not->toContain('l.search');
+        ->not->toContain('l.href')
+        ->not->toContain('p:l.search');
 });
 
 it('uses the breakpoints from config', function () {
@@ -54,7 +55,7 @@ it('uses the breakpoints from config', function () {
 });
 
 it('escapes the endpoint safely', function () {
-    $script = (new Beacon('/stats</script><b>', 768, 1024))->script();
+    $script = (new Beacon('/stats</script><b>', ['token'], 768, 1024))->script();
 
     expect($script)->not->toContain('</script><b>')
         ->toContain('</script>');
@@ -86,7 +87,23 @@ it('leaves the beacon out for logged-in admins', function () {
 });
 
 it('keeps the beacon for admins when the setting is off', function () {
-    app(AnalyticsSettings::class)->update(30, false);
+    app(AnalyticsSettings::class)->update(30, []);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get($this->entry->path())
+        ->assertSee('n.sendBeacon(', false);
+});
+
+it('leaves the beacon out for every ignored role', function () {
+    app(AnalyticsSettings::class)->update(30, ['editor', 'author']);
+
+    $this->actingAs(User::factory()->editor()->create())
+        ->get($this->entry->path())
+        ->assertDontSee('n.sendBeacon(', false);
+
+    $this->actingAs(User::factory()->author()->create())
+        ->get($this->entry->path())
+        ->assertDontSee('n.sendBeacon(', false);
 
     $this->actingAs(User::factory()->admin()->create())
         ->get($this->entry->path())

@@ -9,14 +9,17 @@ Verso is a free and open source content management system built on Laravel 13. I
 - **Block editor.** A Tiptap based editor with paragraphs, headings, lists, quotes, code, images, galleries, embeds, columns, buttons, tables, video and raw HTML (admins only). A slash menu, drag to reorder and keyboard shortcuts. Content is stored as JSON blocks and rendered to sanitized HTML.
 - **Posts, pages and custom types.** Content types and taxonomies are defined in code. Pages can be nested. Drafts, scheduled posts, trash and revisions are built in.
 - **Media library.** Uploads with type and size checks, alt text and captions, a picker inside the editor, and a usage check before a file is deleted. Images are resized on the fly with Glide (WebP and AVIF) and served with a responsive `srcset`.
-- **Themes.** Blade themes in `themes/<slug>`. The default theme is plain CSS, has no JavaScript, supports dark mode and is built for accessibility. A theme customizer edits colors, fonts, sizes, a logo and footer text from the theme's `theme.json`, with a live preview.
-- **Fast by default.** A full page cache for guests that is cleared when content, terms, menus, approved comments or settings change. Static export with `php artisan verso:export`.
+- **Themes.** Blade themes in `themes/<slug>`. The default theme is plain CSS, has no JavaScript, supports dark mode and is built for accessibility. A theme customizer edits colors, fonts, sizes, a logo and footer text from the theme's `theme.json`, with a live preview. Child themes, a template hierarchy, page templates, template parts and block patterns are built in (see [docs/THEMES.md](docs/THEMES.md)).
+- **Custom fields.** Field groups with 22 field types, repeaters, conditional logic and location rules, built in the admin, in JSON files or in code. Values show in the entry editor, in themes (`field('name')`) and in the REST API.
+- **Fast by default.** A full page cache for guests that is served before the session starts, with ETag and 304 answers, and is cleared when content, terms, menus, approved comments or settings change. Query budgets are tested, and `php artisan verso:benchmark` measures the public routes (see [docs/PERFORMANCE.md](docs/PERFORMANCE.md)). Static export with `php artisan verso:export`.
 - **SEO.** Per entry title, description, canonical URL, noindex and share image. Open Graph, Twitter cards, schema.org JSON-LD, XML sitemaps and an editable robots.txt.
 - **Menus and redirects.** A menu builder with theme locations, and 301/302 redirects that never chain.
 - **Users and roles.** Admin, editor, author, contributor and subscriber roles. Invitations by email. The last admin can never be removed.
 - **Comments.** Threaded comments with moderation, a honeypot, a time trap, link spam scoring and rate limiting.
-- **Plugins.** Typed plugins with a `verso.json` manifest, declared permissions, typed filters, custom blocks (with child blocks), entry editor panels, their own migrations and admin pages. Plugins can live in `plugins/` or come as Composer packages.
-- **Extensions manager.** Upload a plugin or theme zip, check it before anything is unpacked, review its permissions and install, update with rollback, or remove it. An optional registry adds a Browse tab.
+- **Plugins.** Typed plugins with a `verso.json` manifest, declared permissions, typed filters, admin slots for React components, custom blocks (with child blocks), entry editor panels, their own migrations and admin pages. Plugins can live in `plugins/` or come as Composer packages. Every filter and slot is in [docs/EXTENDING.md](docs/EXTENDING.md).
+- **Extensions manager.** Upload a plugin or theme zip, check it before anything is unpacked, review its permissions and install, update with rollback, or remove it with or without its data. An optional registry adds a Browse tab.
+- **Plugin verification.** Every plugin is scanned before install (dangerous calls, obfuscation, undeclared permissions and network hosts, clashes) and booted in a sandbox. The report gives a risk level; high risk plugins need the slug typed again or can be blocked. `php artisan verso:verify-plugin` runs the same checks.
+- **Core updates.** An Updates page checks the release feed, shows the changelog and updates Verso in one click with a checksum check, backups, migrations, a health check and automatic rollback. `php artisan verso:update` does the same.
 - **Read-only REST API** under `/api/v1` for entries, terms and media.
 - **WordPress importer.** Imports a WXR export (posts, pages, terms, authors, media, comments, Yoast and Rank Math SEO) and creates redirects from the old URLs. It can run again without making copies.
 - **Installer.** A web installer at `/install` and an `php artisan verso:install` command.
@@ -128,8 +131,9 @@ All six must pass before a change is merged. Code that queries the database must
 
 ## Roadmap
 
-- Plugin verification before install (code scan, permission check, sandbox boot).
-- Verso core updates from the admin.
+- Theme verification before install.
+- Permalinks, sitemap and SEO settings in the admin.
+- A contact forms plugin.
 - More themes.
 - Multisite and translations.
 

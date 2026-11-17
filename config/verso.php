@@ -2,8 +2,8 @@
 
 return [
 
-    // Verso version, used by plugins to check compatibility.
-    'version' => '0.1.0',
+    // Verso version, read from the VERSION file at the root. Plugins and updates use it.
+    'version' => is_file(base_path('VERSION')) ? trim((string) file_get_contents(base_path('VERSION'))) : '0.0.0',
 
     'editor' => [
         // URL schemes allowed in links, images, videos and buttons. Relative URLs are always allowed.
@@ -79,6 +79,8 @@ return [
             'reading.discourage_search' => false,
             'seo.robots_txt' => "User-agent: *\nDisallow: /admin\n",
             'comments.enabled' => (bool) env('VERSO_COMMENTS_ENABLED', true),
+            'updates.channel' => env('VERSO_UPDATES_CHANNEL', 'stable'),
+            'updates.automatic' => env('VERSO_UPDATES_AUTOMATIC', 'off'),
         ],
     ],
 
@@ -257,6 +259,12 @@ return [
 
         // Most entries and terms offered in the menu builder lists.
         'picker_limit' => (int) env('VERSO_MENU_PICKER_LIMIT', 50),
+
+        // Seconds to keep built menu trees in the cache. 0 turns the menu cache off.
+        'cache_ttl' => (int) env('VERSO_MENU_CACHE_TTL', 86400),
+
+        // Prefix of the menu cache keys.
+        'cache_prefix' => env('VERSO_MENU_CACHE_PREFIX', 'verso.menus'),
     ],
 
     'plugins' => [
@@ -274,6 +282,9 @@ return [
 
         // Run the migrations of a plugin when it is enabled.
         'migrate_on_enable' => (bool) env('VERSO_PLUGINS_MIGRATE_ON_ENABLE', true),
+
+        // Folder inside a plugin that holds its config files. "config/shop.php" becomes the "shop" config key.
+        'config_path' => env('VERSO_PLUGINS_CONFIG_PATH', 'config'),
     ],
 
     'extensions' => [
@@ -292,7 +303,7 @@ return [
         // File extensions a package may contain. Anything else is refused.
         'allowed_extensions' => array_values(array_filter(explode(',', (string) env(
             'VERSO_EXTENSIONS_ALLOWED_EXTENSIONS',
-            'php,json,md,txt,css,js,mjs,map,svg,png,jpg,jpeg,gif,webp,avif,ico,woff,woff2,xml,pot,po,mo,lock',
+            'php,json,md,txt,css,js,mjs,ts,tsx,map,svg,png,jpg,jpeg,gif,webp,avif,ico,woff,woff2,xml,pot,po,mo,lock',
         )))),
 
         // File names without an extension that a package may contain.
@@ -329,6 +340,144 @@ return [
             // URL schemes allowed for package downloads.
             'download_schemes' => ['https'],
         ],
+
+        'verification' => [
+            // Default of the "block high risk plugins" setting. When on, high risk plugins cannot be installed.
+            'block_high_risk' => (bool) env('VERSO_VERIFY_BLOCK_HIGH_RISK', false),
+
+            // Points added once per rule and file for each finding severity.
+            'weights' => [
+                'info' => (int) env('VERSO_VERIFY_WEIGHT_INFO', 0),
+                'low' => (int) env('VERSO_VERIFY_WEIGHT_LOW', 2),
+                'medium' => (int) env('VERSO_VERIFY_WEIGHT_MEDIUM', 6),
+                'high' => (int) env('VERSO_VERIFY_WEIGHT_HIGH', 25),
+            ],
+
+            // Scores from which a plugin counts as medium or high risk. Any high finding also makes it high risk.
+            'medium_score' => (int) env('VERSO_VERIFY_MEDIUM_SCORE', 6),
+            'high_score' => (int) env('VERSO_VERIFY_HIGH_SCORE', 25),
+
+            // Biggest PHP, JavaScript or Blade file that is scanned, in kilobytes. Bigger files are reported.
+            'max_file_kb' => (int) env('VERSO_VERIFY_MAX_FILE_KB', 1024),
+
+            // String literals at least this long that look like base64 or hex count as encoded data.
+            'encoded_string_length' => (int) env('VERSO_VERIFY_ENCODED_STRING_LENGTH', 400),
+
+            // File extensions scanned as JavaScript. Blade views are scanned as Blade and PHP.
+            'script_extensions' => ['js', 'mjs'],
+
+            // Reports kept for each plugin. Older ones are deleted.
+            'reports_kept' => (int) env('VERSO_VERIFY_REPORTS_KEPT', 10),
+
+            'sandbox' => [
+                // Boot the plugin in a separate PHP process with a temporary SQLite database.
+                'enabled' => (bool) env('VERSO_VERIFY_SANDBOX', true),
+
+                // Seconds the sandbox process may run before it is stopped.
+                'timeout' => (int) env('VERSO_VERIFY_SANDBOX_TIMEOUT', 60),
+
+                // PHP binary for the sandbox process. Empty finds the PHP command line binary.
+                'php_binary' => env('VERSO_VERIFY_PHP_BINARY', ''),
+
+                // Most characters of sandbox output kept in a report.
+                'max_output' => (int) env('VERSO_VERIFY_SANDBOX_MAX_OUTPUT', 4000),
+            ],
+        ],
+    ],
+
+    'updates' => [
+        // Release feed. The default is the GitHub releases API of Verso. Empty turns update checks off.
+        'feed_url' => env('VERSO_UPDATES_FEED_URL', 'https://api.github.com/repos/victoragudo/verso/releases'),
+
+        // Seconds to wait for the release feed.
+        'feed_timeout' => (int) env('VERSO_UPDATES_FEED_TIMEOUT', 15),
+
+        // Seconds to keep the result of a check. The scheduled check refreshes it every day.
+        'cache_ttl' => (int) env('VERSO_UPDATES_CACHE_TTL', 172800),
+
+        // Cache key that holds the result of the last check.
+        'cache_key' => env('VERSO_UPDATES_CACHE_KEY', 'verso.updates.check'),
+
+        // When (cron expression) the scheduled check runs.
+        'check_schedule' => env('VERSO_UPDATES_CHECK_SCHEDULE', '17 4 * * *'),
+
+        // Name of the zip asset of a release. {version} is the version without the "v".
+        'asset_name' => env('VERSO_UPDATES_ASSET_NAME', 'verso-{version}.zip'),
+
+        // Suffixes of the checksum and signature assets, added to the zip name.
+        'checksum_suffix' => env('VERSO_UPDATES_CHECKSUM_SUFFIX', '.sha256'),
+        'signature_suffix' => env('VERSO_UPDATES_SIGNATURE_SUFFIX', '.sig'),
+
+        // A release whose title or notes contain this word is a security release.
+        'security_marker' => env('VERSO_UPDATES_SECURITY_MARKER', '[security]'),
+
+        // URL schemes allowed for package downloads.
+        'download_schemes' => ['https'],
+
+        // Seconds to wait for a package download.
+        'download_timeout' => (int) env('VERSO_UPDATES_DOWNLOAD_TIMEOUT', 120),
+
+        // Biggest package the updater downloads, in kilobytes.
+        'max_download_kb' => (int) env('VERSO_UPDATES_MAX_DOWNLOAD_KB', 153600),
+
+        // Base64 Ed25519 public key. When set, every package must have a valid signature.
+        'public_key' => env('VERSO_UPDATES_PUBLIC_KEY', ''),
+
+        // Folder the updater replaces. Tests point it to a temporary folder.
+        'install_path' => env('VERSO_UPDATES_INSTALL_PATH', base_path()),
+
+        // Folder for downloads, backups and the update lock file.
+        'storage_path' => env('VERSO_UPDATES_STORAGE_PATH', storage_path('app/private/updates')),
+
+        // Backups of earlier versions kept on disk.
+        'backups_kept' => (int) env('VERSO_UPDATES_BACKUPS_KEPT', 2),
+
+        // Paths (relative to the install folder) an update never touches.
+        'keep_paths' => ['.env', 'storage', 'plugins', 'themes', 'public/uploads', 'public/storage', 'database/database.sqlite', 'bootstrap/cache', '.git', 'node_modules', 'dist'],
+
+        // Paths inside kept paths that an update still replaces.
+        'replace_paths' => ['themes/default'],
+
+        // PHP command line program used for artisan steps. Empty finds it on its own.
+        'php_binary' => env('VERSO_UPDATES_PHP_BINARY', ''),
+
+        // Seconds each artisan step (migrate, cache clear, maintenance) may take.
+        'command_timeout' => (int) env('VERSO_UPDATES_COMMAND_TIMEOUT', 600),
+
+        // Seconds visitors are told to wait while the site is in maintenance mode.
+        'maintenance_retry' => (int) env('VERSO_UPDATES_MAINTENANCE_RETRY', 60),
+
+        // Seconds a database dump or restore may take.
+        'database_timeout' => (int) env('VERSO_UPDATES_DATABASE_TIMEOUT', 600),
+
+        // Programs used to back up MySQL and PostgreSQL databases.
+        'binaries' => [
+            'mysqldump' => env('VERSO_UPDATES_MYSQLDUMP', 'mysqldump'),
+            'mysql' => env('VERSO_UPDATES_MYSQL', 'mysql'),
+            'pg_dump' => env('VERSO_UPDATES_PG_DUMP', 'pg_dump'),
+            'psql' => env('VERSO_UPDATES_PSQL', 'psql'),
+        ],
+
+        'health_check' => [
+            // Site address checked after an update. Empty uses APP_URL.
+            'base_url' => env('VERSO_UPDATES_HEALTH_URL', ''),
+
+            // Paths that must answer without an error after an update.
+            'paths' => ['/', '/login'],
+
+            // Seconds to wait for each health check request.
+            'timeout' => (int) env('VERSO_UPDATES_HEALTH_TIMEOUT', 20),
+        ],
+
+        // Milliseconds between progress refreshes on the Updates page.
+        'poll_interval' => (int) env('VERSO_UPDATES_POLL_INTERVAL', 1500),
+
+        // Updates listed in the log on the Updates page.
+        'log_limit' => (int) env('VERSO_UPDATES_LOG_LIMIT', 20),
+
+        // Run a started update after the response is sent (no queue worker needed). Off sends it to the queue.
+        'run_after_response' => (bool) env('VERSO_UPDATES_RUN_AFTER_RESPONSE', true),
+        'queue' => env('VERSO_UPDATES_QUEUE'),
     ],
 
     'api' => [
@@ -567,6 +716,43 @@ return [
 
         // Longest text a theme setting of type "text" may hold, in characters.
         'setting_text_max' => (int) env('VERSO_THEME_SETTING_TEXT_MAX', 500),
+
+        // Largest block pattern file (patterns/*.json) read from a theme, in kilobytes.
+        'pattern_max_kb' => (int) env('VERSO_THEME_PATTERN_MAX_KB', 256),
+
+        // Template debug panel for users who manage themes: add ?verso-template-debug=1 to a public URL.
+        'template_debug' => [
+            'enabled' => (bool) env('VERSO_TEMPLATE_DEBUG', true),
+            'query' => env('VERSO_TEMPLATE_DEBUG_QUERY', 'verso-template-debug'),
+        ],
+    ],
+
+    'manifest_cache' => [
+        // Keep theme and plugin manifests (and the plugin list from Composer) in the cache.
+        'enabled' => (bool) env('VERSO_MANIFEST_CACHE', true),
+
+        // Cache store for manifests. "file" is fast and needs no database query. Empty uses the default store.
+        'store' => env('VERSO_MANIFEST_CACHE_STORE', 'file'),
+
+        // Seconds to keep an entry. Changed files get a new key at once, so this only cleans up old entries.
+        'ttl' => (int) env('VERSO_MANIFEST_CACHE_TTL', 604800),
+
+        // Prefix of the manifest cache keys.
+        'prefix' => env('VERSO_MANIFEST_CACHE_PREFIX', 'verso.manifest'),
+    ],
+
+    'block_cache' => [
+        // Keep the HTML of core blocks per entry. Entries with plugin blocks are always rendered fresh.
+        'enabled' => (bool) env('VERSO_BLOCK_CACHE', true),
+
+        // Cache store for block HTML. "file" needs no database query per entry. Empty uses the default store.
+        'store' => env('VERSO_BLOCK_CACHE_STORE', 'file'),
+
+        // Seconds to keep the HTML of one entry.
+        'ttl' => (int) env('VERSO_BLOCK_CACHE_TTL', 86400),
+
+        // Prefix of the block cache keys.
+        'prefix' => env('VERSO_BLOCK_CACHE_PREFIX', 'verso.blocks'),
     ],
 
     'page_cache' => [
@@ -584,6 +770,61 @@ return [
 
         // Query parameters that can be part of a cached URL. Other parameters skip the cache.
         'allowed_query' => ['page'],
+
+        // Cookie set for signed in visitors and pending notices. Visitors with it never get a stored page.
+        'bypass_cookie' => env('VERSO_PAGE_CACHE_BYPASS_COOKIE', 'verso_nocache'),
+
+        // Cache-Control header of pages served from the cache. Browsers check them again with ETag and Last-Modified.
+        'cache_control' => env('VERSO_PAGE_CACHE_CONTROL', 'public, max-age=0, must-revalidate'),
+    ],
+
+    'benchmark' => [
+        // Posts seeded into the temporary database by "php artisan verso:benchmark".
+        'entries' => (int) env('VERSO_BENCHMARK_ENTRIES', 500),
+
+        // Measured requests per route and mode, and requests sent first to warm up caches.
+        'requests' => (int) env('VERSO_BENCHMARK_REQUESTS', 50),
+        'warmup' => (int) env('VERSO_BENCHMARK_WARMUP', 5),
+
+        // Percentile compared with the budgets, like 95 for p95.
+        'percentile' => (int) env('VERSO_BENCHMARK_PERCENTILE', 95),
+
+        // Most milliseconds a page may take with and without the page cache. 0 turns a budget off.
+        'cached_budget_ms' => (float) env('VERSO_BENCHMARK_CACHED_BUDGET_MS', 50),
+        'uncached_budget_ms' => (float) env('VERSO_BENCHMARK_UNCACHED_BUDGET_MS', 250),
+    ],
+
+    'fields' => [
+        // Folder inside a theme or plugin with field group JSON files.
+        'json_folder' => env('VERSO_FIELDS_JSON_FOLDER', 'fields'),
+
+        // Longest value of text, email and url fields, in characters (a field can set a lower max).
+        'text_max' => (int) env('VERSO_FIELDS_TEXT_MAX', 255),
+
+        // Longest value of textarea and rich text fields, in characters.
+        'textarea_max' => (int) env('VERSO_FIELDS_TEXTAREA_MAX', 20000),
+
+        // Most rows a repeater can hold and most images in a gallery, when the field sets no max.
+        'max_rows' => (int) env('VERSO_FIELDS_MAX_ROWS', 100),
+
+        // How deep repeaters and groups can be nested.
+        'max_depth' => (int) env('VERSO_FIELDS_MAX_DEPTH', 4),
+
+        // Most fields one field group can hold, counting nested fields.
+        'max_fields' => (int) env('VERSO_FIELDS_MAX_FIELDS', 200),
+
+        // Biggest JSON file accepted by the import, in kilobytes.
+        'import_max_kb' => (int) env('VERSO_FIELDS_IMPORT_MAX_KB', 512),
+
+        // Results returned by the relation search in the entry editor.
+        'search_limit' => (int) env('VERSO_FIELDS_SEARCH_LIMIT', 20),
+
+        // Image sizes attribute used by field images in themes and the API.
+        'image_sizes' => env('VERSO_FIELDS_IMAGE_SIZES', '(min-width: 1024px) 960px, 100vw'),
+
+        // PHP date formats used when @field prints a date or a date time.
+        'date_format' => env('VERSO_FIELDS_DATE_FORMAT', 'j F Y'),
+        'date_time_format' => env('VERSO_FIELDS_DATE_TIME_FORMAT', 'j F Y, H:i'),
     ],
 
     'export' => [

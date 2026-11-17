@@ -5,6 +5,7 @@ export type { DataTableColumn } from './data-table';
 export { EmptyState } from './empty-state';
 export { FilterTabs } from './filter-tabs';
 export type { FilterTab } from './filter-tabs';
+export { NoticeBanner } from './notice-banner';
 export { PageHeader } from './page-header';
 export { RowActions } from './row-actions';
 export type { RowAction } from './row-actions';

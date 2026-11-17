@@ -2,7 +2,12 @@
 
 use App\Blocks\PullQuoteBlock;
 use App\Verso\Plugins\Contracts\PluginBlock;
+use App\Verso\Plugins\Filters\BodyClassFilter;
 use App\Verso\Plugins\PluginManifest;
+use App\Verso\Plugins\Slots\AdminSlot;
+use App\Verso\Plugins\Slots\AdminSlotRegistry;
+use App\Verso\Theme\Theme;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Tests\Support\PluginFixtures;
@@ -40,6 +45,24 @@ it('creates a plugin that Verso can discover and enable', function () {
     $plugins = PluginFixtures::use($this->sandbox.'/plugins');
 
     expect($plugins->enable('harbor-weather')->enabled)->toBeTrue();
+});
+
+it('creates a plugin that shows one filter and one admin slot', function () {
+    $this->artisan('verso:make-plugin', ['name' => 'Harbor Weather'])->assertSuccessful();
+
+    $folder = $this->sandbox.'/plugins/harbor-weather';
+    $plugins = PluginFixtures::use($this->sandbox.'/plugins');
+    $plugins->enable('harbor-weather');
+    $plugins->register($plugins->get('harbor-weather'));
+
+    $widget = app(AdminSlotRegistry::class)->all(AdminSlot::DashboardWidgets)[0] ?? null;
+
+    expect(BodyClassFilter::apply(['home'], Request::create('/')))->toBe(['home', 'with-harbor-weather'])
+        ->and($widget?->component)->toBe('harbor-weather.widget')
+        ->and($widget?->label)->toBe('Harbor Weather')
+        ->and(File::get($folder.'/resources/js/index.tsx'))
+        ->toContain("registry.registerSlotComponent('harbor-weather.widget', Widget);")
+        ->and(File::get($folder.'/README.md'))->toContain('npm run build');
 });
 
 it('refuses to overwrite a plugin without --force', function () {
@@ -114,7 +137,7 @@ it('creates a theme with every required view', function () {
         expect(File::exists($folder."/views/{$view}.blade.php"))->toBeTrue();
     }
 
-    expect(File::get($folder.'/views/layouts/app.blade.php'))->toContain('class="theme-harbor"')->toContain("@yield('content')");
+    expect(File::get($folder.'/views/layouts/app.blade.php'))->toContain('theme-harbor')->toContain('<x-verso-head />')->toContain("@yield('content')");
 });
 
 it('renders the generated theme views', function () {
@@ -135,4 +158,70 @@ it('refuses to overwrite a theme without --force', function () {
 
 it('rejects theme names without letters or numbers', function () {
     $this->artisan('verso:make-theme', ['name' => '???'])->assertFailed();
+});
+
+describe('child themes', function () {
+    it('creates a child theme of a theme in the same folder', function () {
+        $this->artisan('verso:make-theme', ['name' => 'Harbor'])->assertSuccessful();
+
+        $this->artisan('verso:make-theme', ['name' => 'Harbor Dusk', '--parent' => 'harbor', '--author' => 'Linnea Berg'])
+            ->expectsOutputToContain('Child theme Harbor Dusk of harbor created')
+            ->assertSuccessful();
+
+        $folder = $this->sandbox.'/themes/harbor-dusk';
+        $manifest = json_decode(File::get($folder.'/theme.json'), true);
+
+        expect($manifest)->toMatchArray([
+            'name' => 'Harbor Dusk',
+            'slug' => 'harbor-dusk',
+            'parent' => 'harbor',
+            'description' => 'A child theme of harbor.',
+            'author' => 'Linnea Berg',
+            'templates' => [],
+            'settings' => [],
+        ])
+            ->and(File::get($folder.'/assets/theme.css'))->toContain('a child theme of harbor')
+            ->and(File::get($folder.'/README.md'))->toContain('A child theme of `harbor`')
+            ->and(File::exists($folder.'/views/home.blade.php'))->toBeFalse();
+    });
+
+    it('creates a child theme of an installed theme', function () {
+        $this->artisan('verso:make-theme', ['name' => 'Quiet Reading', '--parent' => 'default', '--description' => 'Default with larger type.'])
+            ->assertSuccessful();
+
+        $manifest = json_decode(File::get($this->sandbox.'/themes/quiet-reading/theme.json'), true);
+
+        expect($manifest['parent'])->toBe('default')
+            ->and($manifest['description'])->toBe('Default with larger type.');
+    });
+
+    it('makes a child theme that Verso reads with its parent', function () {
+        $this->artisan('verso:make-theme', ['name' => 'Harbor'])->assertSuccessful();
+        $this->artisan('verso:make-theme', ['name' => 'Harbor Dusk', '--parent' => 'harbor'])->assertSuccessful();
+
+        $theme = Theme::fromDirectory($this->sandbox.'/themes/harbor-dusk');
+
+        expect($theme->parent)->toBe('harbor')->and($theme->isChild())->toBeTrue();
+    });
+
+    it('fails for a parent that is not installed', function () {
+        $this->artisan('verso:make-theme', ['name' => 'Harbor Dusk', '--parent' => 'harbor'])
+            ->expectsOutputToContain('The parent theme [harbor] was not found.')
+            ->assertFailed();
+
+        expect(File::exists($this->sandbox.'/themes/harbor-dusk'))->toBeFalse();
+    });
+
+    it('refuses an unsafe parent or the theme itself as parent', function (string $parent) {
+        $this->artisan('verso:make-theme', ['name' => 'Harbor', '--parent' => $parent])
+            ->expectsOutputToContain('Give --parent the slug of another theme')
+            ->assertFailed();
+    })->with(['../default', 'Default Theme', 'harbor', '']);
+
+    it('refuses to overwrite a child theme without --force', function () {
+        $this->artisan('verso:make-theme', ['name' => 'Night Mode', '--parent' => 'default'])->assertSuccessful();
+
+        $this->artisan('verso:make-theme', ['name' => 'Night Mode', '--parent' => 'default'])->assertFailed();
+        $this->artisan('verso:make-theme', ['name' => 'Night Mode', '--parent' => 'default', '--force' => true])->assertSuccessful();
+    });
 });

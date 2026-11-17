@@ -89,6 +89,66 @@ class MediaUsage
         return false;
     }
 
+    /**
+     * Every media id an entry uses in its blocks and meta.
+     *
+     * @return list<int>
+     */
+    public function mediaIds(Entry $entry): array
+    {
+        $ids = $this->blockMediaIds($entry->blocks ?? []);
+
+        foreach ($this->metaKeys as $key) {
+            $ids[] = data_get($entry->meta ?? [], $key);
+        }
+
+        return $this->validIds($ids);
+    }
+
+    /**
+     * Media ids in blocks and their children.
+     *
+     * @param  array<mixed>  $blocks
+     * @return list<mixed>
+     */
+    protected function blockMediaIds(array $blocks): array
+    {
+        $ids = [];
+
+        foreach ($blocks as $block) {
+            if (! is_array($block)) {
+                continue;
+            }
+
+            $attrs = is_array($block['attrs'] ?? null) ? $block['attrs'] : [];
+            $ids[] = $attrs['mediaId'] ?? null;
+            array_push($ids, ...array_values((array) ($attrs['mediaIds'] ?? [])));
+
+            if (is_array($block['children'] ?? null)) {
+                array_push($ids, ...$this->blockMediaIds($block['children']));
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * @param  list<mixed>  $values
+     * @return list<int>
+     */
+    protected function validIds(array $values): array
+    {
+        $ids = [];
+
+        foreach ($values as $value) {
+            if ((is_int($value) || (is_string($value) && ctype_digit($value))) && (int) $value > 0) {
+                $ids[(int) $value] = (int) $value;
+            }
+        }
+
+        return array_values($ids);
+    }
+
     protected function sameId(mixed $value, int $mediaId): bool
     {
         return (is_int($value) || (is_string($value) && ctype_digit($value))) && (int) $value === $mediaId;

@@ -7,6 +7,11 @@ import { Input } from '@/components/ui/input';
 import { Pagination } from '@/components/verso/content/pagination';
 import { EntryStatusBadge } from '@/components/verso/content/status-badge';
 import {
+    SlotItemView,
+    slotRowActions,
+    useSlotItems,
+} from '@/components/verso/slots';
+import {
     DataTable,
     EmptyState,
     FilterTabs,
@@ -67,6 +72,8 @@ export default function EntriesIndex({
 }: Props) {
     const [search, setSearch] = useState(filters.search);
     const [selected, setSelected] = useState<number[]>([]);
+    const slotColumns = useSlotItems('entries-columns');
+    const slotActions = useSlotItems('entries-row-actions');
     const type = contentType.name;
     const inTrash = filters.status === 'trash';
 
@@ -128,6 +135,17 @@ export default function EntriesIndex({
                 <SiteDate iso={entry.published_at ?? entry.updated_at} />
             ),
         },
+        ...slotColumns.map((item): DataTableColumn<EntryRow> => ({
+            key: `slot-${item.key}`,
+            header: item.label ?? '',
+            hideOnMobile: true,
+            cell: (entry) => (
+                <SlotItemView<'entries-columns'>
+                    item={item}
+                    context={{ row: entry, contentType }}
+                />
+            ),
+        })),
     ];
 
     const tabs = TABS.map((tab) => ({
@@ -229,7 +247,14 @@ export default function EntriesIndex({
                     onChange: setSelected,
                     label: (entry) => `Select ${entry.title || 'Untitled'}`,
                 }}
-                rowActions={(entry) => rowActions(type, entry)}
+                rowLabel={(entry) => entry.title || 'Untitled'}
+                rowActions={(entry) => [
+                    ...rowActions(type, entry),
+                    ...slotRowActions(slotActions, {
+                        row: entry,
+                        contentType,
+                    }),
+                ]}
                 empty={
                     <EmptyState
                         icon={contentType.icon}

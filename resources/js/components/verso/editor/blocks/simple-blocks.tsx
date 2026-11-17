@@ -60,7 +60,7 @@ export function HtmlBlockFields({ block, onChange }: BlockFieldProps) {
                 placeholder="<div>Custom HTML</div>"
                 className="bg-zinc-50 font-mono text-sm dark:bg-zinc-900"
             />
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-muted-foreground">
                 Raw HTML is printed as it is. Only admins can save it.
             </p>
         </div>

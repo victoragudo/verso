@@ -14,12 +14,16 @@ final readonly class PluginManifest
     // Slugs are lowercase words joined by dashes, like "reading-time".
     public const SLUG_PATTERN = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
 
+    // Network hosts are domain names, optionally starting with "*." to allow every sub domain.
+    public const HOST_PATTERN = '/^(\*\.)?[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*$/';
+
     // Versions follow semantic versioning, like "1.4.0" or "2.0.0-beta.1".
     public const VERSION_PATTERN = '/^\d+\.\d+\.\d+([-+][0-9A-Za-z.-]+)?$/';
 
     /**
      * @param  list<Capability>  $permissions
      * @param  array<string, string>  $autoload  PSR-4 namespace => folder inside the plugin
+     * @param  list<string>  $network  hosts the plugin may connect to, like "api.stripe.com" or "*.example.org"
      */
     public function __construct(
         public string $name,
@@ -31,10 +35,21 @@ final readonly class PluginManifest
         public array $permissions,
         public array $autoload,
         public string $path,
+        public array $network = [],
     ) {}
 
     // Read and check the manifest file inside a plugin folder.
     public static function fromFile(string $file, bool $matchFolder = true): self
+    {
+        return self::fromArray(self::decode($file), dirname($file), $matchFolder);
+    }
+
+    /**
+     * The decoded manifest file. Throws when it is missing, not JSON or not an object.
+     *
+     * @return array<mixed>
+     */
+    public static function decode(string $file): array
     {
         if (! is_file($file)) {
             throw new InvalidManifest($file, ['The manifest file does not exist.']);
@@ -50,7 +65,7 @@ final readonly class PluginManifest
             throw new InvalidManifest($file, ['The manifest must be a JSON object.']);
         }
 
-        return self::fromArray($data, dirname($file), $matchFolder);
+        return $data;
     }
 
     /**
@@ -82,6 +97,10 @@ final readonly class PluginManifest
             )),
             autoload: $psr4,
             path: rtrim($path, DIRECTORY_SEPARATOR),
+            network: array_values(array_unique(array_map(
+                fn (mixed $host): string => strtolower((string) $host),
+                (array) ($data['network'] ?? []),
+            ))),
         );
     }
 
@@ -100,6 +119,8 @@ final readonly class PluginManifest
             'requires' => ['nullable', 'string', 'max:60'],
             'permissions' => ['nullable', 'array', 'list'],
             'permissions.*' => ['string', 'in:'.implode(',', array_column(Capability::cases(), 'value'))],
+            'network' => ['nullable', 'array', 'list'],
+            'network.*' => ['string', 'max:253', 'regex:'.self::HOST_PATTERN],
             'autoload' => ['nullable', 'array'],
             'autoload.psr-4' => ['nullable', 'array'],
         ]);
@@ -134,7 +155,7 @@ final readonly class PluginManifest
     /**
      * Data for the admin UI.
      *
-     * @return array{name: string, slug: string, version: string, description: string, requires: string, permissions: list<string>}
+     * @return array{name: string, slug: string, version: string, description: string, requires: string, permissions: list<string>, network: list<string>}
      */
     public function toArray(): array
     {
@@ -145,6 +166,7 @@ final readonly class PluginManifest
             'description' => $this->description,
             'requires' => $this->requires,
             'permissions' => array_map(fn (Capability $capability): string => $capability->value, $this->permissions),
+            'network' => $this->network,
         ];
     }
 }

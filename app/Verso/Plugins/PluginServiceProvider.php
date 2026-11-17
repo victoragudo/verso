@@ -10,15 +10,22 @@ use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Editor\BlockRegistry;
+use App\Verso\Fields\Definitions\FieldGroup;
+use App\Verso\Fields\FieldGroupRegistry;
 use App\Verso\Plugins\Blocks\PluginBlockAdapter;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Plugins\Contracts\EntryPanel;
 use App\Verso\Plugins\Contracts\Filter;
 use App\Verso\Plugins\Contracts\PluginBlock;
 use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
+use App\Verso\Plugins\Filters\PublicRoutesFilter;
+use App\Verso\Plugins\Slots\AdminSlotRegistry;
+use App\Verso\Plugins\Slots\SlotItem;
+use App\Verso\Plugins\Support\PluginConfig;
 use App\Verso\Plugins\Support\PluginMigrator;
 use App\Verso\Theme\ThemeManager;
 use Closure;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use LogicException;
@@ -52,6 +59,12 @@ abstract class PluginServiceProvider extends ServiceProvider
         return $relative === '' ? $base : $base.DIRECTORY_SEPARATOR.ltrim($relative, '/\\');
     }
 
+    // Unlike Laravel's version, this also fills the key when the config is cached, so plugins enabled after "config:cache" still get their config.
+    protected function mergeConfigFrom($path, $key): void
+    {
+        $this->app->make(PluginConfig::class)->merge((string) $path, (string) $key);
+    }
+
     // Adds the block to the plugin list and to the core registry, so it can be saved and rendered.
     protected function registerBlock(PluginBlock $block): void
     {
@@ -63,6 +76,28 @@ abstract class PluginServiceProvider extends ServiceProvider
     protected function registerEntryPanel(EntryPanel $panel): void
     {
         $this->app->make(EntryPanelRegistry::class)->register($panel);
+    }
+
+    // Adds a React component to an admin screen. The plugin registers the component in resources/js/index.tsx.
+    protected function addAdminSlot(SlotItem $item): void
+    {
+        $this->app->make(AdminSlotRegistry::class)->add($item);
+    }
+
+    /**
+     * Adds a custom field group. Arrays use the same shape as the JSON export.
+     *
+     * @param  FieldGroup|array<mixed>  $group
+     */
+    protected function registerFieldGroup(FieldGroup|array $group): void
+    {
+        $this->app->make(FieldGroupRegistry::class)->register($group);
+    }
+
+    // Read field group JSON files from a plugin folder (by default "fields").
+    protected function loadFieldGroups(?string $relative = null): void
+    {
+        $this->app->make(FieldGroupRegistry::class)->addFolder($this->path($relative ?? (string) config('verso.fields.json_folder')));
     }
 
     /**
@@ -93,6 +128,20 @@ abstract class PluginServiceProvider extends ServiceProvider
     protected function addNavItem(NavItem $item): void
     {
         $this->app->booted(fn () => AdminNav::add($item));
+    }
+
+    /**
+     * Add public routes before the theme routes, with the public middleware. Gets the Router.
+     *
+     * @param  Closure(Router): void  $routes
+     */
+    protected function addPublicRoutes(Closure $routes): void
+    {
+        $this->addFilter(PublicRoutesFilter::class, function (Router $router) use ($routes): Router {
+            $routes($router);
+
+            return $router;
+        });
     }
 
     // Load a route file of the plugin inside the admin area.

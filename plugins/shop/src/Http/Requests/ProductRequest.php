@@ -19,7 +19,7 @@ class ProductRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return (bool) $this->user()?->can(Capability::EditAnyEntry->value);
+        return (bool) $this->user()?->can(Capability::ManageShop->value);
     }
 
     /** @return array<string, mixed> */

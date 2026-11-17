@@ -24,6 +24,7 @@ use Verso\Plugins\Analytics\Support\AnalyticsClock;
 use Verso\Plugins\Analytics\Support\AnalyticsSettings;
 use Verso\Plugins\Analytics\Support\Beacon;
 use Verso\Plugins\Analytics\Support\BotDetector;
+use Verso\Plugins\Analytics\Support\PathExclusions;
 use Verso\Plugins\Analytics\Support\VisitorHasher;
 
 // Boots the Analytics plugin: the beacon, the collector, the daily rollup and the admin page.
@@ -44,8 +45,17 @@ class AnalyticsServiceProvider extends PluginServiceProvider
             bots: $app->make(BotDetector::class),
             hasher: $app->make(VisitorHasher::class),
             clock: $app->make(AnalyticsClock::class),
+            exclusions: $app->make(PathExclusions::class),
             maxPathLength: max(1, (int) config('analytics.max_path_length')),
-            ignoredPrefixes: [(string) config('verso.admin.prefix'), (string) config('analytics.endpoint')],
+        ));
+        $this->app->bind(PathExclusions::class, fn (): PathExclusions => new PathExclusions(
+            patterns: [
+                ...array_values(array_map(strval(...), (array) config('analytics.exclude_paths'))),
+                (string) config('verso.admin.prefix'),
+                (string) config('analytics.endpoint'),
+            ],
+            sensitiveKeys: array_values(array_map(strval(...), (array) config('analytics.sensitive_query_keys'))),
+            tokenMinLength: max(8, (int) config('analytics.token_min_length')),
         ));
         $this->app->bind(RollupDay::class, fn ($app): RollupDay => new RollupDay(
             aggregator: $app->make(DayAggregator::class),
@@ -56,8 +66,9 @@ class AnalyticsServiceProvider extends PluginServiceProvider
             aggregator: $app->make(DayAggregator::class),
             topLimit: (int) config('analytics.top_limit'),
         ));
-        $this->app->bind(Beacon::class, fn (): Beacon => new Beacon(
+        $this->app->bind(Beacon::class, fn ($app): Beacon => new Beacon(
             endpoint: route('analytics.collect', [], false),
+            sensitiveKeys: $app->make(PathExclusions::class)->sensitiveKeys(),
             tabletFrom: (int) config('analytics.breakpoints.tablet'),
             desktopFrom: (int) config('analytics.breakpoints.desktop'),
         ));
@@ -109,16 +120,20 @@ class AnalyticsServiceProvider extends PluginServiceProvider
         }
     }
 
-    // The beacon is left out when tracking is off, and for logged-in admins when the setting says so.
+    // The beacon is left out when tracking is off, on private pages, and for logged-in users of the ignored roles.
     public function shouldTrack(Request $request): bool
     {
         if (! (bool) config('analytics.enabled')) {
             return false;
         }
 
+        if ($this->app->make(PathExclusions::class)->excludes('/'.ltrim($request->path(), '/'), (string) $request->getQueryString())) {
+            return false;
+        }
+
         $user = $request->user();
 
-        return ! ($user instanceof User && $user->isAdmin() && $this->app->make(AnalyticsSettings::class)->ignoreAdmins());
+        return ! $this->app->make(AnalyticsSettings::class)->ignores($user instanceof User ? $user : null);
     }
 
     protected function capability(): Capability

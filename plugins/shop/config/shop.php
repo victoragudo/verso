@@ -8,6 +8,7 @@ return [
         'shop' => env('SHOP_PATH', 'shop'),
         'cart' => env('SHOP_CART_PATH', 'cart'),
         'checkout' => env('SHOP_CHECKOUT_PATH', 'checkout'),
+        'category_base' => env('SHOP_CATEGORY_BASE', 'product-category'),
         'stripe_webhook' => env('SHOP_STRIPE_WEBHOOK_PATH', 'shop/webhooks/stripe'),
     ],
 
@@ -31,6 +32,23 @@ return [
 
     // Digits of the order id in the order number (zeros are added on the left).
     'order_digits' => (int) env('SHOP_ORDER_DIGITS', 5),
+
+    // Unpaid orders are cancelled after this wait and their stock goes back on sale.
+    'pending_orders' => [
+        // Minutes an order may stay pending. 0 turns the automatic cancel off.
+        'cancel_after_minutes' => (int) env('SHOP_CANCEL_PENDING_AFTER', 1440),
+
+        // Longer or shorter waits for single gateways, in minutes. Bank transfers take days.
+        'gateway_minutes' => [
+            'bank_transfer' => (int) env('SHOP_CANCEL_BANK_TRANSFER_AFTER', 10080),
+        ],
+
+        // How often the check runs (a cron expression).
+        'schedule' => env('SHOP_CANCEL_PENDING_SCHEDULE', '*/15 * * * *'),
+
+        // Orders loaded at once while cancelling.
+        'chunk' => (int) env('SHOP_CANCEL_PENDING_CHUNK', 100),
+    ],
 
     // Currencies the admin can pick from.
     'currencies' => array_values(array_filter(explode(',', (string) env('SHOP_CURRENCIES', 'EUR,USD,GBP,CHF,CAD,AUD,SEK,NOK,DKK,PLN,MXN,BRL,JPY')))),

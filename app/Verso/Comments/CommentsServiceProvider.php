@@ -19,6 +19,9 @@ use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Plugins\Slots\AdminSlot;
+use App\Verso\Plugins\Slots\AdminSlotRegistry;
+use App\Verso\Plugins\Slots\SlotItem;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -63,6 +66,15 @@ class CommentsServiceProvider extends ServiceProvider
         )->by((string) $request->ip()));
 
         AdminRoutes::load(base_path('routes/verso/comments.php'));
+
+        // The "Allow comments" switch in the Publish card of the entry editor.
+        $this->app->make(AdminSlotRegistry::class)->add(new SlotItem(
+            slot: AdminSlot::EntryPublish,
+            key: 'comments',
+            component: 'comments.switch',
+            order: 10,
+            props: fn (Request $request): array => ['open' => $this->commentsOpen($request->route('entry'))],
+        ));
         Route::group([], base_path('routes/verso/comments-public.php'));
 
         $this->app->booted(function (): void {
@@ -91,5 +103,13 @@ class CommentsServiceProvider extends ServiceProvider
             route: 'admin.comments.index',
             parameters: ['status' => CommentStatus::Pending->value],
         ));
+    }
+
+    // The current value of the switch: the entry meta, or the default for a new entry.
+    protected function commentsOpen(mixed $entry): bool
+    {
+        return $entry instanceof Entry
+            ? $this->app->make(CommentAvailability::class)->entryAllows($entry)
+            : (bool) config('verso.comments.open_by_default');
     }
 }

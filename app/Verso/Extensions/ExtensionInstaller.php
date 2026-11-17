@@ -2,6 +2,7 @@
 
 namespace App\Verso\Extensions;
 
+use App\Verso\Extensions\Actions\DeleteExtensionData;
 use App\Verso\Extensions\Enums\ExtensionKind;
 use App\Verso\Extensions\Exceptions\ExtensionInstallFailed;
 use App\Verso\Extensions\Exceptions\InvalidPackage;
@@ -40,6 +41,7 @@ class ExtensionInstaller
         protected string $storagePath,
         protected int $stagingTtlMinutes,
         protected int $backupsKept,
+        protected ?DeleteExtensionData $deleteData = null,
     ) {}
 
     // Copy a zip to the staging folder after checking it. The admin must accept it before it is installed.
@@ -157,12 +159,17 @@ class ExtensionInstaller
     }
 
     // Disable a plugin, then delete its files. Themes in use cannot be removed.
-    public function remove(ExtensionKind $kind, string $slug): void
+    // With $deleteData, the plugin tables and settings (or the theme settings) are deleted first. Without it they stay.
+    public function remove(ExtensionKind $kind, string $slug, bool $deleteData = false): void
     {
         $reason = $this->removalProblem($kind, $slug);
 
         if ($reason !== null) {
             throw ExtensionInstallFailed::because($reason);
+        }
+
+        if ($deleteData && $this->deleteData !== null) {
+            $this->deleteData->handle($kind, $slug);
         }
 
         if ($kind === ExtensionKind::Plugin) {
@@ -186,6 +193,10 @@ class ExtensionInstaller
 
         if ($kind === ExtensionKind::Theme && $this->themes->fallback()->slug === $slug) {
             return 'The fallback theme cannot be removed.';
+        }
+
+        if ($kind === ExtensionKind::Theme && in_array($slug, array_map(fn (Theme $theme): string => $theme->slug, $this->themes->lineage($this->themes->active())), true)) {
+            return 'The active theme is a child of this theme. Activate another theme first.';
         }
 
         return null;

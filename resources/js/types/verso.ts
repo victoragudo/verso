@@ -37,6 +37,76 @@ export type DashboardPanel = {
     items: DashboardPanelItem[];
 };
 
+// A message box at the top of the dashboard, like a new Verso release.
+export type DashboardNotice = {
+    key: string;
+    icon: string | null;
+    title: string;
+    description: string | null;
+    href: string | null;
+    action: string | null;
+    tone: 'info' | 'warning' | 'success' | 'danger' | 'neutral';
+};
+
+// A Verso release from the release feed, with safe HTML notes.
+export type CoreRelease = {
+    version: string;
+    name: string;
+    notes_html: string;
+    published_at: string | null;
+    pre_release: boolean;
+    security: boolean;
+    page_url: string | null;
+    package_size: number | null;
+    signed: boolean;
+};
+
+export type CoreUpdateStatus =
+    | 'pending'
+    | 'running'
+    | 'completed'
+    | 'failed'
+    | 'rolled_back';
+
+export type CoreUpdateStepStatus =
+    | 'pending'
+    | 'running'
+    | 'done'
+    | 'failed'
+    | 'skipped'
+    | 'warning';
+
+// One row of the core update log.
+export type CoreUpdateSummary = {
+    id: number;
+    from_version: string;
+    to_version: string;
+    status: CoreUpdateStatus;
+    status_label: string;
+    trigger: 'admin' | 'cli' | 'automatic';
+    trigger_label: string;
+    user: string | null;
+    error: string | null;
+    created_at: string | null;
+    started_at: string | null;
+    finished_at: string | null;
+    has_backup: boolean;
+};
+
+export type CoreUpdateStep = {
+    key: string;
+    label: string;
+    status: CoreUpdateStepStatus;
+    message: string | null;
+    at: string | null;
+};
+
+// A core update run with every planned step.
+export type CoreUpdateDetail = CoreUpdateSummary & {
+    finished: boolean;
+    steps: CoreUpdateStep[];
+};
+
 // One block of entry content. See "Blocks" in docs/ARCHITECTURE.md.
 export type Block = {
     id: string;
@@ -96,6 +166,32 @@ export type PluginBlockDefinition = {
 };
 
 // A box added by a plugin to the entry editor side panel.
+// A page template the active theme offers for one content type.
+export type PageTemplateOption = {
+    value: string;
+    label: string;
+    description: string;
+};
+
+// A ready-made group of blocks from the active theme, inserted with the "Patterns" button.
+export type BlockPattern = {
+    name: string;
+    title: string;
+    category: string;
+    description: string;
+    keywords: string[];
+    blocks: PatternBlock[];
+};
+
+// A block inside a pattern file. Ids are given when the pattern is inserted.
+export type PatternBlock = {
+    id?: string;
+    type: string;
+    attrs?: Record<string, unknown>;
+    content?: string;
+    children?: PatternBlock[];
+};
+
 export type PluginEntryPanel = {
     key: string;
     title: string;
@@ -317,7 +413,8 @@ export type UserRole =
     | 'editor'
     | 'author'
     | 'contributor'
-    | 'subscriber';
+    | 'subscriber'
+    | 'shop_manager';
 
 export type RoleOption = {
     value: UserRole;
@@ -368,6 +465,66 @@ export type PluginInfo = {
     enabled: boolean;
     problems: string[];
     removable: boolean;
+    risk: RiskLevel | null;
+};
+
+// A plugin on its detail page, with the network hosts it declares.
+export type PluginDetail = Omit<PluginInfo, 'risk'> & {
+    network: string[];
+};
+
+export type RiskLevel = 'low' | 'medium' | 'high';
+
+export type FindingSeverity = 'info' | 'low' | 'medium' | 'high';
+
+// One problem found by the plugin checks.
+export type VerificationFinding = {
+    rule: string;
+    severity: FindingSeverity;
+    message: string;
+    file: string | null;
+    line: number | null;
+};
+
+// What happened when the plugin was booted in the sandbox process.
+export type SandboxRun = {
+    status: 'passed' | 'failed' | 'timeout' | 'crashed' | 'skipped';
+    seconds: number;
+    migrated: string[];
+    rolledBack: string[];
+    routes: { uri: string; name: string | null; methods: string[] }[];
+    errors: {
+        stage: string;
+        message: string;
+        file: string | null;
+        line: number | null;
+    }[];
+    output: string;
+};
+
+// A stored verification report of a plugin.
+export type VerificationReport = {
+    id: number;
+    slug: string;
+    version: string;
+    risk: RiskLevel;
+    score: number;
+    counts: Record<FindingSeverity, number>;
+    findings: VerificationFinding[];
+    details: {
+        name?: string;
+        files?: number;
+        permissions?: {
+            declared: string[];
+            used: string[];
+            network: string[];
+            hosts: string[];
+        };
+        sandbox?: SandboxRun;
+    };
+    source: 'upload' | 'registry' | 'installed';
+    checkedAt: string | null;
+    installedAt: string | null;
 };
 
 // One server check of the installer, like "PHP 8.4 or newer".
@@ -427,6 +584,14 @@ export type ThemeInfo = {
     active: boolean;
     removable: boolean;
     customizable: boolean;
+    // Slug of the parent theme, its name when installed, and the slug when it is missing.
+    parent: string | null;
+    parentName: string | null;
+    missingParent: string | null;
+    // How many page templates, block patterns and template parts the theme ships.
+    templates: number;
+    patterns: number;
+    parts: number;
 };
 
 export type ExtensionKind = 'plugin' | 'theme';
@@ -441,6 +606,7 @@ export type ExtensionPackage = {
     author: string;
     requires: string;
     permissions: string[];
+    network: string[];
     fileCount: number;
     unpackedBytes: number;
 };

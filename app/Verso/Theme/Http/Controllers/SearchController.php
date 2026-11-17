@@ -5,6 +5,8 @@ namespace App\Verso\Theme\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Database\TextSearch;
+use App\Verso\Plugins\Filters\SearchResultsFilter;
+use App\Verso\Theme\Support\ArchiveContext;
 use App\Verso\Theme\Support\EntryListing;
 use App\Verso\Theme\Support\ThemeResponse;
 use Illuminate\Http\Request;
@@ -22,10 +24,11 @@ class SearchController extends Controller
         $entries = null;
 
         if ($searching) {
-            $entries = $listing->paginate(TextSearch::apply(Entry::query(), ['title', 'excerpt'], $search));
+            $query = TextSearch::apply(Entry::query(), ['title', 'excerpt'], $search);
+            $entries = SearchResultsFilter::apply($listing->paginate($query, ArchiveContext::search($search)), $search);
         }
 
-        return $theme->view('search', [
+        return $theme->search([
             'search' => $search,
             'searching' => $searching,
             'entries' => $entries,

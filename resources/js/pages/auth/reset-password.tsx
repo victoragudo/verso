@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { focusFirstError } from '@/lib/form-focus';
 import { update } from '@/routes/password';
 
 type Props = {
@@ -13,6 +14,7 @@ type Props = {
     passwordRules: string;
 };
 
+// Lets a person choose a new password from a reset link.
 export default function ResetPassword({ token, email, passwordRules }: Props) {
     return (
         <>
@@ -22,6 +24,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                 {...update.form()}
                 transform={(data) => ({ ...data, token, email })}
                 resetOnSuccess={['password', 'password_confirmation']}
+                onError={focusFirstError}
             >
                 {({ processing, errors }) => (
                     <div className="grid gap-6">
@@ -31,9 +34,9 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                 id="email"
                                 type="email"
                                 name="email"
-                                autoComplete="email"
+                                autoComplete="username"
                                 value={email}
-                                className="mt-1 block w-full"
+                                className="h-10"
                                 readOnly
                             />
                             <InputError
@@ -48,9 +51,9 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                 id="password"
                                 name="password"
                                 autoComplete="new-password"
-                                className="mt-1 block w-full"
+                                required
+                                className="h-10"
                                 autoFocus
-                                placeholder="Password"
                                 passwordrules={passwordRules}
                             />
                             <InputError message={errors.password} />
@@ -64,8 +67,8 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                 id="password_confirmation"
                                 name="password_confirmation"
                                 autoComplete="new-password"
-                                className="mt-1 block w-full"
-                                placeholder="Confirm password"
+                                required
+                                className="h-10"
                                 passwordrules={passwordRules}
                             />
                             <InputError
@@ -76,7 +79,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
 
                         <Button
                             type="submit"
-                            className="mt-4 w-full"
+                            className="mt-2 h-10 w-full md:h-10"
                             disabled={processing}
                             data-test="reset-password-button"
                         >

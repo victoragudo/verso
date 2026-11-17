@@ -282,6 +282,7 @@ export default function PlansIndex({ plans, settings, urls }: Props) {
                     columns={columns}
                     rowKey={(plan) => plan.id}
                     caption="Membership plans"
+                    rowLabel={(plan) => plan.name}
                     rowActions={(plan) => [
                         { label: 'Edit', onSelect: () => edit(plan) },
                         {

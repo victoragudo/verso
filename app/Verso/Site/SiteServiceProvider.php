@@ -15,15 +15,22 @@ use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Support\SiteTime;
+use App\Verso\Plugins\Slots\AdminSlot;
+use App\Verso\Plugins\Slots\AdminSlotRegistry;
+use App\Verso\Plugins\Slots\SlotItem;
 use App\Verso\Site\Actions\SyncMenuItems;
 use App\Verso\Site\Events\SiteSettingsUpdated;
 use App\Verso\Site\Listeners\InvalidateSitemap;
 use App\Verso\Site\Listeners\NormalizeEntrySeo;
+use App\Verso\Site\Menus\MenuCache;
 use App\Verso\Site\Menus\MenuLocations;
+use App\Verso\Site\Models\Menu as MenuModel;
+use App\Verso\Site\Models\MenuItem;
 use App\Verso\Site\Sitemap\SitemapBuilder;
 use App\Verso\Site\Sitemap\SitemapCache;
 use App\Verso\Site\View\Components\Menu;
 use App\Verso\Site\View\Components\Seo;
+use Illuminate\Cache\Events\ForgettingKey;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
@@ -40,6 +47,11 @@ class SiteServiceProvider extends ServiceProvider
         ));
         $this->app->bind(SyncMenuItems::class, fn (): SyncMenuItems => new SyncMenuItems(
             maxDepth: (int) config('verso.menus.max_depth'),
+        ));
+        $this->app->singleton(MenuCache::class, fn (Application $app): MenuCache => new MenuCache(
+            cache: $app->make('cache.store'),
+            prefix: (string) config('verso.menus.cache_prefix'),
+            ttl: (int) config('verso.menus.cache_ttl'),
         ));
         $this->app->singleton(SitemapCache::class, fn (Application $app): SitemapCache => new SitemapCache(
             cache: $app->make('cache.store'),
@@ -70,7 +82,34 @@ class SiteServiceProvider extends ServiceProvider
         Term::saved(fn () => $this->app->make(SitemapCache::class)->flush());
         Term::deleted(fn () => $this->app->make(SitemapCache::class)->flush());
 
+        $this->registerMenuCacheInvalidation();
         $this->registerAdminNav();
+
+        // The SEO card of the entry editor (component "site.seo"), after plugin panels.
+        $this->app->make(AdminSlotRegistry::class)->add(new SlotItem(
+            slot: AdminSlot::EntrySidebar,
+            key: 'seo',
+            component: 'site.seo',
+            order: 50,
+        ));
+    }
+
+    // Menus show entry and term titles and URLs, and the front page setting changes a URL.
+    protected function registerMenuCacheInvalidation(): void
+    {
+        $flush = fn () => $this->app->make(MenuCache::class)->flush();
+
+        Event::listen([EntrySaved::class, EntryPublished::class, EntryDeleted::class, SiteSettingsUpdated::class], $flush);
+        Event::listen(function (ForgettingKey $event) use ($flush): void {
+            if ($event->key === config('verso.settings.cache_key')) {
+                $flush();
+            }
+        });
+
+        foreach ([MenuModel::class, MenuItem::class, Term::class] as $model) {
+            $model::saved($flush);
+            $model::deleted($flush);
+        }
     }
 
     protected function registerAdminNav(): void

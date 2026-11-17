@@ -173,6 +173,7 @@ export default function TermsIndex({
                         columns={columns}
                         rowKey={(term) => term.id}
                         caption={taxonomy.pluralLabel}
+                        rowLabel={(term) => term.name}
                         rowActions={rowActions}
                         empty={
                             <EmptyState
