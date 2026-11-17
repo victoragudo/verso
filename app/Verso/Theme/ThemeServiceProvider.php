@@ -42,6 +42,7 @@ use App\Verso\Theme\Templates\BlockPatterns;
 use App\Verso\Theme\Templates\PartVariants;
 use App\Verso\Theme\Templates\TemplateDebug;
 use App\Verso\Theme\Templates\TemplateParts;
+use App\Verso\Theme\View\Components\PartBlocks;
 use Illuminate\Cache\Events\ForgettingKey;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Foundation\Application;
@@ -230,6 +231,7 @@ class ThemeServiceProvider extends ServiceProvider
     // A part edited and published in the Site Editor is shown instead of its theme file.
     protected function registerTemplatePartDirective(): void
     {
+        Blade::component('verso-part-blocks', PartBlocks::class);
         Blade::directive('templatePart', fn (string $expression): string => '<?php echo app(\\'.TemplateParts::class.'::class)->render(\\Illuminate\\Support\\Arr::except(get_defined_vars(), [\'__data\', \'__path\']), '.$expression.'); ?>');
     }
 

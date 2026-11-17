@@ -69,6 +69,17 @@ php artisan verso:make-theme "Harbor Dusk" --parent=harbor
 
 It writes `theme.json` (with `parent`), `assets/theme.css` and a short `README.md`. Copy a view from the parent into the child to change it.
 
+### From the Site Editor
+
+"Create child theme" on the Site Editor page (`POST admin/site-editor/child-theme`, `manage_themes`) writes `themes/<slug>` from the active theme (`Site\Parts\ChildThemeFromChanges`):
+
+- `theme.json` with `parent`, the parent `requires` and `php`, changed customizer values as the new field defaults and changed design tokens as the new `styles` defaults.
+- `assets/theme.css` with the same values as CSS variables, because a default alone prints nothing.
+- For each published Site Editor part: `parts/<key>.json` (`{"blocks": [...]}`) and `views/parts/<key>.blade.php` with `<x-verso-part-blocks part="header" key="header" />`, which renders those blocks like an edited part. Drafts are left out.
+- The parent screenshot and a short `README.md`. The header and footer styles in use are saved as the choices of the new theme.
+
+The theme is checked right away (the report shows on its detail page) and can be made active in the same step. Menus are shared by every theme, so they are not copied.
+
 ## Template hierarchy
 
 For each public page Verso builds an ordered list of view names (the candidates) and renders the first one that exists in the theme chain. The lists are built by `App\Verso\Theme\Templates\TemplateHierarchy` and are typed by `TemplateContext`.

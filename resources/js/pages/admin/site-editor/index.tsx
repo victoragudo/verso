@@ -47,7 +47,7 @@ export default function SiteEditorIndex({
                 title="Site Editor"
                 icon="siteEditor"
                 description={`Change the parts of ${theme.name} that every page shares. Edits stay private until you publish them.`}
-                actions={<CustomizationActions />}
+                actions={<CustomizationActions themeName={theme.name} />}
             />
             {errors.file && (
                 <p

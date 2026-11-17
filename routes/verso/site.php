@@ -1,5 +1,6 @@
 <?php
 
+use App\Verso\Site\Http\Controllers\Admin\ChildThemeController;
 use App\Verso\Site\Http\Controllers\Admin\MenuController;
 use App\Verso\Site\Http\Controllers\Admin\PermalinksSeoController;
 use App\Verso\Site\Http\Controllers\Admin\RedirectController;
@@ -33,6 +34,7 @@ Route::prefix('site-editor')->name('site-editor')->group(function () {
     Route::get('/', [SiteEditorController::class, 'index']);
     Route::get('preview', [SiteEditorController::class, 'preview'])->name('.preview');
     Route::get('templates', [SiteEditorController::class, 'templates'])->name('.templates');
+    Route::post('child-theme', [ChildThemeController::class, 'store'])->name('.child-theme');
     Route::put('templates/{template}/parts', [TemplatePartsController::class, 'update'])->name('.templates.parts');
     Route::get('export', [SiteEditorController::class, 'export'])->name('.export');
     Route::post('import', [SiteEditorController::class, 'import'])->name('.import');
