@@ -10,6 +10,7 @@ import {
 import { index as extensionsIndex, remove } from '@/routes/admin/extensions';
 import { activate, customize, index } from '@/routes/admin/themes';
 import { clear } from '@/routes/admin/themes/cache';
+import { themeFeatures } from '@/lib/theme-features';
 import type { PageCacheInfo, ThemeInfo } from '@/types';
 
 type Props = {
@@ -122,6 +123,27 @@ function ThemeCard({
                 <p className="text-sm text-body">
                     {theme.description || 'No description.'}
                 </p>
+                {theme.parent !== null && (
+                    <p
+                        className="text-xs text-muted-foreground"
+                        data-test="theme-parent"
+                    >
+                        Child of{' '}
+                        <span className="font-medium text-foreground">
+                            {theme.parentName ?? theme.parent}
+                        </span>
+                    </p>
+                )}
+                {theme.missingParent !== null && (
+                    <StatusBadge tone="danger" className="self-start">
+                        Parent theme {theme.missingParent} is missing
+                    </StatusBadge>
+                )}
+                {themeFeatures(theme) !== '' && (
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                        {themeFeatures(theme)}
+                    </p>
+                )}
             </div>
             <div className="flex flex-wrap items-center gap-2 rounded-b-lg border-t bg-muted/40 px-4 py-3 sm:px-5">
                 {theme.active ? (
@@ -136,6 +158,7 @@ function ThemeCard({
                 ) : (
                     <Button
                         onClick={onActivate}
+                        disabled={theme.missingParent !== null}
                         className="min-h-10 md:min-h-9"
                     >
                         Activate

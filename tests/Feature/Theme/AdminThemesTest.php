@@ -103,3 +103,63 @@ it('adds the themes item to the admin nav', function () {
         ->get(route('admin.themes.index'))
         ->assertInertia(fn (Assert $page) => $page->where('versoNav', fn ($items) => collect($items)->contains('key', 'themes')));
 });
+
+describe('child themes', function () {
+    beforeEach(function () {
+        File::ensureDirectoryExists($this->themesPath.'/harbour-dusk/views/parts');
+        File::put($this->themesPath.'/harbour-dusk/theme.json', json_encode([
+            'name' => 'Harbour Dusk',
+            'parent' => 'harbour',
+            'templates' => ['landing' => ['label' => 'Landing page']],
+        ]));
+        File::put($this->themesPath.'/harbour-dusk/views/parts/header-dark.blade.php', '<header>Dusk</header>');
+        File::ensureDirectoryExists($this->themesPath.'/lonely-dock');
+        File::put($this->themesPath.'/lonely-dock/theme.json', json_encode(['name' => 'Lonely Dock', 'parent' => 'missing-pier']));
+        app(ThemeManager::class)->refresh();
+    });
+
+    it('shows the parent theme and what each theme ships', function () {
+        $this->actingAs($this->admin)
+            ->get(route('admin.themes.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('themes', 4)
+                ->where('themes.1.slug', 'harbour-dusk')
+                ->where('themes.1.parent', 'harbour')
+                ->where('themes.1.parentName', 'Harbour')
+                ->where('themes.1.missingParent', null)
+                ->where('themes.1.templates', 1)
+                ->where('themes.1.patterns', 0)
+                ->where('themes.1.parts', 1)
+                ->where('themes.2.slug', 'lonely-dock')
+                ->where('themes.2.parentName', null)
+                ->where('themes.2.missingParent', 'missing-pier')
+                ->where('themes.3.slug', 'default')
+                ->where('themes.3.parent', null)
+                ->where('themes.3.templates', 1)
+                ->where('themes.3.patterns', 3)
+                ->where('themes.3.parts', 2)
+            );
+    });
+
+    it('activates a child theme and renders the parent views', function () {
+        config(['verso.page_cache.enabled' => false]);
+
+        $this->actingAs($this->admin)->post(route('admin.themes.activate', 'harbour-dusk'))->assertRedirect();
+
+        expect(app(Settings::class)->get('theme.active'))->toBe('harbour-dusk');
+
+        auth()->logout();
+        $this->get('/')->assertOk()->assertSee('Harbour home page');
+    });
+
+    it('refuses to activate a child theme without its parent', function () {
+        $this->actingAs($this->admin)
+            ->from(route('admin.themes.index'))
+            ->post(route('admin.themes.activate', 'lonely-dock'))
+            ->assertRedirect(route('admin.themes.index'))
+            ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'The parent theme [missing-pier] of [lonely-dock] is not installed.']);
+
+        expect(app(Settings::class)->get('theme.active'))->not->toBe('lonely-dock');
+    });
+
+});
