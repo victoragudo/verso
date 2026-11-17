@@ -1,0 +1,75 @@
+import { useEffect, useId, useState } from 'react';
+import InputError from '@/components/input-error';
+import { Input } from '@/components/ui/input';
+import { normalizeHex } from '@/lib/easy/color';
+
+// A full six digit code. Short codes like #fff are taken when the box loses focus, so typing is not cut short.
+const FULL_HEX = /^#[0-9a-f]{6}$/i;
+
+type Props = {
+    label: string;
+    value: string;
+    error?: string;
+    onChange: (value: string) => void;
+};
+
+// One palette color: the native color picker plus a box for the color code, like #2e5e4e.
+export function ColorField({ label, value, error, onChange }: Props) {
+    const id = useId();
+    const [draft, setDraft] = useState(value);
+    const invalid = normalizeHex(draft) === null;
+
+    useEffect(() => setDraft(value), [value]);
+
+    const type = (text: string) => {
+        setDraft(text);
+
+        if (FULL_HEX.test(text.trim())) {
+            onChange(text.trim().toLowerCase());
+        }
+    };
+
+    const leave = () => {
+        const color = normalizeHex(draft);
+
+        if (color && color !== value) {
+            onChange(color);
+        }
+
+        setDraft(color ?? value);
+    };
+
+    return (
+        <div className="grid gap-1.5">
+            <label htmlFor={`${id}-code`} className="text-sm font-medium">
+                {label}
+            </label>
+            <div className="flex items-center gap-2">
+                <input
+                    type="color"
+                    value={value}
+                    onChange={(event) => onChange(event.target.value)}
+                    aria-label={`${label}: pick a color`}
+                    className="size-10 shrink-0 cursor-pointer rounded-md border bg-transparent p-1"
+                />
+                <Input
+                    id={`${id}-code`}
+                    value={draft}
+                    onChange={(event) => type(event.target.value)}
+                    onBlur={leave}
+                    spellCheck={false}
+                    autoComplete="off"
+                    aria-invalid={invalid || undefined}
+                    aria-describedby={invalid ? `${id}-hint` : undefined}
+                    className="min-h-10 font-mono md:min-h-9"
+                />
+            </div>
+            {invalid && (
+                <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+                    Use a color code like #2e5e4e.
+                </p>
+            )}
+            <InputError message={error} />
+        </div>
+    );
+}

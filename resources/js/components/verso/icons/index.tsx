@@ -41,6 +41,7 @@ import { WarningIcon } from './warning';
 import { PatternsIcon } from './patterns';
 import { ShieldIcon } from './shield';
 import { UpdatesIcon } from './updates';
+import { PaletteIcon } from './palette';
 import { StarterIcon } from './starter';
 import { RestaurantIcon } from './restaurant';
 import { PersonIcon } from './person';
@@ -87,6 +88,7 @@ export { FieldsIcon } from './fields';
 export { PatternsIcon } from './patterns';
 export { ShieldIcon } from './shield';
 export { UpdatesIcon } from './updates';
+export { PaletteIcon } from './palette';
 export { StarterIcon } from './starter';
 export { RestaurantIcon } from './restaurant';
 export { PersonIcon } from './person';
@@ -135,6 +137,7 @@ export const versoIcons = {
     shield: ShieldIcon,
     updates: UpdatesIcon,
     starter: StarterIcon,
+    palette: PaletteIcon,
     restaurant: RestaurantIcon,
     person: PersonIcon,
 } satisfies Record<string, ComponentType<IconProps>>;
