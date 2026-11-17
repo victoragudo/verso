@@ -11,8 +11,11 @@ export default defineConfig({
     test: {
         environment: 'jsdom',
         include: ['resources/js/**/*.test.{ts,tsx}'],
+        globalSetup: ['resources/js/tests/global-setup.ts'],
         setupFiles: ['resources/js/tests/setup.ts'],
+        clearMocks: true,
         restoreMocks: true,
+        // A zone far from UTC, so tests fail if code uses the computer zone.
         env: { TZ: 'Pacific/Auckland' },
         css: false,
         coverage: {
