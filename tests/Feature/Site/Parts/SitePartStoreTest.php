@@ -127,7 +127,7 @@ it('prefers an edited variant, then the variant file, then the edited base part'
 
     $this->store->publish('harbor', 'footer-minimal', [['type' => 'paragraph', 'content' => 'Edited minimal footer']]);
 
-    expect(renderHarborPage('minimal'))->toContain('<footer class="site-part site-part-footer-minimal" data-site-part="footer-minimal">')
+    expect(renderHarborPage('minimal'))->toContain('<footer class="site-part site-part-footer site-part-footer-minimal" data-site-part="footer-minimal">')
         ->toContain('Edited minimal footer');
 });
 

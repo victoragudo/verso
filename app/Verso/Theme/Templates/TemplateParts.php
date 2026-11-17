@@ -84,7 +84,9 @@ class TemplateParts
     {
         $tag = self::WRAPPERS[$name] ?? 'div';
 
-        return '<'.$tag.' class="site-part site-part-'.e($key).'" data-site-part="'.e($key).'">'.$this->blocks->render($blocks).'</'.$tag.'>';
+        $classes = 'site-part site-part-'.e($name).($key !== $name ? ' site-part-'.e($key) : '');
+
+        return '<'.$tag.' class="'.$classes.'" data-site-part="'.e($key).'">'.$this->blocks->render($blocks).'</'.$tag.'>';
     }
 
     // The view to include for a part: parts.{name}-{variant}, then parts.{name}. Null when the theme has neither.

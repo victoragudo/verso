@@ -713,6 +713,7 @@ article.entry--wide {
 
 .site-part-header {
     border-block-end: 1px solid var(--part-rule);
+    font-family: var(--font-ui, inherit);
 }
 
 .site-part-footer {
