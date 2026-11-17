@@ -44,6 +44,11 @@ export function PatternPicker({ patterns, onInsert }: PatternPickerProps) {
         if (event.key === 'Enter') {
             event.preventDefault();
 
+            // Enter that confirms an IME composition (Japanese, Chinese, Korean) must not insert.
+            if (event.nativeEvent.isComposing || event.keyCode === 229) {
+                return;
+            }
+
             if (visible[0]) {
                 choose(visible[0]);
             }
@@ -58,7 +63,7 @@ export function PatternPicker({ patterns, onInsert }: PatternPickerProps) {
                     variant="ghost"
                     size="sm"
                     data-test="insert-pattern"
-                    className="h-8 gap-1.5 px-2 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+                    className="h-8 shrink-0 gap-1.5 px-2 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 pointer-coarse:h-10"
                     onMouseDown={(event) => event.preventDefault()}
                 >
                     <PatternsIcon size={18} />
