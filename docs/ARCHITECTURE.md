@@ -152,5 +152,6 @@ The admin must look elegant and calm, in the style of the Cloudflare dashboard. 
 - `php artisan test`, `vendor/bin/pint --test`, `vendor/bin/phpstan analyse --memory-limit=1G` and `npm run types:check` must pass.
 - Tests in `tests/Feature`, `tests/Unit/Core` and `tests/Unit/Content` boot Laravel with `RefreshDatabase`. Add your `tests/Unit/<Module>` folder to `tests/Pest.php` if it needs Laravel. Vite is disabled in tests.
 - Domain rules go in models and actions, not in controllers.
+- Admin JavaScript has Vitest tests (`npm test`) in `resources/js/tests/<area>/*.test.ts(x)`, run in jsdom with the process time zone set to `Pacific/Auckland` so code that uses the computer zone fails. Mock Inertia with `vi.mock('@inertiajs/react', async () => (await import('@/tests/mocks/inertia')).inertiaMock)` and set page props with `setPageProps()`. Mock `media-api` (or other fetch helpers) instead of calling the network. Wayfinder route files are generated before the run when missing.
 - No hardcoded operational values: put them in `config/verso.php` (with env overrides) or in Settings.
 - Atomic commits: one logical change per commit, clear English message.

@@ -62,7 +62,7 @@ Every operational value lives in `config/verso.php` and can be changed with an e
 composer run dev
 ```
 
-This starts the Laravel development server and Vite.
+This starts the Laravel development server and Vite. Run `npm test` (or `npx vitest` to watch) for the admin JavaScript tests.
 
 The code is organised in modules under `app/Verso/<Module>`. Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before you change anything: it describes the contracts between modules, the block format and the admin design rules.
 
