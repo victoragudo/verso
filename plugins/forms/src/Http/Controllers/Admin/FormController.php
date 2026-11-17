@@ -35,6 +35,7 @@ class FormController
                 'new_count' => (int) $form->getAttribute('new_count'),
                 'updated_at' => $form->updated_at?->toIso8601String(),
                 'edit_url' => route('admin.forms.edit', $form),
+                'destroy_url' => route('admin.forms.destroy', $form),
                 'submissions_url' => route('admin.forms.submissions.index', ['form' => $form->id]),
             ]);
 

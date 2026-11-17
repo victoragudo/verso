@@ -29,6 +29,7 @@ import { AnalyticsIcon } from './analytics';
 import { DevicesIcon } from './devices';
 import { ReferrersIcon } from './referrers';
 import { MembershipsIcon } from './memberships';
+import { FormsIcon } from './forms';
 import { NewsletterIcon } from './newsletter';
 import { SparklesIcon } from './sparkles';
 import { ShopIcon } from './shop';
@@ -68,6 +69,7 @@ export { AnalyticsIcon } from './analytics';
 export { DevicesIcon } from './devices';
 export { ReferrersIcon } from './referrers';
 export { MembershipsIcon } from './memberships';
+export { FormsIcon } from './forms';
 export { NewsletterIcon } from './newsletter';
 export { SparklesIcon } from './sparkles';
 export { ShopIcon } from './shop';
@@ -110,6 +112,7 @@ export const versoIcons = {
     devices: DevicesIcon,
     referrers: ReferrersIcon,
     memberships: MembershipsIcon,
+    forms: FormsIcon,
     newsletter: NewsletterIcon,
     shop: ShopIcon,
     orders: OrdersIcon,
