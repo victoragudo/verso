@@ -8,7 +8,7 @@ use App\Verso\Content\Models\Term;
 use App\Verso\Content\Taxonomy;
 use App\Verso\Theme\Support\EntryListing;
 use App\Verso\Theme\Support\ThemeResponse;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\Response;
 
 // Lists the published entries of one term, like "/category/travel".
@@ -20,7 +20,11 @@ class TermController extends Controller
 
         abort_if($term === null, 404);
 
-        $query = Entry::query()->whereHas('terms', fn (Builder $terms) => $terms->whereKey($term->id));
+        // A plain id list from the pivot uses the term_id index instead of checking every entry.
+        $query = Entry::query()->whereIn('id', fn (QueryBuilder $pivot) => $pivot
+            ->select('entry_id')
+            ->from('entry_term')
+            ->where('term_id', $term->id));
 
         return $theme->view('taxonomy', [
             'taxonomy' => $taxonomy,
