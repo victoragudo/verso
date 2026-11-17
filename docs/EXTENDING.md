@@ -186,6 +186,7 @@ A slot is a place in an admin screen. Items are shared as the `versoSlots` prop,
 | `EntriesColumns` | `entries-columns` | Entries table column (label = header) | `EntryRowContext` |
 | `EntriesRowActions` | `entries-row-actions` | Row "..." menu of the entries table | `EntryRowContext` |
 | `DashboardWidgets` | `dashboard-widgets` | Dashboard, under the stats | `{}` |
+| `DashboardTop` | `dashboard-top` | Dashboard, above the stats (Easy mode puts the launch checklist here) | `{}` |
 | `SettingsTabs` | `settings-tabs` | Tab on the site settings page (label = tab name, `?tab=key`) | `{}` |
 | `ProfileSections` | `profile-sections` | End of the user profile page | `{}` |
 
@@ -523,6 +524,59 @@ export default function (api: BuilderApi) {
 ```
 
 Sections a plugin registers in `SectionLibrary` show in the "Add section" gallery when their plugin is on; `admin.easy.sections.build` builds them on the server with fresh ids.
+
+### Simple admin mode (`Easy\Simple\SimpleModeNav`)
+
+Simple mode shows a short sidebar with plain names (and the same short list in the Cmd+K search). Pages that are not in it still open by their address. It is on for a person when `users.admin_preferences.simple_mode` says so (`AdminPreferences::simpleMode()`, `setSimpleMode()`), otherwise the site default applies: the setting `easy.simple_mode_default` (saved as `verso.easy.simple_mode.new_sites` by the install and the first starter site), or `verso.easy.simple_mode.default` on sites that never saved one. `Easy\Simple\SimpleMode::isOn($user)` answers it; the admin UI reads the shared prop `simpleMode`.
+
+- `allow(...$keys)`, `rename($key, $label)` (also allows it; the old name stays a search keyword through `NavItem::renamed()`), `disallow($key)`, `allows($key)`, `label($key)`, `keys()` and `filter($items)`. Core runs it as an `AdminNavFilter` with priority 1000, so items plugins add with lower priorities are filtered too.
+- Core keys: `dashboard`, `entries.post` ("Blog posts"), `entries.page`, `media` ("Photos and files"), `comments`, `easy-start`, `easy-style`, `site.editor` ("Header and footer"), `site.menus`, `easy-details`, `site.settings` ("Site settings"). A child needs its own key; when its parent is hidden it moves up. The Forms plugin allows `plugin.forms` and `forms.messages`.
+- In simple mode the dashboard keeps only stats that open a page of the menu (and panels that do, or have no link), with plain names (`resources/js/lib/easy/simple-dashboard.ts`), and the page list gets an "Edit on the page" row action.
+
+```php
+// In a plugin provider boot(): keep the orders page in simple mode.
+$this->allowInSimpleMode('bakery.orders');
+```
+
+### Launch checklist (`Easy\Launch\LaunchChecklist`)
+
+A card at the top of the dashboard (slot `dashboard-top`) for people who manage the settings, in simple mode or after a starter site, until they hide it (only possible when every step is done; `AdminPreferences::dismiss('launch-checklist')`).
+
+- `register(LaunchCheck)`, `unregister($key)`, `has($key)`, `get($key)`, `find($key)`, `all()` (steps that apply, by `order`, then label), `toArray()` (`items`, `done`, `total`) and `isComplete()`.
+- `LaunchCheck(key, label, description, href, done, order, action, method, applies)`. `href` is a string or a closure (closures run late, so `route()` works). `done` is `fn (): bool`. `method` is `get` (a link) or `post` (a button that posts to `href`). `applies` (optional `fn (): bool`) leaves the step out, like the logo on a theme without a logo field. `action` is the button text (default "Do it").
+- Core steps (orders 10 to 80): `logo` (the theme customizer logo), `colors` (`easy.styled_at` or a color token that is not the default), `pages` (a starter site, or `verso.easy.launch.min_pages` published pages), `contact`, `social` and `search` (see "Your site details" below), `privacy` (a published page saved in `easy.privacy_page` or with the slug `verso.easy.privacy.slug`; "Create a privacy page" posts to `admin.easy.launch.privacy`, which runs `Actions\CreatePrivacyPage` and opens the new page in the page editor) and `go-live` (`easy.launched_at` is set and `reading.discourage_search` is off; "Go live" posts to `admin.easy.launch.go-live`, which runs `Actions\GoLive`).
+
+"Your site details" (`admin.easy.details`, menu Settings) saves the contact details in `site.contact.email`, `site.contact.phone`, `site.contact.address` and `site.contact.hours`, the social profiles in `seo.schema_same_as` and the search basics in `site.tagline` and `seo.default_description` (`Actions\SaveSiteDetails`, `Details\SiteDetails`). A new contact section from the "Add section" gallery starts with these contact details, and a `social-links` block without its own addresses shows the social profiles.
+
+```php
+$this->registerLaunchCheck(new LaunchCheck(
+    key: 'bread-menu',
+    label: 'Add your bread menu',
+    description: 'List what you bake each day.',
+    href: fn (): string => route('admin.bakery.menu'),
+    done: fn (): bool => Bread::query()->exists(),
+    order: 75,
+));
+```
+
+### Help panel (`Easy\Help\HelpTopics`)
+
+The "Help" button of the admin top bar opens a side panel with short illustrated steps, a search box and the simple mode switch. Topics load from `GET admin.easy.help` when the panel opens; topics whose `routes` hold the current route name (shared prop `routeName`) come first.
+
+- `register(HelpTopic)`, `unregister($key)`, `has($key)`, `get($key)`, `find($key)`, `all()` (by `order`, then title) and `forUser($user)`.
+- `HelpTopic(key, title, summary, steps, illustration, routes, keywords, order, video, capability)`. `steps` are short plain sentences. `illustration` is a drawing key of `resources/js/components/verso/easy/help-illustrations.tsx` (`starter`, `style`, `edit-page`, `add-section`, `menu`, `blog-post`, `photos`, `go-live`; unknown keys get a calm default). `video` is a link to a short video; `VERSO_EASY_HELP_VIDEOS` (`key=url,key=url`) sets or replaces videos by topic key. `capability` hides a topic from people who cannot act on it.
+- Core topics: `choose-starter`, `make-it-yours`, `edit-page`, `add-section`, `change-menu`, `write-post`, `upload-photos`, `go-live`.
+
+```php
+$this->registerHelpTopic(new HelpTopic(
+    key: 'bread-orders',
+    title: 'Take bread orders',
+    summary: 'Let people order bread for tomorrow morning.',
+    steps: ['Open "Orders".', 'Check the orders for tomorrow.', 'Press "Ready" when the bread is packed.'],
+    routes: ['admin.bakery.orders.index'],
+    order: 65,
+));
+```
 
 ### Contrast checks (`Easy\Styles\ContrastChecker`)
 
