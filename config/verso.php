@@ -259,6 +259,9 @@ return [
 
         // Name of the manifest file inside each plugin folder.
         'manifest' => env('VERSO_PLUGINS_MANIFEST', 'verso.json'),
+
+        // Folder inside a plugin that holds its database migrations. They run when the plugin is enabled.
+        'migrations_path' => env('VERSO_PLUGINS_MIGRATIONS_PATH', 'database/migrations'),
     ],
 
     'api' => [

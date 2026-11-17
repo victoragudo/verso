@@ -14,6 +14,7 @@ use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Plugins\Console\MakeBlockCommand;
 use App\Verso\Plugins\Console\MakePluginCommand;
 use App\Verso\Plugins\Console\MakeThemeCommand;
+use App\Verso\Plugins\Support\PluginMigrator;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
@@ -34,6 +35,11 @@ class PluginsServiceProvider extends ServiceProvider
             app: $app,
             discovery: $app->make(PluginDiscovery::class),
             settings: $app->make(Settings::class),
+        ));
+
+        $this->app->singleton(PluginMigrator::class, fn (Application $app): PluginMigrator => new PluginMigrator(
+            migrator: $app->make('migrator'),
+            relativePath: (string) config('verso.plugins.migrations_path'),
         ));
 
         $this->app->register(ApiServiceProvider::class);
