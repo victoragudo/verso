@@ -3,6 +3,7 @@
 namespace App\Verso\Core;
 
 use App\Models\User;
+use App\Verso\Access\Capabilities\CapabilityRegistry;
 use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\AdminNavRegistry;
 use App\Verso\Core\Admin\Dashboard;
@@ -62,22 +63,20 @@ class CoreServiceProvider extends ServiceProvider
             label: 'Users',
             count: fn (): int => User::query()->count(),
             order: 90,
-            capability: Capability::ManageUsers,
+            capability: Capability::ListUsers,
             icon: 'users',
         ));
     }
 
-    // Lets $user->can('publish_entries') work for every capability.
+    // Lets $user->can('publish_entries') work for every capability: core, content types and plugins.
     protected function registerCapabilityGate(): void
     {
         Gate::before(function (User $user, string $ability): ?bool {
-            $capability = Capability::fromAbility($ability);
-
-            if ($capability === null) {
+            if (Capability::fromAbility($ability) === null && ! $this->app->make(CapabilityRegistry::class)->has($ability)) {
                 return null;
             }
 
-            return $user->hasCapability($capability);
+            return $user->hasCapability($ability);
         });
     }
 }

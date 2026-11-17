@@ -6,23 +6,30 @@ use App\Models\User;
 use App\Verso\Core\Enums\Role;
 use App\Verso\Users\Exceptions\LastAdminException;
 
-// Makes sure the site always keeps at least one admin.
+// Makes sure the site always keeps at least one administrator (as main role or as an extra role).
 class AdminGuard
 {
     // True when the user is stored as an admin and no other admin exists.
     public function isLastAdmin(User $user): bool
     {
-        if (! $user->exists || $this->storedRole($user) !== Role::Admin) {
+        if (! $user->exists || ! $this->isStoredAdmin($user)) {
             return false;
         }
 
-        return User::query()->where('role', Role::Admin)->whereKeyNot($user->getKey())->doesntExist();
+        return User::query()->withRole(Role::Admin)->whereKeyNot($user->getKey())->doesntExist();
     }
 
-    // Stops a role change that would remove the last admin.
+    // Stops a main role change that would remove the last admin.
     public function ensureCanChangeRole(User $user, Role $newRole): void
     {
-        if ($newRole !== Role::Admin && $this->isLastAdmin($user)) {
+        $this->ensureKeepsAdmin($user, [$newRole->value, ...$user->extraRoles()]);
+    }
+
+    // Stops any change of roles that would remove the last admin.
+    /** @param  list<string>  $newRoles */
+    public function ensureKeepsAdmin(User $user, array $newRoles): void
+    {
+        if (! in_array(Role::Admin->value, $newRoles, true) && $this->isLastAdmin($user)) {
             throw LastAdminException::forRoleChange();
         }
     }
@@ -34,11 +41,12 @@ class AdminGuard
         }
     }
 
-    // The role saved in the database, before any unsaved change.
-    protected function storedRole(User $user): ?Role
+    // The roles saved in the database, before any unsaved change, include the admin role.
+    protected function isStoredAdmin(User $user): bool
     {
         $role = $user->getOriginal('role');
+        $role = $role instanceof Role ? $role : Role::tryFrom((string) $role);
 
-        return $role instanceof Role ? $role : Role::tryFrom((string) $role);
+        return $role === Role::Admin || in_array(Role::Admin->value, $user->extraRoles(), true);
     }
 }

@@ -1046,6 +1046,16 @@ return [
         'uncached_budget_ms' => (float) env('VERSO_BENCHMARK_UNCACHED_BUDGET_MS', 250),
     ],
 
+    // Roles and permissions admin.
+    'access' => [
+        // Lines of the role change log shown on the roles pages.
+        'audit_limit' => (int) env('VERSO_ACCESS_AUDIT_LIMIT', 30),
+        // People listed on a role page.
+        'members_limit' => (int) env('VERSO_ACCESS_MEMBERS_LIMIT', 50),
+        // Roles shown side by side on the compare page.
+        'compare_limit' => (int) env('VERSO_ACCESS_COMPARE_LIMIT', 4),
+    ],
+
     'system' => [
         // Heavy tasks (imports, image work, updates, exports) may raise PHP limits up to these values, when PHP allows it.
         'heavy_tasks' => [

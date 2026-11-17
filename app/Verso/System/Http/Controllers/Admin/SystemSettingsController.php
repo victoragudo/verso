@@ -3,6 +3,7 @@
 namespace App\Verso\System\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Verso\Access\Support\AccessAudit;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Core\Support\SiteTime;
@@ -68,7 +69,7 @@ class SystemSettingsController extends Controller
                 'recommended' => array_map(fn (string $name, string $value): array => ['name' => $name, 'current' => $ini->get($name), 'value' => $value, 'scope' => ServerAdvisor::scope($ini->access($name))], array_keys($recommended), $recommended),
                 'snippets' => $advisor->snippets($recommended),
             ],
-            'audit' => ConfigChange::query()->with('user:id,name')->latest('id')->limit(max(1, (int) config('verso.system.audit_limit')))->get()
+            'audit' => ConfigChange::query()->with('user:id,name')->whereNotIn('action', AccessAudit::ACTIONS)->latest('id')->limit(max(1, (int) config('verso.system.audit_limit')))->get()
                 ->map(fn (ConfigChange $change): array => [
                     'id' => $change->id,
                     'action' => $change->action,

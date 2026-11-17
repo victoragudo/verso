@@ -37,7 +37,7 @@ it('lists users with roles, counts and entry totals', function () {
             ->where('counts.subscriber', 1)
             ->where('counts.contributor', 0)
             ->has('roles', 5)
-            ->where('roles.0', ['value' => 'admin', 'label' => 'Admin'])
+            ->where('roles.0', ['value' => 'admin', 'label' => 'Administrator'])
             ->has('reassignOptions', 3)
         );
 });

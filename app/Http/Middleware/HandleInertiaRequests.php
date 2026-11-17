@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Verso\Access\Http\Presenters\SharedAccess;
 use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\NavNewBadges;
 use App\Verso\Core\Settings\Settings;
@@ -47,6 +48,9 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            // Capability key => true or false, for showing and hiding buttons. The server checks again.
+            'can' => fn (): array => app(SharedAccess::class)->can($request->user()),
+            'viewAs' => fn (): ?array => app(SharedAccess::class)->viewAs(),
             'siteName' => fn (): string => $request->user() === null
                 ? (string) config('app.name')
                 : (string) (app(Settings::class)->get('site.name') ?? config('app.name')),

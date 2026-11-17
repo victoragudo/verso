@@ -80,7 +80,7 @@ class UserController extends Controller
 
     public function updateRole(UpdateUserRoleRequest $request, ChangeUserRole $changeUserRole, User $user): RedirectResponse
     {
-        $changeUserRole->handle($user, $request->role());
+        $changeUserRole->handle($user, $request->role(), $request->user());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "{$user->name} is now {$user->role->label()}."]);
 

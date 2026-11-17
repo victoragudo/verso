@@ -43,8 +43,8 @@ class UsersServiceProvider extends ServiceProvider
         Route::group([], base_path('routes/verso/invitations.php'));
 
         $this->app->booted(function (): void {
-            AdminNav::add(new NavItem(key: 'users', label: 'Users', route: 'admin.users.index', icon: 'users', order: 10, capability: Capability::ManageUsers, group: NavGroup::Administration, keywords: ['people', 'accounts', 'roles', 'team', 'usuarios']));
-            AdminNav::add(new NavItem(key: 'users.invitations', label: 'Invitations', route: 'admin.users.index', icon: 'users', order: 10, capability: Capability::ManageUsers, group: NavGroup::Administration, parent: 'users', keywords: ['invite', 'pending', 'invitaciones'], fragment: 'invitations'));
+            AdminNav::add(new NavItem(key: 'users', label: 'Users', route: 'admin.users.index', icon: 'users', order: 10, capability: Capability::ListUsers, group: NavGroup::Administration, keywords: ['people', 'accounts', 'roles', 'team', 'usuarios']));
+            AdminNav::add(new NavItem(key: 'users.invitations', label: 'Invitations', route: 'admin.users.index', icon: 'users', order: 10, capability: Capability::CreateUsers, group: NavGroup::Administration, parent: 'users', keywords: ['invite', 'pending', 'invitaciones'], fragment: 'invitations'));
         });
 
         $this->app->make(Dashboard::class)->addStat(new DashboardStat(
@@ -52,7 +52,7 @@ class UsersServiceProvider extends ServiceProvider
             label: 'Pending invitations',
             count: fn (): int => User::query()->whereNotNull('invited_at')->count(),
             order: 91,
-            capability: Capability::ManageUsers,
+            capability: Capability::CreateUsers,
             route: 'admin.users.index',
             icon: 'users',
         ));

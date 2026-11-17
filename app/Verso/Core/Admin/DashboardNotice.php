@@ -3,6 +3,7 @@
 namespace App\Verso\Core\Admin;
 
 use App\Models\User;
+use App\Verso\Access\Support\Ability;
 use App\Verso\Core\Enums\Capability;
 use Closure;
 
@@ -15,14 +16,14 @@ final readonly class DashboardNotice
     public function __construct(
         public string $key,
         public Closure $resolve,
-        public ?Capability $capability = null,
+        public Capability|string|Closure|null $capability = null,
         public int $order = 100,
         public ?string $icon = null,
     ) {}
 
     public function visibleTo(User $user): bool
     {
-        return $this->capability === null || $user->hasCapability($this->capability);
+        return Ability::allows($user, $this->capability);
     }
 
     /**

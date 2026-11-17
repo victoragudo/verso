@@ -27,7 +27,7 @@ class UserInvitationController extends Controller
 
     public function resend(SendInvitation $sendInvitation, Invitations $invitations, #[CurrentUser] User $admin, User $user): RedirectResponse
     {
-        Gate::authorize('update', $user);
+        Gate::authorize('create', User::class);
         abort_unless($invitations->isPending($user), 404);
 
         $sendInvitation->handle($user, $admin);

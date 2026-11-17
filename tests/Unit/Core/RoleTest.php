@@ -26,14 +26,14 @@ it('lets authors publish only their own entries', function () {
 });
 
 it('lets contributors write drafts but not publish', function () {
-    expect(Role::Contributor->capabilities())->toBe([Capability::EditOwnEntries])
+    expect(Role::Contributor->capabilities())->toBe([Capability::EditOwnEntries, Capability::ReadPrivateEntries])
         ->and(Role::Contributor->has(Capability::PublishEntries))->toBeFalse();
 });
 
 it('has a readable label', function (Role $role, string $label) {
     expect($role->label())->toBe($label);
 })->with([
-    [Role::Admin, 'Admin'],
+    [Role::Admin, 'Administrator'],
     [Role::Editor, 'Editor'],
     [Role::Contributor, 'Contributor'],
 ]);

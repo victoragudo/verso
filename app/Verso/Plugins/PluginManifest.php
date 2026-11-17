@@ -2,6 +2,7 @@
 
 namespace App\Verso\Plugins;
 
+use App\Verso\Access\Capabilities\ManifestAccess;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Plugins\Admin\PluginAdminMenu;
 use App\Verso\Plugins\Exceptions\InvalidManifest;
@@ -25,6 +26,8 @@ final readonly class PluginManifest
      * @param  list<Capability>  $permissions
      * @param  array<string, string>  $autoload  PSR-4 namespace => folder inside the plugin
      * @param  list<string>  $network  hosts the plugin may connect to, like "api.stripe.com" or "*.example.org"
+     * @param  list<array<string, mixed>>  $capabilities  capabilities the plugin declares (checked by ManifestAccess::rules())
+     * @param  list<array<string, mixed>>  $roles  roles the plugin declares
      */
     public function __construct(
         public string $name,
@@ -38,6 +41,8 @@ final readonly class PluginManifest
         public string $path,
         public array $network = [],
         public ?PluginAdminMenu $admin = null,
+        public array $capabilities = [],
+        public array $roles = [],
     ) {}
 
     // Read and check the manifest file inside a plugin folder.
@@ -104,6 +109,8 @@ final readonly class PluginManifest
                 (array) ($data['network'] ?? []),
             ))),
             admin: is_array($data['admin'] ?? null) ? PluginAdminMenu::fromArray($data['admin']) : null,
+            capabilities: array_values(array_filter((array) ($data['capabilities'] ?? []), 'is_array')),
+            roles: array_values(array_filter((array) ($data['roles'] ?? []), 'is_array')),
         );
     }
 
@@ -127,6 +134,7 @@ final readonly class PluginManifest
             'autoload' => ['nullable', 'array'],
             'autoload.psr-4' => ['nullable', 'array'],
             ...PluginAdminMenu::rules(),
+            ...ManifestAccess::rules(),
         ]);
 
         /** @var list<string> $errors */
@@ -141,6 +149,10 @@ final readonly class PluginManifest
                 $errors[] = 'Each autoload.psr-4 entry must map a namespace ending in "\\" to a folder inside the plugin.';
                 break;
             }
+        }
+
+        if (is_string($data['slug'] ?? null)) {
+            array_push($errors, ...ManifestAccess::problems($data, $data['slug']));
         }
 
         if ($matchFolder && is_string($data['slug'] ?? null) && basename($path) !== $data['slug']) {
