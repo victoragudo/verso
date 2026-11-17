@@ -1,4 +1,5 @@
 import { Head, useForm } from '@inertiajs/react';
+import { useMemo } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -13,7 +14,13 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { PageHeader, SectionCard, StatusBadge } from '@/components/verso/ui';
+import {
+    PageHeader,
+    SearchableSelect,
+    SectionCard,
+    StatusBadge,
+} from '@/components/verso/ui';
+import { timezoneOptions } from '@/lib/select-options';
 import { cn } from '@/lib/utils';
 import { edit, update } from '@/routes/admin/site/settings';
 import type { SiteSettings, SiteSettingsOptions } from '@/types';
@@ -41,6 +48,10 @@ export default function SiteSettingsPage({
             : LATEST_POSTS,
     });
     const { data, setData, errors, processing } = form;
+    const timezones = useMemo(
+        () => timezoneOptions(options.timezones),
+        [options.timezones],
+    );
 
     form.transform((values) => ({
         ...values,
@@ -128,23 +139,18 @@ export default function SiteSettingsPage({
                         id="timezone"
                         error={errors.timezone}
                     >
-                        <Select
+                        <SearchableSelect
+                            id="timezone"
                             value={data.timezone}
                             onValueChange={(value) =>
                                 setData('timezone', value)
                             }
-                        >
-                            <SelectTrigger id="timezone" className="w-full">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent className="max-h-72">
-                                {options.timezones.map((timezone) => (
-                                    <SelectItem key={timezone} value={timezone}>
-                                        {timezone}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                            options={timezones}
+                            searchPlaceholder="Search time zones"
+                            emptyText="No time zone matches."
+                            aria-invalid={Boolean(errors.timezone)}
+                            className="w-full"
+                        />
                     </Field>
                 </SectionCard>
 
