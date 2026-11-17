@@ -157,7 +157,7 @@ export function HelpPanel({ open, onOpenChange, onCloseAutoFocus }: Props) {
                     )}
                 </div>
 
-                {simpleMode !== undefined && (
+                {simpleMode != null && (
                     <div className="border-t px-5 py-4">
                         <SimpleModeSwitch enabled={simpleMode} />
                     </div>

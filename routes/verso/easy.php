@@ -1,5 +1,6 @@
 <?php
 
+use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Easy\Http\Controllers\Admin\EasyStyleController;
 use App\Verso\Easy\Http\Controllers\Admin\GuidedStartController;
@@ -30,13 +31,21 @@ Route::prefix('easy')->name('easy.')->group(function () {
         Route::put('style', [EasyStyleController::class, 'update'])->name('style.update');
     });
 
-    // Simple mode and the help panel are there for everyone who can open the admin.
-    Route::put('simple-mode', [SimpleModeController::class, 'update'])->name('simple-mode.update');
-    Route::get('help', [HelpController::class, 'index'])->name('help');
+    // Simple mode and the help panel are there for everyone who writes or builds the site.
+    Route::middleware('can:'.Capability::EditOwnEntries->value)->group(function () {
+        Route::put('simple-mode', [SimpleModeController::class, 'update'])->name('simple-mode.update');
+        Route::get('help', [HelpController::class, 'index'])->name('help');
+    });
 
     // The visual page editor. Each action checks that the user may change the entry.
-    Route::get('pages/{entry}', [PageEditorController::class, 'edit'])->name('pages.edit');
-    Route::post('pages/{entry}/frame', [PageEditorController::class, 'frame'])->name('pages.frame');
-    Route::put('pages/{entry}', [PageEditorController::class, 'update'])->name('pages.update');
-    Route::get('sections/{key}', [SectionController::class, 'build'])->name('sections.build')->where('key', '[a-z][a-z0-9-]*');
+    Route::middleware('can:update,entry')->group(function () {
+        Route::get('pages/{entry}', [PageEditorController::class, 'edit'])->name('pages.edit');
+        Route::post('pages/{entry}/frame', [PageEditorController::class, 'frame'])->name('pages.frame');
+        Route::put('pages/{entry}', [PageEditorController::class, 'update'])->name('pages.update');
+    });
+
+    Route::get('sections/{key}', [SectionController::class, 'build'])
+        ->middleware('can:create,'.Entry::class)
+        ->name('sections.build')
+        ->where('key', '[a-z][a-z0-9-]*');
 });

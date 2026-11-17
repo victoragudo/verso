@@ -47,7 +47,7 @@ export function UserMenuContent({ user }: Props) {
                         Settings
                     </Link>
                 </DropdownMenuItem>
-                {simpleMode !== undefined && (
+                {simpleMode != null && (
                     <DropdownMenuCheckboxItem
                         checked={simpleMode}
                         onCheckedChange={(checked) =>

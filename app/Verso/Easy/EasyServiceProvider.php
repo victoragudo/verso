@@ -179,7 +179,10 @@ class EasyServiceProvider extends ServiceProvider
         }, priority: 1000);
 
         Inertia::share([
-            'simpleMode' => fn (): bool => $this->app->make(SimpleMode::class)->isOn(request()->user()),
+            // Null for people who cannot write or build the site: they get no switch and no help panel.
+            'simpleMode' => fn (): ?bool => request()->user()?->hasCapability(Capability::EditOwnEntries)
+                ? $this->app->make(SimpleMode::class)->isOn(request()->user())
+                : null,
             'routeName' => fn (): ?string => request()->route()?->getName(),
         ]);
     }
@@ -203,6 +206,7 @@ class EasyServiceProvider extends ServiceProvider
             slot: AdminSlot::ProfileSections,
             key: 'easy.simple-mode',
             component: 'easy.simple-mode',
+            capability: Capability::EditOwnEntries,
             order: 10,
             props: fn (Request $request): array => [
                 'enabled' => $this->app->make(SimpleMode::class)->isOn($request->user()),

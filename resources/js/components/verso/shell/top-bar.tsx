@@ -1,8 +1,9 @@
-import { Menu } from 'lucide-react';
-import { Breadcrumbs } from '@/components/breadcrumbs';
-import { VersoIcon } from '@/components/verso/icons';
-import type { BreadcrumbItem } from '@/types';
-import { UserMenu } from './user-menu';
+import { usePage } from "@inertiajs/react";
+import { Menu } from "lucide-react";
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { VersoIcon } from "@/components/verso/icons";
+import type { BreadcrumbItem } from "@/types";
+import { UserMenu } from "./user-menu";
 
 type Props = {
     breadcrumbs: BreadcrumbItem[];
@@ -18,6 +19,9 @@ export function TopBar({
     onOpenSearch,
     onOpenHelp,
 }: Props) {
+    // The help panel is for people who write or build the site (they get the simple mode prop).
+    const showHelp = usePage().props.simpleMode != null;
+
     return (
         <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-card/90 px-2 backdrop-blur supports-[backdrop-filter]:bg-card/75 sm:px-4 lg:px-6">
             <button
@@ -48,15 +52,17 @@ export function TopBar({
                 </kbd>
             </button>
 
-            <button
-                type="button"
-                onClick={onOpenHelp}
-                aria-haspopup="dialog"
-                className="flex size-10 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:h-9 md:w-auto md:px-2.5"
-            >
-                <VersoIcon name="help" size={18} className="shrink-0" />
-                <span className="sr-only md:not-sr-only">Help</span>
-            </button>
+            {showHelp && (
+                <button
+                    type="button"
+                    onClick={onOpenHelp}
+                    aria-haspopup="dialog"
+                    className="flex size-10 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:h-9 md:w-auto md:px-2.5"
+                >
+                    <VersoIcon name="help" size={18} className="shrink-0" />
+                    <span className="sr-only md:not-sr-only">Help</span>
+                </button>
+            )}
 
             <UserMenu />
         </header>
