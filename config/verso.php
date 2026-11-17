@@ -237,6 +237,9 @@ return [
 
         // Content types left out of the sitemap.
         'exclude_types' => [],
+
+        // Taxonomies whose term archives are left out of the sitemap.
+        'exclude_taxonomies' => [],
     ],
 
     'menus' => [

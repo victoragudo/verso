@@ -5,16 +5,22 @@ namespace App\Verso\Site\Sitemap;
 use App\Verso\Content\ContentType;
 use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Content\Models\Entry;
+use App\Verso\Content\Models\Term;
+use App\Verso\Content\Taxonomy;
+use App\Verso\Content\TaxonomyRegistry;
 use App\Verso\Core\Support\SiteTime;
 use App\Verso\Site\Seo\EntrySeo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use XMLWriter;
 
-// Builds the sitemap index and one sitemap per content type (split in pages when big).
+// Builds the sitemap index, one sitemap per content type and one per taxonomy (split in pages when big).
 class SitemapBuilder
 {
     public const XMLNS = 'http://www.sitemaps.org/schemas/sitemap/0.9';
+
+    // File names of taxonomy sitemaps start with this, like "sitemap-taxonomy-category.xml".
+    public const TAXONOMY_PREFIX = 'taxonomy-';
 
     public function __construct(
         protected ContentTypeRegistry $types,
@@ -22,6 +28,9 @@ class SitemapBuilder
         protected int $maxUrls,
         /** @var list<string> */
         protected array $excludedTypes = [],
+        protected ?TaxonomyRegistry $taxonomies = null,
+        /** @var list<string> */
+        protected array $excludedTaxonomies = [],
     ) {}
 
     // The /sitemap.xml file: a list of the sitemap files of every type with public entries.
@@ -38,19 +47,121 @@ class SitemapBuilder
             }
 
             $lastModified = (clone $query)->max('updated_at');
-            $pages = (int) ceil($count / $this->maxUrls());
 
-            for ($page = 1; $page <= $pages; $page++) {
-                $xml->startElement('sitemap');
-                $xml->writeElement('loc', url('/'.$this->fileName($type->name, $page)));
-                if ($lastModified !== null) {
-                    $xml->writeElement('lastmod', (string) $this->time->iso(Carbon::parse($lastModified)));
-                }
-                $xml->endElement();
+            $this->writeIndexFiles($xml, $type->name, $count, $lastModified);
+        }
+
+        foreach ($this->taxonomies() as $taxonomy) {
+            $query = $this->terms($taxonomy);
+            $count = (clone $query)->count();
+
+            if ($count === 0) {
+                continue;
             }
+
+            $lastModified = $this->publishedEntriesIn($taxonomy)->max('entries.updated_at');
+
+            $this->writeIndexFiles($xml, self::TAXONOMY_PREFIX.$taxonomy->name, $count, $lastModified);
         }
 
         return $this->endDocument($xml);
+    }
+
+    // One sitemap file of term archives, or null when the taxonomy or page does not exist.
+    public function forTaxonomy(string $taxonomyName, int $page = 1): ?string
+    {
+        $taxonomy = $this->taxonomies()[$taxonomyName] ?? null;
+
+        if ($taxonomy === null || $page < 1) {
+            return null;
+        }
+
+        $terms = $this->terms($taxonomy)
+            ->withMax(['entries as last_entry_update' => $this->onlyPublished(...)], 'updated_at')
+            ->orderBy('id')
+            ->forPage($page, $this->maxUrls())
+            ->get();
+
+        if ($terms->isEmpty() && $page > 1) {
+            return null;
+        }
+
+        $xml = $this->startDocument('urlset');
+
+        foreach ($terms as $term) {
+            $xml->startElement('url');
+            $xml->writeElement('loc', $term->url());
+            $lastModified = $term->getAttribute('last_entry_update');
+            if ($lastModified !== null) {
+                $xml->writeElement('lastmod', (string) $this->time->iso(Carbon::parse((string) $lastModified)));
+            }
+            $xml->endElement();
+        }
+
+        return $this->endDocument($xml);
+    }
+
+    // The taxonomy name in a file name like "taxonomy-category" or "taxonomy-tag-2", or null for other files.
+    public function taxonomyFromFileName(string $name): ?string
+    {
+        return str_starts_with($name, self::TAXONOMY_PREFIX) ? substr($name, strlen(self::TAXONOMY_PREFIX)) : null;
+    }
+
+    /**
+     * Taxonomies with a public archive route that appear in the sitemap, by name.
+     *
+     * @return array<string, Taxonomy>
+     */
+    public function taxonomies(): array
+    {
+        $taxonomies = [];
+
+        foreach ($this->taxonomies?->all() ?? [] as $taxonomy) {
+            if (trim($taxonomy->routeBase, '/') !== '' && ! in_array($taxonomy->name, $this->excludedTaxonomies, true)) {
+                $taxonomies[$taxonomy->name] = $taxonomy;
+            }
+        }
+
+        return $taxonomies;
+    }
+
+    // Add the index rows for one sitemap, one per page.
+    protected function writeIndexFiles(XMLWriter $xml, string $name, int $count, mixed $lastModified): void
+    {
+        $pages = (int) ceil($count / $this->maxUrls());
+
+        for ($page = 1; $page <= $pages; $page++) {
+            $xml->startElement('sitemap');
+            $xml->writeElement('loc', url('/'.$this->fileName($name, $page)));
+            if ($lastModified !== null) {
+                $xml->writeElement('lastmod', (string) $this->time->iso(Carbon::parse((string) $lastModified)));
+            }
+            $xml->endElement();
+        }
+    }
+
+    // Terms of a taxonomy that hold at least one published entry.
+    /** @return Builder<Term> */
+    protected function terms(Taxonomy $taxonomy): Builder
+    {
+        return Term::query()
+            ->inTaxonomy($taxonomy->name)
+            ->whereHas('entries', $this->onlyPublished(...));
+    }
+
+    /** @param Builder<Entry> $query */
+    protected function onlyPublished(Builder $query): void
+    {
+        $query->published();
+    }
+
+    // Published entries linked to any term of a taxonomy.
+    /** @return Builder<Entry> */
+    protected function publishedEntriesIn(Taxonomy $taxonomy): Builder
+    {
+        return Entry::query()
+            ->published()
+            ->whereHas('terms', fn (Builder $query) => $query->where('taxonomy', $taxonomy->name));
     }
 
     // One sitemap file, or null when the type or page does not exist.
@@ -87,13 +198,14 @@ class SitemapBuilder
     }
 
     /**
-     * Split a file name like "post" or "post-2" into a type and a page number.
+     * Split a file name like "post" or "post-2" into a name and a page number. $known lists names that may end in a number.
      *
+     * @param  list<string>|null  $known  defaults to the content type names
      * @return array{0: string, 1: int}
      */
-    public function parseFileName(string $name): array
+    public function parseFileName(string $name, ?array $known = null): array
     {
-        if (isset($this->types()[$name])) {
+        if (in_array($name, $known ?? array_keys($this->types()), true)) {
             return [$name, 1];
         }
 
