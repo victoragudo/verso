@@ -1,0 +1,15 @@
+{
+    "name": "Newsletter",
+    "slug": "newsletter",
+    "version": "1.0.0",
+    "description": "Subscribers with double opt-in, lists, campaigns written with blocks and sent in batches.",
+    "author": "Verso",
+    "provider": "Verso\\Plugins\\Newsletter\\NewsletterServiceProvider",
+    "requires": "^0.1",
+    "permissions": ["edit_any_entry", "manage_settings"],
+    "autoload": {
+        "psr-4": {
+            "Verso\\Plugins\\Newsletter\\": "src/"
+        }
+    }
+}

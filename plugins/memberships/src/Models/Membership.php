@@ -12,6 +12,8 @@ use Verso\Plugins\Memberships\Enums\MembershipStatus;
 // Links a user to a plan, with an optional end date.
 class Membership extends Model
 {
+    protected $attributes = ['status' => 'active'];
+
     protected $fillable = ['user_id', 'plan_id', 'status', 'starts_at', 'expires_at', 'note'];
 
     protected function casts(): array
