@@ -2,6 +2,7 @@
 
 namespace App\Verso\Editor;
 
+use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\NavGroup;
 use App\Verso\Core\Admin\NavItem;
@@ -33,13 +34,23 @@ use App\Verso\Editor\Builder\EditorManifest;
 use App\Verso\Editor\Builder\StylePropertyRegistry;
 use App\Verso\Editor\Builder\ThemeEditorLimits;
 use App\Verso\Editor\Contracts\Block;
+use App\Verso\Editor\CustomCode\CustomCodeAccess;
+use App\Verso\Editor\CustomCode\CustomCodeOutput;
+use App\Verso\Editor\CustomCode\CustomCodeStore;
+use App\Verso\Editor\CustomCode\StylesheetSanitizer;
 use App\Verso\Editor\Styles\BlockStyleCompiler;
 use App\Verso\Editor\Styles\BlockStyleSchema;
 use App\Verso\Editor\Support\ElementPolicy;
 use App\Verso\Editor\Support\EmbedResolver;
 use App\Verso\Editor\Support\HtmlSanitizer;
 use App\Verso\Editor\Support\UrlSanitizer;
+use App\Verso\Plugins\FilterRegistry;
+use App\Verso\Plugins\Filters\EntryContentFilter;
+use App\Verso\Plugins\Filters\HeadTagsFilter;
+use App\Verso\Plugins\Filters\ThemeFooterFilter;
+use App\Verso\Theme\Cache\PageCache;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 // Boots the editor module: the block registry, the core blocks and the HTML renderer.
@@ -59,6 +70,20 @@ class EditorServiceProvider extends ServiceProvider
 
         $this->app->singleton(UrlSanitizer::class, fn (): UrlSanitizer => new UrlSanitizer(
             array_values(array_map(strval(...), (array) config('verso.editor.allowed_url_schemes'))),
+        ));
+
+        $this->app->singleton(StylesheetSanitizer::class, fn (): StylesheetSanitizer => new StylesheetSanitizer(
+            maxLength: (int) config('verso.builder.custom_code.css_max'),
+        ));
+        $this->app->scoped(CustomCodeStore::class, fn (Application $app): CustomCodeStore => new CustomCodeStore(
+            css: $app->make(StylesheetSanitizer::class),
+            pages: $app->make(PageCache::class),
+            maxJsLength: (int) config('verso.builder.custom_code.js_max'),
+        ));
+        $this->app->bind(CustomCodeAccess::class, fn (Application $app): CustomCodeAccess => new CustomCodeAccess(
+            access: $app->make(EditorAccess::class),
+            cssCapability: (string) config('verso.editor.custom_css_capability'),
+            jsCapability: (string) config('verso.builder.custom_code.js_capability'),
         ));
 
         $this->app->singleton(ElementPolicy::class, fn (Application $app): ElementPolicy => new ElementPolicy(
@@ -100,7 +125,21 @@ class EditorServiceProvider extends ServiceProvider
     public function boot(): void
     {
         AdminRoutes::load(base_path('routes/verso/editor.php'));
+        Route::group([], base_path('routes/verso/editor-public.php'));
+        $this->registerCustomCodeOutput();
+        AdminNav::add(new NavItem(key: 'editor.code', label: 'Custom code', route: 'admin.editor.code.edit', icon: 'settings', order: 92, capability: Capability::ManageSettings, group: NavGroup::Settings));
         AdminNav::add(new NavItem(key: 'editor.settings', label: 'Editor settings', route: 'admin.editor.settings.edit', icon: 'settings', order: 91, capability: Capability::ManageSettings, group: NavGroup::Settings));
+    }
+
+    // Custom CSS and JavaScript on public pages, through the same filters plugins use.
+    protected function registerCustomCodeOutput(): void
+    {
+        $filters = $this->app->make(FilterRegistry::class);
+        $output = fn (): CustomCodeOutput => $this->app->make(CustomCodeOutput::class);
+
+        $filters->add(HeadTagsFilter::class, fn (array $tags): array => $output()->headTags($tags));
+        $filters->add(ThemeFooterFilter::class, fn (string $html): string => $output()->footer($html));
+        $filters->add(EntryContentFilter::class, fn (string $html, Entry $entry): string => $output()->entryContent($html, $entry));
     }
 
     // The builder registries, filled with the core items. Plugins and themes add theirs in boot().

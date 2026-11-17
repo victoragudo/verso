@@ -53,6 +53,16 @@ return [
         // Longest HTML, in characters, the code view can turn into blocks at once.
         'convert_max_length' => (int) env('VERSO_BUILDER_CONVERT_MAX_LENGTH', 200000),
 
+        // Custom CSS and JavaScript for the site and for single pages.
+        'custom_code' => [
+            // Capability a user needs to save custom JavaScript (custom CSS uses editor.custom_css_capability).
+            'js_capability' => env('VERSO_CUSTOM_JS_CAPABILITY', 'manage_settings'),
+            'css_max' => (int) env('VERSO_CUSTOM_CSS_MAX', 50000),
+            'js_max' => (int) env('VERSO_CUSTOM_JS_MAX', 50000),
+            // How long browsers may keep a script file. The URL changes when the script changes.
+            'cache_seconds' => (int) env('VERSO_CUSTOM_JS_CACHE_SECONDS', 31536000),
+        ],
+
         // Limits of the HTML element block.
         'element' => [
             'max_attributes' => (int) env('VERSO_BUILDER_ELEMENT_MAX_ATTRIBUTES', 20),

@@ -1,5 +1,7 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { featureEnabled } from '@/builder';
 import type { EditorManifest } from '@/builder';
+import { EntryCustomCode } from '@/components/verso/editor/entry-custom-code';
 import { findBlock, replaceBlock } from '@/builder/tree';
 import { BlockInspector } from '@/components/verso/editor/block-inspector';
 import type { Editor } from '@tiptap/react';
@@ -132,6 +134,7 @@ const SIDEBAR_ORDER = {
     taxonomies: 30,
     fields: 35,
     panels: 40,
+    code: 90,
     revisions: 100,
 };
 
@@ -704,6 +707,20 @@ function EntryEditor({
                     }
                 />
             )),
+        },
+        {
+            key: 'code',
+            order: SIDEBAR_ORDER.code,
+            node: entry &&
+                (featureEnabled(editor, 'custom_css') ||
+                    featureEnabled(editor, 'custom_js')) && (
+                    <SectionCard title="Custom code" icon="settings">
+                        <p className="mb-3 text-sm text-muted-foreground">
+                            Extra CSS and JavaScript for this page only.
+                        </p>
+                        <EntryCustomCode entryId={entry.id} />
+                    </SectionCard>
+                ),
         },
         {
             key: 'revisions',

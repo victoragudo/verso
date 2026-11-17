@@ -1,16 +1,30 @@
+import { css } from '@codemirror/lang-css';
 import { html } from '@codemirror/lang-html';
+import { javascript } from '@codemirror/lang-javascript';
 import { EditorView, basicSetup } from 'codemirror';
 import { useEffect, useRef } from 'react';
 
+export type CodeLanguage = 'html' | 'css' | 'javascript';
+
+const LANGUAGES = { html, css, javascript };
+
 type Props = {
     value: string;
+    language?: CodeLanguage;
+    label?: string;
     onChange: (value: string) => void;
     // Line to show and select, for example the line of a parse error.
     focusLine?: number | null;
 };
 
 // Code editor of the Code view: HTML highlighting, tag completion, folding, search and replace, line numbers.
-export default function CodeView({ value, onChange, focusLine = null }: Props) {
+export default function CodeView({
+    value,
+    onChange,
+    focusLine = null,
+    language = 'html',
+    label = 'Page code',
+}: Props) {
     const host = useRef<HTMLDivElement>(null);
     const view = useRef<EditorView | null>(null);
     const change = useRef(onChange);
@@ -26,9 +40,9 @@ export default function CodeView({ value, onChange, focusLine = null }: Props) {
             parent: host.current,
             extensions: [
                 basicSetup,
-                html(),
+                LANGUAGES[language](),
                 EditorView.lineWrapping,
-                EditorView.contentAttributes.of({ 'aria-label': 'Page code' }),
+                EditorView.contentAttributes.of({ 'aria-label': label }),
                 EditorView.updateListener.of((update) => {
                     if (update.docChanged) {
                         change.current(update.state.doc.toString());
@@ -66,7 +80,7 @@ export default function CodeView({ value, onChange, focusLine = null }: Props) {
         <div
             ref={host}
             data-test="code-view"
-            className="min-h-96 overflow-hidden rounded-md border text-sm [&_.cm-editor]:min-h-96 [&_.cm-editor.cm-focused]:outline-2 [&_.cm-editor.cm-focused]:outline-ring"
+            className="min-h-64 overflow-hidden rounded-md border text-sm [&_.cm-editor]:min-h-64 [&_.cm-editor.cm-focused]:outline-2 [&_.cm-editor.cm-focused]:outline-ring"
         />
     );
 }
