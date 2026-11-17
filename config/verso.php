@@ -264,6 +264,61 @@ return [
         'migrations_path' => env('VERSO_PLUGINS_MIGRATIONS_PATH', 'database/migrations'),
     ],
 
+    'extensions' => [
+        // Biggest plugin or theme zip the admin accepts, in kilobytes.
+        'max_upload_kb' => (int) env('VERSO_EXTENSIONS_MAX_UPLOAD_KB', 10240),
+
+        // Biggest size of all files once unpacked, in kilobytes. This stops zip bombs.
+        'max_unpacked_kb' => (int) env('VERSO_EXTENSIONS_MAX_UNPACKED_KB', 51200),
+
+        // Most files one package may hold.
+        'max_files' => (int) env('VERSO_EXTENSIONS_MAX_FILES', 2000),
+
+        // Biggest manifest file (verso.json or theme.json), in kilobytes.
+        'max_manifest_kb' => (int) env('VERSO_EXTENSIONS_MAX_MANIFEST_KB', 64),
+
+        // File extensions a package may contain. Anything else is refused.
+        'allowed_extensions' => array_values(array_filter(explode(',', (string) env(
+            'VERSO_EXTENSIONS_ALLOWED_EXTENSIONS',
+            'php,json,md,txt,css,js,mjs,map,svg,png,jpg,jpeg,gif,webp,avif,ico,woff,woff2,xml,pot,po,mo,lock',
+        )))),
+
+        // File names without an extension that a package may contain.
+        'allowed_plain_files' => ['LICENSE', 'README', 'CHANGELOG', 'NOTICE', 'AUTHORS'],
+
+        // Folders of a plugin where PHP files may live, besides its autoload folders.
+        'plugin_php_folders' => ['src', 'config', 'routes', 'database/migrations', 'resources/views'],
+
+        // Folders of a theme where PHP files may live. Theme PHP files must be Blade views.
+        'theme_php_folders' => ['views'],
+
+        // Folder for uploaded packages waiting for consent, backups and temporary files.
+        'storage_path' => env('VERSO_EXTENSIONS_STORAGE_PATH', storage_path('app/private/extensions')),
+
+        // Minutes an uploaded package waits for consent before it is deleted.
+        'staging_ttl_minutes' => (int) env('VERSO_EXTENSIONS_STAGING_TTL', 60),
+
+        // Backups of older versions kept for each plugin or theme.
+        'backups_kept' => (int) env('VERSO_EXTENSIONS_BACKUPS_KEPT', 3),
+
+        'registry' => [
+            // URL of a JSON index with plugins and themes to install. Empty turns the Browse tab off.
+            'url' => env('VERSO_REGISTRY_URL', ''),
+
+            // Seconds to wait for the index or a download.
+            'timeout' => (int) env('VERSO_REGISTRY_TIMEOUT', 15),
+
+            // Seconds to keep the index in the cache.
+            'cache_ttl' => (int) env('VERSO_REGISTRY_CACHE_TTL', 600),
+
+            // Cache key for the index.
+            'cache_key' => env('VERSO_REGISTRY_CACHE_KEY', 'verso.registry.index'),
+
+            // URL schemes allowed for package downloads.
+            'download_schemes' => ['https'],
+        ],
+    ],
+
     'api' => [
         // Turn the public JSON API on or off.
         'enabled' => (bool) env('VERSO_API_ENABLED', true),

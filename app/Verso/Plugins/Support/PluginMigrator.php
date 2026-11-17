@@ -41,6 +41,6 @@ class PluginMigrator
         /** @var list<string> $ran */
         $ran = $this->migrator->run([$path]);
 
-        return array_values(array_map(fn (string $file): string => $this->migrator->getMigrationName($file), $ran));
+        return array_map(fn (string $file): string => $this->migrator->getMigrationName($file), $ran);
     }
 }

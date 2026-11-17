@@ -6,6 +6,7 @@ use App\Verso\Comments\CommentsServiceProvider;
 use App\Verso\Content\ContentServiceProvider;
 use App\Verso\Core\CoreServiceProvider;
 use App\Verso\Editor\EditorServiceProvider;
+use App\Verso\Extensions\ExtensionsServiceProvider;
 use App\Verso\Importer\ImporterServiceProvider;
 use App\Verso\Media\MediaServiceProvider;
 use App\Verso\Plugins\PluginsServiceProvider;
@@ -26,4 +27,5 @@ return [
     PluginsServiceProvider::class,
     ImporterServiceProvider::class,
     ThemeServiceProvider::class,
+    ExtensionsServiceProvider::class,
 ];
