@@ -32,7 +32,7 @@ export function AccessTable({ caption, children, className }: TableProps) {
             aria-labelledby={captionId}
             tabIndex={0}
             className={cn(
-                'max-h-[min(78svh,64rem)] max-w-full overflow-auto overscroll-x-contain rounded-lg border bg-card shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                'relative max-h-[min(78svh,64rem)] max-w-full overflow-auto overscroll-x-contain rounded-lg border bg-card shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
                 className,
             )}
         >
