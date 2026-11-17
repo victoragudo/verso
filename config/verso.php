@@ -230,6 +230,31 @@ return [
         'twitter_site' => env('VERSO_TWITTER_SITE', ''),
     ],
 
+    'permalinks' => [
+        // Taxonomy used by the {category} token, and the slug used when an entry has no category.
+        'category_taxonomy' => env('VERSO_PERMALINKS_CATEGORY_TAXONOMY', 'category'),
+        'uncategorized' => env('VERSO_PERMALINKS_UNCATEGORIZED', 'uncategorized'),
+
+        // How many older structures per type are kept to redirect old links.
+        'previous_kept' => (int) env('VERSO_PERMALINKS_PREVIOUS_KEPT', 10),
+
+        // Longest URL structure or base allowed, in characters.
+        'max_length' => (int) env('VERSO_PERMALINKS_MAX_LENGTH', 120),
+
+        // First path parts that no structure or base may use, because Verso or Laravel serve them.
+        'reserved_paths' => ['admin', 'api', 'search', 'feed', 'img', 'login', 'logout', 'register', 'install', 'storage', 'build', 'up', 'sitemap.xml', 'robots.txt', '_verso', 'dashboard', 'settings', 'password', 'email', 'user'],
+
+        // Presets offered in the admin. {slug} holds the whole path for hierarchical types like pages.
+        'presets' => [
+            'plain' => '/{slug}',
+            'blog' => '/blog/{slug}',
+            'month' => '/{year}/{month}/{slug}',
+            'day' => '/{year}/{month}/{day}/{slug}',
+            'category' => '/{category}/{slug}',
+            'numeric' => '/archives/{id}',
+        ],
+    ],
+
     'sitemap' => [
         // Seconds to keep a generated sitemap in the cache.
         'cache_ttl' => (int) env('VERSO_SITEMAP_CACHE_TTL', 86400),

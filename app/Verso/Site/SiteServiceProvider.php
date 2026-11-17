@@ -26,6 +26,8 @@ use App\Verso\Site\Menus\MenuCache;
 use App\Verso\Site\Menus\MenuLocations;
 use App\Verso\Site\Models\Menu as MenuModel;
 use App\Verso\Site\Models\MenuItem;
+use App\Verso\Site\Permalinks\Permalinks;
+use App\Verso\Site\Permalinks\PermalinkSettings;
 use App\Verso\Site\Sitemap\SitemapBuilder;
 use App\Verso\Site\Sitemap\SitemapCache;
 use App\Verso\Site\View\Components\Menu;
@@ -42,6 +44,14 @@ class SiteServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->scoped(Permalinks::class, fn (Application $app): Permalinks => new Permalinks(
+            settings: $app->make(PermalinkSettings::class),
+            types: $app->make(ContentTypeRegistry::class),
+            taxonomies: $app->make(TaxonomyRegistry::class),
+            time: $app->make(SiteTime::class),
+            categoryTaxonomy: (string) config('verso.permalinks.category_taxonomy'),
+            uncategorized: (string) config('verso.permalinks.uncategorized'),
+        ));
         $this->app->singleton(MenuLocations::class, fn (): MenuLocations => new MenuLocations(
             array_map(strval(...), (array) config('verso.menus.locations')),
         ));

@@ -5,6 +5,7 @@ namespace App\Verso\Content\Models;
 use App\Verso\Content\Policies\TermPolicy;
 use App\Verso\Content\Taxonomy;
 use App\Verso\Content\TaxonomyRegistry;
+use App\Verso\Site\Permalinks\Permalinks;
 use Database\Factories\TermFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -72,10 +73,10 @@ class Term extends Model
         return app(TaxonomyRegistry::class)->get($this->taxonomy);
     }
 
-    // The public path, like "/category/travel".
+    // The public path from the permalink settings, like "/category/travel".
     public function path(): string
     {
-        return $this->taxonomyDefinition()->pathFor($this->slug);
+        return app(Permalinks::class)->termPath($this);
     }
 
     public function url(): string

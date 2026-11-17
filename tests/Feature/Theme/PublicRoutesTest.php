@@ -355,7 +355,7 @@ describe('not found and routing', function () {
     });
 
     it('adds the shared middleware to every public route', function () {
-        foreach (['home', 'theme.archive.post', 'theme.entry.post', 'theme.term.category', 'theme.term.tag', 'theme.search', 'theme.feed', 'theme.page'] as $name) {
+        foreach (['home', 'theme.search', 'theme.feed', 'theme.page'] as $name) {
             expect(Route::getRoutes()->getByName($name)->gatherMiddleware())
                 ->toContain('verso.redirects', 'verso.theme', 'verso.cache');
         }

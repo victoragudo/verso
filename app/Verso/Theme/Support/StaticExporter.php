@@ -6,6 +6,7 @@ use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
 use App\Verso\Content\TaxonomyRegistry;
+use App\Verso\Site\Permalinks\Permalinks;
 use App\Verso\Theme\ThemeManager;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Database\Eloquent\Builder;
@@ -62,8 +63,10 @@ class StaticExporter
         $paths = ['/' => $this->pageCount(Entry::query()->ofType((string) config('verso.themes.home_content_type')))];
 
         foreach ($this->types->all() as $type) {
-            if ($type->hasArchive && trim($type->routeBase, '/') !== '') {
-                $paths['/'.trim($type->routeBase, '/')] = $this->pageCount(Entry::query()->ofType($type->name));
+            $archive = app(Permalinks::class)->archivePath($type);
+
+            if ($archive !== null) {
+                $paths[$archive] = $this->pageCount(Entry::query()->ofType($type->name));
             }
         }
 

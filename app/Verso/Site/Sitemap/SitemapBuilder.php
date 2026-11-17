@@ -10,6 +10,7 @@ use App\Verso\Content\Taxonomy;
 use App\Verso\Content\TaxonomyRegistry;
 use App\Verso\Core\Support\SiteTime;
 use App\Verso\Plugins\Filters\SitemapEntriesFilter;
+use App\Verso\Site\Permalinks\Permalinks;
 use App\Verso\Site\Seo\EntrySeo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -116,7 +117,7 @@ class SitemapBuilder
         $taxonomies = [];
 
         foreach ($this->taxonomies?->all() ?? [] as $taxonomy) {
-            if (trim($taxonomy->routeBase, '/') !== '' && ! in_array($taxonomy->name, $this->excludedTaxonomies, true)) {
+            if (app(Permalinks::class)->taxonomyBase($taxonomy) !== '' && ! in_array($taxonomy->name, $this->excludedTaxonomies, true)) {
                 $taxonomies[$taxonomy->name] = $taxonomy;
             }
         }

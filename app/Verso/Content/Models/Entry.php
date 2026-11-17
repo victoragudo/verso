@@ -9,6 +9,7 @@ use App\Verso\Content\Enums\EntryStatus;
 use App\Verso\Content\Policies\EntryPolicy;
 use App\Verso\Core\Database\JsonArray;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Site\Permalinks\Permalinks;
 use Carbon\CarbonInterface;
 use Database\Factories\EntryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -276,14 +277,10 @@ class Entry extends Model
         return implode('/', $slugs);
     }
 
-    // The public path, like "/blog/my-post". The front page is "/".
+    // The public path from the permalink settings, like "/blog/my-post". The front page is "/".
     public function path(): string
     {
-        if ($this->isFrontPage()) {
-            return '/';
-        }
-
-        return $this->contentType()->pathFor($this->slugPath());
+        return app(Permalinks::class)->entryPath($this);
     }
 
     public function url(): string

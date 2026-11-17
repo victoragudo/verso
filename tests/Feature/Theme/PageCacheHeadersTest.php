@@ -36,7 +36,7 @@ it('serves a hit before the session starts, without cookies', function () {
 });
 
 it('puts the early middleware before the web group on public routes', function () {
-    $middleware = Route::getRoutes()->getByName('theme.entry.post')->gatherMiddleware();
+    $middleware = Route::getRoutes()->getByName('theme.page')->gatherMiddleware();
 
     expect($middleware[0])->toBe('verso.cache.early')
         ->and(array_search('web', $middleware, true))->toBe(1)

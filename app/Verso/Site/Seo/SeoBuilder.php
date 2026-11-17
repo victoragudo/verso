@@ -6,6 +6,7 @@ use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Core\Support\SiteTime;
 use App\Verso\Plugins\Filters\SeoMetaFilter;
+use App\Verso\Site\Permalinks\Permalinks;
 use Illuminate\Support\Str;
 
 // Builds the SEO data (meta, Open Graph, Twitter and JSON-LD) of a page.
@@ -115,8 +116,10 @@ class SeoBuilder
         $crumbs = [['name' => $this->siteName(), 'url' => $this->siteUrl().'/']];
         $type = $entry->contentType();
 
-        if ($type->hasArchive && trim($type->routeBase, '/') !== '') {
-            $crumbs[] = ['name' => $type->pluralLabel, 'url' => url('/'.trim($type->routeBase, '/'))];
+        $archive = app(Permalinks::class)->archiveUrl($type->name);
+
+        if ($archive !== null) {
+            $crumbs[] = ['name' => $type->pluralLabel, 'url' => $archive];
         }
 
         foreach ($entry->ancestors() as $ancestor) {
