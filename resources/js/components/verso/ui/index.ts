@@ -1,4 +1,6 @@
 export { DataTable } from './data-table';
+export { DatePicker, DateTimePicker } from './date-time-picker';
+export type { DatePickerProps, DateTimePickerProps } from './date-time-picker';
 export type { DataTableColumn } from './data-table';
 export { EmptyState } from './empty-state';
 export { FilterTabs } from './filter-tabs';
