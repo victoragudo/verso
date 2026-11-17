@@ -215,7 +215,7 @@ class CompatibilityCheck
         foreach ($scan->classes as $class => $place) {
             $existing = $this->classFile($class);
 
-            if ($existing === null || $this->isInside($existing, $path) || ($same !== null && $this->isInside($existing, $same->path))) {
+            if ($existing === null || ! is_file($existing) || $this->isInside($existing, $path) || ($same !== null && $this->isInside($existing, $same->path))) {
                 continue;
             }
 
@@ -307,6 +307,7 @@ class CompatibilityCheck
     }
 
     // File that declares an existing class, or null when no such class is loaded or can be autoloaded.
+    // A class loaded from a file that is gone (a removed plugin) does not count as a clash.
     protected function classFile(string $class): ?string
     {
         try {
