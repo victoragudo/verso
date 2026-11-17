@@ -148,6 +148,16 @@ Upload a theme zip (already possible), then run a verification step with the sam
 Run after phase 4 is merged. For each pattern, search and retrieve the guide with `npx -y modern-web-guidance@latest` and apply it:
 popover and dialog (the hand-written Popover could use the native popover API and anchor positioning, with the guide fallback), date and time picker, searchable select (customizable select), dark mode (color-scheme, light-dark()), data tables, forms and validation, view transitions and entry/exit animations in the default theme, image loading and Core Web Vitals (LCP, CLS, INP), HTML sanitization, accessibility. Then run legacy-scan on resources, themes and plugins.
 
+### Permalinks, sitemap and SEO settings in the admin
+
+A "Permalinks and SEO" settings page:
+
+1. Post URL structure presets like WordPress plus a custom pattern with tokens: /blog/{slug} (current), /{slug}, /{year}/{month}/{slug}, /{year}/{month}/{day}/{slug}, /{category}/{slug}, /archives/{id}, custom such as /articles/{year}/{slug}. Per content type bases (also for plugin types like products), category and tag bases, optional trailing slash, lowercase enforcement, live preview of an example URL, validation against reserved slugs and route clashes.
+2. Changing the structure keeps old links working: automatic 301 redirects (or a pattern based fallback resolver) from the previous structure, and the page cache, sitemap and menus are refreshed.
+3. Sitemap settings: on or off, which content types and taxonomies to include, exclude single entries (also from the entry SEO panel), include images, entries per sitemap file, last modified source; a link to view the sitemap and its status.
+4. Search engine settings: "discourage search engines" switch (noindex site wide plus robots.txt), robots.txt editor with a safe default and validation, title format and separator, default meta description, default share image, organization or person for schema.org, verification meta tags (Google, Bing), optional IndexNow key and automatic pings to IndexNow on publish.
+5. Tests for every URL pattern (routing and url() generation both ways), redirects from old structures, clashes, sitemap options and robots output.
+
 ### Verso core updates from the admin
 
 1. Current version from a single source (config/verso.php version, matching git tags).
