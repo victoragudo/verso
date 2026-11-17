@@ -12,7 +12,8 @@ import { VersoIcon } from '@/components/verso/icons';
 import { cn } from '@/lib/utils';
 import { edit as profile } from '@/routes/profile';
 import type { VersoNavItem } from '@/types';
-import { groupNavItems } from './nav-groups';
+import { groupNavItems, navPath } from './nav-groups';
+import type { NavNode } from './nav-groups';
 
 type Props = {
     open: boolean;
@@ -20,10 +21,13 @@ type Props = {
     onCloseAutoFocus?: (event: Event) => void;
 };
 
-type Command = {
+export type Command = {
     key: string;
     label: string;
     section: string;
+    // Labels from the section down to the item, like ["Tools", "Shop", "Orders"].
+    path: string[];
+    keywords: string[];
     href: string;
     icon: string;
 };
@@ -33,21 +37,92 @@ const extraCommands: Command[] = [
         key: 'account.profile',
         label: 'Your profile',
         section: 'Account',
+        path: ['Account', 'Your profile'],
+        keywords: ['account', 'password', 'profile', 'perfil', 'cuenta'],
         href: profile().url,
         icon: 'users',
     },
 ];
 
-function toCommands(items: VersoNavItem[]): Command[] {
-    return groupNavItems(items).flatMap((section) =>
-        section.items.map((item) => ({
-            key: item.key,
-            label: item.label,
-            section: section.label ?? 'General',
-            href: item.href,
-            icon: item.icon,
-        })),
-    );
+// Every nav item and child, with the path that leads to it. Only items the server sent are here,
+// so hidden items never show up in the search.
+export function toCommands(items: VersoNavItem[]): Command[] {
+    return groupNavItems(items).flatMap((section) => {
+        const walk = (nodes: NavNode[]): Command[] =>
+            nodes.flatMap((node) => [
+                {
+                    key: node.key,
+                    label: node.label,
+                    section: section.label ?? 'General',
+                    path: navPath(items, node.key),
+                    keywords: node.keywords ?? [],
+                    href: node.href,
+                    icon: node.icon,
+                },
+                ...walk(node.children),
+            ]);
+
+        return walk(section.items);
+    });
+}
+
+// Lowercase text without accents, so "pedidos" also finds "Pedidos" and "categorias" finds "categorías".
+export function normalize(text: string): string {
+    return text
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+}
+
+// How well a command matches the search. 0 means no match. The label counts most, then keywords, then the path.
+export function matchScore(command: Command, query: string): number {
+    const words = normalize(query).split(/\s+/).filter(Boolean);
+
+    if (words.length === 0) {
+        return 1;
+    }
+
+    const label = normalize(command.label);
+    const keywords = command.keywords.map(normalize);
+    const path = normalize(command.path.join(' '));
+    let score = 0;
+
+    for (const word of words) {
+        if (label.startsWith(word)) {
+            score += 4;
+        } else if (label.includes(word)) {
+            score += 3;
+        } else if (keywords.some((keyword) => keyword.startsWith(word))) {
+            score += 2;
+        } else if (
+            keywords.some((keyword) => keyword.includes(word)) ||
+            path.includes(word)
+        ) {
+            score += 1;
+        } else {
+            return 0;
+        }
+    }
+
+    return score;
+}
+
+// The commands that match, best first. Ties keep the sidebar order.
+export function searchCommands(commands: Command[], query: string): Command[] {
+    if (normalize(query) === '') {
+        return commands;
+    }
+
+    return commands
+        .map((command, index) => ({
+            command,
+            index,
+            score: matchScore(command, query),
+        }))
+        .filter((result) => result.score > 0)
+        .sort((a, b) => b.score - a.score || a.index - b.index)
+        .map((result) => result.command);
 }
 
 // Opens the command menu with Cmd+K or Ctrl+K from anywhere in the admin.
@@ -81,19 +156,11 @@ export function CommandMenu({ open, onOpenChange, onCloseAutoFocus }: Props) {
         [versoNav],
     );
 
-    const results = useMemo(() => {
-        const needle = query.trim().toLowerCase();
-
-        if (needle === '') {
-            return commands;
-        }
-
-        return commands.filter((command) =>
-            `${command.label} ${command.section}`
-                .toLowerCase()
-                .includes(needle),
-        );
-    }, [commands, query]);
+    const results = useMemo(
+        () => searchCommands(commands, query),
+        [commands, query],
+    );
+    const searching = normalize(query) !== '';
 
     const changeOpen = (next: boolean) => {
         if (!next) {
@@ -162,7 +229,7 @@ export function CommandMenu({ open, onOpenChange, onCloseAutoFocus }: Props) {
                             setActiveIndex(0);
                         }}
                         onKeyDown={onKeyDown}
-                        placeholder="Search pages"
+                        placeholder="Search pages and settings"
                         role="combobox"
                         aria-expanded="true"
                         aria-controls="verso-command-list"
@@ -190,8 +257,10 @@ export function CommandMenu({ open, onOpenChange, onCloseAutoFocus }: Props) {
                     )}
                     {results.map((command, index) => {
                         const showSection =
-                            index === 0 ||
-                            results[index - 1].section !== command.section;
+                            !searching &&
+                            (index === 0 ||
+                                results[index - 1].section !== command.section);
+                        const trail = command.path.slice(0, -1);
                         const isActive = index === activeIndex;
 
                         return (
@@ -224,8 +293,18 @@ export function CommandMenu({ open, onOpenChange, onCloseAutoFocus }: Props) {
                                                 : 'text-muted-foreground'
                                         }
                                     />
-                                    <span className="flex-1 truncate">
-                                        {command.label}
+                                    <span className="flex min-w-0 flex-1 items-baseline gap-2">
+                                        <span
+                                            data-command-label
+                                            className="truncate"
+                                        >
+                                            {command.label}
+                                        </span>
+                                        {trail.length > 0 && (
+                                            <span className="truncate text-[0.85em] text-muted-foreground">
+                                                {trail.join(' › ')}
+                                            </span>
+                                        )}
                                     </span>
                                     {isActive && (
                                         <CornerDownLeft className="size-3.5 text-muted-foreground" />

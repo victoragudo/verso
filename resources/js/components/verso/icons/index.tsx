@@ -12,6 +12,7 @@ import { FieldsIcon } from './fields';
 import { MenusIcon } from './menus';
 import { SeoIcon } from './seo';
 import { SearchIcon } from './search';
+import { CodeIcon } from './code';
 import { RedirectsIcon } from './redirects';
 import { ThemesIcon } from './themes';
 import { PluginsIcon } from './plugins';
@@ -53,6 +54,7 @@ export { CommentsIcon } from './comments';
 export { MenusIcon } from './menus';
 export { SeoIcon } from './seo';
 export { SearchIcon } from './search';
+export { CodeIcon } from './code';
 export { RedirectsIcon } from './redirects';
 export { ThemesIcon } from './themes';
 export { PluginsIcon } from './plugins';
@@ -96,6 +98,7 @@ export const versoIcons = {
     menus: MenusIcon,
     seo: SeoIcon,
     search: SearchIcon,
+    code: CodeIcon,
     redirects: RedirectsIcon,
     themes: ThemesIcon,
     plugins: PluginsIcon,

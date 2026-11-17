@@ -1,3 +1,4 @@
+import { DashboardTabs } from '@/components/verso/dashboard/dashboard-tabs';
 import { Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
@@ -63,6 +64,8 @@ export default function AnalyticsPage({
                 title="Analytics"
                 description="Visitors and page views, counted without cookies or personal data."
             />
+
+            <DashboardTabs />
 
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <FilterTabs

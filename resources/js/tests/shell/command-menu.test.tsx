@@ -9,6 +9,10 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     CommandMenu,
+    matchScore,
+    normalize,
+    searchCommands,
+    toCommands,
     useCommandShortcut,
 } from '@/components/verso/shell/command-menu';
 import type { VersoNavItem } from '@/types';
@@ -29,7 +33,7 @@ const nav: VersoNavItem[] = [
         label: 'Dashboard',
         href: '/admin',
         icon: 'dashboard',
-        group: 'main',
+        group: 'dashboard',
     },
     {
         key: 'entries.post',
@@ -57,7 +61,7 @@ const nav: VersoNavItem[] = [
         label: 'Menus',
         href: '/admin/menus',
         icon: 'menus',
-        group: 'site',
+        group: 'design',
     },
     {
         key: 'settings.general',
@@ -77,7 +81,12 @@ function renderMenu() {
 }
 
 const optionLabels = () =>
-    screen.queryAllByRole('option').map((option) => option.textContent);
+    screen
+        .queryAllByRole('option')
+        .map(
+            (option) =>
+                option.querySelector('[data-command-label]')?.textContent,
+        );
 
 beforeEach(() => setPageProps({ versoNav: nav }));
 
@@ -101,7 +110,7 @@ describe('CommandMenu', () => {
     it('shows a section label above each group', () => {
         renderMenu();
 
-        ['General', 'Content', 'Site', 'Settings', 'Account'].forEach(
+        ['General', 'Content', 'Design', 'Settings', 'Account'].forEach(
             (label) => {
                 expect(
                     screen.getAllByText(label, { selector: 'p' }),
@@ -222,7 +231,7 @@ describe('CommandMenu', () => {
     it('opens a result on click', async () => {
         renderMenu();
 
-        await userEvent.click(screen.getByRole('option', { name: 'Menus' }));
+        await userEvent.click(screen.getByRole('option', { name: /^Menus/ }));
 
         expect(router.visit).toHaveBeenCalledWith('/admin/menus');
     });
@@ -231,7 +240,7 @@ describe('CommandMenu', () => {
         renderMenu();
 
         await userEvent.click(
-            screen.getByRole('option', { name: 'Your profile' }),
+            screen.getByRole('option', { name: /^Your profile/ }),
         );
 
         expect(router.visit).toHaveBeenCalledWith('/settings/profile');
@@ -261,6 +270,168 @@ describe('CommandMenu', () => {
         renderMenu();
 
         expect(optionLabels()).toEqual(['Your profile']);
+    });
+});
+
+describe('CommandMenu search with children and keywords', () => {
+    const shopNav: VersoNavItem[] = [
+        ...nav,
+        {
+            key: 'plugin.shop',
+            label: 'Shop',
+            href: '/admin/shop/orders',
+            icon: 'shop',
+            group: 'tools',
+            parent: null,
+            keywords: ['store', 'tienda'],
+        },
+        {
+            key: 'shop.orders',
+            label: 'Orders',
+            href: '/admin/shop/orders',
+            icon: 'orders',
+            group: 'tools',
+            parent: 'plugin.shop',
+            keywords: ['sales', 'purchases', 'pedidos', 'ventas'],
+        },
+        {
+            key: 'shop.products',
+            label: 'Products',
+            href: '/admin/shop/products',
+            icon: 'product',
+            group: 'tools',
+            parent: 'plugin.shop',
+            keywords: ['inventory', 'stock', 'productos'],
+        },
+        {
+            key: 'terms.category',
+            label: 'Categories',
+            href: '/admin/terms/category',
+            icon: 'categories',
+            group: 'content',
+            parent: 'entries.post',
+            keywords: ['categorías'],
+        },
+    ];
+
+    beforeEach(() => setPageProps({ versoNav: shopNav }));
+
+    it.each(['orders', 'pedidos', 'sales', 'PEDIDOS', 'ventas'])(
+        'finds Orders with “%s”',
+        async (query) => {
+            const { input } = renderMenu();
+
+            await userEvent.type(input, query);
+
+            expect(optionLabels()[0]).toBe('Orders');
+        },
+    );
+
+    it('shows the group path of each result', async () => {
+        const { input } = renderMenu();
+
+        await userEvent.type(input, 'pedidos');
+
+        expect(
+            screen.getByRole('option', { name: /Orders/ }),
+        ).toHaveTextContent('OrdersTools › Shop');
+    });
+
+    it('finds children of core items too, without accents', async () => {
+        const { input } = renderMenu();
+
+        await userEvent.type(input, 'categorias');
+
+        expect(optionLabels()).toEqual(['Categories']);
+        expect(
+            screen.getByRole('option', { name: /Categories/ }),
+        ).toHaveTextContent('Content › Posts');
+    });
+
+    it('puts label matches before keyword matches', async () => {
+        const { input } = renderMenu();
+
+        await userEvent.type(input, 'sto');
+
+        expect(optionLabels()).toEqual(['Shop', 'Products']);
+    });
+
+    it('needs every word to match', async () => {
+        const { input } = renderMenu();
+
+        await userEvent.type(input, 'shop stock');
+
+        expect(optionLabels()).toEqual(['Products']);
+    });
+
+    it('never lists items the server did not send', async () => {
+        setPageProps({
+            versoNav: shopNav.filter((entry) => entry.key !== 'shop.orders'),
+        });
+        const { input } = renderMenu();
+
+        await userEvent.type(input, 'pedidos');
+
+        expect(optionLabels()).toEqual([]);
+    });
+});
+
+describe('search helpers', () => {
+    it('removes accents and case', () => {
+        expect(normalize('  Categorías ')).toBe('categorias');
+    });
+
+    it('scores labels above keywords and paths', () => {
+        const command = {
+            key: 'shop.orders',
+            label: 'Orders',
+            section: 'Tools',
+            path: ['Tools', 'Shop', 'Orders'],
+            keywords: ['sales'],
+            href: '/admin/shop/orders',
+            icon: 'orders',
+        };
+
+        expect(matchScore(command, 'ord')).toBeGreaterThan(
+            matchScore(command, 'sal'),
+        );
+        expect(matchScore(command, 'sal')).toBeGreaterThan(
+            matchScore(command, 'tools'),
+        );
+        expect(matchScore(command, 'invoices')).toBe(0);
+    });
+
+    it('turns nested items into commands with their path', () => {
+        const commands = toCommands([
+            {
+                key: 'system',
+                label: 'System',
+                href: '/admin/system/settings',
+                icon: 'customize',
+                group: 'administration',
+            },
+            {
+                key: 'server-health',
+                label: 'Server health',
+                href: '/admin/system/health',
+                icon: 'shield',
+                group: 'administration',
+                parent: 'system',
+            },
+        ]);
+
+        expect(commands.map((command) => command.path)).toEqual([
+            ['Administration', 'System'],
+            ['Administration', 'System', 'Server health'],
+        ]);
+    });
+
+    it('keeps the sidebar order for equal scores', () => {
+        const commands = toCommands(nav);
+
+        expect(
+            searchCommands(commands, 'content').map((command) => command.label),
+        ).toEqual(['Posts', 'Pages', 'Media']);
     });
 });
 

@@ -324,3 +324,21 @@
         animation-name: auth-rise-in;
     }
 }
+
+/* A sidebar item that was just added, like a plugin page. The ring stays, so the cue does not depend on motion. */
+.nav-highlight {
+    box-shadow: inset 0 0 0 2px var(--brand);
+    background-color: var(--brand-soft);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .nav-highlight {
+        animation: nav-highlight-pulse 1.2s ease-in-out 3;
+    }
+}
+
+@keyframes nav-highlight-pulse {
+    50% {
+        box-shadow: inset 0 0 0 2px transparent;
+    }
+}

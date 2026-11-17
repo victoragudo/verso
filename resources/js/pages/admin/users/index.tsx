@@ -229,12 +229,16 @@ export default function UsersIndex({
                 }
             />
 
-            {invitations.length > 0 && (
+            {/* Users > Invitations in the sidebar links here. */}
+            <div id="invitations" className="mt-6 scroll-mt-20">
                 <SectionCard
                     title="Pending invitations"
-                    description="These people have not chosen a password yet."
+                    description={
+                        invitations.length > 0
+                            ? 'These people have not chosen a password yet.'
+                            : 'Nobody is waiting to accept an invitation.'
+                    }
                     icon="users"
-                    className="mt-6"
                     contentClassName="p-0"
                 >
                     <ul className="divide-y">
@@ -272,7 +276,7 @@ export default function UsersIndex({
                         ))}
                     </ul>
                 </SectionCard>
-            )}
+            </div>
 
             <div className="mt-4">
                 <Pagination page={users} />

@@ -1,3 +1,4 @@
+import { DashboardTabs } from '@/components/verso/dashboard/dashboard-tabs';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Slot, useSlotItems } from '@/components/verso/slots';
 import {
@@ -32,6 +33,8 @@ export default function Dashboard({ stats, panels, notices = [] }: Props) {
                 title={firstName ? `Welcome back, ${firstName}` : 'Dashboard'}
                 description={`Here is what is going on at ${siteName}.`}
             />
+
+            <DashboardTabs />
 
             {notices.length > 0 && (
                 <div className="mb-6 grid gap-3">

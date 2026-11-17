@@ -14,6 +14,8 @@ const defaultProps: PageProps = {
 };
 
 let pageProps: PageProps = { ...defaultProps };
+let pageUrl = '/admin';
+let pageFlash: Record<string, unknown> = {};
 
 // Changes the props that usePage() returns in the next render.
 export function setPageProps(props: PageProps): void {
@@ -22,6 +24,18 @@ export function setPageProps(props: PageProps): void {
 
 export function resetPageProps(): void {
     pageProps = { ...defaultProps };
+    pageUrl = '/admin';
+    pageFlash = {};
+}
+
+// Changes the URL that usePage() returns, like "/admin/shop/orders".
+export function setPageUrl(url: string): void {
+    pageUrl = url;
+}
+
+// Changes the flash data that usePage() returns.
+export function setPageFlash(flash: Record<string, unknown>): void {
+    pageFlash = flash;
 }
 
 type RouterListener = (event: CustomEvent) => unknown;
@@ -92,7 +106,12 @@ export function Link({
 }
 
 export function usePage() {
-    return { props: pageProps, url: '/admin', component: 'admin/dashboard' };
+    return {
+        props: pageProps,
+        url: pageUrl,
+        component: 'admin/dashboard',
+        flash: pageFlash,
+    };
 }
 
 export function Head({ title }: { title?: string }) {
