@@ -1,4 +1,4 @@
-import { Head, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Mail, Search, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
@@ -27,16 +27,22 @@ import type {
 import { AddUserDialog } from '@/components/verso/users/add-user-dialog';
 import { DeleteUserDialog } from '@/components/verso/users/delete-user-dialog';
 import { RoleSelect } from '@/components/verso/users/role-select';
+import { VersoIcon } from '@/components/verso/icons';
+import { useCan } from '@/hooks/use-can';
 import { useInitials } from '@/hooks/use-initials';
+import { index as rolesIndex } from '@/routes/admin/roles';
 import { index, role as updateRole } from '@/routes/admin/users';
+import { edit as editAccess } from '@/routes/admin/users/access';
 import { resend as resendInvitation } from '@/routes/admin/users/invitation';
 import type { AdminUser, Paginated, RoleOption, UserRole } from '@/types';
 
 type Props = {
     users: Paginated<AdminUser>;
     invitations: AdminUser[];
-    filters: { role: UserRole | null; search: string };
-    counts: Partial<Record<'all' | UserRole, number>>;
+    filters: { role: string | null; search: string };
+    counts: Record<string, number>;
+    roleTabs: { value: string; label: string }[];
+    can: { create: boolean };
     roles: RoleOption[];
     listView: ListViewState;
     reassignOptions: { id: number; name: string }[];
@@ -48,11 +54,14 @@ export default function UsersIndex({
     invitations,
     filters,
     counts,
+    roleTabs,
+    can,
     roles,
     reassignOptions,
     listView,
 }: Props) {
     const view = useListView(listView);
+    const canDo = useCan();
     const { errors } = usePage().props as { errors: Record<string, string> };
     const [search, setSearch] = useState(filters.search);
     const [adding, setAdding] = useState<'create' | 'invite' | null>(null);
@@ -60,7 +69,7 @@ export default function UsersIndex({
 
     const tabs = [
         { key: 'all' as const, label: 'All' },
-        ...roles.map((role) => ({ key: role.value, label: role.label })),
+        ...roleTabs.map((tab) => ({ key: tab.value, label: tab.label })),
     ].map((tab) => ({
         key: tab.key,
         label: tab.label,
@@ -97,6 +106,11 @@ export default function UsersIndex({
 
     const rowActions = (user: AdminUser): RowAction[] => [
         {
+            label: 'Manage access',
+            href: editAccess.url(user.id),
+            hidden: !user.can.promote,
+        },
+        {
             label: 'Resend invitation',
             onSelect: () => resend(user),
             hidden: !user.invited,
@@ -105,18 +119,35 @@ export default function UsersIndex({
             label: 'Delete user',
             onSelect: () => setDeleting(user),
             destructive: true,
-            hidden: user.is_self,
+            hidden: user.is_self || !user.can.delete,
         },
     ];
 
+    // The role picker when this user may be promoted, else the role name. Extra roles follow as badges.
     const roleCell = (user: AdminUser) => (
-        <div className="w-40">
-            <RoleSelect
-                id={`role-${user.id}`}
-                roles={roles}
-                value={user.role}
-                onChange={(value) => changeRole(user, value)}
-            />
+        <div className="flex flex-wrap items-center gap-1.5">
+            {user.can.promote ? (
+                <div className="w-40">
+                    <RoleSelect
+                        id={`role-${user.id}`}
+                        roles={roles}
+                        value={user.role}
+                        onChange={(value) => changeRole(user, value)}
+                    />
+                </div>
+            ) : (
+                <StatusBadge tone="neutral">{user.role_label}</StatusBadge>
+            )}
+            {user.roles
+                .filter((extra) => extra.slug !== user.role)
+                .map((extra) => (
+                    <span
+                        key={extra.slug}
+                        className="rounded-md border px-1.5 py-0.5 text-xs whitespace-nowrap text-muted-foreground"
+                    >
+                        {extra.name}
+                    </span>
+                ))}
         </div>
     );
 
@@ -208,17 +239,29 @@ export default function UsersIndex({
                 description="People who can sign in to this site."
                 actions={
                     <>
-                        <Button
-                            variant="outline"
-                            onClick={() => setAdding('create')}
-                        >
-                            <UserPlus />
-                            Add user
-                        </Button>
-                        <Button onClick={() => setAdding('invite')}>
-                            <Mail />
-                            Invite
-                        </Button>
+                        {canDo('manage_roles') && (
+                            <Button variant="outline" asChild>
+                                <Link href={rolesIndex.url()}>
+                                    <VersoIcon name="shield" size={16} />
+                                    Roles
+                                </Link>
+                            </Button>
+                        )}
+                        {can.create && (
+                            <>
+                                <Button
+                                    variant="outline"
+                                    onClick={() => setAdding('create')}
+                                >
+                                    <UserPlus />
+                                    Add user
+                                </Button>
+                                <Button onClick={() => setAdding('invite')}>
+                                    <Mail />
+                                    Invite
+                                </Button>
+                            </>
+                        )}
                     </>
                 }
             />
@@ -282,7 +325,8 @@ export default function UsersIndex({
                                 : 'No active users here yet.'
                         }
                         action={
-                            !filters.search && (
+                            !filters.search &&
+                            can.create && (
                                 <Button
                                     variant="outline"
                                     onClick={() => setAdding('invite')}
