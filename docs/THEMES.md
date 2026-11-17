@@ -226,7 +226,11 @@ Files in `assets/` with an allowed extension (`verso.themes.assets.extensions`: 
 
 ## Blog helpers
 
-`App\Verso\Theme\Support\BlogQueries` gives the previous and next posts in one query (`neighbours()`), related posts by a taxonomy (`related()`) and terms with their number of published entries (`popularTerms()`). `TableOfContents::from($content)` adds ids to h2 headings and lists them (`verso.themes.toc_min_headings`), and `SearchHighlighter` escapes a text and marks the search words. Users have a `bio` and an `avatar` (media) for author boxes.
+`App\Verso\Theme\Support\BlogQueries` gives the previous and next posts in one query (`neighbours()`), related posts by a taxonomy (`related()`) and terms with their number of published entries (`popularTerms()`). `TableOfContents::from($content)` adds ids to h2 headings and lists them (`verso.themes.toc_min_headings`), and `SearchHighlighter` escapes a text and marks the search words. Users have a `bio`, an `avatar` (media) and `social_links`, edited on Account settings, Profile, "Public profile". `$user->socialProfiles()` gives the links with the network name and `$user->authorUrl()` the author page.
+
+## Author page
+
+`/author/{slug}` (base `verso.users.profile.author_base`, env `VERSO_AUTHOR_BASE`) lists the published posts of one person. People without published posts get a 404, so the user list stays private. Views: `author-{slug}`, `author`, then `archive`, with `$author` (a `User`) and `$entries`. The slug is made from the name once and kept when the name changes. Default and Ashgrove ship `author.blade.php`, an author box with social links under posts, and link the author name to the page.
 
 ## Ashgrove
 

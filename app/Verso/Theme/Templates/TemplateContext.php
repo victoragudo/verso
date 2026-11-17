@@ -9,6 +9,7 @@ enum TemplateContext: string
     case FrontPage = 'front-page';
     case Taxonomy = 'taxonomy';
     case Archive = 'archive';
+    case Author = 'author';
     case Home = 'home';
     case Search = 'search';
     case NotFound = '404';

@@ -2,6 +2,7 @@
 
 namespace App\Verso\Theme\Support;
 
+use App\Models\User;
 use App\Verso\Content\ContentType;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
@@ -111,6 +112,16 @@ class ThemeResponse
     public function archive(ContentType $contentType, array $data): Response
     {
         return $this->render($this->hierarchy->forArchive($contentType), ['contentType' => $contentType, ...$data]);
+    }
+
+    /**
+     * The posts of one author, like "/author/clara-moreno".
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function author(User $author, array $data): Response
+    {
+        return $this->render($this->hierarchy->forAuthor($author), ['author' => $author, ...$data]);
     }
 
     /**

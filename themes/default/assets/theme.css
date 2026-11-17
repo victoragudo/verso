@@ -286,6 +286,55 @@ h6 {
     color: var(--muted);
 }
 
+/* Author box under an entry and the author page header. */
+.author-box,
+.author-header.has-avatar {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+}
+
+.author-box > div,
+.author-header > div {
+    min-width: 0;
+}
+
+.author-box {
+    max-width: var(--measure);
+    margin-block-start: 2.5rem;
+    padding: 1.25rem;
+    background: var(--surface);
+    border-radius: var(--radius);
+}
+
+.author-avatar {
+    display: block;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.author-name {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-weight: 600;
+}
+
+.author-bio {
+    margin: 0.4rem 0 0;
+    font-size: 1rem;
+}
+
+.author-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-ui);
+    font-size: 0.875rem;
+}
+
 .entry-list {
     max-width: var(--measure);
     margin: 0;

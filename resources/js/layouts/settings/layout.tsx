@@ -28,7 +28,10 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
             <div className="mb-6">
                 <FilterTabs tabs={tabs} active={active} label="Settings" />
             </div>
-            <div className="grid max-w-3xl gap-6">{children}</div>
+            {/* Cards flow into columns on wide screens; wide cards span the whole row. */}
+            <div className="auto-fit-grid items-start gap-6 [--grid-min:36rem]">
+                {children}
+            </div>
         </>
     );
 }

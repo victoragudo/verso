@@ -9,6 +9,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SectionCard } from "@/components/verso/ui";
+import { PublicProfileCard } from "@/components/verso/users/public-profile-card";
+import type { PublicProfile } from "@/components/verso/users/public-profile-card";
 import { edit } from "@/routes/profile";
 import type { Auth } from "@/types";
 import { send } from "@/routes/verification";
@@ -18,15 +20,17 @@ type PageProps = {
     auth: Auth;
 };
 
-// Account page to change the name and email, or delete the account.
+// Account page to change the name and email, the public profile, or delete the account.
 export default function Profile({
     mustVerifyEmail,
     status,
     canViewAdminBar,
+    publicProfile,
 }: {
     mustVerifyEmail: boolean;
     status?: string;
     canViewAdminBar: boolean;
+    publicProfile?: PublicProfile;
 }) {
     const { auth } = usePage<PageProps>().props;
     const [showAdminBar, setShowAdminBar] = useState(
@@ -164,6 +168,8 @@ export default function Profile({
                     )}
                 </Form>
             </SectionCard>
+
+            {publicProfile && <PublicProfileCard profile={publicProfile} />}
 
             <Slot name="profile-sections" context={{}} />
 

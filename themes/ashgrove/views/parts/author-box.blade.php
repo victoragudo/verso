@@ -1,4 +1,4 @@
-{{-- About the author of a post: photo, name and short bio. --}}
+{{-- About the author of a post: photo, name with a link to their page, short bio and social links. --}}
 @php($author = $entry->author)
 @php($avatar = $author->avatar_media_id ? app(App\Verso\Media\ResponsiveImages::class)->media($author->avatar_media_id) : null)
 <aside class="author-box" aria-labelledby="author-box-name">
@@ -9,9 +9,10 @@
     @endif
     <div>
         <p class="author-label">Written by</p>
-        <p id="author-box-name" class="author-name">{{ $author->name }}</p>
+        <p id="author-box-name" class="author-name"><a href="{{ $author->authorUrl() }}" rel="author">{{ $author->name }}</a></p>
         @if ($author->bio)
             <p class="author-bio">{{ $author->bio }}</p>
         @endif
+        @include('theme::partials.author-links', ['author' => $author])
     </div>
 </aside>

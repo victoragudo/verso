@@ -2,6 +2,7 @@
 
 namespace App\Verso\Theme\Templates;
 
+use App\Models\User;
 use App\Verso\Content\ContentType;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
@@ -54,6 +55,12 @@ class TemplateHierarchy
     public function forArchive(ContentType $type): TemplateCandidates
     {
         return $this->build(TemplateContext::Archive, ["archive-{$type->name}", 'archive'], $type);
+    }
+
+    // author-{slug}, author, archive.
+    public function forAuthor(User $author): TemplateCandidates
+    {
+        return $this->build(TemplateContext::Author, ["author-{$author->slug}", 'author', 'archive'], $author);
     }
 
     // The latest entries on "/" when no front page is chosen.

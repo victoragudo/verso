@@ -50,6 +50,12 @@ class SocialLinksBlock extends SiteBlock
 
     protected function network(string $url): ?string
     {
+        return self::networkOf($url);
+    }
+
+    // The name of a known network from a profile address, like "Instagram". Null for other hosts.
+    public static function networkOf(string $url): ?string
+    {
         $host = preg_replace('/^www\./', '', strtolower((string) parse_url($url, PHP_URL_HOST)));
 
         return self::NETWORKS[$host] ?? null;

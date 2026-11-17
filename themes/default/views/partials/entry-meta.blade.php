@@ -5,6 +5,6 @@
         <time datetime="{{ $siteTime->iso($entry->published_at) }}">{{ $siteTime->format($entry->published_at, 'F j, Y') }}</time>
     @endif
     @if ($entry->author)
-        <span>· by {{ $entry->author->name }}</span>
+        <span>· by <a href="{{ $entry->author->authorUrl() }}" rel="author">{{ $entry->author->name }}</a></span>
     @endif
 </p>

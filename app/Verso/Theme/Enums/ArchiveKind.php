@@ -8,5 +8,6 @@ enum ArchiveKind: string
     case Home = 'home';
     case Archive = 'archive';
     case Taxonomy = 'taxonomy';
+    case Author = 'author';
     case Search = 'search';
 }

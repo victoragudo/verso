@@ -94,6 +94,10 @@ Recommended modes: folders `0755` (one user) or `0775` (shared group with the we
 | `verso.builder.custom_code.css_max` | `VERSO_CUSTOM_CSS_MAX` | 50000 | characters | 1000..1000000 | security |  |
 | `verso.builder.custom_code.js_max` | `VERSO_CUSTOM_JS_MAX` | 50000 | characters | 1000..1000000 | security |  |
 | `verso.users.invitation_expires_hours` | `VERSO_INVITATION_EXPIRES_HOURS` | 72 | hours | 1..2160 | security | Hours an invitation link stays valid. |
+| `verso.users.profile.bio_max` | `VERSO_PROFILE_BIO_MAX` | 1000 | characters | 50..20000 | security | Longest profile bio. |
+| `verso.users.profile.social_links_max` | `VERSO_PROFILE_SOCIAL_LINKS_MAX` | 8 | items | 1..50 | security | Most social links on one profile. |
+| `verso.users.profile.avatar_max_kb` | `VERSO_PROFILE_AVATAR_MAX_KB` | 4096 | KB | 16.. | uploads | Biggest profile photo upload. |
+| `verso.users.profile.author_base` | `VERSO_AUTHOR_BASE` | author | | | (env only) | First part of the author page URL. |
 | `verso.admin.per_page` | `VERSO_ADMIN_PER_PAGE` | 20 | items | 5..200 | performance | Rows per page in admin lists. |
 | `verso.comments.throttle_attempts` | `VERSO_COMMENTS_THROTTLE_ATTEMPTS` | 5 | requests | 1..1000 | security | Comments a visitor can send per window (see throttle_minutes). |
 | `verso.comments.throttle_minutes` | `VERSO_COMMENTS_THROTTLE_MINUTES` | 1 | minutes | 1..1440 | security | Length of the throttle window, in minutes. |
