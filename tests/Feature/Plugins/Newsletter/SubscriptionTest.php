@@ -113,6 +113,35 @@ it('renders the signup block in an entry', function () {
         ->assertSee('name="name"', false);
 });
 
+it('uses an h2 title by default and the level the editor picked', function () {
+    $signup = fn (array $attrs) => ['id' => 'b_signup', 'type' => 'newsletter-signup', 'attrs' => ['title' => 'Letters from the orchard', ...$attrs], 'content' => '', 'children' => []];
+    $entry = Entry::factory()->published()->create(['title' => 'Apple season', 'blocks' => [$signup([])]]);
+    $nested = Entry::factory()->published()->create(['title' => 'Pear season', 'blocks' => [$signup(['headingLevel' => 'h4'])]]);
+    $odd = Entry::factory()->published()->create(['title' => 'Plum season', 'blocks' => [$signup(['headingLevel' => 'h1 onclick=x'])]]);
+
+    $this->get($entry->path())->assertOk()->assertSee('<h2 class="verso-newsletter__title">Letters from the orchard</h2>', false);
+    $this->get($nested->path())->assertOk()->assertSee('<h4 class="verso-newsletter__title">Letters from the orchard</h4>', false);
+    $this->get($odd->path())->assertOk()->assertDontSee('onclick', false);
+});
+
+it('refuses a heading level that is not offered', function () {
+    $this->actingAs(User::factory()->editor()->create())
+        ->post(route('admin.entries.store', 'post'), [
+            'title' => 'Orchard notes',
+            'status' => 'draft',
+            'blocks' => [['id' => 'b_signup', 'type' => 'newsletter-signup', 'attrs' => ['headingLevel' => 'h1'], 'content' => '', 'children' => []]],
+        ])
+        ->assertSessionHasErrors('blocks');
+
+    $this->actingAs(User::factory()->editor()->create())
+        ->post(route('admin.entries.store', 'post'), [
+            'title' => 'Orchard notes',
+            'status' => 'draft',
+            'blocks' => [['id' => 'b_signup', 'type' => 'newsletter-signup', 'attrs' => ['headingLevel' => 'h3'], 'content' => '', 'children' => []]],
+        ])
+        ->assertSessionDoesntHaveErrors();
+});
+
 it('describes the signup block for the editor with the lists', function () {
     weeklyDigest();
 
