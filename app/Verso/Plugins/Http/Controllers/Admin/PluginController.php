@@ -26,10 +26,7 @@ class PluginController extends Controller
                 ...$plugin->toArray(),
                 'removable' => $installer->removalProblem(ExtensionKind::Plugin, $plugin->slug) === null,
             ], $plugins->all()),
-            'capabilities' => array_combine(
-                array_column(Capability::cases(), 'value'),
-                array_map(fn (Capability $capability): string => ucfirst(str_replace('_', ' ', $capability->value)), Capability::cases()),
-            ),
+            'capabilities' => Capability::labels(),
             'versoVersion' => (string) config('verso.version'),
         ]);
     }

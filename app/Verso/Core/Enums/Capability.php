@@ -20,6 +20,31 @@ enum Capability: string
     case ImportContent = 'import_content';
     case UseAi = 'ai.use';
 
+    // A short name for people, like "Manage settings".
+    public function label(): string
+    {
+        return match ($this) {
+            self::UseAi => 'Use the AI assistant',
+            default => ucfirst(str_replace('_', ' ', $this->value)),
+        };
+    }
+
+    /**
+     * Every capability value with its label.
+     *
+     * @return array<string, string>
+     */
+    public static function labels(): array
+    {
+        $labels = [];
+
+        foreach (self::cases() as $capability) {
+            $labels[$capability->value] = $capability->label();
+        }
+
+        return $labels;
+    }
+
     // Find a capability from an ability name, or null when it is not one.
     public static function fromAbility(string $ability): ?self
     {
