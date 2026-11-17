@@ -3,11 +3,14 @@
 namespace Verso\Plugins\Shop\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Verso\Content\Models\Entry;
+use App\Verso\Core\Admin\AdminPreferences;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Media\Models\Media;
 use App\Verso\Shortcodes\ShortcodeRegistry;
 use App\Verso\Shortcodes\Usage\UsageIndex;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,7 +33,7 @@ class ProductController extends Controller
         protected ShopSettings $settings,
     ) {}
 
-    public function index(Request $request): Response
+    public function index(Request $request, #[CurrentUser] User $user): Response
     {
         Gate::authorize(Capability::ManageShop->value);
 
@@ -61,6 +64,7 @@ class ProductController extends Controller
                     'id' => $entry->id,
                     'title' => $entry->title,
                     'status' => $entry->status->value,
+                    'updated_at' => $entry->updated_at?->toIso8601String(),
                     'price' => $product === null ? null : $this->priceText($product, $currency),
                     'sku' => $product?->sku,
                     'stock' => $product?->availableStock(),
@@ -76,6 +80,7 @@ class ProductController extends Controller
             'createUrl' => route('admin.entries.create', ['contentType' => Product::TYPE]),
             'indexUrl' => route('admin.shop.products.index'),
             'currency' => $currency,
+            'listView' => AdminPreferences::of($user)->listViewProps('shop.products'),
         ]);
     }
 

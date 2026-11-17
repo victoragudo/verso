@@ -68,6 +68,16 @@ final class AdminPreferences
     }
 
     /**
+     * The view of one list for the page props, with its key, as the UI expects it.
+     *
+     * @return array{key: string, columns: list<string>|null, density: string|null}
+     */
+    public function listViewProps(string $list): array
+    {
+        return ['key' => $list, ...$this->listView($list)];
+    }
+
+    /**
      * Save the view of one admin list. Null columns go back to the defaults.
      *
      * @param  list<string>|null  $columns

@@ -49,6 +49,19 @@ class ResponsiveImages
         }
     }
 
+    /**
+     * Keeps media that a caller already loaded. Ids without a model are remembered as missing.
+     *
+     * @param  array<int, Media>  $media  media by id
+     * @param  list<int>  $ids
+     */
+    public function remember(array $media, array $ids): void
+    {
+        foreach ($ids as $id) {
+            $this->found[$id] = $media[$id] ?? null;
+        }
+    }
+
     // Forgets loaded media, for long running processes.
     public function forget(): void
     {

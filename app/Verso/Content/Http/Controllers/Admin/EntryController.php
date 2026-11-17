@@ -8,6 +8,7 @@ use App\Verso\Content\Actions\CreateEntry;
 use App\Verso\Content\Actions\RestoreEntry;
 use App\Verso\Content\Actions\TrashEntry;
 use App\Verso\Content\Actions\UpdateEntry;
+use App\Verso\Content\Admin\EntryListColumns;
 use App\Verso\Content\ContentType;
 use App\Verso\Content\Enums\EntryStatus;
 use App\Verso\Content\Http\Presenters\EntryPresenter;
@@ -16,6 +17,8 @@ use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Revision;
 use App\Verso\Content\Models\Term;
 use App\Verso\Content\TaxonomyRegistry;
+use App\Verso\Core\Admin\AdminPreferences;
+use App\Verso\Core\Admin\ListColumn;
 use App\Verso\Core\Database\TextSearch;
 use App\Verso\Editor\Blocks\SectionBlock;
 use App\Verso\Editor\Builder\EditorManifest;
@@ -27,8 +30,10 @@ use App\Verso\Theme\Templates\BlockPatterns;
 use App\Verso\Theme\Templates\PageTemplates;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -40,6 +45,7 @@ class EntryController extends Controller
         protected EntryPresenter $presenter,
         protected TaxonomyRegistry $taxonomies,
         protected PluginBlockRegistry $pluginBlocks,
+        protected EntryListColumns $listColumns,
     ) {}
 
     public function index(Request $request, #[CurrentUser] User $user, ContentType $contentType): Response
@@ -48,8 +54,10 @@ class EntryController extends Controller
 
         $status = EntryStatus::tryFrom((string) $request->query('status'));
         $search = trim((string) $request->query('search'));
+        $counts = $this->statusCounts($contentType);
+        $perPage = (int) config('verso.admin.per_page');
 
-        $entries = Entry::query()
+        $query = Entry::query()
             ->ofType($contentType->name)
             ->with('author:id,name')
             ->when($status === EntryStatus::Trash, fn (Builder $query) => $query->onlyTrashed())
@@ -59,18 +67,42 @@ class EntryController extends Controller
                 $contentType->hierarchical,
                 fn (Builder $query) => $query->orderBy('menu_order')->orderBy('title')->orderBy('id'),
                 fn (Builder $query) => $query->latest('updated_at')->latest('id'),
-            )
-            ->paginate((int) config('verso.admin.per_page'))
-            ->withQueryString()
-            ->through(fn (Entry $entry): array => $this->presenter->row($entry, $user));
+            );
+        $this->listColumns->eagerLoad($query, $contentType);
+
+        // Without a search the status counts already hold the total, so the list needs no extra count query.
+        $entries = $search === ''
+            ? $this->paginateWithTotal($query, $counts[$status->value ?? 'all'] ?? 0, $perPage, $request)
+            : $query->paginate($perPage)->withQueryString();
+
+        $this->listColumns->preload(array_values($entries->items()));
 
         return Inertia::render('admin/content/entries/index', [
             'contentType' => $contentType->toArray(),
-            'entries' => $entries,
+            'entries' => $entries->through(fn (Entry $entry): array => $this->presenter->row($entry, $user)),
             'filters' => ['status' => $status?->value, 'search' => $search],
-            'counts' => $this->statusCounts($contentType),
+            'counts' => $counts,
             'can' => ['create' => $user->can('create', Entry::class)],
+            'columns' => array_map(fn (ListColumn $column): array => $column->toArray(), $this->listColumns->for($contentType)),
+            'listView' => AdminPreferences::of($user)->listViewProps('entries.'.$contentType->name),
         ]);
+    }
+
+    /**
+     * One page of the query with a total that is already known.
+     *
+     * @param  Builder<Entry>  $query
+     * @return LengthAwarePaginator<int, Entry>
+     */
+    protected function paginateWithTotal(Builder $query, int $total, int $perPage, Request $request): LengthAwarePaginator
+    {
+        $page = max(1, (int) $request->query('page', '1'));
+        $items = $total > 0 ? $query->forPage($page, $perPage)->get() : new EloquentCollection;
+
+        return (new LengthAwarePaginator($items, $total, $perPage, $page, [
+            'path' => $request->url(),
+            'pageName' => 'page',
+        ]))->withQueryString();
     }
 
     public function create(#[CurrentUser] User $user, ContentType $contentType): Response
@@ -157,17 +189,21 @@ class EntryController extends Controller
      */
     protected function statusCounts(ContentType $contentType): array
     {
-        $counts = Entry::query()->ofType($contentType->name)
-            ->selectRaw('status, count(*) as aggregate')
+        // One query for every status and the trash.
+        $trashed = 'case when deleted_at is null then 0 else 1 end';
+        $rows = Entry::withTrashed()->ofType($contentType->name)
+            ->selectRaw("status, {$trashed} as trashed, count(*) as aggregate")
             ->groupBy('status')
-            ->pluck('aggregate', 'status');
+            ->groupByRaw($trashed)
+            ->toBase()
+            ->get();
 
         $result = ['all' => 0];
         foreach (EntryStatus::editable() as $status) {
-            $result[$status->value] = (int) ($counts[$status->value] ?? 0);
+            $result[$status->value] = (int) $rows->where('trashed', 0)->where('status', $status->value)->sum('aggregate');
             $result['all'] += $result[$status->value];
         }
-        $result['trash'] = Entry::onlyTrashed()->ofType($contentType->name)->count();
+        $result['trash'] = (int) $rows->where('trashed', 1)->sum('aggregate');
 
         return $result;
     }

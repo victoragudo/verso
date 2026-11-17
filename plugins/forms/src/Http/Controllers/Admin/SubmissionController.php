@@ -2,8 +2,11 @@
 
 namespace Verso\Plugins\Forms\Http\Controllers\Admin;
 
+use App\Models\User;
+use App\Verso\Core\Admin\AdminPreferences;
 use App\Verso\Core\Database\TextSearch;
 use App\Verso\Core\Support\SiteTime;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,7 +28,7 @@ class SubmissionController
     // Characters of the first answer shown as a preview in the list.
     protected const PREVIEW_LENGTH = 140;
 
-    public function index(Request $request, SiteTime $siteTime): Response
+    public function index(Request $request, SiteTime $siteTime, #[CurrentUser] User $user): Response
     {
         $status = SubmissionStatus::tryFrom((string) $request->query('status'));
         $search = trim((string) $request->query('search', ''));
@@ -51,6 +54,7 @@ class SubmissionController
         return Inertia::render('admin/plugins/forms/submissions', [
             'submissions' => $submissions,
             'filters' => ['status' => $status->value ?? 'inbox', 'search' => $search, 'form' => $form?->id, 'since' => $since],
+            'listView' => AdminPreferences::of($user)->listViewProps('forms.submissions'),
             'counts' => [
                 'inbox' => (int) $counts->except(SubmissionStatus::Spam->value)->sum(),
                 ...array_combine(SubmissionStatus::values(), array_map(fn (string $value): int => (int) ($counts[$value] ?? 0), SubmissionStatus::values())),
@@ -218,6 +222,7 @@ class SubmissionController
             'preview' => mb_strimwidth($preview, 0, self::PREVIEW_LENGTH, '…'),
             'form' => ['id' => $form->id, 'title' => $form->title],
             'created_at' => $submission->created_at?->toIso8601String(),
+            'files' => is_array($submission->files) ? count($submission->files) : 0,
             'url' => route('admin.forms.submissions.show', $submission),
         ];
     }

@@ -4,6 +4,7 @@ namespace App\Verso\Users\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Verso\Core\Admin\AdminPreferences;
 use App\Verso\Core\Database\TextSearch;
 use App\Verso\Core\Enums\Role;
 use App\Verso\Core\Support\OptionalRoles;
@@ -57,6 +58,7 @@ class UserController extends Controller
             'invitations' => $invitations,
             'filters' => ['role' => $role?->value, 'search' => $search],
             'counts' => $this->roleCounts(),
+            'listView' => AdminPreferences::of($user)->listViewProps('users'),
             'roles' => array_map(fn (Role $role): array => ['value' => $role->value, 'label' => $role->label()], app(OptionalRoles::class)->available()),
             'reassignOptions' => User::query()
                 ->where('role', '!=', Role::Subscriber)
@@ -122,6 +124,8 @@ class UserController extends Controller
             'invited' => $this->invitations->isPending($row),
             'entries_count' => (int) $row->getAttribute('entries_count'),
             'created_at' => $row->created_at?->toIso8601String(),
+            'updated_at' => $row->updated_at?->toIso8601String(),
+            'two_factor' => $row->two_factor_confirmed_at !== null,
             'is_self' => $row->is($viewer),
         ];
     }

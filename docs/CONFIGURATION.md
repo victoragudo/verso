@@ -325,6 +325,8 @@ These stay in `config/*.php` with an env override. Most are structural (cache ke
 | `verso.admin.nav.max_plugin_items` | `VERSO_ADMIN_NAV_MAX_PLUGIN_ITEMS` | 12 | items | Most sidebar items one plugin may declare in the "admin" part of verso.json. |
 | `verso.admin.nav.max_keywords` | `VERSO_ADMIN_NAV_MAX_KEYWORDS` | 20 | words | Most search words one sidebar item may declare. |
 | `verso.admin.nav.max_seen` | `VERSO_ADMIN_NAV_MAX_SEEN` | 200 | items | Most opened sidebar items remembered per user for the "New" badge. |
+| `verso.admin.lists.max_columns` | `VERSO_ADMIN_LIST_MAX_COLUMNS` | 40 | columns | Most columns a user may pick for one admin list. |
+| `verso.admin.lists.thumbnail_size` | `VERSO_ADMIN_LIST_THUMBNAIL_SIZE` | 80 | pixels | Width of the small featured image in admin lists. |
 | `verso.settings.cache_key` | `VERSO_SETTINGS_CACHE_KEY` | verso.settings |  | Cache key that holds all settings. |
 | `verso.settings.cache_ttl` | `VERSO_SETTINGS_CACHE_TTL` | null | seconds | Seconds to keep settings in the cache. Null keeps them forever. |
 | `verso.settings.defaults.site.name` | `APP_NAME` | null |  | Values used when a setting is not stored yet. |

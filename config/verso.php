@@ -123,6 +123,14 @@ return [
             // Most "opened" sidebar items remembered per user for the "New" badge.
             'max_seen' => (int) env('VERSO_ADMIN_NAV_MAX_SEEN', 200),
         ],
+
+        'lists' => [
+            // Most columns a user may pick for one admin list.
+            'max_columns' => (int) env('VERSO_ADMIN_LIST_MAX_COLUMNS', 40),
+
+            // Width of the small featured image in admin lists, in pixels.
+            'thumbnail_size' => (int) env('VERSO_ADMIN_LIST_THUMBNAIL_SIZE', 80),
+        ],
     ],
 
     'settings' => [

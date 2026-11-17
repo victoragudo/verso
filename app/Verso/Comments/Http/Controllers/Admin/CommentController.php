@@ -3,9 +3,12 @@
 namespace App\Verso\Comments\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Verso\Comments\Enums\CommentStatus;
 use App\Verso\Comments\Models\Comment;
+use App\Verso\Core\Admin\AdminPreferences;
 use App\Verso\Core\Database\TextSearch;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -15,7 +18,7 @@ use Inertia\Response;
 // Admin moderation page: lists comments by status with counts and search.
 class CommentController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, #[CurrentUser] User $user): Response
     {
         Gate::authorize('viewAny', Comment::class);
 
@@ -38,6 +41,7 @@ class CommentController extends Controller
             'comments' => $comments,
             'filters' => ['status' => $status?->value, 'search' => $search],
             'counts' => ['all' => $counts['pending'] + $counts['approved'], ...$counts],
+            'listView' => AdminPreferences::of($user)->listViewProps('comments'),
         ]);
     }
 
