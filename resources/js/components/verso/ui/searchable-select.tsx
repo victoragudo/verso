@@ -23,6 +23,7 @@ export type SearchableSelectProps = {
     emptyText?: string;
     disabled?: boolean;
     'aria-invalid'?: boolean;
+    'aria-label'?: string;
     'aria-describedby'?: string;
     className?: string;
 };
@@ -50,6 +51,20 @@ function groupOptions(options: SearchableOption[]): OptionGroup[] {
     return Array.from(groups, ([name, list]) => ({ name, options: list }));
 }
 
+// Where the shown part of a long list starts, so the selected option is inside it.
+function windowStart(options: SearchableOption[], value: string): number {
+    const selectedIndex = options.findIndex((option) => option.value === value);
+
+    if (selectedIndex < MAX_VISIBLE_OPTIONS) {
+        return 0;
+    }
+
+    return Math.min(
+        selectedIndex - Math.floor(MAX_VISIBLE_OPTIONS / 2),
+        options.length - MAX_VISIBLE_OPTIONS,
+    );
+}
+
 // True for a key that types a visible character.
 function isTypingKey(event: KeyboardEvent): boolean {
     return (
@@ -72,6 +87,7 @@ export function SearchableSelect({
     emptyText = 'No results found.',
     disabled = false,
     'aria-invalid': ariaInvalid,
+    'aria-label': ariaLabel,
     'aria-describedby': ariaDescribedBy,
     className,
 }: SearchableSelectProps) {
@@ -94,14 +110,15 @@ export function SearchableSelect({
         const ordered = groupOptions(filterOptions(query)).flatMap(
             (group) => group.options,
         );
-        const shown = ordered.slice(0, MAX_VISIBLE_OPTIONS);
+        const start = query.trim() === '' ? windowStart(ordered, value) : 0;
+        const shown = ordered.slice(start, start + MAX_VISIBLE_OPTIONS);
 
         return {
             groups: groupOptions(shown),
             visible: shown,
             hiddenCount: ordered.length - shown.length,
         };
-    }, [filterOptions, query]);
+    }, [filterOptions, query, value]);
 
     const foundIndex = visible.findIndex(
         (option) => option.value === activeValue,
@@ -210,6 +227,7 @@ export function SearchableSelect({
                     disabled={disabled}
                     aria-haspopup="listbox"
                     aria-invalid={ariaInvalid}
+                    aria-label={ariaLabel}
                     aria-describedby={ariaDescribedBy}
                     data-placeholder={selected ? undefined : ''}
                     onKeyDown={onTriggerKeyDown}
