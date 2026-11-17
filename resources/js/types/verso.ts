@@ -533,6 +533,7 @@ export type InstallRequirement = {
     label: string;
     passed: boolean;
     detail: string;
+    fix: string;
 };
 
 export type ImportStatus = 'pending' | 'running' | 'completed' | 'failed';

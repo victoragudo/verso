@@ -2,6 +2,8 @@
 
 use App\Models\User;
 use App\Verso\Install\InstallState;
+use App\Verso\Install\Pipeline\InstallProgress;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\InstallFixtures;
 
@@ -47,4 +49,18 @@ it('says no admin exists when the users table is missing', function () {
     } finally {
         $connection->setTablePrefix($prefix);
     }
+});
+
+it('is not installed while an install is running, even with an admin', function () {
+    $progress = new InstallProgress(new Filesystem, dirname($this->lockFile).'/progress.json');
+    $state = new InstallState(new Filesystem, $this->lockFile, $progress);
+    User::factory()->admin()->create();
+    $progress->start(['environment', 'admin']);
+
+    expect($state->inProgress())->toBeTrue()
+        ->and($state->isInstalled())->toBeFalse();
+
+    $state->lock();
+
+    expect($state->isInstalled())->toBeTrue();
 });

@@ -64,6 +64,7 @@ it('turns a requirement into an array', function () {
         'label' => 'PHP 8.4.0 or newer',
         'passed' => true,
         'detail' => 'This server runs PHP 8.4.12.',
+        'fix' => '',
     ]);
 });
 
@@ -94,4 +95,52 @@ it('matches the PHP version in composer.json', function () {
 
     expect($composer['require']['php'])->toBe('^8.4')
         ->and(class_exists(HTMLDocument::class))->toBeTrue();
+});
+
+it('needs one of the image extensions', function () {
+    expect(requirements(['imageExtensions' => ['gd', 'imaginary_pixels']])->passes())->toBeTrue();
+
+    $failure = requirements(['imageExtensions' => ['imaginary_pixels', 'imaginary_vectors']])->failures()[0];
+
+    expect($failure->label)->toBe('imaginary_pixels or imaginary_vectors extension')
+        ->and($failure->fix)->toContain('php.ini');
+});
+
+it('checks the memory limit', function (string $current, bool $passes) {
+    $requirements = requirements(['memoryLimit' => '128M', 'currentMemoryLimit' => $current]);
+
+    expect($requirements->passes())->toBe($passes);
+})->with([
+    'unlimited' => ['-1', true],
+    'one gigabyte' => ['1G', true],
+    'exactly enough' => ['128M', true],
+    'too little' => ['64M', false],
+]);
+
+it('turns memory sizes into bytes', function () {
+    expect(Requirements::bytes('2K'))->toBe(2048)
+        ->and(Requirements::bytes('256M'))->toBe(268435456)
+        ->and(Requirements::bytes('1g'))->toBe(1073741824)
+        ->and(Requirements::bytes('-1'))->toBe(-1);
+});
+
+it('checks that the env file can be written', function () {
+    $folder = storage_path('framework/testing/env-check-'.uniqid());
+    mkdir($folder, 0755, true);
+
+    expect(requirements(['envPath' => $folder.'/.env'])->passes())->toBeTrue();
+
+    file_put_contents($folder.'/.env', "APP_NAME=Verso\n");
+    chmod($folder.'/.env', 0444);
+    $failure = requirements(['envPath' => $folder.'/.env'])->failures()[0] ?? null;
+    chmod($folder.'/.env', 0644);
+
+    expect($failure?->fix)->toContain('chmod 640');
+});
+
+it('gives every failed check a fix', function () {
+    $failures = requirements(['currentPhpVersion' => '8.1.0', 'extensions' => ['imaginary_turbo'], 'writable' => [base_path('nowhere')]])->failures();
+
+    expect($failures)->toHaveCount(3)
+        ->and(array_filter(array_map(fn (Requirement $requirement) => $requirement->toArray()['fix'], $failures)))->toHaveCount(3);
 });
