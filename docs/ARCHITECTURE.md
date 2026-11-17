@@ -54,6 +54,7 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 | Plugins and API | `2026_11_16_150000` to `2026_11_16_159999` |
 | Importer | `2026_11_16_160000` to `2026_11_16_169999` |
 | Theme and cache | `2026_11_16_170000` to `2026_11_16_179999` |
+| Extensions | no tables (files and settings only) |
 
 ## Core contracts (built in the Foundation phase)
 
@@ -128,6 +129,20 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 - A plugin provider extends `App\Verso\Plugins\PluginServiceProvider`. It can register blocks, content types, taxonomies, nav items, routes and event listeners. Typed filters through `App\Verso\Plugins\Filters` (for example `Filters::add(EntryContentFilter::class, fn (string $html, Entry $entry) => $html)`).
 - A plugin block implements `App\Verso\Plugins\Contracts\PluginBlock`. It can also implement `HasBlockFields` (`description()` and `fields()` returning `BlockField` objects: text, textarea, number, url, toggle or select). The fields give the attrs validation rules and are shared with the entry editor as the `pluginBlocks` prop, so the block shows in the slash menu and the "Add block" menu with a generated form.
 - Enabled plugins are stored in the `plugins.enabled` setting.
+
+### Extensions (install, update, remove)
+
+- Module `App\Verso\Extensions`. Admin page `admin.extensions.index` with an Upload tab and a Browse tab (registry), and a consent screen `admin.extensions.review` (`/admin/extensions/review/{token}`) that lists the requested permissions. Nothing is installed before the admin accepts.
+- `PackageInspector` checks every zip before it is unpacked: size (`verso.extensions.max_upload_kb`), unpacked size (`max_unpacked_kb`, also enforced while unpacking), file count, no absolute paths, no `..`, no backslashes or control characters, no symlinks or special files, no encrypted entries, no duplicates, no hidden files, only `allowed_extensions` (plus `allowed_plain_files` like LICENSE). Plugin PHP files must sit in `plugin_php_folders` or the manifest autoload folders. Theme PHP files must be Blade views inside `views/`. The manifest (`verso.json` or `theme.json`) must be at the top, or inside one top folder.
+- `ExtensionInstaller`: `stage()` keeps the zip in `verso.extensions.storage_path/staging/<uuid>` (expires after `staging_ttl_minutes`), `install($token, $activate)` unpacks to a temp folder, moves the old version to `backups/<kind>/<slug>/` (keeps `backups_kept`), moves the new one in place, then enables the plugin (when asked or when it was enabled) or activates the theme. Any failure rolls back to the backup. Older versions are refused. `remove()` disables a plugin, then deletes its folder. The active and fallback themes cannot be removed. Only folders inside the install path (first `verso.plugins.paths` entry, or `verso.themes.path`) are touched.
+- Plugin migrations: a plugin may ship `database/migrations` (`verso.plugins.migrations_path`). `EnablePlugin` runs them; a failure disables the plugin again. Enabled plugins add the folder to the migrator, so `php artisan migrate` runs them too.
+- Registry: `verso.extensions.registry.url` (empty turns Browse off) returns JSON, a list or `{"extensions": [...]}`, with `type` (plugin or theme), `name`, `slug`, `version`, `description`, `download_url` (https only) and `sha256`. `StageRegistryPackage` downloads the zip, checks the sha256 sum and that slug and version match, then stages it like an upload.
+
+### Theme customizer
+
+- `theme.json` `settings` is an object of fields: `{ "type": "color|font|media|size|text", "label", "help", "default", "css" }`. `font` picks from `options` (keys of the safe list `verso.themes.fonts`). `size` has `min`, `max` and `unit` (px, rem, em, %, ch). `text` has `max_length` (capped by `verso.themes.setting_text_max`). Only color, font and size may set a CSS variable (`--name`). Broken fields are left out; uploads with a broken schema are refused.
+- `App\Verso\Theme\Customizer\ThemeCustomizer` saves values as settings `theme.<slug>.<key>` and builds a `:root { ... }` rule with the values that differ from the defaults. The layout gets `$themeStyles` (theme CSS plus that rule), `$themeSettings` (all values) and `$themeLogo` (the first media field, a `Media` or null).
+- Admin page `admin.themes.customize` renders a form from the schema with a live preview iframe (`admin.themes.preview`, which renders the home page with draft values from `?values[...]` and saves nothing).
 
 ### Public routes (Theme module)
 
