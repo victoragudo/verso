@@ -15,6 +15,9 @@ class ProductGridBlock implements HasBlockFields, PluginBlock
     public const NAME = 'shop-product-grid';
 
     // Columns the grid can have on wide screens.
+    // Category value that means "no filter". Slugs never start with "_", so it cannot clash.
+    public const ALL_CATEGORIES = '_all';
+
     public const COLUMNS = ['2' => '2 columns', '3' => '3 columns', '4' => '4 columns'];
 
     public function __construct(protected Storefront $storefront) {}
@@ -59,7 +62,31 @@ class ProductGridBlock implements HasBlockFields, PluginBlock
                 default: 'newest',
                 options: Storefront::SORTS,
             ),
+            new BlockField(
+                name: 'category',
+                label: 'Category',
+                type: BlockFieldType::Select,
+                default: self::ALL_CATEGORIES,
+                options: $this->categoryOptions(),
+                help: 'Show only products of one category (and its sub categories).',
+            ),
         ];
+    }
+
+    /**
+     * "All categories" plus every product category, by slug. Select values cannot be empty in the editor.
+     *
+     * @return array<string, string>
+     */
+    public function categoryOptions(): array
+    {
+        $options = [self::ALL_CATEGORIES => 'All categories'];
+
+        foreach ($this->storefront->categories() as $category) {
+            $options[$category->slug] = $category->name;
+        }
+
+        return $options;
     }
 
     public function render(array $block, ?Entry $entry = null): string
@@ -70,7 +97,15 @@ class ProductGridBlock implements HasBlockFields, PluginBlock
         $columns = is_scalar($attrs['columns'] ?? null) && array_key_exists((string) $attrs['columns'], self::COLUMNS) ? (string) $attrs['columns'] : '3';
         $sort = is_string($attrs['sort'] ?? null) && array_key_exists($attrs['sort'], Storefront::SORTS) ? $attrs['sort'] : 'newest';
 
-        $products = $this->storefront->take($sort, $limit);
+        $slug = is_string($attrs['category'] ?? null) ? trim($attrs['category']) : '';
+        $slug = $slug === self::ALL_CATEGORIES ? '' : $slug;
+        $category = $slug === '' ? null : $this->storefront->category($slug);
+
+        if ($slug !== '' && $category === null) {
+            return '';
+        }
+
+        $products = $this->storefront->take($sort, $limit, $category);
 
         if ($products->isEmpty()) {
             return '';

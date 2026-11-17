@@ -8,6 +8,7 @@ return [
         'shop' => env('SHOP_PATH', 'shop'),
         'cart' => env('SHOP_CART_PATH', 'cart'),
         'checkout' => env('SHOP_CHECKOUT_PATH', 'checkout'),
+        'category_base' => env('SHOP_CATEGORY_BASE', 'product-category'),
         'stripe_webhook' => env('SHOP_STRIPE_WEBHOOK_PATH', 'shop/webhooks/stripe'),
     ],
 

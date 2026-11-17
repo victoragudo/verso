@@ -121,7 +121,7 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 ### Themes
 
 - Themes live in `themes/<slug>/` with `theme.json` (name, version, description, author, settings schema) and Blade views in `themes/<slug>/views`. The active theme view path is registered as namespace `theme` with a fallback to `themes/default`.
-- Required views: `layouts/app`, `home`, `entry` (plus `entry-<type>` override), `archive`, `taxonomy`, `search`, `404`.
+- Required views: `layouts/app`, `home`, `entry` (plus `entry-<type>` override), `archive`, `taxonomy` (plus `taxonomy-<name>` override), `search`, `404`.
 - `<x-verso-featured-image :entry="$entry" />` prints the entry's featured image (`meta.featured_image.mediaId`) with a srcset, or nothing. The default theme shows it on entry cards and on the entry page. With `:skip-lead-image="true"` it prints nothing when the first block is an image block with the same `mediaId`, so the image never shows twice.
 
 ### Plugins
@@ -204,7 +204,8 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 - Unpaid orders: `Actions\CancelStalePendingOrders` cancels pending orders older than `shop.pending_orders.cancel_after_minutes` (`gateway_minutes` gives single gateways their own wait, bank transfers default to 7 days; 0 means never) through `ChangeOrderStatus`, so stock goes back. The `CancelPendingOrders` job runs on the `shop.pending_orders.schedule` cron; `php artisan shop:cancel-pending` does the same by hand.
 - Payment gateways implement `Payments\PaymentGateway` (`key`, `label`, `description`, `isAvailable`, `start(Order): PaymentStart`, `instructions`) and are added with `app(PaymentGateways::class)->register()`. Built in: `bank_transfer` and `stripe` (Checkout Sessions over the REST API with Laravel Http). The Stripe webhook at `/shop/webhooks/stripe` checks the `Stripe-Signature` header and marks orders paid or cancelled.
 - Public routes (`theme.shop.*`) are never page cached: `/shop`, `/cart`, `/checkout` and the private order page `/checkout/orders/{token}`. Views live in `plugins/shop/resources/views/theme/shop` and `entry-product.blade.php`, so themes can override them.
-- Blocks: `shop-product` (attrs `product`, `showButton`) and `shop-product-grid` (attrs `limit`, `columns`, `sort`).
+- Product categories: hierarchical taxonomy `product_category` (`Product::CATEGORY_TAXONOMY`) on products, archive pages at `/{shop.routes.category_base}/{slug}` (default `product-category`, a reserved slug). The core term route renders the plugin view `taxonomy-product_category` and `View\ProductCategoryComposer` adds the products of the category and its sub categories (`Storefront::paginate($sort, $perPage, $category)`), a sort form and sub category links. The shop page lists the top level categories.
+- Blocks: `shop-product` (attrs `product`, `showButton`) and `shop-product-grid` (attrs `limit`, `columns`, `sort`, `category`: a category slug or `_all`).
 - Admin: Orders (`admin.shop.orders.*`, capability `manage_settings`), Inventory (`admin.shop.products.*`, capability `edit_any_entry`) and Shop settings (`admin.shop.settings.*`). Pages are in `resources/js/pages/admin/plugins/shop`.
 - Tests boot the plugin with `Tests\Support\ShopFixtures::boot()`.
 

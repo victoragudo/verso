@@ -3,6 +3,7 @@
 namespace Verso\Plugins\Shop;
 
 use App\Verso\Content\ContentType;
+use App\Verso\Content\Taxonomy;
 use App\Verso\Core\Admin\Dashboard;
 use App\Verso\Core\Admin\DashboardStat;
 use App\Verso\Core\Admin\NavGroup;
@@ -41,6 +42,7 @@ use Verso\Plugins\Shop\Payments\Stripe\StripeClient;
 use Verso\Plugins\Shop\Payments\Stripe\StripeSignature;
 use Verso\Plugins\Shop\Support\Money;
 use Verso\Plugins\Shop\Support\ShopSettings;
+use Verso\Plugins\Shop\View\ProductCategoryComposer;
 use Verso\Plugins\Shop\View\ProductPageComposer;
 use Verso\Plugins\Shop\View\ShopStylesComposer;
 
@@ -105,6 +107,17 @@ class ShopServiceProvider extends PluginServiceProvider
             routeBase: trim((string) config('shop.routes.product_base'), '/'),
             icon: 'product',
             menuOrder: 25,
+            taxonomies: [Product::CATEGORY_TAXONOMY],
+        ));
+        $this->registerTaxonomy(new Taxonomy(
+            name: Product::CATEGORY_TAXONOMY,
+            label: 'Product category',
+            pluralLabel: 'Product categories',
+            hierarchical: true,
+            contentTypes: [Product::TYPE],
+            routeBase: trim((string) config('shop.routes.category_base'), '/'),
+            icon: 'categories',
+            menuOrder: 30,
         ));
 
         $this->reserveSlugs();
@@ -122,6 +135,7 @@ class ShopServiceProvider extends PluginServiceProvider
         $this->registerSchedule();
 
         View::composer(ThemeManager::NAMESPACE.'::entry-'.Product::TYPE, ProductPageComposer::class);
+        View::composer(ThemeManager::NAMESPACE.'::taxonomy-'.Product::CATEGORY_TAXONOMY, ProductCategoryComposer::class);
         View::composer(ThemeManager::NAMESPACE.'::layouts.app', ShopStylesComposer::class);
     }
 
@@ -231,7 +245,7 @@ class ShopServiceProvider extends PluginServiceProvider
     {
         $paths = array_map(
             fn (string $key): string => trim(explode('/', trim((string) config("shop.routes.{$key}"), '/'))[0]),
-            ['product_base', 'shop', 'cart', 'checkout'],
+            ['product_base', 'shop', 'cart', 'checkout', 'category_base'],
         );
 
         config(['verso.content.reserved_slugs' => array_values(array_unique([
