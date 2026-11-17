@@ -65,7 +65,7 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
   `icon` is a key from the Verso icon set (`resources/js/components/verso/icons`), like `media` or `settings`. Unknown keys show a small ring. `group` is a `NavGroup` (`Main`, `Content`, `Site`, `Settings`, default `Content`) and picks the sidebar section. Items are shared to Inertia as the `versoNav` prop, filtered by the user capabilities.
 - The admin layout is `AppLayout`, which renders the Verso admin shell (`resources/js/components/verso/shell`). The sidebar reads `versoNav` and the `siteName` prop.
 - Load a module's admin route file with `App\Verso\Core\Routing\AdminRoutes::load(base_path('routes/verso/<module>.php'))`. It adds the `/admin` prefix, the `admin.` name prefix and the `web`, `auth`, `verified` middleware.
-- Dashboard counts: `app(App\Verso\Core\Admin\Dashboard::class)->addStat(new DashboardStat(key:, label:, count: fn () => int, order:, capability:, route:, parameters:))`. Register nav items and stats that call `route()` inside `$this->app->booted(...)` or lazily, never during `register()`.
+- Dashboard counts: `app(App\Verso\Core\Admin\Dashboard::class)->addStat(new DashboardStat(key:, label:, count: fn () => int, order:, capability:, route:, parameters:, icon:))`. `icon` is an optional key from the Verso icon set, shown in the stat card. Register nav items and stats that call `route()` inside `$this->app->booted(...)` or lazily, never during `register()`.
 - Flash messages: `Inertia::flash('toast', ['type' => 'success', 'message' => '...'])`.
 
 ### Roles and capabilities

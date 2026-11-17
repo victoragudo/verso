@@ -122,6 +122,7 @@ class ContentServiceProvider extends ServiceProvider
                 capability: Capability::EditOwnEntries,
                 route: 'admin.entries.index',
                 parameters: ['contentType' => $type->name, 'status' => EntryStatus::Published->value],
+                icon: $type->icon,
             ));
         }
 
@@ -131,6 +132,7 @@ class ContentServiceProvider extends ServiceProvider
             count: fn (): int => Entry::query()->where('status', EntryStatus::Draft)->count(),
             order: 50,
             capability: Capability::EditOwnEntries,
+            icon: 'entries',
         ));
 
         $dashboard->addPanel(new DashboardPanel(
@@ -149,6 +151,7 @@ class ContentServiceProvider extends ServiceProvider
             count: fn (): int => Entry::query()->where('status', EntryStatus::Scheduled)->count(),
             order: 60,
             capability: Capability::EditOwnEntries,
+            icon: 'calendar',
         ));
     }
 }

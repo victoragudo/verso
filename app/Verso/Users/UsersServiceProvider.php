@@ -53,6 +53,7 @@ class UsersServiceProvider extends ServiceProvider
             order: 91,
             capability: Capability::ManageUsers,
             route: 'admin.users.index',
+            icon: 'users',
         ));
     }
 

@@ -49,6 +49,7 @@ class CoreServiceProvider extends ServiceProvider
             count: fn (): int => User::query()->count(),
             order: 90,
             capability: Capability::ManageUsers,
+            icon: 'users',
         ));
     }
 

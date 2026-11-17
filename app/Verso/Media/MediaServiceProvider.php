@@ -82,6 +82,7 @@ class MediaServiceProvider extends ServiceProvider
             order: 70,
             capability: Capability::UploadFiles,
             route: 'admin.media.index',
+            icon: 'media',
         ));
     }
 

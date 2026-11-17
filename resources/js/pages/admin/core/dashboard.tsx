@@ -37,6 +37,7 @@ export default function Dashboard({ stats, panels }: Props) {
                             label={stat.label}
                             value={stat.value}
                             href={stat.href}
+                            icon={stat.icon ?? undefined}
                         />
                     ))}
                 </div>

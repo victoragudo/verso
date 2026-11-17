@@ -16,6 +16,7 @@ export type DashboardStat = {
     label: string;
     value: number;
     href: string | null;
+    icon: string | null;
 };
 
 // One row in a dashboard panel, like a recent entry.

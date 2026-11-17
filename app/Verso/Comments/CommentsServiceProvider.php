@@ -77,6 +77,7 @@ class CommentsServiceProvider extends ServiceProvider
             capability: Capability::ModerateComments,
             route: 'admin.comments.index',
             parameters: ['status' => CommentStatus::Pending->value],
+            icon: 'comments',
         ));
 
         $this->app->make(Dashboard::class)->addPanel(new DashboardPanel(

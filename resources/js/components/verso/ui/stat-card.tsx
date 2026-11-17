@@ -7,7 +7,7 @@ type Props = {
     label: string;
     value: number | string;
     href?: string | null;
-    icon?: string;
+    icon?: string | null;
     hint?: ReactNode;
 };
 
@@ -27,11 +27,9 @@ export function StatCard({ label, value, href, icon, hint }: Props) {
                     {label}
                 </span>
                 {icon && (
-                    <VersoIcon
-                        name={icon}
-                        size={18}
-                        className="shrink-0 text-muted-foreground"
-                    />
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-muted/60 text-muted-foreground">
+                        <VersoIcon name={icon} size={18} />
+                    </span>
                 )}
             </div>
             <span className="text-2xl font-semibold text-foreground tabular-nums">

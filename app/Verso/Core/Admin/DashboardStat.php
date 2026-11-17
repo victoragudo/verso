@@ -12,6 +12,7 @@ final readonly class DashboardStat
     /**
      * @param  Closure(): int  $count
      * @param  array<string, mixed>  $parameters
+     * @param  string|null  $icon  key from the Verso icon set, like "posts" or "comments"
      */
     public function __construct(
         public string $key,
@@ -21,6 +22,7 @@ final readonly class DashboardStat
         public ?Capability $capability = null,
         public ?string $route = null,
         public array $parameters = [],
+        public ?string $icon = null,
     ) {}
 
     public function visibleTo(User $user): bool
@@ -29,7 +31,7 @@ final readonly class DashboardStat
     }
 
     /**
-     * @return array{key: string, label: string, value: int, href: string|null}
+     * @return array{key: string, label: string, value: int, href: string|null, icon: string|null}
      */
     public function toArray(): array
     {
@@ -38,6 +40,7 @@ final readonly class DashboardStat
             'label' => $this->label,
             'value' => ($this->count)(),
             'href' => $this->route === null ? null : route($this->route, $this->parameters, false),
+            'icon' => $this->icon,
         ];
     }
 }
