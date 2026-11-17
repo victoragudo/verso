@@ -13,8 +13,10 @@ import {
     type DragEvent,
     useContext,
     useId,
+    useRef,
     useState,
 } from 'react';
+import { useRovingToolbar } from '@/hooks/use-roving-toolbar';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -140,6 +142,8 @@ export function BlockEditor({
     const [activeEditor, setActiveEditor] = useState<Editor | null>(null);
     const [cursorBlockId, setCursorBlockId] = useState<string | null>(null);
     const [focusRequestId, setFocusRequestId] = useState<string | null>(null);
+    const toolbarRef = useRef<HTMLDivElement>(null);
+    useRovingToolbar(toolbarRef);
     const reportEditor = (editor: Editor) => {
         setActiveEditor(editor);
         onActiveEditorChange?.(editor);
@@ -178,20 +182,26 @@ export function BlockEditor({
                 className="rounded-lg border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-950"
                 data-test="block-editor"
             >
-                <div className="sticky top-0 z-20 flex flex-wrap items-center gap-x-1 gap-y-1 rounded-t-lg border-b border-zinc-200 bg-white/95 px-2 py-1.5 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
+                <div
+                    ref={toolbarRef}
+                    role="toolbar"
+                    aria-label="Editor"
+                    {...({ focusgroup: 'toolbar wrap' } as object)}
+                    className="sticky top-0 z-20 flex [scrollbar-width:none] items-center gap-1 overflow-x-auto rounded-t-lg border-b border-zinc-200 bg-white/95 px-2 py-1.5 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95"
+                >
                     <MarkToolbar editor={activeEditor} />
-                    <div
-                        aria-hidden="true"
-                        className="mx-1 h-5 w-px bg-zinc-200 dark:bg-zinc-800"
-                    />
+                    <ToolbarSeparator />
                     <InsertToolbar types={types} onInsert={insertFromToolbar} />
                     {patterns.length > 0 && (
-                        <div className="ml-auto">
-                            <PatternPicker
-                                patterns={patterns}
-                                onInsert={insertPattern}
-                            />
-                        </div>
+                        <>
+                            <ToolbarSeparator className="ml-auto" />
+                            <div className="shrink-0">
+                                <PatternPicker
+                                    patterns={patterns}
+                                    onInsert={insertPattern}
+                                />
+                            </div>
+                        </>
                     )}
                 </div>
                 <div className="px-2 py-4 sm:px-4">
@@ -205,6 +215,20 @@ export function BlockEditor({
                 </div>
             </div>
         </ActiveEditorContext.Provider>
+    );
+}
+
+// A thin vertical line between groups of the editor toolbar.
+function ToolbarSeparator({ className }: { className?: string }) {
+    return (
+        <span
+            role="separator"
+            aria-orientation="vertical"
+            className={cn(
+                'mx-1 h-5 w-0 shrink-0 border-l border-zinc-200 dark:border-zinc-800',
+                className,
+            )}
+        />
     );
 }
 

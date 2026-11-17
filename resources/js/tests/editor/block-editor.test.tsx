@@ -208,13 +208,47 @@ describe('BlockEditor', () => {
         const { last } = renderEditor([paragraph('b_p1', '<p>Hello</p>')]);
 
         await userEvent.click(
-            screen.getByRole('button', { name: 'Insert separator' }),
+            screen.getByRole('button', { name: 'Insert quote' }),
+        );
+
+        expect(last().map((block) => block.type)).toEqual([
+            'paragraph',
+            'quote',
+        ]);
+    });
+
+    it('appends a less common block from the more blocks menu', async () => {
+        const { last } = renderEditor([paragraph('b_p1', '<p>Hello</p>')]);
+
+        await userEvent.click(
+            screen.getByRole('button', { name: 'More blocks' }),
+        );
+        await userEvent.click(
+            await screen.findByRole('menuitem', { name: 'Separator' }),
         );
 
         expect(last().map((block) => block.type)).toEqual([
             'paragraph',
             'separator',
         ]);
+    });
+
+    it('groups the editor controls in one labelled toolbar', () => {
+        renderEditor([paragraph('b_p1', '<p>Hello</p>')]);
+
+        const toolbar = screen.getByRole('toolbar', { name: 'Editor' });
+
+        expect(
+            within(toolbar).getByRole('group', { name: 'Text formatting' }),
+        ).toBeInTheDocument();
+        expect(
+            within(toolbar).getByRole('group', { name: 'Insert block' }),
+        ).toBeInTheDocument();
+        expect(
+            within(toolbar).queryByRole('button', {
+                name: 'Insert separator',
+            }),
+        ).not.toBeInTheDocument();
     });
 
     it('shows a note for block types it can not edit', () => {
