@@ -227,6 +227,17 @@ Goal: a person with no technical knowledge builds a simple site to their taste i
 7. Accessibility and mobile: the whole flow works on a tablet; contrast checks warn the user when chosen colors are hard to read.
 8. Tested with Playwright as a full user journey: from a fresh install to a finished small business site using only the easy mode, at 1440 and 390 px, plus usability notes.
 
+### Builder part 1: drag and drop, any HTML element, code editor
+
+First part of the full builder (start right after feat/site-editor is merged, both touch the block editor):
+
+1. Drag and drop: an "Add" side panel with every block, section and pattern (search, categories, recently used) that can be dragged into the canvas with a clear drop indicator, including inside sections and columns; drag to move blocks inside the page; a list view (outline tree) with drag and drop for deep nesting; keyboard alternatives for every drag action (move up/down/into/out of).
+2. "Element" block for any HTML element: choose the tag from an allow list (div, section, article, aside, header, footer, nav, main, span, figure, figcaption, details, summary, blockquote, ul, ol, li, p, h1-h6, a, small, mark, time, address), add attributes (id, class, data-*, aria-*, role, lang, title, href with safe URLs), use the responsive style system, and nest any blocks inside. Validation centralised; dangerous tags and attributes (script, iframe, style, on*, javascript: URLs) are only allowed in the raw HTML block, which stays limited to the html capability.
+3. Code editor like WordPress: a Visual / Code switch in the editor top bar. Code mode shows the whole document as HTML with block markers (<!-- verso:heading {"level":2} --> ... <!-- /verso:heading -->), with syntax highlighting, tag autocomplete, folding, search and replace and line numbers (CodeMirror 6 is allowed as a new dependency). Switching back parses it again; on a parse error show the line and keep the code, never lose content. Pasted HTML or Gutenberg markup is converted to blocks reusing the importer converter. Round trip tests for every block type.
+4. Custom CSS and JS per page and site wide (admins only, sanitized CSS, JS stored separately and loaded with a nonce-free external file per page, never inline), with the same code editor.
+5. Undo and redo across the whole document (one history for all blocks) and copy and paste of blocks between pages and tabs as JSON on the clipboard.
+6. Many tests (Pest, Vitest) and a Playwright check: build a landing page only by dragging blocks, switch to code, edit, switch back, publish, at 1440 and 390 px.
+
 ### Site Editor phase 2: a full builder, no extra plugins needed
 
 Goal: nobody needs a page builder, header/footer builder, mega menu or popup plugin. Builds on the Site Editor (feat/site-editor).
