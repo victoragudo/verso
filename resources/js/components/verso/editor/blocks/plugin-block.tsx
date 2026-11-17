@@ -1,0 +1,191 @@
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import type { PluginBlockField } from '@/types';
+import type { BlockFieldProps } from './shared';
+import { boolAttr, stringAttr, withAttrs } from './shared';
+
+type PluginBlockFieldsProps = BlockFieldProps & {
+    fields: PluginBlockField[];
+};
+
+// Builds one input per field that the plugin block describes.
+export function PluginBlockFields({
+    block,
+    onChange,
+    fields,
+}: PluginBlockFieldsProps) {
+    if (fields.length === 0) {
+        return (
+            <p className="text-sm text-zinc-500">
+                This block has no settings. It is filled in on the site.
+            </p>
+        );
+    }
+
+    const set = (name: string, value: unknown) => {
+        if (value === null) {
+            const attrs = { ...block.attrs };
+            delete attrs[name];
+            onChange({ ...block, attrs });
+
+            return;
+        }
+
+        onChange(withAttrs(block, { [name]: value }));
+    };
+
+    return (
+        <div className="grid gap-3 sm:grid-cols-2">
+            {fields.map((field) => (
+                <PluginField
+                    key={field.name}
+                    id={`${block.id}-${field.name}`}
+                    field={field}
+                    text={stringAttr(block, field.name)}
+                    checked={boolAttr(block, field.name)}
+                    onChange={(value) => set(field.name, value)}
+                />
+            ))}
+        </div>
+    );
+}
+
+// One labelled input. Empty values remove the attr so the server sees null.
+function PluginField({
+    id,
+    field,
+    text,
+    checked,
+    onChange,
+}: {
+    id: string;
+    field: PluginBlockField;
+    text: string;
+    checked: boolean;
+    onChange: (value: unknown) => void;
+}) {
+    const help = field.help ? (
+        <p className="text-xs text-zinc-500">{field.help}</p>
+    ) : null;
+
+    if (field.type === 'toggle') {
+        return (
+            <div className="grid gap-1 sm:col-span-2">
+                <div className="flex items-center gap-2">
+                    <Checkbox
+                        id={id}
+                        checked={checked}
+                        onCheckedChange={(value) => onChange(value === true)}
+                    />
+                    <Label htmlFor={id}>{field.label}</Label>
+                </div>
+                {help}
+            </div>
+        );
+    }
+
+    let input: React.ReactNode;
+
+    if (field.type === 'select') {
+        input = (
+            <Select
+                value={text || undefined}
+                onValueChange={(value) => onChange(value)}
+            >
+                <SelectTrigger id={id}>
+                    <SelectValue placeholder="Choose an option" />
+                </SelectTrigger>
+                <SelectContent>
+                    {field.options.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                            {option.label}
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+        );
+    } else if (field.type === 'textarea') {
+        input = (
+            <Textarea
+                id={id}
+                rows={3}
+                value={text}
+                required={field.required}
+                maxLength={field.max ?? undefined}
+                onChange={(event) =>
+                    onChange(
+                        event.target.value === '' ? null : event.target.value,
+                    )
+                }
+            />
+        );
+    } else {
+        input = (
+            <Input
+                id={id}
+                type={
+                    field.type === 'number'
+                        ? 'number'
+                        : field.type === 'url'
+                          ? 'url'
+                          : 'text'
+                }
+                inputMode={field.type === 'number' ? 'decimal' : undefined}
+                className={field.type === 'number' ? 'tabular-nums' : undefined}
+                value={text}
+                required={field.required}
+                min={
+                    field.type === 'number'
+                        ? (field.min ?? undefined)
+                        : undefined
+                }
+                max={
+                    field.type === 'number'
+                        ? (field.max ?? undefined)
+                        : undefined
+                }
+                maxLength={
+                    field.type === 'text' ? (field.max ?? undefined) : undefined
+                }
+                onChange={(event) => {
+                    const value = event.target.value;
+
+                    if (value === '') {
+                        onChange(null);
+                    } else if (field.type === 'number') {
+                        const number = Number(value);
+                        onChange(Number.isNaN(number) ? null : number);
+                    } else {
+                        onChange(value);
+                    }
+                }}
+            />
+        );
+    }
+
+    return (
+        <div
+            className={
+                field.type === 'textarea'
+                    ? 'grid gap-1 sm:col-span-2'
+                    : 'grid gap-1'
+            }
+        >
+            <Label htmlFor={id}>
+                {field.label}
+                {field.required && <span className="text-red-600"> *</span>}
+            </Label>
+            {input}
+            {help}
+        </div>
+    );
+}

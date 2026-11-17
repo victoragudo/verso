@@ -34,6 +34,7 @@ import type {
     ContentTypeInfo,
     Entry,
     EntryStatus,
+    PluginBlockDefinition,
     RevisionSummary,
     TaxonomyInfo,
 } from '@/types';
@@ -48,6 +49,7 @@ type Props = {
     statuses: { value: EntryStatus; label: string }[];
     revisions: RevisionSummary[];
     commentsOpen: boolean;
+    pluginBlocks: PluginBlockDefinition[];
     can: { publish: boolean; delete: boolean };
 };
 
@@ -74,6 +76,7 @@ export default function EntryEdit({
     statuses,
     revisions,
     commentsOpen: initialCommentsOpen,
+    pluginBlocks,
     can,
 }: Props) {
     const type = contentType.name;
@@ -206,7 +209,11 @@ export default function EntryEdit({
 
                     <div className="grid min-w-0 gap-2">
                         <Label>Content</Label>
-                        <BlockEditor value={blocks} onChange={setBlocks} />
+                        <BlockEditor
+                            value={blocks}
+                            onChange={setBlocks}
+                            pluginBlocks={pluginBlocks}
+                        />
                         <InputError message={blockError} />
                     </div>
 

@@ -17,6 +17,7 @@ use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Revision;
 use App\Verso\Content\Models\Term;
 use App\Verso\Content\TaxonomyRegistry;
+use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -31,6 +32,7 @@ class EntryController extends Controller
     public function __construct(
         protected EntryPresenter $presenter,
         protected TaxonomyRegistry $taxonomies,
+        protected PluginBlockRegistry $pluginBlocks,
     ) {}
 
     public function index(Request $request, #[CurrentUser] User $user, ContentType $contentType): Response
@@ -180,6 +182,7 @@ class EntryController extends Controller
                 fn (EntryStatus $status): array => ['value' => $status->value, 'label' => $status->label()],
                 $canPublish ? EntryStatus::editable() : [EntryStatus::Draft],
             ),
+            'pluginBlocks' => $this->pluginBlocks->toArray(),
             'commentsOpen' => $entry !== null
                 ? app(CommentAvailability::class)->entryAllows($entry)
                 : (bool) config('verso.comments.open_by_default'),

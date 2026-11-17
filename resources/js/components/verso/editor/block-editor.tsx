@@ -24,7 +24,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import type { Block } from '@/types';
+import type { Block, PluginBlockDefinition } from '@/types';
 import {
     BLOCK_TYPES,
     type BlockTypeDefinition,
@@ -33,6 +33,7 @@ import {
     findBlockType,
     moveItem,
     plainText,
+    pluginBlockTypes,
     searchBlockTypes,
     TEXT_BLOCK_TYPES,
 } from './block-types';
@@ -42,6 +43,7 @@ import {
     ImageBlockFields,
     VideoBlockFields,
 } from './blocks/media-blocks';
+import { PluginBlockFields } from './blocks/plugin-block';
 import type { BlockFieldProps } from './blocks/shared';
 import {
     ButtonBlockFields,
@@ -64,9 +66,12 @@ import {
 export type BlockEditorProps = {
     value: Block[];
     onChange: (blocks: Block[]) => void;
+    pluginBlocks?: PluginBlockDefinition[];
 };
 
-type NestedBlockEditorProps = BlockEditorProps & {
+type NestedBlockEditorProps = {
+    value: Block[];
+    onChange: (blocks: Block[]) => void;
     types: BlockTypeDefinition[];
 };
 
@@ -117,9 +122,16 @@ function slashQuery(block: Block): string | null {
     return /^\/\S*$/.test(text) ? text.slice(1) : null;
 }
 
-export function BlockEditor({ value, onChange }: BlockEditorProps) {
+export function BlockEditor({
+    value,
+    onChange,
+    pluginBlocks = [],
+}: BlockEditorProps) {
     const [activeEditor, setActiveEditor] = useState<Editor | null>(null);
-    const types = BLOCK_TYPES.filter((type) => type.type !== 'column');
+    const types = [
+        ...BLOCK_TYPES.filter((type) => type.type !== 'column'),
+        ...pluginBlockTypes(pluginBlocks),
+    ];
 
     return (
         <ActiveEditorContext.Provider value={setActiveEditor}>
@@ -261,7 +273,7 @@ function BlockList({ value, onChange, types }: NestedBlockEditorProps) {
                 const slashOpen =
                     query !== null && dismissedSlash !== `${block.id}:${query}`;
                 const matches = slashOpen ? searchBlockTypes(query, types) : [];
-                const definition = findBlockType(block.type);
+                const definition = findBlockType(block.type, types);
                 const isText = TEXT_BLOCK_TYPES.includes(block.type);
 
                 const keys = {
@@ -418,6 +430,14 @@ function BlockList({ value, onChange, types }: NestedBlockEditorProps) {
                                                 replace(index, next)
                                             }
                                             types={types}
+                                        />
+                                    ) : definition?.fields ? (
+                                        <PluginBlockFields
+                                            block={block}
+                                            fields={definition.fields}
+                                            onChange={(next) =>
+                                                replace(index, next)
+                                            }
                                         />
                                     ) : OtherFields ? (
                                         <OtherFields

@@ -1,8 +1,11 @@
 <?php
 
 use App\Verso\Content\Models\Entry;
+use App\Verso\Plugins\Blocks\BlockField;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
+use App\Verso\Plugins\Contracts\HasBlockFields;
 use App\Verso\Plugins\Contracts\PluginBlock;
+use App\Verso\Plugins\Enums\BlockFieldType;
 
 function weatherBlock(string $label = 'Weather'): PluginBlock
 {
@@ -43,5 +46,46 @@ it('replaces a block with the same name', function () {
     $registry->register(weatherBlock());
     $registry->register(weatherBlock('Forecast'));
 
-    expect($registry->toArray())->toBe([['name' => 'weather', 'label' => 'Forecast']]);
+    expect($registry->toArray())->toBe([['name' => 'weather', 'label' => 'Forecast', 'description' => '', 'fields' => []]]);
+});
+
+it('shares the description and fields of blocks that describe them', function () {
+    $registry = new PluginBlockRegistry;
+    $registry->register(new class implements HasBlockFields, PluginBlock
+    {
+        public function name(): string
+        {
+            return 'opening-hours';
+        }
+
+        public function label(): string
+        {
+            return 'Opening hours';
+        }
+
+        public function description(): string
+        {
+            return 'When the bakery on Rua Augusta is open.';
+        }
+
+        public function fields(): array
+        {
+            return [
+                new BlockField('weekdays', 'Weekdays', default: '08:00 to 19:00'),
+                new BlockField('closedOnSunday', 'Closed on Sunday', BlockFieldType::Toggle, default: true),
+            ];
+        }
+
+        public function render(array $block, ?Entry $entry = null): string
+        {
+            return '';
+        }
+    });
+
+    $definition = $registry->toArray()[0];
+
+    expect($definition['description'])->toBe('When the bakery on Rua Augusta is open.')
+        ->and(array_column($definition['fields'], 'name'))->toBe(['weekdays', 'closedOnSunday'])
+        ->and($definition['fields'][0]['default'])->toBe('08:00 to 19:00')
+        ->and($definition['fields'][1]['type'])->toBe('toggle');
 });

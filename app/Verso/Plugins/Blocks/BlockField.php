@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Verso\Plugins\Blocks;
+
+use App\Verso\Editor\Rules\SafeUrl;
+use App\Verso\Plugins\Enums\BlockFieldType;
+use InvalidArgumentException;
+
+// One attr of a plugin block: how the editor shows it and how the server checks it.
+final readonly class BlockField
+{
+    /**
+     * @param  array<string, string>  $options  value => label, only for select fields
+     */
+    public function __construct(
+        public string $name,
+        public string $label,
+        public BlockFieldType $type = BlockFieldType::Text,
+        public mixed $default = null,
+        public array $options = [],
+        public string $help = '',
+        public bool $required = false,
+        public int|float|null $min = null,
+        public int|float|null $max = null,
+    ) {
+        if (preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $name) !== 1) {
+            throw new InvalidArgumentException("The block field name \"{$name}\" must start with a letter and use only letters, numbers and _.");
+        }
+
+        if ($type === BlockFieldType::Select && $options === []) {
+            throw new InvalidArgumentException("The select field \"{$name}\" needs at least one option.");
+        }
+    }
+
+    /**
+     * Laravel validation rules for this attr.
+     *
+     * @return list<mixed>
+     */
+    public function rules(): array
+    {
+        $rules = [$this->required ? 'required' : 'nullable'];
+        $textMax = (int) config('verso.editor.plugin_text_max');
+
+        return [...$rules, ...match ($this->type) {
+            BlockFieldType::Text, BlockFieldType::Textarea => ['string', 'max:'.($this->max !== null ? (int) $this->max : $textMax)],
+            BlockFieldType::Url => ['string', 'max:2048', new SafeUrl],
+            BlockFieldType::Toggle => ['boolean'],
+            BlockFieldType::Select => ['string', 'in:'.implode(',', array_map('strval', array_keys($this->options)))],
+            BlockFieldType::Number => array_values(array_filter([
+                'numeric',
+                $this->min !== null ? 'min:'.$this->min : null,
+                $this->max !== null ? 'max:'.$this->max : null,
+            ])),
+        }];
+    }
+
+    /**
+     * Shape sent to the editor.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'name' => $this->name,
+            'label' => $this->label,
+            'type' => $this->type->value,
+            'default' => $this->default,
+            'options' => array_map(
+                fn (string|int $value, string $label): array => ['value' => (string) $value, 'label' => $label],
+                array_keys($this->options),
+                array_values($this->options),
+            ),
+            'help' => $this->help,
+            'required' => $this->required,
+            'min' => $this->min,
+            'max' => $this->max,
+        ];
+    }
+}

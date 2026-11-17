@@ -63,6 +63,36 @@ export type CoreBlockType =
     | 'table'
     | 'video';
 
+// Kinds of inputs a plugin block field can use.
+export type PluginBlockFieldType =
+    | 'text'
+    | 'textarea'
+    | 'number'
+    | 'url'
+    | 'toggle'
+    | 'select';
+
+// One attr of a plugin block, described by the plugin on the server.
+export type PluginBlockField = {
+    name: string;
+    label: string;
+    type: PluginBlockFieldType;
+    default: unknown;
+    options: { value: string; label: string }[];
+    help: string;
+    required: boolean;
+    min: number | null;
+    max: number | null;
+};
+
+// A block type added by a plugin, shared with the entry editor.
+export type PluginBlockDefinition = {
+    name: string;
+    label: string;
+    description: string;
+    fields: PluginBlockField[];
+};
+
 // One image stored inside a gallery block.
 export type GalleryImage = {
     mediaId: number | null;

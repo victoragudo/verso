@@ -3,12 +3,15 @@
 namespace Verso\Plugins\ReadingTime\Blocks;
 
 use App\Verso\Content\Models\Entry;
+use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\HasBlockFields;
 use App\Verso\Plugins\Contracts\PluginBlock;
+use App\Verso\Plugins\Enums\BlockFieldType;
 use Verso\Plugins\ReadingTime\ReadingTime;
 use Verso\Plugins\ReadingTime\ReadingTimeServiceProvider;
 
 // A block that shows the reading time of the entry it sits in.
-class ReadingTimeBlock implements PluginBlock
+class ReadingTimeBlock implements HasBlockFields, PluginBlock
 {
     public function __construct(protected ReadingTime $readingTime) {}
 
@@ -20,6 +23,26 @@ class ReadingTimeBlock implements PluginBlock
     public function label(): string
     {
         return 'Reading time';
+    }
+
+    public function description(): string
+    {
+        return 'Shows how many minutes the entry takes to read.';
+    }
+
+    // Minutes are only used when the block is shown outside an entry.
+    public function fields(): array
+    {
+        return [
+            new BlockField(
+                name: 'minutes',
+                label: 'Minutes',
+                type: BlockFieldType::Number,
+                help: 'Only used when the block is shown outside an entry. Inside an entry the time is counted for you.',
+                min: 1,
+                max: 600,
+            ),
+        ];
     }
 
     /**

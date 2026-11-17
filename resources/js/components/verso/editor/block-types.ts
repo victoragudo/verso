@@ -10,21 +10,28 @@ import {
     Minus,
     MousePointerClick,
     Pilcrow,
+    Puzzle,
     Quote,
     Table,
     FileCode,
     Youtube,
 } from 'lucide-react';
-import type { Block, CoreBlockType } from '@/types';
+import type {
+    Block,
+    CoreBlockType,
+    PluginBlockDefinition,
+    PluginBlockField,
+} from '@/types';
 
 // What the editor knows about one block type: its label, icon and default value.
 export type BlockTypeDefinition = {
-    type: CoreBlockType;
+    type: string;
     label: string;
     description: string;
     icon: LucideIcon;
     keywords: string[];
     create: () => Block;
+    fields?: PluginBlockField[];
 };
 
 // Text blocks are edited with Tiptap and use the inline marks toolbar.
@@ -185,8 +192,47 @@ export function createColumn(): Block {
     return block('column', {}, '', [block('paragraph', {}, '<p></p>')]);
 }
 
-export function findBlockType(type: string): BlockTypeDefinition | undefined {
-    return BLOCK_TYPES.find((definition) => definition.type === type);
+export function findBlockType(
+    type: string,
+    types: BlockTypeDefinition[] = BLOCK_TYPES,
+): BlockTypeDefinition | undefined {
+    return (
+        types.find((definition) => definition.type === type) ??
+        BLOCK_TYPES.find((definition) => definition.type === type)
+    );
+}
+
+// The starting attrs of a plugin block, taken from the field defaults.
+function pluginDefaults(fields: PluginBlockField[]): Record<string, unknown> {
+    return Object.fromEntries(
+        fields
+            .filter(
+                (field) =>
+                    field.default !== null && field.default !== undefined,
+            )
+            .map((field) => [field.name, field.default]),
+    );
+}
+
+// Turns the plugin blocks sent by the server into editor block types.
+export function pluginBlockTypes(
+    definitions: PluginBlockDefinition[],
+): BlockTypeDefinition[] {
+    return definitions.map((definition) => ({
+        type: definition.name,
+        label: definition.label,
+        description: definition.description || 'A block added by a plugin.',
+        icon: Puzzle,
+        keywords: ['plugin', definition.name.replace(/-/g, ' ')],
+        fields: definition.fields,
+        create: () => ({
+            id: newBlockId(),
+            type: definition.name,
+            attrs: pluginDefaults(definition.fields),
+            content: '',
+            children: [],
+        }),
+    }));
 }
 
 // Block types matching a search, used by the slash menu.

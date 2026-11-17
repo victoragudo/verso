@@ -5,6 +5,7 @@ namespace App\Verso\Plugins\Blocks;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Blocks\BaseBlock;
 use App\Verso\Editor\Support\BlockData;
+use App\Verso\Plugins\Contracts\HasBlockFields;
 use App\Verso\Plugins\Contracts\PluginBlock;
 
 // Lets the core block registry validate and render a plugin block.
@@ -15,6 +16,22 @@ class PluginBlockAdapter extends BaseBlock
     public function name(): string
     {
         return $this->block->name();
+    }
+
+    // Rules come from the block fields. Blocks without fields accept any attrs.
+    public function rules(): array
+    {
+        if (! $this->block instanceof HasBlockFields) {
+            return [];
+        }
+
+        $rules = [];
+
+        foreach ($this->block->fields() as $field) {
+            $rules[$field->name] = $field->rules();
+        }
+
+        return $rules;
     }
 
     public function render(BlockData $block, BlockRenderer $renderer): string

@@ -2,6 +2,7 @@
 
 namespace App\Verso\Plugins\Blocks;
 
+use App\Verso\Plugins\Contracts\HasBlockFields;
 use App\Verso\Plugins\Contracts\PluginBlock;
 
 // Keeps the block types that plugins add.
@@ -34,14 +35,21 @@ class PluginBlockRegistry
     }
 
     /**
-     * Name and label of each block, for the editor.
+     * Name, label, description and fields of each block, for the editor.
      *
-     * @return list<array{name: string, label: string}>
+     * @return list<array{name: string, label: string, description: string, fields: list<array<string, mixed>>}>
      */
     public function toArray(): array
     {
         return array_values(array_map(
-            fn (PluginBlock $block): array => ['name' => $block->name(), 'label' => $block->label()],
+            fn (PluginBlock $block): array => [
+                'name' => $block->name(),
+                'label' => $block->label(),
+                'description' => $block instanceof HasBlockFields ? $block->description() : '',
+                'fields' => $block instanceof HasBlockFields
+                    ? array_map(fn (BlockField $field): array => $field->toArray(), $block->fields())
+                    : [],
+            ],
             $this->blocks,
         ));
     }

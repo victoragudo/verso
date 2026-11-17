@@ -18,6 +18,9 @@ return [
         // How deep blocks can be nested (columns inside an entry count as one level).
         'max_depth' => (int) env('VERSO_EDITOR_MAX_DEPTH', 4),
 
+        // Longest text a plugin block text field can hold, in characters.
+        'plugin_text_max' => (int) env('VERSO_EDITOR_PLUGIN_TEXT_MAX', 1000),
+
         // Privacy friendly players used by the embed block.
         'embed' => [
             'youtube_url' => env('VERSO_EMBED_YOUTUBE_URL', 'https://www.youtube-nocookie.com/embed/'),
