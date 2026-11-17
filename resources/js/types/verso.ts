@@ -92,6 +92,7 @@ export type PluginBlockDefinition = {
     label: string;
     description: string;
     fields: PluginBlockField[];
+    children: boolean;
 };
 
 // One image stored inside a gallery block.
