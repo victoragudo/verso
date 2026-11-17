@@ -1,33 +1,36 @@
-import { Head, Link, router, useForm } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
-import { useId, useState } from 'react';
-import type { FormEvent } from 'react';
-import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import { Head, Link, router, useForm } from "@inertiajs/react";
+import { Plus } from "lucide-react";
+import { useId, useState } from "react";
+import type { FormEvent } from "react";
+import InputError from "@/components/input-error";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
     moveField,
     newField,
     parseEmails,
     placeholders,
     slugFromTitle,
-} from '@/components/verso/forms/builder';
-import { FieldEditor } from '@/components/verso/forms/field-editor';
+} from "@/components/verso/forms/builder";
+import { FieldEditor } from "@/components/verso/forms/field-editor";
 import type {
     BuilderLimits,
     FormField,
     FormFieldType,
     FormSettings,
-} from '@/components/verso/forms/types';
+} from "@/components/verso/forms/types";
 import {
+    CopyShortcode,
     EmptyState,
     PageHeader,
     SearchableSelect,
     SectionCard,
-} from '@/components/verso/ui';
+    StatusBadge,
+    statusTone,
+} from "@/components/verso/ui";
 
 type Props = {
     form: {
@@ -41,12 +44,24 @@ type Props = {
     fieldTypes: { value: string; label: string }[];
     limits: BuilderLimits;
     embed: string | null;
+    shortcode: string | null;
+    bladeSnippet: string | null;
+    usedIn: UsedInEntry[];
     urls: {
         index: string;
         save: string;
         destroy: string | null;
         submissions: string | null;
     };
+};
+
+type UsedInEntry = {
+    id: number;
+    title: string;
+    type: string;
+    status: string;
+    edit_url: string;
+    url: string;
 };
 
 type BuilderData = {
@@ -63,32 +78,35 @@ export default function FormBuilder({
     fieldTypes,
     limits,
     embed,
+    shortcode,
+    bladeSnippet,
+    usedIn,
     urls,
 }: Props) {
     const idPrefix = useId();
     const [nextId, setNextId] = useState(1);
-    const [newType, setNewType] = useState<string>('text');
+    const [newType, setNewType] = useState<string>("text");
     const [slugTouched, setSlugTouched] = useState(saved !== null);
     const form = useForm<BuilderData>({
-        title: saved?.title ?? '',
-        slug: saved?.slug ?? '',
+        title: saved?.title ?? "",
+        slug: saved?.slug ?? "",
         fields: saved?.fields ?? [],
         settings: saved?.settings ?? defaults,
     });
     const { data, setData, errors, processing } = form;
     const allErrors = errors as Record<string, string | undefined>;
 
-    const setFields = (fields: FormField[]) => setData('fields', fields);
+    const setFields = (fields: FormField[]) => setData("fields", fields);
     const setSetting = <K extends keyof FormSettings>(
         key: K,
         value: FormSettings[K],
-    ) => setData('settings', { ...data.settings, [key]: value });
+    ) => setData("settings", { ...data.settings, [key]: value });
 
     const addField = () => {
         const field = newField(
             newType as FormFieldType,
             data.fields.map((item) => item.name),
-            `f_${idPrefix.replace(/[^a-z0-9]/gi, '')}_${nextId}`,
+            `f_${idPrefix.replace(/[^a-z0-9]/gi, "")}_${nextId}`,
         );
         setNextId(nextId + 1);
         setFields([...data.fields, field]);
@@ -115,7 +133,7 @@ export default function FormBuilder({
         }
     };
 
-    const title = saved ? `Edit ${saved.title}` : 'New form';
+    const title = saved ? `Edit ${saved.title}` : "New form";
 
     return (
         <>
@@ -180,7 +198,7 @@ export default function FormBuilder({
                                     spellCheck={false}
                                     onChange={(event) => {
                                         setSlugTouched(true);
-                                        setData('slug', event.target.value);
+                                        setData("slug", event.target.value);
                                     }}
                                     aria-invalid={Boolean(errors.slug)}
                                 />
@@ -287,13 +305,13 @@ export default function FormBuilder({
                                     maxLength={40}
                                     onChange={(event) =>
                                         setSetting(
-                                            'submit_label',
+                                            "submit_label",
                                             event.target.value,
                                         )
                                     }
                                 />
                                 <InputError
-                                    message={allErrors['settings.submit_label']}
+                                    message={allErrors["settings.submit_label"]}
                                 />
                             </div>
                             <div className="grid gap-2">
@@ -306,14 +324,14 @@ export default function FormBuilder({
                                     value={data.settings.success_message}
                                     onChange={(event) =>
                                         setSetting(
-                                            'success_message',
+                                            "success_message",
                                             event.target.value,
                                         )
                                     }
                                 />
                                 <InputError
                                     message={
-                                        allErrors['settings.success_message']
+                                        allErrors["settings.success_message"]
                                     }
                                 />
                             </div>
@@ -330,7 +348,7 @@ export default function FormBuilder({
                                     spellCheck={false}
                                     onChange={(event) =>
                                         setSetting(
-                                            'redirect_url',
+                                            "redirect_url",
                                             event.target.value,
                                         )
                                     }
@@ -344,7 +362,7 @@ export default function FormBuilder({
                                     page.
                                 </p>
                                 <InputError
-                                    message={allErrors['settings.redirect_url']}
+                                    message={allErrors["settings.redirect_url"]}
                                 />
                             </div>
                         </div>
@@ -363,12 +381,12 @@ export default function FormBuilder({
                                     id="notify-emails"
                                     rows={2}
                                     defaultValue={data.settings.notify_emails.join(
-                                        ', ',
+                                        ", ",
                                     )}
                                     placeholder="hello@example.com, sales@example.com"
                                     onBlur={(event) =>
                                         setSetting(
-                                            'notify_emails',
+                                            "notify_emails",
                                             parseEmails(event.target.value),
                                         )
                                     }
@@ -378,7 +396,7 @@ export default function FormBuilder({
                                         Object.entries(allErrors).find(
                                             ([key]) =>
                                                 key.startsWith(
-                                                    'settings.notify_emails',
+                                                    "settings.notify_emails",
                                                 ),
                                         )?.[1]
                                     }
@@ -391,14 +409,14 @@ export default function FormBuilder({
                                     value={data.settings.notify_subject}
                                     onChange={(event) =>
                                         setSetting(
-                                            'notify_subject',
+                                            "notify_subject",
                                             event.target.value,
                                         )
                                     }
                                 />
                                 <InputError
                                     message={
-                                        allErrors['settings.notify_subject']
+                                        allErrors["settings.notify_subject"]
                                     }
                                 />
                             </div>
@@ -410,14 +428,14 @@ export default function FormBuilder({
                                     value={data.settings.notify_body}
                                     onChange={(event) =>
                                         setSetting(
-                                            'notify_body',
+                                            "notify_body",
                                             event.target.value,
                                         )
                                     }
                                     aria-describedby="placeholders-help"
                                 />
                                 <InputError
-                                    message={allErrors['settings.notify_body']}
+                                    message={allErrors["settings.notify_body"]}
                                 />
                             </div>
                             <label className="flex min-h-10 items-center gap-2.5 text-sm">
@@ -425,7 +443,7 @@ export default function FormBuilder({
                                     checked={data.settings.confirmation_enabled}
                                     onCheckedChange={(value) =>
                                         setSetting(
-                                            'confirmation_enabled',
+                                            "confirmation_enabled",
                                             value === true,
                                         )
                                     }
@@ -446,7 +464,7 @@ export default function FormBuilder({
                                             }
                                             onChange={(event) =>
                                                 setSetting(
-                                                    'confirmation_subject',
+                                                    "confirmation_subject",
                                                     event.target.value,
                                                 )
                                             }
@@ -454,7 +472,7 @@ export default function FormBuilder({
                                         <InputError
                                             message={
                                                 allErrors[
-                                                    'settings.confirmation_subject'
+                                                    "settings.confirmation_subject"
                                                 ]
                                             }
                                         />
@@ -471,7 +489,7 @@ export default function FormBuilder({
                                             }
                                             onChange={(event) =>
                                                 setSetting(
-                                                    'confirmation_body',
+                                                    "confirmation_body",
                                                     event.target.value,
                                                 )
                                             }
@@ -480,7 +498,7 @@ export default function FormBuilder({
                                         <InputError
                                             message={
                                                 allErrors[
-                                                    'settings.confirmation_body'
+                                                    "settings.confirmation_body"
                                                 ]
                                             }
                                         />
@@ -491,29 +509,68 @@ export default function FormBuilder({
                                 id="placeholders-help"
                                 className="text-xs text-muted-foreground"
                             >
-                                Placeholders:{' '}
+                                Placeholders:{" "}
                                 <span className="font-mono break-words">
-                                    {placeholders(data.fields).join(' ')}
+                                    {placeholders(data.fields).join(" ")}
                                 </span>
                             </p>
                         </div>
                     </SectionCard>
 
-                    {embed && (
+                    {shortcode && (
                         <SectionCard title="Show the form">
                             <p className="mb-2 text-sm text-muted-foreground">
-                                Add the Form block to any page, or put this in a
-                                theme view:
+                                Paste this shortcode in any text, or add the
+                                Form block.
                             </p>
-                            <code className="block rounded-md bg-muted px-3 py-2 font-mono text-xs break-all">
-                                {embed}
-                            </code>
+                            <CopyShortcode
+                                value={shortcode}
+                                blade={bladeSnippet}
+                                label="Copy the shortcode of this form"
+                            />
+                            {embed && (
+                                <p className="mt-2 text-xs text-muted-foreground">
+                                    Forms plugin component:{" "}
+                                    <code className="font-mono break-all">
+                                        {embed}
+                                    </code>
+                                </p>
+                            )}
+                            <h3 className="mt-3 mb-1 text-sm font-medium">
+                                Used in
+                            </h3>
+                            {usedIn.length === 0 ? (
+                                <p className="text-sm text-muted-foreground">
+                                    No entry shows this form yet.
+                                </p>
+                            ) : (
+                                <ul className="grid gap-1 text-sm">
+                                    {usedIn.map((entry) => (
+                                        <li
+                                            key={entry.id}
+                                            className="flex min-w-0 items-center gap-2"
+                                        >
+                                            <Link
+                                                href={entry.edit_url}
+                                                className="truncate hover:underline"
+                                            >
+                                                {entry.title}
+                                            </Link>
+                                            <StatusBadge
+                                                tone={statusTone(entry.status)}
+                                            >
+                                                {entry.status}
+                                            </StatusBadge>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
                         </SectionCard>
                     )}
 
                     <div className="flex flex-wrap items-center gap-2">
                         <Button type="submit" disabled={processing}>
-                            {saved ? 'Save form' : 'Create form'}
+                            {saved ? "Save form" : "Create form"}
                         </Button>
                         {urls.destroy && (
                             <Button
@@ -534,7 +591,7 @@ export default function FormBuilder({
 
 FormBuilder.layout = {
     breadcrumbs: [
-        { title: 'Forms', href: '/admin/forms' },
-        { title: 'Form builder', href: '#' },
+        { title: "Forms", href: "/admin/forms" },
+        { title: "Form builder", href: "#" },
     ],
 };
