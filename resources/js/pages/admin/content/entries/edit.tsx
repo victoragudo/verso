@@ -20,6 +20,11 @@ import {
     PluginPanel,
     panelValuesFromMeta,
 } from '@/components/verso/content/plugin-panel';
+import {
+    DEFAULT_TEMPLATE,
+    templateFromMeta,
+    templateOptions,
+} from '@/components/verso/content/page-template';
 import { EntryStatusBadge } from '@/components/verso/content/status-badge';
 import { BlockEditor } from '@/components/verso/editor/block-editor';
 import { SeoPanel, seoFromMeta } from '@/components/verso/site/seo-panel';
@@ -48,9 +53,11 @@ import {
 import { restore as restoreRevision } from '@/routes/admin/entries/revisions';
 import type {
     Block,
+    BlockPattern,
     ContentTypeInfo,
     Entry,
     EntryStatus,
+    PageTemplateOption,
     PluginBlockDefinition,
     PluginEntryPanel,
     RevisionSummary,
@@ -69,6 +76,8 @@ type Props = {
     commentsOpen: boolean;
     pluginBlocks: PluginBlockDefinition[];
     pluginPanels?: PluginEntryPanel[];
+    pageTemplates?: PageTemplateOption[];
+    blockPatterns?: BlockPattern[];
     can: { publish: boolean; delete: boolean };
 };
 
@@ -84,6 +93,7 @@ type EntryForm = {
 };
 
 const NO_PARENT = 'none';
+
 const FORM_ID = 'entry-form';
 
 // Creates or edits one entry: content, status, terms, parent and revisions.
@@ -97,6 +107,8 @@ export default function EntryEdit({
     commentsOpen: initialCommentsOpen,
     pluginBlocks,
     pluginPanels = [],
+    pageTemplates = [],
+    blockPatterns = [],
     can,
 }: Props) {
     const type = contentType.name;
@@ -123,6 +135,16 @@ export default function EntryEdit({
     const blockError = (errors as Record<string, string | undefined>).blocks;
     const [seo, setSeo] = useState(() => seoFromMeta(entry?.meta));
     const [commentsOpen, setCommentsOpen] = useState(initialCommentsOpen);
+    const [template, setTemplate] = useState(() =>
+        templateFromMeta(entry?.meta),
+    );
+    const pageTemplateOptions = useMemo(
+        () => templateOptions(pageTemplates, template),
+        [pageTemplates, template],
+    );
+    const templateError = (errors as Record<string, string | undefined>)[
+        'meta.template'
+    ];
     const parentOptions = useMemo(
         () => [
             { value: NO_PARENT, label: 'No parent' },
@@ -174,6 +196,7 @@ export default function EntryEdit({
             ...panelValues,
             seo,
             comments_open: commentsOpen,
+            template: template === DEFAULT_TEMPLATE ? undefined : template,
         },
         published_at: fromLocalInput(values.published_at),
         parent_id:
@@ -283,6 +306,7 @@ export default function EntryEdit({
                             value={blocks}
                             onChange={setBlocks}
                             pluginBlocks={pluginBlocks}
+                            patterns={blockPatterns}
                             onActiveEditorChange={setActiveEditor}
                         />
                         <InputError message={blockError} />
@@ -410,6 +434,30 @@ export default function EntryEdit({
                             editor={activeEditor}
                             apply={applyAssistant}
                         />
+                    )}
+
+                    {pageTemplates.length > 0 && (
+                        <SectionCard
+                            title="Template"
+                            icon="themes"
+                            contentClassName="grid gap-2"
+                        >
+                            <Label htmlFor="template">Page template</Label>
+                            <SearchableSelect
+                                id="template"
+                                value={template}
+                                onValueChange={setTemplate}
+                                options={pageTemplateOptions}
+                                searchPlaceholder="Search templates"
+                                emptyText="No template matches."
+                                aria-invalid={Boolean(templateError)}
+                                className="w-full"
+                            />
+                            <p className="text-xs text-muted-foreground">
+                                Templates come from the active theme.
+                            </p>
+                            <InputError message={templateError} />
+                        </SectionCard>
                     )}
 
                     {contentType.hierarchical && (
