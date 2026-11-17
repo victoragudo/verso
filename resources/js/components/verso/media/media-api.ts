@@ -1,4 +1,5 @@
 import { destroy, library, show, store, update } from '@/routes/admin/media';
+import { xsrfToken } from '@/lib/json-request';
 import type { MediaDetail, MediaLibraryItem, MediaLibraryPage } from '@/types';
 
 // Small fetch helpers for the media JSON endpoints.
@@ -17,13 +18,6 @@ export class MediaRequestError extends Error {
     ) {
         super(message);
     }
-}
-
-// Reads the CSRF token that Laravel keeps in the XSRF-TOKEN cookie.
-function xsrfToken(): string {
-    const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/);
-
-    return match ? decodeURIComponent(match[1]) : '';
 }
 
 async function request<T>(url: string, init: RequestInit = {}): Promise<T> {

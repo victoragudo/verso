@@ -343,6 +343,11 @@ describe('inbox page', () => {
                     erase: '/admin/forms/submissions/erase',
                     export: exportUrl,
                 }}
+                listView={{
+                    key: 'forms.submissions',
+                    columns: null,
+                    density: null,
+                }}
             />,
         );
     }

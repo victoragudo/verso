@@ -456,6 +456,8 @@ export type AdminUser = {
     invited: boolean;
     entries_count: number;
     created_at: string | null;
+    updated_at?: string | null;
+    two_factor?: boolean;
     is_self: boolean;
 };
 

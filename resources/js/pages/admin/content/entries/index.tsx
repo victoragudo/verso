@@ -12,13 +12,23 @@ import {
     useSlotItems,
 } from '@/components/verso/slots';
 import {
+    chooserColumns,
+    ColumnChooser,
     DataTable,
     EmptyState,
     FilterTabs,
+    ListCell,
+    listCellClass,
     PageHeader,
     SiteDate,
+    useListView,
 } from '@/components/verso/ui';
-import type { DataTableColumn, RowAction } from '@/components/verso/ui';
+import type {
+    DataTableColumn,
+    ListViewState,
+    RowAction,
+    ServerListColumn,
+} from '@/components/verso/ui';
 import {
     bulk,
     create,
@@ -43,6 +53,8 @@ type EntryRow = {
     published_at: string | null;
     updated_at: string | null;
     url: string;
+    // Values of the optional columns, by column key.
+    columns?: Record<string, unknown>;
     can: { update: boolean; delete: boolean; restore: boolean };
 };
 
@@ -52,6 +64,8 @@ type Props = {
     filters: { status: EntryStatus | null; search: string };
     counts: Record<'all' | EntryStatus, number>;
     can: { create: boolean };
+    columns: ServerListColumn[];
+    listView: ListViewState;
 };
 
 const TABS: { key: 'all' | EntryStatus; label: string }[] = [
@@ -69,7 +83,10 @@ export default function EntriesIndex({
     filters,
     counts,
     can,
+    columns: serverColumns,
+    listView,
 }: Props) {
+    const view = useListView(listView);
     const [search, setSearch] = useState(filters.search);
     const [selected, setSelected] = useState<number[]>([]);
     const slotColumns = useSlotItems('entries-columns');
@@ -96,36 +113,67 @@ export default function EntriesIndex({
         );
     };
 
+    // Optional columns from the server, like categories, word count or price.
+    const optional = (keys: (column: ServerListColumn) => boolean) =>
+        serverColumns.filter(keys).map((column): DataTableColumn<EntryRow> => ({
+            key: column.key,
+            header: column.label,
+            label: column.label,
+            optional: true,
+            defaultFrom: column.defaultFrom,
+            className: listCellClass(column.kind),
+            cell: (entry) => (
+                <ListCell
+                    kind={column.kind}
+                    value={entry.columns?.[column.key]}
+                />
+            ),
+        }));
+
     const columns: DataTableColumn<EntryRow>[] = [
+        ...optional((column) => column.kind === 'image').map((column) => ({
+            ...column,
+            header: <span className="sr-only">{column.label}</span>,
+        })),
         {
             key: 'title',
             header: 'Title',
             primary: true,
-            className: 'max-w-0 w-full',
+            // The title keeps a sensible width, so wide lists have room for more columns.
+            className:
+                'w-[45%] max-w-0 @min-[80rem]/table:w-[32%] @min-[125rem]/table:w-[24%]',
             cell: (entry) =>
                 entry.can.update ? (
                     <Link
                         href={edit({ contentType: type, entry: entry.id })}
                         className="block truncate font-medium text-foreground hover:text-brand"
+                        title={entry.title || 'Untitled'}
                     >
                         {entry.title || 'Untitled'}
                     </Link>
                 ) : (
-                    <span className="block truncate font-medium text-foreground">
+                    <span
+                        className="block truncate font-medium text-foreground"
+                        title={entry.title || 'Untitled'}
+                    >
                         {entry.title || 'Untitled'}
                     </span>
                 ),
         },
         {
-            key: 'author',
-            header: 'Author',
-            className: 'whitespace-nowrap',
-            cell: (entry) => entry.author?.name ?? 'Nobody',
-        },
-        {
             key: 'status',
             header: 'Status',
             cell: (entry) => <EntryStatusBadge status={entry.status} />,
+        },
+        ...optional((column) => column.kind !== 'image'),
+        {
+            key: 'author',
+            header: 'Author',
+            label: 'Author',
+            optional: true,
+            defaultFrom: 'md',
+            className: 'whitespace-nowrap',
+            cell: (entry) => entry.author?.name ?? 'Nobody',
         },
         {
             key: 'date',
@@ -184,21 +232,30 @@ export default function EntriesIndex({
                     active={filters.status ?? 'all'}
                     label={`Filter ${plural}`}
                 />
-                <form
-                    onSubmit={submitSearch}
-                    role="search"
-                    className="relative w-full lg:w-72"
-                >
-                    <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                        type="search"
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                        placeholder={`Search ${plural}`}
-                        aria-label={`Search ${plural}`}
-                        className="pl-9"
+                <div className="flex w-full items-center gap-2 lg:w-auto">
+                    <form
+                        onSubmit={submitSearch}
+                        role="search"
+                        className="relative min-w-0 flex-1 lg:w-72 lg:flex-none"
+                    >
+                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                            type="search"
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                            placeholder={`Search ${plural}`}
+                            aria-label={`Search ${plural}`}
+                            className="pl-9"
+                        />
+                    </form>
+                    <ColumnChooser
+                        columns={chooserColumns(columns)}
+                        visible={view.columns}
+                        onChange={view.setColumns}
+                        density={view.density}
+                        onDensityChange={view.setDensity}
                     />
-                </form>
+                </div>
             </div>
 
             {selected.length > 0 && (
@@ -240,6 +297,8 @@ export default function EntriesIndex({
             <DataTable
                 rows={entries.data}
                 columns={columns}
+                visibleColumns={view.columns}
+                density={view.density}
                 rowKey={(entry) => entry.id}
                 caption={contentType.pluralLabel}
                 selection={{

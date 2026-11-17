@@ -7,16 +7,23 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Pagination } from '@/components/verso/content/pagination';
 import {
+    chooserColumns,
+    ColumnChooser,
     DataTable,
     EmptyState,
     FilterTabs,
     PageHeader,
     RowActions,
     SectionCard,
-    StatusBadge,
     SiteDate,
+    StatusBadge,
+    useListView,
 } from '@/components/verso/ui';
-import type { DataTableColumn, RowAction } from '@/components/verso/ui';
+import type {
+    DataTableColumn,
+    ListViewState,
+    RowAction,
+} from '@/components/verso/ui';
 import { AddUserDialog } from '@/components/verso/users/add-user-dialog';
 import { DeleteUserDialog } from '@/components/verso/users/delete-user-dialog';
 import { RoleSelect } from '@/components/verso/users/role-select';
@@ -31,6 +38,7 @@ type Props = {
     filters: { role: UserRole | null; search: string };
     counts: Partial<Record<'all' | UserRole, number>>;
     roles: RoleOption[];
+    listView: ListViewState;
     reassignOptions: { id: number; name: string }[];
 };
 
@@ -42,7 +50,9 @@ export default function UsersIndex({
     counts,
     roles,
     reassignOptions,
+    listView,
 }: Props) {
+    const view = useListView(listView);
     const { errors } = usePage().props as { errors: Record<string, string> };
     const [search, setSearch] = useState(filters.search);
     const [adding, setAdding] = useState<'create' | 'invite' | null>(null);
@@ -115,7 +125,8 @@ export default function UsersIndex({
             key: 'user',
             header: 'User',
             primary: true,
-            className: 'max-w-0 w-full',
+            className:
+                'w-[45%] max-w-0 @min-[80rem]/table:w-[32%] @min-[125rem]/table:w-[24%]',
             cell: (user) => <UserIdentity user={user} />,
         },
         {
@@ -131,15 +142,60 @@ export default function UsersIndex({
         {
             key: 'entries',
             header: 'Entries',
+            label: 'Entries',
+            optional: true,
+            defaultFrom: 'md',
             className: 'text-right',
             cell: (user) => user.entries_count,
         },
         {
             key: 'joined',
             header: 'Joined',
+            label: 'Joined',
+            optional: true,
+            defaultFrom: 'lg',
             className: 'whitespace-nowrap text-muted-foreground',
             hideOnMobile: true,
             cell: (user) => <SiteDate iso={user.created_at} />,
+        },
+        {
+            key: 'email',
+            header: 'Email',
+            label: 'Email',
+            optional: true,
+            defaultFrom: 'xl',
+            className: 'whitespace-nowrap',
+            cell: (user) => (
+                <a
+                    href={`mailto:${user.email}`}
+                    className="text-brand hover:underline"
+                >
+                    {user.email}
+                </a>
+            ),
+        },
+        {
+            key: 'two_factor',
+            header: 'Two-factor',
+            label: 'Two-factor sign in',
+            optional: true,
+            defaultFrom: '2xl',
+            className: 'whitespace-nowrap',
+            cell: (user) =>
+                user.two_factor ? (
+                    <StatusBadge tone="success">On</StatusBadge>
+                ) : (
+                    <StatusBadge tone="neutral">Off</StatusBadge>
+                ),
+        },
+        {
+            key: 'updated',
+            header: 'Last modified',
+            label: 'Last modified',
+            optional: true,
+            defaultFrom: '2xl',
+            className: 'whitespace-nowrap text-muted-foreground',
+            cell: (user) => <SiteDate iso={user.updated_at ?? null} />,
         },
     ];
 
@@ -182,26 +238,37 @@ export default function UsersIndex({
                     active={filters.role ?? 'all'}
                     label="Filter users by role"
                 />
-                <form
-                    onSubmit={submitSearch}
-                    role="search"
-                    className="relative w-full lg:w-72"
-                >
-                    <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                        type="search"
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Search by name or email"
-                        aria-label="Search users"
-                        className="pl-9"
+                <div className="flex w-full items-center gap-2 lg:w-auto">
+                    <form
+                        onSubmit={submitSearch}
+                        role="search"
+                        className="relative min-w-0 flex-1 lg:w-72 lg:flex-none"
+                    >
+                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                            type="search"
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                            placeholder="Search by name or email"
+                            aria-label="Search users"
+                            className="pl-9"
+                        />
+                    </form>
+                    <ColumnChooser
+                        columns={chooserColumns(columns)}
+                        visible={view.columns}
+                        onChange={view.setColumns}
+                        density={view.density}
+                        onDensityChange={view.setDensity}
                     />
-                </form>
+                </div>
             </div>
 
             <DataTable
                 rows={users.data}
                 columns={columns}
+                visibleColumns={view.columns}
+                density={view.density}
                 rowKey={(user) => user.id}
                 caption="Users"
                 rowLabel={(user) => user.name}

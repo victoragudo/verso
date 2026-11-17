@@ -6,13 +6,17 @@ import { Input } from '@/components/ui/input';
 import { Pagination } from '@/components/verso/content/pagination';
 import type { ShopProductRow } from '@/components/verso/shop/types';
 import {
+    chooserColumns,
+    ColumnChooser,
     DataTable,
     EmptyState,
     PageHeader,
+    SiteDate,
     StatusBadge,
     statusTone,
+    useListView,
 } from '@/components/verso/ui';
-import type { DataTableColumn } from '@/components/verso/ui';
+import type { DataTableColumn, ListViewState } from '@/components/verso/ui';
 import type { Paginated } from '@/types';
 
 type Props = {
@@ -21,6 +25,7 @@ type Props = {
     createUrl: string;
     indexUrl: string;
     currency: string;
+    listView: ListViewState;
 };
 
 // Prices, SKUs and stock of every product, with links to edit them.
@@ -30,15 +35,18 @@ export default function ShopProductsIndex({
     createUrl,
     indexUrl,
     currency,
+    listView,
 }: Props) {
     const [search, setSearch] = useState(filters.search);
+    const view = useListView(listView);
 
     const columns: DataTableColumn<ShopProductRow>[] = [
         {
             key: 'title',
             header: 'Product',
             primary: true,
-            className: 'max-w-0 w-1/2',
+            className:
+                'w-[45%] max-w-0 @min-[80rem]/table:w-[32%] @min-[125rem]/table:w-[24%]',
             cell: (product) => (
                 <span className="flex min-w-0 items-center gap-2">
                     <Link
@@ -67,6 +75,9 @@ export default function ShopProductsIndex({
         {
             key: 'sku',
             header: 'SKU',
+            label: 'SKU',
+            optional: true,
+            defaultFrom: 'md',
             className:
                 'whitespace-nowrap font-mono text-xs text-muted-foreground',
             cell: (product) => product.sku ?? '·',
@@ -80,9 +91,37 @@ export default function ShopProductsIndex({
         {
             key: 'variants',
             header: 'Options',
+            label: 'Options',
+            optional: true,
+            defaultFrom: 'lg',
             hideOnMobile: true,
             className: 'whitespace-nowrap text-muted-foreground md:text-right',
             cell: (product) => product.variants || '·',
+        },
+        {
+            key: 'status',
+            header: 'Status',
+            label: 'Status',
+            optional: true,
+            defaultFrom: 'xl',
+            className: 'whitespace-nowrap',
+            cell: (product) => (
+                <StatusBadge
+                    tone={statusTone(product.status)}
+                    className="capitalize"
+                >
+                    {product.status}
+                </StatusBadge>
+            ),
+        },
+        {
+            key: 'updated',
+            header: 'Last modified',
+            label: 'Last modified',
+            optional: true,
+            defaultFrom: '2xl',
+            className: 'whitespace-nowrap text-muted-foreground',
+            cell: (product) => <SiteDate iso={product.updated_at ?? null} />,
         },
     ];
 
@@ -104,30 +143,45 @@ export default function ShopProductsIndex({
             />
 
             <div className="flex flex-col gap-4">
-                <form
-                    role="search"
-                    onSubmit={(event) => {
-                        event.preventDefault();
-                        router.get(indexUrl, search !== '' ? { search } : {}, {
-                            preserveState: true,
-                        });
-                    }}
-                    className="relative w-full sm:ml-auto sm:w-72"
-                >
-                    <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                        type="search"
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Name or SKU"
-                        aria-label="Search products"
-                        className="pl-9"
+                <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
+                    <form
+                        role="search"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            router.get(
+                                indexUrl,
+                                search !== '' ? { search } : {},
+                                {
+                                    preserveState: true,
+                                },
+                            );
+                        }}
+                        className="relative min-w-0 flex-1 sm:w-72 sm:flex-none"
+                    >
+                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                            type="search"
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                            placeholder="Name or SKU"
+                            aria-label="Search products"
+                            className="pl-9"
+                        />
+                    </form>
+                    <ColumnChooser
+                        columns={chooserColumns(columns)}
+                        visible={view.columns}
+                        onChange={view.setColumns}
+                        density={view.density}
+                        onDensityChange={view.setDensity}
                     />
-                </form>
+                </div>
 
                 <DataTable
                     rows={products.data}
                     columns={columns}
+                    visibleColumns={view.columns}
+                    density={view.density}
                     rowKey={(product) => product.id}
                     caption="Products"
                     rowLabel={(product) => product.title}

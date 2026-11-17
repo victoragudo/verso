@@ -7,28 +7,32 @@ import { Input } from '@/components/ui/input';
 import { CommentStatusBadge } from '@/components/verso/comments/comment-status-badge';
 import { Pagination } from '@/components/verso/content/pagination';
 import {
+    chooserColumns,
+    ColumnChooser,
     DataTable,
     EmptyState,
     FilterTabs,
+    ListCell,
     PageHeader,
     SiteDate,
+    useListView,
 } from '@/components/verso/ui';
-import type { DataTableColumn, RowAction } from '@/components/verso/ui';
+import type {
+    DataTableColumn,
+    ListViewState,
+    RowAction,
+} from '@/components/verso/ui';
 import { bulk, index } from '@/routes/admin/comments';
 import type { AdminComment, CommentStatus, Paginated } from '@/types';
 
 type BulkAction =
-    | 'approve'
-    | 'unapprove'
-    | 'spam'
-    | 'trash'
-    | 'restore'
-    | 'delete';
+    'approve' | 'unapprove' | 'spam' | 'trash' | 'restore' | 'delete';
 
 type Props = {
     comments: Paginated<AdminComment>;
     filters: { status: CommentStatus | null; search: string };
     counts: Record<'all' | CommentStatus, number>;
+    listView: ListViewState;
 };
 
 const TABS: { key: 'all' | CommentStatus; label: string }[] = [
@@ -63,7 +67,13 @@ function actionsFor(status: CommentStatus | null): BulkAction[] {
 }
 
 // Moderation page: comments by status with counts, search and bulk actions.
-export default function CommentsIndex({ comments, filters, counts }: Props) {
+export default function CommentsIndex({
+    comments,
+    filters,
+    counts,
+    listView,
+}: Props) {
+    const view = useListView(listView);
     const [search, setSearch] = useState(filters.search);
     const [selected, setSelected] = useState<number[]>([]);
     const actions = actionsFor(filters.status);
@@ -131,6 +141,9 @@ export default function CommentsIndex({ comments, filters, counts }: Props) {
         {
             key: 'entry',
             header: 'In reply to',
+            label: 'In reply to',
+            optional: true,
+            defaultFrom: 'md',
             className: 'max-w-48 align-top',
             cell: (comment) =>
                 comment.entry?.url ? (
@@ -153,6 +166,37 @@ export default function CommentsIndex({ comments, filters, counts }: Props) {
             header: 'Date',
             className: 'whitespace-nowrap align-top text-muted-foreground',
             cell: (comment) => <SiteDate iso={comment.created_at} />,
+        },
+        {
+            key: 'website',
+            header: 'Website',
+            label: 'Website',
+            optional: true,
+            defaultFrom: 'xl',
+            className: 'max-w-48 align-top',
+            cell: (comment) =>
+                comment.author_url ? (
+                    <a
+                        href={comment.author_url}
+                        target="_blank"
+                        rel="noreferrer nofollow"
+                        className="block truncate text-brand hover:underline"
+                    >
+                        {comment.author_url.replace(/^https?:\/\//, '')}
+                    </a>
+                ) : (
+                    <ListCell kind="text" value={null} />
+                ),
+        },
+        {
+            key: 'kind',
+            header: 'Type',
+            label: 'Type',
+            optional: true,
+            defaultFrom: '2xl',
+            className: 'whitespace-nowrap align-top text-muted-foreground',
+            cell: (comment) =>
+                `${comment.parent_id ? 'Reply' : 'Comment'} by ${comment.is_member ? 'a member' : 'a guest'}`,
         },
     ];
 
@@ -188,21 +232,30 @@ export default function CommentsIndex({ comments, filters, counts }: Props) {
                     active={filters.status ?? 'all'}
                     label="Filter comments"
                 />
-                <form
-                    onSubmit={submitSearch}
-                    role="search"
-                    className="relative w-full lg:w-72"
-                >
-                    <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                        type="search"
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Search comments"
-                        aria-label="Search comments"
-                        className="pl-9"
+                <div className="flex w-full items-center gap-2 lg:w-auto">
+                    <form
+                        onSubmit={submitSearch}
+                        role="search"
+                        className="relative min-w-0 flex-1 lg:w-72 lg:flex-none"
+                    >
+                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                            type="search"
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                            placeholder="Search comments"
+                            aria-label="Search comments"
+                            className="pl-9"
+                        />
+                    </form>
+                    <ColumnChooser
+                        columns={chooserColumns(columns)}
+                        visible={view.columns}
+                        onChange={view.setColumns}
+                        density={view.density}
+                        onDensityChange={view.setDensity}
                     />
-                </form>
+                </div>
             </div>
 
             {selected.length > 0 && (
@@ -240,6 +293,8 @@ export default function CommentsIndex({ comments, filters, counts }: Props) {
             <DataTable
                 rows={comments.data}
                 columns={columns}
+                visibleColumns={view.columns}
+                density={view.density}
                 rowKey={(comment) => comment.id}
                 caption="Comments"
                 selection={{

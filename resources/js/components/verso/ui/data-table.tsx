@@ -1,6 +1,8 @@
 import type { Key, ReactNode } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
+import { DEFAULT_CELL_CLASSES } from './list-view';
+import type { ColumnDefault, Density } from './list-view';
 import { RowActions } from './row-actions';
 import type { RowAction } from './row-actions';
 
@@ -12,6 +14,12 @@ export type DataTableColumn<T> = {
     primary?: boolean;
     hideOnMobile?: boolean;
     wrap?: boolean;
+    // An optional column can be shown or hidden with the column chooser.
+    optional?: boolean;
+    // When the user did not pick columns, the list width from which the column shows.
+    defaultFrom?: ColumnDefault;
+    // Name in the column chooser, when the header is not plain text.
+    label?: string;
 };
 
 type Selection<T, K extends Key> = {
@@ -30,9 +38,44 @@ type Props<T, K extends Key> = {
     empty?: ReactNode;
     caption?: string;
     className?: string;
+    // Optional columns the user picked, or null for the defaults of the list width.
+    visibleColumns?: string[] | null;
+    density?: Density;
 };
 
+// Row padding for each density.
+const CELL_PADDING: Record<Density, string> = {
+    comfortable: 'py-2.5',
+    compact: 'py-1',
+};
+
+// Keeps the columns the user picked. Without a choice every column stays and
+// optional ones get container query classes, so wide lists show more of them.
+export function shownColumns<T>(
+    columns: DataTableColumn<T>[],
+    visibleColumns: string[] | null | undefined,
+): { column: DataTableColumn<T>; widthClass: string }[] {
+    if (visibleColumns) {
+        return columns
+            .filter(
+                (column) =>
+                    !column.optional || visibleColumns.includes(column.key),
+            )
+            .map((column) => ({ column, widthClass: '' }));
+    }
+
+    return columns
+        .filter((column) => column.defaultFrom !== 'never')
+        .map((column) => ({
+            column,
+            widthClass: column.optional
+                ? DEFAULT_CELL_CLASSES[column.defaultFrom ?? 'always']
+                : '',
+        }));
+}
+
 // Dense table with a sticky header and row menus. Becomes cards under md.
+// The table is a size container, so optional columns appear as the list gets wider.
 export function DataTable<T, K extends Key>({
     rows,
     columns,
@@ -43,7 +86,11 @@ export function DataTable<T, K extends Key>({
     empty,
     caption,
     className,
+    visibleColumns,
+    density = 'comfortable',
 }: Props<T, K>) {
+    const shown = shownColumns(columns, visibleColumns);
+    const cellPadding = CELL_PADDING[density];
     const keys = rows.map(rowKey);
     const allSelected =
         selection !== undefined &&
@@ -76,13 +123,32 @@ export function DataTable<T, K extends Key>({
         rowLabel ? `Actions for ${rowLabel(row)}` : undefined;
 
     const primary = columns.find((column) => column.primary) ?? columns[0];
-    const secondary = columns.filter(
-        (column) => column !== primary && !column.hideOnMobile,
-    );
+    // Cards on small screens show optional columns only when the user picked them.
+    const secondary = shown
+        .map(({ column }) => column)
+        .filter(
+            (column) =>
+                column !== primary &&
+                !column.hideOnMobile &&
+                (!column.optional ||
+                    visibleColumns?.includes(column.key) ||
+                    column.defaultFrom === 'always'),
+        );
 
     return (
-        <div className={cn('rounded-lg border bg-card shadow-xs', className)}>
-            <table className="hidden w-full text-sm tabular-nums md:table">
+        <div
+            data-density={density}
+            className={cn(
+                '@container/table rounded-lg border bg-card shadow-xs',
+                className,
+            )}
+        >
+            <table
+                className={cn(
+                    'hidden w-full tabular-nums md:table',
+                    density === 'compact' ? 'text-[0.8125rem]' : 'text-sm',
+                )}
+            >
                 {caption && <caption className="sr-only">{caption}</caption>}
                 <thead>
                     <tr>
@@ -99,7 +165,7 @@ export function DataTable<T, K extends Key>({
                                 />
                             </th>
                         )}
-                        {columns.map((column, index) => (
+                        {shown.map(({ column, widthClass }, index) => (
                             <th
                                 key={column.key}
                                 scope="col"
@@ -108,10 +174,11 @@ export function DataTable<T, K extends Key>({
                                     index === 0 &&
                                         !selection &&
                                         'rounded-tl-lg',
-                                    index === columns.length - 1 &&
+                                    index === shown.length - 1 &&
                                         !rowActions &&
                                         'rounded-tr-lg',
                                     column.className,
+                                    widthClass,
                                 )}
                             >
                                 {column.header}
@@ -137,7 +204,12 @@ export function DataTable<T, K extends Key>({
                                 className="border-b transition-colors last:border-b-0 hover:bg-muted/50 data-[state=selected]:bg-brand-soft/60"
                             >
                                 {selection && (
-                                    <td className="py-2.5 pl-4 align-middle">
+                                    <td
+                                        className={cn(
+                                            'pl-4 align-middle',
+                                            cellPadding,
+                                        )}
+                                    >
                                         <Checkbox
                                             aria-label={selection.label(row)}
                                             checked={isSelected}
@@ -147,19 +219,28 @@ export function DataTable<T, K extends Key>({
                                         />
                                     </td>
                                 )}
-                                {columns.map((column) => (
+                                {shown.map(({ column, widthClass }) => (
                                     <td
                                         key={column.key}
                                         className={cn(
-                                            'px-4 py-2.5 align-middle',
+                                            'px-4 align-middle',
+                                            cellPadding,
                                             column.className,
+                                            widthClass,
                                         )}
                                     >
                                         {column.cell(row)}
                                     </td>
                                 ))}
                                 {rowActions && (
-                                    <td className="px-2 py-1.5 text-right align-middle">
+                                    <td
+                                        className={cn(
+                                            'px-2 text-right align-middle',
+                                            density === 'compact'
+                                                ? 'py-0.5'
+                                                : 'py-1.5',
+                                        )}
+                                    >
                                         <RowActions
                                             actions={rowActions(row)}
                                             label={actionsLabel(row)}
