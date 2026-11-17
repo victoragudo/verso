@@ -50,7 +50,7 @@ export function SectionCard({
                                 </h2>
                             )}
                             {description && (
-                                <p className="mt-0.5 text-sm text-muted-foreground">
+                                <p className="mt-0.5 max-w-prose text-sm text-muted-foreground">
                                     {description}
                                 </p>
                             )}

@@ -73,10 +73,11 @@ export function AdminShell({ breadcrumbs, children }: Props) {
                     onOpenNav={openNav}
                     onOpenSearch={openSearch}
                 />
+                {/* The page uses all the width; pages adapt with container queries. */}
                 <main
                     id={ADMIN_CONTENT_ID}
                     tabIndex={-1}
-                    className="mx-auto w-full max-w-[1280px] min-w-0 flex-1 scroll-mt-14 px-4 py-6 focus:outline-none sm:px-6 lg:px-8 lg:py-8"
+                    className="@container/page w-full min-w-0 flex-1 scroll-mt-14 admin-gutter focus:outline-none"
                 >
                     {children}
                 </main>
