@@ -4,6 +4,7 @@ namespace Verso\Plugins\Newsletter\Blocks;
 
 use App\Verso\Content\Models\Entry;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\EmbeddableBlock;
 use App\Verso\Plugins\Contracts\HasBlockFields;
 use App\Verso\Plugins\Contracts\PluginBlock;
 use App\Verso\Plugins\Enums\BlockFieldType;
@@ -11,7 +12,7 @@ use Verso\Plugins\Newsletter\Models\MailingList;
 use Verso\Plugins\Newsletter\NewsletterServiceProvider;
 
 // A newsletter signup form that editors can drop into any entry.
-class SignupBlock implements HasBlockFields, PluginBlock
+class SignupBlock implements EmbeddableBlock, HasBlockFields, PluginBlock
 {
     // Select value for "do not add to a list". Empty values are not allowed in selects.
     public const NO_LIST = 'none';
@@ -29,6 +30,26 @@ class SignupBlock implements HasBlockFields, PluginBlock
     public function description(): string
     {
         return 'A form where visitors join the newsletter. They confirm by email.';
+    }
+
+    public function shortcode(): bool
+    {
+        return true;
+    }
+
+    public function keyAttribute(): ?string
+    {
+        return 'list';
+    }
+
+    public function attributeAliases(): array
+    {
+        return ['slug' => 'list'];
+    }
+
+    public function capability(): ?string
+    {
+        return null;
     }
 
     public function fields(): array

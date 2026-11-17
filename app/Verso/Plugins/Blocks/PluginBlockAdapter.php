@@ -5,6 +5,7 @@ namespace App\Verso\Plugins\Blocks;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Blocks\BaseBlock;
 use App\Verso\Editor\Support\BlockData;
+use App\Verso\Plugins\Contracts\EmbeddableBlock;
 use App\Verso\Plugins\Contracts\HasBlockFields;
 use App\Verso\Plugins\Contracts\HasChildBlocks;
 use App\Verso\Plugins\Contracts\PluginBlock;
@@ -33,6 +34,12 @@ class PluginBlockAdapter extends BaseBlock
         }
 
         return $rules;
+    }
+
+    // Embeddable blocks can ask for a capability, like the html block does.
+    public function capability(): ?string
+    {
+        return $this->block instanceof EmbeddableBlock ? $this->block->capability() : null;
     }
 
     // Only blocks that implement HasChildBlocks hold children.

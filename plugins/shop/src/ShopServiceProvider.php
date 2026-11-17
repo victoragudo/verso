@@ -14,6 +14,7 @@ use App\Verso\Core\Settings\Settings;
 use App\Verso\Core\Support\OptionalRoles;
 use App\Verso\Plugins\Filters\PrivatePathsFilter;
 use App\Verso\Plugins\PluginServiceProvider;
+use App\Verso\Shortcodes\Usage\EmbedInvalidator;
 use App\Verso\Theme\Cache\PageCache;
 use App\Verso\Theme\ThemeManager;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -129,6 +130,13 @@ class ShopServiceProvider extends PluginServiceProvider
 
         $this->registerBlock($this->app->make(ProductBlock::class));
         $this->registerBlock($this->app->make(ProductGridBlock::class));
+
+        // Price or stock changes reach the pages that embed the product, by slug or by id.
+        Product::saved(fn (Product $product) => $this->app->make(EmbedInvalidator::class)->changed(
+            ProductBlock::NAME,
+            (string) $product->entry?->slug,
+            (string) $product->entry_id,
+        ));
 
         $this->registerRoutes();
         $this->registerPrivatePaths();

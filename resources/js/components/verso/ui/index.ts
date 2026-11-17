@@ -1,3 +1,4 @@
+export { CopyShortcode } from './copy-shortcode';
 export { DataTable } from './data-table';
 export { DatePicker, DateTimePicker } from './date-time-picker';
 export type { DatePickerProps, DateTimePickerProps } from './date-time-picker';

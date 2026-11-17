@@ -251,6 +251,18 @@ new SlotItem(
 );
 ```
 
+## Shortcodes and embeds
+
+A plugin block with fields (`HasBlockFields`) is also a shortcode with the same name, like `[form slug="contact"]`, and a Blade embed, like `<x-verso-embed name="form" :attrs="['slug' => 'contact']" />`. Both use the block fields for validation and the block `render()` for the HTML. Implement `EmbeddableBlock` to turn the shortcode off, give attr aliases (`['slug' => 'form']`), the key attr for the usage index, and a capability.
+
+When your item changes, clear the pages that embed it:
+
+```php
+app(EmbedInvalidator::class)->changed('form', $oldSlug, $form->slug);
+```
+
+Themes can run shortcodes in plain text settings with `@shortcodes($themeSettings['footer_text'], 'footer')`.
+
 ## Testing
 
 - PHP: `Filters::add(...)` in a test, then call the page or the filter class. `Tests\Support\SharedSlots::item($response, AdminSlot::DashboardWidgets, 'key')` reads a shared slot item.

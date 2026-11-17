@@ -66,6 +66,7 @@ class GutenbergConverter
             'core/buttons' => $this->buttons($block, $builder),
             'core/button' => $this->button($block, $builder),
             'core/html' => $this->html($block, $builder),
+            'core/shortcode' => $this->classic->convert($block->html(), $builder),
             default => null,
         };
 

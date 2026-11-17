@@ -19,7 +19,7 @@ export function FilterTabs({ tabs, active, label = 'Filters' }: Props) {
     return (
         <nav
             aria-label={label}
-            className="-mx-1 flex max-w-full gap-1 overflow-x-auto px-1 pb-1 text-sm"
+            className="-m-1 flex max-w-full gap-1 overflow-x-auto p-1 text-sm"
         >
             {tabs.map((tab) => {
                 const isActive = tab.key === active;

@@ -25,6 +25,7 @@ import type {
     ShopVariantForm,
 } from '@/components/verso/shop/types';
 import {
+    CopyShortcode,
     EmptyState,
     PageHeader,
     SectionCard,
@@ -41,6 +42,11 @@ type Props = {
         viewUrl: string | null;
     };
     product: ShopProductForm;
+    embed?: {
+        shortcode: string;
+        blade: string;
+        usedIn: { id: number; title: string; edit_url: string }[];
+    } | null;
     currency: string;
     updateUrl: string;
     indexUrl: string;
@@ -59,6 +65,7 @@ const EMPTY_VARIANT: ShopVariantForm = {
 export default function ShopProductEdit({
     entry,
     product,
+    embed = null,
     currency,
     updateUrl,
 }: Props) {
@@ -479,6 +486,32 @@ export default function ShopProductEdit({
                             </p>
                         )}
                     </SectionCard>
+
+                    {embed && (
+                        <SectionCard title="Show in any text" icon="product">
+                            <CopyShortcode
+                                value={embed.shortcode}
+                                blade={embed.blade}
+                                label="Copy the shortcode of this product"
+                            />
+                            {embed.usedIn.length > 0 && (
+                                <p className="mt-2 text-xs text-muted-foreground">
+                                    Used in:{' '}
+                                    {embed.usedIn.map((usage, index) => (
+                                        <span key={usage.id}>
+                                            {index > 0 && ', '}
+                                            <Link
+                                                href={usage.edit_url}
+                                                className="hover:underline"
+                                            >
+                                                {usage.title}
+                                            </Link>
+                                        </span>
+                                    ))}
+                                </p>
+                            )}
+                        </SectionCard>
+                    )}
                 </div>
             </form>
 

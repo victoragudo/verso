@@ -22,7 +22,13 @@ const EMPTY_STATE: MarkState = {
 };
 
 // Toolbar for inline marks (bold, italic, code and links) of the focused text block.
-export function MarkToolbar({ editor }: { editor: Editor | null }) {
+export function MarkToolbar({
+    editor: activeEditor,
+}: {
+    editor: Editor | null;
+}) {
+    // A text block can turn into another block (a pasted shortcode), which destroys its editor.
+    const editor = activeEditor?.isDestroyed ? null : activeEditor;
     const [linkOpen, setLinkOpen] = useState(false);
     const [href, setHref] = useState('');
 

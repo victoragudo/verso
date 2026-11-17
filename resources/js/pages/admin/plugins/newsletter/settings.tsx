@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { PageHeader, SectionCard } from '@/components/verso/ui';
+import { CopyShortcode, PageHeader, SectionCard } from '@/components/verso/ui';
 import { QueueNotice } from '@/components/verso/newsletter/queue-notice';
 import type { QueueNoticeData } from '@/components/verso/newsletter/queue-notice';
 
@@ -23,6 +23,7 @@ type Props = {
     settings: Settings;
     defaults: { from_address: string; from_name: string };
     urls: { update: string; campaigns: string };
+    signups?: { label: string; shortcode: string; blade: string }[];
 };
 
 // Sending options of the newsletter: batches, sender and tracking.
@@ -31,6 +32,7 @@ export default function NewsletterSettings({
     defaults,
     urls,
     queueNotice = null,
+    signups = [],
 }: Props) {
     const form = useForm<Settings>(settings);
     const { data, setData, errors, processing } = form;
@@ -125,6 +127,31 @@ export default function NewsletterSettings({
                         </div>
                     </div>
                 </SectionCard>
+
+                {signups.length > 0 && (
+                    <SectionCard
+                        title="Signup form"
+                        description="Paste a shortcode in any text to show the signup form for a list."
+                    >
+                        <div className="grid gap-3">
+                            {signups.map((signup) => (
+                                <div
+                                    key={signup.shortcode}
+                                    className="grid gap-1"
+                                >
+                                    <span className="text-sm font-medium">
+                                        {signup.label}
+                                    </span>
+                                    <CopyShortcode
+                                        value={signup.shortcode}
+                                        blade={signup.blade}
+                                        label={`Copy the signup shortcode for ${signup.label}`}
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    </SectionCard>
+                )}
 
                 <SectionCard
                     title="Tracking"

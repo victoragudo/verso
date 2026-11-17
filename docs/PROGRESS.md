@@ -167,6 +167,18 @@ Status: done, ready to merge.
 - Checked in a browser on a fresh `migrate:fresh --seed` (screenshots `forms-*`): send the demo form with JS, client and server errors with focus, admin list, builder, inbox, message and settings.
 - Not checked: real Turnstile or hCaptcha keys, real mail delivery (only the log mailer), screen readers, MySQL and PostgreSQL (CI covers them).
 
+## Shortcodes (feat/shortcodes)
+
+Status: done, ready to merge.
+
+- `app/Verso/Shortcodes`: a tokenizer (`ShortcodeParser`, no regex on the text) with quoted values, flags, `[name /]`, enclosing tags, `[[name]]` escapes and limits from `verso.shortcodes`. `ShortcodeRegistry` reads the plugin block registry, so every plugin block with fields is also a shortcode and `<x-verso-embed>` (opt-out and aliases with `EmbeddableBlock`). `ShortcodeExpander` is the one place that renders them, after the text is sanitized, through `ContentRenderer::renderBlock()`.
+- Paragraphs split around block output. Broken shortcodes stay as text for visitors and show a small warning to users with `warning_capability`. Entries with shortcodes skip the block cache. Shortcodes in text need the block capability on save (`ValidBlocks`).
+- Opt-in places (`VERSO_SHORTCODES_PLACES`): excerpt and footer text in the default theme, text custom fields, form emails, and the `@shortcodes($text, 'place')` directive for themes.
+- Usage index `embed_usages` refreshed on `EntrySaved`; `EmbedInvalidator` clears only the cached pages that embed a changed form, product or newsletter list. "Used in" on the form and product edit pages. `php artisan verso:shortcodes [--usage]`.
+- Admin: `CopyShortcode` (Clipboard API, status message, selects the text when denied, Blade snippet in a disclosure) on forms list and edit, product edit and newsletter settings. Editor: a shortcode pasted alone becomes its block; inline ones are chips with a field popover, saved as text.
+- Importer: `[contact-form-7]`, `[audio]`, `[video]` and Gutenberg shortcode blocks mapped; unknown shortcodes listed in the import summary.
+- Not done: enclosing shortcodes are not shown as chips in the editor; theme customizer settings other than the footer text need `@shortcodes` in the theme view.
+
 ## What remains
 
 - The GitHub Actions workflows (CI and release) have not run: GitHub refused the first CI run because of the account billing or spending limit, so the CI badge shows failing. No release or tag exists yet, so a real end-to-end core update was never tried; all feed and download calls are faked in tests.
@@ -186,20 +198,21 @@ Status: done, ready to merge.
 
 Phase 4 is merged. Theme verification builds on the plugin verification engine (`app/Verso/Extensions`).
 
-### Shortcodes as text form of blocks (embeddable plugin components)
+### Site Editor (headers, footers, menus, global styles)
 
-Like WordPress shortcodes, but typed and shared with blocks:
+A modular site editor, like full site editing, built on template parts, block patterns, the customizer, menus and admin slots:
 
-1. One registry: a plugin declares an embeddable component once (name, fields with BlockField, capability, renderer) and gets the block, the shortcode `[form slug="contact"]` and the Blade component from the same definition, with the same validation and HTML.
-2. Safe parser (tokenizer, not regex): quoted values, escapes, self-closing and enclosing forms, nesting depth and per-page limits from config. Attributes validated against the fields. Unknown or invalid shortcodes render as plain text for visitors and as a visible warning for admins.
-3. "Copy shortcode" buttons in the admin of every embeddable item (forms, products, newsletter signup, and future plugins), using the Clipboard API with a status message.
-4. Editor: a shortcode pasted alone on a line becomes its block; inline shortcodes in text become an editable chip that opens the fields.
-5. Allowed in other text places by opt-in: excerpt, custom fields, theme settings, form emails, footer text.
-6. Usage index: on save, record which entries use which shortcodes and blocks. Page cache invalidation only for pages that embed a changed item, and "Used in" lists in the plugin admin.
-7. Capabilities per shortcode (like the html block).
-8. WordPress importer maps known shortcodes ([contact-form-7 id], [gallery ids], [embed], [caption], [audio], [video]) to Verso blocks or shortcodes and reports unknown ones.
-9. Command php artisan verso:shortcodes lists registered shortcodes and where they are used, including orphans.
-10. Many tests: parser edge cases (quotes, brackets inside values, broken input, nesting, escaping `[[form]]`), XSS, validation, cache invalidation, importer mapping, editor paste conversion.
+1. Block based template parts (header, footer, sidebar and any part a theme declares). Themes ship defaults as files; admins edit them full screen with the block editor; edits are stored in the database as an override layer with revisions and "Restore theme default". Theme files are never changed.
+2. Site blocks for building parts: site logo, site title, tagline, navigation (by menu location), search, button, social links, footer link columns, copyright with automatic year, dark mode toggle, announcement bar. Plugins register their own (shop cart, newsletter signup) through the block registry.
+3. Header and footer variants declared by the theme (centered, logo left, four column footer...), switchable with a live preview.
+4. Menus: locations declared by themes and plugins (primary, footer, legal, social), nested items and a simple mega menu, icons, external links with rel options, visibility by role (members only, guests only), drag and drop with live preview.
+5. Global styles: design tokens (colors, palettes, font families from a safe self-hosted list, type scale, spacing, radius, content and wide widths, dark mode values) declared in theme.json, edited in the admin, output as CSS custom properties. Replaces and extends the current customizer while keeping its saved values.
+6. Templates view: which template each kind of page uses (hierarchy), and per template choice of parts and variants (for example a minimal header for landing pages).
+7. Live preview in an iframe of the real site with desktop, tablet and phone sizes; "Save draft" and "Publish" for all site changes at once; page cache invalidated only for what changed.
+8. Export and import the site customization as JSON, and "Create child theme from these changes".
+9. Permissions (manage_themes), validation and sanitizing through the block contracts, Modern Web Guidance for the editor UI and the generated front end, many Pest and Vitest tests, and a Playwright review at 1440, 1024 and 390 px.
+
+Start after feat/blog-theme is merged (it adds template parts and patterns this builds on).
 
 ### Theme verification before install
 

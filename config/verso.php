@@ -821,6 +821,32 @@ return [
         'prefix' => env('VERSO_MANIFEST_CACHE_PREFIX', 'verso.manifest'),
     ],
 
+    'shortcodes' => [
+        // Turn shortcodes like [form slug="contact"] into the HTML of their block.
+        'enabled' => (bool) env('VERSO_SHORTCODES', true),
+
+        // How deep enclosing shortcodes can be nested inside each other.
+        'max_depth' => (int) env('VERSO_SHORTCODES_MAX_DEPTH', 3),
+
+        // Most shortcodes read from one text. Extra ones stay as plain text.
+        'max_per_text' => (int) env('VERSO_SHORTCODES_MAX_PER_TEXT', 50),
+
+        // Longest value of one shortcode attribute, in characters.
+        'max_attribute_length' => (int) env('VERSO_SHORTCODES_MAX_ATTRIBUTE_LENGTH', 500),
+
+        // Text places (besides entry blocks) where shortcodes run: excerpt, custom_field, theme_setting, form_email, footer.
+        'places' => array_values(array_filter(explode(',', (string) env('VERSO_SHORTCODES_PLACES', 'excerpt,custom_field,theme_setting,form_email,footer')))),
+
+        // Capability that shows the warning box for broken shortcodes on the public site.
+        'warning_capability' => env('VERSO_SHORTCODES_WARNING_CAPABILITY', 'edit_any_entry'),
+
+        // Most entries shown in a "Used in" list in the admin.
+        'used_in_limit' => (int) env('VERSO_SHORTCODES_USED_IN_LIMIT', 50),
+
+        // Clear only the cached pages that embed a changed item. False clears every cached page.
+        'targeted_invalidation' => (bool) env('VERSO_SHORTCODES_TARGETED_INVALIDATION', true),
+    ],
+
     'block_cache' => [
         // Keep the HTML of core blocks per entry. Entries with plugin blocks are always rendered fresh.
         'enabled' => (bool) env('VERSO_BLOCK_CACHE', true),

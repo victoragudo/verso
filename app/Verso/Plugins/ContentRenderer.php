@@ -7,6 +7,8 @@ use App\Verso\Editor\BlockRenderer;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Plugins\Filters\BlockHtmlFilter;
 use App\Verso\Plugins\Filters\EntryContentFilter;
+use App\Verso\Shortcodes\Parsing\ShortcodeLimits;
+use App\Verso\Shortcodes\Parsing\ShortcodeParser;
 
 // Renders the HTML of an entry: core blocks, plugin blocks, then the EntryContentFilter.
 class ContentRenderer
@@ -18,6 +20,7 @@ class ContentRenderer
     ) {}
 
     // Entries with only core blocks come from the block cache. Plugin blocks may depend on the visitor, so they are never cached.
+    // Shortcodes render plugin blocks (and warnings for admins), so entries with shortcodes are rendered fresh too.
     public function render(Entry $entry): string
     {
         $blocks = $entry->blocks ?? [];
@@ -31,7 +34,7 @@ class ContentRenderer
             return $html;
         };
 
-        $html = $this->cache !== null && ! $this->hasPluginBlocks($blocks)
+        $html = $this->cache !== null && ! $this->hasPluginBlocks($blocks) && ! $this->hasShortcodes($blocks)
             ? $this->cache->remember($entry, $render)
             : $render();
 
@@ -60,6 +63,39 @@ class ContentRenderer
         }
 
         return false;
+    }
+
+    /**
+     * True when any text of any block holds something that looks like a shortcode.
+     *
+     * @param  array<mixed>  $blocks
+     */
+    public function hasShortcodes(array $blocks): bool
+    {
+        if (! config('verso.shortcodes.enabled')) {
+            return false;
+        }
+
+        foreach ($blocks as $block) {
+            if (! is_array($block)) {
+                continue;
+            }
+
+            if (is_string($block['content'] ?? null) && $this->shortcodeParser()->contains($block['content'])) {
+                return true;
+            }
+
+            if (is_array($block['children'] ?? null) && $this->hasShortcodes($block['children'])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    protected function shortcodeParser(): ShortcodeParser
+    {
+        return new ShortcodeParser(ShortcodeLimits::fromConfig());
     }
 
     /**

@@ -5,7 +5,7 @@
         <h2><a href="{{ $entry->url() }}">{{ $entry->title }}</a></h2>
         @include('theme::partials.entry-meta', ['entry' => $entry])
         @if ($entry->excerpt)
-            <p>{{ $entry->excerpt }}</p>
+            <p>@shortcodes($entry->excerpt, 'excerpt', $entry)</p>
         @endif
     </article>
 </li>

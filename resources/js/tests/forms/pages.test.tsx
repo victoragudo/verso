@@ -109,6 +109,26 @@ function renderBuilder(saved = true) {
             fieldTypes={fieldTypes}
             limits={limits}
             embed={saved ? '<x-forms-form slug="bakery-contact" />' : null}
+            shortcode={saved ? '[form slug="bakery-contact"]' : null}
+            bladeSnippet={
+                saved
+                    ? '<x-verso-embed name="form" :attrs="[\'slug\' => \'bakery-contact\']" />'
+                    : null
+            }
+            usedIn={
+                saved
+                    ? [
+                          {
+                              id: 31,
+                              title: 'Order a wedding cake',
+                              type: 'page',
+                              status: 'published',
+                              edit_url: '/admin/entries/page/31/edit',
+                              url: '/order-a-wedding-cake',
+                          },
+                      ]
+                    : []
+            }
             urls={{
                 index: '/admin/forms',
                 save: saved ? '/admin/forms/7' : '/admin/forms',
@@ -133,6 +153,23 @@ describe('form builder page', () => {
         expect(
             screen.getByText(/\{all_fields\}.*\{name\}/),
         ).toBeInTheDocument();
+    });
+
+    it('shows the shortcode with a copy button, the Blade snippet and where the form is used', () => {
+        renderBuilder();
+
+        expect(screen.getByLabelText('Shortcode')).toHaveValue(
+            '[form slug="bakery-contact"]',
+        );
+        expect(
+            screen.getByRole('button', {
+                name: 'Copy the shortcode of this form',
+            }),
+        ).toBeInTheDocument();
+        expect(screen.getByText('Use it in a theme view')).toBeInTheDocument();
+        expect(
+            screen.getByRole('link', { name: 'Order a wedding cake' }),
+        ).toHaveAttribute('href', '/admin/entries/page/31/edit');
     });
 
     it('fills the slug from the title on a new form', async () => {
@@ -241,6 +278,7 @@ describe('forms list page', () => {
                         id: 7,
                         title: 'Contact the bakery',
                         slug: 'bakery-contact',
+                        shortcode: '[form slug="bakery-contact"]',
                         fields_count: 5,
                         submissions_count: 12,
                         new_count: 3,
