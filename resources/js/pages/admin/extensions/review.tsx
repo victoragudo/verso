@@ -1,31 +1,52 @@
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
+import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { VerificationReportCard } from '@/components/verso/extensions/verification-report';
 import { PageHeader, SectionCard, StatusBadge } from '@/components/verso/ui';
 import { discard, index, install } from '@/routes/admin/extensions';
-import type { StagedExtension } from '@/types';
+import type { StagedExtension, VerificationReport } from '@/types';
 
 type Props = {
     staged: StagedExtension;
     capabilities: Record<string, string>;
+    verification: VerificationReport | null;
+    blockHighRisk: boolean;
 };
 
-// Consent screen: shows what the package is and what it may do before it is installed.
-export default function ExtensionReview({ staged, capabilities }: Props) {
+// Consent screen: shows what the package is, what it may do and what the checks found before it is installed.
+export default function ExtensionReview({
+    staged,
+    capabilities,
+    verification,
+    blockHighRisk,
+}: Props) {
     const { package: pkg } = staged;
     const [activate, setActivate] = useState(staged.isUpdate);
     const [processing, setProcessing] = useState(false);
+    const [confirmSlug, setConfirmSlug] = useState('');
+    const [error, setError] = useState<string | undefined>();
     const isPlugin = pkg.kind === 'plugin';
+    const isHighRisk = verification?.risk === 'high';
+    const isBlocked = isHighRisk && blockHighRisk;
+    const needsSlug = isHighRisk && !blockHighRisk;
+    const canAccept =
+        !processing &&
+        !staged.isDowngrade &&
+        !isBlocked &&
+        (!needsSlug || confirmSlug.trim() === pkg.slug);
 
     const accept = () =>
         router.post(
             install.url(staged.token),
-            { activate },
+            { activate, confirm_slug: confirmSlug },
             {
                 onStart: () => setProcessing(true),
                 onFinish: () => setProcessing(false),
+                onError: (errors) => setError(errors.confirm_slug),
             },
         );
 
@@ -42,6 +63,13 @@ export default function ExtensionReview({ staged, capabilities }: Props) {
 
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
                 <div className="flex min-w-0 flex-col gap-4">
+                    {verification && (
+                        <VerificationReportCard
+                            report={verification}
+                            capabilities={capabilities}
+                        />
+                    )}
+
                     <SectionCard
                         title="Permissions"
                         description={
@@ -65,6 +93,14 @@ export default function ExtensionReview({ staged, capabilities }: Props) {
                                     </li>
                                 ))}
                             </ul>
+                        )}
+                        {isPlugin && (
+                            <p className="mt-3 text-sm text-muted-foreground">
+                                Network hosts:{' '}
+                                {pkg.network.length === 0
+                                    ? 'none declared.'
+                                    : pkg.network.join(', ')}
+                            </p>
                         )}
                     </SectionCard>
 
@@ -101,7 +137,8 @@ export default function ExtensionReview({ staged, capabilities }: Props) {
                             </Button>
                             <Button
                                 onClick={accept}
-                                disabled={processing || staged.isDowngrade}
+                                disabled={!canAccept}
+                                variant={isHighRisk ? 'destructive' : 'default'}
                                 className="min-h-10 md:min-h-9"
                             >
                                 {staged.isUpdate
@@ -144,6 +181,39 @@ export default function ExtensionReview({ staged, capabilities }: Props) {
                             {staged.sha256}
                         </dd>
                     </dl>
+
+                    {isBlocked && (
+                        <p className="mt-4 rounded-md bg-danger-soft px-3 py-2 text-sm text-danger-text">
+                            This plugin is high risk, and this site blocks high
+                            risk plugins.
+                        </p>
+                    )}
+
+                    {needsSlug && (
+                        <div className="mt-4 grid gap-2">
+                            <p className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger-text">
+                                This plugin is high risk. Read the findings
+                                before you install it.
+                            </p>
+                            <Label htmlFor="confirm-slug">
+                                Type{' '}
+                                <code className="rounded bg-muted px-1 py-0.5 text-xs text-foreground">
+                                    {pkg.slug}
+                                </code>{' '}
+                                to confirm
+                            </Label>
+                            <Input
+                                id="confirm-slug"
+                                value={confirmSlug}
+                                autoComplete="off"
+                                spellCheck={false}
+                                onChange={(event) =>
+                                    setConfirmSlug(event.target.value)
+                                }
+                            />
+                            <InputError message={error} />
+                        </div>
+                    )}
 
                     {staged.isDowngrade ? (
                         <p className="mt-4 rounded-md bg-danger-soft px-3 py-2 text-sm text-danger-text">
