@@ -10,8 +10,13 @@ use App\Verso\Content\TaxonomyRegistry;
 use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Routing\AdminRoutes;
+use App\Verso\Easy\Help\HelpTopic;
+use App\Verso\Easy\Help\HelpTopics;
+use App\Verso\Easy\Launch\LaunchCheck;
+use App\Verso\Easy\Launch\LaunchChecklist;
 use App\Verso\Easy\Sections\SectionLibrary;
 use App\Verso\Easy\Sections\SectionTemplate;
+use App\Verso\Easy\Simple\SimpleModeNav;
 use App\Verso\Easy\Starters\StarterSite;
 use App\Verso\Easy\Starters\StarterSiteRegistry;
 use App\Verso\Easy\Styles\FontPair;
@@ -121,6 +126,24 @@ abstract class PluginServiceProvider extends ServiceProvider
     protected function registerFontPair(FontPair $pair): void
     {
         $this->app->make(FontPairRegistry::class)->register($pair);
+    }
+
+    // Adds a step to the launch checklist on the dashboard.
+    protected function registerLaunchCheck(LaunchCheck $check): void
+    {
+        $this->app->make(LaunchChecklist::class)->register($check);
+    }
+
+    // Adds a topic to the help panel of the admin.
+    protected function registerHelpTopic(HelpTopic $topic): void
+    {
+        $this->app->make(HelpTopics::class)->register($topic);
+    }
+
+    // Keeps these sidebar items (full keys, like "forms.messages") in the simple admin mode.
+    protected function allowInSimpleMode(string ...$keys): void
+    {
+        $this->app->make(SimpleModeNav::class)->allow(...$keys);
     }
 
     // Adds a box to the entry editor side panel. Its values are saved in the entry meta.

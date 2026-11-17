@@ -4,6 +4,7 @@ use App\Models\User;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Enums\Role;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Easy\Simple\SimpleMode;
 use App\Verso\Install\InstallState;
 use App\Verso\Install\Pipeline\InstallPipeline;
 use App\Verso\Install\Pipeline\InstallProgress;
@@ -47,6 +48,7 @@ it('installs Verso on SQLite in a temporary folder', function () {
         ->and($settings->get('site.timezone'))->toBe('Europe/Lisbon')
         ->and($settings->get('site.locale'))->toBe('pt')
         ->and($settings->get('plugins.enabled'))->toBe(['reading-time'])
+        ->and($settings->get(SimpleMode::DEFAULT_SETTING))->toBeTrue()
         ->and($settings->get(InstallState::SETTING))->not->toBeNull()
         ->and($env['APP_NAME'])->toBe('Lisbon Food Notes')
         ->and($env['DB_CONNECTION'])->toBe('sqlite')

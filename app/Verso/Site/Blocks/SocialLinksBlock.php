@@ -4,8 +4,10 @@ namespace App\Verso\Site\Blocks;
 
 use App\Verso\Plugins\Blocks\BlockField;
 use App\Verso\Plugins\Enums\BlockFieldType;
+use App\Verso\Site\Seo\SeoSettings;
 
 // Links to the social profiles of the site. The name of each network is found from the address.
+// With no addresses of its own it shows the social profiles of the site settings.
 class SocialLinksBlock extends SiteBlock
 {
     // Known hosts and the name shown for them.
@@ -33,7 +35,7 @@ class SocialLinksBlock extends SiteBlock
     public function fields(): array
     {
         return [
-            new BlockField('links', 'Profile addresses', BlockFieldType::Textarea, '', help: 'One address per line, like https://instagram.com/yourname.', max: 2000),
+            new BlockField('links', 'Profile addresses', BlockFieldType::Textarea, '', help: 'One address per line, like https://instagram.com/yourname. Leave it empty to show the social profiles of the site.', max: 2000),
         ];
     }
 
@@ -41,7 +43,10 @@ class SocialLinksBlock extends SiteBlock
     {
         $items = '';
 
-        foreach ($this->linkLines($this->text($attrs, 'links')) as $link) {
+        $links = $this->text($attrs, 'links');
+        $links = trim($links) !== '' ? $links : implode("\n", app(SeoSettings::class)->sameAs());
+
+        foreach ($this->linkLines($links) as $link) {
             $items .= '<li>'.$this->link($link['url'], $this->network($link['url']) ?? $link['label'], newTab: true).'</li>';
         }
 

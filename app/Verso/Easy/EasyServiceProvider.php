@@ -3,6 +3,7 @@
 namespace App\Verso\Easy;
 
 use App\Models\User;
+use App\Verso\Content\ContentType;
 use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\Dashboard;
 use App\Verso\Core\Admin\DashboardNotice;
@@ -11,10 +12,18 @@ use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Easy\Blocks\MapBlock;
+use App\Verso\Easy\Help\CoreHelpTopics;
+use App\Verso\Easy\Help\HelpTopics;
+use App\Verso\Easy\Launch\CoreLaunchChecks;
+use App\Verso\Easy\Launch\LaunchChecklist;
+use App\Verso\Easy\Launch\LaunchChecklistCard;
 use App\Verso\Easy\Sections\CoreSections;
 use App\Verso\Easy\Sections\SectionKit;
 use App\Verso\Easy\Sections\SectionLibrary;
 use App\Verso\Easy\Sections\SectionPictures;
+use App\Verso\Easy\Simple\CoreSimpleNav;
+use App\Verso\Easy\Simple\SimpleMode;
+use App\Verso\Easy\Simple\SimpleModeNav;
 use App\Verso\Easy\Starters\Core\CoreStarterSites;
 use App\Verso\Easy\Starters\StarterImages;
 use App\Verso\Easy\Starters\StarterSiteRegistry;
@@ -26,13 +35,24 @@ use App\Verso\Easy\Support\EasyState;
 use App\Verso\Editor\BlockRegistry;
 use App\Verso\Plugins\Blocks\PluginBlockAdapter;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
+use App\Verso\Plugins\FilterRegistry;
+use App\Verso\Plugins\Filters\AdminNavFilter;
 use App\Verso\Plugins\PluginManager;
+use App\Verso\Plugins\Slots\AdminSlot;
+use App\Verso\Plugins\Slots\AdminSlotRegistry;
+use App\Verso\Plugins\Slots\SlotItem;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
+use Inertia\Inertia;
 
-// Boots Easy mode: ready sections, starter sites, style presets, font pairs, the map block, the guided start and "Make it yours".
+// Boots Easy mode: ready sections, starter sites, style presets, font pairs, the map block, the guided start, "Make it yours",
+// the simple admin mode, the launch checklist and the help panel.
 class EasyServiceProvider extends ServiceProvider
 {
+    // Stands for the entry id in links the page list fills in for each row.
+    public const ENTRY_PLACEHOLDER = '__entry__';
+
     public function register(): void
     {
         $this->app->singleton(SectionLibrary::class, function (Application $app): SectionLibrary {
@@ -59,6 +79,25 @@ class EasyServiceProvider extends ServiceProvider
 
             return $registry;
         });
+        $this->app->singleton(SimpleModeNav::class, function (): SimpleModeNav {
+            $nav = new SimpleModeNav;
+            (new CoreSimpleNav)->register($nav);
+
+            return $nav;
+        });
+        $this->app->singleton(HelpTopics::class, function (): HelpTopics {
+            $topics = new HelpTopics;
+            (new CoreHelpTopics)->register($topics);
+
+            return $topics;
+        });
+        // Core steps need routes, so they are added when the checklist is first used.
+        $this->app->singleton(LaunchChecklist::class, function (Application $app): LaunchChecklist {
+            $checklist = new LaunchChecklist;
+            $app->make(CoreLaunchChecks::class)->register($checklist);
+
+            return $checklist;
+        });
         $this->app->bind(SectionKit::class, fn (Application $app): SectionKit => new SectionKit($app->make(PluginManager::class)));
         $this->app->bind(SectionPictures::class, fn (): SectionPictures => new SectionPictures((int) config('verso.easy.section_pictures')));
         $this->app->bind(StarterImages::class, fn (): StarterImages => new StarterImages(
@@ -79,7 +118,20 @@ class EasyServiceProvider extends ServiceProvider
         $this->app->make(PluginBlockRegistry::class)->register($map);
         $this->app->make(BlockRegistry::class)->register(new PluginBlockAdapter($map));
 
+        $this->bootSimpleMode();
+        $this->bootAdminSlots();
+
         $this->app->booted(function (): void {
+            AdminNav::add(new NavItem(
+                key: 'easy-details',
+                label: 'Your site details',
+                route: 'admin.easy.details',
+                icon: 'site',
+                order: 5,
+                capability: Capability::ManageSettings,
+                group: NavGroup::Settings,
+                keywords: ['contact', 'email', 'phone', 'address', 'social', 'instagram', 'description', 'contacto', 'redes sociales'],
+            ));
             AdminNav::add(new NavItem(
                 key: 'easy-start',
                 label: 'Guided start',
@@ -117,6 +169,64 @@ class EasyServiceProvider extends ServiceProvider
                 icon: 'palette',
             ));
         });
+    }
+
+    // Simple mode: fewer sidebar items with plain names, and the shared props the admin UI reads.
+    protected function bootSimpleMode(): void
+    {
+        $this->app->make(FilterRegistry::class)->add(AdminNavFilter::class, function (array $items, ?User $user): array {
+            return $this->app->make(SimpleMode::class)->isOn($user) ? $this->app->make(SimpleModeNav::class)->filter($items) : $items;
+        }, priority: 1000);
+
+        Inertia::share([
+            'simpleMode' => fn (): bool => $this->app->make(SimpleMode::class)->isOn(request()->user()),
+            'routeName' => fn (): ?string => request()->route()?->getName(),
+        ]);
+    }
+
+    // The launch checklist on the dashboard, the simple mode switch on the profile page and "Edit on the page" in the page list.
+    protected function bootAdminSlots(): void
+    {
+        $slots = $this->app->make(AdminSlotRegistry::class);
+
+        $slots->add(new SlotItem(
+            slot: AdminSlot::DashboardTop,
+            key: 'easy.launch-checklist',
+            component: 'easy.launch-checklist',
+            capability: Capability::ManageSettings,
+            order: 10,
+            props: fn (Request $request): ?array => $request->user() instanceof User
+                ? $this->app->make(LaunchChecklistCard::class)->props($request->user())
+                : null,
+        ));
+        $slots->add(new SlotItem(
+            slot: AdminSlot::ProfileSections,
+            key: 'easy.simple-mode',
+            component: 'easy.simple-mode',
+            order: 10,
+            props: fn (Request $request): array => [
+                'enabled' => $this->app->make(SimpleMode::class)->isOn($request->user()),
+                'siteDefault' => $this->app->make(SimpleMode::class)->siteDefault(),
+            ],
+        ));
+        $slots->add(new SlotItem(
+            slot: AdminSlot::EntriesRowActions,
+            key: 'easy.edit-on-page',
+            component: 'easy.edit-on-page',
+            label: 'Edit on the page',
+            order: 5,
+            props: fn (Request $request): ?array => $this->isPageList($request) && $this->app->make(SimpleMode::class)->isOn($request->user())
+                ? ['href' => route('admin.easy.pages.edit', ['entry' => self::ENTRY_PLACEHOLDER], false)]
+                : null,
+        ));
+    }
+
+    // True on the list of pages (the route parameter is a ContentType once bound).
+    protected function isPageList(Request $request): bool
+    {
+        $type = $request->route('contentType');
+
+        return ($type instanceof ContentType ? $type->name : $type) === 'page';
     }
 
     /**

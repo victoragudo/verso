@@ -1147,6 +1147,39 @@ return [
 
         // A new picture section ("Add section") gets up to this many of the latest pictures of the media library.
         'section_pictures' => (int) env('VERSO_EASY_SECTION_PICTURES', 6),
+
+        // Simple admin mode (fewer menus, plain words). "default" applies on sites that never saved a default;
+        // "new_sites" is saved as the site default by the install and by the first starter site.
+        'simple_mode' => [
+            'default' => (bool) env('VERSO_EASY_SIMPLE_MODE_DEFAULT', false),
+            'new_sites' => (bool) env('VERSO_EASY_SIMPLE_MODE_NEW_SITES', true),
+        ],
+
+        // Launch checklist: the "pages" step is done after a starter site or this many published pages.
+        'launch' => [
+            'min_pages' => (int) env('VERSO_EASY_LAUNCH_MIN_PAGES', 3),
+        ],
+
+        // Address of the page made by "Create a privacy page". A published page with this address also counts.
+        'privacy' => [
+            'slug' => env('VERSO_EASY_PRIVACY_SLUG', 'privacy-policy'),
+        ],
+
+        // Longest values of "Your site details", in characters.
+        'details' => [
+            'phone_max' => (int) env('VERSO_EASY_DETAILS_PHONE_MAX', 40),
+            'address_max' => (int) env('VERSO_EASY_DETAILS_ADDRESS_MAX', 500),
+            'hours_max' => (int) env('VERSO_EASY_DETAILS_HOURS_MAX', 255),
+        ],
+
+        // Help panel: short videos by topic key, like "go-live=https://videos.example.com/go-live.mp4,make-it-yours=...".
+        'help' => [
+            'videos' => collect(explode(',', (string) env('VERSO_EASY_HELP_VIDEOS', '')))
+                ->map(fn (string $pair): array => array_map(trim(...), explode('=', $pair, 2)))
+                ->filter(fn (array $pair): bool => count($pair) === 2 && $pair[0] !== '' && $pair[1] !== '')
+                ->mapWithKeys(fn (array $pair): array => [$pair[0] => $pair[1]])
+                ->all(),
+        ],
     ],
 
 ];

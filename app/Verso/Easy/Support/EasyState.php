@@ -21,6 +21,11 @@ class EasyState
 
     public const STYLED_AT = 'easy.styled_at';
 
+    // When the site went live with "Go live" (ISO 8601, UTC), and the id of the privacy page.
+    public const LAUNCHED_AT = 'easy.launched_at';
+
+    public const PRIVACY_PAGE = 'easy.privacy_page';
+
     public function __construct(protected Settings $settings) {}
 
     // Key of the starter site that was installed last, or null when none was chosen yet.
@@ -65,6 +70,29 @@ class EasyState
             self::FONT_PAIR => $fontPair,
             self::STYLED_AT => Carbon::now('UTC')->toIso8601String(),
         ]);
+    }
+
+    public function hasLaunched(): bool
+    {
+        return $this->text(self::LAUNCHED_AT) !== null;
+    }
+
+    public function rememberLaunch(): void
+    {
+        $this->settings->set(self::LAUNCHED_AT, Carbon::now('UTC')->toIso8601String());
+    }
+
+    // Id of the page made with "Create a privacy page", or null.
+    public function privacyPageId(): ?int
+    {
+        $value = $this->settings->get(self::PRIVACY_PAGE);
+
+        return is_numeric($value) ? (int) $value : null;
+    }
+
+    public function rememberPrivacyPage(int $id): void
+    {
+        $this->settings->set(self::PRIVACY_PAGE, $id);
     }
 
     protected function text(string $key): ?string

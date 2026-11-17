@@ -8,6 +8,7 @@ use App\Verso\Content\Actions\UpdateEntry;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Easy\Sections\SectionKit;
 use App\Verso\Easy\Sections\SectionLibrary;
+use App\Verso\Easy\Simple\SimpleMode;
 use App\Verso\Easy\Starters\StarterImages;
 use App\Verso\Easy\Starters\StarterInstallReport;
 use App\Verso\Easy\Starters\StarterMenuItem;
@@ -57,6 +58,7 @@ class InstallStarterSite
         protected PageTemplates $templates,
         protected EasyState $state,
         protected Router $router,
+        protected SimpleMode $simpleMode,
     ) {}
 
     public function handle(User $user, string $key): StarterInstallReport
@@ -88,6 +90,7 @@ class InstallStarterSite
             $this->saveMenu($site, 'footer', $site->footerMenu, $entries);
             $frontPageId = $this->saveSettings($site, $entries, $kept);
             $this->state->rememberStarter($site->key);
+            $this->simpleMode->rememberNewSiteDefault();
 
             return new StarterInstallReport($site->key, $site->label, $created, $updated, $skipped, $enabled, $missing, $frontPageId);
         });

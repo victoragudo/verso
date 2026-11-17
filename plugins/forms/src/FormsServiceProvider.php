@@ -50,6 +50,9 @@ class FormsServiceProvider extends PluginServiceProvider implements SeedsDemoCon
         }
 
         $this->registerBlock(new FormBlock);
+
+        // People in the simple admin mode still find the messages of their contact form.
+        $this->allowInSimpleMode('plugin.forms', 'forms.messages');
         Blade::component('forms-form', FormComponent::class);
 
         // The token and submit endpoints are not pages, so stats leave them out.

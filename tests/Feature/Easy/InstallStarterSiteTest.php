@@ -6,6 +6,7 @@ use App\Verso\Content\Enums\EntryStatus;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Easy\Actions\InstallStarterSite;
+use App\Verso\Easy\Simple\SimpleMode;
 use App\Verso\Easy\Starters\StarterSiteRegistry;
 use App\Verso\Easy\Support\EasyState;
 use App\Verso\Media\Models\Media;
@@ -165,4 +166,15 @@ it('still builds the pages when pictures cannot be painted', function () {
 
     expect($report->created)->toBe(['Home', 'Contact'])
         ->and(EasyFixtures::blockError(Entry::query()->ofType('page')->where('slug', 'home')->firstOrFail()->blocks))->toBeNull();
+});
+
+it('turns simple mode on as the site default, but keeps a saved default', function () {
+    $simple = app(SimpleMode::class);
+
+    app(InstallStarterSite::class)->handle($this->admin, 'personal');
+    expect($simple->siteDefault())->toBeTrue()->and($simple->isOn($this->admin))->toBeTrue();
+
+    $simple->setSiteDefault(false);
+    app(InstallStarterSite::class)->handle($this->admin, 'blog');
+    expect($simple->siteDefault())->toBeFalse();
 });
