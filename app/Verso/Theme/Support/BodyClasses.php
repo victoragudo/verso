@@ -29,8 +29,9 @@ class BodyClasses
      */
     public function base(?Entry $entry = null): array
     {
+        // "single" is used and not "entry", so the theme's .entry article rules never hit <body>.
         if ($entry !== null) {
-            return ['entry', 'type-'.$entry->type, 'entry-'.$entry->slug];
+            return ['single', 'type-'.$entry->type, 'slug-'.$entry->slug];
         }
 
         $route = (string) $this->request->route()?->getName();

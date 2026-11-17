@@ -138,7 +138,7 @@ describe('BodyClassFilter', function () {
         Filters::add(BodyClassFilter::class, fn (array $classes, Request $request, ?Entry $entry): array => [...$classes, 'has-reading-bar']);
 
         $this->get($entry->path())->assertOk()
-            ->assertSee('<body class="entry type-post entry-azulejo-hunting has-reading-bar">', false);
+            ->assertSee('<body class="single type-post slug-azulejo-hunting has-reading-bar">', false);
     });
 
     it('names list pages and drops unsafe class names', function () {

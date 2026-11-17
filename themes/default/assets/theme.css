@@ -293,13 +293,13 @@ h6 {
     color: var(--muted);
 }
 
-/* Single entry */
-.entry {
+/* Single entry: only the article, never the <body> */
+article.entry {
     max-width: var(--measure);
 }
 
 /* Full width page template */
-.entry--wide {
+article.entry--wide {
     max-width: none;
 }
 
