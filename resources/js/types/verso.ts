@@ -152,6 +152,7 @@ export type PluginBlockFieldType =
     | 'text'
     | 'textarea'
     | 'number'
+    | 'length'
     | 'url'
     | 'toggle'
     | 'select';
@@ -168,6 +169,8 @@ export type PluginBlockField = {
     min: number | null;
     max: number | null;
     searchable?: boolean;
+    // Length fields only: the units, keywords and numbers the value accepts.
+    value?: CssValueRule | null;
 };
 
 // A block type added by a plugin, shared with the entry editor.
