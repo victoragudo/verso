@@ -67,6 +67,8 @@ export type BlockEditorProps = {
     value: Block[];
     onChange: (blocks: Block[]) => void;
     pluginBlocks?: PluginBlockDefinition[];
+    // Called when another text block gets focus, so tools outside can read its selection.
+    onActiveEditorChange?: (editor: Editor) => void;
 };
 
 type NestedBlockEditorProps = {
@@ -126,15 +128,20 @@ export function BlockEditor({
     value,
     onChange,
     pluginBlocks = [],
+    onActiveEditorChange,
 }: BlockEditorProps) {
     const [activeEditor, setActiveEditor] = useState<Editor | null>(null);
+    const reportEditor = (editor: Editor) => {
+        setActiveEditor(editor);
+        onActiveEditorChange?.(editor);
+    };
     const types = [
         ...BLOCK_TYPES.filter((type) => type.type !== 'column'),
         ...pluginBlockTypes(pluginBlocks),
     ];
 
     return (
-        <ActiveEditorContext.Provider value={setActiveEditor}>
+        <ActiveEditorContext.Provider value={reportEditor}>
             <div
                 className="rounded-lg border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-950"
                 data-test="block-editor"
