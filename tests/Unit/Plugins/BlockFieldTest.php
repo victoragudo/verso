@@ -71,7 +71,14 @@ it('turns the field into the shape the editor reads', function () {
         'required' => false,
         'min' => null,
         'max' => null,
+        'searchable' => false,
     ]);
+});
+
+it('marks select fields that always show a search box', function () {
+    $field = new BlockField('form', 'Form', BlockFieldType::Select, options: ['contact' => 'Contact', 'catering' => 'Catering request'], searchable: true);
+
+    expect($field->toArray()['searchable'])->toBeTrue();
 });
 
 it('rejects names that are not simple keys', function () {

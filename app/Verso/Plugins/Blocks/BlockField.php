@@ -22,6 +22,8 @@ final readonly class BlockField
         public bool $required = false,
         public int|float|null $min = null,
         public int|float|null $max = null,
+        // Select fields only: always show a search box, even with few options.
+        public bool $searchable = false,
     ) {
         if (preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $name) !== 1) {
             throw new InvalidArgumentException("The block field name \"{$name}\" must start with a letter and use only letters, numbers and _.");
@@ -76,6 +78,7 @@ final readonly class BlockField
             'required' => $this->required,
             'min' => $this->min,
             'max' => $this->max,
+            'searchable' => $this->searchable,
         ];
     }
 }

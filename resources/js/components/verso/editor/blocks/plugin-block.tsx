@@ -102,7 +102,8 @@ function PluginField({
 
     if (
         field.type === 'select' &&
-        field.options.length > SEARCHABLE_OPTION_COUNT
+        (field.searchable === true ||
+            field.options.length > SEARCHABLE_OPTION_COUNT)
     ) {
         input = (
             <SearchableSelect
