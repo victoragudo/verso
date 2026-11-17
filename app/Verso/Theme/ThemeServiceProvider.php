@@ -20,6 +20,7 @@ use App\Verso\Theme\Cache\PageCache;
 use App\Verso\Theme\Console\ExportStaticSite;
 use App\Verso\Theme\Customizer\ThemeCustomizer;
 use App\Verso\Theme\Http\Middleware\CachePage;
+use App\Verso\Theme\Http\Middleware\InjectThemeFooter;
 use App\Verso\Theme\Http\Middleware\UseActiveTheme;
 use App\Verso\Theme\Listeners\FlushPageCache;
 use App\Verso\Theme\Support\ThemeComposer;
@@ -40,7 +41,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 class ThemeServiceProvider extends ServiceProvider
 {
     // Middleware on every public route, in this order.
-    public const PUBLIC_MIDDLEWARE = ['web', 'verso.redirects', 'verso.theme', 'verso.cache'];
+    public const PUBLIC_MIDDLEWARE = ['web', 'verso.redirects', 'verso.theme', 'verso.cache', 'verso.footer'];
 
     public function register(): void
     {
@@ -73,6 +74,7 @@ class ThemeServiceProvider extends ServiceProvider
         $router = $this->app->make(Router::class);
         $router->aliasMiddleware('verso.theme', UseActiveTheme::class);
         $router->aliasMiddleware('verso.cache', CachePage::class);
+        $router->aliasMiddleware('verso.footer', InjectThemeFooter::class);
 
         $this->app->make(ThemeManager::class)->registerFallbackViews();
 
