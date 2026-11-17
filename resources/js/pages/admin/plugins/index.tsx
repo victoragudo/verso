@@ -1,4 +1,4 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import {
     EmptyState,
@@ -7,6 +7,7 @@ import {
     StatusBadge,
 } from '@/components/verso/ui';
 import type { StatusTone } from '@/components/verso/ui';
+import { index as extensionsIndex, remove } from '@/routes/admin/extensions';
 import { disable, enable, index } from '@/routes/admin/plugins';
 import type { PluginInfo, PluginStatus } from '@/types';
 
@@ -35,6 +36,18 @@ export default function PluginsIndex({
         router.post(action.url(plugin.slug), {}, { preserveScroll: true });
     };
 
+    const removePlugin = (plugin: PluginInfo) => {
+        if (
+            window.confirm(
+                `Remove ${plugin.name}? It is disabled first, then its files are deleted.`,
+            )
+        ) {
+            router.delete(remove.url({ kind: 'plugin', slug: plugin.slug }), {
+                preserveScroll: true,
+            });
+        }
+    };
+
     return (
         <>
             <Head title="Plugins" />
@@ -42,6 +55,11 @@ export default function PluginsIndex({
                 icon="plugins"
                 title="Plugins"
                 description={`Plugins add features to your site. This site runs Verso ${versoVersion}.`}
+                actions={
+                    <Button asChild className="min-h-10 md:min-h-9">
+                        <Link href={extensionsIndex.url()}>Add plugin</Link>
+                    </Button>
+                }
             />
 
             {plugins.length === 0 ? (
@@ -68,6 +86,7 @@ export default function PluginsIndex({
                             plugin={plugin}
                             capabilities={capabilities}
                             onToggle={() => toggle(plugin)}
+                            onRemove={() => removePlugin(plugin)}
                         />
                     ))}
                 </div>
@@ -81,10 +100,12 @@ function PluginCard({
     plugin,
     capabilities,
     onToggle,
+    onRemove,
 }: {
     plugin: PluginInfo;
     capabilities: Record<string, string>;
     onToggle: () => void;
+    onRemove: () => void;
 }) {
     const canToggle = plugin.enabled || plugin.status === 'disabled';
 
@@ -118,6 +139,16 @@ function PluginCard({
                             ? `Needs Verso ${plugin.requires}`
                             : plugin.slug}
                     </span>
+                    {plugin.removable && (
+                        <Button
+                            size="sm"
+                            variant="ghost"
+                            className="min-h-10 md:min-h-8"
+                            onClick={onRemove}
+                        >
+                            Remove
+                        </Button>
+                    )}
                     {canToggle && (
                         <Button
                             size="sm"

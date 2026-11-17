@@ -2,6 +2,11 @@
 
 namespace App\Verso\Extensions;
 
+use App\Verso\Core\Admin\AdminNav;
+use App\Verso\Core\Admin\NavGroup;
+use App\Verso\Core\Admin\NavItem;
+use App\Verso\Core\Enums\Capability;
+use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Extensions\Packages\PackageExtractor;
 use App\Verso\Extensions\Packages\PackageInspector;
 use App\Verso\Extensions\Packages\PackageRules;
@@ -46,5 +51,20 @@ class ExtensionsServiceProvider extends ServiceProvider
             downloadSchemes: array_values(array_map(strval(...), (array) config('verso.extensions.registry.download_schemes'))),
             maxDownloadBytes: max(1, (int) config('verso.extensions.max_upload_kb')) * 1024,
         ));
+    }
+
+    public function boot(): void
+    {
+        AdminRoutes::load(base_path('routes/verso/extensions.php'));
+
+        $this->app->booted(fn () => AdminNav::add(new NavItem(
+            key: 'extensions',
+            label: 'Extensions',
+            route: 'admin.extensions.index',
+            icon: 'extensions',
+            order: 85,
+            capability: Capability::ManagePlugins,
+            group: NavGroup::Settings,
+        )));
     }
 }

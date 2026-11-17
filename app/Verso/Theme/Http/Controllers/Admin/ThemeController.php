@@ -4,6 +4,8 @@ namespace App\Verso\Theme\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Verso\Core\Enums\Capability;
+use App\Verso\Extensions\Enums\ExtensionKind;
+use App\Verso\Extensions\ExtensionInstaller;
 use App\Verso\Theme\Actions\ActivateTheme;
 use App\Verso\Theme\Cache\PageCache;
 use App\Verso\Theme\Theme;
@@ -16,7 +18,7 @@ use Inertia\Response;
 // Admin page to see the installed themes and choose the active one.
 class ThemeController extends Controller
 {
-    public function index(ThemeManager $themes, PageCache $cache): Response
+    public function index(ThemeManager $themes, PageCache $cache, ExtensionInstaller $installer): Response
     {
         Gate::authorize(Capability::ManageThemes->value);
 
@@ -26,6 +28,8 @@ class ThemeController extends Controller
             'themes' => array_values(array_map(fn (Theme $theme): array => [
                 ...$theme->toArray(),
                 'active' => $theme->slug === $active,
+                'removable' => $installer->removalProblem(ExtensionKind::Theme, $theme->slug) === null,
+                'customizable' => $theme->settings !== [],
             ], $themes->all())),
             'pageCache' => [
                 'enabled' => $cache->enabled(),

@@ -354,6 +354,7 @@ export type PluginInfo = {
     status: PluginStatus;
     enabled: boolean;
     problems: string[];
+    removable: boolean;
 };
 
 // One server check of the installer, like "PHP 8.4 or newer".
@@ -410,6 +411,53 @@ export type ThemeInfo = {
     description: string;
     author: string;
     active: boolean;
+    removable: boolean;
+    customizable: boolean;
+};
+
+export type ExtensionKind = 'plugin' | 'theme';
+
+// A plugin or theme zip that was checked, as shown on the consent screen.
+export type ExtensionPackage = {
+    kind: ExtensionKind;
+    slug: string;
+    name: string;
+    version: string;
+    description: string;
+    author: string;
+    requires: string;
+    permissions: string[];
+    fileCount: number;
+    unpackedBytes: number;
+};
+
+// An uploaded package that waits for the admin to accept it.
+export type StagedExtension = {
+    token: string;
+    package: ExtensionPackage;
+    source: 'upload' | 'registry';
+    sha256: string;
+    installedVersion: string | null;
+    isUpdate: boolean;
+    isDowngrade: boolean;
+};
+
+// One package listed in the registry index.
+export type RegistryExtension = {
+    kind: ExtensionKind;
+    name: string;
+    slug: string;
+    version: string;
+    description: string;
+    downloadUrl: string;
+    sha256: string;
+    installedVersion: string | null;
+};
+
+export type RegistryListing = {
+    configured: boolean;
+    error: string | null;
+    entries: RegistryExtension[];
 };
 
 export type PageCacheInfo = {
