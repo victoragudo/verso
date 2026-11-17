@@ -287,7 +287,11 @@ export function registerPluginBlocks(
         if (!api.blocks.has(definition.type)) {
             api.blocks.register({
                 ...definition,
-                category: CORE_BLOCK_CATEGORIES[definition.type] ?? 'plugins',
+                category:
+                    CORE_BLOCK_CATEGORIES[definition.type] ??
+                    definitions.find((item) => item.name === definition.type)
+                        ?.category ??
+                    'plugins',
                 order: definition.type in CORE_BLOCK_CATEGORIES ? 100 : 1000,
             } satisfies BuilderBlock);
         }

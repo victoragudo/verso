@@ -473,6 +473,41 @@ export function BlockEditor({
                                             }
                                         />
                                     )}
+                                {!code &&
+                                    builder.toolbarButtons
+                                        .all()
+                                        .filter(
+                                            (button) =>
+                                                !button.feature ||
+                                                featureEnabled(
+                                                    editor,
+                                                    button.feature,
+                                                ),
+                                        )
+                                        .map((button) => {
+                                            const Icon = button.icon;
+
+                                            return (
+                                                <Button
+                                                    key={button.name}
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    className="h-8 shrink-0 px-2"
+                                                    onClick={() =>
+                                                        button.run({
+                                                            blocks: value,
+                                                            selectedId:
+                                                                cursorBlockId,
+                                                            setBlocks: onChange,
+                                                        })
+                                                    }
+                                                >
+                                                    <Icon />
+                                                    {button.label}
+                                                </Button>
+                                            );
+                                        })}
                                 {!code && (
                                     <>
                                         <ToolbarSeparator />

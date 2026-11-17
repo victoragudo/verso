@@ -150,6 +150,8 @@ export type EditorManifest = {
     // Most undo steps kept, and how close (ms) typing changes must be to count as one step.
     undoSteps?: number;
     undoMergeMs?: number;
+    // Folders whose builder modules may run, like "plugins/builder-example". Others are skipped.
+    modules?: string[];
     // Tags the HTML element block may use, with plain names.
     elementTags?: { value: string; label: string }[];
     limits: {

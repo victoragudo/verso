@@ -38,7 +38,7 @@ export function toggleValue(list: string[], value: string): string[] {
 
 // A readable block name: the label core or a plugin registered, or the name with spaces.
 export function blockLabel(name: string): string {
-    setupBuilder();
+    setupBuilder({});
 
     return (
         builder.blocks.get(name)?.label ??

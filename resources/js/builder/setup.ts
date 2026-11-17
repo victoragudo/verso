@@ -17,9 +17,16 @@ export function discoverModules(): Record<string, BuilderModule> {
 
 let ready = false;
 
-// Registers core once, then runs every plugin and theme module. A broken module is reported and skipped.
+// The folder of a module path, like "plugins/bookings" for "/plugins/bookings/resources/js/builder.ts".
+export function moduleFolder(path: string): string {
+    return path.replace(/^\//, '').split('/').slice(0, 2).join('/');
+}
+
+// Registers core once, then runs the plugin and theme modules the server allows
+// (enabled plugins and the active theme). A broken module is reported and skipped.
 export function setupBuilder(
     modules: Record<string, BuilderModule> = discoverModules(),
+    allowed: string[] | null = null,
 ): void {
     if (ready) {
         return;
@@ -29,6 +36,7 @@ export function setupBuilder(
     registerCore(builder);
 
     Object.entries(modules)
+        .filter(([path]) => allowed === null || allowed.includes(moduleFolder(path)))
         .sort(([a], [b]) => a.localeCompare(b))
         .forEach(([path, module]) => {
             try {
@@ -44,7 +52,7 @@ export function prepareBuilder(
     manifest: EditorManifest | undefined,
     pluginBlocks: PluginBlockDefinition[],
 ): void {
-    setupBuilder();
+    setupBuilder(discoverModules(), manifest?.modules ?? []);
     registerPluginBlocks(builder, pluginBlocks);
 
     if (manifest) {

@@ -3,6 +3,7 @@
 namespace App\Verso\Plugins\Blocks;
 
 use App\Verso\Plugins\Contracts\EmbeddableBlock;
+use App\Verso\Plugins\Contracts\HasBlockCategory;
 use App\Verso\Plugins\Contracts\HasBlockFields;
 use App\Verso\Plugins\Contracts\HasChildBlocks;
 use App\Verso\Plugins\Contracts\PluginBlock;
@@ -51,7 +52,7 @@ class PluginBlockRegistry
      *
      * The shortcode flag and attr aliases let the editor turn shortcodes into blocks and chips.
      *
-     * @return list<array{name: string, label: string, description: string, fields: list<array<string, mixed>>, children: bool, shortcode: bool, aliases: array<string, string>}>
+     * @return list<array{name: string, label: string, description: string, fields: list<array<string, mixed>>, children: bool, shortcode: bool, aliases: array<string, string>, category?: string}>
      */
     public function toArray(): array
     {
@@ -66,6 +67,7 @@ class PluginBlockRegistry
                 'children' => $block instanceof HasChildBlocks,
                 'shortcode' => $block instanceof HasBlockFields && (! $block instanceof EmbeddableBlock || $block->shortcode()),
                 'aliases' => $block instanceof EmbeddableBlock ? $block->attributeAliases() : [],
+                ...($block instanceof HasBlockCategory ? ['category' => $block->category()] : []),
             ],
             $this->blocks,
         ));

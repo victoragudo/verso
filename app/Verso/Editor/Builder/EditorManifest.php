@@ -4,6 +4,8 @@ namespace App\Verso\Editor\Builder;
 
 use App\Models\User;
 use App\Verso\Editor\Support\ElementPolicy;
+use App\Verso\Plugins\PluginManager;
+use App\Verso\Theme\ThemeManager;
 
 // Everything the client editor needs to know about the builder, sent as the "editor" prop.
 class EditorManifest
@@ -23,7 +25,7 @@ class EditorManifest
     ) {}
 
     /**
-     * @return array{version: int, categories: list<array<string, mixed>>, styleProperties: list<array<string, mixed>>, breakpoints: list<array{key: string, maxWidth: int|null}>, features: list<string>, allowedBlocks: list<string>|null, recentLimit: int, undoSteps: int, undoMergeMs: int, elementTags: list<array{value: string, label: string}>, limits: array<string, list<string>|null>}
+     * @return array{version: int, categories: list<array<string, mixed>>, styleProperties: list<array<string, mixed>>, breakpoints: list<array{key: string, maxWidth: int|null}>, features: list<string>, allowedBlocks: list<string>|null, recentLimit: int, undoSteps: int, undoMergeMs: int, elementTags: list<array{value: string, label: string}>, modules: list<string>, limits: array<string, list<string>|null>}
      */
     public function for(?User $user, ?string $type = null): array
     {
@@ -47,7 +49,27 @@ class EditorManifest
             'undoSteps' => $this->undoSteps,
             'undoMergeMs' => $this->undoMergeMs,
             'elementTags' => app(ElementPolicy::class)->tagOptions(),
+            'modules' => $this->modules(),
             'limits' => $limits,
         ];
+    }
+
+    /**
+     * Folders whose client builder modules may run: enabled plugins and the active theme with its parents.
+     *
+     * @return list<string> like ["plugins/builder-example", "themes/ashgrove"]
+     */
+    protected function modules(): array
+    {
+        $modules = array_map(fn (string $slug): string => 'plugins/'.$slug, app(PluginManager::class)->enabledSlugs());
+        $themes = app(ThemeManager::class);
+        $theme = $themes->active();
+
+        while ($theme !== null && ! in_array('themes/'.$theme->slug, $modules, true)) {
+            $modules[] = 'themes/'.$theme->slug;
+            $theme = $theme->parent === null ? null : $themes->find($theme->parent);
+        }
+
+        return array_values(array_unique($modules));
     }
 }
