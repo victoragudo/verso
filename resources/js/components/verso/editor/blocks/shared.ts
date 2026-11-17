@@ -11,8 +11,9 @@ export function withAttrs(block: Block, attrs: Record<string, unknown>): Block {
     return { ...block, attrs: { ...block.attrs, ...attrs } };
 }
 
+// Blocks saved without attrs (like starter header blocks) read as empty.
 export function stringAttr(block: Block, key: string): string {
-    const value = block.attrs[key];
+    const value = block.attrs?.[key];
 
     return typeof value === 'string' || typeof value === 'number'
         ? String(value)
@@ -20,7 +21,7 @@ export function stringAttr(block: Block, key: string): string {
 }
 
 export function boolAttr(block: Block, key: string, fallback = false): boolean {
-    const value = block.attrs[key];
+    const value = block.attrs?.[key];
 
     return typeof value === 'boolean' ? value : fallback;
 }

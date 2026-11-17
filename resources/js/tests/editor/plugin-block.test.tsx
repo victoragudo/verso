@@ -121,6 +121,17 @@ describe('PluginBlockFields', () => {
         expect(screen.getByRole('combobox')).toHaveTextContent('Euro');
     });
 
+    it('shows empty inputs for a block saved without attrs', () => {
+        const { attrs: _attrs, ...withoutAttrs } = block;
+
+        renderFields(withoutAttrs as Block);
+
+        expect(screen.getByLabelText(/Headline/)).toHaveValue('');
+        expect(
+            screen.getByRole('checkbox', { name: 'Show yearly prices' }),
+        ).not.toBeChecked();
+    });
+
     it('marks required fields with a star and the required attribute', () => {
         renderFields();
 

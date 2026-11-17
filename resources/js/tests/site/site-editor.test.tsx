@@ -58,7 +58,11 @@ const siteBlocks: PluginBlockDefinition[] = [
     },
 ];
 
-function renderEditor(part: SitePartSummary = header) {
+function renderEditor(
+    part: SitePartSummary = header,
+    previewUrl = '/admin/site-editor/preview',
+    shownWith: { inUse: string; thisStyle: string } | null = null,
+) {
     return render(
         <SiteEditorEdit
             theme={{ name: 'Ashgrove', slug: 'ashgrove' }}
@@ -66,7 +70,8 @@ function renderEditor(part: SitePartSummary = header) {
             blocks={blocks}
             siteBlocks={siteBlocks}
             patterns={[]}
-            previewUrl="/admin/site-editor/preview"
+            previewUrl={previewUrl}
+            shownWith={shownWith}
             previewWidths={{ desktop: null, tablet: 768, phone: 390 }}
             autosaveDelay={1200}
             undoSteps={50}
@@ -443,6 +448,24 @@ describe('Site Editor part editor', () => {
 
         await userEvent.click(screen.getByRole('radio', { name: 'Tablet' }));
         expect(frame).toHaveStyle({ width: '768px' });
+    });
+
+    it('previews the style of the part and says when visitors see another one', () => {
+        renderEditor(
+            header,
+            '/admin/site-editor/preview?styles%5Bheader%5D=classic',
+            { inUse: 'Centered', thisStyle: 'Classic' },
+        );
+
+        expect(
+            screen.getByTitle('Preview of the header on your home page'),
+        ).toHaveAttribute(
+            'src',
+            '/admin/site-editor/preview?styles%5Bheader%5D=classic&v=0',
+        );
+        expect(screen.getByRole('note')).toHaveTextContent(
+            'Visitors see the Centered style now. Pick Classic in Header and footer style to show this one.',
+        );
     });
 
     it('publishes the current blocks', async () => {

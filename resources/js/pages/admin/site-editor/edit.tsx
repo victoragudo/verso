@@ -35,6 +35,8 @@ type Props = {
     siteBlocks: PluginBlockDefinition[];
     patterns: BlockPattern[];
     previewUrl: string;
+    // Set when visitors see another style of this part, so the editor can say so.
+    shownWith: { inUse: string; thisStyle: string } | null;
     previewWidths: SitePreviewWidths;
     autosaveDelay: number;
     undoSteps: number;
@@ -65,6 +67,7 @@ export default function SiteEditorEdit({
     siteBlocks,
     patterns,
     previewUrl,
+    shownWith,
     previewWidths,
     autosaveDelay,
     undoSteps,
@@ -171,7 +174,7 @@ export default function SiteEditorEdit({
     };
 
     const width = previewWidths[device];
-    const frameSrc = `${previewUrl}?v=${frameVersion}`;
+    const frameSrc = `${previewUrl}${previewUrl.includes('?') ? '&' : '?'}v=${frameVersion}`;
 
     return (
         <>
@@ -271,7 +274,7 @@ export default function SiteEditorEdit({
                     </div>
                 }
             >
-                <div className="grid min-h-full lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+                <div className="grid min-h-full lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)]">
                     <section
                         aria-label={`Blocks of the ${part.label.toLowerCase()}`}
                         className="min-w-0 border-b p-4 lg:border-r lg:border-b-0"
@@ -280,6 +283,16 @@ export default function SiteEditorEdit({
                             Add, move and change blocks. The preview shows the
                             result on your home page.
                         </p>
+                        {shownWith && (
+                            <p
+                                role="note"
+                                className="mb-4 rounded-md bg-warning-soft p-3 text-sm text-warning-text"
+                            >
+                                Visitors see the {shownWith.inUse} style now.
+                                Pick {shownWith.thisStyle} in Header and footer
+                                style to show this one.
+                            </p>
+                        )}
                         <BlockEditor
                             key={editorVersion}
                             value={blocks}

@@ -56,7 +56,11 @@ export function PluginBlockFields({
                     id={`${block.id}-${field.name}`}
                     field={field}
                     text={stringAttr(block, field.name)}
-                    checked={boolAttr(block, field.name)}
+                    checked={boolAttr(
+                        block,
+                        field.name,
+                        field.default === true,
+                    )}
                     onChange={(value) => set(field.name, value)}
                 />
             ))}

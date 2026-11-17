@@ -68,7 +68,8 @@ class SiteEditorController extends Controller
             'blocks' => $sitePart === null ? $this->defaults->blocks($theme, $key) : $sitePart->blocks,
             'siteBlocks' => [$this->sectionDefinition(), ...app(SiteBlockRegistry::class)->toArray(), ...app(PluginBlockRegistry::class)->toArray()],
             'patterns' => app(BlockPatterns::class)->toArray($theme),
-            'previewUrl' => route('admin.site-editor.preview'),
+            'previewUrl' => route('admin.site-editor.preview', ['styles' => $this->stylesShowing($theme, $key)]),
+            'shownWith' => $this->shownWith($theme, $key),
             'previewWidths' => config('verso.site_parts.preview_widths'),
             'autosaveDelay' => (int) config('verso.site_parts.autosave_delay'),
             'undoSteps' => (int) config('verso.site_parts.undo_steps'),
@@ -95,7 +96,7 @@ class SiteEditorController extends Controller
         $key = $this->partKey($theme, $part);
         $this->store->publish($theme->slug, $key, $this->validatedBlocks($request, $theme, $key), $request->user()?->id);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => $this->defaults->label($key).' published. Visitors see it now.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => $this->defaults->label($key, $this->parts->available($theme)).' published. Visitors see it now.']);
 
         return back();
     }
@@ -109,7 +110,7 @@ class SiteEditorController extends Controller
         $key = $this->partKey($theme, $part);
         $this->store->restoreDefault($theme->slug, $key);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => $this->defaults->label($key).' is back to the theme original.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => $this->defaults->label($key, $this->parts->available($theme)).' is back to the theme original.']);
 
         return to_route('admin.site-editor.edit', $key);
     }
@@ -225,6 +226,46 @@ class SiteEditorController extends Controller
         $response->headers->set('Cache-Control', 'no-store, private');
 
         return $response;
+    }
+
+    /**
+     * The part style that uses this part, so the preview shows it, like ["header" => "centered"].
+     *
+     * @return array<string, string>
+     */
+    protected function stylesShowing(Theme $theme, string $key): array
+    {
+        foreach (app(PartVariants::class)->definitions($theme) as $name => $definition) {
+            foreach ($definition['variants'] as $variant) {
+                if ($variant['part'] === $key) {
+                    return [$name => $variant['key']];
+                }
+            }
+        }
+
+        return [];
+    }
+
+    /**
+     * When visitors see another style of this part, its label and the label of this part's style. Null when this part is in use.
+     *
+     * @return array{inUse: string, thisStyle: string}|null
+     */
+    protected function shownWith(Theme $theme, string $key): ?array
+    {
+        $variants = app(PartVariants::class);
+
+        foreach ($variants->definitions($theme) as $name => $definition) {
+            foreach ($definition['variants'] as $variant) {
+                $chosen = (string) $variants->chosen($theme, $name);
+
+                if ($variant['part'] === $key && $chosen !== $variant['key']) {
+                    return ['inUse' => $definition['variants'][$chosen]['label'], 'thisStyle' => $variant['label']];
+                }
+            }
+        }
+
+        return null;
     }
 
     /**

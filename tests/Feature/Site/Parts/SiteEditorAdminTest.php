@@ -55,7 +55,8 @@ it('opens a part with starter blocks and the editor settings', function () {
             ->where('siteBlocks.0.name', 'section')
             ->where('siteBlocks.0.children', true)
             ->where('siteBlocks.1.name', 'site-logo')
-            ->where('previewUrl', route('admin.site-editor.preview'))
+            ->where('previewUrl', route('admin.site-editor.preview', ['styles' => ['header' => 'classic']]))
+            ->where('shownWith', null)
             ->where('previewWidths', ['desktop' => null, 'tablet' => 768, 'phone' => 390])
             ->where('autosaveDelay', 1200)
         );
@@ -257,4 +258,19 @@ it('previews colors before they are saved', function () {
         ->assertSee('--surface-light: #efe8f7;', false);
 
     expect(app(Settings::class)->get('theme.ashgrove.accent_color'))->toBeNull();
+});
+
+it('previews the style that uses the edited part and says when another style is in use', function () {
+    app(PartVariants::class)->choose(app(ThemeManager::class)->active(), 'header', 'centered');
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.site-editor.edit', 'header'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('previewUrl', route('admin.site-editor.preview', ['styles' => ['header' => 'classic']]))
+            ->where('shownWith', ['inUse' => 'Centered', 'thisStyle' => 'Classic'])
+        );
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.site-editor.edit', 'header-centered'))
+        ->assertInertia(fn (Assert $page) => $page->where('shownWith', null));
 });
