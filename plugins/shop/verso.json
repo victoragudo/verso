@@ -1,0 +1,15 @@
+{
+    "name": "Shop",
+    "slug": "shop",
+    "version": "1.0.0",
+    "description": "Sell products with a cart, checkout, orders, bank transfer and Stripe Checkout payments.",
+    "author": "Verso",
+    "provider": "Verso\\Plugins\\Shop\\ShopServiceProvider",
+    "requires": "^0.1",
+    "permissions": ["manage_settings", "edit_any_entry"],
+    "autoload": {
+        "psr-4": {
+            "Verso\\Plugins\\Shop\\": "src/"
+        }
+    }
+}

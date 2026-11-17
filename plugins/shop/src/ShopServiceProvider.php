@@ -1,0 +1,197 @@
+<?php
+
+namespace Verso\Plugins\Shop;
+
+use App\Verso\Content\ContentType;
+use App\Verso\Core\Admin\Dashboard;
+use App\Verso\Core\Admin\DashboardStat;
+use App\Verso\Core\Admin\NavGroup;
+use App\Verso\Core\Admin\NavItem;
+use App\Verso\Core\Enums\Capability;
+use App\Verso\Core\Settings\Settings;
+use App\Verso\Plugins\PluginServiceProvider;
+use App\Verso\Theme\Cache\PageCache;
+use App\Verso\Theme\ThemeManager;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\View;
+use Verso\Plugins\Shop\Blocks\ProductBlock;
+use Verso\Plugins\Shop\Blocks\ProductGridBlock;
+use Verso\Plugins\Shop\Cart\Cart;
+use Verso\Plugins\Shop\Enums\OrderStatus;
+use Verso\Plugins\Shop\Events\OrderPlaced;
+use Verso\Plugins\Shop\Events\OrderStatusChanged;
+use Verso\Plugins\Shop\Http\Controllers\StripeWebhookController;
+use Verso\Plugins\Shop\Listeners\SendOrderEmails;
+use Verso\Plugins\Shop\Models\Order;
+use Verso\Plugins\Shop\Models\Product;
+use Verso\Plugins\Shop\Payments\Gateways\BankTransferGateway;
+use Verso\Plugins\Shop\Payments\Gateways\StripeCheckoutGateway;
+use Verso\Plugins\Shop\Payments\PaymentGateways;
+use Verso\Plugins\Shop\Payments\Stripe\StripeClient;
+use Verso\Plugins\Shop\Payments\Stripe\StripeSignature;
+use Verso\Plugins\Shop\Support\Money;
+use Verso\Plugins\Shop\Support\ShopSettings;
+use Verso\Plugins\Shop\View\ProductPageComposer;
+use Verso\Plugins\Shop\View\ShopStylesComposer;
+
+// Boots the Shop plugin: the product type, blocks, cart, checkout, payments and admin pages.
+class ShopServiceProvider extends PluginServiceProvider
+{
+    // Middleware of the public shop pages. They are never page cached, because they show the cart.
+    public const PUBLIC_MIDDLEWARE = ['web', 'verso.redirects', 'verso.theme'];
+
+    public function register(): void
+    {
+        $this->mergeConfigFrom($this->path('config/shop.php'), 'shop');
+
+        $this->app->singleton(ShopSettings::class);
+        $this->app->singleton(Money::class, fn (Application $app): Money => new Money(
+            zeroDecimalCurrencies: array_values(array_map(strval(...), (array) config('shop.zero_decimal_currencies'))),
+            locale: str_replace('_', '-', (string) ($app->make(Settings::class)->get('site.locale') ?: 'en')),
+        ));
+        $this->app->scoped(Cart::class, fn (Application $app): Cart => new Cart(
+            session: $app->make('session.store'),
+            settings: $app->make(ShopSettings::class),
+            sessionKey: (string) config('shop.cart_session_key'),
+        ));
+        $this->app->singleton(StripeClient::class, fn (): StripeClient => new StripeClient(
+            apiUrl: (string) config('shop.stripe.api_url'),
+            timeout: (int) config('shop.stripe.timeout'),
+            retries: (int) config('shop.stripe.retries'),
+            retryDelay: (int) config('shop.stripe.retry_delay'),
+        ));
+        $this->app->singleton(StripeSignature::class, fn (): StripeSignature => new StripeSignature(
+            tolerance: (int) config('shop.stripe.webhook_tolerance'),
+        ));
+        $this->app->singleton(ShopStylesComposer::class, fn (): ShopStylesComposer => new ShopStylesComposer(
+            $this->path('resources/css/shop.css'),
+        ));
+        $this->app->singleton(PaymentGateways::class, function (Application $app): PaymentGateways {
+            $gateways = new PaymentGateways;
+            $gateways->register($app->make(BankTransferGateway::class));
+            $gateways->register($app->make(StripeCheckoutGateway::class));
+
+            return $gateways;
+        });
+    }
+
+    public function boot(): void
+    {
+        $this->registerContentType(new ContentType(
+            name: Product::TYPE,
+            label: 'Product',
+            pluralLabel: 'Products',
+            hasArchive: false,
+            routeBase: trim((string) config('shop.routes.product_base'), '/'),
+            icon: 'product',
+            menuOrder: 25,
+        ));
+
+        $this->reserveSlugs();
+        $this->loadMigrationsFrom($this->path('database/migrations'));
+        $this->loadViewsFrom($this->path('resources/views'), 'shop');
+        $this->loadThemeViews();
+
+        $this->registerBlock($this->app->make(ProductBlock::class));
+        $this->registerBlock($this->app->make(ProductGridBlock::class));
+
+        $this->registerRoutes();
+        $this->registerAdmin();
+        $this->registerEvents();
+
+        View::composer(ThemeManager::NAMESPACE.'::entry-'.Product::TYPE, ProductPageComposer::class);
+        View::composer(ThemeManager::NAMESPACE.'::layouts.app', ShopStylesComposer::class);
+    }
+
+    protected function registerRoutes(): void
+    {
+        RateLimiter::for('shop-checkout', fn (Request $request): Limit => Limit::perMinute(max(1, (int) config('shop.checkout_throttle')))
+            ->by($request->ip()));
+
+        if ($this->app->routesAreCached()) {
+            return;
+        }
+
+        Route::middleware(self::PUBLIC_MIDDLEWARE)->group($this->path('routes/public.php'));
+
+        // Stripe calls this without a session or CSRF token. The signature proves the sender.
+        Route::post(trim((string) config('shop.routes.stripe_webhook'), '/'), StripeWebhookController::class)
+            ->name('shop.stripe.webhook');
+
+        $this->loadAdminRoutes('routes/admin.php');
+    }
+
+    protected function registerAdmin(): void
+    {
+        $this->addNavItem(new NavItem(
+            key: 'shop.orders',
+            label: 'Orders',
+            route: 'admin.shop.orders.index',
+            icon: 'orders',
+            order: 20,
+            capability: Capability::ManageSettings,
+            group: NavGroup::Main,
+        ));
+        $this->addNavItem(new NavItem(
+            key: 'shop.products',
+            label: 'Inventory',
+            route: 'admin.shop.products.index',
+            icon: 'shop',
+            order: 26,
+            capability: Capability::EditAnyEntry,
+        ));
+        $this->addNavItem(new NavItem(
+            key: 'shop.settings',
+            label: 'Shop',
+            route: 'admin.shop.settings.edit',
+            icon: 'shop',
+            order: 60,
+            capability: Capability::ManageSettings,
+            group: NavGroup::Settings,
+        ));
+
+        $this->app->booted(fn () => $this->app->make(Dashboard::class)->addStat(new DashboardStat(
+            key: 'shop.orders_to_ship',
+            label: 'Orders to ship',
+            count: fn (): int => Order::query()->where('status', OrderStatus::Paid->value)->count(),
+            order: 15,
+            capability: Capability::ManageSettings,
+            route: 'admin.shop.orders.index',
+            parameters: ['status' => OrderStatus::Paid->value],
+            icon: 'orders',
+        )));
+    }
+
+    protected function registerEvents(): void
+    {
+        $this->listen(OrderPlaced::class, SendOrderEmails::class.'@placed');
+        $this->listen(OrderStatusChanged::class, SendOrderEmails::class.'@statusChanged');
+
+        // Stock is shown on cached product pages, so they are refreshed when it changes.
+        $flush = fn () => $this->app->make(PageCache::class)->flush();
+        $this->listen(OrderPlaced::class, $flush);
+        $this->listen(OrderStatusChanged::class, function (OrderStatusChanged $event) use ($flush): void {
+            if ($event->to->releasesStock()) {
+                $flush();
+            }
+        });
+    }
+
+    // Pages cannot use the shop, cart or checkout paths.
+    protected function reserveSlugs(): void
+    {
+        $paths = array_map(
+            fn (string $key): string => trim(explode('/', trim((string) config("shop.routes.{$key}"), '/'))[0]),
+            ['product_base', 'shop', 'cart', 'checkout'],
+        );
+
+        config(['verso.content.reserved_slugs' => array_values(array_unique([
+            ...(array) config('verso.content.reserved_slugs'),
+            ...array_filter($paths),
+        ]))]);
+    }
+}
