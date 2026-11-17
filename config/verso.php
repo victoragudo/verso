@@ -435,6 +435,18 @@ return [
         // Shortest and longest search text accepted on /search.
         'search_min_length' => (int) env('VERSO_SEARCH_MIN_LENGTH', 2),
         'search_max_length' => (int) env('VERSO_SEARCH_MAX_LENGTH', 100),
+
+        // Safe font list for the theme customizer. Themes pick fonts by key, never by free CSS.
+        'fonts' => [
+            'charter' => ['label' => 'Charter (serif)', 'stack' => "Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif"],
+            'georgia' => ['label' => 'Georgia (serif)', 'stack' => "Georgia, 'Times New Roman', Times, serif"],
+            'system' => ['label' => 'System (sans serif)', 'stack' => "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"],
+            'humanist' => ['label' => 'Humanist (sans serif)', 'stack' => "Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'DejaVu Sans', sans-serif"],
+            'mono' => ['label' => 'Monospace', 'stack' => "ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace"],
+        ],
+
+        // Longest text a theme setting of type "text" may hold, in characters.
+        'setting_text_max' => (int) env('VERSO_THEME_SETTING_TEXT_MAX', 500),
     ],
 
     'page_cache' => [

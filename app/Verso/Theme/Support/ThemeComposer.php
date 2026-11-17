@@ -5,6 +5,7 @@ namespace App\Verso\Theme\Support;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Site\Models\Menu;
+use App\Verso\Theme\Customizer\ThemeCustomizer;
 use App\Verso\Theme\ThemeManager;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -18,6 +19,7 @@ class ThemeComposer
     public function __construct(
         protected Settings $settings,
         protected ThemeManager $themes,
+        protected ThemeCustomizer $customizer,
     ) {}
 
     public function compose(View $view): void
@@ -32,7 +34,9 @@ class ThemeComposer
         $view->with([
             'hasPrimaryMenu' => $hasPrimaryMenu,
             'navigation' => $hasPrimaryMenu ? new Collection : $this->navigation(),
-            'themeStyles' => $this->themes->styles(),
+            'themeStyles' => $this->themes->styles()."\n".$this->customizer->css($this->themes->active()),
+            'themeSettings' => $this->customizer->values($this->themes->active()),
+            'themeLogo' => $this->customizer->logo($this->themes->active()),
         ]);
     }
 

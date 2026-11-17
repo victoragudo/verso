@@ -20,6 +20,9 @@ class ThemeManager
     /** @var array<string, Theme>|null */
     protected ?array $themes = null;
 
+    // Theme shown instead of the active one, for the customizer preview.
+    protected ?string $previewSlug = null;
+
     public function __construct(
         protected Settings $settings,
         protected ViewFactory $views,
@@ -54,6 +57,10 @@ class ThemeManager
     // The theme chosen in settings, or the fallback theme when it is missing.
     public function active(): Theme
     {
+        if ($this->previewSlug !== null && ($preview = $this->find($this->previewSlug)) !== null) {
+            return $preview;
+        }
+
         $slug = $this->settings->get('theme.active');
 
         return (is_string($slug) ? $this->find($slug) : null) ?? $this->fallback();
@@ -115,6 +122,13 @@ class ThemeManager
         }
 
         return '';
+    }
+
+    // Show this theme instead of the active one for the rest of the request.
+    public function usePreview(string $slug): void
+    {
+        $this->previewSlug = $slug;
+        $this->registerViews();
     }
 
     // Forget the list of themes so the next call reads the folders again.

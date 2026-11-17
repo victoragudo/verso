@@ -124,7 +124,21 @@ a:hover {
     padding-block: 1.25rem;
 }
 
+.site-logo {
+    display: block;
+    width: auto;
+    height: 2rem;
+}
+
+.footer-text {
+    margin-top: 0.25rem;
+    color: var(--muted);
+}
+
 .site-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
     color: var(--text);
     font-family: var(--font-text);
     font-size: 1.375rem;

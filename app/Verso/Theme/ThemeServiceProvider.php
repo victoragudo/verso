@@ -18,6 +18,7 @@ use App\Verso\Site\Models\Menu;
 use App\Verso\Site\Models\MenuItem;
 use App\Verso\Theme\Cache\PageCache;
 use App\Verso\Theme\Console\ExportStaticSite;
+use App\Verso\Theme\Customizer\ThemeCustomizer;
 use App\Verso\Theme\Http\Middleware\CachePage;
 use App\Verso\Theme\Http\Middleware\UseActiveTheme;
 use App\Verso\Theme\Listeners\FlushPageCache;
@@ -48,6 +49,14 @@ class ThemeServiceProvider extends ServiceProvider
             views: $app->make('view'),
             basePath: base_path((string) config('verso.themes.path')),
             fallbackSlug: (string) config('verso.themes.fallback'),
+        ));
+
+        $this->app->singleton(ThemeCustomizer::class, fn (Application $app): ThemeCustomizer => new ThemeCustomizer(
+            settings: $app->make(Settings::class),
+            fontStacks: array_map(
+                fn (mixed $font): string => (string) (is_array($font) ? ($font['stack'] ?? '') : ''),
+                (array) config('verso.themes.fonts'),
+            ),
         ));
 
         $this->app->singleton(PageCache::class, fn (Application $app): PageCache => new PageCache(

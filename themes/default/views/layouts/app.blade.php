@@ -19,7 +19,12 @@
 
     <header class="site-header">
         <div class="wrap header-inner">
-            <a class="site-title" href="{{ url('/') }}" @if (request()->is('/')) aria-current="page" @endif>{{ $site['name'] }}</a>
+            <a class="site-title" href="{{ url('/') }}" @if (request()->is('/')) aria-current="page" @endif>
+                @if ($themeLogo)
+                    <img class="site-logo" src="{{ $themeLogo->isResizable() ? $themeLogo->imageUrl(['h' => 96]) : $themeLogo->url() }}" alt="" height="32">
+                @endif
+                {{ $site['name'] }}
+            </a>
 
             @if ($hasPrimaryMenu)
                 <x-verso-menu :location="App\Verso\Theme\Support\ThemeComposer::PRIMARY_MENU" label="Main" class="site-nav" />
@@ -51,6 +56,9 @@
                 @endif
                 · <a href="{{ url('/feed') }}">RSS</a>
             </p>
+            @if (($themeSettings['footer_text'] ?? '') !== '')
+                <p class="footer-text">{{ $themeSettings['footer_text'] }}</p>
+            @endif
             <x-verso-menu location="footer" label="Footer" class="footer-nav" />
             @include('theme::partials.search-form', ['search' => '', 'inputId' => 'footer-search'])
         </div>

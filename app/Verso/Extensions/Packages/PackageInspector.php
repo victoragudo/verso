@@ -7,6 +7,7 @@ use App\Verso\Extensions\Enums\ExtensionKind;
 use App\Verso\Extensions\Exceptions\InvalidPackage;
 use App\Verso\Plugins\Exceptions\InvalidManifest;
 use App\Verso\Plugins\PluginManifest;
+use App\Verso\Theme\Customizer\ThemeSettingsSchema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Number;
 use JsonException;
@@ -318,6 +319,10 @@ class PackageInspector
 
         /** @var list<string> $errors */
         $errors = array_values($validator->errors()->all());
+
+        if (is_array($data['settings'] ?? null)) {
+            $errors = [...$errors, ...ThemeSettingsSchema::fromConfig($data['settings'])->errors];
+        }
 
         if ($errors !== []) {
             throw InvalidPackage::because($errors);

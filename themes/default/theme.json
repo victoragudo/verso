@@ -1,7 +1,76 @@
 {
     "name": "Verso Default",
-    "version": "1.0.0",
+    "slug": "default",
+    "version": "1.1.0",
     "description": "A calm, fast and accessible theme for reading. Plain CSS, no JavaScript, light and dark mode.",
     "author": "The Verso contributors",
-    "settings": {}
+    "settings": {
+        "accent_color": {
+            "type": "color",
+            "label": "Accent color",
+            "help": "Links, buttons and highlights.",
+            "default": "#9a3412",
+            "css": "--accent"
+        },
+        "background_color": {
+            "type": "color",
+            "label": "Background color",
+            "help": "Changing it also replaces the dark mode background.",
+            "default": "#fbfaf7",
+            "css": "--bg"
+        },
+        "text_color": {
+            "type": "color",
+            "label": "Text color",
+            "default": "#23211d",
+            "css": "--text"
+        },
+        "body_font": {
+            "type": "font",
+            "label": "Body font",
+            "help": "Used for articles and long text.",
+            "default": "charter",
+            "options": ["charter", "georgia", "system", "humanist"],
+            "css": "--font-text"
+        },
+        "ui_font": {
+            "type": "font",
+            "label": "Heading and menu font",
+            "default": "system",
+            "options": ["system", "humanist", "charter", "georgia"],
+            "css": "--font-ui"
+        },
+        "logo": {
+            "type": "media",
+            "label": "Logo",
+            "help": "Shown before the site name in the header."
+        },
+        "layout_width": {
+            "type": "size",
+            "label": "Layout width",
+            "help": "Widest size of the header, lists and footer.",
+            "default": 62,
+            "min": 48,
+            "max": 80,
+            "unit": "rem",
+            "css": "--wide"
+        },
+        "text_width": {
+            "type": "size",
+            "label": "Text width",
+            "help": "Line length of articles. Shorter lines are easier to read.",
+            "default": 40,
+            "min": 32,
+            "max": 52,
+            "unit": "rem",
+            "css": "--measure"
+        },
+        "footer_text": {
+            "type": "text",
+            "label": "Footer text",
+            "help": "A short line under the site name, like a copyright note.",
+            "default": "",
+            "max_length": 200
+        }
+    }
 }
