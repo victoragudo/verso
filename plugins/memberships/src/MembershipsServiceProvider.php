@@ -9,6 +9,8 @@ use App\Verso\Core\Enums\Capability;
 use App\Verso\Plugins\Filters\ApiEntryFilter;
 use App\Verso\Plugins\Filters\EntryContentFilter;
 use App\Verso\Plugins\PluginServiceProvider;
+use App\Verso\System\Config\ConfigParameter;
+use App\Verso\System\Config\Unit;
 use Illuminate\Console\Scheduling\Schedule;
 use Verso\Plugins\Memberships\Blocks\MembersOnlyBlock;
 use Verso\Plugins\Memberships\Console\ExpireMembershipsCommand;
@@ -26,6 +28,7 @@ class MembershipsServiceProvider extends PluginServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom($this->path('config/memberships.php'), 'memberships');
+        $this->registerSystemSettings('Memberships', 'memberships', ...$this->systemSettings());
         $this->app->singleton(MembershipAccess::class);
     }
 
@@ -91,5 +94,16 @@ class MembershipsServiceProvider extends PluginServiceProvider
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('memberships:expire')->dailyAt((string) config('memberships.expire_at'))->withoutOverlapping();
         });
+    }
+
+    // Limits of this plugin that admins can change in System settings.
+    /** @return list<ConfigParameter> */
+    protected function systemSettings(): array
+    {
+        $group = $this->systemGroup();
+
+        return [
+            new ConfigParameter('memberships.per_page', $group, 'Members per page', 'Members shown on one admin page.', unit: Unit::Items, min: 5, max: 200, env: 'MEMBERSHIPS_PER_PAGE'),
+        ];
     }
 }

@@ -9,6 +9,9 @@ use App\Verso\Core\Settings\Settings;
 use App\Verso\Plugins\Filters\PrivatePathsFilter;
 use App\Verso\Plugins\PluginServiceProvider;
 use App\Verso\Shortcodes\Usage\EmbedInvalidator;
+use App\Verso\System\Config\ConfigParameter;
+use App\Verso\System\Config\ServerLimit;
+use App\Verso\System\Config\Unit;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Request;
@@ -28,6 +31,7 @@ class NewsletterServiceProvider extends PluginServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom($this->path('config/newsletter.php'), 'newsletter');
+        $this->registerSystemSettings('Newsletter', 'newsletter', ...$this->systemSettings());
         $this->app->singleton(NewsletterSettings::class);
         $this->app->bind(QueueHeartbeat::class, fn ($app): QueueHeartbeat => new QueueHeartbeat(
             settings: $app->make(Settings::class),
@@ -90,5 +94,20 @@ class NewsletterServiceProvider extends PluginServiceProvider
                 ->cron((string) config('newsletter.heartbeat_schedule'))
                 ->name('newsletter:queue-heartbeat');
         });
+    }
+
+    // Limits of this plugin that admins can change in System settings.
+    /** @return list<ConfigParameter> */
+    protected function systemSettings(): array
+    {
+        $group = $this->systemGroup();
+
+        return [
+            new ConfigParameter('newsletter.import_max_kb', $group, 'Largest subscriber CSV', 'Biggest CSV file the subscriber import accepts.', unit: Unit::Kilobytes, min: 16, max: 1_048_576, env: 'NEWSLETTER_IMPORT_MAX_KB', limits: ServerLimit::uploads()),
+            new ConfigParameter('newsletter.confirm_hours', $group, 'Confirmation links expire after', 'How long a double opt-in link stays valid.', unit: Unit::Hours, min: 1, max: 720, env: 'NEWSLETTER_CONFIRM_HOURS'),
+            new ConfigParameter('newsletter.signup_rate_limit', $group, 'Signups per minute', 'Signups allowed each minute from one IP address.', unit: Unit::Requests, min: 1, max: 1000, env: 'NEWSLETTER_SIGNUP_RATE_LIMIT'),
+            new ConfigParameter('newsletter.per_page', $group, 'Rows per page', 'Rows on one admin page.', unit: Unit::Items, min: 5, max: 200, env: 'NEWSLETTER_PER_PAGE'),
+            new ConfigParameter('newsletter.heartbeat_stale_minutes', $group, 'Queue worker warning after', 'Time without a queue heartbeat before the admin warns that no worker runs.', unit: Unit::Minutes, min: 5, max: 1440, env: 'NEWSLETTER_HEARTBEAT_STALE_MINUTES'),
+        ];
     }
 }

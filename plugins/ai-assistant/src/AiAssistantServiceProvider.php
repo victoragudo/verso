@@ -9,6 +9,8 @@ use App\Verso\Plugins\PluginManager;
 use App\Verso\Plugins\PluginServiceProvider;
 use App\Verso\Plugins\Slots\AdminSlot;
 use App\Verso\Plugins\Slots\SlotItem;
+use App\Verso\System\Config\ConfigParameter;
+use App\Verso\System\Config\Unit;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Client\Factory as Http;
@@ -27,6 +29,7 @@ class AiAssistantServiceProvider extends PluginServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom($this->path('config/ai-assistant.php'), 'ai-assistant');
+        $this->registerSystemSettings('AI Assistant', 'sparkles', ...$this->systemSettings());
         $this->loadPluginMigrations();
 
         $this->app->singleton(AiSettings::class);
@@ -155,5 +158,22 @@ class AiAssistantServiceProvider extends PluginServiceProvider
         }
 
         return $locales;
+    }
+
+    // Limits of this plugin that admins can change in System settings.
+    /** @return list<ConfigParameter> */
+    protected function systemSettings(): array
+    {
+        $group = $this->systemGroup();
+
+        return [
+            new ConfigParameter('ai-assistant.http.timeout', $group, 'Answer time limit', 'How long Verso waits for an answer from the AI provider.', unit: Unit::Seconds, min: 5, max: 600, env: 'AI_ASSISTANT_TIMEOUT'),
+            new ConfigParameter('ai-assistant.http.connect_timeout', $group, 'Connection time limit', 'How long Verso waits for the connection to open.', unit: Unit::Seconds, min: 1, max: 60, env: 'AI_ASSISTANT_CONNECT_TIMEOUT'),
+            new ConfigParameter('ai-assistant.http.retries', $group, 'Retries', 'Extra tries after a failed connection, a 429 or a 5xx answer.', unit: Unit::Items, min: 0, max: 10, env: 'AI_ASSISTANT_RETRIES'),
+            new ConfigParameter('ai-assistant.http.retry_delay', $group, 'Wait between retries', 'Pause before the next try.', unit: Unit::Milliseconds, min: 0, max: 60_000, env: 'AI_ASSISTANT_RETRY_DELAY'),
+            new ConfigParameter('ai-assistant.limits.rate_limit_window', $group, 'Rate limit window', 'Length of the window for requests per user.', unit: Unit::Seconds, min: 60, max: 86_400, env: 'AI_ASSISTANT_RATE_LIMIT_WINDOW'),
+            new ConfigParameter('ai-assistant.limits.max_input_chars', $group, 'Longest text sent', 'Longest text sent for one action.', unit: Unit::Characters, min: 1000, max: 1_000_000, env: 'AI_ASSISTANT_MAX_INPUT_CHARS'),
+            new ConfigParameter('ai-assistant.limits.max_image_bytes', $group, 'Largest image sent', 'Biggest image sent for alt text.', unit: Unit::Bytes, min: 102_400, max: 20_971_520, env: 'AI_ASSISTANT_MAX_IMAGE_BYTES'),
+        ];
     }
 }
