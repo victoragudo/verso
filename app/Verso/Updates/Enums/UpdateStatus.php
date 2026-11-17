@@ -20,11 +20,11 @@ enum UpdateStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Pending => 'Waiting',
-            self::Running => 'Running',
-            self::Completed => 'Completed',
-            self::Failed => 'Failed',
-            self::RolledBack => 'Rolled back',
+            self::Pending => __('Waiting'),
+            self::Running => __('Running'),
+            self::Completed => __('Completed'),
+            self::Failed => __('Failed'),
+            self::RolledBack => __('Rolled back'),
         };
     }
 }

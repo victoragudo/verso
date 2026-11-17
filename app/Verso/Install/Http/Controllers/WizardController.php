@@ -5,11 +5,13 @@ namespace App\Verso\Install\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Verso\I18n\AdminLocale;
 use App\Verso\I18n\Locales;
+use App\Verso\I18n\Translate;
 use App\Verso\Install\Database\ConnectionProblem;
 use App\Verso\Install\Database\DatabaseConnectionTester;
 use App\Verso\Install\Database\DatabaseCreator;
 use App\Verso\Install\Database\DatabaseSettings;
 use App\Verso\Install\Pipeline\InstallPipeline;
+use App\Verso\Install\Plan\InstallPlan;
 use App\Verso\Install\Requirement;
 use App\Verso\Install\Requirements;
 use App\Verso\Install\Wizard\SecretFields;
@@ -126,9 +128,23 @@ class WizardController extends Controller
             ],
             WizardStep::Services => ['services' => $this->options->services()],
             WizardStep::Content => ['themes' => $this->options->themes(), 'plugins' => $this->options->plugins()],
-            WizardStep::Review => ['summary' => $this->store->plan()->summary()],
+            WizardStep::Review => $this->reviewProps(),
             WizardStep::Install => ['status' => $pipeline->status()->toArray()],
         };
+    }
+
+    /**
+     * @return array{summary: array<string, array<string, string>>, editSteps: array<string, string>}
+     */
+    protected function reviewProps(): array
+    {
+        $editSteps = [];
+
+        foreach (InstallPlan::SECTION_STEPS as $section => $step) {
+            $editSteps[Translate::text($section)] = $step;
+        }
+
+        return ['summary' => $this->store->plan()->summary(), 'editSteps' => $editSteps];
     }
 
     /**
@@ -137,7 +153,7 @@ class WizardController extends Controller
     protected function checkRequirements(Requirements $requirements): array
     {
         if (! $requirements->passes()) {
-            throw ValidationException::withMessages(['requirements' => 'Fix the failed server checks first, then check again.']);
+            throw ValidationException::withMessages(['requirements' => __('Fix the failed server checks first, then check again.')]);
         }
 
         return ['checked_at' => now()->toIso8601String()];
@@ -175,7 +191,7 @@ class WizardController extends Controller
         }
 
         if ($report->hasVersoTables()) {
-            throw ValidationException::withMessages(['prefix' => 'This database already has Verso tables ('.implode(', ', $report->versoTables).'). Pick a table prefix or an empty database.']);
+            throw ValidationException::withMessages(['prefix' => __('This database already has Verso tables (:tables). Pick a table prefix or an empty database.', ['tables' => implode(', ', $report->versoTables)])]);
         }
 
         return $settings->toArray();

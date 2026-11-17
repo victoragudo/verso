@@ -26,6 +26,7 @@ import {
     StatusBadge,
 } from '@/components/verso/ui';
 import type { StatusTone } from '@/components/verso/ui';
+import { formatList, msg, t } from '@/lib/i18n';
 import { fix } from '@/routes/admin/system/health';
 
 type Props = {
@@ -54,10 +55,10 @@ const TONES: Record<HealthStatus, StatusTone> = {
     danger: 'danger',
 };
 const WORDS: Record<HealthStatus, string> = {
-    ok: 'Good',
-    info: 'Note',
-    warning: 'Warning',
-    danger: 'Risk',
+    ok: msg('Good'),
+    info: msg('Note'),
+    warning: msg('Warning'),
+    danger: msg('Risk'),
 };
 const GROUPS: {
     key: HealthCheck['group'];
@@ -67,20 +68,20 @@ const GROUPS: {
 }[] = [
     {
         key: 'web',
-        title: 'Web exposure',
-        description: 'What visitors could reach or see.',
+        title: msg('Web exposure'),
+        description: msg('What visitors could reach or see.'),
         icon: 'shield',
     },
     {
         key: 'files',
-        title: 'Secrets and files',
-        description: 'The .env file, the storage link and file modes.',
+        title: msg('Secrets and files'),
+        description: msg('The .env file, the storage link and file modes.'),
         icon: 'fields',
     },
     {
         key: 'folders',
-        title: 'Folders',
-        description: 'Folders PHP must be able to write to.',
+        title: msg('Folders'),
+        description: msg('Folders PHP must be able to write to.'),
         icon: 'importer',
     },
 ];
@@ -108,23 +109,27 @@ export default function ServerHealthPage({
 
     return (
         <>
-            <Head title="Server health" />
+            <Head title={t('Server health')} />
             <PageHeader
                 icon="shield"
-                title="Server health"
-                description="PHP, folders, file modes and risky settings of this server, with safe fixes."
+                title={t('Server health')}
+                description={t(
+                    'PHP, folders, file modes and risky settings of this server, with safe fixes.',
+                )}
                 actions={
                     <>
                         {fixable.length > 0 && (
                             <Button type="button" onClick={() => setOpen(true)}>
-                                Fix {fixable.length}{' '}
-                                {fixable.length === 1 ? 'problem' : 'problems'}
+                                {t(
+                                    '{count, plural, one {Fix # problem} other {Fix # problems}}',
+                                    { count: fixable.length },
+                                )}
                             </Button>
                         )}
                         <Button variant="outline" asChild>
                             <Link href={settingsUrl}>
                                 <VersoIcon name="customize" size={16} />
-                                System settings
+                                {t('System settings')}
                             </Link>
                         </Button>
                     </>
@@ -134,34 +139,43 @@ export default function ServerHealthPage({
             <div className="@container/health grid gap-6">
                 <div className="auto-fit-grid gap-4 [--grid-min:13rem]">
                     <StatCard
-                        label="Risks"
+                        label={t('Risks')}
                         value={risks}
                         icon="warning"
                         hint={
                             risks === 0
-                                ? 'Nothing risky found.'
-                                : 'Fix these first.'
+                                ? t('Nothing risky found.')
+                                : t('Fix these first.')
                         }
                     />
                     <StatCard
-                        label="Warnings"
+                        label={t('Warnings')}
                         value={warnings}
                         icon="shield"
-                        hint={`${checks.length} checks in total.`}
+                        hint={t(
+                            '{count, plural, one {# check in total.} other {# checks in total.}}',
+                            { count: checks.length },
+                        )}
                     />
                     <StatCard
                         label="PHP"
                         value={php.version}
                         icon="settings"
-                        hint={`${php.sapi}, needs ${php.minimum} or newer.`}
+                        hint={t('{sapi}, needs {minimum} or newer.', {
+                            sapi: php.sapi,
+                            minimum: php.minimum,
+                        })}
                     />
                     <StatCard
-                        label="Runs as"
+                        label={t('Runs as')}
                         value={php.user}
                         icon="users"
                         hint={
                             php.group
-                                ? `Group ${php.group}, on ${php.webServer}.`
+                                ? t('Group {group}, on {server}.', {
+                                      group: php.group,
+                                      server: php.webServer,
+                                  })
                                 : php.webServer
                         }
                     />
@@ -173,8 +187,8 @@ export default function ServerHealthPage({
                             <SectionCard
                                 key={group.key}
                                 icon={group.icon}
-                                title={group.title}
-                                description={group.description}
+                                title={t(group.title)}
+                                description={t(group.description)}
                             >
                                 <ul className="grid divide-y">
                                     {checks
@@ -196,12 +210,16 @@ export default function ServerHealthPage({
                     <div className="grid min-w-0 gap-4">
                         <SectionCard
                             icon="customize"
-                            title="Safe fixes"
-                            description="What Verso can fix itself, inside the project only. This list is a dry run: nothing has changed yet."
+                            title={t('Safe fixes')}
+                            description={t(
+                                'What Verso can fix itself, inside the project only. This list is a dry run: nothing has changed yet.',
+                            )}
                         >
                             {plan.length === 0 ? (
                                 <p className="text-sm text-muted-foreground">
-                                    There is nothing Verso can fix by itself.
+                                    {t(
+                                        'There is nothing Verso can fix by itself.',
+                                    )}
                                 </p>
                             ) : (
                                 <ul className="grid gap-2 text-sm">
@@ -218,8 +236,8 @@ export default function ServerHealthPage({
                                                 }
                                             >
                                                 {item.error
-                                                    ? 'Skipped'
-                                                    : 'Planned'}
+                                                    ? t('Skipped')
+                                                    : t('Planned')}
                                             </StatusBadge>
                                             <span className="min-w-0 break-words">
                                                 {item.description}
@@ -234,19 +252,20 @@ export default function ServerHealthPage({
                                 </ul>
                             )}
                             <p className="mt-4 text-xs text-muted-foreground">
-                                Recommended modes: folders {modes.folders},
-                                files {modes.files}, .env {modes.env}.
+                                {t(
+                                    'Recommended modes: folders {folders}, files {files}, .env {env}.',
+                                    modes,
+                                )}
                             </p>
                         </SectionCard>
 
                         <SectionCard
                             icon="plugins"
-                            title="PHP extensions"
-                            description={
-                                missing.length === 0
-                                    ? 'Every required extension is loaded.'
-                                    : `${missing.length} required extensions are missing.`
-                            }
+                            title={t('PHP extensions')}
+                            description={t(
+                                '{count, plural, =0 {Every required extension is loaded.} one {# required extension is missing.} other {# required extensions are missing.}}',
+                                { count: missing.length },
+                            )}
                         >
                             <ul className="flex flex-wrap gap-2">
                                 {extensions.map((extension) => (
@@ -262,9 +281,10 @@ export default function ServerHealthPage({
                                         >
                                             {extension.name}
                                             <span className="sr-only">
+                                                {' '}
                                                 {extension.loaded
-                                                    ? ' loaded'
-                                                    : ' missing'}
+                                                    ? t('loaded')
+                                                    : t('missing')}
                                             </span>
                                         </StatusBadge>
                                     </li>
@@ -272,11 +292,13 @@ export default function ServerHealthPage({
                             </ul>
                             <details className="mt-4 text-sm">
                                 <summary className="min-h-9 cursor-pointer font-medium">
-                                    All {loadedExtensions.length} loaded
-                                    extensions
+                                    {t(
+                                        '{count, plural, one {All # loaded extension} other {All # loaded extensions}}',
+                                        { count: loadedExtensions.length },
+                                    )}
                                 </summary>
                                 <p className="mt-2 break-words text-muted-foreground">
-                                    {loadedExtensions.join(', ')}
+                                    {formatList(loadedExtensions)}
                                 </p>
                             </details>
                         </SectionCard>
@@ -284,11 +306,13 @@ export default function ServerHealthPage({
 
                     <SectionCard
                         icon="settings"
-                        title="PHP values"
+                        title={t('PHP values')}
                         description={
                             php.iniFile
-                                ? `Loaded from ${php.iniFile}.`
-                                : 'No php.ini file is loaded.'
+                                ? t('Loaded from {file}.', {
+                                      file: php.iniFile,
+                                  })
+                                : t('No php.ini file is loaded.')
                         }
                         className="min-w-0 @5xl/health:col-span-2 @[150rem]/health:col-span-1"
                     >
@@ -311,15 +335,17 @@ function CheckRow({ check }: { check: HealthCheck }) {
         <li className="grid gap-2 py-3 first:pt-0 last:pb-0">
             <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge tone={TONES[check.status]}>
-                    {WORDS[check.status]}
+                    {t(WORDS[check.status])}
                 </StatusBadge>
                 <span className="text-sm font-medium">{check.label}</span>
                 {check.mode && (
                     <span className="text-xs text-muted-foreground tabular-nums">
-                        Mode {check.mode}
-                        {check.recommended &&
-                            check.status !== 'ok' &&
-                            ` (use ${check.recommended})`}
+                        {check.recommended && check.status !== 'ok'
+                            ? t('Mode {mode} (use {recommended})', {
+                                  mode: check.mode,
+                                  recommended: check.recommended,
+                              })
+                            : t('Mode {mode}', { mode: check.mode })}
                     </span>
                 )}
             </div>
@@ -330,12 +356,14 @@ function CheckRow({ check }: { check: HealthCheck }) {
                 <div className="grid gap-1">
                     <p className="text-xs text-muted-foreground">
                         {check.fixes.length > 0
-                            ? 'Verso can fix this, or run:'
-                            : 'Run on the server:'}
+                            ? t('Verso can fix this, or run:')
+                            : t('Run on the server:')}
                     </p>
                     <CodeSnippet
                         code={check.command}
-                        label={`Copy the command for ${check.label}`}
+                        label={t('Copy the command for {check}', {
+                            check: check.label,
+                        })}
                     />
                 </div>
             )}
@@ -348,7 +376,7 @@ function IniTable({ values }: { values: IniValue[] }) {
         <div className="-mx-4 overflow-x-auto sm:-mx-5">
             <table className="w-full text-sm">
                 <caption className="sr-only">
-                    PHP ini values that matter to Verso
+                    {t('PHP ini values that matter to Verso')}
                 </caption>
                 <thead>
                     <tr className="border-b text-start text-xs text-muted-foreground">
@@ -356,19 +384,19 @@ function IniTable({ values }: { values: IniValue[] }) {
                             scope="col"
                             className="px-4 py-2 text-start font-medium sm:px-5"
                         >
-                            Name
+                            {t('Name')}
                         </th>
                         <th
                             scope="col"
                             className="px-2 py-2 text-start font-medium"
                         >
-                            Value
+                            {t('Value')}
                         </th>
                         <th
                             scope="col"
                             className="px-4 py-2 text-start font-medium sm:px-5"
                         >
-                            Can change
+                            {t('Can change')}
                         </th>
                     </tr>
                 </thead>
@@ -387,14 +415,14 @@ function IniTable({ values }: { values: IniValue[] }) {
                                 </span>
                             </th>
                             <td className="px-2 py-2 align-top font-medium tabular-nums">
-                                {row.value ?? 'Not set'}
+                                {row.value ?? t('Not set')}
                             </td>
                             <td className="px-4 py-2 align-top text-xs sm:px-5">
                                 {row.runtime
-                                    ? 'At runtime'
+                                    ? t('At runtime')
                                     : row.perDirectory
-                                      ? '.user.ini or .htaccess'
-                                      : 'php.ini only'}
+                                      ? t('.user.ini or .htaccess')
+                                      : t('php.ini only')}
                                 <span className="block text-muted-foreground">
                                     {row.scope}
                                 </span>
@@ -433,10 +461,11 @@ function FixDialog({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Fix these problems?</DialogTitle>
+                    <DialogTitle>{t('Fix these problems?')}</DialogTitle>
                     <DialogDescription>
-                        Verso changes only paths inside the project and never
-                        follows links out of it.
+                        {t(
+                            'Verso changes only paths inside the project and never follows links out of it.',
+                        )}
                     </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={submit} className="grid gap-4">
@@ -454,8 +483,9 @@ function FixDialog({
                                 }
                                 className="mt-0.5"
                             />
-                            I checked the list and want Verso to make these
-                            changes.
+                            {t(
+                                'I checked the list and want Verso to make these changes.',
+                            )}
                         </label>
                         <InputError message={form.errors.confirm} />
                     </div>
@@ -465,10 +495,10 @@ function FixDialog({
                             variant="outline"
                             onClick={() => onOpenChange(false)}
                         >
-                            Cancel
+                            {t('Cancel')}
                         </Button>
                         <Button type="submit" disabled={form.processing}>
-                            Fix now
+                            {t('Fix now')}
                         </Button>
                     </DialogFooter>
                 </form>

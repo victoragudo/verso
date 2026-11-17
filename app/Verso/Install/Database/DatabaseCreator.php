@@ -27,7 +27,7 @@ class DatabaseCreator
         }
 
         if (preg_match(self::NAME, $settings->database) !== 1) {
-            throw new RuntimeException('The database name may only use letters, numbers, dashes and underscores.');
+            throw new RuntimeException(__('The database name may only use letters, numbers, dashes and underscores.'));
         }
 
         try {
@@ -39,7 +39,7 @@ class DatabaseCreator
 
             $pdo->exec($this->createStatement($settings));
         } catch (PDOException $exception) {
-            throw new RuntimeException('Could not create the database: '.$exception->getMessage(), 0, $exception);
+            throw new RuntimeException(__('Could not create the database: :error', ['error' => $exception->getMessage()]), 0, $exception);
         }
 
         return true;

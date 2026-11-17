@@ -32,7 +32,7 @@ class RedirectToInstaller
         }
 
         if ($request->expectsJson()) {
-            return response()->json(['message' => 'Verso is not installed yet.', 'install_url' => url('/install')], 503);
+            return response()->json(['message' => __('Verso is not installed yet.'), 'install_url' => url('/install')], 503);
         }
 
         return redirect('/install');

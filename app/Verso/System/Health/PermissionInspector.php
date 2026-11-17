@@ -2,6 +2,7 @@
 
 namespace App\Verso\System\Health;
 
+use App\Verso\I18n\Translate;
 use FilesystemIterator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -13,6 +14,8 @@ class PermissionInspector
     public const DIR_MODE = 0775;
 
     public const ENV_MODE = 0640;
+
+    protected const ENV_MODE_TEXT = '0640';
 
     /**
      * @param  list<string>  $writable  folders (relative to the project) that must be writable
@@ -71,19 +74,19 @@ class PermissionInspector
     {
         $path = $this->absolute($folder);
         $key = 'folder:'.$folder;
-        $label = $folder.' is writable';
+        $label = __(':folder is writable', ['folder' => $folder]);
         $problem = $required ? HealthStatus::Danger : HealthStatus::Warning;
 
         if (! file_exists($path)) {
             return new HealthCheck($key, 'folders', $label, $required ? HealthStatus::Danger : HealthStatus::Info,
-                $required ? 'The folder is missing.' : 'The folder is missing. It is only needed for some features.',
-                $folder, null, '0755 or 0775',
+                $required ? __('The folder is missing.') : __('The folder is missing. It is only needed for some features.'),
+                $folder, null, $this->either('0755', '0775'),
                 $this->canCreate($path) ? [new PlannedFix(PlannedFix::MKDIR, $folder, self::DIR_MODE)] : [],
                 "mkdir -p {$folder} && chmod 775 {$folder}");
         }
 
         if (is_link($path) && ! $this->inside((string) realpath($path))) {
-            return new HealthCheck($key, 'folders', $label, HealthStatus::Info, 'This is a link to a place outside the project, so Verso does not check or change it.', $folder);
+            return new HealthCheck($key, 'folders', $label, HealthStatus::Info, __('This is a link to a place outside the project, so Verso does not check or change it.'), $folder);
         }
 
         $mode = $this->mode($path);
@@ -92,29 +95,29 @@ class PermissionInspector
             $owned = $this->identity->owns($path);
 
             return new HealthCheck($key, 'folders', $label, $problem,
-                $owned ? 'PHP owns the folder but cannot write to it.' : 'The folder belongs to another user, so PHP ('.$this->identity->user.') cannot write to it.',
-                $folder, $this->format($mode), '0755 or 0775',
+                $owned ? __('PHP owns the folder but cannot write to it.') : __('The folder belongs to another user, so PHP (:user) cannot write to it.', ['user' => $this->identity->user]),
+                $folder, $this->format($mode), $this->either('0755', '0775'),
                 $owned ? [new PlannedFix(PlannedFix::CHMOD, $folder, self::DIR_MODE)] : [],
                 'sudo chown -R '.$this->identity->chownTarget()." {$folder} && sudo chmod -R ug+rwX {$folder}");
         }
 
         if (($mode & 0002) !== 0) {
-            return new HealthCheck($key, 'folders', $folder.' is world writable', HealthStatus::Warning,
-                'Every user on the server can change files here.', $folder, $this->format($mode), '0755 or 0775',
+            return new HealthCheck($key, 'folders', __(':folder is world writable', ['folder' => $folder]), HealthStatus::Warning,
+                __('Every user on the server can change files here.'), $folder, $this->format($mode), $this->either('0755', '0775'),
                 $this->identity->owns($path) ? [new PlannedFix(PlannedFix::CHMOD, $folder, $mode & ~0002)] : [],
                 "chmod o-w {$folder}");
         }
 
-        return new HealthCheck($key, 'folders', $label, HealthStatus::Ok, 'Writable.', $folder, $this->format($mode), '0755 or 0775');
+        return new HealthCheck($key, 'folders', $label, HealthStatus::Ok, __('Writable.'), $folder, $this->format($mode), $this->either('0755', '0775'));
     }
 
     protected function checkEnv(): HealthCheck
     {
         $path = $this->absolute($this->envFile);
-        $label = $this->envFile.' is private';
+        $label = __(':file is private', ['file' => $this->envFile]);
 
         if (! is_file($path)) {
-            return new HealthCheck('env', 'files', $label, HealthStatus::Warning, 'The file is missing. Settings come from the server environment only.', $this->envFile);
+            return new HealthCheck('env', 'files', $label, HealthStatus::Warning, __('The file is missing. Settings come from the server environment only.'), $this->envFile);
         }
 
         $mode = $this->mode($path);
@@ -123,11 +126,11 @@ class PermissionInspector
 
         if (($mode & 0006) !== 0) {
             return new HealthCheck('env', 'files', $label, HealthStatus::Danger,
-                ($mode & 0002) !== 0 ? 'Every user on the server can change this file, which holds your secrets.' : 'Every user on the server can read this file, which holds your secrets.',
-                $this->envFile, $this->format($mode), '0640', $fixes, "chmod 640 {$this->envFile}");
+                ($mode & 0002) !== 0 ? __('Every user on the server can change this file, which holds your secrets.') : __('Every user on the server can read this file, which holds your secrets.'),
+                $this->envFile, $this->format($mode), self::ENV_MODE_TEXT, $fixes, "chmod 640 {$this->envFile}");
         }
 
-        return new HealthCheck('env', 'files', $label, HealthStatus::Ok, 'Only the owner and its group can read it.', $this->envFile, $this->format($mode), '0640');
+        return new HealthCheck('env', 'files', $label, HealthStatus::Ok, __('Only the owner and its group can read it.'), $this->envFile, $this->format($mode), self::ENV_MODE_TEXT);
     }
 
     protected function checkStorageLink(): HealthCheck
@@ -135,27 +138,27 @@ class PermissionInspector
         $link = $this->publicFolder.'/storage';
         $path = $this->absolute($link);
         $target = realpath($this->absolute($this->storageLinkTarget));
-        $label = 'public/storage link';
+        $label = __('public/storage link');
 
         if (! file_exists($path) && ! is_link($path)) {
-            return new HealthCheck('storage-link', 'files', $label, HealthStatus::Warning, 'Uploaded files cannot be shown until public/storage links to storage/app/public.', $link,
+            return new HealthCheck('storage-link', 'files', $label, HealthStatus::Warning, __('Uploaded files cannot be shown until public/storage links to storage/app/public.'), $link,
                 fixes: [new PlannedFix(PlannedFix::STORAGE_LINK, $link)], command: 'php artisan storage:link');
         }
 
         $resolved = realpath($path);
 
         if ($resolved !== false && $resolved === realpath($this->absolute('storage'))) {
-            return new HealthCheck('storage-link', 'web', 'The whole storage folder is public', HealthStatus::Danger,
-                'public/storage points to storage/, so logs, sessions and private files can be downloaded.', $link,
+            return new HealthCheck('storage-link', 'web', __('The whole storage folder is public'), HealthStatus::Danger,
+                __('public/storage points to storage/, so logs, sessions and private files can be downloaded.'), $link,
                 command: "rm {$link} && php artisan storage:link");
         }
 
         if (! is_link($path) || $resolved !== $target) {
-            return new HealthCheck('storage-link', 'files', $label, HealthStatus::Warning, 'public/storage exists but does not point to storage/app/public.', $link,
+            return new HealthCheck('storage-link', 'files', $label, HealthStatus::Warning, __('public/storage exists but does not point to storage/app/public.'), $link,
                 command: "rm -r {$link} && php artisan storage:link");
         }
 
-        return new HealthCheck('storage-link', 'files', $label, HealthStatus::Ok, 'Points to storage/app/public.', $link);
+        return new HealthCheck('storage-link', 'files', $label, HealthStatus::Ok, __('Points to storage/app/public.'), $link);
     }
 
     // The web root must be public/, or .env and storage/ can be downloaded.
@@ -166,23 +169,23 @@ class PermissionInspector
 
         if ($exposed || ($root !== false && $root === realpath($this->basePath))) {
             return new HealthCheck('web-root', 'web', '.env and storage are hidden from the web', HealthStatus::Danger,
-                $exposed ? 'A .env file sits inside public/, so anyone can download it.' : 'The web root is the project folder, so anyone can download .env and storage files.',
-                command: $exposed ? "rm {$this->publicFolder}/{$this->envFile}" : 'Point the web server root (root or DocumentRoot) to '.$this->basePath.'/public');
+                $exposed ? __('A .env file sits inside public/, so anyone can download it.') : __('The web root is the project folder, so anyone can download .env and storage files.'),
+                command: $exposed ? "rm {$this->publicFolder}/{$this->envFile}" : __('Point the web server root (root or DocumentRoot) to :path', ['path' => $this->basePath.'/public']));
         }
 
         return new HealthCheck('web-root', 'web', '.env and storage are hidden from the web', $root === false ? HealthStatus::Info : HealthStatus::Ok,
-            $root === false ? 'The web root is not known in this request. Make sure it is the public folder.' : 'The web root is the public folder.');
+            $root === false ? __('The web root is not known in this request. Make sure it is the public folder.') : __('The web root is the public folder.'));
     }
 
     protected function checkDebug(): HealthCheck
     {
         if ($this->debug && $this->production) {
             return new HealthCheck('debug', 'web', 'Debug mode is off in production', HealthStatus::Danger,
-                'Error pages show code, settings and secrets to visitors.', command: 'Set APP_DEBUG=false in .env, then run php artisan config:cache');
+                __('Error pages show code, settings and secrets to visitors.'), command: __('Set APP_DEBUG=false in .env, then run php artisan config:cache'));
         }
 
         return new HealthCheck('debug', 'web', 'Debug mode is off in production', $this->debug ? HealthStatus::Info : HealthStatus::Ok,
-            $this->debug ? 'Debug mode is on, which is fine outside production.' : 'Debug mode is off.');
+            $this->debug ? __('Debug mode is on, which is fine outside production.') : __('Debug mode is off.'));
     }
 
     /**
@@ -230,18 +233,18 @@ class PermissionInspector
         }
 
         $checks = [];
-        $limited = $seen > $this->scanLimit ? ' Only the first '.$this->scanLimit.' files were checked.' : '';
+        $limited = $seen > $this->scanLimit ? ' '.Translate::icu('{count, plural, one {Only the first file was checked.} other {Only the first # files were checked.}}', ['count' => $this->scanLimit]) : '';
 
         $checks[] = $worldWritable === []
-            ? new HealthCheck('world-writable', 'files', 'No world writable files', HealthStatus::Ok, 'No file can be changed by every user on the server.'.$limited)
-            : new HealthCheck('world-writable', 'files', count($worldWritable).' world writable files', HealthStatus::Warning,
-                'Every user on the server can change: '.$this->sample(array_column($worldWritable, 0)).$limited, null, null, 'files 0644 or 0664',
+            ? new HealthCheck('world-writable', 'files', __('No world writable files'), HealthStatus::Ok, __('No file can be changed by every user on the server.').$limited)
+            : new HealthCheck('world-writable', 'files', Translate::icu('{count, plural, one {# world writable file} other {# world writable files}}', ['count' => count($worldWritable)]), HealthStatus::Warning,
+                __('Every user on the server can change: :files', ['files' => $this->sample(array_column($worldWritable, 0))]).$limited, null, null, __('files :modes', ['modes' => $this->either('0644', '0664')]),
                 array_values(array_map(fn (array $row): PlannedFix => new PlannedFix(PlannedFix::CHMOD, $row[0], $row[1] & ~0002), array_filter($worldWritable, fn (array $row): bool => $row[2]))),
                 'find '.implode(' ', $this->scan).' -perm -o+w -not -type l -exec chmod o-w {} +');
 
         if ($foreign !== []) {
-            $checks[] = new HealthCheck('wrong-owner', 'files', count($foreign).' files PHP cannot change', HealthStatus::Warning,
-                'They belong to another user (often root after a command run with sudo): '.$this->sample($foreign), null, null, null, [],
+            $checks[] = new HealthCheck('wrong-owner', 'files', Translate::icu('{count, plural, one {# file PHP cannot change} other {# files PHP cannot change}}', ['count' => count($foreign)]), HealthStatus::Warning,
+                __('They belong to another user (often root after a command run with sudo): :files', ['files' => $this->sample($foreign)]), null, null, null, [],
                 'sudo chown -R '.$this->identity->chownTarget().' '.implode(' ', $this->scan));
         }
 
@@ -255,7 +258,12 @@ class PermissionInspector
     {
         $shown = array_slice($paths, 0, 5);
 
-        return implode(', ', $shown).(count($paths) > 5 ? ' and '.(count($paths) - 5).' more.' : '.');
+        $list = implode(', ', $shown);
+        $more = count($paths) - count($shown);
+
+        return $more > 0
+            ? Translate::icu('{list} and {count, plural, one {# more} other {# more}}.', ['list' => $list, 'count' => $more])
+            : $list.'.';
     }
 
     // A missing folder can be created when its closest existing parent is inside the project and writable.
@@ -297,6 +305,11 @@ class PermissionInspector
         clearstatcache(true, $path);
 
         return ((int) @fileperms($path)) & 0777;
+    }
+
+    protected function either(string $first, string $second): string
+    {
+        return __(':first or :second', ['first' => $first, 'second' => $second]);
     }
 
     protected function format(int $mode): string

@@ -22,7 +22,7 @@ class LinkStorage implements InstallStep
 
     public function label(): string
     {
-        return 'Link the uploads folder';
+        return __('Link the uploads folder');
     }
 
     public function shouldRun(InstallPlan $plan): bool

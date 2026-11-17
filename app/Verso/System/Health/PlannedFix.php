@@ -21,9 +21,9 @@ final readonly class PlannedFix
     public function description(): string
     {
         return match ($this->type) {
-            self::CHMOD => 'Change the mode of '.$this->path.' to '.sprintf('%04o', (int) $this->mode),
-            self::MKDIR => 'Create the folder '.$this->path.' with mode '.sprintf('%04o', (int) $this->mode),
-            default => 'Link public/storage to storage/app/public',
+            self::CHMOD => __('Change the mode of :path to :mode', ['path' => $this->path, 'mode' => sprintf('%04o', (int) $this->mode)]),
+            self::MKDIR => __('Create the folder :path with mode :mode', ['path' => $this->path, 'mode' => sprintf('%04o', (int) $this->mode)]),
+            default => __('Link public/storage to storage/app/public'),
         };
     }
 

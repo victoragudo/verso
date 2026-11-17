@@ -73,10 +73,10 @@ class Requirements
     {
         return new Requirement(
             group: 'php',
-            label: "PHP {$this->phpVersion} or newer",
+            label: __('PHP :version or newer', ['version' => $this->phpVersion]),
             passed: version_compare($this->currentPhpVersion, $this->phpVersion, '>='),
-            detail: 'This server runs PHP '.$this->currentPhpVersion.'.',
-            fix: "Ask your host to switch this site to PHP {$this->phpVersion} or newer.",
+            detail: __('This server runs PHP :version.', ['version' => $this->currentPhpVersion]),
+            fix: __('Ask your host to switch this site to PHP :version or newer.', ['version' => $this->phpVersion]),
         );
     }
 
@@ -86,24 +86,24 @@ class Requirements
 
         return new Requirement(
             group: 'extensions',
-            label: "{$extension} extension",
+            label: __(':name extension', ['name' => $extension]),
             passed: $loaded,
-            detail: $loaded ? 'Loaded.' : 'Missing. Ask your host to turn it on.',
-            fix: "Install or enable the {$extension} extension (for example \"extension={$extension}\" in php.ini, or the php-{$extension} package), then restart PHP.",
+            detail: $loaded ? __('Loaded.') : __('Missing. Ask your host to turn it on.'),
+            fix: __('Install or enable the :name extension (for example "extension=:name" in php.ini, or the php-:name package), then restart PHP.', ['name' => $extension]),
         );
     }
 
     protected function checkImageExtension(): Requirement
     {
         $loaded = array_values(array_filter($this->imageExtensions, extension_loaded(...)));
-        $names = implode(' or ', $this->imageExtensions);
+        $names = $this->either($this->imageExtensions);
 
         return new Requirement(
             group: 'extensions',
-            label: "{$names} extension",
+            label: __(':name extension', ['name' => $names]),
             passed: $loaded !== [],
-            detail: $loaded !== [] ? 'Loaded: '.implode(', ', $loaded).'.' : 'Missing. Images cannot be resized.',
-            fix: 'Enable the gd extension (or imagick) in php.ini, then restart PHP.',
+            detail: $loaded !== [] ? __('Loaded: :names.', ['names' => implode(', ', $loaded)]) : __('Missing. Images cannot be resized.'),
+            fix: __('Enable the gd extension (or imagick) in php.ini, then restart PHP.'),
         );
     }
 
@@ -114,10 +114,10 @@ class Requirements
 
         return new Requirement(
             group: 'php',
-            label: "Memory limit of {$this->memoryLimit} or more",
+            label: __('Memory limit of :limit or more', ['limit' => $this->memoryLimit]),
             passed: $bytes === -1 || $bytes >= self::bytes($this->memoryLimit),
-            detail: 'The memory limit is '.($bytes === -1 ? 'unlimited' : $current).'.',
-            fix: "Set memory_limit = {$this->memoryLimit} (or more) in php.ini, then restart PHP.",
+            detail: $bytes === -1 ? __('The memory limit is unlimited.') : __('The memory limit is :limit.', ['limit' => $current]),
+            fix: __('Set memory_limit = :limit (or more) in php.ini, then restart PHP.', ['limit' => $this->memoryLimit]),
         );
     }
 
@@ -128,10 +128,10 @@ class Requirements
 
         return new Requirement(
             group: 'folders',
-            label: $relative.' is writable',
+            label: __(':path is writable', ['path' => $relative]),
             passed: $writable,
-            detail: $writable ? 'Writable.' : 'The web server cannot write here.',
-            fix: "Create the folder and give the web server user write access, for example: chmod -R ug+rw {$relative}",
+            detail: $writable ? __('Writable.') : __('The web server cannot write here.'),
+            fix: __('Create the folder and give the web server user write access, for example: chmod -R ug+rw :path', ['path' => $relative]),
         );
     }
 
@@ -143,11 +143,21 @@ class Requirements
 
         return new Requirement(
             group: 'folders',
-            label: $relative.' is writable',
+            label: __(':path is writable', ['path' => $relative]),
             passed: $writable,
-            detail: $writable ? 'Writable.' : 'The installer cannot save your settings.',
-            fix: "Copy .env.example to {$relative} and give the web server user write access to it, for example: chmod 640 {$relative}",
+            detail: $writable ? __('Writable.') : __('The installer cannot save your settings.'),
+            fix: __('Copy .env.example to :path and give the web server user write access to it, for example: chmod 640 :path', ['path' => $relative]),
         );
+    }
+
+    /**
+     * @param  list<string>  $names
+     */
+    protected function either(array $names): string
+    {
+        $last = array_pop($names);
+
+        return $names === [] ? (string) $last : __(':items or :last', ['items' => implode(', ', $names), 'last' => (string) $last]);
     }
 
     // Show folder paths relative to the project, like "storage".

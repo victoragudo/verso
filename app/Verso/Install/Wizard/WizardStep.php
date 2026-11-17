@@ -17,14 +17,14 @@ enum WizardStep: string
     public function label(): string
     {
         return match ($this) {
-            self::Welcome => 'Welcome',
-            self::Requirements => 'Server check',
-            self::Database => 'Database',
-            self::Site => 'Site and admin',
-            self::Services => 'Services',
-            self::Content => 'Content',
-            self::Review => 'Review',
-            self::Install => 'Install',
+            self::Welcome => __('Welcome'),
+            self::Requirements => __('Server check'),
+            self::Database => __('Database'),
+            self::Site => __('Site and admin'),
+            self::Services => __('Services'),
+            self::Content => __('Content'),
+            self::Review => __('Review'),
+            self::Install => __('Install'),
         };
     }
 

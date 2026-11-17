@@ -22,7 +22,7 @@ class WelcomeController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Verso is installed. Welcome to your new site!']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Verso is installed. Welcome to your new site!')]);
 
         return to_route('admin.dashboard');
     }

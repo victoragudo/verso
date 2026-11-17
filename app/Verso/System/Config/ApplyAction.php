@@ -12,9 +12,9 @@ enum ApplyAction: string
     public function label(): string
     {
         return match ($this) {
-            self::RestartQueue => 'Queue workers restart',
-            self::FlushPageCache => 'Cached pages are cleared',
-            self::FlushBlockCache => 'Cached block HTML is cleared',
+            self::RestartQueue => __('Queue workers restart'),
+            self::FlushPageCache => __('Cached pages are cleared'),
+            self::FlushBlockCache => __('Cached block HTML is cleared'),
         };
     }
 }

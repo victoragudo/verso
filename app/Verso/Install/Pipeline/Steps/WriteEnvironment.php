@@ -26,7 +26,7 @@ class WriteEnvironment implements InstallStep
 
     public function label(): string
     {
-        return 'Write the .env file';
+        return __('Write the .env file');
     }
 
     public function shouldRun(InstallPlan $plan): bool

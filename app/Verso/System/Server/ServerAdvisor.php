@@ -105,7 +105,7 @@ class ServerAdvisor
             $rows[] = [
                 'name' => $name,
                 'value' => $this->ini->get($name),
-                'about' => $about,
+                'about' => __($about),
                 'runtime' => $this->ini->changeableAtRuntime($name),
                 'perDirectory' => $this->ini->changeablePerDirectory($name),
                 'scope' => self::scope($access),
@@ -135,7 +135,7 @@ class ServerAdvisor
         return [
             ['key' => 'php_ini', 'label' => 'php.ini', 'file' => $this->ini->loadedFile() ?? 'php.ini', 'code' => $ini, 'recommended' => false],
             ['key' => 'user_ini', 'label' => '.user.ini', 'file' => 'public/.user.ini', 'code' => $ini, 'recommended' => $this->iniTarget() === IniTarget::UserIni],
-            ['key' => 'fpm', 'label' => 'PHP-FPM pool', 'file' => '/etc/php/'.PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION.'/fpm/pool.d/www.conf', 'code' => implode("\n", array_map(fn (string $name, string $value): string => "php_admin_value[{$name}] = {$value}", array_keys($values), $values)), 'recommended' => $sapi === 'fpm-fcgi'],
+            ['key' => 'fpm', 'label' => __('PHP-FPM pool'), 'file' => '/etc/php/'.PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION.'/fpm/pool.d/www.conf', 'code' => implode("\n", array_map(fn (string $name, string $value): string => "php_admin_value[{$name}] = {$value}", array_keys($values), $values)), 'recommended' => $sapi === 'fpm-fcgi'],
             ['key' => 'nginx', 'label' => 'nginx', 'file' => 'server { ... } block', 'code' => "client_max_body_size {$bodyMb}m;", 'recommended' => $server === WebServer::Nginx],
             ['key' => 'apache', 'label' => 'Apache', 'file' => 'VirtualHost or public/.htaccess', 'code' => 'LimitRequestBody '.($bodyMb * 1024 ** 2).($sapi === 'apache2handler' ? "\n".implode("\n", array_map(fn (string $name, string $value): string => "php_value {$name} {$value}", array_keys($values), $values)) : ''), 'recommended' => $server === WebServer::Apache],
             ['key' => 'caddy', 'label' => 'Caddy', 'file' => 'Caddyfile', 'code' => "request_body {\n    max_size {$bodyMb}MB\n}", 'recommended' => $server === WebServer::Caddy],

@@ -4,6 +4,7 @@ import type { FormEvent, ReactNode, RefObject } from 'react';
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { t } from '@/lib/i18n';
 
 type Props = {
     title: string;
@@ -23,7 +24,7 @@ export function StepFrame({
     title,
     description,
     back,
-    submitLabel = 'Continue',
+    submitLabel,
     processing = false,
     formRef,
     onSubmit,
@@ -78,7 +79,7 @@ export function StepFrame({
                         <Button variant="ghost" asChild>
                             <Link href={`/install/${back}`}>
                                 <ArrowLeft aria-hidden="true" />
-                                Back
+                                {t('Back')}
                             </Link>
                         </Button>
                     ) : (
@@ -88,7 +89,7 @@ export function StepFrame({
                         {extraActions}
                         <Button type="submit" disabled={processing}>
                             {processing && <Spinner />}
-                            {submitLabel}
+                            {submitLabel ?? t('Continue')}
                             {!processing && <ArrowRight aria-hidden="true" />}
                         </Button>
                     </div>

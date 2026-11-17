@@ -163,12 +163,12 @@ class UpdatesServiceProvider extends ServiceProvider
         }
 
         return [
-            'title' => "Verso {$release->version} is available",
+            'title' => __('Verso :version is available', ['version' => $release->version]),
             'description' => $release->security
-                ? "This release fixes security problems. You run Verso {$check->currentVersion}."
-                : "You run Verso {$check->currentVersion}. Read what is new and update in one click.",
+                ? __('This release fixes security problems. You run Verso :version.', ['version' => $check->currentVersion])
+                : __('You run Verso :version. Read what is new and update in one click.', ['version' => $check->currentVersion]),
             'href' => route('admin.updates.index', absolute: false),
-            'action' => 'See the update',
+            'action' => __('See the update'),
             'tone' => $release->security ? 'warning' : 'info',
         ];
     }

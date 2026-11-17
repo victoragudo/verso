@@ -17,13 +17,13 @@ enum ConnectionProblem: string
     public function hint(): string
     {
         return match ($this) {
-            self::DriverMissing => 'Turn on the PDO extension for this database in php.ini.',
-            self::HostUnreachable => 'Check the host and port, and that the database server is running and accepts outside connections.',
-            self::AuthFailed => 'Check the username and password.',
-            self::UnknownDatabase => 'Create the database, or let the installer create it for you.',
-            self::VersionTooOld => 'Upgrade the database server, or pick another database.',
-            self::SqliteNotWritable => 'Make the folder writable for the web server, or pick another path.',
-            self::Unknown => 'Read the message from the database server for details.',
+            self::DriverMissing => __('Turn on the PDO extension for this database in php.ini.'),
+            self::HostUnreachable => __('Check the host and port, and that the database server is running and accepts outside connections.'),
+            self::AuthFailed => __('Check the username and password.'),
+            self::UnknownDatabase => __('Create the database, or let the installer create it for you.'),
+            self::VersionTooOld => __('Upgrade the database server, or pick another database.'),
+            self::SqliteNotWritable => __('Make the folder writable for the web server, or pick another path.'),
+            self::Unknown => __('Read the message from the database server for details.'),
         };
     }
 }

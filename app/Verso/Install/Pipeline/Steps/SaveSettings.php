@@ -22,7 +22,7 @@ class SaveSettings implements InstallStep
 
     public function label(): string
     {
-        return 'Save the site settings';
+        return __('Save the site settings');
     }
 
     public function shouldRun(InstallPlan $plan): bool

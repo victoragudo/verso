@@ -3,6 +3,7 @@
 namespace App\Verso\System\Http\Requests;
 
 use App\Verso\Core\Enums\Capability;
+use App\Verso\I18n\Translate;
 use App\Verso\System\Config\ConfigOverlay;
 use App\Verso\System\Config\ConfigRegistry;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -41,9 +42,9 @@ class SystemSettingsRequest extends FormRequest
                 $field = 'values.'.$key;
 
                 $problem = match (true) {
-                    $parameter === null => 'This setting does not exist.',
-                    ! $this->user()?->can($parameter->capability->value) => 'You may not change this setting.',
-                    $overlay->isSetByEnvironment($parameter) => 'The server environment sets this value, so it cannot be changed here.',
+                    $parameter === null => Translate::text('This setting does not exist.'),
+                    ! $this->user()?->can($parameter->capability->value) => Translate::text('You may not change this setting.'),
+                    $overlay->isSetByEnvironment($parameter) => Translate::text('The server environment sets this value, so it cannot be changed here.'),
                     default => $parameter->problem($value),
                 };
 

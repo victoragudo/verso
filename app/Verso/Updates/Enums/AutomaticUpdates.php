@@ -15,18 +15,18 @@ enum AutomaticUpdates: string
     public function label(): string
     {
         return match ($this) {
-            self::Off => 'Off',
-            self::Security => 'Security fixes only',
-            self::Minor => 'Minor and security updates',
+            self::Off => __('Off'),
+            self::Security => __('Security fixes only'),
+            self::Minor => __('Minor and security updates'),
         };
     }
 
     public function description(): string
     {
         return match ($this) {
-            self::Off => 'Updates are only installed when you start them.',
-            self::Security => 'Patch releases marked as security fixes are installed every day.',
-            self::Minor => 'New minor and patch releases of the same major version are installed every day.',
+            self::Off => __('Updates are only installed when you start them.'),
+            self::Security => __('Patch releases marked as security fixes are installed every day.'),
+            self::Minor => __('New minor and patch releases of the same major version are installed every day.'),
         };
     }
 

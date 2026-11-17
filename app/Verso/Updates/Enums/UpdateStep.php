@@ -23,20 +23,20 @@ enum UpdateStep: string
     public function label(): string
     {
         return match ($this) {
-            self::Lock => 'Make sure no other update runs',
-            self::Download => 'Download the package',
-            self::Verify => 'Check the checksum and signature',
-            self::Extract => 'Unpack the package',
-            self::Maintenance => 'Turn on maintenance mode',
-            self::BackupDatabase => 'Back up the database',
-            self::BackupFiles => 'Back up the core files',
-            self::ReplaceFiles => 'Copy the new core files',
-            self::Migrate => 'Run database migrations',
-            self::ClearCaches => 'Clear caches',
-            self::Online => 'Turn off maintenance mode',
-            self::HealthCheck => 'Check that the site works',
-            self::Cleanup => 'Remove temporary files',
-            self::Rollback => 'Roll back',
+            self::Lock => __('Make sure no other update runs'),
+            self::Download => __('Download the package'),
+            self::Verify => __('Check the checksum and signature'),
+            self::Extract => __('Unpack the package'),
+            self::Maintenance => __('Turn on maintenance mode'),
+            self::BackupDatabase => __('Back up the database'),
+            self::BackupFiles => __('Back up the core files'),
+            self::ReplaceFiles => __('Copy the new core files'),
+            self::Migrate => __('Run database migrations'),
+            self::ClearCaches => __('Clear caches'),
+            self::Online => __('Turn off maintenance mode'),
+            self::HealthCheck => __('Check that the site works'),
+            self::Cleanup => __('Remove temporary files'),
+            self::Rollback => __('Roll back'),
         };
     }
 

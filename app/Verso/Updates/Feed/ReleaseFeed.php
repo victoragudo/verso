@@ -55,7 +55,7 @@ class ReleaseFeed
                 ->throw()
                 ->json();
         } catch (ConnectionException|RequestException $exception) {
-            throw UpdateFailed::because("The release feed could not be reached ({$exception->getMessage()}).");
+            throw UpdateFailed::because(__('The release feed could not be reached (:error).', ['error' => $exception->getMessage()]));
         }
 
         return $this->parse(is_array($data) ? $data : []);

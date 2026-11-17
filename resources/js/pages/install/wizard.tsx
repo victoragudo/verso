@@ -18,6 +18,7 @@ import {
 } from '@/components/verso/install/steps-start';
 import type { WizardStepItem } from '@/components/verso/install/wizard-stepper';
 import { WizardStepper } from '@/components/verso/install/wizard-stepper';
+import { t } from '@/lib/i18n';
 import type { InstallRequirement } from '@/types';
 
 type DatabaseProps = Parameters<typeof DatabaseStep>[0];
@@ -45,6 +46,7 @@ type Props = {
     themes?: ContentProps['themes'];
     plugins?: ContentProps['plugins'];
     summary?: Record<string, Record<string, string>>;
+    editSteps?: Record<string, string>;
     status?: PipelineStatus;
 };
 
@@ -60,28 +62,31 @@ const EMPTY_DEFAULTS: DatabaseProps['databaseDefaults'] = {
 // The install wizard: one page, one step at a time, every step checked on the server.
 export default function InstallWizard(props: Props) {
     const { step, steps, done, versoVersion } = props;
-    const title = steps.find((item) => item.key === step)?.label ?? 'Install';
+    const title =
+        steps.find((item) => item.key === step)?.label ?? t('Install');
 
     return (
         <>
-            <Head title={`${title} · Install Verso`} />
+            <Head title={t('{title} · Install Verso', { title })} />
             <div className="min-h-svh bg-zinc-50 px-4 py-8 sm:py-12 dark:bg-background">
                 <main className="mx-auto grid w-full max-w-3xl gap-6">
                     <header className="flex items-center gap-3">
                         <VersoLogo className="size-8 text-zinc-900 dark:text-white" />
                         <div>
                             <h1 className="text-base font-semibold text-zinc-900 dark:text-white">
-                                Install Verso
+                                {t('Install Verso')}
                             </h1>
                             <p className="text-xs text-muted-foreground">
-                                Version {versoVersion}
+                                {t('Version {version}', {
+                                    version: versoVersion,
+                                })}
                             </p>
                         </div>
                     </header>
                     <WizardStepper steps={steps} current={step} done={done} />
                     <StepView key={step} {...props} />
                     <p className="text-center text-xs text-muted-foreground">
-                        Verso is free software under the MIT license.
+                        {t('Verso is free software under the MIT license.')}
                     </p>
                 </main>
             </div>
@@ -144,7 +149,12 @@ function StepView(props: Props) {
                 />
             );
         case 'review':
-            return <ReviewStep summary={props.summary ?? {}} />;
+            return (
+                <ReviewStep
+                    summary={props.summary ?? {}}
+                    editSteps={props.editSteps ?? {}}
+                />
+            );
         default:
             return props.status ? <InstallStep status={props.status} /> : null;
     }

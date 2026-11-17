@@ -29,7 +29,7 @@ class PackageDownloader
             throw $this->tooBig($release);
         }
 
-        $body = $this->fetch($release->packageUrl, "the package of Verso {$release->version}");
+        $body = $this->fetch($release->packageUrl, __('the package of Verso :version', ['version' => $release->version]));
 
         if (strlen($body) > $this->maxBytes) {
             throw $this->tooBig($release);
@@ -48,7 +48,7 @@ class PackageDownloader
         $body = $this->fetch($url, $what);
 
         if (strlen($body) > self::MAX_TEXT_BYTES) {
-            throw UpdateFailed::because(ucfirst($what).' is too big to be valid.');
+            throw UpdateFailed::because(__(':file is too big to be valid.', ['file' => ucfirst($what)]));
         }
 
         return $body;
@@ -59,12 +59,12 @@ class PackageDownloader
         try {
             return Http::timeout($this->timeout)->get($url)->throw()->body();
         } catch (ConnectionException|RequestException $exception) {
-            throw UpdateFailed::because("Could not download {$what} ({$exception->getMessage()}).");
+            throw UpdateFailed::because(__('Could not download :file (:error).', ['file' => $what, 'error' => $exception->getMessage()]));
         }
     }
 
     protected function tooBig(Release $release): UpdateFailed
     {
-        return UpdateFailed::because("The package of Verso {$release->version} is bigger than ".Number::fileSize($this->maxBytes).'.');
+        return UpdateFailed::because(__('The package of Verso :version is bigger than :size.', ['version' => $release->version, 'size' => Number::fileSize($this->maxBytes)]));
     }
 }

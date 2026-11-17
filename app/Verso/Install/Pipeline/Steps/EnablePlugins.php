@@ -23,7 +23,7 @@ class EnablePlugins implements InstallStep
 
     public function label(): string
     {
-        return 'Turn on the plugins';
+        return __('Turn on the plugins');
     }
 
     public function shouldRun(InstallPlan $plan): bool

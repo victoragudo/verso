@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { t } from '@/lib/i18n';
 import { passwordStrength } from '@/lib/password-strength';
 import { cn } from '@/lib/utils';
 
@@ -49,14 +50,19 @@ export function PasswordStrengthMeter({
             </div>
             <p className="text-xs text-muted-foreground" aria-live="polite">
                 {password === '' ? (
-                    `At least ${minLength} characters, with letters and numbers.`
+                    t(
+                        'At least {count, plural, one {# character} other {# characters}}, with letters and numbers.',
+                        { count: minLength },
+                    )
                 ) : (
                     <>
                         <span className="font-medium text-foreground">
-                            Strength: {strength.label}.
+                            {t('Strength: {label}.', {
+                                label: t(strength.label),
+                            })}
                         </span>{' '}
                         {strength.hints[0] ??
-                            'Nice, this is a strong password.'}
+                            t('Nice, this is a strong password.')}
                     </>
                 )}
             </p>

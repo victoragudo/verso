@@ -2,6 +2,8 @@
 
 namespace App\Verso\System\Config;
 
+use App\Verso\I18n\Translate;
+
 // One page of the System settings area, like "Uploads and media" or a plugin.
 final readonly class ConfigGroup
 {
@@ -19,6 +21,12 @@ final readonly class ConfigGroup
      */
     public function toArray(): array
     {
-        return ['key' => $this->key, 'label' => $this->label, 'description' => $this->description, 'icon' => $this->icon, 'plugin' => $this->plugin];
+        return [
+            'key' => $this->key,
+            'label' => Translate::text($this->label, plugin: $this->plugin),
+            'description' => $this->description === '' ? '' : Translate::text($this->description, plugin: $this->plugin),
+            'icon' => $this->icon,
+            'plugin' => $this->plugin,
+        ];
     }
 }

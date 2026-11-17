@@ -25,6 +25,6 @@ enum IniTarget: string
 
     public function label(): string
     {
-        return $this === self::UserIni ? '.user.ini (PHP-FPM or CGI)' : '.htaccess (Apache mod_php)';
+        return $this === self::UserIni ? __('.user.ini (PHP-FPM or CGI)') : '.htaccess (Apache mod_php)';
     }
 }

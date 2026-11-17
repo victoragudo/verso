@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { SearchableSelect } from '@/components/verso/ui/searchable-select';
+import { msg, t } from '@/lib/i18n';
 import {
     ChoiceCards,
     Field,
@@ -56,7 +57,7 @@ export function SiteStep({
             timezones.map((zone) => ({
                 value: zone,
                 label: zone.replaceAll('_', ' '),
-                group: zone.includes('/') ? zone.split('/')[0] : 'Other',
+                group: zone.includes('/') ? zone.split('/')[0] : t('Other'),
             })),
         [timezones],
     );
@@ -72,16 +73,18 @@ export function SiteStep({
 
     return (
         <StepFrame
-            title="Site and admin account"
-            description="Name your site and create the account you will use to manage it."
+            title={t('Site and admin account')}
+            description={t(
+                'Name your site and create the account you will use to manage it.',
+            )}
             back="database"
             formRef={formRef}
             onSubmit={submit}
             processing={form.processing}
         >
-            <FormSection title="Your site">
+            <FormSection title={t('Your site')}>
                 <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Site name" error={form.errors.site_name}>
+                    <Field label={t('Site name')} error={form.errors.site_name}>
                         <Input
                             name="site_name"
                             value={form.data.site_name}
@@ -89,26 +92,32 @@ export function SiteStep({
                                 form.setData('site_name', event.target.value)
                             }
                             autoComplete="organization"
-                            placeholder="Harbor Lane Bakery"
+                            placeholder={t('Harbor Lane Bakery')}
                             maxLength={120}
                             required
                         />
                     </Field>
-                    <Field label="Tagline" optional error={form.errors.tagline}>
+                    <Field
+                        label={t('Tagline')}
+                        optional
+                        error={form.errors.tagline}
+                    >
                         <Input
                             name="tagline"
                             value={form.data.tagline}
                             onChange={(event) =>
                                 form.setData('tagline', event.target.value)
                             }
-                            placeholder="Fresh bread every morning"
+                            placeholder={t('Fresh bread every morning')}
                             maxLength={200}
                         />
                     </Field>
                     <Field
-                        label="Site address"
+                        label={t('Site address')}
                         error={form.errors.site_url}
-                        hint="We filled in the address you used to open this page."
+                        hint={t(
+                            'We filled in the address you used to open this page.',
+                        )}
                         className="sm:col-span-2"
                     >
                         <Input
@@ -124,7 +133,10 @@ export function SiteStep({
                             required
                         />
                     </Field>
-                    <Field label="Site language" error={form.errors.locale}>
+                    <Field
+                        label={t('Site language')}
+                        error={form.errors.locale}
+                    >
                         <SearchableSelect
                             value={form.data.locale}
                             onValueChange={(locale) =>
@@ -135,13 +147,13 @@ export function SiteStep({
                                 label: languages[locale] ?? locale,
                                 keywords: [locale],
                             }))}
-                            searchPlaceholder="Search languages"
+                            searchPlaceholder={t('Search languages')}
                         />
                     </Field>
                     <Field
-                        label="Time zone"
+                        label={t('Time zone')}
                         error={form.errors.timezone}
-                        hint="Dates on the site are shown in this zone."
+                        hint={t('Dates on the site are shown in this zone.')}
                     >
                         <SearchableSelect
                             value={form.data.timezone}
@@ -149,17 +161,20 @@ export function SiteStep({
                                 form.setData('timezone', timezone)
                             }
                             options={timezoneOptions}
-                            searchPlaceholder="Search a city or region"
+                            searchPlaceholder={t('Search a city or region')}
                         />
                     </Field>
                 </div>
             </FormSection>
             <FormSection
-                title="Admin account"
-                description="You sign in with this email and password."
+                title={t('Admin account')}
+                description={t('You sign in with this email and password.')}
             >
                 <div className="grid gap-4 sm:grid-cols-2">
-                    <Field label="Your name" error={form.errors.admin_name}>
+                    <Field
+                        label={t('Your name')}
+                        error={form.errors.admin_name}
+                    >
                         <Input
                             name="admin_name"
                             value={form.data.admin_name}
@@ -170,7 +185,7 @@ export function SiteStep({
                             required
                         />
                     </Field>
-                    <Field label="Email" error={form.errors.admin_email}>
+                    <Field label={t('Email')} error={form.errors.admin_email}>
                         <Input
                             name="admin_email"
                             type="email"
@@ -183,7 +198,10 @@ export function SiteStep({
                             required
                         />
                     </Field>
-                    <Field label="Password" error={form.errors.admin_password}>
+                    <Field
+                        label={t('Password')}
+                        error={form.errors.admin_password}
+                    >
                         <SecretInput
                             name="admin_password"
                             value={form.data.admin_password}
@@ -194,7 +212,7 @@ export function SiteStep({
                             }
                         />
                     </Field>
-                    <Field label="Confirm password">
+                    <Field label={t('Confirm password')}>
                         <SecretInput
                             name="admin_password_confirmation"
                             value={form.data.admin_password_confirmation}
@@ -234,17 +252,18 @@ type ServiceOptions = {
 
 const MAILERS: Record<string, { label: string; description: string }> = {
     log: {
-        label: 'Log only',
-        description:
+        label: msg('Log only'),
+        description: msg(
             'Emails are written to the log. Good while you build the site.',
+        ),
     },
     smtp: {
-        label: 'SMTP server',
-        description: 'Send through your mail provider.',
+        label: msg('SMTP server'),
+        description: msg('Send through your mail provider.'),
     },
     sendmail: {
-        label: 'Sendmail',
-        description: 'Use the mail program of this server.',
+        label: msg('Sendmail'),
+        description: msg('Use the mail program of this server.'),
     },
 };
 
@@ -342,10 +361,11 @@ export function ServicesStep({
                             option === 'redis' && !services.redis_available
                         }
                     >
-                        {option}
                         {option === 'redis' && !services.redis_available
-                            ? ' (needs a Redis client)'
-                            : ''}
+                            ? t('{driver} (needs a Redis client)', {
+                                  driver: option,
+                              })
+                            : option}
                     </option>
                 ))}
             </select>
@@ -354,8 +374,10 @@ export function ServicesStep({
 
     return (
         <StepFrame
-            title="Services"
-            description="Optional. The defaults work everywhere: mail goes to the log, and cache, sessions and queue use files."
+            title={t('Services')}
+            description={t(
+                'Optional. The defaults work everywhere: mail goes to the log, and cache, sessions and queue use files.',
+            )}
             back="site"
             formRef={formRef}
             onSubmit={(event) => {
@@ -370,16 +392,18 @@ export function ServicesStep({
                     onClick={skip}
                     disabled={form.processing}
                 >
-                    Skip, use defaults
+                    {t('Skip, use defaults')}
                 </Button>
             }
         >
             <FormSection
-                title="Email"
-                description="Used for password resets, invitations and notifications."
+                title={t('Email')}
+                description={t(
+                    'Used for password resets, invitations and notifications.',
+                )}
             >
                 <ChoiceCards
-                    legend="How Verso sends email"
+                    legend={t('How Verso sends email')}
                     name="mailer"
                     value={form.data.mailer}
                     onChange={(mailer) => form.setData('mailer', mailer)}
@@ -387,14 +411,18 @@ export function ServicesStep({
                     error={form.errors.mailer}
                     options={services.mailers.map((mailer) => ({
                         value: mailer,
-                        label: MAILERS[mailer]?.label ?? mailer,
-                        description: MAILERS[mailer]?.description,
+                        label: MAILERS[mailer]
+                            ? t(MAILERS[mailer].label)
+                            : mailer,
+                        description: MAILERS[mailer]
+                            ? t(MAILERS[mailer].description)
+                            : undefined,
                     }))}
                 />
                 {form.data.mailer === 'smtp' && (
                     <div className="grid gap-4 sm:grid-cols-6">
                         <Field
-                            label="SMTP host"
+                            label={t('SMTP host')}
                             error={form.errors.mail_host}
                             className="sm:col-span-3"
                         >
@@ -413,7 +441,7 @@ export function ServicesStep({
                             />
                         </Field>
                         <Field
-                            label="Port"
+                            label={t('Port')}
                             error={form.errors.mail_port}
                             className="sm:col-span-1"
                         >
@@ -430,7 +458,7 @@ export function ServicesStep({
                             />
                         </Field>
                         <Field
-                            label="Encryption"
+                            label={t('Encryption')}
                             error={form.errors.mail_encryption}
                             className="sm:col-span-2"
                         >
@@ -448,14 +476,14 @@ export function ServicesStep({
                                 {services.smtp_encryptions.map((option) => (
                                     <option key={option} value={option}>
                                         {option === 'none'
-                                            ? 'None'
+                                            ? t('None')
                                             : option.toUpperCase()}
                                     </option>
                                 ))}
                             </select>
                         </Field>
                         <Field
-                            label="Username"
+                            label={t('Username')}
                             optional
                             error={form.errors.mail_username}
                             className="sm:col-span-3"
@@ -475,7 +503,7 @@ export function ServicesStep({
                             />
                         </Field>
                         <Field
-                            label="Password"
+                            label={t('Password')}
                             optional
                             error={form.errors.mail_password}
                             className="sm:col-span-3"
@@ -491,7 +519,7 @@ export function ServicesStep({
                             />
                         </Field>
                         <Field
-                            label="Sender address"
+                            label={t('Sender address')}
                             error={form.errors.mail_from_address}
                             className="sm:col-span-3"
                         >
@@ -510,7 +538,7 @@ export function ServicesStep({
                             />
                         </Field>
                         <Field
-                            label="Sender name"
+                            label={t('Sender name')}
                             optional
                             error={form.errors.mail_from_name}
                             className="sm:col-span-3"
@@ -530,7 +558,7 @@ export function ServicesStep({
                 )}
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                     <Field
-                        label="Send a test email to"
+                        label={t('Send a test email to')}
                         optional
                         className="sm:flex-1"
                     >
@@ -556,7 +584,7 @@ export function ServicesStep({
                         ) : (
                             <Mail aria-hidden="true" />
                         )}
-                        Send test email
+                        {t('Send test email')}
                     </Button>
                 </div>
                 {results.mail && (
@@ -567,30 +595,32 @@ export function ServicesStep({
             </FormSection>
 
             <FormSection
-                title="Cache, sessions and queue"
-                description="Files work on every host. Use the database or Redis for busy sites."
+                title={t('Cache, sessions and queue')}
+                description={t(
+                    'Files work on every host. Use the database or Redis for busy sites.',
+                )}
             >
                 <div className="grid gap-4 sm:grid-cols-3">
                     {driverSelect(
                         'cache_driver',
-                        'Cache',
+                        t('Cache'),
                         services.cache_drivers,
                     )}
                     {driverSelect(
                         'session_driver',
-                        'Sessions',
+                        t('Sessions'),
                         services.session_drivers,
                     )}
                     {driverSelect(
                         'queue_driver',
-                        'Queue',
+                        t('Queue'),
                         services.queue_drivers,
                     )}
                 </div>
                 {usesRedis && (
                     <div className="grid gap-4 sm:grid-cols-6">
                         <Field
-                            label="Redis host"
+                            label={t('Redis host')}
                             error={form.errors.redis_host}
                             className="sm:col-span-3"
                         >
@@ -607,7 +637,7 @@ export function ServicesStep({
                             />
                         </Field>
                         <Field
-                            label="Port"
+                            label={t('Port')}
                             error={form.errors.redis_port}
                             className="sm:col-span-1"
                         >
@@ -624,7 +654,7 @@ export function ServicesStep({
                             />
                         </Field>
                         <Field
-                            label="Password"
+                            label={t('Password')}
                             optional
                             className="sm:col-span-2"
                         >
@@ -650,7 +680,7 @@ export function ServicesStep({
                                 ) : (
                                     <Server aria-hidden="true" />
                                 )}
-                                Test Redis
+                                {t('Test Redis')}
                             </Button>
                         </div>
                         {results.redis && (
@@ -665,11 +695,11 @@ export function ServicesStep({
             </FormSection>
 
             <FormSection
-                title="File storage"
-                description="Where uploaded images and files are kept."
+                title={t('File storage')}
+                description={t('Where uploaded images and files are kept.')}
             >
                 <ChoiceCards
-                    legend="Storage"
+                    legend={t('Storage')}
                     name="storage"
                     value={form.data.storage}
                     onChange={(storage) => form.setData('storage', storage)}
@@ -677,23 +707,31 @@ export function ServicesStep({
                     options={[
                         {
                             value: 'local',
-                            label: 'This server',
-                            description:
+                            label: t('This server'),
+                            description: t(
                                 'Files go to storage/app/public, served from /storage.',
+                            ),
                         },
                         {
                             value: 's3',
-                            label: 'S3 compatible bucket',
+                            label: t('S3 compatible bucket'),
                             description: services.s3_available
-                                ? 'Amazon S3, Cloudflare R2, MinIO and others.'
-                                : 'Needs the league/flysystem-aws-s3-v3 package.',
+                                ? t(
+                                      'Amazon S3, Cloudflare R2, MinIO and others.',
+                                  )
+                                : t('Needs the {package} package.', {
+                                      package: 'league/flysystem-aws-s3-v3',
+                                  }),
                             disabled: !services.s3_available,
                         },
                     ]}
                 />
                 {form.data.storage === 's3' && (
                     <div className="grid gap-4 sm:grid-cols-2">
-                        <Field label="Access key" error={form.errors.s3_key}>
+                        <Field
+                            label={t('Access key')}
+                            error={form.errors.s3_key}
+                        >
                             <Input
                                 name="s3_key"
                                 value={form.data.s3_key}
@@ -704,7 +742,10 @@ export function ServicesStep({
                                 spellCheck={false}
                             />
                         </Field>
-                        <Field label="Secret key" error={form.errors.s3_secret}>
+                        <Field
+                            label={t('Secret key')}
+                            error={form.errors.s3_secret}
+                        >
                             <SecretInput
                                 name="s3_secret"
                                 value={form.data.s3_secret}
@@ -715,7 +756,10 @@ export function ServicesStep({
                                 }
                             />
                         </Field>
-                        <Field label="Bucket" error={form.errors.s3_bucket}>
+                        <Field
+                            label={t('Bucket')}
+                            error={form.errors.s3_bucket}
+                        >
                             <Input
                                 name="s3_bucket"
                                 value={form.data.s3_bucket}
@@ -728,7 +772,10 @@ export function ServicesStep({
                                 spellCheck={false}
                             />
                         </Field>
-                        <Field label="Region" error={form.errors.s3_region}>
+                        <Field
+                            label={t('Region')}
+                            error={form.errors.s3_region}
+                        >
                             <Input
                                 name="s3_region"
                                 value={form.data.s3_region}
@@ -742,10 +789,10 @@ export function ServicesStep({
                             />
                         </Field>
                         <Field
-                            label="Endpoint"
+                            label={t('Endpoint')}
                             optional
                             error={form.errors.s3_endpoint}
-                            hint="Leave empty for Amazon S3."
+                            hint={t('Leave empty for Amazon S3.')}
                             className="sm:col-span-2"
                         >
                             <Input
@@ -772,7 +819,7 @@ export function ServicesStep({
                                     )
                                 }
                             />
-                            Use path style addresses (needed by MinIO)
+                            {t('Use path style addresses (needed by MinIO)')}
                         </label>
                         <div className="sm:col-span-2">
                             <Button
@@ -786,7 +833,7 @@ export function ServicesStep({
                                 ) : (
                                     <HardDrive aria-hidden="true" />
                                 )}
-                                Test write
+                                {t('Test write')}
                             </Button>
                         </div>
                         {results.storage && (
@@ -842,15 +889,17 @@ export function ContentStep({
 
     return (
         <StepFrame
-            title="Content"
-            description="Start with demo content to see Verso at work, or with an empty site."
+            title={t('Content')}
+            description={t(
+                'Start with demo content to see Verso at work, or with an empty site.',
+            )}
             back="services"
             formRef={formRef}
             onSubmit={submit}
             processing={form.processing}
         >
             <ChoiceCards
-                legend="Starting content"
+                legend={t('Starting content')}
                 name="demo"
                 value={form.data.demo ? 'demo' : 'empty'}
                 onChange={(choice) => form.setData('demo', choice === 'demo')}
@@ -858,20 +907,22 @@ export function ContentStep({
                 options={[
                     {
                         value: 'empty',
-                        label: 'Start empty',
-                        description:
+                        label: t('Start empty'),
+                        description: t(
                             'A clean site. Add your own posts and pages.',
+                        ),
                     },
                     {
                         value: 'demo',
-                        label: 'Add demo content',
-                        description:
+                        label: t('Add demo content'),
+                        description: t(
                             'Posts, pages, photos, menus and comments you can edit or delete.',
+                        ),
                     },
                 ]}
             />
             <ChoiceCards
-                legend="Theme"
+                legend={t('Theme')}
                 name="theme"
                 value={form.data.theme}
                 onChange={(theme) => form.setData('theme', theme)}
@@ -881,14 +932,16 @@ export function ContentStep({
                     value: theme.slug,
                     label: theme.name,
                     description: theme.description,
-                    badge: theme.recommended ? 'Recommended' : undefined,
+                    badge: theme.recommended ? t('Recommended') : undefined,
                 }))}
             />
             <fieldset className="grid gap-2">
-                <legend className="mb-1.5 text-sm font-medium">Plugins</legend>
+                <legend className="mb-1.5 text-sm font-medium">
+                    {t('Plugins')}
+                </legend>
                 {plugins.length === 0 && (
                     <p className="text-sm text-muted-foreground">
-                        No plugins found.
+                        {t('No plugins found.')}
                     </p>
                 )}
                 <div className="grid gap-2 sm:grid-cols-2">

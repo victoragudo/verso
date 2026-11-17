@@ -18,7 +18,7 @@ class CreateAdmin implements InstallStep
 
     public function label(): string
     {
-        return 'Create the admin account';
+        return __('Create the admin account');
     }
 
     public function shouldRun(InstallPlan $plan): bool

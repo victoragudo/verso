@@ -20,7 +20,7 @@ class PackageVerifier
     public function checksumFrom(string $text): string
     {
         if (preg_match('/^\s*([a-f0-9]{64})\b/i', $text, $matches) !== 1) {
-            throw UpdateFailed::because('The checksum file does not hold a sha256 sum.');
+            throw UpdateFailed::because(__('The checksum file does not hold a sha256 sum.'));
         }
 
         return strtolower($matches[1]);
@@ -32,7 +32,7 @@ class PackageVerifier
         $actual = (string) hash_file('sha256', $path);
 
         if (! hash_equals($expected, $actual)) {
-            throw UpdateFailed::because('The package does not match its sha256 sum. It may be broken or changed, so it was not installed.');
+            throw UpdateFailed::because(__('The package does not match its sha256 sum. It may be broken or changed, so it was not installed.'));
         }
     }
 
@@ -43,11 +43,11 @@ class PackageVerifier
         $signatureBytes = $this->decode($signature, SODIUM_CRYPTO_SIGN_BYTES);
 
         if ($key === null) {
-            throw UpdateFailed::because('The configured update public key is not a valid Ed25519 key.');
+            throw UpdateFailed::because(__('The configured update public key is not a valid Ed25519 key.'));
         }
 
         if ($signatureBytes === null) {
-            throw UpdateFailed::because('The package signature is not a valid Ed25519 signature.');
+            throw UpdateFailed::because(__('The package signature is not a valid Ed25519 signature.'));
         }
 
         try {
@@ -57,7 +57,7 @@ class PackageVerifier
         }
 
         if (! $valid) {
-            throw UpdateFailed::because('The package signature does not match the configured public key, so it was not installed.');
+            throw UpdateFailed::because(__('The package signature does not match the configured public key, so it was not installed.'));
         }
     }
 

@@ -303,7 +303,9 @@ it('shows a masked review and starts the install', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->where('summary.Site.Name', 'Lisbon Food Notes')
             ->where('summary.Admin account.Password', '••••••••')
-            ->where('summary.Content.Plugins', 'reading-time'))
+            ->where('summary.Content.Plugins', 'reading-time')
+            ->where('editSteps.Admin account', 'site')
+            ->where('editSteps.Services', 'services'))
         ->assertDontSee('sardines-and-vinho-2026');
 
     $this->withSession($session)->post('/install/review')->assertRedirect('/install/install');

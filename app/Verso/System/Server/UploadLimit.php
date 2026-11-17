@@ -33,12 +33,12 @@ final readonly class UploadLimit
         foreach ($this->parts as $part) {
             if ($part['key'] === $this->bottleneck) {
                 return $this->isLimitedByServer()
-                    ? "Uploads stop at {$size} because of {$part['label']}. Raise it to allow bigger files."
-                    : "Uploads up to {$size} work. The Verso setting is the lowest limit.";
+                    ? __('Uploads stop at :size because of :limit. Raise it to allow bigger files.', ['size' => $size, 'limit' => $part['label']])
+                    : __('Uploads up to :size work. The Verso setting is the lowest limit.', ['size' => $size]);
             }
         }
 
-        return "Uploads up to {$size} work.";
+        return __('Uploads up to :size work.', ['size' => $size]);
     }
 
     /**
