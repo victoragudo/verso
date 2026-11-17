@@ -983,6 +983,42 @@ return [
         'uncached_budget_ms' => (float) env('VERSO_BENCHMARK_UNCACHED_BUDGET_MS', 250),
     ],
 
+    'system' => [
+        // Heavy tasks (imports, image work, updates, exports) may raise PHP limits up to these values, when PHP allows it.
+        'heavy_tasks' => [
+            'memory_mb' => (int) env('VERSO_HEAVY_TASK_MEMORY_MB', 512),
+            'time_limit' => (int) env('VERSO_HEAVY_TASK_TIME_LIMIT', 600),
+        ],
+
+        'server' => [
+            // Part of PHP post_max_size kept for the other form fields sent with a file, in kilobytes.
+            'upload_overhead_kb' => (int) env('VERSO_UPLOAD_OVERHEAD_KB', 256),
+
+            // The web server body limit (nginx client_max_body_size, Apache LimitRequestBody) in megabytes. 0 means unknown.
+            'web_server_body_mb' => (int) env('VERSO_WEB_SERVER_BODY_MB', 0),
+        ],
+
+        // Folder for copies of public/.user.ini and public/.htaccess made before Verso changes them.
+        'backup_path' => env('VERSO_SYSTEM_BACKUP_PATH', storage_path('app/private/system/backups')),
+
+        // Changes listed in the audit log of System settings.
+        'audit_limit' => (int) env('VERSO_SYSTEM_AUDIT_LIMIT', 30),
+
+        'health' => [
+            // Folders (from the project root) that PHP must be able to write to.
+            'writable' => ['storage', 'storage/app', 'storage/app/public', 'storage/framework', 'storage/framework/cache', 'storage/framework/sessions', 'storage/framework/views', 'storage/logs', 'bootstrap/cache'],
+
+            // Folders that only some features write to (installing plugins and themes from the admin).
+            'optional' => ['plugins', 'themes'],
+
+            // Folders searched for world writable files and files with the wrong owner.
+            'scan' => ['storage', 'bootstrap/cache', 'plugins', 'themes', 'public'],
+
+            // Most files looked at by one scan, so the page stays fast on big sites.
+            'scan_limit' => (int) env('VERSO_HEALTH_SCAN_LIMIT', 5000),
+        ],
+    ],
+
     'fields' => [
         // Folder inside a theme or plugin with field group JSON files.
         'json_folder' => env('VERSO_FIELDS_JSON_FOLDER', 'fields'),

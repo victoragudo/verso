@@ -2,6 +2,7 @@
 
 namespace App\Verso\Theme\Console;
 
+use App\Verso\System\Server\RuntimeLimits;
 use App\Verso\Theme\Support\StaticExporter;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\URL;
@@ -15,7 +16,7 @@ class ExportStaticSite extends Command
 
     protected $description = 'Export the public site as static HTML files';
 
-    public function handle(StaticExporter $exporter): int
+    public function handle(StaticExporter $exporter, RuntimeLimits $limits): int
     {
         $directory = $this->directory();
         $url = $this->option('url');
@@ -34,6 +35,7 @@ class ExportStaticSite extends Command
         // Exported pages must look like a guest visit, without saved sessions.
         config(['session.driver' => 'array']);
 
+        $limits->raiseForHeavyTask();
         $written = $exporter->export($directory);
 
         $this->components->info(count($written).' files written to '.$directory.'.');

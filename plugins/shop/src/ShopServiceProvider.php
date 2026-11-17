@@ -15,6 +15,8 @@ use App\Verso\Core\Support\OptionalRoles;
 use App\Verso\Plugins\Filters\PrivatePathsFilter;
 use App\Verso\Plugins\PluginServiceProvider;
 use App\Verso\Shortcodes\Usage\EmbedInvalidator;
+use App\Verso\System\Config\ConfigParameter;
+use App\Verso\System\Config\Unit;
 use App\Verso\Theme\Cache\PageCache;
 use App\Verso\Theme\ThemeManager;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -58,6 +60,7 @@ class ShopServiceProvider extends PluginServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom($this->path('config/shop.php'), 'shop');
+        $this->registerSystemSettings('Shop', 'shop', ...$this->systemSettings());
 
         $this->app->singleton(ShopSettings::class);
         $this->app->singleton(Money::class, fn (Application $app): Money => new Money(
@@ -265,5 +268,23 @@ class ShopServiceProvider extends PluginServiceProvider
             ...(array) config('verso.content.reserved_slugs'),
             ...array_filter($paths),
         ]))]);
+    }
+
+    // Limits of this plugin that admins can change in System settings.
+    /** @return list<ConfigParameter> */
+    protected function systemSettings(): array
+    {
+        $group = $this->systemGroup();
+
+        return [
+            new ConfigParameter('shop.per_page', $group, 'Products per page', 'Products on one page of the shop.', unit: Unit::Items, min: 1, max: 200, env: 'SHOP_PER_PAGE'),
+            new ConfigParameter('shop.grid_max', $group, 'Most products in a grid block', 'Most products one product grid block can show.', unit: Unit::Items, min: 1, max: 200, env: 'SHOP_GRID_MAX'),
+            new ConfigParameter('shop.max_quantity', $group, 'Highest quantity per cart line', 'Highest quantity of one product in the cart.', unit: Unit::Items, min: 1, max: 10_000, env: 'SHOP_MAX_QUANTITY'),
+            new ConfigParameter('shop.checkout_throttle', $group, 'Checkout requests per minute', 'Checkout requests one visitor can send each minute.', unit: Unit::Requests, min: 1, max: 1000, env: 'SHOP_CHECKOUT_THROTTLE'),
+            new ConfigParameter('shop.pending_orders.cancel_after_minutes', $group, 'Cancel unpaid orders after', 'Unpaid orders are cancelled after this time and their stock goes back on sale. 0 never cancels.', unit: Unit::Minutes, min: 0, max: 525_600, env: 'SHOP_CANCEL_PENDING_AFTER'),
+            new ConfigParameter('shop.stripe.timeout', $group, 'Stripe time limit', 'How long Verso waits for Stripe.', unit: Unit::Seconds, min: 1, max: 120, env: 'SHOP_STRIPE_TIMEOUT'),
+            new ConfigParameter('shop.stripe.retries', $group, 'Stripe retries', 'Extra tries when Stripe cannot be reached.', unit: Unit::Items, min: 0, max: 10, env: 'SHOP_STRIPE_RETRIES'),
+            new ConfigParameter('shop.stripe.webhook_tolerance', $group, 'Oldest Stripe webhook', 'Oldest webhook signature accepted.', unit: Unit::Seconds, min: 30, max: 3600, env: 'SHOP_STRIPE_WEBHOOK_TOLERANCE'),
+        ];
     }
 }

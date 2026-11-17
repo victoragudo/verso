@@ -10,6 +10,8 @@ use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Plugins\Filters\ThemeFooterFilter;
 use App\Verso\Plugins\PluginServiceProvider;
+use App\Verso\System\Config\ConfigParameter;
+use App\Verso\System\Config\Unit;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Request;
@@ -36,6 +38,7 @@ class AnalyticsServiceProvider extends PluginServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom($this->path('config/analytics.php'), 'analytics');
+        $this->registerSystemSettings('Analytics', 'analytics', ...$this->systemSettings());
 
         $this->app->singleton(VisitorHasher::class);
         $this->app->singleton(BotDetector::class, fn (): BotDetector => new BotDetector(
@@ -139,5 +142,19 @@ class AnalyticsServiceProvider extends PluginServiceProvider
     protected function capability(): Capability
     {
         return Capability::tryFrom((string) config('analytics.capability')) ?? Capability::ManageSettings;
+    }
+
+    // Limits of this plugin that admins can change in System settings.
+    /** @return list<ConfigParameter> */
+    protected function systemSettings(): array
+    {
+        $group = $this->systemGroup();
+
+        return [
+            new ConfigParameter('analytics.rate_limit', $group, 'Page views per minute', 'Page views counted each minute from one IP address.', unit: Unit::Requests, min: 1, max: 10_000, env: 'ANALYTICS_RATE_LIMIT'),
+            new ConfigParameter('analytics.max_path_length', $group, 'Longest page path', 'Longest page path that is recorded.', unit: Unit::Characters, min: 50, max: 2000, env: 'ANALYTICS_MAX_PATH_LENGTH'),
+            new ConfigParameter('analytics.top_limit', $group, 'Rows in top lists', 'Rows in the top pages and top referrers lists.', unit: Unit::Items, min: 3, max: 100, env: 'ANALYTICS_TOP_LIMIT'),
+            new ConfigParameter('analytics.rollup_chunk', $group, 'Rows per roll up insert', 'Rows written at once when a day is rolled up.', unit: Unit::Items, min: 50, max: 10_000, env: 'ANALYTICS_ROLLUP_CHUNK'),
+        ];
     }
 }

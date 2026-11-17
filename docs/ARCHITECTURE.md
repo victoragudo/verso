@@ -57,6 +57,7 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 | Custom fields | `2026_11_17_300000` to `2026_11_17_309999` |
 | Extensions | `2026_11_16_190000` to `2026_11_16_199999` (plugin verification reports) |
 | Updates | `2026_11_16_180000` to `2026_11_16_189999` |
+| System (config audit log) | `2026_11_19_100000` to `2026_11_19_109999` |
 
 ## Core contracts (built in the Foundation phase)
 
@@ -76,6 +77,7 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 - `users.role` column with enum `App\Verso\Core\Enums\Role`: `admin`, `editor`, `author`, `contributor`, `subscriber`.
 - Enum `App\Verso\Core\Enums\Capability` (for example `ManageSettings`, `ManageUsers`, `EditAnyEntry`, `EditOwnEntries`, `PublishEntries`, `DeleteEntries`, `UploadFiles`, `ManageTerms`, `ModerateComments`, `ManagePlugins`, `ManageThemes`, `ImportContent`).
 - Optional roles (`Role::isOptional()`, today only `shop_manager`) can be given to users only after a plugin turns them on with `app(OptionalRoles::class)->enable(Role::ShopManager)`. `OptionalRoles::available()` is the role list for the users admin and the role validation.
+- `manage_system` (`Capability::ManageSystem`) opens System settings and Server health; only admins have it.
 - `Role::capabilities()` returns the list. `User::can($capability->value)` works through a `Gate::before` hook.
 
 ### Settings
@@ -264,6 +266,16 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 - Blocks: `shop-product` (attrs `product`, `showButton`) and `shop-product-grid` (attrs `limit`, `columns`, `sort`, `category`: a category slug or `_all`).
 - Admin: Orders (`admin.shop.orders.*`), Inventory (`admin.shop.products.*`) and Shop settings (`admin.shop.settings.*`) all need `shop.manage` (`Capability::ManageShop`). Admins have it, and the Shop plugin turns on the optional "Shop manager" role (`shop.manage`, own entries, publish, upload files, manage terms; no site settings or users). Pages are in `resources/js/pages/admin/plugins/shop`.
 - Tests boot the plugin with `Tests\Support\ShopFixtures::boot()`.
+
+### System settings and server health
+
+- Module `App\Verso\System`. Full inventory and the PHP limit study: `docs/CONFIGURATION.md`.
+- Registry: every admin editable parameter is a `Config\ConfigParameter` (config key, group, label, help, `ParameterType`, `Unit`, min, max, options, env var name, capability, `ApplyAction` list, `ServerLimit` list) in the `ConfigRegistry` singleton. Core declares them in `Config\CoreParameters`; plugins call `$this->registerSystemSettings('Label', 'icon', new ConfigParameter('shop.per_page', $this->systemGroup(), ...))` in `register()`. A key is declared once.
+- Overlay: `ConfigOverlay` runs in a `booting` callback (after plugin providers are registered, before any `boot()`) and sets `config()` from the Settings keys `system.config.<config key>`. An env var that is set wins and locks the field. Defaults and env flags are kept under the config key `verso_system_baseline`, so `config:cache` keeps working. Invalid saved values fall back to the default and show as problems.
+- `Actions\SaveSystemSettings` saves (a value equal to the default deletes the setting), resets, logs to `system_config_changes` (`Models\ConfigChange`) and runs apply actions (`queue:restart`, page cache or block cache flush).
+- Server limits: `Server\PhpIni` (replace it with `Tests\Support\FakePhpIni` in tests), `UploadLimits::effective($kb)` (lowest of the setting, `upload_max_filesize`, `post_max_size` minus `verso.system.server.upload_overhead_kb`, and `verso.system.server.web_server_body_mb`), `RuntimeLimits::raiseForHeavyTask()` (call it at the start of heavy work), `ManagedIniFile` (managed block in `public/.user.ini` or `.htaccess`, backup in `verso.system.backup_path`), `ServerAdvisor` (recommended values and snippets).
+- Health: `Health\PermissionInspector` (folders in `verso.system.health.*`, `.env` mode, storage link, web root, debug, world writable and foreign files) and `PermissionFixer` (dry run, then chmod, mkdir and `storage:link` inside the project only, never through links).
+- Admin: `admin.system.settings.*` (`index`, `update`, `reset`, `php-limits`) and `admin.system.health.*` (`index`, `fix`), capability `manage_system` (admins only). Pages `resources/js/pages/admin/system/settings.tsx` and `health.tsx`, components in `resources/js/components/verso/system`.
 
 ### Core updates
 

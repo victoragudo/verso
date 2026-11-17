@@ -23,6 +23,9 @@ use App\Verso\Plugins\Slots\AdminSlotRegistry;
 use App\Verso\Plugins\Slots\SlotItem;
 use App\Verso\Plugins\Support\PluginConfig;
 use App\Verso\Plugins\Support\PluginMigrator;
+use App\Verso\System\Config\ConfigGroup;
+use App\Verso\System\Config\ConfigParameter;
+use App\Verso\System\Config\ConfigRegistry;
 use App\Verso\Theme\ThemeManager;
 use Closure;
 use Illuminate\Routing\Router;
@@ -63,6 +66,20 @@ abstract class PluginServiceProvider extends ServiceProvider
     protected function mergeConfigFrom($path, $key): void
     {
         $this->app->make(PluginConfig::class)->merge((string) $path, (string) $key);
+    }
+
+    // The System settings group of this plugin. Pass it as the group of each ConfigParameter.
+    protected function systemGroup(): string
+    {
+        return 'plugin-'.$this->slug();
+    }
+
+    // Adds settings of this plugin to the System settings area, in its own group. Saved values are put on config() at boot.
+    protected function registerSystemSettings(string $label, string $icon, ConfigParameter ...$parameters): void
+    {
+        $registry = $this->app->make(ConfigRegistry::class);
+        $registry->addGroup(new ConfigGroup($this->systemGroup(), $label, 'Settings of the '.$label.' plugin.', $icon, 200, $this->slug()));
+        $registry->add(...array_values(array_filter($parameters, fn (ConfigParameter $parameter): bool => $registry->find($parameter->key) === null)));
     }
 
     // Adds the block to the plugin list and to the core registry, so it can be saved and rendered.

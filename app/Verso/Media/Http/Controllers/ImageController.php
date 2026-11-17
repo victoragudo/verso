@@ -4,6 +4,7 @@ namespace App\Verso\Media\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Verso\Media\Images\ImageServerFactory;
+use App\Verso\System\Server\RuntimeLimits;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -21,12 +22,17 @@ class ImageController extends Controller
     // Ways to fit an image into the asked size.
     protected const FITS = ['contain', 'max', 'fill', 'stretch', 'crop'];
 
-    public function __invoke(Request $request, ImageServerFactory $factory, string $path): StreamedResponse
+    public function __invoke(Request $request, ImageServerFactory $factory, RuntimeLimits $limits, string $path): StreamedResponse
     {
         abort_unless($this->isSafeImagePath($path), 404);
 
         $params = $this->params($request);
         $server = $factory->make();
+
+        // Resizing a new image is heavy work: give it more memory and time when PHP allows it.
+        if (! $server->cacheFileExists($path, $params)) {
+            $limits->raiseForHeavyTask();
+        }
 
         try {
             $cachedPath = $server->makeImage($path, $params);

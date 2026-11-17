@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Verso\Importer\Models\Import;
 use App\Verso\Importer\Support\ImportReport;
 use App\Verso\Importer\WordPress\WordPressImporter;
+use App\Verso\System\Server\RuntimeLimits;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Foundation\Queue\Queueable;
@@ -33,7 +34,7 @@ class RunWordPressImport implements ShouldQueue
         }
     }
 
-    public function handle(WordPressImporter $importer): void
+    public function handle(WordPressImporter $importer, RuntimeLimits $limits): void
     {
         $import = Import::query()->find($this->importId);
 
@@ -42,6 +43,7 @@ class RunWordPressImport implements ShouldQueue
         }
 
         $temporary = null;
+        $limits->raiseForHeavyTask();
 
         try {
             [$path, $temporary] = $this->localFile($import);

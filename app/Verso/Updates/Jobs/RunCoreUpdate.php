@@ -2,6 +2,7 @@
 
 namespace App\Verso\Updates\Jobs;
 
+use App\Verso\System\Server\RuntimeLimits;
 use App\Verso\Updates\Enums\UpdateStatus;
 use App\Verso\Updates\Models\CoreUpdate;
 use App\Verso\Updates\Updater\CoreUpdater;
@@ -18,7 +19,7 @@ class RunCoreUpdate implements ShouldQueue
 
     public function __construct(public int $updateId) {}
 
-    public function handle(CoreUpdater $updater): void
+    public function handle(CoreUpdater $updater, RuntimeLimits $limits): void
     {
         $update = CoreUpdate::query()->find($this->updateId);
 
@@ -27,6 +28,7 @@ class RunCoreUpdate implements ShouldQueue
         }
 
         ignore_user_abort(true);
+        $limits->raiseForHeavyTask();
         set_time_limit(0);
 
         $updater->run($update);

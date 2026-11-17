@@ -22,6 +22,7 @@ enum Capability: string
     case ManageShop = 'shop.manage';
     case ManageUpdates = 'manage_updates';
     case ViewAdminBar = 'view_admin_bar';
+    case ManageSystem = 'manage_system';
 
     // A short name for people, like "Manage settings".
     public function label(): string
@@ -30,6 +31,7 @@ enum Capability: string
             self::UseAi => 'Use the AI assistant',
             self::ManageShop => 'Manage the shop',
             self::ViewAdminBar => 'See the admin bar on the site',
+            self::ManageSystem => 'Manage system settings and server health',
             default => ucfirst(str_replace('_', ' ', $this->value)),
         };
     }
