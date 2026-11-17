@@ -77,6 +77,11 @@ class MembershipsServiceProvider extends PluginServiceProvider
                 $data['blocks'] = $access->canView($user, $entry) ? $access->stripBlocks($data['blocks'], $user) : [];
             }
 
+            // Custom fields can hold members only content too.
+            if (array_key_exists('fields', $data) && ! $access->canView($user, $entry)) {
+                $data['fields'] = (object) [];
+            }
+
             return [...$data, 'members_only' => $access->isRestricted($entry)];
         }, self::FILTER_PRIORITY);
     }

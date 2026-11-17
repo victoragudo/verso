@@ -10,6 +10,8 @@ use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Editor\BlockRegistry;
+use App\Verso\Fields\Definitions\FieldGroup;
+use App\Verso\Fields\FieldGroupRegistry;
 use App\Verso\Plugins\Blocks\PluginBlockAdapter;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Plugins\Contracts\EntryPanel;
@@ -80,6 +82,22 @@ abstract class PluginServiceProvider extends ServiceProvider
     protected function addAdminSlot(SlotItem $item): void
     {
         $this->app->make(AdminSlotRegistry::class)->add($item);
+    }
+
+    /**
+     * Adds a custom field group. Arrays use the same shape as the JSON export.
+     *
+     * @param  FieldGroup|array<mixed>  $group
+     */
+    protected function registerFieldGroup(FieldGroup|array $group): void
+    {
+        $this->app->make(FieldGroupRegistry::class)->register($group);
+    }
+
+    // Read field group JSON files from a plugin folder (by default "fields").
+    protected function loadFieldGroups(?string $relative = null): void
+    {
+        $this->app->make(FieldGroupRegistry::class)->addFolder($this->path($relative ?? (string) config('verso.fields.json_folder')));
     }
 
     /**

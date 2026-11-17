@@ -54,6 +54,7 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 | Plugins and API | `2026_11_16_150000` to `2026_11_16_159999` |
 | Importer | `2026_11_16_160000` to `2026_11_16_169999` |
 | Theme and cache | `2026_11_16_170000` to `2026_11_16_179999` |
+| Custom fields | `2026_11_17_300000` to `2026_11_17_309999` |
 | Extensions | no tables (files and settings only) |
 
 ## Core contracts (built in the Foundation phase)
@@ -194,6 +195,17 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 - Plugin settings (`AiSettings`, stored in Settings under `ai-assistant.*`): API key (encrypted), model (default `claude-sonnet-5-5`), max tokens and requests per user per window.
 - `AiAssistant` runs the editor actions: outline, rewrite (improve or shorten), excerpt, SEO title and description, image alt text (image sent as base64) and translation (text pieces are pulled out of the blocks and put back, so the block structure stays the same). `AiGuard` refuses to send anything when the plugin is off or the key is empty, and applies the per user rate limit. `UsageLog` adds tokens to the `ai_usage` table (one row per user and UTC day).
 - Endpoints: `POST /admin/ai-assistant/actions/{outline,rewrite,excerpt,seo,alt-text,translate}` return `{ result, model }` and never save. The entry editor gets an `entry-sidebar` slot item (`ai-assistant.panel`, props: endpoints, locales, ready) and shows `AssistantPanel`; the user accepts or discards each preview, and accepted changes are saved only with the entry.
+
+### Custom fields (`App\Verso\Fields`)
+
+- A field group (`Definitions\FieldGroup`) has a `key`, `title`, `description`, `position` (`main` or `sidebar`), `order`, `active`, `location` and `fields`. The JSON shape is the same everywhere: export, import, theme and plugin files, `FieldGroup::fromArray()` and `toArray()`.
+- Location: a list of rule sets joined by "or"; the rules of one set are joined by "and". A rule is `{param, operator, value}` with `param` `content_type`, `page_template` (`entries.meta.template`), `taxonomy_term` (term id) or `user_role` (the editing user), and `operator` `==` or `!=`.
+- Field types (`Enums\FieldType`): text, textarea, rich_text, number, email, url, select, multi_select, checkbox, radio, toggle, date (`Y-m-d`), date_time (site wall time `Y-m-d\TH:i`), color (`#rrggbb`), image, file, gallery (media ids), entry_relation, term_relation, user_relation (id, or ids with `multiple`), repeater (list of rows) and group (object). Settings: `required`, `instructions`, `default`, `placeholder`, `options`, `min`, `max`, `step`, `max_length`, `multiple`, `content_types`, `taxonomy`, `roles`, `min_rows`, `max_rows`, `fields`. `condition: {field, operator, value}` shows a field only when a sibling field equals (or not) a value; values compare as text, so `true`, `1` and `"1"` match.
+- Sources: groups made in the admin (`field_groups` table, `Models\FieldGroupRecord`), plugin code (`$this->registerFieldGroup([...])`) and JSON files (`$this->loadFieldGroups()` reads `plugins/<slug>/fields/*.json`; the active theme `fields/` folder is read too, folder name `verso.fields.json_folder`). `FieldGroupRegistry` merges them; a database group wins over a file or code group with the same key. Broken files are skipped and listed on the admin page.
+- Storage: values live in `entries.meta.fields` keyed by field name. `EntryRequest` checks them with `Values\FieldValidator` against the groups that match the content type, the picked terms, `meta.template` and the user role. Errors use the input path (`meta.fields.quotes.1.text`). Hidden conditional fields and unknown keys are dropped. Values of groups that do not apply now are kept. The meta keys `fields` and `template` are reserved for entry panels. Limits come from `config/verso.php` `fields`.
+- Themes: `field('subtitle')` returns a typed value for the entry of the page (or `field('subtitle', $entry)`); `fields()` returns all. `@field('subtitle')` prints safe HTML, using `$entry` of the view when there is one. Dotted names read inside groups (`address.city`). Types: `FieldImage` (Htmlable, `img()`, src, srcset, sizes, alt), `Media` for files, `Entry` (published only), `Term` and `User` models (collections for `multiple`), `CarbonImmutable` in the site zone for dates, `HtmlString` for rich text, arrays for repeaters and groups.
+- REST API: every entry resource has a `fields` object (images with srcset, relations as small objects, users as id and name only). The memberships plugin empties it for restricted entries.
+- Admin: `admin.fields.*` (capability `manage_settings`): list, builder, export (`?key=`), import (JSON upload) and copy (a code or JSON group into the database). `admin.fields.lookup` (capability `edit_own_entries`) searches entries, terms and users and returns media by id for the editor. The entry editor gets `fieldGroups` and shows them as section cards; term and template rules are checked live in the browser.
 
 ### Plugin public views
 
