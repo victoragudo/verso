@@ -128,6 +128,30 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 - A plugin provider extends `App\Verso\Plugins\PluginServiceProvider`. It can register blocks, content types, taxonomies, nav items, routes and event listeners. Typed filters through `App\Verso\Plugins\Filters` (for example `Filters::add(EntryContentFilter::class, fn (string $html, Entry $entry) => $html)`).
 - A plugin block implements `App\Verso\Plugins\Contracts\PluginBlock`. It can also implement `HasBlockFields` (`description()` and `fields()` returning `BlockField` objects: text, textarea, number, url, toggle or select). The fields give the attrs validation rules and are shared with the entry editor as the `pluginBlocks` prop, so the block shows in the slash menu and the "Add block" menu with a generated form.
 - Enabled plugins are stored in the `plugins.enabled` setting.
+- Plugin tables: put migrations in `plugins/<slug>/database/migrations` and call `$this->loadPluginMigrations()` in `boot()`. They run when the plugin is enabled (`verso.plugins.migrate_on_enable`) and with `php artisan migrate` while it is enabled. Plugin migration prefixes: newsletter `2026_11_17_200000` to `209999`, memberships `2026_11_17_210000` to `219999`.
+- `$this->loadPluginViews('<namespace>')` loads Blade views from `resources/views` of the plugin.
+- A plugin block that implements `HasChildBlocks` (`acceptsChild(string $type)`) holds child blocks. The editor shows an inner block list for it (`children: true` in `pluginBlocks`). Render the children with `app(ContentRenderer::class)->renderChildren($block, $entry)`.
+- Entry editor panels: a plugin can add a box to the editor side panel with `$this->registerEntryPanel(new MyPanel)`. A panel implements `App\Verso\Plugins\Contracts\EntryPanel` (`key()`, `title()`, `description()`, `appliesTo($type)`, `fields()` with `BlockField` objects). Values are saved in `entries.meta[key]` and checked with the field rules. Panels are shared as the `pluginPanels` prop. Keys `seo`, `comments_open` and `featured_image` are reserved.
+- Plugin admin pages live in `resources/js/pages/admin/plugins/<slug>/` and get their URLs as props (plugin routes are not in the Wayfinder files, because they only exist while the plugin is enabled).
+- Tests boot a real plugin with `Tests\Support\PluginFixtures::boot('<slug>')` (enable, register, migrate, refresh route names).
+
+### Newsletter plugin (`plugins/newsletter`)
+
+- Tables: `newsletter_lists`, `newsletter_subscribers` (status `pending`, `subscribed`, `unsubscribed`), `newsletter_list_subscriber`, `newsletter_campaigns` (status `draft`, `sending`, `sent`, `blocks` JSON), `newsletter_deliveries` (one row per campaign and subscriber, with a token for tracking) and `newsletter_links`.
+- Double opt-in: `Subscribe` stores the address as pending and mails a temporary signed link (`newsletter.confirm`, valid `newsletter.confirm_hours`). Every campaign has a signed unsubscribe link (`newsletter.unsubscribe`, GET or one-click POST) and `List-Unsubscribe` headers.
+- The `newsletter-signup` block posts to `newsletter.subscribe` (throttled, honeypot field). The answer is the same for new and known addresses.
+- Campaign HTML comes from the block renderer (`ContentRenderer::renderChildren`). `SendCampaign` creates the deliveries and queues `SendCampaignBatch` jobs: batch size and delay come from the newsletter settings (`newsletter.batch_size`, `newsletter.batch_delay`, config fallbacks).
+- Open and click tracking are off by default. When on, a 1x1 pixel (`newsletter.open`) and click links (`newsletter.click`, only to links saved for that campaign) are added per delivery. Test sends are never tracked.
+- Admin: `admin.newsletter.subscribers.*` (CSV import with a consent check, CSV export, lists), `admin.newsletter.campaigns.*` (editor, test, send, stats) need `edit_any_entry`; `admin.newsletter.settings.*` needs `manage_settings`.
+
+### Memberships plugin (`plugins/memberships`)
+
+- Tables: `membership_plans` (`name`, `slug`, `level`) and `memberships` (`user_id`, `plan_id`, `status` `active`, `expired` or `cancelled`, `starts_at`, `expires_at`). A higher level opens everything a lower level opens.
+- `MembershipAccess` decides access. An entry is restricted by `meta.membership.plan`: `everyone`, `members` (any active member) or a plan slug. The value is edited in the "Access" entry panel. Users with `memberships.bypass_capability` (editors and admins) always see everything.
+- An `EntryContentFilter` (priority 1000) replaces restricted content with the excerpt and a teaser (login link, join link from the `memberships.join_url` setting). An `ApiEntryFilter` empties `blocks` of restricted entries, empties hidden members only blocks and adds `members_only`. The page cache only stores guest pages, so members never get a cached teaser.
+- The `members-only` block holds child blocks and shows them only to members (optionally of a plan). Others see the teaser.
+- `memberships:expire` runs daily (`memberships.expire_at`) and sends `MembershipExpired`. `AssignMembership` sends `MembershipGranted`.
+- Selling plans later: payments are out of scope. A shop plugin can sell a plan by calling `app(AssignMembership::class)->handle($user, $plan, $expiresAt)` when an order is paid, and listen to `MembershipExpired` to offer a renewal.
 
 ### Public routes (Theme module)
 
