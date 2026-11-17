@@ -53,6 +53,10 @@ it('searches body, name and email', function () {
     $this->actingAs($this->editor)
         ->get(route('admin.comments.index', ['search' => 'greenhome']))
         ->assertInertia(fn (Assert $page) => $page->has('comments.data', 1));
+
+    $this->actingAs($this->editor)
+        ->get(route('admin.comments.index', ['search' => 'PANELS']))
+        ->assertInertia(fn (Assert $page) => $page->has('comments.data', 1));
 });
 
 it('hides links to entries that are not live', function () {

@@ -8,6 +8,7 @@ use App\Verso\Api\Http\Resources\EntryResource;
 use App\Verso\Content\ContentType;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\TaxonomyRegistry;
+use App\Verso\Core\Database\TextSearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -22,9 +23,7 @@ class EntryController extends Controller
             ->with(['author', 'terms']);
 
         $search = $request->search();
-        $query->when($search !== '', fn (Builder $query) => $query->where(
-            fn (Builder $query) => $query->where('title', 'like', '%'.$search.'%')->orWhere('excerpt', 'like', '%'.$search.'%'),
-        ));
+        TextSearch::apply($query, ['title', 'excerpt'], $search);
         $query->when($request->has('author'), fn (Builder $query) => $query->where('author_id', $request->integer('author')));
         $query->when($request->has('parent'), fn (Builder $query) => $query->where('parent_id', $request->integer('parent')));
 

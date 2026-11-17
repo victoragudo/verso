@@ -81,6 +81,10 @@ describe('index', function () {
                 ->has('entries.data', 1)
                 ->where('filters.search', 'paella')
             );
+
+        $this->actingAs($this->editor)
+            ->get(route('admin.entries.index', ['contentType' => 'post', 'search' => 'Cooking PAELLA']))
+            ->assertInertia(fn (Assert $page) => $page->has('entries.data', 1));
     });
 
     it('paginates with the configured page size', function () {

@@ -57,6 +57,10 @@ it('searches both paths', function () {
     $this->actingAs($this->admin)
         ->get(route('admin.site.redirects.index', ['search' => '/contact']))
         ->assertInertia(fn (Assert $page) => $page->has('redirects.data', 1));
+
+    $this->actingAs($this->admin)
+        ->get(route('admin.site.redirects.index', ['search' => 'Paella']))
+        ->assertInertia(fn (Assert $page) => $page->has('redirects.data', 1));
 });
 
 it('creates a redirect', function () {

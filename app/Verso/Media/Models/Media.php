@@ -3,6 +3,7 @@
 namespace App\Verso\Media\Models;
 
 use App\Models\User;
+use App\Verso\Core\Database\TextSearch;
 use App\Verso\Media\Enums\MediaType;
 use App\Verso\Media\ImageUrl;
 use App\Verso\Media\Policies\MediaPolicy;
@@ -99,14 +100,7 @@ class Media extends Model
             return;
         }
 
-        // "!" escapes % and _ so they match as text on every database.
-        $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term).'%';
-
-        $query->where(function (Builder $query) use ($like): void {
-            $query->whereRaw("filename like ? escape '!'", [$like])
-                ->orWhereRaw("alt like ? escape '!'", [$like])
-                ->orWhereRaw("caption like ? escape '!'", [$like]);
-        });
+        TextSearch::apply($query, ['filename', 'alt', 'caption'], $term);
     }
 
     public function type(): MediaType
