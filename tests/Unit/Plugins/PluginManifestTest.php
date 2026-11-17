@@ -121,5 +121,23 @@ it('turns into an array for the admin', function () {
         'description' => 'Meta tags and social cards for every entry.',
         'requires' => '^0.1',
         'permissions' => ['manage_settings', 'edit_any_entry'],
+        'network' => [],
     ]);
 });
+
+it('reads the network hosts in lower case', function () {
+    $manifest = PluginManifest::fromArray([...seoToolkitManifest(), 'network' => ['API.Songkick.com', '*.stripe.com', 'api.songkick.com']], '/srv/site/plugins/seo-toolkit');
+
+    expect($manifest->network)->toBe(['api.songkick.com', '*.stripe.com'])
+        ->and($manifest->toArray()['network'])->toBe(['api.songkick.com', '*.stripe.com']);
+});
+
+it('rejects network entries that are not host names', function (mixed $network) {
+    expect(fn () => PluginManifest::fromArray([...seoToolkitManifest(), 'network' => $network], '/srv/site/plugins/seo-toolkit'))
+        ->toThrow(InvalidManifest::class);
+})->with([
+    'a url' => [['https://api.songkick.com/v3']],
+    'a path' => [['api.songkick.com/events']],
+    'not a list' => [['songkick' => 'api.songkick.com']],
+    'a number' => [[443]],
+]);

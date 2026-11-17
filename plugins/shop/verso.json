@@ -7,6 +7,7 @@
     "provider": "Verso\\Plugins\\Shop\\ShopServiceProvider",
     "requires": "^0.1",
     "permissions": ["manage_settings", "edit_any_entry"],
+    "network": ["api.stripe.com"],
     "autoload": {
         "psr-4": {
             "Verso\\Plugins\\Shop\\": "src/"
