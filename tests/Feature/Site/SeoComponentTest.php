@@ -75,7 +75,7 @@ it('stores clean seo fields when an entry is saved from the editor', function ()
         ],
     ])->assertRedirect();
 
-    expect($post->fresh()->meta)->toBe([
+    expect($post->fresh()->meta)->toBeJsonData([
         'reading_time' => 4,
         'seo' => [
             'title' => 'Ten Lessons from Remote Work',
@@ -90,5 +90,5 @@ it('stores clean seo fields when an entry is saved from the editor', function ()
 it('leaves entries without seo meta untouched', function () {
     $post = Entry::factory()->create(['meta' => ['reading_time' => 7]]);
 
-    expect($post->fresh()->meta)->toBe(['reading_time' => 7]);
+    expect($post->fresh()->meta)->toBeJsonData(['reading_time' => 7]);
 });
