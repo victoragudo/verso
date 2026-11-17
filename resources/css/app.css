@@ -201,6 +201,11 @@
 }
 
 @layer base {
+    /* A label and its control stay together at the top of their cell, even when the row is taller. */
+    :where(.grid:has(> label, > [data-slot='label'])) {
+        align-content: start;
+    }
+
     * {
         @apply border-border outline-ring/50;
     }
