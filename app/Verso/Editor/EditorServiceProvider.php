@@ -128,7 +128,7 @@ class EditorServiceProvider extends ServiceProvider
         Route::group([], base_path('routes/verso/editor-public.php'));
         $this->registerCustomCodeOutput();
         AdminNav::add(new NavItem(key: 'editor.code', label: 'Custom code', route: 'admin.editor.code.edit', icon: 'code', order: 40, capability: Capability::ManageSettings, group: NavGroup::Design, keywords: ['css', 'javascript', 'scripts', 'código']));
-        AdminNav::add(new NavItem(key: 'editor.settings', label: 'Editor', route: 'admin.editor.settings.edit', icon: 'settings', order: 30, capability: Capability::ManageSettings, group: NavGroup::Settings, keywords: ['blocks', 'builder', 'roles', 'editor settings']));
+        AdminNav::add(new NavItem(key: 'editor.settings', label: 'Editor', route: 'admin.editor.settings.edit', icon: 'settings', order: 30, capability: Capability::ManageEditorSettings, group: NavGroup::Settings, keywords: ['blocks', 'builder', 'roles', 'editor settings']));
     }
 
     // Custom CSS and JavaScript on public pages, through the same filters plugins use.

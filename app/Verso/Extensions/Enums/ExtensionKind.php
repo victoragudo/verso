@@ -33,7 +33,7 @@ enum ExtensionKind: string
     public function capability(): Capability
     {
         return match ($this) {
-            self::Plugin => Capability::ManagePlugins,
+            self::Plugin => Capability::InstallPlugins,
             self::Theme => Capability::ManageThemes,
         };
     }

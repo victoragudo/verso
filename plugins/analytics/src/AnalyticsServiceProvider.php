@@ -127,9 +127,12 @@ class AnalyticsServiceProvider extends PluginServiceProvider
         return ! $this->app->make(AnalyticsSettings::class)->ignores($user instanceof User ? $user : null);
     }
 
-    protected function capability(): Capability
+    // A core capability or a declared one, like the default "analytics.view".
+    protected function capability(): Capability|string
     {
-        return Capability::tryFrom((string) config('analytics.capability')) ?? Capability::ManageSettings;
+        $capability = (string) config('analytics.capability');
+
+        return Capability::tryFrom($capability) ?? ($capability !== '' ? $capability : Capability::ManageSettings);
     }
 
     // Limits of this plugin that admins can change in System settings.

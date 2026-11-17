@@ -12,7 +12,7 @@ return [
     'rate_limit' => (int) env('ANALYTICS_RATE_LIMIT', 120),
 
     // Capability needed to see the stats and change the analytics settings.
-    'capability' => env('ANALYTICS_CAPABILITY', 'manage_settings'),
+    'capability' => env('ANALYTICS_CAPABILITY', 'analytics.view'),
 
     // Longest page path that is recorded, in characters.
     'max_path_length' => (int) env('ANALYTICS_MAX_PATH_LENGTH', 255),

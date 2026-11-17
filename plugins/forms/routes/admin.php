@@ -14,7 +14,9 @@ Route::prefix('forms')->name('forms.')->group(function () {
         Route::get('{form}/edit', [FormController::class, 'edit'])->whereNumber('form')->name('edit');
         Route::put('{form}', [FormController::class, 'update'])->whereNumber('form')->name('update');
         Route::delete('{form}', [FormController::class, 'destroy'])->whereNumber('form')->name('destroy');
+    });
 
+    Route::middleware('can:'.config('forms.messages_capability'))->group(function () {
         Route::get('submissions', [SubmissionController::class, 'index'])->name('submissions.index');
         Route::get('submissions/export', [SubmissionController::class, 'export'])->name('submissions.export');
         Route::post('submissions/bulk', [SubmissionController::class, 'bulk'])->name('submissions.bulk');

@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Verso\Comments\Admin\PendingCommentsPanel;
 use App\Verso\Comments\Models\Comment;
+use App\Verso\Access\Permissions\EntryPermissions;
 use App\Verso\Content\Admin\RecentEntriesPanel;
 use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Content\Models\Entry;
@@ -14,7 +15,7 @@ it('lists the latest edited entries and skips the trash', function () {
     $newer = Entry::factory()->published()->create(['title' => 'A week of sourdough experiments', 'updated_at' => now()->subHour()]);
     Entry::factory()->trashed()->create(['title' => 'Old draft about fences']);
 
-    $items = (new RecentEntriesPanel(app(ContentTypeRegistry::class), 5))($admin);
+    $items = (new RecentEntriesPanel(app(ContentTypeRegistry::class), 5, app(EntryPermissions::class)))($admin);
 
     expect(array_column($items, 'title'))->toBe(['A week of sourdough experiments', 'Notes from the harbor market'])
         ->and($items[0])->toMatchArray([
@@ -31,7 +32,7 @@ it('shows authors only their own recent entries', function () {
     Entry::factory()->by($author)->create(['title' => 'My trip to Lisbon']);
     Entry::factory()->create(['title' => 'Someone else wrote this']);
 
-    $items = (new RecentEntriesPanel(app(ContentTypeRegistry::class), 5))($author);
+    $items = (new RecentEntriesPanel(app(ContentTypeRegistry::class), 5, app(EntryPermissions::class)))($author);
 
     expect(array_column($items, 'title'))->toBe(['My trip to Lisbon']);
 });
@@ -39,7 +40,7 @@ it('shows authors only their own recent entries', function () {
 it('respects the item limit', function () {
     Entry::factory()->count(4)->create();
 
-    $items = (new RecentEntriesPanel(app(ContentTypeRegistry::class), 2))(User::factory()->admin()->create());
+    $items = (new RecentEntriesPanel(app(ContentTypeRegistry::class), 2, app(EntryPermissions::class)))(User::factory()->admin()->create());
 
     expect($items)->toHaveCount(2);
 });

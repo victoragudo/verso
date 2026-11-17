@@ -16,7 +16,7 @@ class SitemapSettingsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can(Capability::ManageSettings->value) ?? false;
+        return $this->user()?->can(Capability::ManagePermalinks->value) ?? false;
     }
 
     /**

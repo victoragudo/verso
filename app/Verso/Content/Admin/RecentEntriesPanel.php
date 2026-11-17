@@ -3,17 +3,20 @@
 namespace App\Verso\Content\Admin;
 
 use App\Models\User;
+use App\Verso\Access\Enums\EntryAction;
+use App\Verso\Access\Permissions\EntryPermissions;
 use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Content\Enums\EntryStatus;
 use App\Verso\Content\Models\Entry;
-use App\Verso\Core\Enums\Capability;
+use Illuminate\Database\Eloquent\Builder;
 
-// The latest edited entries for the dashboard. Authors only see their own.
+// The latest edited entries for the dashboard. Without "edit others" for a type, only own entries of it.
 class RecentEntriesPanel
 {
     public function __construct(
         protected ContentTypeRegistry $types,
         protected int $limit,
+        protected EntryPermissions $permissions,
     ) {}
 
     /**
@@ -21,10 +24,13 @@ class RecentEntriesPanel
      */
     public function __invoke(User $user): array
     {
+        $types = array_values(array_filter($this->types->names(), fn (string $type): bool => $user->can('viewAny', [Entry::class, $type])));
+        $everyone = array_values(array_filter($types, fn (string $type): bool => $this->permissions->allows($user, EntryAction::EditOthers, $type)));
+
         $entries = Entry::query()
-            ->whereIn('type', $this->types->names())
+            ->whereIn('type', $types)
             ->where('status', '!=', EntryStatus::Trash)
-            ->when(! $user->hasCapability(Capability::EditAnyEntry), fn ($query) => $query->where('author_id', $user->id))
+            ->where(fn (Builder $query) => $query->where('author_id', $user->id)->orWhereIn('type', $everyone))
             ->latest('updated_at')
             ->latest('id')
             ->limit($this->limit)

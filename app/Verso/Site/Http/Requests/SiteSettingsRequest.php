@@ -13,7 +13,7 @@ class SiteSettingsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can(Capability::ManageSettings->value) ?? false;
+        return $this->user()?->can(Capability::ManageGeneralSettings->value) ?? false;
     }
 
     /**

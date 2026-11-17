@@ -40,7 +40,7 @@ class MenuController extends Controller
 
     public function index(Request $request): Response
     {
-        Gate::authorize(Capability::ManageThemes->value);
+        Gate::authorize(Capability::ManageMenus->value);
 
         $menus = Menu::query()->withCount('items')->orderBy('name')->get();
         $selected = $menus->firstWhere('id', $request->integer('menu')) ?? $menus->first();
@@ -69,7 +69,7 @@ class MenuController extends Controller
     // JSON search for the picker: published entries of a type or terms of a taxonomy whose title matches.
     public function search(Request $request): JsonResponse
     {
-        Gate::authorize(Capability::ManageThemes->value);
+        Gate::authorize(Capability::ManageMenus->value);
 
         $data = $request->validate([
             'kind' => ['required', Rule::in(['entry', 'term'])],
@@ -120,7 +120,7 @@ class MenuController extends Controller
 
     public function destroy(DeleteMenu $deleteMenu, Menu $menu): RedirectResponse
     {
-        Gate::authorize(Capability::ManageThemes->value);
+        Gate::authorize(Capability::ManageMenus->value);
 
         $deleteMenu->handle($menu);
 

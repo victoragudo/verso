@@ -10,6 +10,17 @@
         "edit_any_entry",
         "manage_settings"
     ],
+    "capabilities": [
+        {
+            "key": "newsletter.manage",
+            "label": "Manage the newsletter",
+            "description": "Write and send campaigns and manage subscribers and lists.",
+            "risk": "high",
+            "roles": [
+                "editor"
+            ]
+        }
+    ],
     "admin": {
         "group": "tools",
         "icon": "newsletter",

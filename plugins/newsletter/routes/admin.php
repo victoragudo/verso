@@ -7,7 +7,7 @@ use Verso\Plugins\Newsletter\Http\Controllers\Admin\SubscriberController;
 
 // Admin pages of the Newsletter plugin, under /admin/plugins/newsletter.
 Route::prefix('plugins/newsletter')->name('newsletter.')->group(function () {
-    Route::middleware('can:edit_any_entry')->group(function () {
+    Route::middleware('can:newsletter.manage')->group(function () {
         Route::get('subscribers', [SubscriberController::class, 'index'])->name('subscribers.index');
         Route::post('subscribers', [SubscriberController::class, 'store'])->name('subscribers.store');
         Route::get('subscribers/export', [SubscriberController::class, 'export'])->name('subscribers.export');

@@ -23,7 +23,7 @@ class EditorSettingsController extends Controller
 {
     public function edit(EditorAccess $access, EditorFeatureRegistry $features, ContentTypeRegistry $types, ThemeEditorLimits $theme): Response
     {
-        Gate::authorize(Capability::ManageSettings->value);
+        Gate::authorize(Capability::ManageEditorSettings->value);
 
         $saved = $access->savedBlocks();
 

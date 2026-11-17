@@ -44,7 +44,7 @@ class PermalinksSeoController extends Controller
 
     public function edit(SitemapBuilder $builder): Response
     {
-        Gate::authorize(Capability::ManageSettings->value);
+        Gate::authorize(Capability::ManagePermalinks->value);
 
         return Inertia::render('admin/site/permalinks', [
             'permalinks' => $this->permalinkValues(),

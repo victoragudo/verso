@@ -4,7 +4,9 @@
 return [
 
     // Capability needed to build forms and read submissions.
-    'capability' => env('FORMS_CAPABILITY', 'edit_any_entry'),
+    // Capability to build forms, and capability to read the messages (they hold personal data).
+    'capability' => env('FORMS_CAPABILITY', 'forms.manage'),
+    'messages_capability' => env('FORMS_MESSAGES_CAPABILITY', 'forms.messages'),
 
     // Rows shown on one admin page.
     'per_page' => (int) env('FORMS_PER_PAGE', 25),

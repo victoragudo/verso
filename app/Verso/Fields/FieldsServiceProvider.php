@@ -81,7 +81,7 @@ class FieldsServiceProvider extends ServiceProvider
             route: 'admin.fields.index',
             icon: 'fields',
             order: 40,
-            capability: Capability::ManageSettings,
+            capability: Capability::ManageFields,
             group: NavGroup::Settings,
             keywords: ['acf', 'meta', 'field groups', 'campos'],
         )));

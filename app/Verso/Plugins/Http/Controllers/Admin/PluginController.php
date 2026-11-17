@@ -35,7 +35,12 @@ class PluginController extends Controller
     {
         $user = $request->user();
         $canThemes = (bool) $user?->can(Capability::ManageThemes->value);
-        $tabs = array_values(array_filter(self::TABS, fn (string $tab): bool => $tab !== 'themes' || $canThemes));
+        $canInstall = (bool) $user?->can(Capability::InstallPlugins->value) || $canThemes;
+        $tabs = array_values(array_filter(self::TABS, fn (string $tab): bool => match ($tab) {
+            'themes' => $canThemes,
+            'add', 'browse' => $canInstall,
+            default => true,
+        }));
         $tab = in_array($request->query('tab'), $tabs, true) ? (string) $request->query('tab') : 'plugins';
         $risks = PluginVerification::latestRisks();
 
