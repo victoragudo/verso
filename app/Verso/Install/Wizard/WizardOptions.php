@@ -2,6 +2,7 @@
 
 namespace App\Verso\Install\Wizard;
 
+use App\Verso\I18n\Locales;
 use App\Verso\Install\Database\DatabaseConnectionTester;
 use App\Verso\Install\Services\ServiceTester;
 use App\Verso\Plugins\Plugin;
@@ -27,7 +28,13 @@ class WizardOptions
      */
     public function languages(): array
     {
-        return array_map(strval(...), (array) $this->config->get('verso.install.languages', []));
+        $languages = [];
+
+        foreach (app(Locales::class)->all() as $code => $locale) {
+            $languages[$code] = $locale->name;
+        }
+
+        return $languages;
     }
 
     /**

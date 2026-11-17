@@ -3,6 +3,8 @@
 namespace App\Verso\Install\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Verso\I18n\AdminLocale;
+use App\Verso\I18n\Locales;
 use App\Verso\Install\Database\ConnectionProblem;
 use App\Verso\Install\Database\DatabaseConnectionTester;
 use App\Verso\Install\Database\DatabaseCreator;
@@ -198,18 +200,16 @@ class WizardController extends Controller
             : null;
     }
 
-    // The language chosen in the first step, or the best match for the browser.
+    // The language picked last (language menu or first step), or the best match for the browser.
     protected function language(Request $request): string
     {
-        $chosen = $this->store->get(WizardStep::Welcome)['language'] ?? null;
-        $languages = array_keys($this->options->languages());
+        $locales = app(Locales::class);
+        $picked = $request->hasSession() ? $request->session()->get(AdminLocale::SESSION_KEY) : null;
+        $stored = $this->store->get(WizardStep::Welcome)['language'] ?? null;
 
-        if (is_string($chosen) && in_array($chosen, $languages, true)) {
-            return $chosen;
-        }
-
-        $preferred = $request->getPreferredLanguage($languages);
-
-        return $preferred !== null && in_array($preferred, $languages, true) ? $preferred : 'en';
+        return $locales->normalize(is_string($picked) ? $picked : null)
+            ?? $locales->normalize(is_string($stored) ? $stored : null)
+            ?? $locales->fromAcceptLanguage($request->header('Accept-Language'))
+            ?? $locales->fallback();
     }
 }

@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 class RedirectToInstaller
 {
     /** @var list<string> */
-    protected const OPEN_PATHS = ['install', 'install/*', 'up'];
+    protected const OPEN_PATHS = ['install', 'install/*', 'up', 'i18n/*', 'locale'];
 
     public function __construct(
         protected InstallState $state,

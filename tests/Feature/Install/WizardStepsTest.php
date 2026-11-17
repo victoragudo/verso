@@ -58,7 +58,7 @@ it('starts at the welcome step and picks the browser language', function () {
 
 it('validates the language', function () {
     $this->post('/install/welcome', ['language' => 'klingon'])->assertSessionHasErrors('language');
-    $this->post('/install/welcome', ['language' => 'pt'])->assertRedirect('/install/requirements');
+    $this->post('/install/welcome', ['language' => 'pt-BR'])->assertRedirect('/install/requirements');
 });
 
 it('does not let anyone skip steps', function () {
