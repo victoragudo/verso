@@ -13,4 +13,5 @@ export type { SlotRegistry } from './registry';
 export { Slot, SlotItemView } from './slot';
 export type * from './types';
 export { useSlotItems } from './use-slot-items';
+export { CommentsSwitchSlot, SeoSlot, registerCoreSlots } from './core';
 export { slotRowActions } from './row-actions';

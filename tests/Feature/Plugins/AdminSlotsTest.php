@@ -72,6 +72,13 @@ it('builds props for each request and hides items whose props are null', functio
         ->and(SharedSlots::item($edit, AdminSlot::EntryToolbar, 'preview-link')['props'])->toBe(['entryTitle' => 'Whale Watching in the Azores']);
 });
 
+it('shares the core SEO and comments items on the entry editor', function () {
+    $response = $this->actingAs(User::factory()->editor()->create())->get(route('admin.entries.create', 'page'));
+
+    expect(SharedSlots::item($response, AdminSlot::EntrySidebar, 'seo'))->toMatchArray(['component' => 'site.seo', 'order' => 50])
+        ->and(SharedSlots::item($response, AdminSlot::EntryPublish, 'comments'))->toMatchArray(['component' => 'comments.switch']);
+});
+
 it('shares nothing with guests', function () {
     $this->slots->add(new SlotItem(AdminSlot::DashboardWidgets, 'bookings', 'bookings.widget'));
 

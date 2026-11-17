@@ -96,4 +96,9 @@ describe('loadPluginModules', () => {
 
         expect(register).toHaveBeenCalledWith(slotRegistry);
     });
+
+    it('loads the real plugin modules found by Vite', () => {
+        expect(loadPluginModules()).toContain('ai-assistant');
+        expect(slotComponent('ai-assistant.panel')).not.toBeNull();
+    });
 });

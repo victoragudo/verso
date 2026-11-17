@@ -7,11 +7,12 @@ use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Plugins\PluginManager;
 use App\Verso\Plugins\PluginServiceProvider;
+use App\Verso\Plugins\Slots\AdminSlot;
+use App\Verso\Plugins\Slots\SlotItem;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Client\Factory as Http;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Verso\Plugins\AiAssistant\Contracts\AiProvider;
 use Verso\Plugins\AiAssistant\Providers\AnthropicProvider;
 use Verso\Plugins\AiAssistant\Support\BlockText;
@@ -97,7 +98,15 @@ class AiAssistantServiceProvider extends PluginServiceProvider
             group: NavGroup::Settings,
         ));
 
-        Inertia::share('aiAssistant', fn (): ?array => $this->editorProps(request()));
+        // The assistant card of the entry editor, right after the Publish card.
+        $this->addAdminSlot(new SlotItem(
+            slot: AdminSlot::EntrySidebar,
+            key: 'ai-assistant',
+            component: 'ai-assistant.panel',
+            capability: Capability::UseAi,
+            order: 10,
+            props: fn (Request $request): ?array => $this->editorProps($request),
+        ));
     }
 
     /**

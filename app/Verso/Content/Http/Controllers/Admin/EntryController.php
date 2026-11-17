@@ -4,7 +4,6 @@ namespace App\Verso\Content\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Verso\Comments\Support\CommentAvailability;
 use App\Verso\Content\Actions\CreateEntry;
 use App\Verso\Content\Actions\RestoreEntry;
 use App\Verso\Content\Actions\TrashEntry;
@@ -186,9 +185,6 @@ class EntryController extends Controller
             ),
             'pluginBlocks' => $this->pluginBlocks->toArray(),
             'pluginPanels' => app(EntryPanelRegistry::class)->toArray($contentType->name),
-            'commentsOpen' => $entry !== null
-                ? app(CommentAvailability::class)->entryAllows($entry)
-                : (bool) config('verso.comments.open_by_default'),
             'can' => [
                 'publish' => $canPublish,
                 'delete' => $entry !== null && $user->can('delete', $entry),
