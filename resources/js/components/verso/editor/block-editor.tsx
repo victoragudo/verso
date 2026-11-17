@@ -52,6 +52,7 @@ import {
     SeparatorBlockFields,
 } from './blocks/simple-blocks';
 import { TableBlockFields } from './blocks/table-block';
+import { InsertToolbar } from './insert-toolbar';
 import { MarkToolbar } from './mark-toolbar';
 import { SlashMenu } from './slash-menu';
 import {
@@ -139,11 +140,15 @@ export function BlockEditor({
                 className="rounded-lg border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-950"
                 data-test="block-editor"
             >
-                <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 rounded-t-lg border-b border-zinc-200 bg-white/95 px-2 py-1.5 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
+                <div className="sticky top-0 z-20 flex flex-wrap items-center gap-x-1 gap-y-1 rounded-t-lg border-b border-zinc-200 bg-white/95 px-2 py-1.5 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
                     <MarkToolbar editor={activeEditor} />
-                    <AddBlockMenu
+                    <div
+                        aria-hidden="true"
+                        className="mx-1 h-5 w-px bg-zinc-200 dark:bg-zinc-800"
+                    />
+                    <InsertToolbar
                         types={types}
-                        onAdd={(definition) =>
+                        onInsert={(definition) =>
                             onChange([...value, definition.create()])
                         }
                     />
@@ -160,7 +165,7 @@ export function BlockEditor({
     );
 }
 
-// A dropdown with every block type, used to append a block.
+// A dropdown with every block type, used to append a block inside a column.
 function AddBlockMenu({
     types,
     onAdd,
