@@ -93,3 +93,26 @@ What remains:
 
 - The demo seeder does not enable the Reading Time plugin. Enable it on the Plugins page to try plugin blocks.
 - The entry page does not show the featured image (the seeded posts also hold it as an image block, so it would show twice).
+
+## Next up (requested, not started)
+
+Start these after phase 3 is merged into main. They build on the extensions manager (zip checks, staging, backups and rollback).
+
+### Plugin verification before install
+
+A verification step between upload and the consent screen in the Plugins section:
+
+1. Static code scan: eval, exec, shell_exec, system, passthru, proc_open, obfuscation (base64_decode or gzinflate feeding eval), dynamic includes, file writes outside the plugin folder, raw SQL, outbound HTTP hosts.
+2. Declared permissions in verso.json compared with what the code really uses.
+3. Compatibility: Verso and PHP versions, Composer requirements, clashes of routes, slugs, tables and class names with installed plugins.
+4. Sandbox boot: load the plugin in a separate process with a temporary SQLite database, run its migrations and boot its provider.
+5. Report with a risk level (low, medium, high) and findings with file and line. High risk needs an explicit confirmation. Reports are stored and shown in the plugin detail page.
+
+### Verso core updates from the admin
+
+1. Current version from a single source (config/verso.php version, matching git tags).
+2. Update check against a configurable release feed (default: GitHub releases of victoragudo/verso), cached daily, with a dashboard notice and an Updates page showing the changelog.
+3. Release packages built by a GitHub Actions workflow on tag: zip with vendor and built assets, plus a sha256 file (and an optional signature).
+4. One click update: verify checksum, maintenance mode, backup of files and database (SQLite copy, mysqldump or pg_dump when available), replace core files while keeping .env, storage, plugins, themes and uploads, run migrations, clear caches, health check, automatic rollback on failure. Update log stored and shown.
+5. CLI equivalent: php artisan verso:update (with --check and --rollback).
+6. Settings: update channel (stable or beta), automatic security updates on or off.
