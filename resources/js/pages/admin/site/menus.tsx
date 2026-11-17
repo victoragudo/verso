@@ -429,7 +429,7 @@ function MenuBuilder({
                             type="button"
                             variant="ghost"
                             size="sm"
-                            className="mr-auto min-h-10 text-destructive md:min-h-8"
+                            className="mr-auto min-h-10 text-destructive-foreground md:min-h-8"
                             onClick={removeMenu}
                         >
                             <Trash2 />
@@ -767,7 +767,7 @@ function MenuItemRow({
                     <IconButton
                         label={`Remove ${name}`}
                         onClick={onRemove}
-                        className="text-destructive"
+                        className="text-destructive-foreground"
                     >
                         <Trash2 />
                     </IconButton>

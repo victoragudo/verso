@@ -268,7 +268,7 @@ export default function CampaignEdit({
                                     <Button
                                         type="button"
                                         variant="ghost"
-                                        className="text-destructive"
+                                        className="text-destructive-foreground"
                                         onClick={() => {
                                             if (
                                                 urls.destroy &&
