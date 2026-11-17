@@ -27,6 +27,7 @@ enum Capability: string
     {
         return match ($this) {
             self::UseAi => 'Use the AI assistant',
+            self::ManageShop => 'Manage the shop',
             default => ucfirst(str_replace('_', ' ', $this->value)),
         };
     }

@@ -13,6 +13,10 @@ it('gives the AI capability a readable label instead of its dotted value', funct
         ->and(Capability::UseAi->label())->toBe('Use the AI assistant');
 });
 
+it('gives the shop capability a readable label instead of its dotted value', function () {
+    expect(Capability::ManageShop->label())->toBe('Manage the shop');
+});
+
 it('lists a label for every capability, keyed by value', function () {
     $labels = Capability::labels();
 
