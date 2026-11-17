@@ -11,6 +11,8 @@ const defaultProps: PageProps = {
     auth: { user: null },
     sidebarOpen: true,
     versoNav: [],
+    can: {},
+    viewAs: null,
 };
 
 let pageProps: PageProps = { ...defaultProps };
