@@ -77,7 +77,7 @@ class PluginVerification extends Model
             'staging_token' => $token,
             'risk' => $report->risk,
             'score' => $report->score,
-            'findings' => array_map(fn (Finding $finding): array => $finding->toArray(), $report->findings),
+            'findings' => array_map(fn (Finding $finding): array => $finding->toStoredArray(), $report->findings),
             'details' => $report->details,
             'user_id' => $userId,
         ]);
@@ -150,21 +150,31 @@ class PluginVerification extends Model
     // The "block high risk" setting only covers plugins, because themes cannot run code outside their views.
     public function installProblem(?string $typedSlug, bool $blockHighRisk): ?string
     {
-        $noun = $this->kind === ExtensionKind::Theme ? 'theme' : 'plugin';
+        $isTheme = $this->kind === ExtensionKind::Theme;
 
         if ($this->blockingRules() !== []) {
-            return "This {$noun} cannot be installed: ".implode(', ', $this->blockingRules()).'. Fix the findings and upload it again.';
+            $rules = implode(', ', $this->blockingRules());
+
+            return $isTheme
+                ? __('This theme cannot be installed: :rules. Fix the findings and upload it again.', ['rules' => $rules])
+                : __('This plugin cannot be installed: :rules. Fix the findings and upload it again.', ['rules' => $rules]);
         }
 
         if (! $this->isHighRisk()) {
             return null;
         }
 
-        if ($blockHighRisk && $this->kind === ExtensionKind::Plugin) {
-            return 'This plugin is high risk, and this site blocks high risk plugins.';
+        if ($blockHighRisk && ! $isTheme) {
+            return __('This plugin is high risk, and this site blocks high risk plugins.');
         }
 
-        return trim((string) $typedSlug) === $this->slug ? null : "This {$noun} is high risk. Type \"{$this->slug}\" to confirm the install.";
+        if (trim((string) $typedSlug) === $this->slug) {
+            return null;
+        }
+
+        return $isTheme
+            ? __('This theme is high risk. Type ":slug" to confirm the install.', ['slug' => $this->slug])
+            : __('This plugin is high risk. Type ":slug" to confirm the install.', ['slug' => $this->slug]);
     }
 
     // Mark this report as the one of the installed version.
@@ -196,8 +206,11 @@ class PluginVerification extends Model
      */
     public function toReportArray(): array
     {
+        $report = $this->report();
+
         return [
-            ...$this->report()->toArray(),
+            ...$report->toArray(),
+            'findings' => array_map(fn (Finding $finding): array => $finding->toDisplayArray(), $report->findings),
             'id' => $this->id,
             'kind' => $this->kind->value,
             'blocking' => $this->blockingRules(),

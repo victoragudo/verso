@@ -22,13 +22,13 @@ class PackageExtractor
     public function extract(string $zipPath, Package $package, string $target): void
     {
         if (file_exists($target)) {
-            throw InvalidPackage::because('The folder to unpack into already exists.');
+            throw InvalidPackage::because(__('The folder to unpack into already exists.'));
         }
 
         $zip = new ZipArchive;
 
         if ($zip->open($zipPath, ZipArchive::RDONLY) !== true) {
-            throw InvalidPackage::because('The file is not a valid zip archive.');
+            throw InvalidPackage::because(__('The file is not a valid zip archive.'));
         }
 
         try {
@@ -56,7 +56,7 @@ class PackageExtractor
         $output = fopen($destination, 'xb');
 
         if ($input === false || $output === false) {
-            throw InvalidPackage::because("\"{$entryName}\" could not be unpacked.");
+            throw InvalidPackage::because(__('":name" could not be unpacked.', ['name' => $entryName]));
         }
 
         $written = 0;
@@ -66,13 +66,13 @@ class PackageExtractor
                 $chunk = fread($input, self::CHUNK_BYTES);
 
                 if ($chunk === false) {
-                    throw InvalidPackage::because("\"{$entryName}\" could not be read.");
+                    throw InvalidPackage::because(__('":name" could not be read.', ['name' => $entryName]));
                 }
 
                 $written += strlen($chunk);
 
                 if ($written > $budget) {
-                    throw InvalidPackage::because('The package unpacks to more than '.Number::fileSize($this->rules->maxUnpackedBytes).'.');
+                    throw InvalidPackage::because(__('The package unpacks to more than :size.', ['size' => Number::fileSize($this->rules->maxUnpackedBytes)]));
                 }
 
                 fwrite($output, $chunk);

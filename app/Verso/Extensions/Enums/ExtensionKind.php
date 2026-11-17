@@ -56,8 +56,8 @@ enum ExtensionKind: string
     public function label(): string
     {
         return match ($this) {
-            self::Plugin => 'Plugin',
-            self::Theme => 'Theme',
+            self::Plugin => __('Plugin'),
+            self::Theme => __('Theme'),
         };
     }
 }

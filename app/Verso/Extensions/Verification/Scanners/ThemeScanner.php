@@ -89,9 +89,9 @@ class ThemeScanner
             $line = $this->lineAt($code, (int) $offset);
 
             if (preg_match(self::USER_DATA_PATTERN, $expression) === 1) {
-                $result->add('theme.raw-user-output', Severity::High, 'Prints request or visitor data without escaping, which allows script injection. Use {{ }} instead.', $file, $line);
+                $result->add('theme.raw-user-output', Severity::High, message: 'Prints request or visitor data without escaping, which allows script injection. Use {{ }} instead.', file: $file, line: $line);
             } else {
-                $result->add('theme.raw-output', Severity::Info, 'Prints data without escaping with {!! !!}. Make sure it is HTML that Verso already made safe.', $file, $line);
+                $result->add('theme.raw-output', Severity::Info, message: 'Prints data without escaping with {!! !!}. Make sure it is HTML that Verso already made safe.', file: $file, line: $line);
             }
         }
     }
@@ -104,7 +104,7 @@ class ThemeScanner
     protected function checkTag(string $file, string $name, string $tag, int $line, ScanResult $result, array $declared): void
     {
         if (preg_match('/\s(on[a-z]+)\s*=\s*["\']/i', $tag, $handler) === 1) {
-            $result->add('theme.inline-handler', Severity::Medium, "The {$handler[1]} attribute runs inline JavaScript. Use a script file and addEventListener.", $file, $line);
+            $result->add('theme.inline-handler', Severity::Medium, message: 'The :attribute attribute runs inline JavaScript. Use a script file and addEventListener.', file: $file, line: $line, replace: ['attribute' => $handler[1]]);
         }
 
         match ($name) {
@@ -131,12 +131,12 @@ class ThemeScanner
         $host = $this->host($source);
 
         if ($host !== null && ! $this->isDeclared($host, $declared)) {
-            $result->add('theme.external-script', Severity::Medium, "Loads a script from {$host}, which is not declared in the \"network\" list of theme.json.", $file, $line);
+            $result->add('theme.external-script', Severity::Medium, message: 'Loads a script from :host, which is not declared in the "network" list of theme.json.', file: $file, line: $line, replace: ['host' => $host]);
             $result->nameHost($host, $file, $line);
         }
 
         if (preg_match('/\s(?:defer|async)\b|\stype\s*=\s*["\']module["\']/i', $tag) !== 1) {
-            $result->add('theme.render-blocking-script', Severity::Low, 'A script without defer or async stops the page from rendering until it loads.', $file, $line);
+            $result->add('theme.render-blocking-script', Severity::Low, message: 'A script without defer or async stops the page from rendering until it loads.', file: $file, line: $line);
         }
     }
 
@@ -163,7 +163,7 @@ class ThemeScanner
         $siteHost = strtolower((string) parse_url((string) config('app.url'), PHP_URL_HOST));
 
         if ($host !== null && $host !== $siteHost) {
-            $result->add('theme.external-form', Severity::Medium, "A form sends what visitors type to {$host}, another site.", $file, $line);
+            $result->add('theme.external-form', Severity::Medium, message: 'A form sends what visitors type to :host, another site.', file: $file, line: $line, replace: ['host' => $host]);
             $result->nameHost($host, $file, $line);
         }
     }
@@ -171,14 +171,14 @@ class ThemeScanner
     protected function checkImage(string $file, string $tag, int $line, ScanResult $result): void
     {
         if (preg_match('/[\s:]width\s*=/i', $tag) !== 1 || preg_match('/[\s:]height\s*=/i', $tag) !== 1) {
-            $result->add('theme.image-size', Severity::Low, 'An image without width and height makes the page jump while it loads.', $file, $line);
+            $result->add('theme.image-size', Severity::Low, message: 'An image without width and height makes the page jump while it loads.', file: $file, line: $line);
         }
     }
 
     protected function checkHtml(string $file, string $tag, int $line, ScanResult $result): void
     {
         if (preg_match('/\slang\s*=/i', $tag) !== 1) {
-            $result->add('theme.no-lang', Severity::Medium, 'The html tag has no lang attribute, so screen readers may read the page in the wrong language.', $file, $line);
+            $result->add('theme.no-lang', Severity::Medium, message: 'The html tag has no lang attribute, so screen readers may read the page in the wrong language.', file: $file, line: $line);
         }
     }
 
@@ -215,14 +215,14 @@ class ThemeScanner
     protected function checkOutsideStyle(string $file, string $host, int $line, ScanResult $result, array $declared): void
     {
         if ($this->isDeclared($host, $this->fontHosts)) {
-            $result->add('theme.remote-font', Severity::Medium, "Loads fonts from {$host}, which shares the address of every visitor with that service. Ship the font files in the theme.", $file, $line);
+            $result->add('theme.remote-font', Severity::Medium, message: 'Loads fonts from :host, which shares the address of every visitor with that service. Ship the font files in the theme.', file: $file, line: $line, replace: ['host' => $host]);
             $result->nameHost($host, $file, $line);
 
             return;
         }
 
         if (! $this->isDeclared($host, $declared)) {
-            $result->add('theme.external-style', Severity::Medium, "Loads styles or files from {$host}, which is not declared in the \"network\" list of theme.json.", $file, $line);
+            $result->add('theme.external-style', Severity::Medium, message: 'Loads styles or files from :host, which is not declared in the "network" list of theme.json.', file: $file, line: $line, replace: ['host' => $host]);
             $result->nameHost($host, $file, $line);
         }
     }

@@ -22,7 +22,9 @@ class StageRegistryPackage
     public function handle(ExtensionKind $kind, string $slug): StagedPackage
     {
         $entry = $this->registry->find($kind, $slug)
-            ?? throw ExtensionInstallFailed::because("The {$kind->value} \"{$slug}\" is not in the registry.");
+            ?? throw ExtensionInstallFailed::because($kind === ExtensionKind::Plugin
+                ? __('The plugin ":slug" is not in the registry.', ['slug' => $slug])
+                : __('The theme ":slug" is not in the registry.', ['slug' => $slug]));
 
         $download = rtrim((string) config('verso.extensions.storage_path'), '/\\').DIRECTORY_SEPARATOR.'tmp'.DIRECTORY_SEPARATOR.Str::uuid().'.zip';
 
@@ -36,7 +38,7 @@ class StageRegistryPackage
         if ($staged->package->slug !== $entry->slug || $staged->package->version !== $entry->version) {
             $this->installer->discard($staged->token);
 
-            throw ExtensionInstallFailed::because("The downloaded package is {$staged->package->slug} {$staged->package->version}, but the registry lists {$entry->slug} {$entry->version}.");
+            throw ExtensionInstallFailed::because(__('The downloaded package is :package, but the registry lists :listed.', ['package' => $staged->package->slug.' '.$staged->package->version, 'listed' => $entry->slug.' '.$entry->version]));
         }
 
         return $staged;

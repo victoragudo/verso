@@ -85,17 +85,17 @@ class RegistryClient
         try {
             $response = Http::timeout($this->timeout)->get($entry->downloadUrl)->throw();
         } catch (ConnectionException|RequestException $exception) {
-            throw ExtensionInstallFailed::because("{$entry->name} could not be downloaded ({$exception->getMessage()}).");
+            throw ExtensionInstallFailed::because(__(':name could not be downloaded (:error).', ['name' => $entry->name, 'error' => $exception->getMessage()]));
         }
 
         $body = $response->body();
 
         if (strlen($body) > $this->maxDownloadBytes) {
-            throw ExtensionInstallFailed::because("{$entry->name} is bigger than ".Number::fileSize($this->maxDownloadBytes).'.');
+            throw ExtensionInstallFailed::because(__(':name is bigger than :size.', ['name' => $entry->name, 'size' => Number::fileSize($this->maxDownloadBytes)]));
         }
 
         if (! hash_equals($entry->sha256, hash('sha256', $body))) {
-            throw ExtensionInstallFailed::because("The download of {$entry->name} does not match its sha256 sum, so it was not installed.");
+            throw ExtensionInstallFailed::because(__('The download of :name does not match its sha256 sum, so it was not installed.', ['name' => $entry->name]));
         }
 
         $this->files->ensureDirectoryExists(dirname($destination), 0755, true);
@@ -110,7 +110,7 @@ class RegistryClient
         try {
             $data = Http::timeout($this->timeout)->acceptJson()->get($this->url)->throw()->json();
         } catch (ConnectionException|RequestException $exception) {
-            throw ExtensionInstallFailed::because("The registry could not be reached ({$exception->getMessage()}).");
+            throw ExtensionInstallFailed::because(__('The registry could not be reached (:error).', ['error' => $exception->getMessage()]));
         }
 
         return is_array($data) ? $data : [];

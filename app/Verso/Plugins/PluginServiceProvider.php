@@ -100,7 +100,7 @@ abstract class PluginServiceProvider extends ServiceProvider
     // Adds a React component to an admin screen. The plugin registers the component in resources/js/index.tsx.
     protected function addAdminSlot(SlotItem $item): void
     {
-        $this->app->make(AdminSlotRegistry::class)->add($item);
+        $this->app->make(AdminSlotRegistry::class)->add($item->withPlugin($this->slug()));
     }
 
     /**

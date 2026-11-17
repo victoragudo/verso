@@ -2,6 +2,8 @@
 
 namespace App\Verso\Plugins;
 
+use App\Verso\I18n\Translate;
+
 // A plugin found on disk, with its manifest (when valid) and its state.
 final readonly class Plugin
 {
@@ -41,11 +43,14 @@ final readonly class Plugin
     public function problems(): array
     {
         if (! $this->isValid()) {
-            return $this->errors;
+            return array_map(fn (string $error): string => Translate::text($error), $this->errors);
         }
 
         if (! $this->compatible && $this->manifest !== null) {
-            return ['It needs Verso '.$this->manifest->requires.', but this site runs Verso '.config('verso.version').'.'];
+            return [__('It needs Verso :requires, but this site runs Verso :version.', [
+                'requires' => $this->manifest->requires,
+                'version' => (string) config('verso.version'),
+            ])];
         }
 
         return [];

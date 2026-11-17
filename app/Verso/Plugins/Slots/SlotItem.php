@@ -22,7 +22,13 @@ final readonly class SlotItem
         public Capability|string|Closure|null $capability = null,
         public int $order = 100,
         public array|Closure $props = [],
+        public ?string $plugin = null,
     ) {}
+
+    public function withPlugin(string $plugin): self
+    {
+        return new self($this->slot, $this->key, $this->component, $this->label, $this->capability, $this->order, $this->props, $plugin);
+    }
 
     public function visibleTo(?User $user): bool
     {

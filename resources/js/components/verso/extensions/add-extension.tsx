@@ -13,6 +13,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { EmptyState, SectionCard, StatusBadge } from '@/components/verso/ui';
+import { formatBytes, msg, t } from '@/lib/i18n';
 import { registry, settings, upload } from '@/routes/admin/extensions';
 import type {
     ExtensionKind,
@@ -34,8 +35,8 @@ type UploadForm = {
 
 // Labels for each kind of package.
 const KIND_LABELS: Record<ExtensionKind, string> = {
-    plugin: 'Plugin',
-    theme: 'Theme',
+    plugin: msg('Plugin'),
+    theme: msg('Theme'),
 };
 
 // Explains the plugin checks and holds the switch that blocks high risk plugins.
@@ -55,11 +56,15 @@ export function VerificationCard({
         <SectionCard
             className="mt-4"
             icon="shield"
-            title="Plugin checks"
+            title={t('Plugin checks')}
             description={
                 options.sandbox
-                    ? 'Every plugin is scanned and booted in a sandbox before the consent screen.'
-                    : 'Every plugin is scanned before the consent screen. The sandbox boot is turned off.'
+                    ? t(
+                          'Every plugin is scanned and booted in a sandbox before the consent screen.',
+                      )
+                    : t(
+                          'Every plugin is scanned before the consent screen. The sandbox boot is turned off.',
+                      )
             }
         >
             <div className="flex items-start gap-3">
@@ -72,14 +77,16 @@ export function VerificationCard({
                 />
                 <div className="grid gap-1">
                     <Label htmlFor="block-high-risk">
-                        Block high risk plugins
+                        {t('Block high risk plugins')}
                     </Label>
                     <p className="text-sm text-muted-foreground">
                         {options.blockHighRisk
-                            ? 'High risk plugins cannot be installed.'
-                            : 'High risk plugins can be installed after you type their slug to confirm.'}
+                            ? t('High risk plugins cannot be installed.')
+                            : t(
+                                  'High risk plugins can be installed after you type their slug to confirm.',
+                              )}
                         {!options.canChange &&
-                            ' Only people who manage settings can change this.'}
+                            ` ${t('Only people who manage settings can change this.')}`}
                     </p>
                 </div>
             </div>
@@ -107,8 +114,11 @@ export function UploadCard({
         <form onSubmit={submit}>
             <SectionCard
                 icon="importer"
-                title="Upload a zip file"
-                description={`The zip must hold a verso.json (plugin) or theme.json (theme) file. Up to ${Math.round(maxUploadKb / 1024)} MB.`}
+                title={t('Upload a zip file')}
+                description={t(
+                    'The zip must hold a verso.json (plugin) or theme.json (theme) file. Up to {size}.',
+                    { size: formatBytes(maxUploadKb * 1024) },
+                )}
                 contentClassName="grid gap-4 md:grid-cols-2"
                 footer={
                     <Button
@@ -116,12 +126,12 @@ export function UploadCard({
                         disabled={processing || data.package === null}
                         className="min-h-10 md:min-h-9"
                     >
-                        Check package
+                        {t('Check package')}
                     </Button>
                 }
             >
                 <div className="grid gap-2">
-                    <Label htmlFor="kind">Type</Label>
+                    <Label htmlFor="kind">{t('Type')}</Label>
                     <Select
                         value={data.kind}
                         onValueChange={(value) =>
@@ -134,7 +144,7 @@ export function UploadCard({
                         <SelectContent>
                             {kinds.map((kind) => (
                                 <SelectItem key={kind} value={kind}>
-                                    {KIND_LABELS[kind]}
+                                    {t(KIND_LABELS[kind])}
                                 </SelectItem>
                             ))}
                         </SelectContent>
@@ -142,7 +152,7 @@ export function UploadCard({
                     <InputError message={errors.kind} />
                 </div>
                 <div className="grid gap-2">
-                    <Label htmlFor="package">Zip file</Label>
+                    <Label htmlFor="package">{t('Zip file')}</Label>
                     <Input
                         id="package"
                         type="file"
@@ -152,7 +162,7 @@ export function UploadCard({
                         }
                     />
                     {errors.package && (
-                        <ul className="list-disc rounded-md bg-danger-soft py-2 pe-3 ps-7 text-sm text-danger-text">
+                        <ul className="list-disc rounded-md bg-danger-soft py-2 ps-7 pe-3 text-sm text-danger-text">
                             {errors.package.split('\n').map((problem) => (
                                 <li key={problem}>{problem}</li>
                             ))}
@@ -171,8 +181,11 @@ export function BrowseList({ listing }: { listing: RegistryListing | null }) {
             <SectionCard>
                 <EmptyState
                     icon="extensions"
-                    title="No registry is set up."
-                    description="Set VERSO_REGISTRY_URL in your .env file to browse plugins and themes."
+                    title={t('No registry is set up.')}
+                    description={t(
+                        'Set {variable} in your .env file to browse plugins and themes.',
+                        { variable: 'VERSO_REGISTRY_URL' },
+                    )}
                 />
             </SectionCard>
         );
@@ -183,7 +196,7 @@ export function BrowseList({ listing }: { listing: RegistryListing | null }) {
             <SectionCard>
                 <EmptyState
                     icon="extensions"
-                    title="The registry could not be loaded."
+                    title={t('The registry could not be loaded.')}
                     description={listing.error}
                 />
             </SectionCard>
@@ -195,7 +208,7 @@ export function BrowseList({ listing }: { listing: RegistryListing | null }) {
             <SectionCard>
                 <EmptyState
                     icon="extensions"
-                    title="The registry has no packages yet."
+                    title={t('The registry has no packages yet.')}
                 />
             </SectionCard>
         );
@@ -217,7 +230,7 @@ export function BrowseList({ listing }: { listing: RegistryListing | null }) {
 function RegistryCard({ entry }: { entry: RegistryExtension }) {
     const isInstalled = entry.installedVersion !== null;
     const isCurrent = entry.installedVersion === entry.version;
-    const label = isInstalled ? 'Update' : 'Install';
+    const label = isInstalled ? t('Update') : t('Install');
 
     const stage = () =>
         router.post(registry.url({ kind: entry.kind, slug: entry.slug }));
@@ -234,20 +247,22 @@ function RegistryCard({ entry }: { entry: RegistryExtension }) {
                     </span>
                 </span>
             }
-            description={entry.description || 'No description.'}
+            description={entry.description || t('No description.')}
             actions={
                 <StatusBadge
                     tone={entry.kind === 'plugin' ? 'info' : 'neutral'}
                 >
-                    {KIND_LABELS[entry.kind]}
+                    {t(KIND_LABELS[entry.kind])}
                 </StatusBadge>
             }
             footer={
                 <>
                     <span className="me-auto min-w-0 truncate text-xs text-muted-foreground tabular-nums">
                         {isInstalled
-                            ? `Installed: v${entry.installedVersion}`
-                            : 'Not installed'}
+                            ? t('Installed: v{version}', {
+                                  version: entry.installedVersion,
+                              })
+                            : t('Not installed')}
                     </span>
                     {!isCurrent && (
                         <Button

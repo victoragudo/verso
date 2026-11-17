@@ -233,11 +233,11 @@ class PluginManager
         $class = (string) $plugin->manifest?->provider;
 
         if (! class_exists($class)) {
-            throw PluginCannotBeEnabled::because($plugin->slug, ["The provider class {$class} was not found."]);
+            throw PluginCannotBeEnabled::because($plugin->slug, [__('The provider class :class was not found.', ['class' => $class])]);
         }
 
         if (! is_subclass_of($class, PluginServiceProvider::class)) {
-            throw PluginCannotBeEnabled::because($plugin->slug, ["The provider class {$class} must extend ".PluginServiceProvider::class.'.']);
+            throw PluginCannotBeEnabled::because($plugin->slug, [__('The provider class :class must extend :parent.', ['class' => $class, 'parent' => PluginServiceProvider::class])]);
         }
 
         return $class;

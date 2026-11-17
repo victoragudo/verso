@@ -82,7 +82,7 @@ class PhpScanner
         $tokens = new PhpTokens($code, $lineOffset);
 
         if ($tokens->parseError !== null) {
-            $result->add('php.syntax-error', Severity::High, 'The file has a PHP syntax error ('.$tokens->parseError.').', $file, $tokens->parseErrorLine);
+            $result->add('php.syntax-error', Severity::High, message: 'The file has a PHP syntax error (:error).', file: $file, line: $tokens->parseErrorLine, replace: ['error' => (string) $tokens->parseError]);
         }
 
         $urls = [];
@@ -98,7 +98,7 @@ class PhpScanner
 
             if ($tokens->is($i, '`')) {
                 if (! $insideBackticks) {
-                    $result->add('php.shell', Severity::High, 'Backticks run a shell command.', $file, $line);
+                    $result->add('php.shell', Severity::High, message: 'Backticks run a shell command.', file: $file, line: $line);
                 }
 
                 $insideBackticks = ! $insideBackticks;
@@ -116,7 +116,7 @@ class PhpScanner
                 $tokens->isName($i) && $tokens->is($i + 1, '(') => $this->checkFunctionCall($tokens, $i, $file, $result),
                 $tokens->isName($i) && $tokens->id($i + 1) === T_DOUBLE_COLON && $tokens->id($i + 2) === T_STRING && $tokens->is($i + 3, '(') => $this->checkStaticCall($tokens, $i, $file, $result),
                 $id === T_OBJECT_OPERATOR || $id === T_NULLSAFE_OBJECT_OPERATOR => $this->checkMethodCall($tokens, $i, $file, $result),
-                $tokens->is($i, '$') && ($tokens->id($i + 1) === T_VARIABLE || $tokens->is($i + 1, '{')) => $result->add('php.dynamic-variable', Severity::Low, 'A variable variable hides which variable is used.', $file, $line),
+                $tokens->is($i, '$') && ($tokens->id($i + 1) === T_VARIABLE || $tokens->is($i + 1, '{')) => $result->add('php.dynamic-variable', Severity::Low, message: 'A variable variable hides which variable is used.', file: $file, line: $line),
                 default => null,
             };
         }
@@ -184,10 +184,10 @@ class PhpScanner
     protected function checkEval(PhpTokens $tokens, int $index, string $file, ScanResult $result): void
     {
         $line = $tokens->line($index);
-        $result->add('php.eval', Severity::High, 'eval() runs PHP code built at runtime.', $file, $line);
+        $result->add('php.eval', Severity::High, message: 'eval() runs PHP code built at runtime.', file: $file, line: $line);
 
         if ($tokens->is($index + 1, '(') && $this->rangeCallsAny($tokens, $index + 1, $tokens->closing($index + 1), self::DECODE_FUNCTIONS)) {
-            $result->add('php.obfuscated-code', Severity::High, 'eval() runs code that is decoded first, a common way to hide malware.', $file, $line);
+            $result->add('php.obfuscated-code', Severity::High, message: 'eval() runs code that is decoded first, a common way to hide malware.', file: $file, line: $line);
         }
     }
 
@@ -198,7 +198,7 @@ class PhpScanner
         $end = $this->expressionEnd($tokens, $index + 1);
 
         if ($this->rangeCallsAny($tokens, $index + 1, $end, self::DECODE_FUNCTIONS)) {
-            $result->add('php.obfuscated-code', Severity::High, 'A file is included from a decoded path or decoded data.', $file, $line);
+            $result->add('php.obfuscated-code', Severity::High, message: 'A file is included from a decoded path or decoded data.', file: $file, line: $line);
 
             return;
         }
@@ -210,7 +210,7 @@ class PhpScanner
                 || ($id === T_STRING && in_array(strtolower($tokens->text($i)), self::INCLUDE_PATH_FUNCTIONS, true));
 
             if (! $allowed) {
-                $result->add('php.dynamic-include', Severity::Medium, 'A file is included from a path built at runtime.', $file, $line);
+                $result->add('php.dynamic-include', Severity::Medium, message: 'A file is included from a path built at runtime.', file: $file, line: $line);
 
                 return;
             }
@@ -227,7 +227,7 @@ class PhpScanner
         $name = $tokens->text($index);
 
         if (in_array($name, self::SUPERGLOBALS, true)) {
-            $result->add('php.superglobal', Severity::Low, "Reads {$name} directly instead of the Laravel request.", $file, $tokens->line($index));
+            $result->add('php.superglobal', Severity::Low, message: 'Reads :name directly instead of the Laravel request.', file: $file, line: $tokens->line($index), replace: ['name' => $name]);
 
             return;
         }
@@ -235,7 +235,7 @@ class PhpScanner
         $previous = $tokens->id($index - 1);
 
         if ($tokens->is($index + 1, '(') && ! isset($callables[$name]) && ! in_array($previous, [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON, T_NEW, T_FUNCTION, T_FN], true)) {
-            $result->add('php.dynamic-function', Severity::Low, "Calls a function whose name is stored in {$name}.", $file, $tokens->line($index));
+            $result->add('php.dynamic-function', Severity::Low, message: 'Calls a function whose name is stored in :name.', file: $file, line: $tokens->line($index), replace: ['name' => $name]);
         }
     }
 
@@ -251,7 +251,7 @@ class PhpScanner
         $compact = preg_replace('/[\r\n]+/', '', $text) ?? $text;
 
         if (strlen($compact) >= $this->encodedStringLength && preg_match('~^(?:[A-Za-z0-9+/]+={0,2}|[A-Fa-f0-9]+)$~', $compact) === 1) {
-            $result->add('php.encoded-string', Severity::Medium, 'A very long encoded string ('.strlen($compact).' characters) may hide code.', $file, $line);
+            $result->add('php.encoded-string', Severity::Medium, message: 'A very long encoded string (:length characters) may hide code.', file: $file, line: $line, replace: ['length' => strlen($compact)]);
         }
 
         if (preg_match(self::URL_PATTERN, trim($text), $match) === 1) {
@@ -278,11 +278,11 @@ class PhpScanner
         $line = $tokens->line($index);
 
         if (in_array($class, self::PROCESS_CLASSES, true)) {
-            $result->add('php.shell', Severity::High, 'Starts a shell process with '.class_basename($class).'.', $file, $line);
+            $result->add('php.shell', Severity::High, message: 'Starts a shell process with :class.', file: $file, line: $line, replace: ['class' => class_basename($class)]);
         }
 
         if (in_array($class, self::NETWORK_CLASSES, true)) {
-            $this->network($result, 'Opens HTTP connections with '.class_basename($class).'.', $file, $line);
+            $this->network($result, message: 'Opens HTTP connections with :class.', file: $file, line: $line, replace: ['class' => class_basename($class)]);
         }
 
         $capability = $this->capabilities->forClass($class);
@@ -316,30 +316,31 @@ class PhpScanner
         $open = $index + 1;
         $isCall = $tokens->is($open, '(');
         $arguments = $isCall ? $tokens->arguments($open) : [];
-        $hidden = $asString ? ' through a string name' : '';
 
         match (true) {
-            in_array($function, self::SHELL_FUNCTIONS, true) => $result->add('php.shell', Severity::High, "{$function}() runs a shell command{$hidden}.", $file, $line),
-            $function === 'dl' => $result->add('php.dl', Severity::High, 'dl() loads a PHP extension at runtime.', $file, $line),
-            $function === 'create_function' => $result->add('php.create-function', Severity::High, 'create_function() runs PHP code built from a string.', $file, $line),
-            $function === 'eval' => $result->add('php.eval', Severity::High, "eval() is called{$hidden}.", $file, $line),
+            in_array($function, self::SHELL_FUNCTIONS, true) && $asString => $result->add('php.shell', Severity::High, message: ':function() runs a shell command through a string name.', file: $file, line: $line, replace: ['function' => $function]),
+            in_array($function, self::SHELL_FUNCTIONS, true) => $result->add('php.shell', Severity::High, message: ':function() runs a shell command.', file: $file, line: $line, replace: ['function' => $function]),
+            $function === 'dl' => $result->add('php.dl', Severity::High, message: 'dl() loads a PHP extension at runtime.', file: $file, line: $line),
+            $function === 'create_function' => $result->add('php.create-function', Severity::High, message: 'create_function() runs PHP code built from a string.', file: $file, line: $line),
+            $function === 'eval' && $asString => $result->add('php.eval', Severity::High, message: 'eval() is called through a string name.', file: $file, line: $line),
+            $function === 'eval' => $result->add('php.eval', Severity::High, message: 'eval() is called.', file: $file, line: $line),
             $function === 'assert' => $this->checkAssert($tokens, $arguments, $file, $line, $result),
             $function === 'preg_replace' || $function === 'preg_filter' => $this->checkPregReplace($tokens, $arguments, $file, $line, $result),
-            in_array($function, self::RAW_SQL_FUNCTIONS, true) => $result->add('php.raw-sql', Severity::Medium, "{$function}() runs SQL text directly.", $file, $line),
-            in_array($function, self::ENVIRONMENT_FUNCTIONS, true) => $result->add('php.environment', Severity::Medium, "{$function}() changes PHP settings or the environment.", $file, $line),
-            in_array($function, self::NETWORK_FUNCTIONS, true) => $this->network($result, "{$function}() opens a network connection.", $file, $line),
+            in_array($function, self::RAW_SQL_FUNCTIONS, true) => $result->add('php.raw-sql', Severity::Medium, message: ':function() runs SQL text directly.', file: $file, line: $line, replace: ['function' => $function]),
+            in_array($function, self::ENVIRONMENT_FUNCTIONS, true) => $result->add('php.environment', Severity::Medium, message: ':function() changes PHP settings or the environment.', file: $file, line: $line, replace: ['function' => $function]),
+            in_array($function, self::NETWORK_FUNCTIONS, true) => $this->network($result, message: ':function() opens a network connection.', file: $file, line: $line, replace: ['function' => $function]),
             in_array($function, self::CALLER_FUNCTIONS, true) => $this->checkCaller($tokens, $arguments, $file, $line, $result),
             default => null,
         };
 
         if ($isCall && in_array($function, self::DECODE_FUNCTIONS, true) && $this->rangeCallsAny($tokens, $open, $tokens->closing($open), self::DECODE_FUNCTIONS, $open + 1)) {
-            $result->add('php.obfuscated-code', Severity::Medium, "{$function}() decodes data that is itself decoded, a common way to hide code.", $file, $line);
+            $result->add('php.obfuscated-code', Severity::Medium, message: ':function() decodes data that is itself decoded, a common way to hide code.', file: $file, line: $line, replace: ['function' => $function]);
         }
 
         $urlRead = in_array($function, self::URL_READ_FUNCTIONS, true) ? $this->literalUrl($tokens, $arguments[0] ?? null) : null;
 
         if ($urlRead !== null) {
-            $this->network($result, "{$function}() reads a URL on {$urlRead}.", $file, $line);
+            $this->network($result, message: ':function() reads a URL on :host.', file: $file, line: $line, replace: ['function' => $function, 'host' => $urlRead]);
             $result->nameHost($urlRead, $file, $line);
 
             return;
@@ -360,13 +361,13 @@ class PhpScanner
         $facade = fn (string $name): bool => $short === $name && in_array($class, [$name, 'Illuminate\\Support\\Facades\\'.$name], true);
 
         if ($facade('DB') && in_array($method, self::UNPREPARED_METHODS, true)) {
-            $result->add('php.raw-sql', Severity::Medium, "DB::{$tokens->text($index + 2)}() runs SQL text without bindings.", $file, $line);
+            $result->add('php.raw-sql', Severity::Medium, message: 'DB:::method() runs SQL text without bindings.', file: $file, line: $line, replace: ['method' => $tokens->text($index + 2)]);
         } elseif ($facade('DB') && $method === 'raw') {
-            $result->add('php.raw-sql-fragment', Severity::Low, 'DB::raw() puts SQL text into a query.', $file, $line);
+            $result->add('php.raw-sql-fragment', Severity::Low, message: 'DB::raw() puts SQL text into a query.', file: $file, line: $line);
         } elseif ($facade('Http')) {
-            $this->network($result, "Http::{$tokens->text($index + 2)}() sends an HTTP request.", $file, $line);
+            $this->network($result, message: 'Http:::method() sends an HTTP request.', file: $file, line: $line, replace: ['method' => $tokens->text($index + 2)]);
         } elseif ($facade('Process')) {
-            $result->add('php.shell', Severity::High, 'The Process facade runs shell commands.', $file, $line);
+            $result->add('php.shell', Severity::High, message: 'The Process facade runs shell commands.', file: $file, line: $line);
         } elseif ($facade('File') && isset(self::FILE_FACADE_WRITES[$method])) {
             $this->checkWriteTarget($tokens, $arguments[self::FILE_FACADE_WRITES[$method]] ?? null, "File::{$tokens->text($index + 2)}()", $file, $line, $result);
         } elseif ($facade('Storage') && ($method === 'disk' || in_array($method, self::STORAGE_WRITES, true))) {
@@ -399,9 +400,9 @@ class PhpScanner
         $line = $tokens->line($index);
 
         if (in_array($method, self::RAW_SQL_METHODS, true)) {
-            $result->add('php.raw-sql-fragment', Severity::Low, $tokens->text($index + 1).'() puts SQL text into a query.', $file, $line);
+            $result->add('php.raw-sql-fragment', Severity::Low, message: ':method() puts SQL text into a query.', file: $file, line: $line, replace: ['method' => $tokens->text($index + 1)]);
         } elseif (in_array($method, self::UNPREPARED_METHODS, true)) {
-            $result->add('php.raw-sql', Severity::Medium, $tokens->text($index + 1).'() runs SQL text without bindings.', $file, $line);
+            $result->add('php.raw-sql', Severity::Medium, message: ':method() runs SQL text without bindings.', file: $file, line: $line, replace: ['method' => $tokens->text($index + 1)]);
         } elseif ($method === 'set' && in_array(CapabilityMap::SETTINGS_CLASS, $tokens->imports, true)) {
             $result->useCapability('manage_settings', $file, $line);
         } elseif ($method === 'mergeconfigfrom') {
@@ -424,7 +425,7 @@ class PhpScanner
         $first = $arguments[0] ?? null;
 
         if ($first !== null && in_array($tokens->id($first[0]), [T_CONSTANT_ENCAPSED_STRING, T_START_HEREDOC], true) || ($first !== null && $tokens->is($first[0], '"'))) {
-            $result->add('php.assert-string', Severity::High, 'assert() is given a string, which older PHP runs as code.', $file, $line);
+            $result->add('php.assert-string', Severity::High, message: 'assert() is given a string, which older PHP runs as code.', file: $file, line: $line);
         }
     }
 
@@ -446,7 +447,7 @@ class PhpScanner
         $end = strrpos($pattern, $closing);
 
         if ($end !== false && $end > 0 && str_contains(substr($pattern, $end + 1), 'e')) {
-            $result->add('php.preg-replace-eval', Severity::High, 'preg_replace() with the /e modifier runs the replacement as code.', $file, $line);
+            $result->add('php.preg-replace-eval', Severity::High, message: 'preg_replace() with the /e modifier runs the replacement as code.', file: $file, line: $line);
         }
     }
 
@@ -472,7 +473,7 @@ class PhpScanner
         }
 
         if ($first[0] === $first[1] && $tokens->id($first[0]) === T_VARIABLE) {
-            $result->add('php.dynamic-function', Severity::Low, 'Calls a function whose name is stored in '.$tokens->text($first[0]).'.', $file, $line);
+            $result->add('php.dynamic-function', Severity::Low, message: 'Calls a function whose name is stored in :name.', file: $file, line: $line, replace: ['name' => $tokens->text($first[0])]);
         }
     }
 
@@ -496,13 +497,13 @@ class PhpScanner
         }
 
         if ($first === T_STRING && in_array($firstName, self::APP_PATH_FUNCTIONS, true)) {
-            $result->add('php.file-write', Severity::High, "{$call} writes inside the application with {$firstName}(), outside the plugin folder.", $file, $line);
+            $result->add('php.file-write', Severity::High, message: ':call writes inside the application with :function(), outside the plugin folder.', file: $file, line: $line, replace: ['call' => $call, 'function' => $firstName]);
 
             return;
         }
 
         if ($literal !== null && (str_starts_with($literal, '/') || preg_match('~^[A-Za-z]:[\\\\/]~', $literal) === 1 || str_contains($literal, '..'))) {
-            $result->add('php.file-write', Severity::High, "{$call} writes to \"{$literal}\", outside the plugin folder.", $file, $line);
+            $result->add('php.file-write', Severity::High, message: ':call writes to ":path", outside the plugin folder.', file: $file, line: $line, replace: ['call' => $call, 'path' => $literal]);
 
             return;
         }
@@ -511,13 +512,16 @@ class PhpScanner
             return;
         }
 
-        $result->add('php.file-write', Severity::Medium, "{$call} writes to a path built at runtime that may be outside the plugin folder.", $file, $line);
+        $result->add('php.file-write', Severity::Medium, message: ':call writes to a path built at runtime that may be outside the plugin folder.', file: $file, line: $line, replace: ['call' => $call]);
     }
 
-    protected function network(ScanResult $result, string $message, string $file, int $line): void
+    /**
+     * @param  array<string, string>  $replace
+     */
+    protected function network(ScanResult $result, string $message, string $file, int $line, array $replace = []): void
     {
         $result->callNetwork($file, $line);
-        $result->add('php.network', Severity::Low, $message, $file, $line);
+        $result->add('php.network', Severity::Low, $message, $file, $line, $replace);
     }
 
     /**

@@ -10,9 +10,10 @@ import {
     SectionCard,
     StatusBadge,
 } from '@/components/verso/ui';
+import { formatList, msg, t } from '@/lib/i18n';
 import { disable, enable, index, verify } from '@/routes/admin/plugins';
 import type { PluginDetail, VerificationReport } from '@/types';
-import { STATUS_TONES } from './index';
+import { STATUS_LABELS, STATUS_TONES } from './index';
 
 type Props = {
     plugin: PluginDetail;
@@ -29,9 +30,7 @@ export default function PluginShow({
     versoVersion,
 }: Props) {
     const [checking, setChecking] = useState(false);
-    const [removing, setRemoving] = useState<RemovableExtension | null>(
-        null,
-    );
+    const [removing, setRemoving] = useState<RemovableExtension | null>(null);
     const canToggle = plugin.enabled || plugin.status === 'disabled';
 
     const runChecks = () =>
@@ -59,7 +58,7 @@ export default function PluginShow({
             disabled={checking}
             className="min-h-10 md:min-h-9"
         >
-            {checking ? 'Checking…' : 'Run checks again'}
+            {checking ? t('Checking…') : t('Run checks again')}
         </Button>
     );
 
@@ -69,7 +68,7 @@ export default function PluginShow({
             <PageHeader
                 icon="plugins"
                 title={plugin.name}
-                description={plugin.description || 'No description.'}
+                description={plugin.description || t('No description.')}
                 actions={
                     (canToggle || plugin.removable) && (
                         <>
@@ -81,7 +80,9 @@ export default function PluginShow({
                                     }
                                     className="min-h-10 md:min-h-9"
                                 >
-                                    {plugin.enabled ? 'Disable' : 'Enable'}
+                                    {plugin.enabled
+                                        ? t('Disable')
+                                        : t('Enable')}
                                 </Button>
                             )}
                             {plugin.removable && (
@@ -96,7 +97,7 @@ export default function PluginShow({
                                     }
                                     className="min-h-10 text-danger-text md:min-h-9"
                                 >
-                                    Remove
+                                    {t('Remove')}
                                 </Button>
                             )}
                         </>
@@ -116,8 +117,12 @@ export default function PluginShow({
                         <SectionCard>
                             <EmptyState
                                 icon="shield"
-                                title="This plugin has not been checked yet."
-                                description="Run the checks to scan its code, compare its permissions and boot it in a sandbox."
+                                title={t(
+                                    'This plugin has not been checked yet.',
+                                )}
+                                description={t(
+                                    'Run the checks to scan its code, compare its permissions and boot it in a sandbox.',
+                                )}
                                 action={checkButton}
                             />
                         </SectionCard>
@@ -125,34 +130,37 @@ export default function PluginShow({
                 </div>
 
                 <SectionCard
-                    title="Details"
+                    title={t('Details')}
                     actions={
-                        <StatusBadge
-                            tone={STATUS_TONES[plugin.status]}
-                            className="capitalize"
-                        >
-                            {plugin.status}
+                        <StatusBadge tone={STATUS_TONES[plugin.status]}>
+                            {t(STATUS_LABELS[plugin.status])}
                         </StatusBadge>
                     }
                 >
                     <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-                        <dt className="text-muted-foreground">Version</dt>
+                        <dt className="text-muted-foreground">
+                            {t('Version')}
+                        </dt>
                         <dd className="tabular-nums">
                             {plugin.version ?? '-'}
                         </dd>
-                        <dt className="text-muted-foreground">Slug</dt>
+                        <dt className="text-muted-foreground">{t('Slug')}</dt>
                         <dd className="font-mono text-xs break-all">
                             {plugin.slug}
                         </dd>
-                        <dt className="text-muted-foreground">Needs</dt>
+                        <dt className="text-muted-foreground">{t('Needs')}</dt>
                         <dd>
-                            Verso {plugin.requires ?? '*'} (this site runs{' '}
-                            {versoVersion})
+                            {t('Verso {requires} (this site runs {version})', {
+                                requires: plugin.requires ?? '*',
+                                version: versoVersion,
+                            })}
                         </dd>
-                        <dt className="text-muted-foreground">Permissions</dt>
+                        <dt className="text-muted-foreground">
+                            {t('Permissions')}
+                        </dt>
                         <dd className="flex flex-wrap gap-1.5">
                             {plugin.permissions.length === 0
-                                ? 'None'
+                                ? t('None')
                                 : plugin.permissions.map((permission) => (
                                       <span
                                           key={permission}
@@ -163,16 +171,18 @@ export default function PluginShow({
                                       </span>
                                   ))}
                         </dd>
-                        <dt className="text-muted-foreground">Network</dt>
+                        <dt className="text-muted-foreground">
+                            {t('Network')}
+                        </dt>
                         <dd className="break-all">
                             {plugin.network.length === 0
-                                ? 'None'
-                                : plugin.network.join(', ')}
+                                ? t('None')
+                                : formatList(plugin.network, 'unit')}
                         </dd>
                     </dl>
 
                     {plugin.problems.length > 0 && (
-                        <ul className="mt-4 list-disc rounded-md bg-danger-soft py-2 pe-3 ps-7 text-sm text-danger-text">
+                        <ul className="mt-4 list-disc rounded-md bg-danger-soft py-2 ps-7 pe-3 text-sm text-danger-text">
                             {plugin.problems.map((problem) => (
                                 <li key={problem}>{problem}</li>
                             ))}
@@ -184,7 +194,7 @@ export default function PluginShow({
                             href={index.url()}
                             className="text-brand hover:underline"
                         >
-                            Back to all plugins
+                            {t('Back to all plugins')}
                         </Link>
                     </p>
                 </SectionCard>
@@ -200,7 +210,7 @@ export default function PluginShow({
 
 PluginShow.layout = {
     breadcrumbs: [
-        { title: 'Plugins', href: index() },
-        { title: 'Plugin', href: index() },
+        { title: msg('Plugins'), href: index() },
+        { title: msg('Plugin'), href: index() },
     ],
 };

@@ -2,6 +2,7 @@
 
 namespace App\Verso\Plugins\Slots;
 
+use App\Verso\I18n\Translate;
 use Illuminate\Http\Request;
 
 // Keeps the components plugins add to admin slots and shares them with the admin UI.
@@ -62,7 +63,7 @@ class AdminSlotRegistry
                     $shared[$slot->value][] = [
                         'key' => $item->key,
                         'component' => $item->component,
-                        'label' => $item->label,
+                        'label' => $item->label === null ? null : Translate::text($item->label, plugin: $item->plugin),
                         'order' => $item->order,
                         'props' => $props,
                     ];

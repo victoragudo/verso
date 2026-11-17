@@ -7,9 +7,15 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { VerificationReportCard } from '@/components/verso/extensions/verification-report';
 import { PageHeader, SectionCard, StatusBadge } from '@/components/verso/ui';
+import { formatBytes, formatList, msg, t, Trans } from '@/lib/i18n';
 import { discard, install } from '@/routes/admin/extensions';
 import { index } from '@/routes/admin/plugins';
 import type { StagedExtension, VerificationReport } from '@/types';
+
+const SOURCE_LABELS: Record<StagedExtension['source'], string> = {
+    upload: msg('Upload'),
+    registry: msg('Registry'),
+};
 
 type Props = {
     staged: StagedExtension;
@@ -31,7 +37,6 @@ export default function ExtensionReview({
     const [confirmSlug, setConfirmSlug] = useState('');
     const [error, setError] = useState<string | undefined>();
     const isPlugin = pkg.kind === 'plugin';
-    const noun = isPlugin ? 'plugin' : 'theme';
     const blockingRules = verification?.blocking ?? [];
     const isHighRisk = verification?.risk === 'high';
     // The "block high risk" switch only covers plugins. Blocking findings stop any install.
@@ -59,11 +64,13 @@ export default function ExtensionReview({
 
     return (
         <>
-            <Head title={`Review ${pkg.name}`} />
+            <Head title={t('Review {name}', { name: pkg.name })} />
             <PageHeader
                 icon={isPlugin ? 'plugins' : 'themes'}
-                title={`Review ${pkg.name}`}
-                description="Check the details and permissions. Nothing is installed until you accept."
+                title={t('Review {name}', { name: pkg.name })}
+                description={t(
+                    'Check the details and permissions. Nothing is installed until you accept.',
+                )}
             />
 
             <div className="grid gap-4 @3xl/page:grid-cols-[minmax(0,1fr)_clamp(20rem,24cqi,30rem)]">
@@ -76,16 +83,20 @@ export default function ExtensionReview({
                     )}
 
                     <SectionCard
-                        title="Permissions"
+                        title={t('Permissions')}
                         description={
                             isPlugin
-                                ? 'This plugin asks to act with these capabilities.'
-                                : 'Themes only change how the public site looks.'
+                                ? t(
+                                      'This plugin asks to act with these capabilities.',
+                                  )
+                                : t(
+                                      'Themes only change how the public site looks.',
+                                  )
                         }
                     >
                         {pkg.permissions.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
-                                No permissions requested.
+                                {t('No permissions requested.')}
                             </p>
                         ) : (
                             <ul className="grid gap-2 sm:grid-cols-2">
@@ -101,10 +112,14 @@ export default function ExtensionReview({
                         )}
                         {isPlugin && (
                             <p className="mt-3 text-sm text-muted-foreground">
-                                Network hosts:{' '}
                                 {pkg.network.length === 0
-                                    ? 'none declared.'
-                                    : pkg.network.join(', ')}
+                                    ? t('Network hosts: none declared.')
+                                    : t('Network hosts: {hosts}', {
+                                          hosts: formatList(
+                                              pkg.network,
+                                              'unit',
+                                          ),
+                                      })}
                             </p>
                         )}
                     </SectionCard>
@@ -112,9 +127,9 @@ export default function ExtensionReview({
                     {isPlugin && (
                         <SectionCard>
                             <p className="text-sm text-body">
-                                Plugins run PHP code on your server with full
-                                access to your site. Only install plugins from
-                                people you trust.
+                                {t(
+                                    'Plugins run PHP code on your server with full access to your site. Only install plugins from people you trust.',
+                                )}
                             </p>
                         </SectionCard>
                     )}
@@ -122,12 +137,12 @@ export default function ExtensionReview({
 
                 <SectionCard
                     title={pkg.name}
-                    description={pkg.description || 'No description.'}
+                    description={pkg.description || t('No description.')}
                     actions={
                         <StatusBadge
                             tone={staged.isUpdate ? 'info' : 'neutral'}
                         >
-                            {staged.isUpdate ? 'Update' : 'New'}
+                            {staged.isUpdate ? t('Update') : t('New')}
                         </StatusBadge>
                     }
                     footer={
@@ -138,7 +153,7 @@ export default function ExtensionReview({
                                 disabled={processing}
                                 className="min-h-10 md:min-h-9"
                             >
-                                Cancel
+                                {t('Cancel')}
                             </Button>
                             <Button
                                 onClick={accept}
@@ -147,14 +162,16 @@ export default function ExtensionReview({
                                 className="min-h-10 md:min-h-9"
                             >
                                 {staged.isUpdate
-                                    ? 'Accept and update'
-                                    : 'Accept and install'}
+                                    ? t('Accept and update')
+                                    : t('Accept and install')}
                             </Button>
                         </>
                     }
                 >
                     <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-                        <dt className="text-muted-foreground">Version</dt>
+                        <dt className="text-muted-foreground">
+                            {t('Version')}
+                        </dt>
                         <dd className="tabular-nums">
                             {staged.installedVersion !== null &&
                                 `${staged.installedVersion} → `}
@@ -163,20 +180,27 @@ export default function ExtensionReview({
                         {pkg.author !== '' && (
                             <>
                                 <dt className="text-muted-foreground">
-                                    Author
+                                    {t('Author')}
                                 </dt>
                                 <dd>{pkg.author}</dd>
                             </>
                         )}
-                        <dt className="text-muted-foreground">Needs</dt>
-                        <dd>Verso {pkg.requires}</dd>
-                        <dt className="text-muted-foreground">Files</dt>
-                        <dd className="tabular-nums">
-                            {pkg.fileCount} (
-                            {Math.ceil(pkg.unpackedBytes / 1024)} KB)
+                        <dt className="text-muted-foreground">{t('Needs')}</dt>
+                        <dd>
+                            {t('Verso {requires}', { requires: pkg.requires })}
                         </dd>
-                        <dt className="text-muted-foreground">Source</dt>
-                        <dd className="capitalize">{staged.source}</dd>
+                        <dt className="text-muted-foreground">{t('Files')}</dt>
+                        <dd className="tabular-nums">
+                            {t(
+                                '{count, plural, one {# file} other {# files}} ({size})',
+                                {
+                                    count: pkg.fileCount,
+                                    size: formatBytes(pkg.unpackedBytes),
+                                },
+                            )}
+                        </dd>
+                        <dt className="text-muted-foreground">{t('Source')}</dt>
+                        <dd>{t(SOURCE_LABELS[staged.source])}</dd>
                         <dt className="text-muted-foreground">sha256</dt>
                         <dd className="font-mono text-xs break-all">
                             {staged.sha256}
@@ -186,23 +210,43 @@ export default function ExtensionReview({
                     {isBlocked && (
                         <p className="mt-4 rounded-md bg-danger-soft px-3 py-2 text-sm text-danger-text">
                             {blockingRules.length > 0
-                                ? `This ${noun} cannot be installed: ${blockingRules.join(', ')}. Fix the findings and upload it again.`
-                                : 'This plugin is high risk, and this site blocks high risk plugins.'}
+                                ? t(
+                                      '{kind, select, theme {This theme cannot be installed: {rules}. Fix the findings and upload it again.} other {This plugin cannot be installed: {rules}. Fix the findings and upload it again.}}',
+                                      {
+                                          kind: pkg.kind,
+                                          rules: blockingRules.join(', '),
+                                      },
+                                  )
+                                : t(
+                                      'This plugin is high risk, and this site blocks high risk plugins.',
+                                  )}
                         </p>
                     )}
 
                     {needsSlug && (
                         <div className="mt-4 grid gap-2">
                             <p className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger-text">
-                                This {noun} is high risk. Read the findings
-                                before you install it.
+                                {t(
+                                    '{kind, select, theme {This theme is high risk. Read the findings before you install it.} other {This plugin is high risk. Read the findings before you install it.}}',
+                                    { kind: pkg.kind },
+                                )}
                             </p>
                             <Label htmlFor="confirm-slug">
-                                Type{' '}
-                                <code className="rounded bg-muted px-1 py-0.5 text-xs text-foreground">
-                                    {pkg.slug}
-                                </code>{' '}
-                                to confirm
+                                <Trans
+                                    text={t(
+                                        'Type <code>{slug}</code> to confirm',
+                                        {
+                                            slug: pkg.slug,
+                                        },
+                                    )}
+                                    components={{
+                                        code: (slug) => (
+                                            <code className="rounded bg-muted px-1 py-0.5 text-xs text-foreground">
+                                                {slug}
+                                            </code>
+                                        ),
+                                    }}
+                                />
                             </Label>
                             <Input
                                 id="confirm-slug"
@@ -219,7 +263,7 @@ export default function ExtensionReview({
 
                     {staged.isDowngrade ? (
                         <p className="mt-4 rounded-md bg-danger-soft px-3 py-2 text-sm text-danger-text">
-                            This version is older than the installed one.
+                            {t('This version is older than the installed one.')}
                         </p>
                     ) : (
                         !staged.isUpdate && (
@@ -233,8 +277,8 @@ export default function ExtensionReview({
                                 />
                                 <Label htmlFor="activate">
                                     {isPlugin
-                                        ? 'Enable after install'
-                                        : 'Activate after install'}
+                                        ? t('Enable after install')
+                                        : t('Activate after install')}
                                 </Label>
                             </div>
                         )
@@ -248,9 +292,9 @@ export default function ExtensionReview({
 ExtensionReview.layout = {
     breadcrumbs: [
         {
-            title: 'Plugins and themes',
+            title: msg('Plugins and themes'),
             href: index({ query: { tab: 'add' } }),
         },
-        { title: 'Review', href: index({ query: { tab: 'add' } }) },
+        { title: msg('Review'), href: index({ query: { tab: 'add' } }) },
     ],
 };
