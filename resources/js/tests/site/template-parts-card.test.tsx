@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TemplatePartsCard } from '@/components/verso/site/template-parts-card';
 import { router } from '@/tests/mocks/inertia';
 import { parts as saveParts } from '@/routes/admin/site-editor/templates';
+import type { TemplatePartsRow } from '@/types';
 
 vi.mock(
     '@inertiajs/react',
@@ -22,7 +23,7 @@ const parts = [
     },
 ];
 
-const templates = [
+const templates: TemplatePartsRow[] = [
     {
         name: 'wide',
         label: 'Wide page',
