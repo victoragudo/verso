@@ -19,6 +19,7 @@ Route::prefix('easy')->name('easy.')->group(function () {
     });
 
     // The visual page editor. Each action checks that the user may change the entry.
+    Route::get('pages/{entry}', [PageEditorController::class, 'edit'])->name('pages.edit');
     Route::post('pages/{entry}/frame', [PageEditorController::class, 'frame'])->name('pages.frame');
     Route::put('pages/{entry}', [PageEditorController::class, 'update'])->name('pages.update');
     Route::get('sections/{key}', [SectionController::class, 'build'])->name('sections.build')->where('key', '[a-z][a-z0-9-]*');

@@ -4,17 +4,53 @@ namespace App\Verso\Easy\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Easy\Actions\SaveEasyPage;
 use App\Verso\Easy\Http\Requests\EasyPageRequest;
 use App\Verso\Easy\Pages\PageFrame;
+use App\Verso\Easy\Sections\SectionLibrary;
+use App\Verso\Editor\Builder\EditorManifest;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
+use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 // The visual page editor: the real page in a frame, with click to edit text, pictures and ready sections.
 class PageEditorController extends Controller
 {
+    public function edit(Request $request, Entry $entry, ContentTypeRegistry $types, SectionLibrary $sections, EditorManifest $manifest): Response
+    {
+        Gate::authorize('update', $entry);
+
+        /** @var User $user */
+        $user = $request->user();
+        $type = $types->find($entry->type);
+
+        return Inertia::render('admin/easy/page-editor', [
+            'entry' => [
+                'id' => $entry->id,
+                'title' => $entry->title,
+                'type' => $entry->type,
+                'typeLabel' => $type === null ? 'Page' : $type->label,
+                'status' => $entry->status->value,
+                'url' => $entry->isPublished() ? $entry->url() : null,
+                'backUrl' => $entry->isPublished() ? $entry->url() : route('admin.entries.index', ['contentType' => $entry->type]),
+                'advancedUrl' => route('admin.entries.edit', ['contentType' => $entry->type, 'entry' => $entry->id]),
+                'canPublish' => $user->can('publish', $entry),
+            ],
+            'blocks' => $entry->blocks ?? [],
+            'sections' => $sections->toArray(),
+            'editor' => $manifest->for($user),
+            'previewWidths' => config('verso.site_parts.preview_widths'),
+            'renderDelay' => (int) config('verso.easy.page_editor.render_delay'),
+            'undoSteps' => (int) config('verso.easy.page_editor.undo_steps'),
+            'undoSeconds' => (int) config('verso.easy.page_editor.undo_seconds'),
+        ]);
+    }
+
     // The page drawn by the theme from the blocks in the editor. Nothing is saved.
     public function frame(EasyPageRequest $request, PageFrame $frame, Entry $entry): SymfonyResponse
     {

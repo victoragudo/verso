@@ -11,6 +11,7 @@ import { pageTitle } from '@/lib/page-title';
 // Pages that draw their own full screen frame instead of the admin shell.
 const FULL_SCREEN_PAGES = [
     'admin/content/entries/edit',
+    'admin/easy/page-editor',
     'admin/site-editor/edit',
 ];
 

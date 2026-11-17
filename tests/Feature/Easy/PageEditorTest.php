@@ -1,13 +1,17 @@
 <?php
 
 use App\Models\User;
+use App\Verso\Content\Enums\EntryAbility;
 use App\Verso\Content\Enums\EntryStatus;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Enums\Role;
 use App\Verso\Easy\Sections\SectionKit;
 use App\Verso\Easy\Sections\SectionLibrary;
 use App\Verso\Media\Models\Media;
+use App\Verso\Plugins\Filters;
+use App\Verso\Plugins\Filters\EntryCapabilityFilter;
 use App\Verso\Theme\Cache\PageCache;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\EasyFixtures;
 
 beforeEach(function () {
@@ -36,18 +40,50 @@ function withHeading(array $blocks, string $heading): array
 }
 
 it('sends guests to the login page', function () {
+    $this->get(route('admin.easy.pages.edit', $this->page))->assertRedirect(route('login'));
     $this->post(route('admin.easy.pages.frame', $this->page), ['blocks' => $this->blocks])->assertRedirect(route('login'));
     $this->put(route('admin.easy.pages.update', $this->page), ['blocks' => $this->blocks])->assertRedirect(route('login'));
     $this->getJson(route('admin.easy.sections.build', 'hero'))->assertUnauthorized();
 });
 
+it('opens the visual editor with the blocks, the ready sections and the screen sizes', function () {
+    $this->actingAs($this->admin)
+        ->get(route('admin.easy.pages.edit', $this->page))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/easy/page-editor')
+            ->where('entry.id', $this->page->id)
+            ->where('entry.title', 'Harbour Lane Bakery')
+            ->where('entry.typeLabel', 'Page')
+            ->where('entry.status', 'published')
+            ->where('entry.url', $this->page->url())
+            ->where('entry.backUrl', $this->page->url())
+            ->where('entry.advancedUrl', route('admin.entries.edit', ['contentType' => 'page', 'entry' => $this->page->id]))
+            ->where('entry.canPublish', true)
+            ->where('blocks.0.id', $this->blocks[0]['id'])
+            ->where('sections.0.key', 'hero')
+            ->where('previewWidths', config('verso.site_parts.preview_widths'))
+            ->where('renderDelay', 250)
+            ->where('undoSteps', 100)
+            ->where('undoSeconds', 8)
+            ->has('editor')
+        );
+});
+
 it('only lets people who may change the entry use the editor', function () {
     $author = User::factory()->author()->create(['name' => 'Rui Almeida']);
 
+    $this->actingAs($author)->get(route('admin.easy.pages.edit', $this->page))->assertForbidden();
     $this->actingAs($author)->postJson(route('admin.easy.pages.frame', $this->page), ['blocks' => $this->blocks])->assertForbidden();
     $this->actingAs($author)->putJson(route('admin.easy.pages.update', $this->page), ['blocks' => []])->assertForbidden();
 
     expect($this->page->fresh()->blocks)->toBe($this->blocks);
+});
+
+it('respects plugins that deny the update', function () {
+    Filters::add(EntryCapabilityFilter::class, fn (bool $allowed, User $user, EntryAbility $ability, ?Entry $entry): bool => $ability === EntryAbility::Update ? false : $allowed);
+
+    $this->actingAs($this->admin)->get(route('admin.easy.pages.edit', $this->page))->assertForbidden();
 });
 
 it('draws the real page from unsaved blocks with editor markers, never cached and never saved', function () {
@@ -104,9 +140,9 @@ it('saves the blocks through UpdateEntry with a revision and keeps the status', 
     $blocks = withHeading($this->blocks, 'Lemon tarts are back');
 
     $this->actingAs($this->admin)
-        ->from('/admin')
+        ->from(route('admin.easy.pages.edit', $draft))
         ->put(route('admin.easy.pages.update', $draft), ['blocks' => $blocks])
-        ->assertRedirect('/admin')
+        ->assertRedirect(route('admin.easy.pages.edit', $draft))
         ->assertInertiaFlash('toast.message', 'Draft saved. Only you can see it.');
 
     $draft->refresh();
@@ -141,6 +177,9 @@ it('lets contributors save drafts but not publish', function () {
     $contributor = User::factory()->contributor()->create(['name' => 'Inês Duarte']);
     $draft = Entry::factory()->page()->by($contributor)->create(['title' => 'Our ovens', 'slug' => 'our-ovens', 'blocks' => $this->blocks]);
 
+    $this->actingAs($contributor)->get(route('admin.easy.pages.edit', $draft))
+        ->assertInertia(fn (Assert $page) => $page->where('entry.canPublish', false));
+
     $this->actingAs($contributor)->put(route('admin.easy.pages.update', $draft), ['blocks' => $this->blocks, 'publish' => true])->assertForbidden();
     $this->actingAs($contributor)->put(route('admin.easy.pages.update', $draft), ['blocks' => withHeading($this->blocks, 'Wood fired since 1962')])->assertRedirect();
 
@@ -150,9 +189,9 @@ it('lets contributors save drafts but not publish', function () {
 
 it('rejects invalid blocks when saving and keeps the page', function (array $blocks, string $message) {
     $this->actingAs($this->admin)
-        ->from('/admin')
+        ->from(route('admin.easy.pages.edit', $this->page))
         ->put(route('admin.easy.pages.update', $this->page), ['blocks' => $blocks])
-        ->assertRedirect('/admin')
+        ->assertRedirect(route('admin.easy.pages.edit', $this->page))
         ->assertSessionHasErrors(['blocks' => $message]);
 
     expect($this->page->fresh()->blocks)->toBe($this->blocks);
@@ -201,4 +240,21 @@ it('answers not found for unknown sections and forbidden for subscribers', funct
 
     $subscriber = User::factory()->role(Role::Subscriber)->create();
     $this->actingAs($subscriber)->getJson(route('admin.easy.sections.build', 'hero'))->assertForbidden();
+});
+
+it('links the admin bar edit button to the visual editor and keeps the advanced editor', function () {
+    $this->actingAs($this->admin)->get('/bakery')
+        ->assertOk()
+        ->assertSee('href="'.route('admin.easy.pages.edit', $this->page).'" data-verso-visual-edit', false)
+        ->assertSee('<span>Edit<span class="verso-adminbar__phone-hidden"> page</span></span>', false)
+        ->assertSee('href="'.route('admin.entries.edit', ['contentType' => 'page', 'entry' => $this->page->id]).'">Advanced editor</a>', false);
+});
+
+it('shows no visual edit button when the user may not change the page', function () {
+    Filters::add(EntryCapabilityFilter::class, fn (bool $allowed, User $user, EntryAbility $ability, ?Entry $entry): bool => $ability === EntryAbility::Update ? false : $allowed);
+
+    $this->actingAs($this->admin)->get('/bakery')
+        ->assertSee('aria-label="Site administration"', false)
+        ->assertDontSee('data-verso-visual-edit', false)
+        ->assertDontSee('Advanced editor');
 });

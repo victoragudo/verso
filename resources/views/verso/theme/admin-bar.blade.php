@@ -329,7 +329,17 @@
                 </ul>
             </li>
         @endif
-        @if ($editLink !== null)
+        @if ($editLink !== null && $visualEditUrl !== null)
+            <li><a class="verso-adminbar__item" href="{{ $visualEditUrl }}" data-verso-visual-edit><span>Edit<span class="verso-adminbar__phone-hidden"> {{ $editLink->label }}</span></span></a></li>
+            <li class="verso-adminbar__wide">
+                <button class="verso-adminbar__item" type="button" popovertarget="verso-adminbar-edit" aria-controls="verso-adminbar-edit" aria-expanded="false" aria-label="More ways to edit" title="More ways to edit">
+                    <svg class="verso-adminbar__chevron" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2 3.75 5 6.75l3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <ul id="verso-adminbar-edit" class="verso-adminbar__menu" popover="auto" data-verso-adminbar-menu data-align="start">
+                    <li><a class="verso-adminbar__menu-item" href="{{ $editLink->url }}">Advanced editor</a></li>
+                </ul>
+            </li>
+        @elseif ($editLink !== null)
             <li><a class="verso-adminbar__item" href="{{ $editLink->url }}"><span>Edit<span class="verso-adminbar__phone-hidden"> {{ $editLink->label }}</span></span></a></li>
         @endif
         @if ($customizeUrl !== null)

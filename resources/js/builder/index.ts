@@ -13,6 +13,10 @@ import type {
     BuilderToolbarButton,
 } from './types';
 import { BUILDER_API_VERSION } from './types';
+import type {
+    PageEditorButton,
+    PageSectionAction,
+} from '@/lib/easy/page-editor-registry';
 
 export * from './types';
 export { createRegistry } from './registry';
@@ -37,6 +41,9 @@ export const builder = {
     codeSerializers: createRegistry<BuilderCodeSerializer>(byName),
     shortcuts: createRegistry<BuilderShortcut>(byName),
     breakpoints: createRegistry<BuilderBreakpoint>(byName, byOrder),
+    // The visual page editor of Easy mode: top bar buttons and section toolbar actions.
+    pageEditorButtons: createRegistry<PageEditorButton>(byName, byOrder),
+    pageSectionActions: createRegistry<PageSectionAction>(byName, byOrder),
 };
 
 export type BuilderApi = typeof builder;

@@ -12,6 +12,7 @@ use App\Verso\Theme\Cache\PageCache;
 use App\Verso\Theme\ThemeManager;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpFoundation\Response;
 
 // Builds the small bar on top of public pages that takes signed in admins to the admin.
@@ -22,6 +23,9 @@ class AdminBar
     public const FALLBACK_TARGET = 'verso-adminbar-end';
 
     protected const VIEW = 'verso-theme::admin-bar';
+
+    // Route of the visual page editor of Easy mode. The bar links to it when it exists.
+    protected const VISUAL_EDITOR_ROUTE = 'admin.easy.pages.edit';
 
     protected const MAIN_ID_PATTERN = '/<main\b[^>]*\bid\s*=\s*["\']([^"\']+)["\']/i';
 
@@ -48,12 +52,15 @@ class AdminBar
         /** @var User $user */
         $user = $request->user();
 
+        $editLink = $this->editLink($user);
+
         return $this->views->make(self::VIEW, [
             'height' => $this->height,
             'siteName' => $this->siteName(),
             'dashboardUrl' => route('admin.dashboard'),
             'newLinks' => $this->newLinks($user),
-            'editLink' => $this->editLink($user),
+            'editLink' => $editLink,
+            'visualEditUrl' => $this->visualEditUrl($editLink),
             'customizeUrl' => $user->hasCapability(Capability::ManageThemes)
                 ? route('admin.themes.customize', ['theme' => $this->themes->active()->slug])
                 : null,
@@ -101,6 +108,18 @@ class AdminBar
             mb_strtolower($type->label),
             route('admin.entries.edit', ['contentType' => $type->name, 'entry' => $entry->id]),
         );
+    }
+
+    // The visual page editor for the shown entry, when the user may change it and the editor exists.
+    protected function visualEditUrl(?AdminBarLink $editLink): ?string
+    {
+        $entry = $this->context->entry();
+
+        if ($editLink === null || $entry === null || ! Route::has(self::VISUAL_EDITOR_ROUTE)) {
+            return null;
+        }
+
+        return route(self::VISUAL_EDITOR_ROUTE, ['entry' => $entry->id]);
     }
 
     // HIT or MISS from the page cache, "bypass" when the page skipped it, "off" when the cache is off.
