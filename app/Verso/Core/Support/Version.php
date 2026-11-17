@@ -32,7 +32,7 @@ final readonly class Version implements Stringable
             return null;
         }
 
-        $preRelease = isset($matches[4]) && $matches[4] !== '' ? explode('.', $matches[4]) : [];
+        $preRelease = isset($matches[4]) ? explode('.', $matches[4]) : [];
 
         return new self((int) $matches[1], (int) $matches[2], (int) $matches[3], $preRelease);
     }

@@ -12,6 +12,7 @@ use App\Verso\Media\MediaServiceProvider;
 use App\Verso\Plugins\PluginsServiceProvider;
 use App\Verso\Site\SiteServiceProvider;
 use App\Verso\Theme\ThemeServiceProvider;
+use App\Verso\Updates\UpdatesServiceProvider;
 use App\Verso\Users\UsersServiceProvider;
 
 return [
@@ -28,4 +29,5 @@ return [
     ImporterServiceProvider::class,
     ThemeServiceProvider::class,
     ExtensionsServiceProvider::class,
+    UpdatesServiceProvider::class,
 ];
