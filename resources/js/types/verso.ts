@@ -749,3 +749,19 @@ export type SitePreviewWidths = {
     tablet: number | null;
     phone: number | null;
 };
+
+// One style a theme offers for a part, like the "Centered" header.
+export type SitePartVariant = {
+    key: string;
+    label: string;
+    description: string;
+    part: string;
+};
+
+// A part with more than one style, and the style in use.
+export type SitePartStyle = {
+    name: string;
+    label: string;
+    chosen: string;
+    variants: SitePartVariant[];
+};

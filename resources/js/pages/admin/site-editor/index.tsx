@@ -7,14 +7,17 @@ import {
     SiteDate,
     StatusBadge,
 } from '@/components/verso/ui';
+import { PartStylePicker } from '@/components/verso/site/part-style-picker';
 import { PART_STATUS } from '@/components/verso/site/site-part-status';
 import { siteEditor } from '@/routes/admin';
 import { edit } from '@/routes/admin/site-editor';
-import type { SitePartSummary } from '@/types';
+import type { SitePartStyle, SitePartSummary } from '@/types';
 
 type Props = {
     theme: { name: string; slug: string };
     parts: SitePartSummary[];
+    styles: SitePartStyle[];
+    previewUrl: string;
 };
 
 // Short help for the parts most themes have. Other parts get a general line.
@@ -24,7 +27,12 @@ const PART_HELP: Record<string, string> = {
 };
 
 // Site Editor home: the header, footer and other parts of the active theme.
-export default function SiteEditorIndex({ theme, parts }: Props) {
+export default function SiteEditorIndex({
+    theme,
+    parts,
+    styles,
+    previewUrl,
+}: Props) {
     return (
         <>
             <Head title="Site Editor" />
@@ -82,6 +90,12 @@ export default function SiteEditorIndex({ theme, parts }: Props) {
                         </li>
                     ))}
                 </ul>
+            )}
+
+            {styles.length > 0 && (
+                <div className="mt-8">
+                    <PartStylePicker styles={styles} previewUrl={previewUrl} />
+                </div>
             )}
         </>
     );

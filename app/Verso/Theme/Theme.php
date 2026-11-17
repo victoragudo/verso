@@ -11,6 +11,7 @@ final readonly class Theme
     /**
      * @param  array<string, mixed>  $settings  settings schema, with the fields of the parent themes
      * @param  array<string, mixed>  $templates  page templates from theme.json, with the ones of the parent themes
+     * @param  array<array-key, mixed>  $parts  part styles (variants) from theme.json, with the ones of the parent themes
      */
     public function __construct(
         public string $slug,
@@ -22,6 +23,7 @@ final readonly class Theme
         public array $settings = [],
         public ?string $parent = null,
         public array $templates = [],
+        public array $parts = [],
     ) {}
 
     // Build a theme from its folder. Throws when theme.json is missing or broken.
@@ -75,6 +77,7 @@ final readonly class Theme
             settings: is_array($manifest['settings'] ?? null) ? $manifest['settings'] : [],
             parent: self::text($manifest, 'parent') ?: null,
             templates: is_array($manifest['templates'] ?? null) ? $manifest['templates'] : [],
+            parts: is_array($manifest['parts'] ?? null) ? $manifest['parts'] : [],
         );
     }
 
@@ -91,6 +94,7 @@ final readonly class Theme
             settings: array_replace($parent->settings, $this->settings),
             parent: $this->parent,
             templates: array_replace($parent->templates, $this->templates),
+            parts: array_replace($parent->parts, $this->parts),
         );
     }
 

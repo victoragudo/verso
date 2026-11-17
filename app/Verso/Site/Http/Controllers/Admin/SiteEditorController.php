@@ -13,6 +13,7 @@ use App\Verso\Site\Parts\SitePartDefaults;
 use App\Verso\Site\Parts\SitePartStore;
 use App\Verso\Theme\Http\Controllers\HomeController;
 use App\Verso\Theme\Templates\BlockPatterns;
+use App\Verso\Theme\Templates\PartVariants;
 use App\Verso\Theme\Templates\TemplateParts;
 use App\Verso\Theme\Theme;
 use App\Verso\Theme\ThemeManager;
@@ -43,6 +44,8 @@ class SiteEditorController extends Controller
         return Inertia::render('admin/site-editor/index', [
             'theme' => ['name' => $theme->name, 'slug' => $theme->slug],
             'parts' => array_map(fn (string $key): array => $this->summary($key, $edited[$key] ?? null), $this->parts->available($theme)),
+            'styles' => $this->styles($theme),
+            'previewUrl' => route('admin.site-editor.preview'),
         ]);
     }
 
@@ -106,8 +109,26 @@ class SiteEditorController extends Controller
         return to_route('admin.site-editor.edit', $key);
     }
 
-    // The home page with the saved drafts, for the preview frame.
-    public function preview(): SymfonyResponse
+    // Saves the style (variant) of a part, like the "Centered" header.
+    public function chooseStyle(Request $request, PartVariants $variants): RedirectResponse
+    {
+        Gate::authorize(Capability::ManageThemes->value);
+
+        $data = $request->validate(['part' => ['required', 'string', 'max:100'], 'style' => ['required', 'string', 'max:100']]);
+        $theme = $this->themes->active();
+
+        if (! $variants->choose($theme, $data['part'], $data['style'])) {
+            return back()->withErrors(['style' => 'This theme does not offer that style.']);
+        }
+
+        $definition = $variants->definitions($theme)[$data['part']];
+        Inertia::flash('toast', ['type' => 'success', 'message' => $definition['label'].' style changed to '.$definition['variants'][$data['style']]['label'].'.']);
+
+        return back();
+    }
+
+    // The home page with the saved drafts, for the preview frame. ?styles[header]=centered tries a style.
+    public function preview(Request $request, PartVariants $variants): SymfonyResponse
     {
         Gate::authorize(Capability::ManageThemes->value);
 
@@ -115,12 +136,40 @@ class SiteEditorController extends Controller
         $this->themes->usePreview($slug);
         $this->store->useDrafts($slug);
 
+        foreach ((array) $request->query('styles', []) as $name => $style) {
+            if (is_string($name) && is_string($style)) {
+                $variants->preview($name, $style);
+            }
+        }
+
         /** @var SymfonyResponse $response */
         $response = app()->call([app(HomeController::class), '__invoke']);
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('Cache-Control', 'no-store, private');
 
         return $response;
+    }
+
+    /**
+     * Parts with styles for the style picker.
+     *
+     * @return list<array{name: string, label: string, chosen: string, variants: list<array{key: string, label: string, description: string, part: string}>}>
+     */
+    protected function styles(Theme $theme): array
+    {
+        $variants = app(PartVariants::class);
+        $styles = [];
+
+        foreach ($variants->definitions($theme) as $name => $definition) {
+            $styles[] = [
+                'name' => $name,
+                'label' => $definition['label'],
+                'chosen' => (string) $variants->chosen($theme, $name),
+                'variants' => array_values($definition['variants']),
+            ];
+        }
+
+        return $styles;
     }
 
     /**

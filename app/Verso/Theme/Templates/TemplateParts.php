@@ -30,11 +30,13 @@ class TemplateParts
 
     /**
      * HTML of a part: the published Site Editor copy, else the theme file, checking the variant first.
+     * Without a variant, the style chosen in the Site Editor is used.
      *
      * @param  array<string, mixed>  $data  data of the view that includes the part
      */
     public function render(array $data, string $name, ?string $variant = null): string
     {
+        $variant ??= app(PartVariants::class)->variantFor($name);
         $file = $this->view($name, $variant);
         $theme = $this->themes->active()->slug;
 

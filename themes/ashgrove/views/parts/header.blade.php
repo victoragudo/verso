@@ -4,7 +4,7 @@
     $links = $hasPrimaryMenu ? $menuLinks->links(App\Verso\Theme\Support\ThemeComposer::PRIMARY_MENU, request()->url()) : [];
     $blogUrl = $hasPrimaryMenu ? null : app(App\Verso\Site\Permalinks\Permalinks::class)->archiveUrl('post');
 @endphp
-<header class="site-header" data-site-header>
+<header @class(['site-header', 'is-centered' => ($headerStyle ?? null) === 'centered']) data-site-header>
     <div class="header-inner">
         <a class="brand" href="{{ url('/') }}" @if (request()->is('/')) aria-current="page" @endif>
             @if ($themeLogo)

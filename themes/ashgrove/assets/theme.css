@@ -1581,6 +1581,53 @@ a.post-category:hover {
     }
 }
 
+/* Header and footer styles picked in the Site Editor. */
+.site-header.is-centered .header-inner {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0;
+    padding-block: 0.75rem 0.25rem;
+}
+
+.site-header.is-centered .brand {
+    flex-basis: 100%;
+    margin-inline-end: 0;
+    text-align: center;
+}
+
+.site-footer.is-columns .footer-columns {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.footer-heading {
+    margin: 0 0 0.75rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.footer-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.footer-links li + li {
+    margin-block-start: 0.375rem;
+}
+
+.footer-links a {
+    display: inline-block;
+    padding-block: 0.25rem;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.footer-links a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
 /* Site Editor: parts edited in the admin and the site blocks inside them. */
 .site-part {
     --part-ink: var(--ink, var(--text));

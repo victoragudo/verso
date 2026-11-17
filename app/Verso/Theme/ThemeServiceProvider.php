@@ -38,6 +38,7 @@ use App\Verso\Theme\Listeners\FlushPageCache;
 use App\Verso\Theme\Support\ThemeComposer;
 use App\Verso\Theme\Support\ThemeResponse;
 use App\Verso\Theme\Templates\BlockPatterns;
+use App\Verso\Theme\Templates\PartVariants;
 use App\Verso\Theme\Templates\TemplateDebug;
 use App\Verso\Theme\Templates\TemplateParts;
 use Illuminate\Cache\Events\ForgettingKey;
@@ -86,6 +87,7 @@ class ThemeServiceProvider extends ServiceProvider
         ));
 
         $this->app->scoped(AdminBarContext::class);
+        $this->app->scoped(PartVariants::class);
 
         $this->app->scoped(AdminBar::class, fn (Application $app): AdminBar => new AdminBar(
             views: $app->make('view'),

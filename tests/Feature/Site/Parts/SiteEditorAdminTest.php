@@ -6,6 +6,8 @@ use App\Verso\Site\Models\SitePart;
 use App\Verso\Site\Parts\SitePartStatus;
 use App\Verso\Site\Parts\SitePartStore;
 use App\Verso\Theme\Cache\PageCache;
+use App\Verso\Theme\Templates\PartVariants;
+use App\Verso\Theme\ThemeManager;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -31,11 +33,11 @@ it('lists the parts of the active theme in plain words', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/site-editor/index')
             ->where('theme.name', 'Ashgrove')
-            ->where('parts', fn ($parts) => collect($parts)->pluck('label', 'key')->all() === ['author-box' => 'Author Box', 'footer' => 'Footer', 'header' => 'Header'])
+            ->where('parts', fn ($parts) => collect($parts)->pluck('label', 'key')->all() === ['author-box' => 'Author Box', 'footer' => 'Footer', 'footer-four-columns' => 'Footer: Four Columns', 'header' => 'Header', 'header-centered' => 'Header: Centered'])
             ->where('parts.0.status', 'original')
             ->where('parts.1.status', 'unpublished')
-            ->where('parts.2.status', 'published')
-            ->where('parts.2.revisions', 1)
+            ->where('parts.3.status', 'published')
+            ->where('parts.3.revisions', 1)
         );
 });
 
@@ -152,4 +154,67 @@ it('adds the site editor to the site menu of the admin', function () {
     $this->actingAs($this->admin)
         ->get(route('admin.site-editor'))
         ->assertInertia(fn (Assert $page) => $page->where('versoNav', fn ($nav) => str_contains(json_encode($nav), '"siteEditor"')));
+});
+
+it('lists the header and footer styles of the theme', function () {
+    $this->actingAs($this->admin)
+        ->get(route('admin.site-editor'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('styles.0.name', 'header')
+            ->where('styles.0.chosen', 'classic')
+            ->where('styles.0.variants.1', ['key' => 'centered', 'label' => 'Centered', 'description' => 'Logo in the middle with the menu below it.', 'part' => 'header-centered'])
+            ->where('styles.1.name', 'footer')
+            ->where('styles.1.variants.1.label', 'Four columns')
+            ->where('previewUrl', route('admin.site-editor.preview'))
+        );
+});
+
+it('previews a style without saving it', function () {
+    $this->actingAs($this->admin)
+        ->get(route('admin.site-editor.preview', ['styles' => ['header' => 'centered', 'footer' => 'four-columns']]))
+        ->assertOk()
+        ->assertSee('class="site-header is-centered"', false)
+        ->assertSee('class="site-footer is-columns"', false);
+
+    app()->forgetScopedInstances();
+
+    $this->actingAs($this->admin)->get(route('admin.site-editor.preview'))->assertDontSee('class="site-header is-centered"', false);
+});
+
+it('saves a style, empties the page cache and shows it to visitors', function () {
+    config(['verso.page_cache.enabled' => true]);
+    app()->forgetInstance(PageCache::class);
+    $version = app(PageCache::class)->version();
+
+    $this->actingAs($this->admin)
+        ->put(route('admin.site-editor.styles'), ['part' => 'header', 'style' => 'centered'])
+        ->assertRedirect()
+        ->assertInertiaFlash('toast.message', 'Header style changed to Centered.');
+
+    expect(app(Settings::class)->get('theme.part_variants.ashgrove'))->toBe(['header' => 'centered'])
+        ->and(app(PageCache::class)->version())->toBeGreaterThan($version);
+
+    auth()->logout();
+    $this->get('/')->assertOk()->assertSee('class="site-header is-centered"', false);
+});
+
+it('refuses a style the theme does not offer', function () {
+    $this->actingAs($this->admin)
+        ->from(route('admin.site-editor'))
+        ->put(route('admin.site-editor.styles'), ['part' => 'header', 'style' => 'floating'])
+        ->assertSessionHasErrors('style');
+
+    expect(app(Settings::class)->get('theme.part_variants.ashgrove'))->toBeNull();
+});
+
+it('uses an edited style part when the style is chosen', function () {
+    app(SitePartStore::class)->publish('ashgrove', 'header-centered', [['id' => 'n', 'type' => 'announcement-bar', 'attrs' => ['text' => 'Centered and edited']]]);
+    app(SitePartStore::class)->publish('ashgrove', 'header', [['id' => 'n', 'type' => 'announcement-bar', 'attrs' => ['text' => 'Classic and edited']]]);
+
+    $this->get('/')->assertSee('Classic and edited')->assertDontSee('Centered and edited');
+
+    app(PartVariants::class)->choose(app(ThemeManager::class)->active(), 'header', 'centered');
+    app()->forgetScopedInstances();
+
+    $this->get('/')->assertSee('Centered and edited')->assertDontSee('Classic and edited');
 });

@@ -93,6 +93,8 @@ describe('Site Editor list', () => {
                         revisions: 2,
                     },
                 ]}
+                styles={[]}
+                previewUrl="/admin/site-editor/preview"
             />,
         );
 
@@ -112,12 +114,79 @@ describe('Site Editor list', () => {
             <SiteEditorIndex
                 theme={{ name: 'Plain', slug: 'plain' }}
                 parts={[]}
+                styles={[]}
+                previewUrl="/admin/site-editor/preview"
             />,
         );
 
         expect(
             screen.getByText('This theme has no parts to edit'),
         ).toBeInTheDocument();
+    });
+});
+
+describe('Header and footer styles', () => {
+    const styles = [
+        {
+            name: 'header',
+            label: 'Header',
+            chosen: 'classic',
+            variants: [
+                {
+                    key: 'classic',
+                    label: 'Classic',
+                    description: 'Logo on the left.',
+                    part: 'header',
+                },
+                {
+                    key: 'centered',
+                    label: 'Centered',
+                    description: 'Logo in the middle.',
+                    part: 'header-centered',
+                },
+            ],
+        },
+    ];
+
+    function renderStyles() {
+        render(
+            <SiteEditorIndex
+                theme={{ name: 'Ashgrove', slug: 'ashgrove' }}
+                parts={[header]}
+                styles={styles}
+                previewUrl="/admin/site-editor/preview"
+            />,
+        );
+    }
+
+    it('previews a picked style before using it', async () => {
+        renderStyles();
+        const frame = screen.getByTitle(
+            'Preview of the picked styles on your home page',
+        );
+        const use = screen.getByRole('button', { name: 'Use these styles' });
+
+        expect(
+            screen.getByRole('radio', { name: /Classic \(in use\)/ }),
+        ).toBeChecked();
+        expect(use).toBeDisabled();
+        expect(frame.getAttribute('src')).toContain(
+            'styles%5Bheader%5D=classic',
+        );
+
+        await userEvent.click(screen.getByRole('radio', { name: /Centered/ }));
+
+        expect(frame.getAttribute('src')).toContain(
+            'styles%5Bheader%5D=centered',
+        );
+        expect(router.put).not.toHaveBeenCalled();
+
+        await userEvent.click(use);
+        expect(router.put).toHaveBeenCalledWith(
+            '/admin/site-editor/styles',
+            { part: 'header', style: 'centered' },
+            expect.objectContaining({ preserveScroll: true }),
+        );
     });
 });
 
