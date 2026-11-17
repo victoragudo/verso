@@ -189,6 +189,7 @@ A slot is a place in an admin screen. Items are shared as the `versoSlots` prop,
 | `DashboardTop` | `dashboard-top` | Dashboard, above the stats (Easy mode puts the launch checklist here) | `{}` |
 | `SettingsTabs` | `settings-tabs` | Tab on the site settings page (label = tab name, `?tab=key`) | `{}` |
 | `ProfileSections` | `profile-sections` | End of the user profile page | `{}` |
+| `PageEditor` | `page-editor` | Easy mode page editor; the component is mounted but shows nothing by itself (use it for dialogs and to pass server props to your builder module) | `{}` |
 
 Core cards of the entry side panel use these orders: Publish 0, Page attributes 20, taxonomies 30, plugin panels 40, Revisions 100. The AI assistant uses 10 and the SEO card 50.
 
@@ -506,7 +507,7 @@ The page editor (`admin.easy.pages.edit`) shows the real page in a frame. Two cl
 - `api.pageEditorButtons.register({ name, label, icon, order, run(context) })`: a button in the top bar.
 - `api.pageSectionActions.register({ name, label, order, shows(section), run(context) })`: a button in the toolbar of each section; `context.section` is the top level block.
 
-`context` (`PageEditorContext` in `resources/js/lib/easy/page-editor-registry.ts`) holds `entry` (`id`, `title`, `type`), the current `blocks`, `change(blocks, message)` (one undo step, the message is read to screen reader users) and `announce(message)`. Keep block ids unique (`withFreshIds()` and `insertSections()` in `resources/js/lib/easy/page-blocks.ts` help) and only use blocks the server accepts: saving goes through `ValidBlocks`.
+Buttons and actions may be registered or removed while the editor is open; it shows the current list. A button `icon` is any SVG component (a Verso icon or a Lucide icon). `context` (`PageEditorContext` in `resources/js/lib/easy/page-editor-registry.ts`) holds `entry` (`id`, `title`, `type`), the current `blocks`, `change(blocks, message)` (one undo step, the message is read to screen reader users) and `announce(message)`. Keep block ids unique (`withFreshIds()` and `insertSections()` in `resources/js/lib/easy/page-blocks.ts` help) and only use blocks the server accepts: saving goes through `ValidBlocks`.
 
 ```ts
 import { Sparkles } from 'lucide-react';
@@ -522,6 +523,8 @@ export default function (api: BuilderApi) {
     api.pageEditorButtons.register({ name: 'bakery/tips', label: 'Writing tips', icon: Sparkles, run: ({ announce }) => announce('Short sentences work best.') });
 }
 ```
+
+For dialogs and server data, add a `page-editor` admin slot item: its component is mounted in the page editor with the item props. The AI Assistant plugin works this way: the slot component stores the props and renders the open dialog, and its builder module adds the buttons only while the props say the helper is ready.
 
 Sections a plugin registers in `SectionLibrary` show in the "Add section" gallery when their plugin is on; `admin.easy.sections.build` builds them on the server with fresh ids.
 
