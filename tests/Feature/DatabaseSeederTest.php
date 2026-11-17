@@ -7,10 +7,14 @@ use App\Verso\Content\Enums\EntryStatus;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
 use App\Verso\Core\Enums\Role;
+use App\Verso\Core\Settings\Settings;
 use App\Verso\Media\Models\Media;
+use App\Verso\Plugins\Blocks\PluginBlockRegistry;
+use App\Verso\Plugins\PluginManager;
 use App\Verso\Site\Models\Menu;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\MediaSeeder;
+use Database\Seeders\PluginSeeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
@@ -148,4 +152,32 @@ it('shows only approved comments on the post', function () {
     $this->get(Entry::firstWhere('slug', 'a-slow-weekend-in-porto')->path())
         ->assertSee('Lovely post! Next time try the francesinha')
         ->assertDontSee('Which cellar in Gaia would you recommend');
+});
+
+it('enables the Reading Time plugin for the demo', function () {
+    expect(app(Settings::class)->get('plugins.enabled'))->toBe(['reading-time'])
+        ->and(app(PluginManager::class)->find('reading-time')->status())->toBe('enabled');
+});
+
+it('enables the demo plugins from the config', function () {
+    app(Settings::class)->set('plugins.enabled', []);
+    config(['verso.demo.plugins' => []]);
+
+    $this->seed(PluginSeeder::class);
+
+    expect(app(Settings::class)->get('plugins.enabled'))->toBe([]);
+});
+
+it('skips demo plugins that are missing', function () {
+    app(Settings::class)->set('plugins.enabled', []);
+    config(['verso.demo.plugins' => ['photo-carousel', 'reading-time']]);
+
+    $this->seed(PluginSeeder::class);
+
+    expect(app(Settings::class)->get('plugins.enabled'))->toBe(['reading-time']);
+});
+
+it('boots the Reading Time plugin so its block is ready in the editor', function () {
+    expect(app(PluginManager::class)->registerEnabled())->toBe(['reading-time'])
+        ->and(app(PluginBlockRegistry::class)->has('reading-time'))->toBeTrue();
 });

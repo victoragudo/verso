@@ -418,6 +418,9 @@ return [
         'image_width' => (int) env('VERSO_DEMO_IMAGE_WIDTH', 960),
         'image_height' => (int) env('VERSO_DEMO_IMAGE_HEIGHT', 640),
         'image_quality' => (int) env('VERSO_DEMO_IMAGE_QUALITY', 78),
+
+        // Plugins the demo seeder turns on (comma separated slugs).
+        'plugins' => array_values(array_filter(explode(',', (string) env('VERSO_DEMO_PLUGINS', 'reading-time')))),
     ],
 
 ];
