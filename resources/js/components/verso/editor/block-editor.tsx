@@ -33,6 +33,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import {
     builder,
+    canDrop,
     editorBlockTypes,
     featureEnabled,
     matchesShortcut,
@@ -771,12 +772,24 @@ function BlockList({
                                             )}
                                         </>
                                     ) : OtherFields ? (
-                                        <OtherFields
-                                            block={block}
-                                            onChange={(next) =>
-                                                replace(index, next)
-                                            }
-                                        />
+                                        <>
+                                            <OtherFields
+                                                block={block}
+                                                onChange={(next) =>
+                                                    replace(index, next)
+                                                }
+                                            />
+                                            {builder.blocks.get(block.type)
+                                                ?.acceptsChildren && (
+                                                <ChildBlocksFields
+                                                    block={block}
+                                                    onChange={(next) =>
+                                                        replace(index, next)
+                                                    }
+                                                    types={types}
+                                                />
+                                            )}
+                                        </>
                                     ) : (
                                         <p className="text-sm text-muted-foreground">
                                             This block type can not be edited
@@ -893,9 +906,12 @@ function ChildBlocksFields({
     onChange,
     types = [],
 }: BlockFieldProps & { types?: BlockTypeDefinition[] }) {
-    const innerTypes = types.filter(
-        (type) => !type.acceptsChildren && type.type !== 'columns',
-    );
+    // Plugin boxes keep simple content; other containers follow the drop rules.
+    const innerTypes = builder.blocks.get(block.type)?.fields
+        ? types.filter(
+              (type) => !type.acceptsChildren && type.type !== 'columns',
+          )
+        : types.filter((type) => canDrop(block.type, type.type));
     const children = block.children ?? [];
 
     return (

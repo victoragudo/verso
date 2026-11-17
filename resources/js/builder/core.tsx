@@ -1,10 +1,15 @@
-import { Columns2, LayoutTemplate } from 'lucide-react';
+import { CodeXml, Columns2, LayoutTemplate } from 'lucide-react';
 import type { ComponentType } from 'react';
 import {
     BLOCK_TYPES,
     createColumn,
+    newBlockId,
     pluginBlockTypes,
 } from '@/components/verso/editor/block-types';
+import {
+    ElementBlockFields,
+    setElementTags,
+} from '@/components/verso/editor/blocks/element-block';
 import { EmbedBlockFields } from '@/components/verso/editor/blocks/embed-block';
 import {
     GalleryBlockFields,
@@ -50,6 +55,7 @@ export const CORE_BLOCK_CATEGORIES: Record<string, string> = {
     button: 'layout',
     section: 'layout',
     html: 'advanced',
+    element: 'advanced',
 };
 
 // Blocks that get their own button in the editor toolbar.
@@ -140,6 +146,27 @@ export function registerCore(api: BuilderApi): void {
             textEdit: TEXT_EDITORS[definition.type],
         }),
     );
+
+    api.blocks.register({
+        type: 'element',
+        label: 'HTML element',
+        description:
+            'Any safe HTML element, like a nav, details or span, with its own attributes.',
+        icon: CodeXml,
+        keywords: ['div', 'span', 'tag', 'html', 'nav', 'details', 'custom'],
+        create: () => ({
+            id: newBlockId(),
+            type: 'element',
+            attrs: { tag: 'div' },
+            content: '',
+            children: [],
+        }),
+        category: 'advanced',
+        order: BLOCK_TYPES.length,
+        acceptsChildren: true,
+        feature: 'element_block',
+        edit: ElementBlockFields,
+    });
 
     // A single column only lives inside a columns block, so it is hidden from insert lists.
     api.blocks.register({
@@ -247,6 +274,7 @@ export function registerPluginBlocks(
 
 // Takes the categories, style options and screen sizes from the server.
 export function applyManifest(api: BuilderApi, manifest: EditorManifest): void {
+    setElementTags(manifest.elementTags ?? []);
     manifest.categories.forEach((category) =>
         api.categories.register({
             name: category.key,

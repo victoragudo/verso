@@ -8,8 +8,8 @@ use App\Verso\Editor\EditorServiceProvider;
 it('registers every core block', function () {
     expect(array_slice(app(BlockRegistry::class)->names(), 0, count(EditorServiceProvider::CORE_BLOCKS)))->toBe([
         'paragraph', 'heading', 'list', 'quote', 'code', 'image', 'gallery', 'embed',
-        'columns', 'column', 'separator', 'button', 'html', 'table', 'video', 'section',
-    ])->and(count(EditorServiceProvider::CORE_BLOCKS))->toBe(16);
+        'columns', 'column', 'separator', 'button', 'html', 'table', 'video', 'section', 'element',
+    ])->and(count(EditorServiceProvider::CORE_BLOCKS))->toBe(17);
 });
 
 it('is a singleton', function () {

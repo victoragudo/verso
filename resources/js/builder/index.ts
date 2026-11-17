@@ -84,6 +84,7 @@ export function editorBlockTypes(
         .filter(
             (block) =>
                 !block.hidden &&
+                (!block.feature || featureEnabled(manifest, block.feature)) &&
                 (allowed === null || allowed.includes(block.type)),
         );
 }

@@ -20,6 +20,8 @@ export type BuilderBlock = BlockTypeDefinition & {
     textEdit?: (props: TextBlockProps) => ReactNode;
     // Hidden from insert lists, like a single column.
     hidden?: boolean;
+    // Editor feature needed to add the block, like "element_block".
+    feature?: string;
 };
 
 export type BuilderCategory = { name: string; label: string; order?: number };
@@ -141,6 +143,8 @@ export type EditorManifest = {
     allowedBlocks: string[] | null;
     // How many items the "Recently used" list of the Add panel keeps.
     recentLimit?: number;
+    // Tags the HTML element block may use, with plain names.
+    elementTags?: { value: string; label: string }[];
     limits: {
         colors: string[] | null;
         fonts: string[] | null;

@@ -3,6 +3,7 @@
 namespace App\Verso\Editor\Builder;
 
 use App\Models\User;
+use App\Verso\Editor\Support\ElementPolicy;
 
 // Everything the client editor needs to know about the builder, sent as the "editor" prop.
 class EditorManifest
@@ -20,7 +21,7 @@ class EditorManifest
     ) {}
 
     /**
-     * @return array{version: int, categories: list<array<string, mixed>>, styleProperties: list<array<string, mixed>>, breakpoints: list<array{key: string, maxWidth: int|null}>, features: list<string>, allowedBlocks: list<string>|null, recentLimit: int, limits: array<string, list<string>|null>}
+     * @return array{version: int, categories: list<array<string, mixed>>, styleProperties: list<array<string, mixed>>, breakpoints: list<array{key: string, maxWidth: int|null}>, features: list<string>, allowedBlocks: list<string>|null, recentLimit: int, elementTags: list<array{value: string, label: string}>, limits: array<string, list<string>|null>}
      */
     public function for(?User $user, ?string $type = null): array
     {
@@ -41,6 +42,7 @@ class EditorManifest
             'features' => $this->access->enabledFeatures($user, $type),
             'allowedBlocks' => $this->access->allowedBlocks($type),
             'recentLimit' => $this->recentLimit,
+            'elementTags' => app(ElementPolicy::class)->tagOptions(),
             'limits' => $limits,
         ];
     }

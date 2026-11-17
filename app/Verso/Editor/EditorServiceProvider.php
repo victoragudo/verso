@@ -11,6 +11,7 @@ use App\Verso\Editor\Blocks\ButtonBlock;
 use App\Verso\Editor\Blocks\CodeBlock;
 use App\Verso\Editor\Blocks\ColumnBlock;
 use App\Verso\Editor\Blocks\ColumnsBlock;
+use App\Verso\Editor\Blocks\ElementBlock;
 use App\Verso\Editor\Blocks\EmbedBlock;
 use App\Verso\Editor\Blocks\GalleryBlock;
 use App\Verso\Editor\Blocks\HeadingBlock;
@@ -34,6 +35,7 @@ use App\Verso\Editor\Builder\ThemeEditorLimits;
 use App\Verso\Editor\Contracts\Block;
 use App\Verso\Editor\Styles\BlockStyleCompiler;
 use App\Verso\Editor\Styles\BlockStyleSchema;
+use App\Verso\Editor\Support\ElementPolicy;
 use App\Verso\Editor\Support\EmbedResolver;
 use App\Verso\Editor\Support\HtmlSanitizer;
 use App\Verso\Editor\Support\UrlSanitizer;
@@ -48,7 +50,7 @@ class EditorServiceProvider extends ServiceProvider
         ParagraphBlock::class, HeadingBlock::class, ListBlock::class, QuoteBlock::class, CodeBlock::class,
         ImageBlock::class, GalleryBlock::class, EmbedBlock::class, ColumnsBlock::class, ColumnBlock::class,
         SeparatorBlock::class, ButtonBlock::class, HtmlBlock::class, TableBlock::class, VideoBlock::class,
-        SectionBlock::class,
+        SectionBlock::class, ElementBlock::class,
     ];
 
     public function register(): void
@@ -57,6 +59,12 @@ class EditorServiceProvider extends ServiceProvider
 
         $this->app->singleton(UrlSanitizer::class, fn (): UrlSanitizer => new UrlSanitizer(
             array_values(array_map(strval(...), (array) config('verso.editor.allowed_url_schemes'))),
+        ));
+
+        $this->app->singleton(ElementPolicy::class, fn (Application $app): ElementPolicy => new ElementPolicy(
+            urls: $app->make(UrlSanitizer::class),
+            maxAttributes: (int) config('verso.builder.element.max_attributes'),
+            maxValueLength: (int) config('verso.builder.element.max_value_length'),
         ));
 
         $this->app->singleton(EmbedResolver::class, fn (): EmbedResolver => new EmbedResolver(

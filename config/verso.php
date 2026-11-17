@@ -44,6 +44,12 @@ return [
         // How many items the "Recently used" list of the Add panel keeps.
         'recent_limit' => (int) env('VERSO_BUILDER_RECENT_LIMIT', 6),
 
+        // Limits of the HTML element block.
+        'element' => [
+            'max_attributes' => (int) env('VERSO_BUILDER_ELEMENT_MAX_ATTRIBUTES', 20),
+            'max_value_length' => (int) env('VERSO_BUILDER_ELEMENT_MAX_VALUE_LENGTH', 500),
+        ],
+
         // Roles that may use each editor feature, until an admin changes it on the "Editor settings" page.
         // Each value is a comma separated list of roles.
         'features' => [

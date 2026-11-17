@@ -2,10 +2,13 @@
 
 namespace App\Verso\Editor\Rules;
 
+use App\Models\User;
 use App\Verso\Editor\BlockRegistry;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Builder\DropRuleRegistry;
+use App\Verso\Editor\Builder\EditorAccess;
 use App\Verso\Editor\Contracts\Block;
+use App\Verso\Editor\Contracts\RequiresFeature;
 use App\Verso\Editor\Styles\BlockStyleSchema;
 use Closure;
 use Illuminate\Contracts\Auth\Access\Authorizable;
@@ -275,12 +278,19 @@ class ValidBlocks implements ValidationRule
     protected function mayUse(Block $type): bool
     {
         $capability = $type->capability();
+        $user = $this->user ?? Auth::user();
 
-        if ($capability === null || $this->trusted) {
+        if ($this->trusted) {
             return true;
         }
 
-        $user = $this->user ?? Auth::user();
+        if ($type instanceof RequiresFeature && ! ($user instanceof User && app(EditorAccess::class)->enabled($type->feature(), $user))) {
+            return false;
+        }
+
+        if ($capability === null) {
+            return true;
+        }
 
         return $user instanceof Authorizable && $user->can($capability);
     }
