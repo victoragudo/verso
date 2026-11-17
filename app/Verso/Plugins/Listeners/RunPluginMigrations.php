@@ -5,25 +5,19 @@ namespace App\Verso\Plugins\Listeners;
 use App\Verso\Plugins\Events\PluginEnabled;
 use Illuminate\Contracts\Console\Kernel;
 
-// Creates the tables of a plugin as soon as it is enabled, so its pages work on the next request.
+// Creates the database tables of a plugin as soon as it is enabled.
 class RunPluginMigrations
 {
     public function __construct(protected Kernel $artisan) {}
 
     public function handle(PluginEnabled $event): void
     {
-        $folder = $this->folder($event->plugin->path);
+        $path = $event->plugin->migrationsPath();
 
-        if (! is_dir($folder)) {
+        if (! (bool) config('verso.plugins.migrate_on_enable') || ! is_dir($path)) {
             return;
         }
 
-        $this->artisan->call('migrate', ['--path' => $folder, '--realpath' => true, '--force' => true]);
-    }
-
-    // The migrations folder inside a plugin, from verso.plugins.migrations.
-    public function folder(string $pluginPath): string
-    {
-        return $pluginPath.DIRECTORY_SEPARATOR.trim((string) config('verso.plugins.migrations'), '/\\');
+        $this->artisan->call('migrate', ['--path' => $path, '--realpath' => true, '--force' => true]);
     }
 }

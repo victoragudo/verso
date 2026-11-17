@@ -460,13 +460,24 @@ function BlockList({
                                             types={types}
                                         />
                                     ) : definition?.fields ? (
-                                        <PluginBlockFields
-                                            block={block}
-                                            fields={definition.fields}
-                                            onChange={(next) =>
-                                                replace(index, next)
-                                            }
-                                        />
+                                        <>
+                                            <PluginBlockFields
+                                                block={block}
+                                                fields={definition.fields}
+                                                onChange={(next) =>
+                                                    replace(index, next)
+                                                }
+                                            />
+                                            {definition.acceptsChildren && (
+                                                <ChildBlocksFields
+                                                    block={block}
+                                                    onChange={(next) =>
+                                                        replace(index, next)
+                                                    }
+                                                    types={types}
+                                                />
+                                            )}
+                                        </>
                                     ) : OtherFields ? (
                                         <OtherFields
                                             block={block}
@@ -571,6 +582,40 @@ function BlockMenu({
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
+    );
+}
+
+// The inner blocks of a plugin block that holds children, like a members only box.
+function ChildBlocksFields({
+    block,
+    onChange,
+    types = [],
+}: BlockFieldProps & { types?: BlockTypeDefinition[] }) {
+    const innerTypes = types.filter(
+        (type) => !type.acceptsChildren && type.type !== 'columns',
+    );
+    const children = block.children ?? [];
+
+    return (
+        <div className="mt-3 grid gap-2 rounded-md border border-dashed border-zinc-200 p-2 dark:border-zinc-800">
+            <BlockList
+                value={children}
+                types={innerTypes}
+                onChange={(next) => onChange({ ...block, children: next })}
+            />
+            <div>
+                <AddBlockMenu
+                    label="Add inside"
+                    types={innerTypes}
+                    onAdd={(definition) =>
+                        onChange({
+                            ...block,
+                            children: [...children, definition.create()],
+                        })
+                    }
+                />
+            </div>
+        </div>
     );
 }
 

@@ -92,6 +92,15 @@ export type PluginBlockDefinition = {
     label: string;
     description: string;
     fields: PluginBlockField[];
+    children: boolean;
+};
+
+// A box added by a plugin to the entry editor side panel.
+export type PluginEntryPanel = {
+    key: string;
+    title: string;
+    description: string;
+    fields: PluginBlockField[];
 };
 
 // One image stored inside a gallery block.

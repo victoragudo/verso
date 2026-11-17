@@ -12,8 +12,10 @@ use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Editor\BlockRegistry;
 use App\Verso\Plugins\Blocks\PluginBlockAdapter;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
+use App\Verso\Plugins\Contracts\EntryPanel;
 use App\Verso\Plugins\Contracts\Filter;
 use App\Verso\Plugins\Contracts\PluginBlock;
+use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
 use Closure;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -55,6 +57,12 @@ abstract class PluginServiceProvider extends ServiceProvider
         $this->app->make(BlockRegistry::class)->register(new PluginBlockAdapter($block));
     }
 
+    // Adds a box to the entry editor side panel. Its values are saved in the entry meta.
+    protected function registerEntryPanel(EntryPanel $panel): void
+    {
+        $this->app->make(EntryPanelRegistry::class)->register($panel);
+    }
+
     /**
      * @param  class-string<Filter>  $filter
      */
@@ -71,6 +79,18 @@ abstract class PluginServiceProvider extends ServiceProvider
     protected function registerTaxonomy(Taxonomy $taxonomy): void
     {
         $this->app->make(TaxonomyRegistry::class)->register($taxonomy);
+    }
+
+    // Let "php artisan migrate" run the migrations in database/migrations of the plugin.
+    protected function loadPluginMigrations(): void
+    {
+        $this->loadMigrationsFrom($this->plugin()->migrationsPath());
+    }
+
+    // Load Blade views from resources/views of the plugin under the given namespace.
+    protected function loadPluginViews(string $namespace): void
+    {
+        $this->loadViewsFrom($this->path('resources/views'), $namespace);
     }
 
     // Nav items use route(), so they are added once the app has booted.

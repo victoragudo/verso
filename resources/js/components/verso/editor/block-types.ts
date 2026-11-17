@@ -32,6 +32,8 @@ export type BlockTypeDefinition = {
     keywords: string[];
     create: () => Block;
     fields?: PluginBlockField[];
+    // True for plugin blocks that hold other blocks as children.
+    acceptsChildren?: boolean;
 };
 
 // Text blocks are edited with Tiptap and use the inline marks toolbar.
@@ -225,6 +227,7 @@ export function pluginBlockTypes(
         icon: Puzzle,
         keywords: ['plugin', definition.name.replace(/-/g, ' ')],
         fields: definition.fields,
+        acceptsChildren: definition.children,
         create: () => ({
             id: newBlockId(),
             type: definition.name,

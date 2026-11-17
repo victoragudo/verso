@@ -27,6 +27,24 @@ class ContentRenderer
     }
 
     /**
+     * Renders the children of a block, for plugin blocks that hold other blocks.
+     *
+     * @param  array<mixed>  $block
+     */
+    public function renderChildren(array $block, ?Entry $entry = null): string
+    {
+        $html = '';
+
+        foreach ((array) ($block['children'] ?? []) as $child) {
+            if (is_array($child)) {
+                $html .= $this->renderBlock($child, $entry);
+            }
+        }
+
+        return $html;
+    }
+
+    /**
      * Plugin blocks are rendered by their plugin, all others by the core renderer.
      *
      * @param  array<mixed>  $block

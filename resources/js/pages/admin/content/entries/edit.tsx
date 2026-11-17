@@ -15,6 +15,10 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import {
+    PluginPanel,
+    panelValuesFromMeta,
+} from '@/components/verso/content/plugin-panel';
 import { EntryStatusBadge } from '@/components/verso/content/status-badge';
 import { BlockEditor } from '@/components/verso/editor/block-editor';
 import { SeoPanel, seoFromMeta } from '@/components/verso/site/seo-panel';
@@ -40,6 +44,7 @@ import type {
     Entry,
     EntryStatus,
     PluginBlockDefinition,
+    PluginEntryPanel,
     RevisionSummary,
     TaxonomyInfo,
 } from '@/types';
@@ -55,6 +60,7 @@ type Props = {
     revisions: RevisionSummary[];
     commentsOpen: boolean;
     pluginBlocks: PluginBlockDefinition[];
+    pluginPanels?: PluginEntryPanel[];
     can: { publish: boolean; delete: boolean };
 };
 
@@ -82,6 +88,7 @@ export default function EntryEdit({
     revisions,
     commentsOpen: initialCommentsOpen,
     pluginBlocks,
+    pluginPanels = [],
     can,
 }: Props) {
     const type = contentType.name;
@@ -118,11 +125,19 @@ export default function EntryEdit({
         ],
         [parents],
     );
+    const [panelValues, setPanelValues] = useState(() =>
+        panelValuesFromMeta(pluginPanels, entry?.meta),
+    );
 
     form.transform((values) => ({
         ...values,
         blocks,
-        meta: { ...entry?.meta, seo, comments_open: commentsOpen },
+        meta: {
+            ...entry?.meta,
+            ...panelValues,
+            seo,
+            comments_open: commentsOpen,
+        },
         published_at: fromLocalInput(values.published_at),
         parent_id:
             values.parent_id === NO_PARENT ? null : Number(values.parent_id),
@@ -435,6 +450,20 @@ export default function EntryEdit({
                                 </ul>
                             )}
                         </SectionCard>
+                    ))}
+
+                    {pluginPanels.map((panel) => (
+                        <PluginPanel
+                            key={panel.key}
+                            panel={panel}
+                            value={panelValues[panel.key] ?? {}}
+                            onChange={(value) =>
+                                setPanelValues((current) => ({
+                                    ...current,
+                                    [panel.key]: value,
+                                }))
+                            }
+                        />
                     ))}
 
                     <SeoPanel

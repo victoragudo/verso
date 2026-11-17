@@ -6,6 +6,7 @@ use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Blocks\BaseBlock;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Contracts\HasBlockFields;
+use App\Verso\Plugins\Contracts\HasChildBlocks;
 use App\Verso\Plugins\Contracts\PluginBlock;
 
 // Lets the core block registry validate and render a plugin block.
@@ -32,6 +33,12 @@ class PluginBlockAdapter extends BaseBlock
         }
 
         return $rules;
+    }
+
+    // Only blocks that implement HasChildBlocks hold children.
+    public function acceptsChild(string $type): bool
+    {
+        return $this->block instanceof HasChildBlocks && $this->block->acceptsChild($type);
     }
 
     public function render(BlockData $block, BlockRenderer $renderer): string

@@ -327,6 +327,8 @@ return [
         ],
         // Folder inside a plugin that holds its migrations. They run when the plugin is enabled.
         'migrations' => env('VERSO_PLUGINS_MIGRATIONS', 'database/migrations'),
+        // Run the migrations of a plugin when it is enabled.
+        'migrate_on_enable' => (bool) env('VERSO_PLUGINS_MIGRATE_ON_ENABLE', true),
     ],
 
     'api' => [
