@@ -16,6 +16,8 @@ class MenuRenderer
     /** @var list<string> */
     public const RELATIONS = ['entry.parent', 'term'];
 
+    public function __construct(protected MenuCache $cache) {}
+
     /**
      * Visible links of the location, with nested children. Items whose target is gone are left out with their children.
      *
@@ -23,20 +25,38 @@ class MenuRenderer
      */
     public function links(string $location, ?string $currentUrl = null): array
     {
-        $menu = Menu::forLocation($location);
+        /** @var list<MenuLink> $links */
+        $links = $this->cached($location)['links'];
 
-        if ($menu === null) {
-            return [];
-        }
+        return $this->markActive($links, $currentUrl === null ? null : rtrim($currentUrl, '/'));
+    }
 
-        return $this->build($menu->tree(self::RELATIONS), $currentUrl === null ? null : rtrim($currentUrl, '/'));
+    // True when a menu with at least one item is assigned to the location.
+    public function hasItems(string $location): bool
+    {
+        return $this->cached($location)['has_items'] === true;
+    }
+
+    /**
+     * The cached tree of a location, built from the database when missing.
+     *
+     * @return array<string, mixed>
+     */
+    protected function cached(string $location): array
+    {
+        return $this->cache->remember($location, url('/'), function () use ($location): array {
+            $menu = Menu::forLocation($location);
+            $items = $menu?->tree(self::RELATIONS) ?? new Collection;
+
+            return ['has_items' => $items->isNotEmpty(), 'links' => $this->build($items)];
+        });
     }
 
     /**
      * @param  Collection<int, MenuItem>  $items
      * @return list<MenuLink>
      */
-    protected function build(Collection $items, ?string $currentUrl): array
+    protected function build(Collection $items): array
     {
         $links = [];
 
@@ -51,9 +71,27 @@ class MenuRenderer
                 'label' => $item->resolvedLabel(),
                 'url' => $url,
                 'new_tab' => $item->open_in_new_tab,
-                'active' => $currentUrl !== null && rtrim($url, '/') === $currentUrl,
-                'children' => $this->build($item->children, $currentUrl),
+                'active' => false,
+                'children' => $this->build($item->children),
             ];
+        }
+
+        return $links;
+    }
+
+    /**
+     * Marks the links that point to the current page.
+     *
+     * @param  list<MenuLink>  $links
+     * @return list<MenuLink>
+     */
+    protected function markActive(array $links, ?string $currentUrl): array
+    {
+        foreach ($links as $index => $link) {
+            /** @var list<MenuLink> $children */
+            $children = $link['children'];
+            $links[$index]['active'] = $currentUrl !== null && rtrim($link['url'], '/') === $currentUrl;
+            $links[$index]['children'] = $this->markActive($children, $currentUrl);
         }
 
         return $links;

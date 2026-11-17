@@ -257,6 +257,12 @@ return [
 
         // Most entries and terms offered in the menu builder lists.
         'picker_limit' => (int) env('VERSO_MENU_PICKER_LIMIT', 50),
+
+        // Seconds to keep built menu trees in the cache. 0 turns the menu cache off.
+        'cache_ttl' => (int) env('VERSO_MENU_CACHE_TTL', 86400),
+
+        // Prefix of the menu cache keys.
+        'cache_prefix' => env('VERSO_MENU_CACHE_PREFIX', 'verso.menus'),
     ],
 
     'plugins' => [

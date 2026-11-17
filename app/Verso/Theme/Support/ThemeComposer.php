@@ -4,7 +4,7 @@ namespace App\Verso\Theme\Support;
 
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Settings\Settings;
-use App\Verso\Site\Models\Menu;
+use App\Verso\Site\Menus\MenuRenderer;
 use App\Verso\Theme\Customizer\ThemeCustomizer;
 use App\Verso\Theme\ThemeManager;
 use Illuminate\Support\Collection;
@@ -20,6 +20,7 @@ class ThemeComposer
         protected Settings $settings,
         protected ThemeManager $themes,
         protected ThemeCustomizer $customizer,
+        protected MenuRenderer $menus,
     ) {}
 
     public function compose(View $view): void
@@ -29,7 +30,7 @@ class ThemeComposer
 
     public function composeLayout(View $view): void
     {
-        $hasPrimaryMenu = Menu::forLocation(self::PRIMARY_MENU)?->items()->exists() ?? false;
+        $hasPrimaryMenu = $this->menus->hasItems(self::PRIMARY_MENU);
 
         $view->with([
             'hasPrimaryMenu' => $hasPrimaryMenu,
