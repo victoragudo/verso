@@ -68,7 +68,7 @@ abstract class PluginServiceProvider extends ServiceProvider
     // Adds the block to the plugin list and to the core registry, so it can be saved and rendered.
     protected function registerBlock(PluginBlock $block): void
     {
-        $this->app->make(PluginBlockRegistry::class)->register($block);
+        $this->app->make(PluginBlockRegistry::class)->register($block, $this->plugin->slug ?? '');
         $this->app->make(BlockRegistry::class)->register(new PluginBlockAdapter($block));
     }
 

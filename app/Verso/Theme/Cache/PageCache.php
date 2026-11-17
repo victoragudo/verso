@@ -133,6 +133,12 @@ class PageCache
         $this->cache->forever($this->versionKey(), $this->version() + 1);
     }
 
+    // Drop the cached copy of one URL (first page only), for changes that touch a few pages.
+    public function forget(string $url): void
+    {
+        $this->cache->forget($this->key(BaseRequest::create($url)));
+    }
+
     // The cache key for a request: host, path and the allowed query values.
     public function key(BaseRequest $request): string
     {

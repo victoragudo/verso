@@ -12,9 +12,19 @@ class PluginBlockRegistry
     /** @var array<string, PluginBlock> */
     protected array $blocks = [];
 
-    public function register(PluginBlock $block): void
+    /** @var array<string, string> block name => plugin slug */
+    protected array $plugins = [];
+
+    public function register(PluginBlock $block, string $plugin = ''): void
     {
         $this->blocks[$block->name()] = $block;
+        $this->plugins[$block->name()] = $plugin;
+    }
+
+    // Slug of the plugin that added the block, or an empty text.
+    public function pluginOf(string $name): string
+    {
+        return $this->plugins[$name] ?? '';
     }
 
     public function has(string $name): bool
