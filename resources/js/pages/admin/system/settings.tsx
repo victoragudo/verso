@@ -1,25 +1,25 @@
-import { Head, Link, router, useForm } from "@inertiajs/react";
-import { useMemo, useState } from "react";
-import type { FormEvent } from "react";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { VersoIcon } from "@/components/verso/icons";
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { VersoIcon } from '@/components/verso/icons';
 import {
     AuditLogCard,
     ServerLimitsCard,
     SettingField,
-} from "@/components/verso/system";
+} from '@/components/verso/system';
 import type {
     AuditEntry,
     ServerLimits,
     SettingValue,
     SystemGroup,
     SystemSetting,
-} from "@/components/verso/system";
-import { NoticeBanner, PageHeader, SectionCard } from "@/components/verso/ui";
-import { cn } from "@/lib/utils";
-import { reset, update } from "@/routes/admin/system/settings";
+} from '@/components/verso/system';
+import { NoticeBanner, PageHeader, SectionCard } from '@/components/verso/ui';
+import { cn } from '@/lib/utils';
+import { reset, update } from '@/routes/admin/system/settings';
 
 type Props = {
     groups: SystemGroup[];
@@ -34,14 +34,14 @@ type Values = Record<string, SettingValue>;
 // The group in the address bar (?group=uploads), so a link or a reload opens the same page.
 function initialGroup(groups: SystemGroup[]): string {
     const wanted =
-        typeof window === "undefined"
+        typeof window === 'undefined'
             ? null
-            : new URLSearchParams(window.location.search).get("group");
+            : new URLSearchParams(window.location.search).get('group');
 
     return (
         groups.find((group) => group.key === wanted)?.key ??
         groups[0]?.key ??
-        ""
+        ''
     );
 }
 
@@ -66,7 +66,7 @@ export default function SystemSettingsPage({
     );
     const form = useForm<{ values: Values }>({ values: saved });
     const [group, setGroup] = useState(() => initialGroup(groups));
-    const [query, setQuery] = useState("");
+    const [query, setQuery] = useState('');
     const [changedOnly, setChangedOnly] = useState(false);
     const [version, setVersion] = useState(0);
     const errors = form.errors as Record<string, string | undefined>;
@@ -91,19 +91,19 @@ export default function SystemSettingsPage({
             return false;
         }
 
-        if (search !== "") {
+        if (search !== '') {
             return [
                 setting.label,
                 setting.help,
                 setting.key,
-                labels[setting.group] ?? "",
+                labels[setting.group] ?? '',
             ].some((text) => text.toLowerCase().includes(search));
         }
 
         return changedOnly || setting.group === group;
     });
     const current = groups.find((item) => item.key === group);
-    const showingAll = search !== "" || changedOnly;
+    const showingAll = search !== '' || changedOnly;
 
     form.transform((data) => ({
         values: Object.fromEntries(
@@ -113,15 +113,15 @@ export default function SystemSettingsPage({
 
     const pickGroup = (key: string) => {
         setGroup(key);
-        setQuery("");
+        setQuery('');
         setChangedOnly(false);
         const url = new URL(window.location.href);
-        url.searchParams.set("group", key);
-        window.history.replaceState(window.history.state, "", url);
+        url.searchParams.set('group', key);
+        window.history.replaceState(window.history.state, '', url);
     };
 
     const change = (key: string, value: SettingValue) =>
-        form.setData("values", { ...form.data.values, [key]: value });
+        form.setData('values', { ...form.data.values, [key]: value });
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
@@ -140,7 +140,7 @@ export default function SystemSettingsPage({
     };
 
     const discard = () => {
-        form.setData("values", saved);
+        form.setData('values', saved);
         form.clearErrors();
         setVersion((value) => value + 1);
     };
@@ -153,7 +153,7 @@ export default function SystemSettingsPage({
         keep.forEach((key) => {
             next[key] = form.data.values[key];
         });
-        form.setData("values", next);
+        form.setData('values', next);
         setVersion((value) => value + 1);
     };
 
@@ -199,10 +199,10 @@ export default function SystemSettingsPage({
                     icon="warning"
                     title={
                         problems.length === 1
-                            ? "1 saved value is not valid any more"
+                            ? '1 saved value is not valid any more'
                             : `${problems.length} saved values are not valid any more`
                     }
-                    description={`Verso uses the default instead: ${problems.map((setting) => setting.label).join(", ")}.`}
+                    description={`Verso uses the default instead: ${problems.map((setting) => setting.label).join(', ')}.`}
                 />
             )}
 
@@ -223,14 +223,14 @@ export default function SystemSettingsPage({
                                         <button
                                             type="button"
                                             aria-current={
-                                                active ? "page" : undefined
+                                                active ? 'page' : undefined
                                             }
                                             onClick={() => pickGroup(item.key)}
                                             className={cn(
-                                                "flex min-h-10 w-full items-center gap-2 rounded-md px-3 text-start text-sm whitespace-nowrap transition-colors md:min-h-9",
+                                                'flex min-h-10 w-full items-center gap-2 rounded-md px-3 text-start text-sm whitespace-nowrap transition-colors md:min-h-9',
                                                 active
-                                                    ? "bg-card font-medium text-foreground shadow-xs ring-1 ring-border"
-                                                    : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                                                    ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border'
+                                                    : 'text-muted-foreground hover:bg-accent hover:text-foreground',
                                             )}
                                         >
                                             <VersoIcon
@@ -248,7 +248,7 @@ export default function SystemSettingsPage({
                                                 >
                                                     {count}
                                                     <span className="sr-only">
-                                                        {" "}
+                                                        {' '}
                                                         changed
                                                     </span>
                                                 </span>
@@ -283,7 +283,7 @@ export default function SystemSettingsPage({
                                     setQuery(event.target.value)
                                 }
                                 onKeyDown={(event) =>
-                                    event.key === "Enter" &&
+                                    event.key === 'Enter' &&
                                     event.preventDefault()
                                 }
                                 className="min-w-0 flex-1 basis-64"
@@ -300,17 +300,17 @@ export default function SystemSettingsPage({
                         </search>
 
                         <SectionCard
-                            icon={showingAll ? "search" : current?.icon}
+                            icon={showingAll ? 'search' : current?.icon}
                             title={
                                 showingAll
-                                    ? search !== ""
+                                    ? search !== ''
                                         ? `Results for "${query.trim()}"`
-                                        : "Changed settings"
+                                        : 'Changed settings'
                                     : current?.label
                             }
                             description={
                                 showingAll
-                                    ? `${visible.length} ${visible.length === 1 ? "setting" : "settings"} in every group.`
+                                    ? `${visible.length} ${visible.length === 1 ? 'setting' : 'settings'} in every group.`
                                     : current?.description
                             }
                             contentClassName="@container/settings"
@@ -320,9 +320,9 @@ export default function SystemSettingsPage({
                                     role="status"
                                     className="text-sm text-muted-foreground"
                                 >
-                                    {search !== ""
-                                        ? "No setting matches your search."
-                                        : "No setting is changed yet. Every value is the default."}
+                                    {search !== ''
+                                        ? 'No setting matches your search.'
+                                        : 'No setting is changed yet. Every value is the default.'}
                                 </p>
                             ) : (
                                 <div className="grid divide-y @[110rem]/settings:grid-cols-2 @[110rem]/settings:gap-x-12 @[110rem]/settings:divide-y-0 @[110rem]/settings:[&>*]:border-b @[110rem]/settings:[&>*]:py-4">
@@ -357,7 +357,7 @@ export default function SystemSettingsPage({
                             <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 shadow-xs">
                                 <p role="status" className="text-sm">
                                     {dirtyKeys.length === 1
-                                        ? "1 unsaved change"
+                                        ? '1 unsaved change'
                                         : `${dirtyKeys.length} unsaved changes`}
                                 </p>
                                 <div className="flex flex-wrap gap-2">

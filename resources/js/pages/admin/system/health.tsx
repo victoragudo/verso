@@ -1,9 +1,9 @@
-import { Head, Link, useForm } from "@inertiajs/react";
-import { useState } from "react";
-import type { FormEvent } from "react";
-import InputError from "@/components/input-error";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Head, Link, useForm } from '@inertiajs/react';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
     DialogContent,
@@ -11,22 +11,22 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
-import { VersoIcon } from "@/components/verso/icons";
-import { CodeSnippet } from "@/components/verso/system";
+} from '@/components/ui/dialog';
+import { VersoIcon } from '@/components/verso/icons';
+import { CodeSnippet } from '@/components/verso/system';
 import type {
     HealthCheck,
     HealthStatus,
     IniValue,
-} from "@/components/verso/system";
+} from '@/components/verso/system';
 import {
     PageHeader,
     SectionCard,
     StatCard,
     StatusBadge,
-} from "@/components/verso/ui";
-import type { StatusTone } from "@/components/verso/ui";
-import { fix } from "@/routes/admin/system/health";
+} from '@/components/verso/ui';
+import type { StatusTone } from '@/components/verso/ui';
+import { fix } from '@/routes/admin/system/health';
 
 type Props = {
     php: {
@@ -48,40 +48,40 @@ type Props = {
 };
 
 const TONES: Record<HealthStatus, StatusTone> = {
-    ok: "success",
-    info: "info",
-    warning: "warning",
-    danger: "danger",
+    ok: 'success',
+    info: 'info',
+    warning: 'warning',
+    danger: 'danger',
 };
 const WORDS: Record<HealthStatus, string> = {
-    ok: "Good",
-    info: "Note",
-    warning: "Warning",
-    danger: "Risk",
+    ok: 'Good',
+    info: 'Note',
+    warning: 'Warning',
+    danger: 'Risk',
 };
 const GROUPS: {
-    key: HealthCheck["group"];
+    key: HealthCheck['group'];
     title: string;
     description: string;
     icon: string;
 }[] = [
     {
-        key: "web",
-        title: "Web exposure",
-        description: "What visitors could reach or see.",
-        icon: "shield",
+        key: 'web',
+        title: 'Web exposure',
+        description: 'What visitors could reach or see.',
+        icon: 'shield',
     },
     {
-        key: "files",
-        title: "Secrets and files",
-        description: "The .env file, the storage link and file modes.",
-        icon: "fields",
+        key: 'files',
+        title: 'Secrets and files',
+        description: 'The .env file, the storage link and file modes.',
+        icon: 'fields',
     },
     {
-        key: "folders",
-        title: "Folders",
-        description: "Folders PHP must be able to write to.",
-        icon: "importer",
+        key: 'folders',
+        title: 'Folders',
+        description: 'Folders PHP must be able to write to.',
+        icon: 'importer',
     },
 ];
 
@@ -97,9 +97,9 @@ export default function ServerHealthPage({
     settingsUrl,
 }: Props) {
     const [open, setOpen] = useState(false);
-    const risks = checks.filter((check) => check.status === "danger").length;
+    const risks = checks.filter((check) => check.status === 'danger').length;
     const warnings = checks.filter(
-        (check) => check.status === "warning",
+        (check) => check.status === 'warning',
     ).length;
     const fixable = plan.filter((item) => item.error === null);
     const missing = extensions.filter(
@@ -117,8 +117,8 @@ export default function ServerHealthPage({
                     <>
                         {fixable.length > 0 && (
                             <Button type="button" onClick={() => setOpen(true)}>
-                                Fix {fixable.length}{" "}
-                                {fixable.length === 1 ? "problem" : "problems"}
+                                Fix {fixable.length}{' '}
+                                {fixable.length === 1 ? 'problem' : 'problems'}
                             </Button>
                         )}
                         <Button variant="outline" asChild>
@@ -139,8 +139,8 @@ export default function ServerHealthPage({
                         icon="warning"
                         hint={
                             risks === 0
-                                ? "Nothing risky found."
-                                : "Fix these first."
+                                ? 'Nothing risky found.'
+                                : 'Fix these first.'
                         }
                     />
                     <StatCard
@@ -167,7 +167,7 @@ export default function ServerHealthPage({
                     />
                 </div>
 
-                <div className="grid items-start gap-4 @6xl/health:grid-cols-[minmax(0,3fr)_minmax(22rem,2fr)] @[150rem]/health:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+                <div className="grid items-start gap-4 @5xl/health:grid-cols-[minmax(0,3fr)_minmax(22rem,2fr)] @[150rem]/health:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
                     <div className="grid min-w-0 gap-4">
                         {GROUPS.map((group) => (
                             <SectionCard
@@ -213,13 +213,13 @@ export default function ServerHealthPage({
                                             <StatusBadge
                                                 tone={
                                                     item.error
-                                                        ? "neutral"
-                                                        : "info"
+                                                        ? 'neutral'
+                                                        : 'info'
                                                 }
                                             >
                                                 {item.error
-                                                    ? "Skipped"
-                                                    : "Planned"}
+                                                    ? 'Skipped'
+                                                    : 'Planned'}
                                             </StatusBadge>
                                             <span className="min-w-0 break-words">
                                                 {item.description}
@@ -244,7 +244,7 @@ export default function ServerHealthPage({
                             title="PHP extensions"
                             description={
                                 missing.length === 0
-                                    ? "Every required extension is loaded."
+                                    ? 'Every required extension is loaded.'
                                     : `${missing.length} required extensions are missing.`
                             }
                         >
@@ -254,17 +254,17 @@ export default function ServerHealthPage({
                                         <StatusBadge
                                             tone={
                                                 extension.loaded
-                                                    ? "success"
+                                                    ? 'success'
                                                     : extension.required
-                                                      ? "danger"
-                                                      : "neutral"
+                                                      ? 'danger'
+                                                      : 'neutral'
                                             }
                                         >
                                             {extension.name}
                                             <span className="sr-only">
                                                 {extension.loaded
-                                                    ? " loaded"
-                                                    : " missing"}
+                                                    ? ' loaded'
+                                                    : ' missing'}
                                             </span>
                                         </StatusBadge>
                                     </li>
@@ -276,7 +276,7 @@ export default function ServerHealthPage({
                                     extensions
                                 </summary>
                                 <p className="mt-2 break-words text-muted-foreground">
-                                    {loadedExtensions.join(", ")}
+                                    {loadedExtensions.join(', ')}
                                 </p>
                             </details>
                         </SectionCard>
@@ -288,9 +288,9 @@ export default function ServerHealthPage({
                         description={
                             php.iniFile
                                 ? `Loaded from ${php.iniFile}.`
-                                : "No php.ini file is loaded."
+                                : 'No php.ini file is loaded.'
                         }
-                        className="min-w-0 @6xl/health:col-span-2 @[150rem]/health:col-span-1"
+                        className="min-w-0 @5xl/health:col-span-2 @[150rem]/health:col-span-1"
                     >
                         <IniTable values={ini} />
                     </SectionCard>
@@ -318,7 +318,7 @@ function CheckRow({ check }: { check: HealthCheck }) {
                     <span className="text-xs text-muted-foreground tabular-nums">
                         Mode {check.mode}
                         {check.recommended &&
-                            check.status !== "ok" &&
+                            check.status !== 'ok' &&
                             ` (use ${check.recommended})`}
                     </span>
                 )}
@@ -326,12 +326,12 @@ function CheckRow({ check }: { check: HealthCheck }) {
             {check.detail && (
                 <p className="text-sm text-muted-foreground">{check.detail}</p>
             )}
-            {check.command && check.status !== "ok" && (
+            {check.command && check.status !== 'ok' && (
                 <div className="grid gap-1">
                     <p className="text-xs text-muted-foreground">
                         {check.fixes.length > 0
-                            ? "Verso can fix this, or run:"
-                            : "Run on the server:"}
+                            ? 'Verso can fix this, or run:'
+                            : 'Run on the server:'}
                     </p>
                     <CodeSnippet
                         code={check.command}
@@ -387,14 +387,14 @@ function IniTable({ values }: { values: IniValue[] }) {
                                 </span>
                             </th>
                             <td className="px-2 py-2 align-top font-medium tabular-nums">
-                                {row.value ?? "Not set"}
+                                {row.value ?? 'Not set'}
                             </td>
                             <td className="px-4 py-2 align-top text-xs sm:px-5">
                                 {row.runtime
-                                    ? "At runtime"
+                                    ? 'At runtime'
                                     : row.perDirectory
-                                      ? ".user.ini or .htaccess"
-                                      : "php.ini only"}
+                                      ? '.user.ini or .htaccess'
+                                      : 'php.ini only'}
                                 <span className="block text-muted-foreground">
                                     {row.scope}
                                 </span>
@@ -450,7 +450,7 @@ function FixDialog({
                             <Checkbox
                                 checked={form.data.confirm}
                                 onCheckedChange={(checked) =>
-                                    form.setData("confirm", checked === true)
+                                    form.setData('confirm', checked === true)
                                 }
                                 className="mt-0.5"
                             />

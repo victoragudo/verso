@@ -1,27 +1,27 @@
-import { SectionCard, SiteDate } from "@/components/verso/ui";
-import type { AuditEntry } from "./types";
+import { SectionCard, SiteDate } from '@/components/verso/ui';
+import type { AuditEntry } from './types';
 
-const ACTIONS: Record<AuditEntry["action"], string> = {
-    update: "changed",
-    reset: "reset",
-    ini_write: "wrote PHP limits to",
-    permissions_fix: "fixed permissions",
+const ACTIONS: Record<AuditEntry['action'], string> = {
+    update: 'changed',
+    reset: 'reset',
+    ini_write: 'wrote PHP limits to',
+    permissions_fix: 'fixed permissions',
 };
 
 function show(value: unknown): string {
     if (value === null || value === undefined) {
-        return "empty";
+        return 'empty';
     }
 
-    if (typeof value === "object") {
+    if (typeof value === 'object') {
         return Array.isArray(value)
-            ? value.join(", ")
+            ? value.join(', ')
             : Object.entries(value as Record<string, unknown>)
-                  .map(([key, item]) => `${key} ${String(item)}`)
-                  .join(", ");
+                  .map(([key, item]) => `${key} ${JSON.stringify(item)}`)
+                  .join(', ');
     }
 
-    return String(value);
+    return typeof value === 'string' ? value : JSON.stringify(value);
 }
 
 // The last changes made in System settings and on the Server health page.
@@ -43,10 +43,10 @@ export function AuditLogCard({ entries }: { entries: AuditEntry[] }) {
                         >
                             <p className="min-w-0 break-words">
                                 <span className="font-medium">
-                                    {entry.user ?? "Someone"}
-                                </span>{" "}
-                                {ACTIONS[entry.action]}{" "}
-                                {entry.action === "ini_write" ? (
+                                    {entry.user ?? 'Someone'}
+                                </span>{' '}
+                                {ACTIONS[entry.action]}{' '}
+                                {entry.action === 'ini_write' ? (
                                     <span className="font-mono text-xs">
                                         {show(entry.details?.file)}
                                     </span>
@@ -58,14 +58,14 @@ export function AuditLogCard({ entries }: { entries: AuditEntry[] }) {
                                     )
                                 )}
                             </p>
-                            {(entry.action === "update" ||
-                                entry.action === "reset") && (
-                                <p className="text-muted-foreground tabular-nums break-words">
+                            {(entry.action === 'update' ||
+                                entry.action === 'reset') && (
+                                <p className="break-words text-muted-foreground tabular-nums">
                                     {show(entry.old)} → {show(entry.new)}
                                 </p>
                             )}
-                            {entry.action === "ini_write" && (
-                                <p className="text-muted-foreground break-words">
+                            {entry.action === 'ini_write' && (
+                                <p className="break-words text-muted-foreground">
                                     {show(entry.new)}
                                 </p>
                             )}

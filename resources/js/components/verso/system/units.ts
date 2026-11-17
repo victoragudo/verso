@@ -14,25 +14,25 @@ const FACTORS: Record<string, number> = {
 };
 
 const LABELS: Record<string, string> = {
-    bytes: "bytes",
-    kb: "KB",
-    mb: "MB",
-    gb: "GB",
-    ms: "ms",
-    seconds: "seconds",
-    minutes: "minutes",
-    hours: "hours",
-    days: "days",
-    items: "items",
-    characters: "characters",
-    pixels: "pixels",
-    percent: "%",
-    requests: "requests",
-    none: "",
+    bytes: 'bytes',
+    kb: 'KB',
+    mb: 'MB',
+    gb: 'GB',
+    ms: 'ms',
+    seconds: 'seconds',
+    minutes: 'minutes',
+    hours: 'hours',
+    days: 'days',
+    items: 'items',
+    characters: 'characters',
+    pixels: 'pixels',
+    percent: '%',
+    requests: 'requests',
+    none: '',
 };
 
-const SIZE_UNITS = ["bytes", "kb", "mb", "gb"];
-const TIME_UNITS = ["ms", "seconds", "minutes", "hours", "days"];
+const SIZE_UNITS = ['bytes', 'kb', 'mb', 'gb'];
+const TIME_UNITS = ['ms', 'seconds', 'minutes', 'hours', 'days'];
 
 // Short name of a unit, like "MB".
 export function unitLabel(unit: string): string {
@@ -48,7 +48,7 @@ export function unitChoices(unit: string): string[] {
           : [unit];
     const start = list.indexOf(unit);
 
-    return list.slice(start, start + 3);
+    return list.slice(start, start + 4);
 }
 
 function factor(unit: string): number {
@@ -92,11 +92,11 @@ export function bestUnit(value: number, unit: string): string {
 export function formatValue(value: number, unit: string): string {
     const shown = bestUnit(value, unit);
     const label = unitLabel(shown);
-    const number = toDisplay(value, unit, shown).toLocaleString("en");
+    const number = toDisplay(value, unit, shown).toLocaleString('en');
 
-    return label === ""
+    return label === ''
         ? number
-        : label === "%"
+        : label === '%'
           ? `${number}%`
           : `${number} ${label}`;
 }
@@ -125,7 +125,7 @@ export function serverUploadLimit(
     let lowest: { key: string; bytes: number } | null = null;
 
     for (const part of parts) {
-        if (part.key === "verso" || part.bytes === null) {
+        if (part.key === 'verso' || part.bytes === null) {
             continue;
         }
 
@@ -145,7 +145,7 @@ export function rangeProblem(
     unit: string,
 ): string | null {
     if (Number.isNaN(value)) {
-        return "Enter a number.";
+        return 'Enter a number.';
     }
 
     if (min !== null && value < min) {

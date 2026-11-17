@@ -1,11 +1,11 @@
-import { useId, useState } from "react";
-import InputError from "@/components/input-error";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { StatusBadge } from "@/components/verso/ui";
-import { cn } from "@/lib/utils";
-import type { SettingValue, SystemSetting } from "./types";
+import { useId, useState } from 'react';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { StatusBadge } from '@/components/verso/ui';
+import { cn } from '@/lib/utils';
+import type { SettingValue, SystemSetting } from './types';
 import {
     bestUnit,
     formatBytes,
@@ -16,7 +16,7 @@ import {
     toDisplay,
     unitChoices,
     unitLabel,
-} from "./units";
+} from './units';
 
 type Props = {
     setting: SystemSetting;
@@ -32,26 +32,26 @@ export function describeValue(
     setting: SystemSetting,
     value: SettingValue,
 ): string {
-    if (typeof value === "boolean") {
-        return value ? "On" : "Off";
+    if (typeof value === 'boolean') {
+        return value ? 'On' : 'Off';
     }
 
     if (Array.isArray(value)) {
-        return value.join(", ");
+        return value.join(', ');
     }
 
-    if (typeof value === "number") {
+    if (typeof value === 'number') {
         return formatValue(value, setting.unit);
     }
 
-    if (setting.type === "choice") {
+    if (setting.type === 'choice') {
         return (
             setting.options.find((option) => option.value === value)?.label ??
-            String(value ?? "")
+            String(value ?? '')
         );
     }
 
-    return value === null || value === "" ? "Empty" : String(value);
+    return value === null || value === '' ? 'Empty' : String(value);
 }
 
 // One row of System settings: label and help on the start side, the control on the end side.
@@ -63,7 +63,7 @@ export function SettingField({
     onReset,
     groupLabel,
 }: Props) {
-    const id = `setting-${setting.key.replaceAll(".", "-")}`;
+    const id = `setting-${setting.key.replaceAll('.', '-')}`;
     const helpId = `${id}-help`;
     const locked = setting.envLocked;
     const dirty = JSON.stringify(value) !== JSON.stringify(setting.value);
@@ -75,7 +75,7 @@ export function SettingField({
         >
             <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                    {setting.type === "boolean" || setting.type === "choice" ? (
+                    {setting.type === 'boolean' || setting.type === 'choice' ? (
                         <span
                             id={`${id}-label`}
                             className="text-sm font-medium text-foreground"
@@ -107,29 +107,29 @@ export function SettingField({
                 </div>
                 <p
                     id={helpId}
-                    className="mt-1 max-w-prose text-sm text-muted-foreground"
+                    className="mt-1 max-w-prose text-sm [overflow-wrap:anywhere] text-muted-foreground"
                 >
-                    {setting.help}{" "}
-                    <span className="whitespace-nowrap">
+                    {setting.help}{' '}
+                    <span>
                         Default: {describeValue(setting, setting.default)}.
                     </span>
                     {locked && setting.env && (
                         <>
-                            {" "}
-                            Change{" "}
+                            {' '}
+                            Change{' '}
                             <code className="font-mono text-xs">
                                 {setting.env}
-                            </code>{" "}
+                            </code>{' '}
                             in the server environment to change it.
                         </>
                     )}
                     {setting.apply.length > 0 && (
                         <>
-                            {" "}
-                            When saved:{" "}
+                            {' '}
+                            When saved:{' '}
                             {setting.apply
                                 .map((action) => action.label.toLowerCase())
-                                .join(", ")}
+                                .join(', ')}
                             .
                         </>
                     )}
@@ -152,7 +152,7 @@ export function SettingField({
                     disabled={locked}
                 />
                 <InputError message={error} />
-                {setting.upload && typeof value === "number" && (
+                {setting.upload && typeof value === 'number' && (
                     <UploadNote setting={setting} value={value} />
                 )}
                 {setting.changed && !locked && (
@@ -190,12 +190,12 @@ function Control({
     onChange,
     disabled,
 }: ControlProps) {
-    if (setting.type === "boolean") {
+    if (setting.type === 'boolean') {
         return (
             <label
                 className={cn(
-                    "flex min-h-10 cursor-pointer items-center gap-3 rounded-md border bg-card px-3 text-sm",
-                    disabled && "cursor-not-allowed opacity-60",
+                    'flex min-h-10 cursor-pointer items-center gap-3 rounded-md border bg-card px-3 text-sm',
+                    disabled && 'cursor-not-allowed opacity-60',
                 )}
             >
                 <Checkbox
@@ -206,12 +206,12 @@ function Control({
                     aria-describedby={helpId}
                     onCheckedChange={(checked) => onChange(checked === true)}
                 />
-                <span>{value === true ? "On" : "Off"}</span>
+                <span>{value === true ? 'On' : 'Off'}</span>
             </label>
         );
     }
 
-    if (setting.type === "choice") {
+    if (setting.type === 'choice') {
         return (
             <fieldset
                 aria-labelledby={`${id}-label`}
@@ -239,7 +239,7 @@ function Control({
         );
     }
 
-    if (setting.type === "integer" || setting.type === "decimal") {
+    if (setting.type === 'integer' || setting.type === 'decimal') {
         return (
             <UnitInput
                 setting={setting}
@@ -252,13 +252,13 @@ function Control({
         );
     }
 
-    const text = Array.isArray(value) ? value.join(", ") : String(value ?? "");
-    const email = setting.format === "email";
+    const text = Array.isArray(value) ? value.join(', ') : String(value ?? '');
+    const email = setting.format === 'email';
 
     return (
         <Input
             id={id}
-            type={email ? "email" : "text"}
+            type={email ? 'email' : 'text'}
             value={text}
             disabled={disabled}
             aria-describedby={helpId}
@@ -267,23 +267,23 @@ function Control({
             autoCorrect="off"
             spellCheck={false}
             minLength={
-                setting.type === "text" && setting.min !== null
+                setting.type === 'text' && setting.min !== null
                     ? setting.min
                     : undefined
             }
             maxLength={
-                setting.type === "text" && setting.max !== null
+                setting.type === 'text' && setting.max !== null
                     ? setting.max
                     : undefined
             }
-            required={setting.type === "text" && (setting.min ?? 0) > 0}
+            required={setting.type === 'text' && (setting.min ?? 0) > 0}
             onChange={(event) =>
                 onChange(
-                    setting.type === "list"
+                    setting.type === 'list'
                         ? event.target.value
-                              .split(",")
+                              .split(',')
                               .map((item) => item.trim())
-                              .filter((item) => item !== "")
+                              .filter((item) => item !== '')
                         : event.target.value,
                 )
             }
@@ -301,14 +301,14 @@ function UnitInput({
     onChange,
     disabled,
 }: ControlProps) {
-    const stored = typeof value === "number" ? value : NaN;
+    const stored = typeof value === 'number' ? value : NaN;
     const choices = unitChoices(setting.unit);
     const [unit, setUnit] = useState(() =>
         bestUnit(Number.isNaN(stored) ? 0 : stored, setting.unit),
     );
     const [text, setText] = useState(() =>
         Number.isNaN(stored)
-            ? ""
+            ? ''
             : String(toDisplay(stored, setting.unit, unit)),
     );
     const [touched, setTouched] = useState(false);
@@ -328,7 +328,7 @@ function UnitInput({
     const changeText = (next: string) => {
         setText(next);
         onChange(
-            next.trim() === ""
+            next.trim() === ''
                 ? NaN
                 : fromDisplay(Number(next), setting.unit, unit),
         );
@@ -349,14 +349,14 @@ function UnitInput({
                     id={id}
                     type="number"
                     inputMode={
-                        setting.type === "decimal" || unit !== setting.unit
-                            ? "decimal"
-                            : "numeric"
+                        setting.type === 'decimal' || unit !== setting.unit
+                            ? 'decimal'
+                            : 'numeric'
                     }
                     step={
-                        setting.type === "integer" && unit === setting.unit
+                        setting.type === 'integer' && unit === setting.unit
                             ? 1
-                            : "any"
+                            : 'any'
                     }
                     min={min}
                     max={max}
@@ -387,7 +387,7 @@ function UnitInput({
                         ))}
                     </select>
                 ) : (
-                    unitLabel(setting.unit) !== "" && (
+                    unitLabel(setting.unit) !== '' && (
                         <span className="flex h-10 shrink-0 items-center px-1 text-sm text-muted-foreground md:h-9">
                             {unitLabel(setting.unit)}
                         </span>
@@ -420,11 +420,11 @@ function UploadNote({
         return null;
     }
 
-    const bytes = fromDisplay(value, "bytes", setting.unit);
+    const bytes = fromDisplay(value, 'bytes', setting.unit);
     const server = serverUploadLimit(upload.parts);
     const blocked = server !== null && bytes > server.bytes;
     const label =
-        upload.parts.find((part) => part.key === server?.key)?.label ?? "";
+        upload.parts.find((part) => part.key === server?.key)?.label ?? '';
 
     if (blocked && server) {
         return (
@@ -434,8 +434,8 @@ function UploadNote({
             >
                 <p className="font-medium">Above the server limit</p>
                 <p className="mt-0.5">
-                    Uploads will stop at {formatBytes(server.bytes)} because of{" "}
-                    {label}. Raise it under{" "}
+                    Uploads will stop at {formatBytes(server.bytes)} because of{' '}
+                    {label}. Raise it under{' '}
                     <a
                         href="#server-limits"
                         className="underline underline-offset-4"
@@ -450,7 +450,7 @@ function UploadNote({
 
     return (
         <p className="text-xs text-muted-foreground">
-            Uploads up to {formatBytes(Math.min(bytes, server?.bytes ?? bytes))}{" "}
+            Uploads up to {formatBytes(Math.min(bytes, server?.bytes ?? bytes))}{' '}
             work on this server.
         </p>
     );

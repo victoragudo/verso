@@ -1,9 +1,9 @@
-import { useForm } from "@inertiajs/react";
-import { useState } from "react";
-import type { FormEvent } from "react";
-import InputError from "@/components/input-error";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import { useForm } from '@inertiajs/react';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
     DialogContent,
@@ -11,11 +11,11 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
-import { SectionCard, StatusBadge } from "@/components/verso/ui";
-import { phpLimits } from "@/routes/admin/system/settings";
-import { CodeSnippet } from "./code-snippet";
-import type { ServerLimits } from "./types";
+} from '@/components/ui/dialog';
+import { SectionCard, StatusBadge } from '@/components/verso/ui';
+import { phpLimits } from '@/routes/admin/system/settings';
+import { CodeSnippet } from './code-snippet';
+import type { ServerLimits } from './types';
 
 // PHP and web server limits next to what the settings need: Apply to a managed file, or copy a snippet.
 export function ServerLimitsCard({ server }: { server: ServerLimits }) {
@@ -42,7 +42,7 @@ export function ServerLimitsCard({ server }: { server: ServerLimits }) {
                             {name}
                         </dt>
                         <dd className="font-medium tabular-nums">
-                            {value ?? "Not set"}
+                            {value ?? 'Not set'}
                         </dd>
                     </div>
                 ))}
@@ -67,14 +67,14 @@ export function ServerLimitsCard({ server }: { server: ServerLimits }) {
                                     {row.name}
                                 </span>
                                 <span className="tabular-nums">
-                                    {row.current ?? "unset"} →{" "}
+                                    {row.current ?? 'unset'} →{' '}
                                     <strong>{row.value}</strong>
                                 </span>
                                 <StatusBadge
                                     tone={
-                                        row.scope === "PHP_INI_ALL"
-                                            ? "success"
-                                            : "neutral"
+                                        row.scope === 'PHP_INI_ALL'
+                                            ? 'success'
+                                            : 'neutral'
                                     }
                                 >
                                     {row.scope}
@@ -158,7 +158,7 @@ function ApplyDialog({
     open: boolean;
     onOpenChange: (open: boolean) => void;
     server: ServerLimits;
-    target: NonNullable<ServerLimits["target"]>;
+    target: NonNullable<ServerLimits['target']>;
 }) {
     const form = useForm({ target: target.key, confirm: false });
 
@@ -192,9 +192,9 @@ function ApplyDialog({
                             label="Copy the block"
                         />
                     )}
-                    {target.key === "user_ini" && (
+                    {target.key === 'user_ini' && (
                         <p className="text-sm text-muted-foreground">
-                            PHP reads .user.ini again after up to{" "}
+                            PHP reads .user.ini again after up to{' '}
                             {server.cacheTtl} seconds (user_ini.cache_ttl), so
                             the new limits can take a few minutes. A
                             php_admin_value in the PHP-FPM pool still wins over
@@ -206,7 +206,7 @@ function ApplyDialog({
                             <Checkbox
                                 checked={form.data.confirm}
                                 onCheckedChange={(checked) =>
-                                    form.setData("confirm", checked === true)
+                                    form.setData('confirm', checked === true)
                                 }
                                 className="mt-0.5"
                             />

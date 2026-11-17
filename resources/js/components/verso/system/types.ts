@@ -1,7 +1,12 @@
 // Data shared by the System settings and Server health pages.
 
 export type SettingType =
-    "integer" | "decimal" | "boolean" | "text" | "choice" | "list";
+    | 'integer'
+    | 'decimal'
+    | 'boolean'
+    | 'text'
+    | 'choice'
+    | 'list';
 
 export type SettingValue = number | boolean | string | string[] | null;
 
@@ -28,7 +33,7 @@ export type SystemSetting = {
     help: string;
     type: SettingType;
     unit: string;
-    dimension: "size" | "time" | null;
+    dimension: 'size' | 'time' | null;
     min: number | null;
     max: number | null;
     options: { value: string; label: string }[];
@@ -83,7 +88,7 @@ export type ServerLimits = {
 
 export type AuditEntry = {
     id: number;
-    action: "update" | "reset" | "ini_write" | "permissions_fix";
+    action: 'update' | 'reset' | 'ini_write' | 'permissions_fix';
     key: string | null;
     label: string | null;
     old: unknown;
@@ -93,7 +98,7 @@ export type AuditEntry = {
     at: string | null;
 };
 
-export type HealthStatus = "ok" | "info" | "warning" | "danger";
+export type HealthStatus = 'ok' | 'info' | 'warning' | 'danger';
 
 export type PlannedFix = {
     type: string;
@@ -104,7 +109,7 @@ export type PlannedFix = {
 
 export type HealthCheck = {
     key: string;
-    group: "folders" | "files" | "web";
+    group: 'folders' | 'files' | 'web';
     label: string;
     status: HealthStatus;
     detail: string;
