@@ -436,7 +436,7 @@ export default function ShopProductEdit({
                                     onChange={(event) =>
                                         setData('price', event.target.value)
                                     }
-                                    className="pl-12 tabular-nums"
+                                    className="ps-12 tabular-nums"
                                     required
                                 />
                             </MoneyPrefix>

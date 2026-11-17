@@ -68,7 +68,7 @@ export function SelectionBar({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="ml-auto h-8 px-2"
+                className="ms-auto h-8 px-2"
                 onClick={actions.clear}
             >
                 <X />

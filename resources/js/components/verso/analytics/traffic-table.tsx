@@ -10,19 +10,19 @@ export function TrafficTable({ points }: { points: TrafficPoint[] }) {
                     <tr>
                         <th
                             scope="col"
-                            className="px-3 py-2 text-left font-medium"
+                            className="px-3 py-2 text-start font-medium"
                         >
                             Day
                         </th>
                         <th
                             scope="col"
-                            className="px-3 py-2 text-right font-medium"
+                            className="px-3 py-2 text-end font-medium"
                         >
                             Visitors
                         </th>
                         <th
                             scope="col"
-                            className="px-3 py-2 text-right font-medium"
+                            className="px-3 py-2 text-end font-medium"
                         >
                             Page views
                         </th>
@@ -33,7 +33,7 @@ export function TrafficTable({ points }: { points: TrafficPoint[] }) {
                         <tr key={point.date}>
                             <th
                                 scope="row"
-                                className="px-3 py-2 text-left font-normal text-foreground"
+                                className="px-3 py-2 text-start font-normal text-foreground"
                             >
                                 {formatDay(point.date, {
                                     weekday: 'short',
@@ -42,10 +42,10 @@ export function TrafficTable({ points }: { points: TrafficPoint[] }) {
                                     year: 'numeric',
                                 })}
                             </th>
-                            <td className="px-3 py-2 text-right tabular-nums">
+                            <td className="px-3 py-2 text-end tabular-nums">
                                 {formatNumber(point.visitors)}
                             </td>
-                            <td className="px-3 py-2 text-right tabular-nums">
+                            <td className="px-3 py-2 text-end tabular-nums">
                                 {formatNumber(point.views)}
                             </td>
                         </tr>

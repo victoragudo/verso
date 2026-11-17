@@ -17,7 +17,7 @@ export function SlashMenu({
 }: SlashMenuProps) {
     if (items.length === 0) {
         return (
-            <div className="absolute top-full left-0 z-30 mt-1 w-72 rounded-lg border border-zinc-200 bg-white p-3 text-sm text-muted-foreground shadow-xs dark:border-zinc-800 dark:bg-zinc-950">
+            <div className="absolute top-full start-0 z-30 mt-1 w-72 rounded-lg border border-zinc-200 bg-white p-3 text-sm text-muted-foreground shadow-xs dark:border-zinc-800 dark:bg-zinc-950">
                 No matching blocks
             </div>
         );
@@ -27,7 +27,7 @@ export function SlashMenu({
         <div
             role="listbox"
             aria-label="Insert a block"
-            className="absolute top-full left-0 z-30 mt-1 max-h-80 w-72 overflow-y-auto rounded-lg border border-zinc-200 bg-white p-1 shadow-xs dark:border-zinc-800 dark:bg-zinc-950"
+            className="absolute top-full start-0 z-30 mt-1 max-h-80 w-72 overflow-y-auto rounded-lg border border-zinc-200 bg-white p-1 shadow-xs dark:border-zinc-800 dark:bg-zinc-950"
         >
             {items.map((item, index) => {
                 const Icon = item.icon;
@@ -42,7 +42,7 @@ export function SlashMenu({
                         onClick={() => onSelect(item)}
                         onMouseEnter={() => onHover(index)}
                         className={cn(
-                            'flex min-h-10 w-full items-center gap-3 rounded-md px-2 py-1.5 text-left',
+                            'flex min-h-10 w-full items-center gap-3 rounded-md px-2 py-1.5 text-start',
                             index === activeIndex
                                 ? 'bg-zinc-100 dark:bg-zinc-800'
                                 : 'hover:bg-zinc-50 dark:hover:bg-zinc-900',

@@ -54,7 +54,7 @@ export default function SiteEditorTemplates({
                         <caption className="sr-only">
                             Templates used by each kind of page
                         </caption>
-                        <thead className="border-b text-left text-muted-foreground">
+                        <thead className="border-b text-start text-muted-foreground">
                             <tr>
                                 <th
                                     scope="col"
@@ -84,7 +84,7 @@ export default function SiteEditorTemplates({
                                 >
                                     <th
                                         scope="row"
-                                        className="px-4 py-3 text-left font-medium"
+                                        className="px-4 py-3 text-start font-medium"
                                     >
                                         {row.label}
                                     </th>

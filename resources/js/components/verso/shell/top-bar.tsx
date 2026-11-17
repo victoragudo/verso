@@ -34,7 +34,7 @@ export function TopBar({ breadcrumbs, onOpenNav, onOpenSearch }: Props) {
                 className="flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:h-9 md:w-64 md:justify-start md:gap-2 md:border md:bg-background md:px-3 md:text-sm"
             >
                 <VersoIcon name="search" size={18} className="shrink-0" />
-                <span className="hidden flex-1 text-left md:inline">
+                <span className="hidden flex-1 text-start md:inline">
                     Search pages
                 </span>
                 <kbd className="hidden rounded border bg-card px-1.5 py-0.5 font-sans text-[11px] font-medium md:inline">

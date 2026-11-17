@@ -86,7 +86,7 @@ export default function CampaignsIndex({
         {
             key: 'recipients',
             header: 'Recipients',
-            className: 'tabular-nums md:text-right',
+            className: 'tabular-nums md:text-end',
             cell: (row) =>
                 row.status === 'draft' ? '-' : row.recipients.toLocaleString(),
         },

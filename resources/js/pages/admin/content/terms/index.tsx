@@ -90,7 +90,7 @@ export default function TermsIndex({
                 <button
                     type="button"
                     onClick={() => setEditing(term)}
-                    className="block max-w-full truncate text-left font-medium text-foreground hover:text-brand"
+                    className="block max-w-full truncate text-start font-medium text-foreground hover:text-brand"
                 >
                     {term.name}
                 </button>
@@ -120,7 +120,7 @@ export default function TermsIndex({
         {
             key: 'entries',
             header: 'Entries',
-            className: 'whitespace-nowrap md:text-right',
+            className: 'whitespace-nowrap md:text-end',
             cell: (term) => term.entries_count ?? 0,
         },
     ];
@@ -157,14 +157,14 @@ export default function TermsIndex({
                         role="search"
                         className="relative w-full sm:max-w-72"
                     >
-                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             type="search"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
                             placeholder={`Search ${plural}`}
                             aria-label={`Search ${plural}`}
-                            className="pl-9"
+                            className="ps-9"
                         />
                     </form>
 

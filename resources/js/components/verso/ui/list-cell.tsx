@@ -42,7 +42,7 @@ export function listCellClass(kind: ServerListColumn['kind']): string {
     switch (kind) {
         case 'number':
         case 'money':
-            return 'text-right whitespace-nowrap';
+            return 'text-end whitespace-nowrap';
         case 'date':
             return 'whitespace-nowrap text-muted-foreground';
         case 'image':

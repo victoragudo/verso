@@ -70,12 +70,12 @@ export function AdminShell({ breadcrumbs, children }: Props) {
         <div className="min-h-svh bg-background">
             <a
                 href={`#${ADMIN_CONTENT_ID}`}
-                className="sr-only rounded-md bg-card px-4 py-2 text-sm font-medium text-foreground shadow-xs focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:ring-[3px] focus:ring-ring/50"
+                className="sr-only rounded-md bg-card px-4 py-2 text-sm font-medium text-foreground shadow-xs focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-50 focus:ring-[3px] focus:ring-ring/50"
             >
                 Skip to content
             </a>
 
-            <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-sidebar-border bg-sidebar lg:block">
+            <aside className="fixed inset-y-0 start-0 z-40 hidden w-60 border-e border-sidebar-border bg-sidebar lg:block">
                 <SidebarNav highlightKey={highlightKey} />
             </aside>
 
@@ -96,7 +96,7 @@ export function AdminShell({ breadcrumbs, children }: Props) {
                 </SheetContent>
             </Sheet>
 
-            <div className="flex min-h-svh min-w-0 flex-col lg:pl-60">
+            <div className="flex min-h-svh min-w-0 flex-col lg:ps-60">
                 {/* The preview banner and the top bar stay on top together. */}
                 <div className="sticky top-0 z-30">
                     <ViewAsBanner />

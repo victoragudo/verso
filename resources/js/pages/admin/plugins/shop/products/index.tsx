@@ -85,7 +85,7 @@ export default function ShopProductsIndex({
         {
             key: 'stock',
             header: 'Stock',
-            className: 'whitespace-nowrap md:text-right',
+            className: 'whitespace-nowrap md:text-end',
             cell: (product) => <StockCell product={product} />,
         },
         {
@@ -95,7 +95,7 @@ export default function ShopProductsIndex({
             optional: true,
             defaultFrom: 'lg',
             hideOnMobile: true,
-            className: 'whitespace-nowrap text-muted-foreground md:text-right',
+            className: 'whitespace-nowrap text-muted-foreground md:text-end',
             cell: (product) => product.variants || '·',
         },
         {
@@ -143,7 +143,7 @@ export default function ShopProductsIndex({
             />
 
             <div className="flex flex-col gap-4">
-                <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
+                <div className="flex w-full items-center gap-2 sm:ms-auto sm:w-auto">
                     <form
                         role="search"
                         onSubmit={(event) => {
@@ -158,14 +158,14 @@ export default function ShopProductsIndex({
                         }}
                         className="relative min-w-0 flex-1 sm:w-72 sm:flex-none"
                     >
-                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             type="search"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
                             placeholder="Name or SKU"
                             aria-label="Search products"
-                            className="pl-9"
+                            className="ps-9"
                         />
                     </form>
                     <ColumnChooser

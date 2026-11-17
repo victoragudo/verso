@@ -54,7 +54,7 @@ const columns: DataTableColumn<ImportSummary>[] = [
     {
         key: 'items',
         header: 'Items',
-        className: 'whitespace-nowrap text-right',
+        className: 'whitespace-nowrap text-end',
         hideOnMobile: true,
         cell: (item) =>
             item.total === null

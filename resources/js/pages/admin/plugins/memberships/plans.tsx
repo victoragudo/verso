@@ -112,7 +112,7 @@ export default function PlansIndex({ plans, settings, urls }: Props) {
         {
             key: 'members',
             header: 'Active members',
-            className: 'tabular-nums md:text-right',
+            className: 'tabular-nums md:text-end',
             cell: (plan) => plan.members.toLocaleString(),
         },
     ];

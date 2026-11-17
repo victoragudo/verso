@@ -169,7 +169,7 @@ export function EditorLayout({
                         id={EDITOR_SETTINGS_ID}
                         aria-label="Settings"
                         hidden={!sidebarOpen}
-                        className="w-[clamp(20rem,18vw,26rem)] shrink-0 overflow-y-auto overscroll-contain border-l bg-card"
+                        className="w-[clamp(20rem,18vw,26rem)] shrink-0 overflow-y-auto overscroll-contain border-s bg-card"
                     >
                         <SidebarHeaderClose
                             onClose={() => onSidebarOpenChange(false)}
@@ -213,7 +213,7 @@ function SidebarHeaderClose({ onClose }: { onClose: () => void }) {
                 type="button"
                 variant="ghost"
                 size="icon"
-                className={cn(ICON_BUTTON, 'absolute top-1 right-1 size-10')}
+                className={cn(ICON_BUTTON, 'absolute top-1 end-1 size-10')}
                 aria-label="Close settings"
                 title="Close settings"
                 onClick={onClose}

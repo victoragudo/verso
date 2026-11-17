@@ -142,7 +142,7 @@ export function OutlineView({
         parentId: string | null,
         depth: number,
     ) => (
-        <ul className={cn('grid gap-0.5', depth > 0 && 'ml-3 border-l pl-2')}>
+        <ul className={cn('grid gap-0.5', depth > 0 && 'ms-3 border-s ps-2')}>
             {blocks.map((block, index) => {
                 const label =
                     builder.blocks.get(block.type)?.label ?? block.type;
@@ -158,7 +158,7 @@ export function OutlineView({
                             }
                             onDrop={drop}
                             className={cn(
-                                'group flex items-center gap-0.5 rounded-md pr-1',
+                                'group flex items-center gap-0.5 rounded-md pe-1',
                                 isSelected(block.id) && 'bg-accent',
                                 spot === 'inside' && 'ring-2 ring-primary',
                                 spot === 'before' &&
@@ -214,7 +214,7 @@ export function OutlineView({
                                         )
                                         ?.scrollIntoView({ block: 'nearest' });
                                 }}
-                                className="flex min-w-0 flex-1 items-baseline gap-1.5 py-1 text-left text-sm"
+                                className="flex min-w-0 flex-1 items-baseline gap-1.5 py-1 text-start text-sm"
                             >
                                 <span className="shrink-0 font-medium">
                                     {label}

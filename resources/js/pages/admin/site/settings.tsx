@@ -277,7 +277,7 @@ export default function SiteSettingsPage({ settings, options, seoUrl }: Props) {
 
                     <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-3 rounded-lg border bg-card px-4 py-3 shadow-xs">
                         {form.isDirty && (
-                            <StatusBadge tone="warning" className="mr-auto">
+                            <StatusBadge tone="warning" className="me-auto">
                                 Unsaved changes
                             </StatusBadge>
                         )}

@@ -736,7 +736,7 @@ export function BlockEditor({
                                             />
                                             {patterns.length > 0 && (
                                                 <>
-                                                    <ToolbarSeparator className="ml-auto" />
+                                                    <ToolbarSeparator className="ms-auto" />
                                                     <div className="shrink-0">
                                                         <PatternPicker
                                                             patterns={patterns}
@@ -902,7 +902,7 @@ function ToolbarSeparator({ className }: { className?: string }) {
             role="separator"
             aria-orientation="vertical"
             className={cn(
-                'mx-1 h-5 w-0 shrink-0 border-l border-zinc-200 dark:border-zinc-800',
+                'mx-1 h-5 w-0 shrink-0 border-s border-zinc-200 dark:border-zinc-800',
                 className,
             )}
         />
@@ -1084,7 +1084,7 @@ function BlockList({
                 onDrop={dropHere}
                 type="button"
                 onClick={() => insertAt(0, BLOCK_TYPES[0].create())}
-                className="flex min-h-10 w-full items-center rounded-md px-2 text-left text-muted-foreground hover:bg-zinc-50 dark:hover:bg-zinc-900"
+                className="flex min-h-10 w-full items-center rounded-md px-2 text-start text-muted-foreground hover:bg-zinc-50 dark:hover:bg-zinc-900"
             >
                 Start writing, or type / to choose a block
             </button>

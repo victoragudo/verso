@@ -503,7 +503,7 @@ function MenuBuilder({
                             type="button"
                             variant="ghost"
                             size="sm"
-                            className="mr-auto min-h-10 text-destructive-foreground md:min-h-8"
+                            className="me-auto min-h-10 text-destructive-foreground md:min-h-8"
                             onClick={removeMenu}
                         >
                             <Trash2 />
@@ -825,7 +825,7 @@ function MenuItemRow({
         <div
             data-menu-row
             className={cn(
-                'relative ml-[calc(var(--depth)*0.75rem)] min-w-0 rounded-md border bg-card has-[[data-drag-handle]:focus-visible]:ring-[3px] has-[[data-drag-handle]:focus-visible]:ring-ring/50 sm:ml-[calc(var(--depth)*1.5rem)]',
+                'relative ms-[calc(var(--depth)*0.75rem)] min-w-0 rounded-md border bg-card has-[[data-drag-handle]:focus-visible]:ring-[3px] has-[[data-drag-handle]:focus-visible]:ring-ring/50 sm:ms-[calc(var(--depth)*1.5rem)]',
                 dragging && 'z-10 scale-[1.01] shadow-md',
                 dropBefore &&
                     'before:pointer-events-none before:absolute before:inset-x-0 before:-top-1.5 before:h-0.5 before:rounded-full before:bg-primary',
@@ -834,7 +834,7 @@ function MenuItemRow({
             )}
             style={{ '--depth': item.depth } as CSSProperties}
         >
-            <div className="flex flex-wrap items-center gap-2 p-2 pl-1">
+            <div className="flex flex-wrap items-center gap-2 p-2 ps-1">
                 <button
                     type="button"
                     data-drag-handle

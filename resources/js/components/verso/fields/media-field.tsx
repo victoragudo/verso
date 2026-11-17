@@ -124,7 +124,7 @@ export function MediaField({ kind, value, onChange, label, maxItems }: Props) {
                                         )}
                                     </div>
                                 )}
-                                <div className="absolute top-1 right-1 flex gap-1">
+                                <div className="absolute top-1 end-1 flex gap-1">
                                     {kind === 'gallery' && index > 0 && (
                                         <Button
                                             type="button"

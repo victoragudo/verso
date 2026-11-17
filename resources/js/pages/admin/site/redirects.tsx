@@ -119,7 +119,7 @@ export default function RedirectsIndex({
         {
             key: 'hits',
             header: 'Hits',
-            className: 'whitespace-nowrap md:text-right',
+            className: 'whitespace-nowrap md:text-end',
             cell: (redirect) => redirect.hits.toLocaleString(),
         },
     ];
@@ -220,7 +220,7 @@ export default function RedirectsIndex({
                             role="search"
                             className="relative w-full sm:w-64"
                         >
-                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                            <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
                                 type="search"
                                 value={search}
@@ -229,7 +229,7 @@ export default function RedirectsIndex({
                                 }
                                 placeholder="Search paths"
                                 aria-label="Search paths"
-                                className="pl-9"
+                                className="ps-9"
                             />
                         </form>
                         <Select

@@ -228,7 +228,7 @@ function PickerBody({
                                     >
                                         <MediaThumb media={item} />
                                         {isSelected && (
-                                            <span className="absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full bg-blue-600 text-white">
+                                            <span className="absolute top-1.5 end-1.5 flex size-5 items-center justify-center rounded-full bg-blue-600 text-white">
                                                 <Check className="size-3.5" />
                                             </span>
                                         )}

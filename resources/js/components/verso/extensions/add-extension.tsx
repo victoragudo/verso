@@ -152,7 +152,7 @@ export function UploadCard({
                         }
                     />
                     {errors.package && (
-                        <ul className="list-disc rounded-md bg-danger-soft py-2 pr-3 pl-7 text-sm text-danger-text">
+                        <ul className="list-disc rounded-md bg-danger-soft py-2 pe-3 ps-7 text-sm text-danger-text">
                             {errors.package.split('\n').map((problem) => (
                                 <li key={problem}>{problem}</li>
                             ))}
@@ -244,7 +244,7 @@ function RegistryCard({ entry }: { entry: RegistryExtension }) {
             }
             footer={
                 <>
-                    <span className="mr-auto min-w-0 truncate text-xs text-muted-foreground tabular-nums">
+                    <span className="me-auto min-w-0 truncate text-xs text-muted-foreground tabular-nums">
                         {isInstalled
                             ? `Installed: v${entry.installedVersion}`
                             : 'Not installed'}

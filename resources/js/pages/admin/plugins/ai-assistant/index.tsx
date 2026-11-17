@@ -60,7 +60,7 @@ const COLUMNS: DataTableColumn<AiUsageRow>[] = [
     {
         key: 'requests',
         header: 'Requests',
-        className: 'text-right',
+        className: 'text-end',
         cell: (row) => (
             <span className="tabular-nums">
                 {numberFormat.format(row.requests)}
@@ -70,7 +70,7 @@ const COLUMNS: DataTableColumn<AiUsageRow>[] = [
     {
         key: 'input',
         header: 'Tokens in',
-        className: 'text-right',
+        className: 'text-end',
         cell: (row) => (
             <span className="tabular-nums">
                 {numberFormat.format(row.input_tokens)}
@@ -80,7 +80,7 @@ const COLUMNS: DataTableColumn<AiUsageRow>[] = [
     {
         key: 'output',
         header: 'Tokens out',
-        className: 'text-right',
+        className: 'text-end',
         cell: (row) => (
             <span className="tabular-nums">
                 {numberFormat.format(row.output_tokens)}

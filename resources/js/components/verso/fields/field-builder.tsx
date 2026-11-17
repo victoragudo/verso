@@ -207,7 +207,7 @@ function FieldCard({
                     <span className="hidden truncate font-mono text-xs text-muted-foreground sm:inline">
                         {field.name}
                     </span>
-                    <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                    <span className="ms-auto shrink-0 text-xs text-muted-foreground">
                         {typeLabel}
                     </span>
                 </Button>
@@ -484,7 +484,7 @@ function FieldCard({
                                     ? 'Fields of each row'
                                     : 'Fields of the group'}
                             </span>
-                            <div className="border-l-2 pl-3">
+                            <div className="border-s-2 ps-3">
                                 <FieldBuilderList
                                     fields={field.fields ?? []}
                                     onChange={(fields) => set({ fields })}

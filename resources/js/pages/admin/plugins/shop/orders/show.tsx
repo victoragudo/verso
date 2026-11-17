@@ -108,7 +108,7 @@ export default function ShopOrderShow({
                                                 .join(' · ')}
                                         </p>
                                     </div>
-                                    <div className="shrink-0 text-right tabular-nums">
+                                    <div className="shrink-0 text-end tabular-nums">
                                         <p className="font-medium text-foreground">
                                             {item.total}
                                         </p>

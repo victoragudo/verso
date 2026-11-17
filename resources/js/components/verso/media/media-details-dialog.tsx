@@ -145,7 +145,7 @@ function MediaDetails({
     return (
         <>
             <DialogHeader>
-                <DialogTitle className="truncate pr-6">
+                <DialogTitle className="truncate pe-6">
                     {media.filename}
                 </DialogTitle>
                 <DialogDescription>File details</DialogDescription>

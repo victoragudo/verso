@@ -68,7 +68,7 @@ export default function CampaignStats({
         {
             key: 'clicks',
             header: 'Clicks',
-            className: 'tabular-nums md:text-right',
+            className: 'tabular-nums md:text-end',
             cell: (link) => link.clicks.toLocaleString(),
         },
     ];

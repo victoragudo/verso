@@ -46,7 +46,7 @@ export function EditorSidePanel({
                       id={id}
                       aria-label={title}
                       data-test="editor-side-panel"
-                      className="flex w-[clamp(17rem,20vw,24rem)] shrink-0 flex-col gap-3 overflow-y-auto overscroll-contain border-r bg-card p-4"
+                      className="flex w-[clamp(17rem,20vw,24rem)] shrink-0 flex-col gap-3 overflow-y-auto overscroll-contain border-e bg-card p-4"
                       onKeyDown={(event) => {
                           if (event.key === 'Escape') {
                               onClose();

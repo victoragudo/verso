@@ -362,7 +362,7 @@ export function SearchableSelect({
                                                     }
                                                 }}
                                                 onClick={() => choose(option)}
-                                                className="relative flex min-h-10 w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm select-none data-[active]:bg-accent data-[active]:text-accent-foreground md:min-h-8"
+                                                className="relative flex min-h-10 w-full cursor-default items-center gap-2 rounded-sm py-1.5 pe-8 ps-2 text-sm select-none data-[active]:bg-accent data-[active]:text-accent-foreground md:min-h-8"
                                             >
                                                 <span className="min-w-0 flex-1 truncate">
                                                     {option.label}
@@ -375,7 +375,7 @@ export function SearchableSelect({
                                                 {isSelected && (
                                                     <CheckIcon
                                                         aria-hidden="true"
-                                                        className="absolute right-2 size-4 text-muted-foreground"
+                                                        className="absolute end-2 size-4 text-muted-foreground"
                                                     />
                                                 )}
                                             </div>

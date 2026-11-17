@@ -238,14 +238,14 @@ export default function CommentsIndex({
                         role="search"
                         className="relative min-w-0 flex-1 lg:w-72 lg:flex-none"
                     >
-                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             type="search"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
                             placeholder="Search comments"
                             aria-label="Search comments"
-                            className="pl-9"
+                            className="ps-9"
                         />
                     </form>
                     <ColumnChooser
@@ -282,7 +282,7 @@ export default function CommentsIndex({
                     <Button
                         size="sm"
                         variant="ghost"
-                        className="ml-auto"
+                        className="ms-auto"
                         onClick={() => setSelected([])}
                     >
                         Clear

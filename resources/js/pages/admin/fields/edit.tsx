@@ -193,7 +193,7 @@ export default function FieldGroupEdit({
                                         type="button"
                                         variant="ghost"
                                         size="sm"
-                                        className="mr-auto text-destructive-foreground"
+                                        className="me-auto text-destructive-foreground"
                                         onClick={() => {
                                             if (
                                                 window.confirm(

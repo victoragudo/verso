@@ -191,7 +191,7 @@ export function AddPanel({ types, patterns, editor, onInsert }: Props) {
                     Search {source?.label.toLowerCase() ?? 'items'}
                 </label>
                 <Search
-                    className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+                    className="pointer-events-none absolute top-1/2 start-2.5 size-4 -translate-y-1/2 text-muted-foreground"
                     aria-hidden
                 />
                 <Input
@@ -200,7 +200,7 @@ export function AddPanel({ types, patterns, editor, onInsert }: Props) {
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                     placeholder="Search"
-                    className="pl-8"
+                    className="ps-8"
                 />
             </div>
             <p className="text-xs text-muted-foreground">

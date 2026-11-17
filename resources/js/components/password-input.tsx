@@ -32,7 +32,7 @@ export default function PasswordInput({
             <Input
                 id={inputId}
                 type={showPassword ? 'text' : 'password'}
-                className={cn(capsLockOn ? 'pr-28' : 'pr-11', className)}
+                className={cn(capsLockOn ? 'pe-28' : 'pe-11', className)}
                 ref={ref}
                 onKeyDown={(event) => {
                     readCapsLock(event);
@@ -50,7 +50,7 @@ export default function PasswordInput({
             />
             <span
                 role="status"
-                className="pointer-events-none absolute inset-y-0 right-10 flex items-center"
+                className="pointer-events-none absolute inset-y-0 end-10 flex items-center"
             >
                 {capsLockOn && (
                     <span className="flex items-center gap-1 rounded-sm bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning-text">
@@ -64,7 +64,7 @@ export default function PasswordInput({
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-controls={inputId}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="absolute inset-y-0 end-0 flex w-10 items-center justify-center rounded-e-md text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
             >
                 {showPassword ? (
                     <EyeOff aria-hidden="true" className="size-4" />

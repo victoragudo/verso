@@ -178,7 +178,7 @@ export function SitemapForm({
                             {data.excluded_entries.map((id) => (
                                 <li
                                     key={id}
-                                    className="flex items-center gap-1 rounded-md border bg-muted/40 py-0.5 pr-0.5 pl-2 text-sm"
+                                    className="flex items-center gap-1 rounded-md border bg-muted/40 py-0.5 pe-0.5 ps-2 text-sm"
                                 >
                                     {labels.get(String(id)) ?? `Entry ${id}`}
                                     <button

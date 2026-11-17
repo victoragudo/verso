@@ -172,7 +172,7 @@ export default function PluginShow({
                     </dl>
 
                     {plugin.problems.length > 0 && (
-                        <ul className="mt-4 list-disc rounded-md bg-danger-soft py-2 pr-3 pl-7 text-sm text-danger-text">
+                        <ul className="mt-4 list-disc rounded-md bg-danger-soft py-2 pe-3 ps-7 text-sm text-danger-text">
                             {plugin.problems.map((problem) => (
                                 <li key={problem}>{problem}</li>
                             ))}

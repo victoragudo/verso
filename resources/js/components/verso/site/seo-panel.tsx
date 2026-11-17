@@ -298,7 +298,7 @@ export function SeoPanel({
                                 type="button"
                                 variant="secondary"
                                 size="icon"
-                                className="absolute top-2 right-2 size-8"
+                                className="absolute top-2 end-2 size-8"
                                 onClick={() => set('og_image', null)}
                                 aria-label="Remove share image"
                             >
@@ -469,7 +469,7 @@ function Disclosure({
             <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm font-medium md:min-h-9 [&::-webkit-details-marker]:hidden">
                 <span className="shrink-0">{title}</span>
                 {summary && (
-                    <span className="min-w-0 flex-1 truncate text-right text-xs font-normal text-muted-foreground">
+                    <span className="min-w-0 flex-1 truncate text-end text-xs font-normal text-muted-foreground">
                         {summary}
                     </span>
                 )}
@@ -521,7 +521,7 @@ function Counter({ length, hint }: { length: number; hint: number }) {
     return (
         <p
             className={cn(
-                'text-right text-xs tabular-nums',
+                'text-end text-xs tabular-nums',
                 length > hint ? 'text-warning-text' : 'text-muted-foreground',
             )}
         >

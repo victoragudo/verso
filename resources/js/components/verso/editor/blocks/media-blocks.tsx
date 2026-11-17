@@ -243,7 +243,7 @@ export function GalleryBlockFields({ block, onChange }: BlockFieldProps) {
                                         images.filter((_, i) => i !== index),
                                     )
                                 }
-                                className="absolute top-1 right-1 size-8"
+                                className="absolute top-1 end-1 size-8"
                             >
                                 <X />
                             </Button>

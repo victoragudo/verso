@@ -141,14 +141,14 @@ export default function MediaIndex({ media, filters, types, upload }: Props) {
                         role="search"
                         className="relative w-full lg:w-72"
                     >
-                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             type="search"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
                             placeholder="Search by name, alt text or caption"
                             aria-label="Search media"
-                            className="pl-9"
+                            className="ps-9"
                         />
                     </form>
                 </div>
@@ -187,7 +187,7 @@ export default function MediaIndex({ media, filters, types, upload }: Props) {
                                     <button
                                         type="button"
                                         onClick={() => setSelected(item)}
-                                        className="group flex w-full flex-col overflow-hidden rounded-lg border bg-card text-left shadow-xs transition-colors outline-none hover:border-foreground/20 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                        className="group flex w-full flex-col overflow-hidden rounded-lg border bg-card text-start shadow-xs transition-colors outline-none hover:border-foreground/20 focus-visible:ring-[3px] focus-visible:ring-ring/50"
                                     >
                                         <span className="aspect-square w-full overflow-hidden border-b bg-muted">
                                             <MediaThumb media={item} />

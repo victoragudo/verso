@@ -147,7 +147,7 @@ export function ListBlockFields({ block, onChange, ...props }: TextBlockProps) {
                 html={block.content ?? ''}
                 placeholder="List item"
                 onChange={(html) => onChange({ ...block, content: html })}
-                className="text-zinc-700 dark:text-zinc-300 [&_li]:my-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6"
+                className="text-zinc-700 dark:text-zinc-300 [&_li]:my-1 [&_ol]:list-decimal [&_ol]:ps-6 [&_ul]:list-disc [&_ul]:ps-6"
             />
         </div>
     );
@@ -159,7 +159,7 @@ export function QuoteBlockFields({
     ...props
 }: TextBlockProps) {
     return (
-        <div className="grid gap-2 border-l-4 border-zinc-300 pl-4 dark:border-zinc-700">
+        <div className="grid gap-2 border-s-4 border-zinc-300 ps-4 dark:border-zinc-700">
             <InlineEditor
                 {...props}
                 variant="paragraphs"

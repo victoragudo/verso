@@ -248,7 +248,7 @@ function ThemeList({
                     }
                     footer={
                         <>
-                            <span className="mr-auto min-w-0 truncate text-xs text-muted-foreground">
+                            <span className="me-auto min-w-0 truncate text-xs text-muted-foreground">
                                 {theme.parentName
                                     ? `Child of ${theme.parentName}`
                                     : theme.slug}
@@ -342,7 +342,7 @@ function PluginCard({
             }
             footer={
                 <>
-                    <span className="mr-auto min-w-0 truncate text-xs text-muted-foreground">
+                    <span className="me-auto min-w-0 truncate text-xs text-muted-foreground">
                         {plugin.requires
                             ? `Needs Verso ${plugin.requires}`
                             : plugin.slug}
@@ -414,7 +414,7 @@ function PluginCard({
                 )}
 
                 {plugin.problems.length > 0 && (
-                    <ul className="list-disc rounded-md bg-danger-soft py-2 pr-3 pl-7 text-sm text-danger-text">
+                    <ul className="list-disc rounded-md bg-danger-soft py-2 pe-3 ps-7 text-sm text-danger-text">
                         {plugin.problems.map((problem) => (
                             <li key={problem}>{problem}</li>
                         ))}

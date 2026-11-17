@@ -82,7 +82,7 @@ export default function ShopOrdersIndex({
         {
             key: 'total',
             header: 'Total',
-            className: 'whitespace-nowrap md:text-right',
+            className: 'whitespace-nowrap md:text-end',
             cell: (order) => (
                 <span className="font-medium text-foreground">
                     {order.total}
@@ -127,14 +127,14 @@ export default function ShopOrdersIndex({
                         }}
                         className="relative w-full lg:w-72"
                     >
-                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             type="search"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
                             placeholder="Order number, name or email"
                             aria-label="Search orders"
-                            className="pl-9"
+                            className="ps-9"
                         />
                     </form>
                 </div>

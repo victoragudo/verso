@@ -515,7 +515,7 @@ function PreviewBody({ preview }: { preview: Preview }) {
                         ) : (
                             <ul
                                 key={block.id}
-                                className="-mt-2 list-disc pl-5 text-muted-foreground"
+                                className="-mt-2 list-disc ps-5 text-muted-foreground"
                             >
                                 {listItems(block.content).map((item, i) => (
                                     <li key={i}>{item}</li>

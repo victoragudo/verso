@@ -219,7 +219,7 @@ export default function SubmissionsIndex({
             label: 'Files',
             optional: true,
             defaultFrom: '2xl',
-            className: 'text-right whitespace-nowrap',
+            className: 'text-end whitespace-nowrap',
             cell: (row) => <ListCell kind="number" value={row.files ?? 0} />,
         },
     ];
@@ -320,7 +320,7 @@ export default function SubmissionsIndex({
                     >
                         <Label htmlFor="filter-search">Search</Label>
                         <div className="relative">
-                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                            <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
                                 id="filter-search"
                                 type="search"
@@ -329,7 +329,7 @@ export default function SubmissionsIndex({
                                     setSearch(event.target.value)
                                 }
                                 placeholder="Name, email or words in the message"
-                                className="pl-9"
+                                className="ps-9"
                             />
                         </div>
                     </form>
@@ -341,7 +341,7 @@ export default function SubmissionsIndex({
                         role="region"
                         aria-label="Actions for the chosen messages"
                     >
-                        <span className="mr-1 text-sm tabular-nums">
+                        <span className="me-1 text-sm tabular-nums">
                             {selected.length} chosen
                         </span>
                         {BULK_ACTIONS.map((item) => (

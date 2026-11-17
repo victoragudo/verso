@@ -119,7 +119,7 @@ export function PatternPicker({ patterns, onInsert }: PatternPickerProps) {
                                             type="button"
                                             data-test={`pattern-${pattern.name}`}
                                             onClick={() => choose(pattern)}
-                                            className="flex min-h-10 w-full flex-col items-start gap-0.5 rounded-sm px-2 py-1.5 text-left text-sm outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                            className="flex min-h-10 w-full flex-col items-start gap-0.5 rounded-sm px-2 py-1.5 text-start text-sm outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
                                         >
                                             <span className="font-medium text-foreground">
                                                 {pattern.title}

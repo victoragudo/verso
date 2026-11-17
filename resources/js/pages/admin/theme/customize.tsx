@@ -132,7 +132,7 @@ export default function ThemeCustomize({
                         }
                     >
                         {schemaErrors.length > 0 && (
-                            <ul className="list-disc rounded-md bg-warning-soft py-2 pr-3 pl-7 text-sm text-warning-text">
+                            <ul className="list-disc rounded-md bg-warning-soft py-2 pe-3 ps-7 text-sm text-warning-text">
                                 {schemaErrors.map((problem) => (
                                     <li key={problem}>{problem}</li>
                                 ))}

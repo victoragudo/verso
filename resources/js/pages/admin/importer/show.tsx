@@ -53,7 +53,7 @@ const reportColumns: DataTableColumn<ImportReportRow>[] = [
     ...COUNT_KEYS.map((count) => ({
         key: count,
         header: COUNT_LABELS[count],
-        className: 'text-right',
+        className: 'text-end',
         cell: (row: ImportReportRow) =>
             count === 'failed' && row.failed > 0 ? (
                 <span className="font-medium text-danger-text">

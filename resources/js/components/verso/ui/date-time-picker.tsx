@@ -140,12 +140,12 @@ function CalendarPicker({
                     aria-invalid={ariaInvalid}
                     aria-describedby={ariaDescribedBy}
                     className={cn(
-                        'flex h-10 w-full min-w-0 items-center gap-2 rounded-md border border-input bg-card px-3 text-left text-base shadow-xs transition-[color,box-shadow] outline-none md:h-9 md:text-sm',
+                        'flex h-10 w-full min-w-0 items-center gap-2 rounded-md border border-input bg-card px-3 text-start text-base shadow-xs transition-[color,box-shadow] outline-none md:h-9 md:text-sm',
                         'focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
                         'aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40',
                         'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
                         'data-[state=open]:border-ring data-[state=open]:ring-[3px] data-[state=open]:ring-ring/20',
-                        selectedDay && !disabled && 'pr-9',
+                        selectedDay && !disabled && 'pe-9',
                     )}
                 >
                     <CalendarIcon
@@ -189,7 +189,7 @@ function CalendarPicker({
                     type="button"
                     onClick={() => onChange('')}
                     aria-label={withTime ? 'Clear date and time' : 'Clear date'}
-                    className="absolute top-1/2 right-1 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:size-7"
+                    className="absolute top-1/2 end-1 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:size-7"
                 >
                     <X className="size-3.5" aria-hidden="true" />
                 </button>

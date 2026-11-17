@@ -176,7 +176,7 @@ export default function UsersIndex({
             label: 'Entries',
             optional: true,
             defaultFrom: 'md',
-            className: 'text-right',
+            className: 'text-end',
             cell: (user) => user.entries_count,
         },
         {
@@ -287,14 +287,14 @@ export default function UsersIndex({
                         role="search"
                         className="relative min-w-0 flex-1 lg:w-72 lg:flex-none"
                     >
-                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             type="search"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
                             placeholder="Search by name or email"
                             aria-label="Search users"
-                            className="pl-9"
+                            className="ps-9"
                         />
                     </form>
                     <ColumnChooser
@@ -367,7 +367,7 @@ export default function UsersIndex({
                                     </StatusBadge>
                                     {roleCell(user)}
                                 </div>
-                                <div className="ml-auto flex items-center gap-1">
+                                <div className="ms-auto flex items-center gap-1">
                                     <Button
                                         variant="outline"
                                         size="sm"

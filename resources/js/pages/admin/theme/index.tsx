@@ -191,7 +191,7 @@ function ThemeCard({
                     <Button
                         variant="ghost"
                         onClick={onRemove}
-                        className="ml-auto min-h-10 md:min-h-9"
+                        className="ms-auto min-h-10 md:min-h-9"
                     >
                         Remove
                     </Button>
