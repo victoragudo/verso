@@ -40,6 +40,48 @@ return [
         ],
     ],
 
+    'builder' => [
+        // How many items the "Recently used" list of the Add panel keeps.
+        'recent_limit' => (int) env('VERSO_BUILDER_RECENT_LIMIT', 6),
+
+        // Most undo steps the editor keeps for one page.
+        'undo_steps' => (int) env('VERSO_BUILDER_UNDO_STEPS', 100),
+
+        // Typing in the same block within this many milliseconds is one undo step.
+        'undo_merge_ms' => (int) env('VERSO_BUILDER_UNDO_MERGE_MS', 800),
+
+        // Longest HTML, in characters, the code view can turn into blocks at once.
+        'convert_max_length' => (int) env('VERSO_BUILDER_CONVERT_MAX_LENGTH', 200000),
+
+        // Custom CSS and JavaScript for the site and for single pages.
+        'custom_code' => [
+            // Capability a user needs to save custom JavaScript (custom CSS uses editor.custom_css_capability).
+            'js_capability' => env('VERSO_CUSTOM_JS_CAPABILITY', 'manage_settings'),
+            'css_max' => (int) env('VERSO_CUSTOM_CSS_MAX', 50000),
+            'js_max' => (int) env('VERSO_CUSTOM_JS_MAX', 50000),
+            // How long browsers may keep a script file. The URL changes when the script changes.
+            'cache_seconds' => (int) env('VERSO_CUSTOM_JS_CACHE_SECONDS', 31536000),
+        ],
+
+        // Limits of the HTML element block.
+        'element' => [
+            'max_attributes' => (int) env('VERSO_BUILDER_ELEMENT_MAX_ATTRIBUTES', 20),
+            'max_value_length' => (int) env('VERSO_BUILDER_ELEMENT_MAX_VALUE_LENGTH', 500),
+        ],
+
+        // Roles that may use each editor feature, until an admin changes it on the "Editor settings" page.
+        // Each value is a comma separated list of roles.
+        'features' => [
+            'add_panel' => env('VERSO_BUILDER_ADD_PANEL_ROLES', 'admin,editor,author,contributor,shop_manager'),
+            'list_view' => env('VERSO_BUILDER_LIST_VIEW_ROLES', 'admin,editor,author,contributor,shop_manager'),
+            'styles_panel' => env('VERSO_BUILDER_STYLES_PANEL_ROLES', 'admin,editor,author,shop_manager'),
+            'element_block' => env('VERSO_BUILDER_ELEMENT_BLOCK_ROLES', 'admin,editor'),
+            'code_editor' => env('VERSO_BUILDER_CODE_EDITOR_ROLES', 'admin,editor'),
+            'custom_css' => env('VERSO_BUILDER_CUSTOM_CSS_ROLES', 'admin'),
+            'custom_js' => env('VERSO_BUILDER_CUSTOM_JS_ROLES', 'admin'),
+        ],
+    ],
+
     'users' => [
         // Role given to new users. The first registered user is always an admin.
         'default_role' => env('VERSO_DEFAULT_ROLE', 'subscriber'),

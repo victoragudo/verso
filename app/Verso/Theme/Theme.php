@@ -14,6 +14,7 @@ final readonly class Theme
      * @param  array<array-key, mixed>  $menus  menu locations from theme.json (name => label), with the ones of the parent themes
      * @param  array<array-key, mixed>  $styles  design tokens from theme.json, with the ones of the parent themes
      * @param  array<array-key, mixed>  $parts  part styles (variants) from theme.json, with the ones of the parent themes
+     * @param  array<array-key, mixed>  $editor  editor limits from theme.json (allowed blocks, colors, fonts, spacing)
      */
     public function __construct(
         public string $slug,
@@ -28,6 +29,7 @@ final readonly class Theme
         public array $parts = [],
         public array $styles = [],
         public array $menus = [],
+        public array $editor = [],
     ) {}
 
     // Build a theme from its folder. Throws when theme.json is missing or broken.
@@ -84,6 +86,7 @@ final readonly class Theme
             parts: is_array($manifest['parts'] ?? null) ? $manifest['parts'] : [],
             styles: is_array($manifest['styles'] ?? null) ? $manifest['styles'] : [],
             menus: is_array($manifest['menus'] ?? null) ? $manifest['menus'] : [],
+            editor: is_array($manifest['editor'] ?? null) ? $manifest['editor'] : [],
         );
     }
 
@@ -103,6 +106,7 @@ final readonly class Theme
             parts: array_replace($parent->parts, $this->parts),
             styles: array_replace_recursive($parent->styles, $this->styles),
             menus: array_replace($parent->menus, $this->menus),
+            editor: array_replace($parent->editor, $this->editor),
         );
     }
 

@@ -269,6 +269,77 @@ Themes can run shortcodes in plain text settings with `@shortcodes($themeSetting
 - Every block can carry `attrs.design` (responsive style options, see ARCHITECTURE.md) and, for admins, `attrs.customCss`. Block renderers do not handle them; `BlockRenderer` adds the scoped class.
 - A plugin adds a menu location with `app(MenuLocations::class)->register('shop', 'Shop menu')`.
 
+## Builder registries (contract version 1)
+
+Everything in the block editor comes from registries. Core fills them with the same calls as plugins and themes. The contract version is `App\Verso\Editor\Builder\Registry::CONTRACT_VERSION` in PHP and `builder.version` (`BUILDER_API_VERSION`) in JavaScript. It changes only with a breaking change: a removed registry, a removed or renamed item field, or a changed meaning. New optional fields do not change it. Check the version when your plugin depends on a newer field.
+
+The full example is `plugins/builder-example`: a custom block with its own category, a style property, an inspector panel and a drop rule, on the server and in the editor.
+
+### Server registries
+
+Resolve them with `$this->app->make(...)` in your plugin service provider `boot()`.
+
+| Registry | Item | Contract |
+| --- | --- | --- |
+| `Editor\BlockRegistry` | `Contracts\Block` (core) or `registerBlock(PluginBlock)` (plugins) | Block types: attrs rules, allowed children, capability, renderer. Plugin blocks may add `HasBlockFields`, `HasChildBlocks`, `HasBlockCategory` (group in the Add panel) and `Editor\Contracts\RequiresFeature` (only roles with an editor feature may add the block). |
+| `Builder\BlockCategoryRegistry` | `BlockCategory(key, label, order)` | Groups of the Add panel, sorted by `order` then label. Core: text 10, media 20, layout 30, site 40, advanced 50, plugins 60. |
+| `Builder\StylePropertyRegistry` | `StyleProperty(path, cssProperty, kind, label, group, control)` | Options of the Styles panel. `path` is where the value lives in `attrs.design` (one to three camelCase words). `kind` is a core value kind (`length`, `color`, `overlay`, `number`, `weight`, `columns`, `sticky`, `hidden`, `token` or a keyword list like `justify`). The style schema validates and the compiler renders new properties, responsive per screen size, so they work on the site at once. |
+| `Builder\DropRuleRegistry` | `register(key, DropRule)`; `DropRule::allows(parent, child): ?bool` | Which block may go inside which. The last rule with an answer wins; with no answer the parent block `acceptsChild()` decides. Used when saving (`ValidBlocks`) and rendering. |
+| `Builder\EditorFeatureRegistry` | `EditorFeature(key, label, description, roles)` | Tools an admin turns on or off per role and content type on Settings, Editor settings. Core: `add_panel`, `list_view`, `styles_panel`, `element_block`, `code_editor`, `custom_css`, `custom_js`. |
+
+`Builder\EditorAccess` answers `enabled($feature, $user, $type)` and `allowedBlocks($type)` (the saved list per content type, limited by the theme). `Builder\EditorManifest::for($user, $type)` is sent as the `editor` prop of every editor page: categories, style properties, breakpoints, features, allowed blocks, theme limits, Add panel and undo settings, element tags and `modules` (folders whose client modules may run).
+
+The element block uses one policy, `Editor\Support\ElementPolicy`, for its tags and attributes. Scripts, iframes, styles, `on*` handlers and unsafe URLs are never allowed there; they stay in the raw HTML block and its capability.
+
+### Client registries
+
+Export a default function from `plugins/<slug>/resources/js/builder.ts` (or `.tsx`), or `themes/<slug>/resources/js/builder.ts`. The file is found when the assets are built. In the editor it runs after core, only when the plugin is enabled or the theme is active, and an error in it is reported and skipped.
+
+```tsx
+import type { BuilderApi } from '@/builder';
+
+export default function register(api: BuilderApi) {
+    api.categories.register({ name: 'bookings', label: 'Bookings', order: 25 });
+    api.dropRules.register({
+        name: 'bookings/no-forms-in-columns',
+        allows: (parent, child) => (parent === 'column' && child === 'booking-form' ? false : null),
+    });
+}
+```
+
+Every registry has `register(item)` (returns a function that removes that item), `unregister(key)`, `get(key)`, `has(key)`, `all()` (sorted by `order`, then the order they were added), `clear()` and `subscribe(listener)`. Registering the same key again replaces the item in its place. Item types are in `resources/js/builder/types.ts`.
+
+| Registry | Key | Item fields |
+| --- | --- | --- |
+| `blocks` | `type` | `label`, `description`, `icon`, `keywords`, `create()`, `category`, `order`, `primary` (toolbar button), `edit` (fields component), `textEdit` (rich text), `acceptsChildren`, `hidden`, `feature`. Server plugin blocks are added for you; a module may register a richer client block with the same type first. |
+| `categories` | `name` | `label`, `order`. The server list replaces the labels when the editor loads. |
+| `styleProperties` | `path` | `kind`, `label`, `group`, `control` (`length`, `color`, `number`, `select`, `toggle`, `token`), `options`. Filled from the server; register the PHP property to make it work. |
+| `inspectorPanels` | `name` | `title`, `order`, `feature`, `appliesTo(block)`, `component({ block, onChange, device, limits })`. Shown in the Block tab; `device` is the screen size picked there. Core: `core/styles` (order 20). |
+| `toolbarButtons` | `name` | `label`, `icon`, `order`, `feature`, `run({ blocks, selectedId, setBlocks })`. |
+| `insertSources` | `name` | `label`, `order`, `feature`, `items({ blocks, patterns })` returning `{ key, label, description, icon, category, keywords, create() }`. Each source is a tab of the Add panel. Core: `core/blocks`, `core/patterns`. |
+| `dropRules` | `name` | `order`, `allows(parent, child)`: `true`, `false` or `null` for no answer. The page itself is the parent `root`. Rules with a higher order are asked first; with no answer the drop is refused. Keep them the same as the server rules. |
+| `codeSerializers` | `name` (block type) | `serialize(block)` gives the inner code; `parse(inner, attrs)` gives the block back. Blocks without one use their content as it is. Core: heading, list, quote, code. |
+| `shortcuts` | `name` | `keys` like `Mod+Shift+D` (`Mod` is Ctrl, or Cmd on a Mac), `label`, `feature`, `inFields`, `run({ blocks, selectedId, setBlocks, move, undo, redo })`. Core: undo and redo, Alt+Shift+arrows to move the selected block. |
+| `breakpoints` | `name` | `label`, `maxWidth`, `order`. Filled from `verso.editor.breakpoints`. |
+
+### Code view format
+
+The Code view writes each block between markers: `<!-- verso:heading#b_k2j3 {"level":2} -->` ... `<!-- /verso:heading -->`, or `<!-- verso:separator#b_x1 /-->` for a block with no inner code. The id after `#` and the JSON attrs are optional. Code outside markers (pasted HTML or WordPress block markup) is turned into blocks by the importer converter (`POST admin/editor/convert`).
+
+### Theme limits
+
+Themes can limit the editor in `theme.json`, so people stay inside the theme design:
+
+```json
+"editor": { "blocks": ["paragraph", "heading", "image"], "colors": ["#1f6f5c", "#f4efe6"], "fonts": ["body", "heading"], "spacing": ["0.5rem", "1rem", "2rem"] }
+```
+
+`blocks` limits what every content type may hold (saving also checks it). `colors` turns the color controls into swatches, `fonts` and `spacing` fill the suggestions of the Styles panel.
+
+### Settings and custom code
+
+Default roles of each tool come from `config/verso.php` (`builder.features`, env `VERSO_BUILDER_*_ROLES`), until an admin saves the Editor settings page. Custom CSS and JavaScript (site wide on Settings, Custom code, and per page in the editor) need the `custom_css` or `custom_js` feature and a capability (`verso.editor.custom_css_capability`, `verso.builder.custom_code.js_capability`). CSS is cleaned by `CustomCode\StylesheetSanitizer`; JavaScript is served as its own file (`/verso-code/site.js`, `/verso-code/entry-{id}.js`) and never printed inline.
+
 ## Testing
 
 - PHP: `Filters::add(...)` in a test, then call the page or the filter class. `Tests\Support\SharedSlots::item($response, AdminSlot::DashboardWidgets, 'key')` reads a shared slot item.

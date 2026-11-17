@@ -45,4 +45,26 @@ class SectionBlock extends BaseBlock
 
         return '<'.$tag.' class="verso-section"'.$this->attribute('aria-label', $label).'>'.$renderer->renderChildren($block).'</'.$tag.'>';
     }
+
+    /**
+     * How the editor shows the section: a box with a "Kind of area" field that holds other blocks.
+     *
+     * @return array<string, mixed>
+     */
+    public static function editorDefinition(): array
+    {
+        return [
+            'name' => 'section',
+            'label' => 'Section',
+            'description' => 'A box that groups blocks side by side or stacked.',
+            'fields' => [[
+                'name' => 'tag', 'label' => 'Kind of area', 'type' => 'select', 'default' => 'div',
+                'options' => array_map(fn (string $tag): array => ['value' => $tag, 'label' => self::TAG_LABELS[$tag]], self::TAGS),
+                'help' => 'Helps screen readers. "Plain box" fits most cases.', 'required' => false, 'min' => null, 'max' => null,
+            ]],
+            'children' => true,
+            'shortcode' => false,
+            'aliases' => [],
+        ];
+    }
 }

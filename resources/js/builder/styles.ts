@@ -1,0 +1,229 @@
+import type { Block } from '@/types';
+
+// Attr that holds the style options of a block (same as BlockStyleSchema::ATTR in PHP).
+export const DESIGN_ATTR = 'design';
+
+export type StyleValue = string | number | boolean;
+export type Design = Record<string, unknown>;
+
+// The same safe value checks as BlockStyleSchema in PHP, so the editor never saves a value the server refuses.
+const LENGTH = /^(0|auto|-?\d{1,4}(\.\d{1,3})?(px|rem|em|%|vw|vh|ch))$/;
+const TOKEN = /^var:([a-z][a-z0-9]*)\.([a-z0-9][a-z0-9-]{0,40})$/;
+const HEX = /^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+const TOKEN_KINDS = ['length', 'color', 'overlay', 'number', 'token'];
+
+// Fixed words of the keyword kinds.
+export const STYLE_KEYWORDS: Record<string, string[]> = {
+    display: ['block', 'flex', 'grid'],
+    direction: ['row', 'column', 'row-reverse', 'column-reverse'],
+    wrap: ['wrap', 'nowrap'],
+    align: ['start', 'center', 'end', 'stretch', 'baseline'],
+    justify: ['start', 'center', 'end', 'between', 'around', 'evenly'],
+    transform: ['none', 'uppercase', 'lowercase', 'capitalize'],
+    borderStyle: ['none', 'solid', 'dashed', 'dotted'],
+};
+
+export function isValidStyleValue(kind: string, value: unknown): boolean {
+    if (
+        TOKEN_KINDS.includes(kind) &&
+        typeof value === 'string' &&
+        TOKEN.test(value)
+    ) {
+        return true;
+    }
+
+    switch (kind) {
+        case 'length':
+            return (
+                (typeof value === 'string' && LENGTH.test(value)) || value === 0
+            );
+        case 'color':
+        case 'overlay':
+            return typeof value === 'string' && HEX.test(value);
+        case 'number':
+            return typeof value === 'number' && value > 0 && value <= 4;
+        case 'weight':
+            return (
+                Number.isInteger(value) &&
+                (value as number) >= 100 &&
+                (value as number) <= 900 &&
+                (value as number) % 100 === 0
+            );
+        case 'columns':
+            return (
+                Number.isInteger(value) &&
+                (value as number) >= 1 &&
+                (value as number) <= 12
+            );
+        case 'sticky':
+        case 'hidden':
+            return typeof value === 'boolean';
+        case 'token':
+            return false;
+        default:
+            return (
+                typeof value === 'string' &&
+                (STYLE_KEYWORDS[kind] ?? []).includes(value)
+            );
+    }
+}
+
+// Turns what people type into the stored value: numbers for number kinds, trimmed text for the rest.
+export function parseStyleInput(kind: string, raw: string): StyleValue {
+    const text = raw.trim();
+
+    if (['number', 'weight', 'columns'].includes(kind) && text !== '') {
+        const number = Number(text);
+
+        return Number.isNaN(number) || TOKEN.test(text) ? text : number;
+    }
+
+    return text;
+}
+
+function read(design: Design, path: string): unknown {
+    return path
+        .split('.')
+        .reduce<unknown>(
+            (value, key) =>
+                value && typeof value === 'object'
+                    ? (value as Record<string, unknown>)[key]
+                    : undefined,
+            design,
+        );
+}
+
+// Plain values count as the "base" (every screen) value.
+function isResponsive(value: unknown): value is Record<string, StyleValue> {
+    return typeof value === 'object' && value !== null;
+}
+
+// The value for one screen size. Falls back to the bigger sizes, like the CSS does.
+export function styleValue(
+    design: Design,
+    path: string,
+    device: string,
+    devices: string[] = ['base', 'tablet', 'mobile'],
+): { value: StyleValue | undefined; inherited: boolean } {
+    const raw = read(design, path);
+
+    if (!isResponsive(raw)) {
+        return {
+            value: raw as StyleValue | undefined,
+            inherited: device !== 'base' && raw !== undefined,
+        };
+    }
+
+    const start = devices.indexOf(device);
+
+    for (let index = start; index >= 0; index--) {
+        if (raw[devices[index]] !== undefined) {
+            return { value: raw[devices[index]], inherited: index !== start };
+        }
+    }
+
+    return { value: undefined, inherited: false };
+}
+
+// Removes empty objects left after clearing a value.
+function prune(value: Record<string, unknown>): Record<string, unknown> {
+    const result: Record<string, unknown> = {};
+
+    Object.entries(value).forEach(([key, item]) => {
+        if (isResponsive(item) && !Array.isArray(item)) {
+            const inner = prune(item as Record<string, unknown>);
+
+            if (Object.keys(inner).length > 0) {
+                result[key] = inner;
+            }
+        } else if (item !== undefined) {
+            result[key] = item;
+        }
+    });
+
+    return result;
+}
+
+// A new design with one value set (or cleared with undefined) for one screen size.
+export function setStyleValue(
+    design: Design,
+    path: string,
+    device: string,
+    value: StyleValue | undefined,
+): Design {
+    const keys = path.split('.');
+    const current = read(design, path);
+    let next: unknown;
+
+    if (device === 'base' && !isResponsive(current)) {
+        next = value;
+    } else {
+        const values: Record<string, StyleValue | undefined> = isResponsive(
+            current,
+        )
+            ? { ...current }
+            : current === undefined
+              ? {}
+              : { base: current as StyleValue };
+        values[device] = value;
+        const filled = Object.entries(values).filter(
+            ([, item]) => item !== undefined,
+        );
+        next =
+            filled.length === 1 && filled[0][0] === 'base'
+                ? filled[0][1]
+                : filled.length === 0
+                  ? undefined
+                  : Object.fromEntries(filled);
+    }
+
+    const copy = structuredClone(design) as Record<string, unknown>;
+    let target = copy;
+
+    keys.slice(0, -1).forEach((key) => {
+        if (!isResponsive(target[key])) {
+            target[key] = {};
+        }
+
+        target = target[key] as Record<string, unknown>;
+    });
+    target[keys[keys.length - 1]] = next;
+
+    return prune(copy);
+}
+
+export function blockDesign(block: Block): Design {
+    const design = block.attrs?.[DESIGN_ATTR];
+
+    return isResponsive(design) ? (design as Design) : {};
+}
+
+// The block with a new design. An empty design is removed from the attrs.
+export function withDesign(block: Block, design: Design): Block {
+    const attrs = { ...(block.attrs ?? {}) };
+
+    if (Object.keys(design).length === 0) {
+        delete attrs[DESIGN_ATTR];
+    } else {
+        attrs[DESIGN_ATTR] = design;
+    }
+
+    return { ...block, attrs };
+}
+
+// Styles copied with "Copy styles", kept until the page is closed.
+let copiedDesign: Design | null = null;
+const listeners = new Set<() => void>();
+
+export const styleClipboard = {
+    copy(design: Design) {
+        copiedDesign = structuredClone(design);
+        listeners.forEach((listener) => listener());
+    },
+    read: (): Design | null => copiedDesign,
+    subscribe(listener: () => void) {
+        listeners.add(listener);
+
+        return () => listeners.delete(listener);
+    },
+};

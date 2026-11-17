@@ -14,9 +14,12 @@ beforeEach(function () {
 });
 
 it('returns the value unchanged when no callback is added', function () {
-    expect($this->filters->apply(EntryContentFilter::class, '<p>Ribeira at dusk.</p>', $this->entry))
+    // A new registry: core adds its own callbacks (like custom page code) to the shared one.
+    $filters = new FilterRegistry;
+
+    expect($filters->apply(EntryContentFilter::class, '<p>Ribeira at dusk.</p>', $this->entry))
         ->toBe('<p>Ribeira at dusk.</p>')
-        ->and($this->filters->has(EntryContentFilter::class))->toBeFalse();
+        ->and($filters->has(EntryContentFilter::class))->toBeFalse();
 });
 
 it('runs callbacks by priority and passes the context', function () {

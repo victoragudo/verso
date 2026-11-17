@@ -2,6 +2,8 @@
 
 namespace App\Verso\Editor\Styles;
 
+use App\Verso\Editor\Builder\StylePropertyRegistry;
+
 // The style options every block can carry in attrs.design ("style" is taken by the button look). Each option maps to one CSS property and one value kind.
 // A value is a plain value, or responsive: {"base": ..., "tablet": ..., "mobile": ...}.
 class BlockStyleSchema
@@ -78,6 +80,19 @@ class BlockStyleSchema
     // A hex color like #1f6f5c or #1f6f5c80.
     protected const HEX = '/^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i';
 
+    // With a registry, the options come from it, so plugins can add their own. Without one, the core options are used.
+    public function __construct(protected ?StylePropertyRegistry $properties = null) {}
+
+    /**
+     * Every style option: path => [CSS property, value kind].
+     *
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public function options(): array
+    {
+        return $this->properties?->options() ?? self::OPTIONS;
+    }
+
     /**
      * Problems with a style object, as "path: message". Empty when it is fine.
      *
@@ -95,7 +110,7 @@ class BlockStyleSchema
             $errors[] = "{$path}: is not a style option.";
         }
 
-        foreach (self::OPTIONS as $path => [, $kind]) {
+        foreach ($this->options() as $path => [, $kind]) {
             $value = data_get($style, $path);
 
             if ($value === null) {
@@ -174,7 +189,7 @@ class BlockStyleSchema
         foreach ($style as $key => $value) {
             $path = $prefix.$key;
 
-            if (isset(self::OPTIONS[$path])) {
+            if (isset($this->options()[$path])) {
                 continue;
             }
 
@@ -193,7 +208,7 @@ class BlockStyleSchema
     // True when some option starts with this path, like "spacing" or "spacing.margin".
     protected function isGroup(string $path): bool
     {
-        foreach (array_keys(self::OPTIONS) as $option) {
+        foreach (array_keys($this->options()) as $option) {
             if (str_starts_with($option, $path.'.')) {
                 return true;
             }

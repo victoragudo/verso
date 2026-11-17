@@ -1,0 +1,394 @@
+import { ClipboardPaste, Copy, Eraser } from 'lucide-react';
+import { useId, useState, useSyncExternalStore } from 'react';
+import { builder } from '@/builder';
+import type { BuilderStyleProperty, InspectorPanelProps } from '@/builder';
+import {
+    blockDesign,
+    isValidStyleValue,
+    parseStyleInput,
+    setStyleValue,
+    styleClipboard,
+    styleValue,
+    withDesign,
+} from '@/builder/styles';
+import type { StyleValue } from '@/builder/styles';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
+
+// Plain names of the style groups, in the order they are shown.
+export const STYLE_GROUP_LABELS: Record<string, string> = {
+    spacing: 'Spacing',
+    size: 'Size',
+    layout: 'Layout',
+    typography: 'Text',
+    color: 'Colors',
+    border: 'Border',
+    shadow: 'Shadow',
+    position: 'Position',
+    visibility: 'Visibility',
+};
+
+// Suggested sizes when the theme sets no spacing scale.
+const DEFAULT_SIZES = ['0', '0.5rem', '1rem', '1.5rem', '2rem', '3rem', '4rem'];
+
+// Short help for values people type.
+const HINTS: Record<string, string> = {
+    length: 'Use a size like 16px, 1.5rem or 50%.',
+    color: 'Use a color like #1f6f5c.',
+    number: 'Use a number from 0.1 to 4.',
+    weight: 'Use 100, 200 ... 900.',
+    columns: 'Use 1 to 12.',
+    token: 'Pick a value from the list.',
+};
+
+// Groups the style options by their group, keeping the registry order.
+export function groupStyleProperties(
+    properties: BuilderStyleProperty[],
+): [string, BuilderStyleProperty[]][] {
+    const groups = new Map<string, BuilderStyleProperty[]>();
+
+    properties.forEach((property) => {
+        groups.set(property.group, [
+            ...(groups.get(property.group) ?? []),
+            property,
+        ]);
+    });
+
+    return [...groups.entries()];
+}
+
+function humanize(word: string): string {
+    return word.replace(/-/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+}
+
+type ControlProps = {
+    property: BuilderStyleProperty;
+    value: StyleValue | undefined;
+    inherited: boolean;
+    limits: InspectorPanelProps['limits'];
+    onChange: (value: StyleValue | undefined) => void;
+};
+
+// A text field that only saves values the server accepts, and says why when it does not.
+function TextControl({
+    property,
+    value,
+    inherited,
+    limits,
+    onChange,
+}: ControlProps) {
+    const id = useId();
+    const shown = value === undefined || inherited ? '' : String(value);
+    const [draft, setDraft] = useState<string | null>(null);
+    const text = draft ?? shown;
+    const parsed = parseStyleInput(property.kind, text);
+    const invalid = text !== '' && !isValidStyleValue(property.kind, parsed);
+    const suggestions =
+        property.kind === 'length'
+            ? (limits.spacing ?? DEFAULT_SIZES)
+            : property.group === 'typography' && property.kind === 'token'
+              ? (limits.fonts ?? []).map((font) => `var:font.${font}`)
+              : [];
+
+    return (
+        <div className="grid gap-1">
+            <Label htmlFor={id} className="text-xs">
+                {property.label}
+            </Label>
+            <Input
+                id={id}
+                value={text}
+                inputMode={
+                    ['number', 'weight', 'columns'].includes(property.kind)
+                        ? 'decimal'
+                        : undefined
+                }
+                list={suggestions.length > 0 ? `${id}-list` : undefined}
+                placeholder={
+                    inherited && value !== undefined
+                        ? `Same as bigger screens (${String(value)})`
+                        : 'Default'
+                }
+                aria-invalid={invalid}
+                aria-describedby={invalid ? `${id}-hint` : undefined}
+                onChange={(event) => {
+                    const next = event.target.value;
+                    const nextValue = parseStyleInput(property.kind, next);
+                    setDraft(next);
+
+                    if (next.trim() === '') {
+                        onChange(undefined);
+                    } else if (isValidStyleValue(property.kind, nextValue)) {
+                        onChange(nextValue);
+                    }
+                }}
+                onBlur={() => setDraft(null)}
+                className="h-8"
+            />
+            {suggestions.length > 0 && (
+                <datalist id={`${id}-list`}>
+                    {suggestions.map((suggestion) => (
+                        <option key={suggestion} value={suggestion} />
+                    ))}
+                </datalist>
+            )}
+            {invalid && (
+                <p id={`${id}-hint`} className="text-xs text-destructive">
+                    {HINTS[property.kind] ?? 'This value is not allowed.'}
+                </p>
+            )}
+        </div>
+    );
+}
+
+// Theme colors as swatches when the theme limits colors, otherwise the color picker of the browser.
+function ColorControl({
+    property,
+    value,
+    inherited,
+    limits,
+    onChange,
+}: ControlProps) {
+    const id = useId();
+    const current = inherited ? undefined : (value as string | undefined);
+
+    if (limits.colors) {
+        return (
+            <fieldset className="grid gap-1">
+                <legend className="mb-1 text-xs font-medium">
+                    {property.label}
+                </legend>
+                <div className="flex flex-wrap gap-1.5">
+                    {limits.colors.map((color) => (
+                        <button
+                            key={color}
+                            type="button"
+                            aria-label={color}
+                            aria-pressed={current === color}
+                            onClick={() =>
+                                onChange(current === color ? undefined : color)
+                            }
+                            style={{ backgroundColor: color }}
+                            className={cn(
+                                'size-7 rounded-full border border-black/10 outline-offset-2 dark:border-white/20',
+                                current === color &&
+                                    'outline-2 outline-primary',
+                            )}
+                        />
+                    ))}
+                </div>
+            </fieldset>
+        );
+    }
+
+    return (
+        <div className="grid gap-1">
+            <Label htmlFor={id} className="text-xs">
+                {property.label}
+            </Label>
+            <div className="flex items-center gap-1.5">
+                <input
+                    id={id}
+                    type="color"
+                    value={
+                        typeof value === 'string' &&
+                        /^#[0-9a-f]{6}$/i.test(value)
+                            ? value
+                            : '#000000'
+                    }
+                    onChange={(event) => onChange(event.target.value)}
+                    className="h-8 w-10 cursor-pointer rounded border bg-transparent p-0.5"
+                />
+                <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">
+                    {current ??
+                        (inherited ? 'Same as bigger screens' : 'Default')}
+                </span>
+                {current !== undefined && (
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 px-2"
+                        onClick={() => onChange(undefined)}
+                        aria-label={`Clear ${property.label.toLowerCase()}`}
+                    >
+                        <Eraser />
+                    </Button>
+                )}
+            </div>
+        </div>
+    );
+}
+
+function SelectControl({ property, value, inherited, onChange }: ControlProps) {
+    const id = useId();
+
+    return (
+        <div className="grid gap-1">
+            <Label htmlFor={id} className="text-xs">
+                {property.label}
+            </Label>
+            <select
+                id={id}
+                value={inherited || value === undefined ? '' : String(value)}
+                onChange={(event) =>
+                    onChange(
+                        event.target.value === ''
+                            ? undefined
+                            : event.target.value,
+                    )
+                }
+                className="h-8 rounded-md border border-input bg-transparent px-2 text-sm shadow-xs dark:bg-input/30"
+            >
+                <option value="">
+                    {inherited && value !== undefined
+                        ? `Same as bigger screens (${humanize(String(value))})`
+                        : 'Default'}
+                </option>
+                {property.options.map((option) => (
+                    <option key={option} value={option}>
+                        {humanize(option)}
+                    </option>
+                ))}
+            </select>
+        </div>
+    );
+}
+
+function ToggleControl({ property, value, onChange }: ControlProps) {
+    const id = useId();
+    const label =
+        property.path === 'visibility.hidden'
+            ? 'Hide on this screen size'
+            : property.path === 'position.sticky'
+              ? 'Stick to the top when scrolling'
+              : property.label;
+
+    return (
+        <div className="flex items-center gap-2">
+            <Checkbox
+                id={id}
+                checked={value === true}
+                onCheckedChange={(checked) =>
+                    onChange(checked === true ? true : undefined)
+                }
+            />
+            <Label htmlFor={id} className="text-sm font-normal">
+                {label}
+            </Label>
+        </div>
+    );
+}
+
+const CONTROLS: Record<string, (props: ControlProps) => React.ReactNode> = {
+    color: ColorControl,
+    select: SelectControl,
+    toggle: ToggleControl,
+};
+
+// The "Styles" panel of the Block tab: every style option of the registry, per screen size.
+export function StylesPanel({
+    block,
+    onChange,
+    device,
+    limits,
+}: InspectorPanelProps) {
+    const design = blockDesign(block);
+    const devices = builder.breakpoints
+        .all()
+        .map((breakpoint) => breakpoint.name);
+    const copied = useSyncExternalStore(
+        styleClipboard.subscribe,
+        styleClipboard.read,
+        styleClipboard.read,
+    );
+    const update = (path: string, value: StyleValue | undefined) =>
+        onChange(withDesign(block, setStyleValue(design, path, device, value)));
+
+    return (
+        <div className="grid gap-3" data-test="styles-panel">
+            <div className="flex flex-wrap gap-1.5">
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={Object.keys(design).length === 0}
+                    onClick={() => styleClipboard.copy(design)}
+                >
+                    <Copy />
+                    Copy styles
+                </Button>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={copied === null}
+                    onClick={() =>
+                        copied && onChange(withDesign(block, copied))
+                    }
+                >
+                    <ClipboardPaste />
+                    Paste styles
+                </Button>
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={Object.keys(design).length === 0}
+                    onClick={() => onChange(withDesign(block, {}))}
+                >
+                    <Eraser />
+                    Reset
+                </Button>
+            </div>
+            <div className="divide-y rounded-md border">
+                {groupStyleProperties(builder.styleProperties.all()).map(
+                    ([group, properties]) => (
+                        <details key={group} className="group/styles px-3">
+                            <summary className="cursor-pointer py-2 text-sm font-medium select-none">
+                                {STYLE_GROUP_LABELS[group] ?? humanize(group)}
+                            </summary>
+                            <div className="grid grid-cols-2 gap-3 pb-3">
+                                {properties.map((property) => {
+                                    const Control =
+                                        CONTROLS[property.control] ??
+                                        TextControl;
+                                    const { value, inherited } = styleValue(
+                                        design,
+                                        property.path,
+                                        device,
+                                        devices,
+                                    );
+
+                                    return (
+                                        <div
+                                            key={`${property.path}:${device}`}
+                                            className={cn(
+                                                ['toggle', 'color'].includes(
+                                                    property.control,
+                                                ) && 'col-span-2',
+                                            )}
+                                        >
+                                            <Control
+                                                property={property}
+                                                value={value}
+                                                inherited={inherited}
+                                                limits={limits}
+                                                onChange={(next) =>
+                                                    update(property.path, next)
+                                                }
+                                            />
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </details>
+                    ),
+                )}
+            </div>
+        </div>
+    );
+}

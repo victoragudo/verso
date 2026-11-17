@@ -227,16 +227,22 @@ Goal: a person with no technical knowledge builds a simple site to their taste i
 7. Accessibility and mobile: the whole flow works on a tablet; contrast checks warn the user when chosen colors are hard to read.
 8. Tested with Playwright as a full user journey: from a fresh install to a finished small business site using only the easy mode, at 1440 and 390 px, plus usability notes.
 
-### Builder part 1: drag and drop, any HTML element, code editor
+### Builder part 1: drag and drop, any HTML element, code editor (feat/builder)
 
-First part of the full builder (start right after feat/site-editor is merged, both touch the block editor):
+Done on the branch, one commit per step:
 
-1. Drag and drop: an "Add" side panel with every block, section and pattern (search, categories, recently used) that can be dragged into the canvas with a clear drop indicator, including inside sections and columns; drag to move blocks inside the page; a list view (outline tree) with drag and drop for deep nesting; keyboard alternatives for every drag action (move up/down/into/out of).
-2. "Element" block for any HTML element: choose the tag from an allow list (div, section, article, aside, header, footer, nav, main, span, figure, figcaption, details, summary, blockquote, ul, ol, li, p, h1-h6, a, small, mark, time, address), add attributes (id, class, data-*, aria-*, role, lang, title, href with safe URLs), use the responsive style system, and nest any blocks inside. Validation centralised; dangerous tags and attributes (script, iframe, style, on*, javascript: URLs) are only allowed in the raw HTML block, which stays limited to the html capability.
-3. Code editor like WordPress: a Visual / Code switch in the editor top bar. Code mode shows the whole document as HTML with block markers (<!-- verso:heading {"level":2} --> ... <!-- /verso:heading -->), with syntax highlighting, tag autocomplete, folding, search and replace and line numbers (CodeMirror 6 is allowed as a new dependency). Switching back parses it again; on a parse error show the line and keep the code, never lose content. Pasted HTML or Gutenberg markup is converted to blocks reusing the importer converter. Round trip tests for every block type.
-4. Custom CSS and JS per page and site wide (admins only, sanitized CSS, JS stored separately and loaded with a nonce-free external file per page, never inline), with the same code editor.
-5. Undo and redo across the whole document (one history for all blocks) and copy and paste of blocks between pages and tabs as JSON on the clipboard.
-6. Many tests (Pest, Vitest) and a Playwright check: build a landing page only by dragging blocks, switch to code, edit, switch back, publish, at 1440 and 390 px.
+1. Registries on the server (block categories, style properties, drop rules, editor features) and the client (blocks, categories, style properties, inspector panels, toolbar buttons, insert sources, drop rules, code serializers, shortcuts, breakpoints). Core registers through the public API; client modules are found in `plugins/*/resources/js/builder.ts(x)` and `themes/*/resources/js/builder.ts(x)` and only run for enabled plugins and the active theme. "Editor settings" page and `verso.builder.features` config turn tools on per role and content type and limit blocks per content type; theme.json `editor` limits blocks, colors, fonts and spacing.
+2. Styles panel in the Block tab of the editor sidebar for every style option, per screen size, with theme color swatches and copy, paste and reset of styles.
+3. "Add blocks" side panel (blocks, sections, patterns, plugin items, search, categories, recently used) with drag and drop into the page and into sections and columns, drag to move, an outline tree with drag and drop, and keyboard moves (menus and Alt+Shift+arrows) announced to screen readers. The section block is in the entry editor.
+4. "HTML element" block for any element of an allow list, with attributes and nested blocks, validated by one element policy and limited to the `element_block` feature. The raw HTML block keeps its capability.
+5. Visual / Code switch with CodeMirror 6 (loaded only in the Code view), block markers, per block serializers, errors with their line, and pasted HTML or WordPress markup converted by the importer converter. Round trip tests for every block type.
+6. One undo history for the whole document and copy and paste of blocks as JSON between pages and tabs.
+7. Custom CSS and JavaScript site wide (Settings, Custom code) and per page (dialog in the entry editor), admins only, CSS cleaned, JavaScript served as an external file.
+8. docs/EXTENDING.md documents every registry with its contract version; `plugins/builder-example` adds a block, a style property, an inspector panel and a drop rule.
+
+Upgrade checklist: run `php artisan migrate` for `2026_11_18_100000_create_custom_code_table`. New env keys are in `.env.example` (`VERSO_BUILDER_*`, `VERSO_CUSTOM_*`). Entry pages now print the styles of styled blocks; the block cache key carries `BlockOutputCache::FORMAT`, so cached entry HTML from before the upgrade is not reused.
+
+Still open for part 2: a live styled preview in the canvas (styles show on the site and in the Site Editor preview), template conditions in a registry, multi select, and the Easy mode spec.
 
 Modularity rules for the whole builder (apply to every part):
 

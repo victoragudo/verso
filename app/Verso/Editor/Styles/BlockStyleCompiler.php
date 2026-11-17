@@ -86,7 +86,7 @@ class BlockStyleCompiler
             return $declarations;
         }
 
-        foreach (BlockStyleSchema::OPTIONS as $path => [$property, $kind]) {
+        foreach ($this->schema->options() as $path => [$property, $kind]) {
             $value = data_get($style, $path);
 
             if ($value === null) {

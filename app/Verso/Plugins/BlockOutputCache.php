@@ -56,12 +56,15 @@ class BlockOutputCache
         $this->cache->forever($this->versionKey(), $this->version);
     }
 
+    // Shape of the cached HTML. It changes when the HTML gains something new, like block styles, so old copies are not used.
+    public const int FORMAT = 2;
+
     // Image URLs are full URLs, so the site root is part of the key.
     public function key(Entry $entry): string
     {
         $blocks = json_encode($entry->blocks ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '';
 
-        return $this->prefix.'.v'.$this->version().'.'.$entry->id.'.'.hash('xxh128', $blocks.'|'.url('/'));
+        return $this->prefix.'.f'.self::FORMAT.'.v'.$this->version().'.'.$entry->id.'.'.hash('xxh128', $blocks.'|'.url('/'));
     }
 
     protected function version(): int

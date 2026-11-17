@@ -5,6 +5,7 @@ namespace App\Verso\Site\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Editor\Blocks\SectionBlock;
+use App\Verso\Editor\Builder\EditorManifest;
 use App\Verso\Editor\Rules\ValidBlocks;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Site\Blocks\SiteBlockRegistry;
@@ -54,7 +55,7 @@ class SiteEditorController extends Controller
         ]);
     }
 
-    public function edit(string $part): Response
+    public function edit(Request $request, string $part): Response
     {
         Gate::authorize(Capability::ManageThemes->value);
 
@@ -66,8 +67,9 @@ class SiteEditorController extends Controller
             'theme' => ['name' => $theme->name, 'slug' => $theme->slug],
             'part' => $this->summary($key, $sitePart),
             'blocks' => $sitePart === null ? $this->defaults->blocks($theme, $key) : $sitePart->blocks,
-            'siteBlocks' => [$this->sectionDefinition(), ...app(SiteBlockRegistry::class)->toArray(), ...app(PluginBlockRegistry::class)->toArray()],
+            'siteBlocks' => [SectionBlock::editorDefinition(), ...app(SiteBlockRegistry::class)->toArray(), ...app(PluginBlockRegistry::class)->toArray()],
             'patterns' => app(BlockPatterns::class)->toArray($theme),
+            'editor' => app(EditorManifest::class)->for($request->user()),
             'previewUrl' => route('admin.site-editor.preview', ['styles' => $this->stylesShowing($theme, $key)]),
             'shownWith' => $this->shownWith($theme, $key),
             'previewWidths' => config('verso.site_parts.preview_widths'),
@@ -348,27 +350,5 @@ class SiteEditorController extends Controller
         $data = $request->validate(['blocks' => ['present', 'array', new ValidBlocks($request->user(), stored: $stored)]]);
 
         return array_values((array) $data['blocks']);
-    }
-
-    /**
-     * The section block, described like a plugin block so the editor can show its fields and hold children.
-     *
-     * @return array<string, mixed>
-     */
-    protected function sectionDefinition(): array
-    {
-        return [
-            'name' => 'section',
-            'label' => 'Section',
-            'description' => 'A box that groups blocks side by side or stacked.',
-            'fields' => [[
-                'name' => 'tag', 'label' => 'Kind of area', 'type' => 'select', 'default' => 'div',
-                'options' => array_map(fn (string $tag): array => ['value' => $tag, 'label' => SectionBlock::TAG_LABELS[$tag]], SectionBlock::TAGS),
-                'help' => 'Helps screen readers. "Plain box" fits most cases.', 'required' => false, 'min' => null, 'max' => null,
-            ]],
-            'children' => true,
-            'shortcode' => false,
-            'aliases' => [],
-        ];
     }
 }

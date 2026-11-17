@@ -1,4 +1,9 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { featureEnabled } from '@/builder';
+import type { EditorManifest } from '@/builder';
+import { EntryCustomCode } from '@/components/verso/editor/entry-custom-code';
+import { findBlock, replaceBlock } from '@/builder/tree';
+import { BlockInspector } from '@/components/verso/editor/block-inspector';
 import type { Editor } from '@tiptap/react';
 import {
     Copy,
@@ -94,6 +99,9 @@ type Props = {
     statuses: { value: EntryStatus; label: string }[];
     revisions: RevisionSummary[];
     pluginBlocks: PluginBlockDefinition[];
+    // Core blocks the server describes like plugin blocks, such as the section.
+    coreBlocks?: PluginBlockDefinition[];
+    editor?: EditorManifest;
     pluginPanels?: PluginEntryPanel[];
     fieldGroups?: FieldGroupDefinition[];
     pageTemplates?: PageTemplateOption[];
@@ -126,6 +134,7 @@ const SIDEBAR_ORDER = {
     taxonomies: 30,
     fields: 35,
     panels: 40,
+    code: 90,
     revisions: 100,
 };
 
@@ -152,6 +161,9 @@ function initialMeta(
 
 // Creates or edits one entry. The key gives a fresh form when "create"
 // redirects to "edit", because Inertia keeps the same page component.
+// One shared empty list, so the editor keeps the same block list between renders.
+const NO_CORE_BLOCKS: PluginBlockDefinition[] = [];
+
 export default function EntryEdit(props: Props) {
     return <EntryEditor key={props.entry?.id ?? 'new'} {...props} />;
 }
@@ -165,6 +177,8 @@ function EntryEditor({
     statuses,
     revisions,
     pluginBlocks,
+    coreBlocks = NO_CORE_BLOCKS,
+    editor,
     pluginPanels = [],
     fieldGroups = [],
     pageTemplates = [],
@@ -192,6 +206,7 @@ function EntryEditor({
     const { data, setData, errors, processing } = form;
     // Blocks live outside useForm because their attrs are free-form JSON.
     const [blocks, setBlocks] = useState<Block[]>(entry?.blocks ?? []);
+    const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
     const blockError = (errors as Record<string, string | undefined>).blocks;
     const sidebarItems = useSlotItems('entry-sidebar');
     const publishItems = useSlotItems('entry-publish');
@@ -205,6 +220,10 @@ function EntryEditor({
     );
     const [template, setTemplate] = useState(() =>
         templateFromMeta(entry?.meta),
+    );
+    const editorBlocks = useMemo(
+        () => [...coreBlocks, ...pluginBlocks],
+        [coreBlocks, pluginBlocks],
     );
     const pageTemplateOptions = useMemo(
         () => templateOptions(pageTemplates, template),
@@ -690,6 +709,20 @@ function EntryEditor({
             )),
         },
         {
+            key: 'code',
+            order: SIDEBAR_ORDER.code,
+            node: entry &&
+                (featureEnabled(editor, 'custom_css') ||
+                    featureEnabled(editor, 'custom_js')) && (
+                    <SectionCard title="Custom code" icon="settings">
+                        <p className="mb-3 text-sm text-muted-foreground">
+                            Extra CSS and JavaScript for this page only.
+                        </p>
+                        <EntryCustomCode entryId={entry.id} />
+                    </SectionCard>
+                ),
+        },
+        {
             key: 'revisions',
             order: SIDEBAR_ORDER.revisions,
             node: entry && (
@@ -928,11 +961,15 @@ function EntryEditor({
                             </>
                         }
                         block={
-                            <p className="text-sm text-muted-foreground">
-                                Click a block in the canvas to edit it. Each
-                                block shows its own settings, and its menu can
-                                move, copy or remove it.
-                            </p>
+                            <BlockInspector
+                                block={findBlock(blocks, selectedBlockId)}
+                                onChange={(next) =>
+                                    setBlocks(
+                                        replaceBlock(blocks, next.id, next),
+                                    )
+                                }
+                                editor={editor}
+                            />
                         }
                     />
                 }
@@ -969,7 +1006,9 @@ function EntryEditor({
                             key={editorVersion}
                             value={blocks}
                             onChange={setBlocks}
-                            pluginBlocks={pluginBlocks}
+                            pluginBlocks={editorBlocks}
+                            editor={editor}
+                            onSelectBlock={setSelectedBlockId}
                             patterns={blockPatterns}
                             onActiveEditorChange={setActiveEditor}
                         />

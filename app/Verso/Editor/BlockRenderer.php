@@ -2,11 +2,13 @@
 
 namespace App\Verso\Editor;
 
+use App\Verso\Editor\Builder\DropRuleRegistry;
 use App\Verso\Editor\Contracts\InlineExpander;
 use App\Verso\Editor\Styles\BlockStyleCompiler;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Editor\Support\HtmlSanitizer;
 use App\Verso\Editor\Support\UrlSanitizer;
+use Closure;
 
 // Turns entry blocks into safe HTML using the renderers in the block registry.
 class BlockRenderer
@@ -25,6 +27,7 @@ class BlockRenderer
         protected UrlSanitizer $urls,
         protected int $maxDepth,
         protected ?BlockStyleCompiler $styles = null,
+        protected ?DropRuleRegistry $dropRules = null,
     ) {}
 
     /**
@@ -32,12 +35,19 @@ class BlockRenderer
      */
     public function render(array $blocks): string
     {
+        return $this->withStyles(fn (): string => $this->renderList($blocks, 0));
+    }
+
+    // Runs a render (also one that calls renderBlock() block by block, like entry content)
+    // and puts the CSS of its styled blocks in front, once.
+    public function withStyles(Closure $render): string
+    {
         if ($this->rendering++ === 0) {
             $this->collected = [];
         }
 
         try {
-            $html = $this->renderList($blocks, 0);
+            $html = $render();
         } finally {
             $this->rendering--;
         }
@@ -97,7 +107,8 @@ class BlockRenderer
 
         $children = array_filter(
             $parent->children,
-            fn (array $child): bool => is_string($child['type'] ?? null) && $type->acceptsChild($child['type']),
+            fn (array $child): bool => is_string($child['type'] ?? null)
+                && ($this->dropRules?->accepts($type, $child['type']) ?? $type->acceptsChild($child['type'])),
         );
 
         return $this->renderList($children, $parent->depth + 1);
