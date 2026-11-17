@@ -11,10 +11,10 @@ class VerificationFixtures
     /** @var list<string> */
     protected static array $created = [];
 
-    // Folder of a fixture plugin in tests/fixtures/verification.
+    // Folder of a fixture plugin in tests/Fixtures/verification.
     public static function path(string $slug): string
     {
-        return base_path('tests/fixtures/verification/'.$slug);
+        return base_path('tests/Fixtures/verification/'.$slug);
     }
 
     /**

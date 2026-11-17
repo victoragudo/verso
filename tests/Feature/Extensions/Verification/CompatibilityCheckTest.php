@@ -170,7 +170,7 @@ it('reports content types and taxonomies the plugin would replace', function () 
 });
 
 it('reports a slug already used by a Composer package plugin', function () {
-    config(['verso.plugins.composer_installed' => base_path('tests/fixtures/composer/vendor/composer/installed.json')]);
+    config(['verso.plugins.composer_installed' => base_path('tests/Fixtures/composer/vendor/composer/installed.json')]);
     app()->forgetInstance(PluginDiscovery::class);
     app()->forgetInstance(PluginManager::class);
     app(Settings::class)->forgetCache();
