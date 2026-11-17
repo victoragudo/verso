@@ -130,7 +130,7 @@ it('runs over the web one step per request and signs the admin in at the end', f
     $this->getJson('/install/status')->assertNotFound();
 
     $link = $response->json('links.admin');
-    $this->get($link)->assertRedirect(route('admin.dashboard'));
+    $this->get($link)->assertRedirect(route('admin.easy.start'));
     $this->assertAuthenticatedAs(User::firstWhere('email', 'ines@lisbonfood.example'));
 
     auth()->logout();

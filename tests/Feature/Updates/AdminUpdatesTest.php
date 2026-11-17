@@ -228,7 +228,6 @@ it('shows a dashboard notice to admins when a release is available', function ()
     $this->actingAs($this->admin)
         ->get(route('admin.dashboard'))
         ->assertInertia(fn (Assert $page) => $page
-            ->has('notices', 1)
             ->where('notices.0.key', 'core-update')
             ->where('notices.0.icon', 'updates')
             ->where('notices.0.title', 'Verso 1.2.0 is available')
@@ -238,7 +237,7 @@ it('shows a dashboard notice to admins when a release is available', function ()
 
     $this->actingAs(User::factory()->editor()->create())
         ->get(route('admin.dashboard'))
-        ->assertInertia(fn (Assert $page) => $page->has('notices', 0));
+        ->assertInertia(fn (Assert $page) => $page->where('notices', fn ($notices) => ! collect($notices)->contains('key', 'core-update')));
 });
 
 it('shows no dashboard notice when the site is up to date', function () {
@@ -246,7 +245,7 @@ it('shows no dashboard notice when the site is up to date', function () {
 
     $this->actingAs($this->admin)
         ->get(route('admin.dashboard'))
-        ->assertInertia(fn (Assert $page) => $page->has('notices', 0));
+        ->assertInertia(fn (Assert $page) => $page->where('notices', fn ($notices) => ! collect($notices)->contains('key', 'core-update')));
 });
 
 it('adds the Updates page to the admin nav for admins', function () {

@@ -2,6 +2,14 @@
 
 namespace App\Verso\Easy;
 
+use App\Models\User;
+use App\Verso\Core\Admin\AdminNav;
+use App\Verso\Core\Admin\Dashboard;
+use App\Verso\Core\Admin\DashboardNotice;
+use App\Verso\Core\Admin\NavGroup;
+use App\Verso\Core\Admin\NavItem;
+use App\Verso\Core\Enums\Capability;
+use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Easy\Blocks\MapBlock;
 use App\Verso\Easy\Sections\CoreSections;
 use App\Verso\Easy\Sections\SectionKit;
@@ -9,6 +17,7 @@ use App\Verso\Easy\Sections\SectionLibrary;
 use App\Verso\Easy\Starters\Core\CoreStarterSites;
 use App\Verso\Easy\Starters\StarterImages;
 use App\Verso\Easy\Starters\StarterSiteRegistry;
+use App\Verso\Easy\Support\EasyState;
 use App\Verso\Editor\BlockRegistry;
 use App\Verso\Plugins\Blocks\PluginBlockAdapter;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
@@ -16,7 +25,7 @@ use App\Verso\Plugins\PluginManager;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
-// Boots Easy mode: ready sections, starter sites and the map block.
+// Boots Easy mode: ready sections, starter sites, the map block and the guided start.
 class EasyServiceProvider extends ServiceProvider
 {
     public function register(): void
@@ -46,8 +55,59 @@ class EasyServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        AdminRoutes::load(base_path('routes/verso/easy.php'));
+
         $map = $this->app->make(MapBlock::class);
         $this->app->make(PluginBlockRegistry::class)->register($map);
         $this->app->make(BlockRegistry::class)->register(new PluginBlockAdapter($map));
+
+        $this->app->booted(function (): void {
+            AdminNav::add(new NavItem(
+                key: 'easy-start',
+                label: 'Guided start',
+                route: 'admin.easy.start',
+                icon: 'starter',
+                order: 5,
+                capability: Capability::ManageSettings,
+                group: NavGroup::Design,
+                keywords: ['starter site', 'ready made site', 'template', 'wizard', 'setup', 'plantilla', 'asistente'],
+            ));
+
+            $this->app->make(Dashboard::class)->addNotice(new DashboardNotice(
+                key: 'easy-start',
+                resolve: fn (User $user): array => $this->startNotice(),
+                capability: Capability::ManageSettings,
+                order: 20,
+                icon: 'starter',
+            ));
+        });
+    }
+
+    /**
+     * The dashboard notice: an invitation before a starter site is chosen, a quiet link after.
+     *
+     * @return array{title: string, description: string|null, href: string|null, action: string|null, tone: string}
+     */
+    protected function startNotice(): array
+    {
+        $href = route('admin.easy.start', absolute: false);
+
+        if ($this->app->make(EasyState::class)->hasStarter()) {
+            return [
+                'title' => 'Want to try another ready made site?',
+                'description' => 'Pick a different kind of site any time. Your own pages stay.',
+                'href' => $href,
+                'action' => 'Open the guided start',
+                'tone' => 'neutral',
+            ];
+        }
+
+        return [
+            'title' => 'Start with a ready made site',
+            'description' => 'Tell us what your site is for and get pages, menus and sample text in one click.',
+            'href' => $href,
+            'action' => 'Choose a site',
+            'tone' => 'info',
+        ];
     }
 }
