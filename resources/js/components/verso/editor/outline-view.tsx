@@ -9,6 +9,8 @@ import {
     payloadTypes,
 } from '@/builder/dnd';
 import type { DropSpot } from '@/builder/dnd';
+import { pickMode } from '@/builder/selection';
+import type { PickMode } from '@/builder/selection';
 import type { MoveDirection } from '@/builder/tree';
 import {
     DropdownMenu,
@@ -45,10 +47,20 @@ function innerTarget(block: Block): Block {
 type Props = {
     selectedId: string | null;
     onSelect: (id: string) => void;
+    // Blocks picked together in the canvas. Shift or Cmd/Ctrl+click here picks blocks too.
+    selectedIds?: string[];
+    onPick?: (id: string, mode: PickMode) => void;
 };
 
 // The outline: a tree of every block, to select, drag or move blocks, also deep inside sections.
-export function OutlineView({ selectedId, onSelect }: Props) {
+export function OutlineView({
+    selectedId,
+    onSelect,
+    selectedIds = [],
+    onPick,
+}: Props) {
+    const isSelected = (id: string) =>
+        selectedIds.length > 1 ? selectedIds.includes(id) : selectedId === id;
     const tree = useTree();
     const drag = useSyncExternalStore(
         dragState.subscribe,
@@ -147,7 +159,7 @@ export function OutlineView({ selectedId, onSelect }: Props) {
                             onDrop={drop}
                             className={cn(
                                 'group flex items-center gap-0.5 rounded-md pr-1',
-                                selectedId === block.id && 'bg-accent',
+                                isSelected(block.id) && 'bg-accent',
                                 spot === 'inside' && 'ring-2 ring-primary',
                                 spot === 'before' &&
                                     'shadow-[0_-2px_0_0_var(--color-blue-600)]',
@@ -183,9 +195,18 @@ export function OutlineView({ selectedId, onSelect }: Props) {
                             <button
                                 type="button"
                                 aria-current={
-                                    selectedId === block.id ? 'true' : undefined
+                                    isSelected(block.id) ? 'true' : undefined
                                 }
-                                onClick={() => {
+                                onClick={(event) => {
+                                    const mode = pickMode(event);
+
+                                    if (mode !== 'one' && onPick) {
+                                        onPick(block.id, mode);
+
+                                        return;
+                                    }
+
+                                    onPick?.(block.id, 'one');
                                     onSelect(block.id);
                                     document
                                         .querySelector(

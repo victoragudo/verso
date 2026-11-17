@@ -1,4 +1,5 @@
 import { applyManifest, registerCore, registerPluginBlocks } from './core';
+import { editorDevice } from './device';
 import { builder } from './index';
 import type { BuilderModule, EditorManifest } from './index';
 import type { PluginBlockDefinition } from '@/types';
@@ -67,5 +68,6 @@ export function resetBuilder(): void {
             value.clear();
         }
     });
+    editorDevice.set('base');
     ready = false;
 }

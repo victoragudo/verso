@@ -242,7 +242,9 @@ Done on the branch, one commit per step:
 
 Upgrade checklist: run `php artisan migrate` for `2026_11_18_100000_create_custom_code_table`. New env keys are in `.env.example` (`VERSO_BUILDER_*`, `VERSO_CUSTOM_*`). Entry pages now print the styles of styled blocks; the block cache key carries `BlockOutputCache::FORMAT`, so cached entry HTML from before the upgrade is not reused.
 
-Still open for part 2: a live styled preview in the canvas (styles show on the site and in the Site Editor preview), template conditions in a registry, multi select, and the Easy mode spec.
+Canvas fixes (fix/canvas): the Add blocks and Outline panels take their own column from 1024px and are a sheet below; the canvas shows block styles live for the chosen screen size from one serializer shared with the site (checked by `tests/Fixtures/block-styles.json` in Pest and Vitest); multi select with Shift+click, Cmd/Ctrl+click and Shift+Arrow (move, duplicate, copy, delete, group in a section); the canvas uses the full screen width with a "Content width" choice; Ashgrove keeps a stable scrollbar gutter.
+
+Still open for part 2: template conditions in a registry and the Easy mode spec.
 
 Modularity rules for the whole builder (apply to every part):
 

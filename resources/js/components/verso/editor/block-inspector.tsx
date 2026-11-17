@@ -1,8 +1,9 @@
 import { Monitor, Smartphone, Tablet } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { builder, featureEnabled } from '@/builder';
 import type { EditorManifest } from '@/builder';
+import { useEditorDevice } from '@/builder/device';
 import { cn } from '@/lib/utils';
 import type { Block } from '@/types';
 
@@ -26,7 +27,8 @@ type Props = {
 
 // The "Block" tab of the editor sidebar: the panels registered for the selected block.
 export function BlockInspector({ block, onChange, editor }: Props) {
-    const [device, setDevice] = useState('base');
+    // Shared with the canvas, so the canvas previews the values of this screen size.
+    const [device, setDevice] = useEditorDevice();
     const name = useId();
 
     if (block === null) {
