@@ -17,7 +17,11 @@ export function PluginPanel({ panel, value, onChange }: Props) {
             icon="plugins"
         >
             <PluginBlockFields
-                block={{ id: `panel-${panel.key}`, type: panel.key, attrs: value }}
+                block={{
+                    id: `panel-${panel.key}`,
+                    type: panel.key,
+                    attrs: value,
+                }}
                 fields={panel.fields}
                 onChange={(block) => onChange(block.attrs)}
                 className="grid gap-3"
