@@ -54,6 +54,7 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 | Plugins and API | `2026_11_16_150000` to `2026_11_16_159999` |
 | Importer | `2026_11_16_160000` to `2026_11_16_169999` |
 | Theme and cache | `2026_11_16_170000` to `2026_11_16_179999` |
+| Updates | `2026_11_16_180000` to `2026_11_16_189999` |
 | Extensions | no tables (files and settings only) |
 
 ## Core contracts (built in the Foundation phase)
@@ -204,6 +205,20 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 - Blocks: `shop-product` (attrs `product`, `showButton`) and `shop-product-grid` (attrs `limit`, `columns`, `sort`).
 - Admin: Orders (`admin.shop.orders.*`, capability `manage_settings`), Inventory (`admin.shop.products.*`, capability `edit_any_entry`) and Shop settings (`admin.shop.settings.*`). Pages are in `resources/js/pages/admin/plugins/shop`.
 - Tests boot the plugin with `Tests\Support\ShopFixtures::boot()`.
+
+### Core updates
+
+- Module `App\Verso\Updates`. The running version comes from the `VERSION` file at the root (`config('verso.version')`); git tags are `v` plus that version. `App\Verso\Core\Support\Version` parses and compares semantic versions (`parse`, `tryParse`, `compare`, `isNewerThan`, `isPreRelease`, `isSameMajor`, `isSameMinor`).
+- Release feed: `verso.updates.feed_url` (default the GitHub releases API of victoragudo/verso, empty turns checks off) in the GitHub releases format. A release needs the asset `verso-<version>.zip` (`asset_name`), a `<zip>.sha256` file and optionally a `<zip>.sig` file (base64 detached Ed25519 signature). Drafts, bad tags and releases without a package are skipped. A title or notes with `[security]` (`security_marker`) marks a security release. `ReleaseFeed::latestFor()` picks the newest release for the channel (`stable` skips pre-releases).
+- `UpdateChecker::check()` reads the feed and caches the releases (`cache_key`, `cache_ttl`); `status()` only reads the cache, so pages never call the network. The scheduled `CheckForUpdates` job (`check_schedule`, daily) refreshes it and installs automatic updates.
+- Settings (`UpdateSettings`): `updates.channel` (`stable` or `beta`) and `updates.automatic` (`off`, `security` for security patches of the same minor version, `minor` for minor and patch releases of the same major version). New major versions always wait for a person. Automatic updates never run without a database backup.
+- `CoreUpdater::start()` creates a waiting row in the `updates` table (one at a time, only newer releases, consent needed when the database cannot be backed up). `run()` logs every step (`UpdateStep`) in `updates.steps`: lock (a file lock, `UpdateLock`), download (`max_download_kb`, `download_timeout`), verify (sha256, plus the signature when `public_key` is set), unpack (safe names, `VERSION` must match), maintenance mode, database backup (SQLite `VACUUM INTO` copy, `mysqldump` or `pg_dump` when found), core files backup, copy, `migrate --force`, `optimize:clear`, `up`, health check (`health_check.paths` on `health_check.base_url` or APP_URL), cleanup (keeps `backups_kept` backups). Artisan steps run in a new PHP process inside `install_path`.
+- Kept paths (`keep_paths`): `.env`, `storage`, `plugins`, `themes` (except `replace_paths`, so `themes/default` is replaced), `public/uploads`, `public/storage`, the SQLite file, `bootstrap/cache`. A top-level folder of the package is replaced as a whole, so files removed from the release disappear. Files the package does not list (like a custom favicon) stay.
+- Any failure after files or the database changed rolls back: maintenance on, files restored from `storage_path/backups/<id>`, database restored, caches cleared, site up. The run ends `rolled_back` (or `failed` when nothing had changed).
+- Admin page `admin.updates.index` (capability `manage_updates`, admins only): versions, changelog (markdown rendered with raw HTML escaped and unsafe links dropped), "Update to X" (runs after the response, or on the `queue` when `run_after_response` is off), live progress by polling (`poll_interval`), settings and the log. The dashboard shows a notice through `Dashboard::addNotice(new DashboardNotice(...))`.
+- CLI: `php artisan verso:update` (`--check` only checks, `--yes` skips questions, `--rollback` restores the last completed update from its backup).
+- Release packages: `.github/workflows/release.yml` runs on `v*` tags (the tag must match `VERSION`) and attaches the zip, the sha256 file and, when the `VERSO_RELEASE_SIGNING_KEY` secret is set, the signature. `scripts/build-release.sh [ref]` builds the same into `dist/`.
+- Tests use `Tests\Support\UpdateSandbox`: a fake site in a temporary folder with its own SQLite file, release zips and GitHub feed data. HTTP calls are faked with `Http::fake` and artisan calls with `Process::fake`.
 
 ### Public routes (Theme module)
 
