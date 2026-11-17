@@ -71,6 +71,7 @@ it('registers every core style option with a control', function () {
         ->and($properties->find('spacing.padding.top')?->toArray())->toBe([
             'path' => 'spacing.padding.top',
             'kind' => 'length',
+            'css' => 'padding-top',
             'label' => 'Padding top',
             'group' => 'spacing',
             'control' => 'length',

@@ -30,6 +30,8 @@ export type BuilderCategory = { name: string; label: string; order?: number };
 export type BuilderStyleProperty = {
     path: string;
     kind: string;
+    // CSS property the option sets, like "padding-top". Needed for the live styles in the canvas.
+    css?: string;
     label: string;
     group: string;
     control: string;
@@ -150,6 +152,8 @@ export type EditorManifest = {
     // Most undo steps kept, and how close (ms) typing changes must be to count as one step.
     undoSteps?: number;
     undoMergeMs?: number;
+    // Longest custom CSS one block can hold, in characters.
+    customCssMax?: number;
     // Folders whose builder modules may run, like "plugins/builder-example". Others are skipped.
     modules?: string[];
     // Tags the HTML element block may use, with plain names.

@@ -1,0 +1,103 @@
+import {
+    ArrowDown,
+    ArrowUp,
+    ClipboardCopy,
+    Copy,
+    Group,
+    Trash2,
+    X,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+export type SelectionActions = {
+    moveUp?: () => void;
+    moveDown?: () => void;
+    duplicate: () => void;
+    copy: () => void;
+    group?: () => void;
+    remove: () => void;
+    clear: () => void;
+};
+
+// Actions for blocks picked together. Shown under the editor toolbar while two or more blocks are picked.
+export function SelectionBar({
+    count,
+    actions,
+}: {
+    count: number;
+    actions: SelectionActions;
+}) {
+    return (
+        <div
+            role="toolbar"
+            aria-label="Selected blocks"
+            data-test="selection-bar"
+            className="flex flex-wrap items-center gap-1 border-b border-zinc-200 bg-primary/5 px-2 py-1.5 dark:border-zinc-800"
+        >
+            <span className="px-2 text-sm font-medium tabular-nums">
+                {count} blocks selected
+            </span>
+            <BarButton
+                icon={ArrowUp}
+                label="Move up"
+                onClick={actions.moveUp}
+            />
+            <BarButton
+                icon={ArrowDown}
+                label="Move down"
+                onClick={actions.moveDown}
+            />
+            <BarButton
+                icon={Copy}
+                label="Duplicate"
+                onClick={actions.duplicate}
+            />
+            <BarButton
+                icon={ClipboardCopy}
+                label="Copy"
+                onClick={actions.copy}
+            />
+            <BarButton
+                icon={Group}
+                label="Group in a section"
+                onClick={actions.group}
+            />
+            <BarButton icon={Trash2} label="Delete" onClick={actions.remove} />
+            <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="ml-auto h-8 px-2"
+                onClick={actions.clear}
+            >
+                <X />
+                Clear selection
+            </Button>
+        </div>
+    );
+}
+
+function BarButton({
+    icon: Icon,
+    label,
+    onClick,
+}: {
+    icon: LucideIcon;
+    label: string;
+    onClick?: () => void;
+}) {
+    return (
+        <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-8 px-2"
+            disabled={!onClick}
+            onClick={onClick}
+        >
+            <Icon />
+            {label}
+        </Button>
+    );
+}

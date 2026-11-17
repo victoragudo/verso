@@ -30,7 +30,7 @@ class StylePropertyRegistry extends Registry
         return array_map(fn (StyleProperty $property): array => [$property->cssProperty, $property->kind], $this->items);
     }
 
-    /** @return list<array{path: string, kind: string, label: string, group: string, control: string, options: list<string>}> */
+    /** @return list<array{path: string, kind: string, css: string, label: string, group: string, control: string, options: list<string>}> */
     public function toArray(): array
     {
         return array_map(fn (StyleProperty $property): array => $property->toArray(), $this->all());

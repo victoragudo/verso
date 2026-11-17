@@ -1,10 +1,15 @@
 import { Link } from '@inertiajs/react';
 import { MoreVertical, PanelRight, X } from 'lucide-react';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
+    DropdownMenuLabel,
+    DropdownMenuRadioGroup,
+    DropdownMenuRadioItem,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
@@ -14,9 +19,12 @@ import {
     SheetTitle,
 } from '@/components/ui/sheet';
 import { VersoLogo } from '@/components/verso/brand/verso-logo';
+import { EditorPanelSlotContext } from '@/components/verso/editor/editor-side-panel';
 import { useReturnFocus } from '@/hooks/use-return-focus';
 import { shortcutText } from './editor-shortcuts-dialog';
 import { cn } from '@/lib/utils';
+import { CONTENT_WIDTHS, useContentWidth } from './content-width';
+import type { ContentWidth } from './content-width';
 
 export const EDITOR_SETTINGS_ID = 'editor-settings';
 export const EDITOR_CANVAS_ID = 'editor-canvas';
@@ -37,7 +45,8 @@ type Props = {
 const ICON_BUTTON =
     'size-10 shrink-0 text-muted-foreground hover:text-foreground aria-expanded:bg-accent aria-expanded:text-foreground';
 
-// Full screen editor frame: a slim top bar, the writing canvas and a settings sidebar (a sheet below 1024px).
+// Full screen editor frame: a slim top bar, a column for the Add blocks or Outline panel, the canvas and a settings sidebar (a sheet below 1024px).
+// The canvas uses the whole width; main gets data-content-width so pages can narrow it when people pick "Reading width".
 export function EditorLayout({
     backHref,
     backLabel,
@@ -51,6 +60,8 @@ export function EditorLayout({
     children,
 }: Props) {
     const sheetFocus = useReturnFocus();
+    const [panelSlot, setPanelSlot] = useState<HTMLDivElement | null>(null);
+    const [contentWidth, setContentWidth] = useContentWidth();
     const toggleSidebar = () => {
         if (!wide && !sidebarOpen) {
             sheetFocus.remember();
@@ -113,17 +124,44 @@ export function EditorLayout({
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-60">
                             {menu}
+                            <DropdownMenuSeparator />
+                            <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+                                Content width
+                            </DropdownMenuLabel>
+                            <DropdownMenuRadioGroup
+                                value={contentWidth}
+                                onValueChange={(value) =>
+                                    setContentWidth(value as ContentWidth)
+                                }
+                            >
+                                {CONTENT_WIDTHS.map((width) => (
+                                    <DropdownMenuRadioItem
+                                        key={width.value}
+                                        value={width.value}
+                                    >
+                                        {width.label}
+                                    </DropdownMenuRadioItem>
+                                ))}
+                            </DropdownMenuRadioGroup>
                         </DropdownMenuContent>
                     </DropdownMenu>
                 </div>
             </header>
 
             <div className="flex min-h-0 flex-1">
+                <div
+                    ref={setPanelSlot}
+                    data-test="editor-panel-slot"
+                    className="flex min-h-0 shrink-0 empty:hidden"
+                />
                 <main
                     id={EDITOR_CANVAS_ID}
-                    className="min-w-0 flex-1 overflow-y-auto overscroll-contain"
+                    data-content-width={contentWidth}
+                    className="@container/canvas min-w-0 flex-1 overflow-y-auto overscroll-contain"
                 >
-                    {children}
+                    <EditorPanelSlotContext.Provider value={panelSlot}>
+                        {children}
+                    </EditorPanelSlotContext.Provider>
                 </main>
 
                 {wide ? (
