@@ -2,6 +2,7 @@
 
 use App\Verso\Install\Requirement;
 use App\Verso\Install\Requirements;
+use Dom\HTMLDocument;
 
 function requirements(array $overrides = []): Requirements
 {
@@ -70,4 +71,27 @@ it('is built from config', function () {
     config(['verso.install.php_version' => '99.0.0']);
 
     expect(app(Requirements::class)->passes())->toBeFalse();
+});
+
+it('rejects PHP 8.3 because the HTML sanitizer needs PHP 8.4', function () {
+    $requirements = requirements(['currentPhpVersion' => '8.3.14']);
+
+    expect($requirements->passes())->toBeFalse()
+        ->and($requirements->failures()[0]->detail)->toBe('This server runs PHP 8.3.14.');
+});
+
+it('accepts the first PHP 8.4 release', function () {
+    expect(requirements(['currentPhpVersion' => '8.4.0'])->passes())->toBeTrue();
+});
+
+it('asks for PHP 8.4 by default', function () {
+    expect(config('verso.install.php_version'))->toBe('8.4.0')
+        ->and(app(Requirements::class)->check()[0]->label)->toBe('PHP 8.4.0 or newer');
+});
+
+it('matches the PHP version in composer.json', function () {
+    $composer = json_decode((string) file_get_contents(base_path('composer.json')), true);
+
+    expect($composer['require']['php'])->toBe('^8.4')
+        ->and(class_exists(HTMLDocument::class))->toBeTrue();
 });
