@@ -25,7 +25,7 @@ type Props = {
 // What "data" means for each kind, shown in the dialog.
 const DATA_TEXT: Record<RemovableExtension['kind'], string> = {
     plugin: 'its database tables and saved settings',
-    theme: 'its saved customizer settings',
+    theme: 'its saved customizer settings and its Site Editor changes',
 };
 
 // Asks how to remove a plugin or theme: keep its data for a later install, or delete it for good.

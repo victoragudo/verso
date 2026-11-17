@@ -8,6 +8,7 @@ use App\Verso\Extensions\Exceptions\ExtensionInstallFailed;
 use App\Verso\Plugins\Plugin;
 use App\Verso\Plugins\PluginManager;
 use App\Verso\Plugins\Support\PluginMigrator;
+use App\Verso\Site\Models\SitePart;
 use Throwable;
 
 // Deletes what a plugin or theme stored: plugin tables (its migrations run down) and settings.
@@ -46,9 +47,13 @@ class DeleteExtensionData
         return count($rolledBack).' migrations rolled back, '.count($settings).' settings deleted';
     }
 
+    // Theme settings and the header, footer and other parts edited in the Site Editor (their revisions go too).
     protected function deleteThemeData(string $slug): string
     {
-        return count($this->settings->forgetPrefix(self::themeSettingsPrefix($slug))).' settings deleted';
+        $settings = $this->settings->forgetPrefix(self::themeSettingsPrefix($slug));
+        $parts = SitePart::query()->where('theme', $slug)->delete();
+
+        return count($settings).' settings deleted, '.$parts.' edited parts deleted';
     }
 
     /**

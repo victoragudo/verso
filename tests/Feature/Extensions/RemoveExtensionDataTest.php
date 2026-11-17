@@ -6,6 +6,7 @@ use App\Verso\Extensions\Actions\DeleteExtensionData;
 use App\Verso\Extensions\Enums\ExtensionKind;
 use App\Verso\Extensions\Exceptions\ExtensionInstallFailed;
 use App\Verso\Extensions\ExtensionInstaller;
+use App\Verso\Site\Models\SitePart;
 use App\Verso\Theme\ThemeManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -131,6 +132,28 @@ it('deletes only the settings of the removed theme when asked', function () {
         ->and($this->settings->has('theme.lighthouse.footer_text'))->toBeFalse()
         ->and($this->settings->get('theme.lighthouse-dark.accent'))->toBe('#111827')
         ->and($this->settings->get('theme.default.accent'))->toBe('#9a3412');
+});
+
+it('deletes the site editor parts of the removed theme when asked', function () {
+    installLighthouse($this);
+    $header = SitePart::query()->create(['theme' => 'lighthouse', 'part' => 'header', 'blocks' => [], 'status' => 'published']);
+    $header->revisions()->create(['blocks' => [], 'user_id' => $this->admin->id]);
+    SitePart::query()->create(['theme' => 'default', 'part' => 'footer', 'blocks' => [], 'status' => 'draft']);
+
+    $this->installer->remove(ExtensionKind::Theme, 'lighthouse', deleteData: true);
+
+    expect(SitePart::query()->where('theme', 'lighthouse')->exists())->toBeFalse()
+        ->and(DB::table('site_part_revisions')->where('site_part_id', $header->id)->exists())->toBeFalse()
+        ->and(SitePart::query()->where('theme', 'default')->exists())->toBeTrue();
+});
+
+it('keeps the site editor parts of a removed theme by default', function () {
+    installLighthouse($this);
+    SitePart::query()->create(['theme' => 'lighthouse', 'part' => 'header', 'blocks' => [], 'status' => 'draft']);
+
+    $this->installer->remove(ExtensionKind::Theme, 'lighthouse');
+
+    expect(SitePart::query()->where('theme', 'lighthouse')->exists())->toBeTrue();
 });
 
 it('keeps theme settings by default', function () {
