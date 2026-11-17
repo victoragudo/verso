@@ -2,6 +2,7 @@ import { Head, router, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -18,18 +19,26 @@ import {
     SectionCard,
     StatusBadge,
 } from '@/components/verso/ui';
-import { index, registry, upload } from '@/routes/admin/extensions';
+import { index, registry, settings, upload } from '@/routes/admin/extensions';
 import type {
     ExtensionKind,
     RegistryExtension,
     RegistryListing,
 } from '@/types';
 
+// The plugin check settings shown under the upload and browse tabs.
+export type VerificationOptions = {
+    blockHighRisk: boolean;
+    canChange: boolean;
+    sandbox: boolean;
+};
+
 type Props = {
     tab: 'upload' | 'browse';
     kinds: ExtensionKind[];
     maxUploadKb: number;
     registry: RegistryListing | null;
+    verification: VerificationOptions;
 };
 
 type UploadForm = {
@@ -49,6 +58,7 @@ export default function ExtensionsIndex({
     kinds,
     maxUploadKb,
     registry: listing,
+    verification,
 }: Props) {
     return (
         <>
@@ -83,7 +93,60 @@ export default function ExtensionsIndex({
             ) : (
                 <BrowseList listing={listing} />
             )}
+
+            {kinds.includes('plugin') && (
+                <VerificationCard options={verification} />
+            )}
         </>
+    );
+}
+
+// Explains the plugin checks and holds the switch that blocks high risk plugins.
+export function VerificationCard({
+    options,
+}: {
+    options: VerificationOptions;
+}) {
+    const toggle = (checked: boolean) =>
+        router.put(
+            settings.url(),
+            { block_high_risk: checked },
+            { preserveScroll: true },
+        );
+
+    return (
+        <SectionCard
+            className="mt-4"
+            icon="shield"
+            title="Plugin checks"
+            description={
+                options.sandbox
+                    ? 'Every plugin is scanned and booted in a sandbox before the consent screen.'
+                    : 'Every plugin is scanned before the consent screen. The sandbox boot is turned off.'
+            }
+        >
+            <div className="flex items-start gap-3">
+                <Checkbox
+                    id="block-high-risk"
+                    checked={options.blockHighRisk}
+                    disabled={!options.canChange}
+                    onCheckedChange={(value) => toggle(value === true)}
+                    className="mt-0.5"
+                />
+                <div className="grid gap-1">
+                    <Label htmlFor="block-high-risk">
+                        Block high risk plugins
+                    </Label>
+                    <p className="text-sm text-muted-foreground">
+                        {options.blockHighRisk
+                            ? 'High risk plugins cannot be installed.'
+                            : 'High risk plugins can be installed after you type their slug to confirm.'}
+                        {!options.canChange &&
+                            ' Only people who manage settings can change this.'}
+                    </p>
+                </div>
+            </div>
+        </SectionCard>
     );
 }
 

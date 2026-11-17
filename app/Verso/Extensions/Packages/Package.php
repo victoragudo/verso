@@ -10,6 +10,7 @@ final readonly class Package
     /**
      * @param  list<string>  $permissions
      * @param  array<string, int>  $files  path inside the package => entry index in the zip
+     * @param  list<string>  $network  hosts a plugin declares it connects to
      */
     public function __construct(
         public ExtensionKind $kind,
@@ -22,6 +23,7 @@ final readonly class Package
         public array $permissions,
         public array $files,
         public int $unpackedBytes,
+        public array $network = [],
     ) {}
 
     /**
@@ -40,6 +42,7 @@ final readonly class Package
             'author' => $this->author,
             'requires' => $this->requires,
             'permissions' => $this->permissions,
+            'network' => $this->network,
             'fileCount' => count($this->files),
             'unpackedBytes' => $this->unpackedBytes,
         ];

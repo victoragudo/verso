@@ -17,11 +17,11 @@ beforeEach(function () {
     $this->plans = membershipPlans();
 });
 
-it('ships a valid manifest that asks for the manage users capability', function () {
+it('ships a valid manifest that asks for the manage users and manage settings capabilities', function () {
     $plugin = PluginFixtures::use(base_path('plugins'))->get('memberships');
 
     expect($plugin->canBeEnabled())->toBeTrue()
-        ->and($plugin->manifest->permissions)->toBe([Capability::ManageUsers]);
+        ->and($plugin->manifest->permissions)->toBe([Capability::ManageUsers, Capability::ManageSettings]);
 });
 
 it('builds the plan slug from the name', function () {

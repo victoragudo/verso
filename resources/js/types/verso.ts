@@ -395,6 +395,66 @@ export type PluginInfo = {
     enabled: boolean;
     problems: string[];
     removable: boolean;
+    risk: RiskLevel | null;
+};
+
+// A plugin on its detail page, with the network hosts it declares.
+export type PluginDetail = Omit<PluginInfo, 'risk'> & {
+    network: string[];
+};
+
+export type RiskLevel = 'low' | 'medium' | 'high';
+
+export type FindingSeverity = 'info' | 'low' | 'medium' | 'high';
+
+// One problem found by the plugin checks.
+export type VerificationFinding = {
+    rule: string;
+    severity: FindingSeverity;
+    message: string;
+    file: string | null;
+    line: number | null;
+};
+
+// What happened when the plugin was booted in the sandbox process.
+export type SandboxRun = {
+    status: 'passed' | 'failed' | 'timeout' | 'crashed' | 'skipped';
+    seconds: number;
+    migrated: string[];
+    rolledBack: string[];
+    routes: { uri: string; name: string | null; methods: string[] }[];
+    errors: {
+        stage: string;
+        message: string;
+        file: string | null;
+        line: number | null;
+    }[];
+    output: string;
+};
+
+// A stored verification report of a plugin.
+export type VerificationReport = {
+    id: number;
+    slug: string;
+    version: string;
+    risk: RiskLevel;
+    score: number;
+    counts: Record<FindingSeverity, number>;
+    findings: VerificationFinding[];
+    details: {
+        name?: string;
+        files?: number;
+        permissions?: {
+            declared: string[];
+            used: string[];
+            network: string[];
+            hosts: string[];
+        };
+        sandbox?: SandboxRun;
+    };
+    source: 'upload' | 'registry' | 'installed';
+    checkedAt: string | null;
+    installedAt: string | null;
 };
 
 // One server check of the installer, like "PHP 8.4 or newer".
@@ -475,6 +535,7 @@ export type ExtensionPackage = {
     author: string;
     requires: string;
     permissions: string[];
+    network: string[];
     fileCount: number;
     unpackedBytes: number;
 };

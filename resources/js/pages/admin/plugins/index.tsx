@@ -10,8 +10,9 @@ import {
     StatusBadge,
 } from '@/components/verso/ui';
 import type { StatusTone } from '@/components/verso/ui';
+import { RiskBadge } from '@/components/verso/extensions/verification-report';
 import { index as extensionsIndex } from '@/routes/admin/extensions';
-import { disable, enable, index } from '@/routes/admin/plugins';
+import { disable, enable, index, show } from '@/routes/admin/plugins';
 import type { PluginInfo, PluginStatus } from '@/types';
 
 type Props = {
@@ -21,7 +22,7 @@ type Props = {
 };
 
 // Badge tone for each plugin state.
-const STATUS_TONES: Record<PluginStatus, StatusTone> = {
+export const STATUS_TONES: Record<PluginStatus, StatusTone> = {
     enabled: 'success',
     disabled: 'neutral',
     invalid: 'danger',
@@ -116,7 +117,12 @@ function PluginCard({
             contentClassName="flex-1"
             title={
                 <span className="flex flex-wrap items-baseline gap-x-2">
-                    {plugin.name}
+                    <Link
+                        href={show.url(plugin.slug)}
+                        className="hover:underline focus-visible:underline"
+                    >
+                        {plugin.name}
+                    </Link>
                     {plugin.version && (
                         <span className="text-xs font-normal text-muted-foreground tabular-nums">
                             v{plugin.version}
@@ -126,12 +132,15 @@ function PluginCard({
             }
             description={plugin.description || 'No description.'}
             actions={
-                <StatusBadge
-                    tone={STATUS_TONES[plugin.status]}
-                    className="capitalize"
-                >
-                    {plugin.status}
-                </StatusBadge>
+                <div className="flex flex-wrap items-center gap-1.5">
+                    {plugin.risk && <RiskBadge risk={plugin.risk} />}
+                    <StatusBadge
+                        tone={STATUS_TONES[plugin.status]}
+                        className="capitalize"
+                    >
+                        {plugin.status}
+                    </StatusBadge>
+                </div>
             }
             footer={
                 <>

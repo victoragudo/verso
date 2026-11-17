@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('extensions')->name('extensions.')->group(function () {
     Route::get('/', [ExtensionController::class, 'index'])->name('index');
+    Route::put('settings', [ExtensionController::class, 'updateSettings'])->name('settings');
     Route::post('upload', [ExtensionController::class, 'upload'])->name('upload');
     Route::post('registry/{kind}/{slug}', [ExtensionController::class, 'stageFromRegistry'])->name('registry');
     Route::get('review/{token}', [ExtensionController::class, 'review'])->name('review');

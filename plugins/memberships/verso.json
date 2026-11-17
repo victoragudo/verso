@@ -6,7 +6,7 @@
     "author": "Verso",
     "provider": "Verso\\Plugins\\Memberships\\MembershipsServiceProvider",
     "requires": "^0.1",
-    "permissions": ["manage_users"],
+    "permissions": ["manage_users", "manage_settings"],
     "autoload": {
         "psr-4": {
             "Verso\\Plugins\\Memberships\\": "src/"
