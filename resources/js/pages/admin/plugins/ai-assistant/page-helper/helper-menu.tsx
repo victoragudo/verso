@@ -1,5 +1,3 @@
-import { Heading, KeyRound, Languages } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { PageEditorContext } from '@/lib/easy/page-editor-registry';
 import { HelperDialog } from './helper-parts';
@@ -7,7 +5,6 @@ import { topSection } from './page-text';
 import { pageHelper } from './store';
 
 type ChoiceProps = {
-    icon: LucideIcon;
     title: string;
     text: string;
     disabled?: boolean;
@@ -15,18 +12,14 @@ type ChoiceProps = {
 };
 
 // One big button of the helper menu, with a title and a line of text.
-function Choice({ icon: Icon, title, text, disabled, onClick }: ChoiceProps) {
+function Choice({ title, text, disabled, onClick }: ChoiceProps) {
     return (
         <button
             type="button"
             disabled={disabled}
             onClick={onClick}
-            className="flex min-h-11 w-full items-start gap-3 rounded-lg border bg-card p-3 text-left transition-colors hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex min-h-11 w-full items-start rounded-lg border bg-card p-3 text-left transition-colors hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
         >
-            <Icon
-                aria-hidden="true"
-                className="mt-0.5 size-5 shrink-0 text-muted-foreground"
-            />
             <span className="flex flex-col gap-0.5">
                 <span className="text-sm font-medium">{title}</span>
                 <span className="text-sm text-muted-foreground">{text}</span>
@@ -63,7 +56,6 @@ export function HelperMenu({
         >
             <div className="flex flex-col gap-2">
                 <Choice
-                    icon={Languages}
                     title="Translate this page"
                     text="Every text of the page in another language."
                     disabled={context.blocks.length === 0}
@@ -72,7 +64,6 @@ export function HelperMenu({
                     }
                 />
                 <Choice
-                    icon={Heading}
                     title="New headline for the top of the page"
                     text={
                         top
@@ -122,10 +113,7 @@ export function SetupHint({
                         Not now
                     </Button>
                     <Button asChild className="h-11">
-                        <a href={settingsUrl}>
-                            <KeyRound aria-hidden="true" />
-                            Open AI Assistant settings
-                        </a>
+                        <a href={settingsUrl}>Open AI Assistant settings</a>
                     </Button>
                 </>
             }

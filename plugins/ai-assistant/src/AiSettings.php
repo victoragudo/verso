@@ -134,7 +134,7 @@ class AiSettings
 
     public function saveBusinessDescription(string $description): void
     {
-        $this->settings->set(self::BUSINESS_DESCRIPTION, trim($description));
+        $this->settings->setMany([self::BUSINESS_DESCRIPTION => trim($description)]);
     }
 
     public function forgetApiKey(): void

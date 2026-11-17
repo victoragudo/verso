@@ -1,5 +1,5 @@
-import { Sparkles } from 'lucide-react';
 import type { BuilderApi } from '@/builder';
+import { SparklesIcon } from '@/components/verso/icons';
 import { firstHeading, imagesWithoutAlt, sectionHasText } from './page-text';
 import { pageHelper } from './store';
 import type { PageHelperProps } from './types';
@@ -36,7 +36,7 @@ function registerTools(api: BuilderApi, mode: PageToolsMode): () => void {
         api.pageEditorButtons.register({
             name: TOOL_NAMES.button,
             label: 'AI helper',
-            icon: Sparkles,
+            icon: SparklesIcon,
             order: 80,
             run: (context) =>
                 pageHelper.open({
