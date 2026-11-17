@@ -86,8 +86,14 @@ type EntryForm = {
 const NO_PARENT = 'none';
 const FORM_ID = 'entry-form';
 
-// Creates or edits one entry: content, status, terms, parent and revisions.
-export default function EntryEdit({
+// Creates or edits one entry. The key gives a fresh form when "create"
+// redirects to "edit", because Inertia keeps the same page component.
+export default function EntryEdit(props: Props) {
+    return <EntryEditor key={props.entry?.id ?? 'new'} {...props} />;
+}
+
+// The entry form: content, status, terms, parent and revisions.
+function EntryEditor({
     contentType,
     entry,
     taxonomies,
