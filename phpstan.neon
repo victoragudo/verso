@@ -13,5 +13,8 @@ parameters:
 
     level: 7
 
+    bootstrapFiles:
+        - tests/Support/phpstan-bootstrap.php
+
     excludePaths:
         - plugins/*/config/*

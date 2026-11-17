@@ -118,9 +118,9 @@ abstract class PluginServiceProvider extends ServiceProvider
     }
 
     /**
-     * @param  class-string|Closure  $listener
+     * @param  class-string|array{class-string, string}|Closure  $listener
      */
-    protected function listen(string $event, string|Closure $listener): void
+    protected function listen(string $event, string|array|Closure $listener): void
     {
         Event::listen($event, $listener);
     }

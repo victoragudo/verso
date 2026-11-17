@@ -66,14 +66,13 @@ class StripeClient
             ],
         ];
 
-        $items = $order->items
+        $items = array_values($order->items
             ->map(fn (OrderItem $line): array => $item(
                 $line->variant_label ? $line->name.' ('.$line->variant_label.')' : $line->name,
                 $line->unit_price,
                 $line->quantity,
             ))
-            ->values()
-            ->all();
+            ->all());
 
         if ($order->shipping_total > 0) {
             $items[] = $item('Shipping', $order->shipping_total, 1);

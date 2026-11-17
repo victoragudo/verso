@@ -2,6 +2,7 @@
 
 namespace Verso\Plugins\Newsletter\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +11,22 @@ use Verso\Plugins\Newsletter\Enums\CampaignStatus;
 use Verso\Plugins\Newsletter\Enums\DeliveryStatus;
 
 // One newsletter issue: a subject and blocks, sent once to a list or to everyone.
+/**
+ * @property int $id
+ * @property string $subject
+ * @property string|null $preheader
+ * @property array<int, array<string, mixed>>|null $blocks
+ * @property CampaignStatus $status
+ * @property int|null $list_id
+ * @property bool $track_opens
+ * @property bool $track_clicks
+ * @property int $recipients_count
+ * @property int|null $created_by
+ * @property CarbonImmutable|null $started_at
+ * @property CarbonImmutable|null $sent_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ */
 class Campaign extends Model
 {
     protected $table = 'newsletter_campaigns';

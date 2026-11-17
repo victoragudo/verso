@@ -2,11 +2,11 @@
 
 namespace Verso\Plugins\Shop\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Verso\Plugins\Shop\Enums\OrderStatus;
 use Verso\Plugins\Shop\Support\Totals;
@@ -36,9 +36,9 @@ use Verso\Plugins\Shop\Support\Totals;
  * @property string $payment_gateway
  * @property string|null $payment_reference
  * @property bool $stock_reduced
- * @property Carbon|null $paid_at
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property CarbonImmutable|null $paid_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  * @property-read Collection<int, OrderItem> $items
  * @property-read Collection<int, OrderStatusChange> $statusChanges
  */

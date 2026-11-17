@@ -3,6 +3,7 @@
 namespace Verso\Plugins\Memberships\Models;
 
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +11,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Verso\Plugins\Memberships\Enums\MembershipStatus;
 
 // Links a user to a plan, with an optional end date.
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property int $plan_id
+ * @property MembershipStatus $status
+ * @property CarbonImmutable|null $starts_at
+ * @property CarbonImmutable|null $expires_at
+ * @property string|null $note
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ */
 class Membership extends Model
 {
     protected $attributes = ['status' => 'active'];

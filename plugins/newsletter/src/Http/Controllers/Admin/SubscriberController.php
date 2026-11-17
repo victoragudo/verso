@@ -78,7 +78,7 @@ class SubscriberController
             'list_id' => ['nullable', 'integer', Rule::exists(MailingList::class, 'id')],
         ]);
 
-        $list = isset($data['list_id']) ? MailingList::query()->find($data['list_id']) : null;
+        $list = isset($data['list_id']) ? MailingList::query()->find((int) $data['list_id']) : null;
         $subscriber = $subscribe->handle((string) $data['email'], $data['name'] ?? null, $list);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => $subscriber->isSubscribed()
@@ -96,7 +96,7 @@ class SubscriberController
             'consent' => ['accepted'],
         ], ['consent.accepted' => 'Confirm that these people agreed to get the newsletter.']);
 
-        $list = isset($data['list_id']) ? MailingList::query()->find($data['list_id']) : null;
+        $list = isset($data['list_id']) ? MailingList::query()->find((int) $data['list_id']) : null;
         $result = $import->handle($request->file('file')->getRealPath(), $list);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "{$result['created']} added, {$result['updated']} updated, {$result['skipped']} skipped."]);

@@ -2,6 +2,7 @@
 
 namespace Verso\Plugins\Newsletter\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -10,6 +11,17 @@ use Illuminate\Support\Facades\URL;
 use Verso\Plugins\Newsletter\Enums\SubscriberStatus;
 
 // One email address on the newsletter, with its double opt-in state.
+/**
+ * @property int $id
+ * @property string $email
+ * @property string|null $name
+ * @property SubscriberStatus $status
+ * @property string $source
+ * @property CarbonImmutable|null $confirmed_at
+ * @property CarbonImmutable|null $unsubscribed_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ */
 class Subscriber extends Model
 {
     protected $table = 'newsletter_subscribers';

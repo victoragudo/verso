@@ -21,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $track_stock
  * @property int $stock
  * @property list<int>|null $gallery
- * @property-read Entry $entry
+ * @property-read Entry|null $entry
  * @property-read Collection<int, ProductVariant> $variants
  */
 class Product extends Model
@@ -92,7 +92,7 @@ class Product extends Model
     // The price of the product, or of the variant when it has its own price.
     public function priceFor(?ProductVariant $variant = null): int
     {
-        return $variant?->price ?? $this->price;
+        return $variant->price ?? $this->price;
     }
 
     // Lowest and highest price over all variants, for "from" prices.
@@ -134,7 +134,7 @@ class Product extends Model
     // The SKU of the variant, or of the product.
     public function skuFor(?ProductVariant $variant = null): ?string
     {
-        return $variant?->sku ?? $this->sku;
+        return $variant->sku ?? $this->sku;
     }
 
     /**

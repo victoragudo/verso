@@ -2,12 +2,26 @@
 
 namespace Verso\Plugins\Newsletter\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 use Verso\Plugins\Newsletter\Enums\DeliveryStatus;
 
 // One campaign email to one subscriber. Its token is used by the tracking links.
+/**
+ * @property int $id
+ * @property int $campaign_id
+ * @property int $subscriber_id
+ * @property string $token
+ * @property DeliveryStatus $status
+ * @property string|null $error
+ * @property CarbonImmutable|null $sent_at
+ * @property CarbonImmutable|null $opened_at
+ * @property CarbonImmutable|null $clicked_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ */
 class Delivery extends Model
 {
     protected $table = 'newsletter_deliveries';

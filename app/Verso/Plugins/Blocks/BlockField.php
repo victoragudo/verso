@@ -10,7 +10,7 @@ use InvalidArgumentException;
 final readonly class BlockField
 {
     /**
-     * @param  array<string, string>  $options  value => label, only for select fields
+     * @param  array<array-key, string>  $options  value => label, only for select fields
      */
     public function __construct(
         public string $name,

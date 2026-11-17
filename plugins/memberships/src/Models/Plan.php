@@ -2,11 +2,21 @@
 
 namespace Verso\Plugins\Memberships\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 // A membership plan. A higher level opens everything that lower levels open.
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $slug
+ * @property string|null $description
+ * @property int $level
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ */
 class Plan extends Model
 {
     protected $table = 'membership_plans';
@@ -21,7 +31,7 @@ class Plan extends Model
     protected static function booted(): void
     {
         static::saving(function (Plan $plan): void {
-            $plan->slug = Str::slug($plan->slug !== null && $plan->slug !== '' ? $plan->slug : $plan->name);
+            $plan->slug = Str::slug(filled($plan->slug) ? $plan->slug : $plan->name);
         });
     }
 

@@ -3,9 +3,9 @@
 namespace Verso\Plugins\Shop\Models;
 
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 use Verso\Plugins\Shop\Enums\OrderStatus;
 
 /**
@@ -17,7 +17,7 @@ use Verso\Plugins\Shop\Enums\OrderStatus;
  * @property OrderStatus $to_status
  * @property int|null $user_id
  * @property string|null $note
- * @property Carbon|null $created_at
+ * @property CarbonImmutable|null $created_at
  * @property-read User|null $user
  */
 class OrderStatusChange extends Model

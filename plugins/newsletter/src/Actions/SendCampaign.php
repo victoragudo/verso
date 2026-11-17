@@ -48,7 +48,7 @@ class SendCampaign
         $queue = (string) config('newsletter.queue');
 
         foreach ($batches as $index => $ids) {
-            $job = SendCampaignBatch::dispatch($campaign->id, $ids->values()->all())->delay(now()->addSeconds($index * $this->settings->batchDelay()));
+            $job = SendCampaignBatch::dispatch($campaign->id, array_values(array_map(intval(...), $ids->all())))->delay(now()->addSeconds($index * $this->settings->batchDelay()));
 
             if ($queue !== '') {
                 $job->onQueue($queue);

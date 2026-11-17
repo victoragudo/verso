@@ -69,7 +69,7 @@ class MemberController
         ], ['email.exists' => 'No user has this email address. Invite them first on the Users page.']);
 
         $user = User::query()->where('email', $data['email'])->firstOrFail();
-        $plan = Plan::query()->findOrFail($data['plan_id']);
+        $plan = Plan::query()->findOrFail((int) $data['plan_id']);
 
         $assign->handle($user, $plan, $this->endOfDay($data['expires_on'] ?? null), $data['note'] ?? null);
 

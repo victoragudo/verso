@@ -58,7 +58,11 @@ class ProductRequest extends FormRequest
         ];
     }
 
-    // Two variants cannot share the same name and value.
+    /**
+     * Two variants cannot share the same name and value.
+     *
+     * @return list<callable(Validator): void>
+     */
     public function after(): array
     {
         return [function (Validator $validator): void {

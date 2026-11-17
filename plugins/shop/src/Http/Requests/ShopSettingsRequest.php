@@ -47,7 +47,11 @@ class ShopSettingsRequest extends FormRequest
         ];
     }
 
-    // Stripe can only be turned on when both keys are known.
+    /**
+     * Stripe can only be turned on when both keys are known.
+     *
+     * @return list<callable(Validator): void>
+     */
     public function after(): array
     {
         return [function (Validator $validator): void {

@@ -93,7 +93,7 @@ class ShopServiceProvider extends PluginServiceProvider
 
         $this->reserveSlugs();
         $this->loadPluginMigrations();
-        $this->loadViewsFrom($this->path('resources/views'), 'shop');
+        $this->loadPluginViews('shop');
         $this->loadThemeViews();
 
         $this->registerBlock($this->app->make(ProductBlock::class));
@@ -168,8 +168,8 @@ class ShopServiceProvider extends PluginServiceProvider
 
     protected function registerEvents(): void
     {
-        $this->listen(OrderPlaced::class, SendOrderEmails::class.'@placed');
-        $this->listen(OrderStatusChanged::class, SendOrderEmails::class.'@statusChanged');
+        $this->listen(OrderPlaced::class, [SendOrderEmails::class, 'placed']);
+        $this->listen(OrderStatusChanged::class, [SendOrderEmails::class, 'statusChanged']);
 
         // Stock is shown on cached product pages, so they are refreshed when it changes.
         $flush = fn () => $this->app->make(PageCache::class)->flush();
