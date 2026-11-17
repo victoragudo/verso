@@ -55,6 +55,11 @@ export function ParagraphBlockFields({
             onChange={(html) =>
                 onChange({ ...block, content: `<p>${html}</p>` })
             }
+            onShortcodeBlock={(next) => {
+                onChange({ ...next, id: block.id });
+
+                return true;
+            }}
             className="text-base leading-7 text-zinc-700 dark:text-zinc-300"
         />
     );

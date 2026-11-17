@@ -9,6 +9,16 @@ import {
 import StarterKit from '@tiptap/starter-kit';
 import { useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
+import type { Block } from '@/types';
+import { createShortcodeNode, useShortcodeDefinitions } from './shortcode-chip';
+import {
+    shortcodeDefinitions,
+    shortcodeToBlock,
+    singleShortcode,
+    splitShortcodes,
+    unwrapShortcodeChips,
+    wrapShortcodeChips,
+} from './shortcodes';
 
 // How the text is shaped: one line, several paragraphs or a list.
 export type InlineEditorVariant = 'line' | 'paragraphs' | 'list';
@@ -20,6 +30,8 @@ export type InlineEditorKeys = {
     onArrowUp?: () => boolean;
     onArrowDown?: () => boolean;
     onEscape?: () => boolean;
+    // A shortcode pasted alone into an empty editor becomes this block.
+    onShortcodeBlock?: (block: Block) => boolean;
 };
 
 export type InlineEditorProps = InlineEditorKeys & {
@@ -68,6 +80,9 @@ export function InlineEditor({
         focusRef.current = onFocus;
     });
 
+    const definitions = shortcodeDefinitions(useShortcodeDefinitions());
+    const names = definitions.map((definition) => definition.name);
+
     const editor = useEditor({
         immediatelyRender: false,
         extensions: [
@@ -96,6 +111,7 @@ export function InlineEditor({
                 },
             }),
             Placeholder.configure({ placeholder: placeholder ?? '' }),
+            ...(names.length > 0 ? [createShortcodeNode(definitions)] : []),
             Extension.create({
                 name: 'versoBlockKeys',
                 addKeyboardShortcuts() {
@@ -114,8 +130,68 @@ export function InlineEditor({
                 },
             }),
         ],
-        content: html,
+        content: wrapShortcodeChips(html, names),
         editorProps: {
+            // A shortcode alone becomes its block. Inside text, known shortcodes become chips.
+            handlePaste: (view, event) => {
+                const text = event.clipboardData?.getData('text/plain') ?? '';
+
+                if (names.length === 0 || !text.includes('[')) {
+                    return false;
+                }
+
+                const single = singleShortcode(text);
+                const block = single
+                    ? shortcodeToBlock(single, definitions)
+                    : null;
+
+                if (
+                    block &&
+                    view.state.doc.textContent.trim() === '' &&
+                    (keysRef.current.onShortcodeBlock?.(block) ?? false)
+                ) {
+                    return true;
+                }
+
+                const parts = splitShortcodes(text);
+
+                if (
+                    !parts.some(
+                        (part) =>
+                            part.kind === 'shortcode' &&
+                            names.includes(part.shortcode.name),
+                    )
+                ) {
+                    return false;
+                }
+
+                const { schema } = view.state;
+                const nodes = parts.flatMap((part) => {
+                    if (
+                        part.kind === 'shortcode' &&
+                        names.includes(part.shortcode.name)
+                    ) {
+                        return [
+                            schema.nodes.shortcode.create({
+                                raw: part.shortcode.raw,
+                            }),
+                        ];
+                    }
+
+                    const value =
+                        part.kind === 'text' ? part.text : part.shortcode.raw;
+
+                    return value === '' ? [] : [schema.text(value)];
+                });
+                view.dispatch(
+                    view.state.tr.replaceSelectionWith(
+                        schema.nodes.paragraph.create(null, nodes),
+                        false,
+                    ),
+                );
+
+                return true;
+            },
             attributes: {
                 'aria-label': label,
                 role: 'textbox',
@@ -124,7 +200,9 @@ export function InlineEditor({
             },
         },
         onUpdate: ({ editor: current }) => {
-            const output = current.isEmpty ? '' : current.getHTML();
+            const output = current.isEmpty
+                ? ''
+                : unwrapShortcodeChips(current.getHTML());
 
             changeRef.current(
                 variant === 'line' ? unwrapParagraph(output) : output,
