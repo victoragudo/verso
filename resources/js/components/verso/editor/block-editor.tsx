@@ -24,7 +24,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import type { Block, PluginBlockDefinition } from '@/types';
+import type { Block, BlockPattern, PluginBlockDefinition } from '@/types';
 import {
     BLOCK_TYPES,
     type BlockTypeDefinition,
@@ -54,6 +54,8 @@ import {
 } from './blocks/simple-blocks';
 import { TableBlockFields } from './blocks/table-block';
 import { InsertToolbar } from './insert-toolbar';
+import { PatternPicker } from './pattern-picker';
+import { insertBlocksAfter, patternToBlocks } from './patterns';
 import { MarkToolbar } from './mark-toolbar';
 import { SlashMenu } from './slash-menu';
 import {
@@ -69,6 +71,8 @@ export type BlockEditorProps = {
     value: Block[];
     onChange: (blocks: Block[]) => void;
     pluginBlocks?: PluginBlockDefinition[];
+    // Block patterns of the active theme, listed by the "Patterns" button.
+    patterns?: BlockPattern[];
     // Called when another text block gets focus, so tools outside can read its selection.
     onActiveEditorChange?: (editor: Editor) => void;
 };
@@ -130,6 +134,7 @@ export function BlockEditor({
     value,
     onChange,
     pluginBlocks = [],
+    patterns = [],
     onActiveEditorChange,
 }: BlockEditorProps) {
     const [activeEditor, setActiveEditor] = useState<Editor | null>(null);
@@ -154,6 +159,19 @@ export function BlockEditor({
         );
     };
 
+    // A pattern adds its blocks, with new ids, under the block that has the cursor.
+    const insertPattern = (pattern: BlockPattern) => {
+        const added = patternToBlocks(pattern);
+
+        if (added.length === 0) {
+            return;
+        }
+
+        onChange(insertBlocksAfter(value, cursorBlockId, added));
+        setCursorBlockId(added[added.length - 1].id);
+        setFocusRequestId(null);
+    };
+
     return (
         <ActiveEditorContext.Provider value={reportEditor}>
             <div
@@ -167,6 +185,14 @@ export function BlockEditor({
                         className="mx-1 h-5 w-px bg-zinc-200 dark:bg-zinc-800"
                     />
                     <InsertToolbar types={types} onInsert={insertFromToolbar} />
+                    {patterns.length > 0 && (
+                        <div className="ml-auto">
+                            <PatternPicker
+                                patterns={patterns}
+                                onInsert={insertPattern}
+                            />
+                        </div>
+                    )}
                 </div>
                 <div className="px-2 py-4 sm:px-4">
                     <BlockList
