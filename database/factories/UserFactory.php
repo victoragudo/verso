@@ -85,4 +85,9 @@ class UserFactory extends Factory
     {
         return $this->role(Role::Contributor);
     }
+
+    public function shopManager(): static
+    {
+        return $this->role(Role::ShopManager);
+    }
 }

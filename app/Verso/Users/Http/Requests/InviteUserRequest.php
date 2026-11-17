@@ -4,6 +4,7 @@ namespace App\Verso\Users\Http\Requests;
 
 use App\Models\User;
 use App\Verso\Core\Enums\Role;
+use App\Verso\Core\Support\OptionalRoles;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -24,7 +25,7 @@ class InviteUserRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)],
-            'role' => ['required', Rule::enum(Role::class)],
+            'role' => ['required', Rule::enum(Role::class)->only(app(OptionalRoles::class)->available())],
         ];
     }
 

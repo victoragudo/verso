@@ -10,6 +10,7 @@ enum Role: string
     case Author = 'author';
     case Contributor = 'contributor';
     case Subscriber = 'subscriber';
+    case ShopManager = 'shop_manager';
 
     // The capabilities this role gives.
     /** @return list<Capability> */
@@ -38,6 +39,14 @@ enum Role: string
                 Capability::EditOwnEntries,
             ],
             self::Subscriber => [],
+            self::ShopManager => [
+                Capability::ManageShop,
+                Capability::EditOwnEntries,
+                Capability::PublishEntries,
+                Capability::DeleteOwnEntries,
+                Capability::UploadFiles,
+                Capability::ManageTerms,
+            ],
         };
     }
 
@@ -48,6 +57,12 @@ enum Role: string
 
     public function label(): string
     {
-        return ucfirst($this->value);
+        return ucfirst(str_replace('_', ' ', $this->value));
+    }
+
+    // Optional roles only show up when a plugin turns them on (like the shop manager with the Shop plugin).
+    public function isOptional(): bool
+    {
+        return $this === self::ShopManager;
     }
 }

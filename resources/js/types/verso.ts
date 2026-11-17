@@ -317,7 +317,8 @@ export type UserRole =
     | 'editor'
     | 'author'
     | 'contributor'
-    | 'subscriber';
+    | 'subscriber'
+    | 'shop_manager';
 
 export type RoleOption = {
     value: UserRole;
