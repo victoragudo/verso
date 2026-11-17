@@ -570,10 +570,21 @@ export default function PageEditor({
                                     variant="outline"
                                     className="h-11"
                                     onClick={() => item.run(context())}
+                                    aria-label={item.label}
+                                    title={item.label}
                                     data-test={`page-button-${item.name}`}
                                 >
                                     {Icon && <Icon aria-hidden="true" />}
-                                    {item.label}
+                                    <span
+                                        className={
+                                            Icon
+                                                ? 'hidden sm:inline'
+                                                : undefined
+                                        }
+                                        aria-hidden="true"
+                                    >
+                                        {item.label}
+                                    </span>
                                 </Button>
                             );
                         })}

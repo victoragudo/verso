@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import type { ComponentType, SVGProps } from 'react';
 import type { Block } from '@/types';
 
 // Extension points of the visual page editor. Plugins and themes add items from their
@@ -17,7 +17,8 @@ export type PageEditorContext = {
 export type PageEditorButton = {
     name: string;
     label: string;
-    icon?: LucideIcon;
+    // A Verso icon (or a Lucide icon) drawn before the label.
+    icon?: ComponentType<SVGProps<SVGSVGElement>>;
     order?: number;
     run: (context: PageEditorContext) => void;
 };
