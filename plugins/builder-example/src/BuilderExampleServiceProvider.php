@@ -42,6 +42,16 @@ class BuilderExampleServiceProvider extends PluginServiceProvider
             control: 'number',
         ));
 
+        // A size style property. Its kind gives it every angle unit; a CssValueRule can limit units or add keywords.
+        $this->app->make(StylePropertyRegistry::class)->register(new StyleProperty(
+            path: 'effects.rotate',
+            cssProperty: 'rotate',
+            kind: 'angle',
+            label: 'Rotate',
+            group: 'effects',
+            control: 'length',
+        ));
+
         // 4. A drop rule, checked when saving and rendering. The client file adds the same rule for dragging.
         $this->app->make(DropRuleRegistry::class)->register('builder-example/no-notice-in-columns', new NoNoticeInColumnsRule);
     }

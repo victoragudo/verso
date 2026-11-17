@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Verso\Core\Css\CssUnits;
 use App\Verso\Core\Css\CssValueParser;
+use App\Verso\Core\Css\CssValueRule;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Builder\BlockCategory;
@@ -101,6 +102,35 @@ it('validates and renders a style property added by a plugin', function () {
     expect($schema->errors(['effects' => ['opacity' => 0.8]]))->toBe([])
         ->and($schema->errors(['effects' => ['opacity' => 9]]))->toBe(['effects.opacity: the value is not allowed.'])
         ->and(app(BlockStyleCompiler::class)->compile(['design' => ['effects' => ['opacity' => 0.8]]])?->css)->toContain('opacity:0.8');
+});
+
+it('gives a plugin size property its own units and keywords', function () {
+    app(StylePropertyRegistry::class)->register(new StyleProperty(
+        path: 'effects.rotate',
+        cssProperty: 'rotate',
+        kind: 'angle',
+        label: 'Rotate',
+        group: 'effects',
+        control: 'length',
+    ));
+    app(StylePropertyRegistry::class)->register(new StyleProperty(
+        path: 'effects.outlineOffset',
+        cssProperty: 'outline-offset',
+        kind: 'length',
+        label: 'Outline offset',
+        group: 'effects',
+        control: 'length',
+        value: new CssValueRule(units: ['px', 'rem'], custom: false),
+    ));
+    $schema = app(BlockStyleSchema::class);
+    $sent = array_column(app(StylePropertyRegistry::class)->toArray(), 'value', 'path');
+
+    expect($sent['effects.rotate']['units'])->toBe(['deg', 'rad', 'grad', 'turn'])
+        ->and($sent['effects.outlineOffset']['units'])->toBe(['px', 'rem'])
+        ->and($schema->errors(['effects' => ['rotate' => '-0.25turn', 'outlineOffset' => '0.5rem']]))->toBe([])
+        ->and($schema->errors(['effects' => ['rotate' => '12px']]))->toBe(['effects.rotate: the value is not allowed.'])
+        ->and($schema->errors(['effects' => ['outlineOffset' => 'calc(1px + 1rem)']]))->toBe(['effects.outlineOffset: the value is not allowed.'])
+        ->and(app(BlockStyleCompiler::class)->compile(['design' => ['effects' => ['rotate' => '45DEG']]])?->css)->toContain('rotate:45deg');
 });
 
 it('refuses unsafe style properties', function (string $path, string $css, string $kind) {
