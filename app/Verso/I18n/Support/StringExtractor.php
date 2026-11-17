@@ -38,7 +38,8 @@ class StringExtractor
         $keys = [];
 
         foreach ($this->jsFiles() as $path) {
-            $this->collect($keys, $path, $this->namespaceFor($path), $this->fromJavaScript((string) file_get_contents($path)));
+            // TypeScript keys name their prefix themselves: t('shop::Orders') or the core t('Save').
+            $this->collect($keys, $path, null, $this->fromJavaScript((string) file_get_contents($path)));
         }
 
         foreach ($this->phpFiles() as $path) {
