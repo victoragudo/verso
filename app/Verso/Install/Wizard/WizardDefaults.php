@@ -50,7 +50,7 @@ class WizardDefaults
                 's3_endpoint' => '',
                 's3_path_style' => false,
             ],
-            WizardStep::Content => ['demo' => false, 'theme' => 'default', 'plugins' => []],
+            WizardStep::Content => ['demo' => false, 'theme' => $this->options->recommendedTheme(), 'plugins' => []],
             default => [],
         };
     }

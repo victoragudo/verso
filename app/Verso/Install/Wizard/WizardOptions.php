@@ -77,15 +77,31 @@ class WizardOptions
     }
 
     /**
-     * @return list<array{slug: string, name: string, description: string}>
+     * Installed themes. The recommended theme (verso.demo.theme) is marked and listed first.
+     *
+     * @return list<array{slug: string, name: string, description: string, recommended: bool}>
      */
     public function themes(): array
     {
-        return array_values(array_map(fn (Theme $theme): array => [
+        $recommended = $this->recommendedTheme();
+        $themes = array_values(array_map(fn (Theme $theme): array => [
             'slug' => $theme->slug,
             'name' => $theme->name,
             'description' => $theme->description,
+            'recommended' => $theme->slug === $recommended,
         ], $this->themes->all()));
+
+        usort($themes, fn (array $a, array $b): int => $b['recommended'] <=> $a['recommended']);
+
+        return $themes;
+    }
+
+    // The theme the wizard suggests, or the fallback theme when it is not installed.
+    public function recommendedTheme(): string
+    {
+        $slug = (string) $this->config->get('verso.demo.theme');
+
+        return $slug !== '' && $this->themes->exists($slug) ? $slug : $this->themes->fallback()->slug;
     }
 
     /**

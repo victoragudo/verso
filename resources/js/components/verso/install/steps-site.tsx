@@ -808,6 +808,7 @@ type Choice = {
     name: string;
     description: string;
     version?: string;
+    recommended?: boolean;
 };
 
 // Step 6: demo content or an empty site, the theme and plugins.
@@ -822,7 +823,10 @@ export function ContentStep({
 }) {
     const { form, formRef, submit } = useStepForm('content', {
         demo: Boolean(values.demo),
-        theme: text(values.theme) || 'default',
+        theme:
+            text(values.theme) ||
+            themes.find((theme) => theme.recommended)?.slug ||
+            'default',
         plugins: Array.isArray(values.plugins)
             ? values.plugins.map(String)
             : ([] as string[]),
@@ -877,6 +881,7 @@ export function ContentStep({
                     value: theme.slug,
                     label: theme.name,
                     description: theme.description,
+                    badge: theme.recommended ? 'Recommended' : undefined,
                 }))}
             />
             <fieldset className="grid gap-2">

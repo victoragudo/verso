@@ -297,7 +297,8 @@ class InstallCommand extends Command
         $interactive = $this->input->isInteractive();
 
         $demo = (bool) $this->option('demo') || ($interactive && confirm('Add demo content (posts, pages, photos and menus)?', default: false));
-        $theme = $this->option('theme') ?? ($interactive && count($themes) > 1 ? select('Theme', $themes, default: 'default') : 'default');
+        $recommended = $options->recommendedTheme();
+        $theme = $this->option('theme') ?? ($interactive && count($themes) > 1 ? select('Theme', $themes, default: $recommended) : $recommended);
         $chosen = $this->option('plugins') !== null
             ? array_values(array_filter(array_map(trim(...), explode(',', (string) $this->option('plugins')))))
             : ($interactive && $plugins !== [] ? multiselect('Plugins to turn on', $plugins, hint: 'Space selects, Enter confirms.') : []);
