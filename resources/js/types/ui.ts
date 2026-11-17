@@ -11,6 +11,8 @@ export type AppVariant = 'header' | 'sidebar';
 export type FlashToast = {
     type: 'success' | 'info' | 'warning' | 'error';
     message: string;
+    // A button in the toast that opens a sidebar item, found by its key.
+    action?: { label: string; navKey: string };
 };
 
 export type AuthLayoutProps = {
