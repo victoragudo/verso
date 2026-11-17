@@ -1,5 +1,6 @@
 // Plain calendar math for the date pickers. A day has no time zone: it is
 // what the wall clock shows in the site time zone.
+import { currentLocale } from '@/lib/i18n';
 
 export type CalendarDay = { year: number; month: number; day: number };
 
@@ -138,7 +139,7 @@ export function nextMonday(day: CalendarDay): CalendarDay {
 export function formatCalendarDay(
     day: CalendarDay,
     options: Intl.DateTimeFormatOptions,
-    locale?: string,
+    locale: string = currentLocale(),
 ): string {
     return new Intl.DateTimeFormat(locale, {
         ...options,
