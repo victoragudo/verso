@@ -14,6 +14,7 @@ use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Editor\BlockRegistry;
 use App\Verso\Site\Models\Menu;
 use App\Verso\Site\Models\MenuItem;
 use App\Verso\Theme\Cache\PageCache;
@@ -24,6 +25,7 @@ use App\Verso\Theme\Http\Middleware\UseActiveTheme;
 use App\Verso\Theme\Listeners\FlushPageCache;
 use App\Verso\Theme\Support\ThemeComposer;
 use App\Verso\Theme\Support\ThemeResponse;
+use App\Verso\Theme\Templates\BlockPatterns;
 use App\Verso\Theme\Templates\TemplateDebug;
 use App\Verso\Theme\Templates\TemplateParts;
 use Illuminate\Cache\Events\KeyForgotten;
@@ -67,6 +69,12 @@ class ThemeServiceProvider extends ServiceProvider
             enabled: (bool) config('verso.themes.template_debug.enabled'),
             queryParameter: (string) config('verso.themes.template_debug.query'),
             basePath: base_path(),
+        ));
+
+        $this->app->bind(BlockPatterns::class, fn (Application $app): BlockPatterns => new BlockPatterns(
+            themes: $app->make(ThemeManager::class),
+            blocks: $app->make(BlockRegistry::class),
+            maxFileBytes: max(0, (int) config('verso.themes.pattern_max_kb')) * 1024,
         ));
 
         $this->app->singleton(PageCache::class, fn (Application $app): PageCache => new PageCache(
