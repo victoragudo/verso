@@ -3,10 +3,10 @@
 // The Vitest test resources/js/tests/i18n/hardcoded-strings.test.ts runs it in CI.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
-const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+// The project root: two folders up from this script, or the current folder.
+const ROOT = import.meta.dirname ? join(import.meta.dirname, '..', '..') : process.cwd();
 const ALLOW_FILE = join(ROOT, 'scripts/i18n/hardcoded-allowlist.json');
 
 // Folders with admin code. Generated route files and tests are skipped.
@@ -23,6 +23,7 @@ const TEXT_CALLS = /^(toast(\.(success|error|info|warning|message|loading))?|con
 // Short codes, units and names that stay the same in every language.
 const CODE_LIKE = [
     /^[^\p{L}]*$/u,
+    /^[^\p{Ll}]{1,4}$/u,
     /^[A-Z0-9][A-Z0-9 ./:+&_-]{0,5}$/,
     /^[a-z0-9]+([._/:#@-][a-z0-9*]+)+[/]?$/i,
     /^(https?:|mailto:|\/|#|\.|--|\{|<)/,
@@ -195,7 +196,7 @@ export function scan(paths = SCAN_ROOTS) {
     return results;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (import.meta.filename && process.argv[1] === import.meta.filename) {
     const results = scan(process.argv.length > 2 ? process.argv.slice(2) : SCAN_ROOTS);
 
     for (const item of results) {

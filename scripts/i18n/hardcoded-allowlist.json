@@ -25,7 +25,10 @@
         "Enter",
         "Shift",
         "Alt",
-        "Tab"
+        "Tab",
+        "Google Search Console",
+        "Bing Webmaster Tools",
+        "IndexNow"
     ],
     "files": [
         "resources/js/components/verso/icons/index.tsx"

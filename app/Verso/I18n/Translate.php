@@ -13,10 +13,15 @@ class Translate
     {
         if ($plugin !== null && $plugin !== '' && ! str_contains($key, '::')) {
             $namespaced = $plugin.'::'.$key;
-            $translated = __($namespaced, $replace);
+            $translator = app('translator');
 
-            if (is_string($translated) && $translated !== $namespaced) {
-                return $translated;
+            // The plugin's own translation wins, then the core one, then the plugin's English text.
+            if ($translator->hasForLocale($namespaced) || ! $translator->hasForLocale($key)) {
+                $translated = __($namespaced, $replace);
+
+                if (is_string($translated) && $translated !== $namespaced) {
+                    return self::plain($translated);
+                }
             }
         }
 

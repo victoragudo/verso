@@ -15,7 +15,7 @@ class StringExtractor
     protected const PHP_CALL = '/(?<![\w>$])(?:__|trans|trans_choice|@lang|Lang::get|Lang::choice|Translate::text|Translate::icu)\(\s*(?:\'((?:[^\'\\\\]|\\\\.)*)\'|"((?:[^"\\\\$]|\\\\.)*)")/s';
 
     // Labels of registries that are translated when they are shown: label: '...', 'label' => '...'.
-    protected const PHP_LABEL = '/(?<![\w$>])\'?(label|description|title|hint|help|placeholder|message|group_label|empty|action)\'?\s*(?::|=>)\s*\'((?:[^\'\\\\]|\\\\.)+)\'/';
+    protected const PHP_LABEL = '/(?<![\w$>])\'?(label|pluralLabel|singularLabel|description|title|hint|help|placeholder|message|group_label|empty|emptyText|action)\'?\s*(?::|=>)\s*\'((?:[^\'\\\\]|\\\\.)+)\'/';
 
     // Positional labels: new ConfigParameter('key', $group, 'Label', 'Description' ...) and new ConfigGroup(key, 'Label', 'Description' ...).
     protected const PHP_POSITIONAL = '/new\s+(?:ConfigParameter\(\s*\'[^\']*\'\s*,\s*[^,]+|ConfigGroup\(\s*[^,]+)\s*,\s*\'((?:[^\'\\\\]|\\\\.)*)\'\s*,\s*\'((?:[^\'\\\\]|\\\\.)*)\'/';
@@ -234,7 +234,7 @@ class StringExtractor
             return false;
         }
 
-        return ! preg_match('/^(admin|verso|https?:|\/|#|--|[a-z0-9_.-]+$)/', $value);
+        return ! preg_match('/^(https?:|\/|#|--|[a-z0-9_.-]+$)/', $value) && (str_contains($value, ' ') || ! preg_match('/^(admin|verso)/', $value));
     }
 
     protected function unescapeJs(string $raw): string

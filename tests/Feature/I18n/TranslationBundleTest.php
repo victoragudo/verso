@@ -109,3 +109,16 @@ it('works before install', function () {
 
     expect($lock)->toBeString();
 });
+
+it('uses the core translation when a plugin has none', function () {
+    harborLang(['en' => ['Tide table' => 'Tide table'], 'es' => ['Tide table' => 'Tabla de mareas']]);
+    $core = sys_get_temp_dir().'/verso-core-lang-'.bin2hex(random_bytes(4));
+    File::ensureDirectoryExists($core);
+    File::put($core.'/es.json', json_encode(['Settings' => 'Ajustes']));
+    app('translator')->addJsonPath($core);
+    app()->setLocale('es');
+
+    expect(Translate::text('Settings', plugin: 'harbor-weather'))->toBe('Ajustes')
+        ->and(Translate::text('Tide table', plugin: 'harbor-weather'))->toBe('Tabla de mareas')
+        ->and(Translate::text('Wind speed', plugin: 'harbor-weather'))->toBe('Wind speed');
+});
