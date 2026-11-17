@@ -46,16 +46,12 @@ Smoke test (browser): log in as admin, create a post with a paragraph and an upl
 
 ## What remains
 
-- Plugin blocks are not offered in the JavaScript editor yet (PluginBlockRegistry::toArray() is ready for it).
 - Plugins installed as Composer packages are not discovered.
 - Taxonomy archives are not in the sitemap. The menu builder has no server side search (limit verso.menus.picker_limit).
-- site.timezone is stored but dates are not shown in that zone yet.
 - A raw html block saved by an admin cannot be saved again by an editor (needs the html capability).
 - YouTube preview in the admin showed "video unavailable" in a headless browser; check in a real browser.
-- composer.json still says php ^8.3, but the HTML sanitizer needs PHP 8.4.
 - No JavaScript unit tests (no JS test runner in the project).
 - CSRF on the comment form relies on Laravel's Sec-Fetch-Site origin check when the page comes from the cache. Very old browsers without that header will get a 419.
-- The demo seeder has no menus, media or comments.
 
 ## Design pass
 
@@ -78,5 +74,22 @@ What remains:
 
 - The browser tab title still uses `VITE_APP_NAME` (Laravel by default), not the site name.
 - The users page splits active and invited users on the client, so pending invitations only show from the current page. A separate prop from the controller would fix it.
-- Dashboard stats have no icons (DashboardStat has no icon field).
 - The starter header layout (`app-header-layout`, `app-header`, `nav-main`) is unused and could be removed.
+
+## Pending items pass
+
+Status: done
+
+- Plugin blocks in the editor: plugin blocks can implement `HasBlockFields` (description and `BlockField` list). The fields give the attrs validation rules and are shared as the `pluginBlocks` prop of the entry editor, which lists them in the slash and "Add block" menus with a generated form. Reading Time describes its `minutes` field.
+- Fixed a bug found on the way: enabled plugins were never loaded in real requests (the plugins module read settings before the cache store existed). They now load in a booting callback.
+- PHP 8.4: composer.json requires `^8.4` (lock file only changed its hash and platform). Tests check that the installer and composer.json agree.
+- Dashboard stat cards have icons (`DashboardStat` `icon` key). Every built-in stat sets one.
+- Demo seeder: six GD-painted JPEG photos on the public disk (`verso.demo.*` config) with alt text and captions, used as featured images and image blocks; primary and footer menus; approved and pending comments with a team reply. `migrate:fresh --seed` takes about half a second and rewrites the same files. The default theme shows featured images on entry cards (`<x-verso-featured-image>`).
+- Site time zone: `SiteTime` converts UTC dates to `site.timezone` for the admin (`siteTimezone` prop, `useSiteDates()`, `<SiteDate>`), the theme, comments, feed, sitemap and SEO tags. The publish date is typed in the site zone and saved in UTC.
+
+Checks: 1581 Pest tests, pint, phpstan, types:check and build pass. Screenshots with the `pending-` prefix are in `.verso-state/screenshots` (dashboard, slash menu, plugin block form, public home).
+
+What remains:
+
+- The demo seeder does not enable the Reading Time plugin. Enable it on the Plugins page to try plugin blocks.
+- The entry page does not show the featured image (the seeded posts also hold it as an image block, so it would show twice).
