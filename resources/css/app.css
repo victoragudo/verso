@@ -252,6 +252,32 @@
     );
 }
 
+/*
+ * Edit forms stop growing on very wide screens, so a row of fields stays
+ * easy to scan. The fields inside still fill their cells.
+ */
+@utility form-width {
+    max-inline-size: 128rem;
+}
+
+/*
+ * Settings forms: section cards in two or three columns when the page is
+ * wide. The last child (the save row) always takes the full width.
+ */
+@utility section-grid {
+    display: grid;
+    gap: 1rem;
+    align-items: start;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(var(--grid-min, 32rem), 100%), 1fr)
+    );
+
+    & > :last-child {
+        grid-column: 1 / -1;
+    }
+}
+
 /* A fine paper grid for the sign in brand panel, faded toward the edges. */
 .auth-paper {
     background-image:
