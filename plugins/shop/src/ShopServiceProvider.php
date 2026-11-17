@@ -9,6 +9,7 @@ use App\Verso\Core\Admin\NavGroup;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Plugins\Filters\PrivatePathsFilter;
 use App\Verso\Plugins\PluginServiceProvider;
 use App\Verso\Theme\Cache\PageCache;
 use App\Verso\Theme\ThemeManager;
@@ -100,6 +101,7 @@ class ShopServiceProvider extends PluginServiceProvider
         $this->registerBlock($this->app->make(ProductGridBlock::class));
 
         $this->registerRoutes();
+        $this->registerPrivatePaths();
         $this->registerAdmin();
         $this->registerEvents();
 
@@ -123,6 +125,18 @@ class ShopServiceProvider extends PluginServiceProvider
             ->name('shop.stripe.webhook');
 
         $this->loadAdminRoutes('routes/admin.php');
+    }
+
+    // The cart, checkout, order pages and the webhook belong to one visitor, so stats leave them out.
+    protected function registerPrivatePaths(): void
+    {
+        $this->addFilter(PrivatePathsFilter::class, fn (array $patterns): array => [
+            ...$patterns,
+            ...array_map(
+                fn (string $key): string => '/'.trim((string) config("shop.routes.{$key}"), '/'),
+                ['cart', 'checkout', 'stripe_webhook'],
+            ),
+        ]);
     }
 
     protected function registerAdmin(): void

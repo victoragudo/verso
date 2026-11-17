@@ -44,7 +44,8 @@ it('sends only the path, the referrer host and a width bucket', function () {
         ->toContain('w<768?"mobile":w<1024?"tablet":"desktop"')
         ->not->toContain('cookie')
         ->not->toContain('localStorage')
-        ->not->toContain('l.search');
+        ->not->toContain('l.href')
+        ->not->toContain('p:l.search');
 });
 
 it('uses the breakpoints from config', function () {
@@ -54,7 +55,7 @@ it('uses the breakpoints from config', function () {
 });
 
 it('escapes the endpoint safely', function () {
-    $script = (new Beacon('/stats</script><b>', 768, 1024))->script();
+    $script = (new Beacon('/stats</script><b>', ['token'], 768, 1024))->script();
 
     expect($script)->not->toContain('</script><b>')
         ->toContain('</script>');

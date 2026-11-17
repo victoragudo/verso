@@ -5,6 +5,7 @@ namespace Verso\Plugins\Newsletter;
 use App\Verso\Core\Admin\NavGroup;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
+use App\Verso\Plugins\Filters\PrivatePathsFilter;
 use App\Verso\Plugins\PluginServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -37,6 +38,9 @@ class NewsletterServiceProvider extends PluginServiceProvider
         }
 
         $this->registerBlock(new SignupBlock);
+
+        // Confirm, unsubscribe and tracking links belong to one subscriber, so stats leave them out.
+        $this->addFilter(PrivatePathsFilter::class, fn (array $patterns): array => [...$patterns, '/newsletter']);
 
         $this->addNavItem(new NavItem(
             key: 'newsletter',
