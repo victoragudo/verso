@@ -472,4 +472,38 @@ describe('PageEditor', () => {
             ).toBeInTheDocument(),
         );
     });
+    it('shows buttons and section actions that a plugin adds after the editor opened', async () => {
+        await renderEditor();
+
+        expect(
+            screen.queryByRole('button', { name: 'AI helper' }),
+        ).not.toBeInTheDocument();
+
+        let removeButton = () => {};
+        act(() => {
+            removeButton = builder.pageEditorButtons.register({
+                name: 'ai-helper',
+                label: 'AI helper',
+                run: vi.fn(),
+            });
+            builder.pageSectionActions.register({
+                name: 'ai-section-text',
+                label: 'Write this section with AI',
+                run: vi.fn(),
+            });
+        });
+
+        expect(
+            screen.getByRole('button', { name: 'AI helper' }),
+        ).toBeInTheDocument();
+        expect(frame.bridge.actions.map((item) => item.name)).toContain(
+            'ai-section-text',
+        );
+
+        act(() => removeButton());
+
+        expect(
+            screen.queryByRole('button', { name: 'AI helper' }),
+        ).not.toBeInTheDocument();
+    });
 });

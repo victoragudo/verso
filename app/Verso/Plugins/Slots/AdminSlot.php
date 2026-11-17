@@ -23,6 +23,8 @@ enum AdminSlot: string
     case SettingsTabs = 'settings-tabs';
     // A section at the end of the user profile page.
     case ProfileSections = 'profile-sections';
+    // A component mounted in the Easy mode page editor, for dialogs and tools. It shows nothing by itself.
+    case PageEditor = 'page-editor';
 
     /**
      * The admin route names of the screen that shows this slot. Items are only shared there.
@@ -37,6 +39,7 @@ enum AdminSlot: string
             self::DashboardWidgets, self::DashboardTop => ['admin.dashboard'],
             self::SettingsTabs => ['admin.site.settings.edit'],
             self::ProfileSections => ['profile.edit'],
+            self::PageEditor => ['admin.easy.pages.edit'],
         };
     }
 }

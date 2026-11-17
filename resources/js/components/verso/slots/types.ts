@@ -13,7 +13,8 @@ export type SlotName =
     | 'dashboard-widgets'
     | 'dashboard-top'
     | 'settings-tabs'
-    | 'profile-sections';
+    | 'profile-sections'
+    | 'page-editor';
 
 // One item a plugin added to a slot, as shared by the server in versoSlots.
 export type SlotItem = {
@@ -70,6 +71,7 @@ export type SlotContexts = {
     'dashboard-top': EmptyContext;
     'settings-tabs': EmptyContext;
     'profile-sections': EmptyContext;
+    'page-editor': EmptyContext;
 };
 
 // The props every slot component gets.

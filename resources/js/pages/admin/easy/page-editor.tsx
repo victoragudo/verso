@@ -17,6 +17,7 @@ import {
     useReducer,
     useRef,
     useState,
+    useSyncExternalStore,
 } from 'react';
 import { toast } from 'sonner';
 import { builder } from '@/builder';
@@ -33,6 +34,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { EditorFrame } from '@/components/verso/easy/editor-frame';
 import { SectionGallery } from '@/components/verso/easy/section-gallery';
 import { MediaPicker } from '@/components/verso/media/media-picker';
+import { Slot } from '@/components/verso/slots';
 import { StatusBadge } from '@/components/verso/ui';
 import { CORE_SECTION_ACTIONS } from '@/lib/easy/frame-bridge';
 import type { FrameFocus, FrameSection } from '@/lib/easy/frame-bridge';
@@ -104,6 +106,14 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 const ICON_BUTTON = 'size-11 shrink-0';
+
+// The items of a builder registry, read again when a plugin adds or removes one.
+function useRegistryItems<T>(registry: {
+    all: () => T[];
+    subscribe: (listener: () => void) => () => void;
+}): T[] {
+    return useSyncExternalStore(registry.subscribe, registry.all, registry.all);
+}
 
 // What the page last drew, with the blocks it was drawn from.
 type Drawn = { html: string; blocks: Block[] };
@@ -432,7 +442,7 @@ export default function PageEditor({
         setImageTarget(null);
     };
 
-    const extraActions = builder.pageSectionActions.all();
+    const extraActions = useRegistryItems(builder.pageSectionActions);
     const frameSections: FrameSection[] = (drawn?.blocks ?? []).map(
         (block) => ({
             id: block.id,
@@ -447,7 +457,7 @@ export default function PageEditor({
         ...CORE_SECTION_ACTIONS,
         ...extraActions.map(({ name, label }) => ({ name, label })),
     ];
-    const buttons = builder.pageEditorButtons.all();
+    const buttons = useRegistryItems(builder.pageEditorButtons);
     const published = entry.status === 'published';
     const typeLabel = entry.typeLabel.toLowerCase();
     const backLabel = published ? 'Back to site' : 'Back';
@@ -700,6 +710,7 @@ export default function PageEditor({
                 onSelect={pickImage}
                 accept="image"
             />
+            <Slot name="page-editor" context={{}} />
         </>
     );
 }
