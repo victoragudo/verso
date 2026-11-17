@@ -339,6 +339,15 @@ Planned phases that build on this without changing the stored format:
 4. Full templates (single, archive, search, 404, page templates) stored like parts, with dynamic blocks (post title, featured image, content, meta, author, terms, custom fields, query loop with filters and pagination) that read the current entry or query from the render context.
 5. Synced blocks: a `synced` block that points to a stored block list by id; editing it updates every place that uses it, and the embed usage index records where it is used for cache invalidation.
 
+### Easy mode (`App\Verso\Easy`)
+
+Easy mode lets a person with no technical knowledge build a simple site. Module layout: provider `EasyServiceProvider`, admin routes `routes/verso/easy.php` (`admin.easy.*` under `/admin/easy`), config `verso.easy` (`VERSO_EASY_*`), settings `easy.*` (`Easy\Support\EasyState`), React pages in `resources/js/pages/admin/easy`, components in `resources/js/components/verso/easy`, helpers in `resources/js/lib/easy`, tests in `tests/Feature/Easy`, `tests/Unit/Easy` and `resources/js/tests/easy`.
+
+- **Ready sections**: `Sections\SectionLibrary` holds `SectionTemplate` items that turn `SectionContent` into core blocks styled with theme tokens (`attrs.design` with `var:` values). `SectionKit` makes the blocks with unique ids. The `map` block (`Blocks\MapBlock`) is registered in the plugin block list and the block registry, like site blocks.
+- **Starter sites**: `Starters\StarterSiteRegistry` holds `StarterSite` value objects (pages made of sections, menus, settings, plugins, a style preset key and sample pictures). `Actions\InstallStarterSite` turns plugins on (outside the transaction, because plugin migrations may change the schema), paints the pictures, then creates or updates pages, menus and settings in one transaction. It never duplicates a page: pages made by a starter (`entries.meta.easy_starter`) are updated, the site's own pages are kept.
+- **Guided start**: `admin.easy.start` ("What is your site for?", capability `manage_settings`) shows the starters as radio cards; the POST installs one and opens the dashboard with a toast. After the install, `WelcomeController` opens the guided start while `easy.starter` is empty (`verso.easy.guided_start_after_install`). The dashboard notice `easy-start` invites admins before a starter is chosen and stays as a quiet link after. Menu: Design, Guided start.
+- Registries and their contracts are documented in `docs/EXTENDING.md` ("Easy mode registries").
+
 ## Database portability
 
 Every query must work the same on SQLite, MySQL 8.4 and PostgreSQL 17. CI runs the full suite on all three (`.github/workflows/ci.yml`), and `scripts/test-databases.sh` does the same locally with Docker.

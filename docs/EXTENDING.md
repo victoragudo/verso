@@ -391,6 +391,78 @@ Themes can limit the editor in `theme.json`, so people stay inside the theme des
 
 Default roles of each tool come from `config/verso.php` (`builder.features`, env `VERSO_BUILDER_*_ROLES`), until an admin saves the Editor settings page. Custom CSS and JavaScript (site wide on Settings, Custom code, and per page in the editor) need the `custom_css` or `custom_js` feature and a capability (`verso.editor.custom_css_capability`, `verso.builder.custom_code.js_capability`). CSS is cleaned by `CustomCode\StylesheetSanitizer`; JavaScript is served as its own file (`/verso-code/site.js`, `/verso-code/entry-{id}.js`) and never printed inline.
 
+## Easy mode registries
+
+Easy mode (module `App\Verso\Easy`) helps people with no technical knowledge build a site. Everything it lists is a registry: core registers its own items with the same calls a plugin or theme uses, in its provider `boot()`.
+
+### Ready sections (`Easy\Sections\SectionLibrary`)
+
+A section is a group of core blocks that looks good with any theme: a welcome banner, services, a gallery, prices, a contact area. Starter pages are made of sections, and the "Add section" gallery of the visual editor lists them.
+
+- `register(SectionTemplate)`, `has($key)`, `get($key)` (throws for unknown keys), `find($key)`, `all()`, `available()` (only sections whose plugin is on), `isAvailable($section)`, `build($key, $content, ?SectionKit)` and `toArray()` (the available sections for the gallery: `key`, `label`, `description`, `icon`, `category`, `keywords`, `plugin`, `defaults`).
+- `SectionTemplate(key, label, description, builder, icon, category, keywords, plugin, defaults)`. `key` is `a-z`, `0-9` and `-`. `builder` is `fn (SectionContent $content, SectionKit $kit): array` and returns a list of blocks. `plugin` is the slug of a plugin the section needs (null for none). `defaults` is a `SectionContent` used for every empty part.
+- `SectionContent(heading, text, items, images, button, extra)`: `text` is plain text (empty lines start a new paragraph), `items` are rows like `['title' => ..., 'text' => ..., 'meta' => ..., 'price' => ..., 'features' => [...], 'image' => [...], 'highlight' => true]`, `images` are image attrs (`mediaId`, `src`, `alt`, `width`, `height`; `src` is needed), `button` is `['label' => ..., 'url' => ...]`, `extra` holds values only one section reads (`address`, `phone`, `email`, `hours`, `latitude`, `longitude`, `zoom`, `label`). `SectionContent::from(array)` reads a plain array.
+- `SectionKit` makes blocks with fresh ids that never repeat inside one kit, so build every section of one page with the same kit: `section()`, `grid()`, `card()`, `heading()`, `paragraph()`, `paragraphs()`, `list()`, `button()`, `image()`, `gallery()`, `columns()` and `block($type, $attrs, $content, $children)`. `hasPlugin($slug)` and `accepts($type, $attrs)` (the block exists and the attrs pass its rules) let a section use plugin blocks only when they work. Style sections with the theme tokens in `SectionKit` (`var:spacing.x-large`, `var:spacing.large`, `var:spacing.medium`, `var:spacing.small`, `var:radius.base`, `var:color.accent`, `var:color.surface`, `var:color.background`), never with fixed colors, so they follow the site style. A theme should define these tokens in `theme.json` `styles`.
+- Core sections: `hero`, `about`, `services`, `gallery`, `testimonials`, `pricing`, `team`, `faq`, `contact` (adds the Forms `form` block when Forms is on and the form `verso.easy.contact_form` exists, otherwise only the details), `map` and `cta`. The Shop plugin adds `shop-products` and the Newsletter plugin adds `newsletter`.
+
+```php
+use App\Verso\Easy\Sections\SectionContent;
+use App\Verso\Easy\Sections\SectionKit;
+use App\Verso\Easy\Sections\SectionTemplate;
+
+// In a plugin provider boot(). PluginServiceProvider has the helper; themes call app(SectionLibrary::class)->register().
+$this->registerSection(new SectionTemplate(
+    key: 'opening-hours',
+    label: 'Opening hours',
+    description: 'The days and hours you are open.',
+    builder: fn (SectionContent $content, SectionKit $kit): array => [$kit->section([
+        $kit->heading($content->heading),
+        $kit->list(array_map(fn (array $row): string => (string) $row['title'], $content->items)),
+    ], label: $content->heading)],
+    icon: 'clock',
+    category: 'contact',
+    keywords: ['hours', 'horario'],
+    plugin: 'bookings',
+    defaults: new SectionContent(heading: 'Opening hours', items: [['title' => 'Monday to Friday, 8:00 to 18:00']]),
+));
+
+// Build a section from PHP: missing content takes the defaults.
+$blocks = app(SectionLibrary::class)->build('services', ['heading' => 'What we do', 'items' => [['title' => 'Repairs', 'text' => 'Same day.']]]);
+```
+
+The `map` block (`Easy\Blocks\MapBlock`, fields `latitude`, `longitude`, `zoom`, `label`) is registered like a plugin block, so the entry editor shows it. It prints an OpenStreetMap frame (`verso.easy.map.embed_url`, height `verso.easy.map.height`) and a plain link (`verso.easy.map.link_url`). It is not a shortcode.
+
+### Starter sites (`Easy\Starters\StarterSiteRegistry`)
+
+The guided start ("What is your site for?", `admin.easy.start`) lists the starter sites. Picking one runs `Easy\Actions\InstallStarterSite`.
+
+- `register(StarterSite)`, `has($key)`, `get($key)`, `find($key)`, `all()` (sorted by `order`, then label), `keys()` and `toArray()`.
+- `StarterSite(key, label, description, icon, pages, primaryMenu, footerMenu, settings, plugins, stylePreset, images, order)`. `pages` is a list of `StarterPage(title, slug, sections, front, type, excerpt)` with `StarterSection(key, content)` items (the content of `SectionContent::from()`; `images` and item `image` name a picture). One page with `front: true` becomes the home page; without one the latest posts stay there. `type: 'post'` makes a post. Menu items are `StarterMenuItem::page($slug, $label)`, `::archive($type, $label)`, `::route($name, $label)` (skipped when the route is missing) and `::link($label, $url)`. `settings` go through `UpdateSiteSettings` (known keys only, like `site.tagline`). `plugins` are turned on when they are installed and skipped otherwise. `stylePreset` names a style preset (`calm`, `bold`, `playful`, `elegant`). `images` are `StarterImage(name, alt, style, palette)` painted with `DemoImagePainter` and saved as media under `verso.easy.media_folder`.
+- Core starters: `blog`, `business`, `portfolio`, `restaurant`, `shop`, `event`, `personal`.
+- `InstallStarterSite::handle($user, $key)` returns a `StarterInstallReport` (`created`, `updated`, `skipped`, `pluginsEnabled`, `pluginsMissing`, `frontPageId`, `message()`). Pages are published with `CreateEntry`, marked with the `easy_starter` meta key and use the first wide page template of the theme (`verso.easy.wide_templates`). A page with the same slug that a starter made is updated with `UpdateEntry`; a page the site made itself is kept and reported as skipped. Menus are named "<label> main menu" and "<label> footer menu", reused on a second run, and take over the `primary` and `footer` locations. Plugins turned on now add their demo content (`SeedsDemoContent`), which gives Forms its contact form. The settings `easy.starter` and `easy.started_at` record the choice.
+
+```php
+use App\Verso\Easy\Starters\StarterMenuItem;
+use App\Verso\Easy\Starters\StarterPage;
+use App\Verso\Easy\Starters\StarterSection;
+use App\Verso\Easy\Starters\StarterSite;
+
+$this->registerStarterSite(new StarterSite(
+    key: 'yoga-studio',
+    label: 'Yoga studio',
+    description: 'Classes, teachers and a timetable.',
+    icon: 'calendar',
+    order: 45,
+    plugins: ['bookings'],
+    settings: ['site.tagline' => 'Slow classes in the old town'],
+    pages: [
+        new StarterPage('Home', 'home', [new StarterSection('hero', ['heading' => 'Breathe in, slow down'])], front: true),
+        new StarterPage('Timetable', 'timetable', [new StarterSection('opening-hours')]),
+    ],
+    primaryMenu: [StarterMenuItem::page('home'), StarterMenuItem::page('timetable')],
+));
+```
+
 ## Testing
 
 - PHP: `Filters::add(...)` in a test, then call the page or the filter class. `Tests\Support\SharedSlots::item($response, AdminSlot::DashboardWidgets, 'key')` reads a shared slot item.
