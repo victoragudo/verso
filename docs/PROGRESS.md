@@ -143,6 +143,20 @@ Status: done, ready to merge.
 - `verso:install` mirrors the steps with Laravel Prompts and has a full non-interactive mode for Docker and CI. Both share `EnvWriter`, `DatabaseConnectionTester`, `DatabaseCreator`, `StepRules` and `InstallPipeline`.
 - Checked: full non-interactive install against MySQL 8.4 and PostgreSQL 17 in temporary Docker containers (database created by the installer, demo content, plugin). Browser walk with SQLite and demo content, screenshots `wizard-*` in `.verso-state/screenshots`.
 
+## Permalinks and SEO (feat/permalinks)
+
+Status: done, ready to merge.
+
+- One catch-all route (`PublicPathController`) resolves archives, terms and entries from the permalink settings, so structures change without touching route files or the route cache. `Entry::path()` and `Term::path()` read the same settings.
+- URL structure per content type (also plugin types) with presets and custom patterns (`{slug}`, `{id}`, `{year}`, `{month}`, `{day}`, `{category}`), archive and taxonomy bases, trailing slash and lowercase redirects. A wrong date or category in a URL gets a 301 to the right one.
+- Saving keeps older structures and bases (`verso.permalinks.previous_kept`), and the resolver sends old links to the new path with a 301. The page cache, sitemap and menus are refreshed.
+- Clash checks: broken patterns, reserved paths, existing routes, two flat types with the same shape, bases used twice, and bases that would hide a published page.
+- Sitemap: on or off, content types and taxonomies, single entries left out (settings and the entry SEO panel), featured images, URLs per file, last modified source, status counts.
+- Search engines: discourage switch, validated robots.txt with a safe default, title format and separator, default description and share image, schema.org organization or person, Google and Bing verification, optional IndexNow key file and ping on publish (queued).
+- The general settings page no longer has robots.txt and the discourage switch; they live on the new page.
+- Theme fix: single entries got the body class `entry`, so `.entry { max-width }` squeezed the whole page. Body classes are now `single type-{type} slug-{slug}`, and the theme rule targets `article.entry`.
+- Not done: trailing slash mode does not redirect `/blog/post` to `/blog/post/` (the default `.htaccess` removes trailing slashes, so the page warns about it instead). The sitemap entry picker lists the newest `verso.sitemap.entry_picker_limit` entries, not a server search.
+
 ## What remains
 
 - The GitHub Actions workflows (CI and release) have not run: GitHub refused the first CI run because of the account billing or spending limit, so the CI badge shows failing. No release or tag exists yet, so a real end-to-end core update was never tried; all feed and download calls are faked in tests.
@@ -176,16 +190,6 @@ Upload a theme zip (already possible), then run a verification step with the sam
 
 Phase 4 is merged, so this can start. For each pattern, search and retrieve the guide with `npx -y modern-web-guidance@latest` and apply it:
 popover and dialog (the hand-written Popover could use the native popover API and anchor positioning, with the guide fallback), date and time picker, searchable select (customizable select), dark mode (color-scheme, light-dark()), data tables, forms and validation, view transitions and entry/exit animations in the default theme, image loading and Core Web Vitals (LCP, CLS, INP), HTML sanitization, accessibility. Then run legacy-scan on resources, themes and plugins.
-
-### Permalinks, sitemap and SEO settings in the admin
-
-A "Permalinks and SEO" settings page:
-
-1. Post URL structure presets like WordPress plus a custom pattern with tokens: /blog/{slug} (current), /{slug}, /{year}/{month}/{slug}, /{year}/{month}/{day}/{slug}, /{category}/{slug}, /archives/{id}, custom such as /articles/{year}/{slug}. Per content type bases (also for plugin types like products), category and tag bases, optional trailing slash, lowercase enforcement, live preview of an example URL, validation against reserved slugs and route clashes.
-2. Changing the structure keeps old links working: automatic 301 redirects (or a pattern based fallback resolver) from the previous structure, and the page cache, sitemap and menus are refreshed.
-3. Sitemap settings: on or off, which content types and taxonomies to include, exclude single entries (also from the entry SEO panel), include images, entries per sitemap file, last modified source; a link to view the sitemap and its status.
-4. Search engine settings: "discourage search engines" switch (noindex site wide plus robots.txt), robots.txt editor with a safe default and validation, title format and separator, default meta description, default share image, organization or person for schema.org, verification meta tags (Google, Bing), optional IndexNow key and automatic pings to IndexNow on publish.
-5. Tests for every URL pattern (routing and url() generation both ways), redirects from old structures, clashes, sitemap options and robots output.
 
 ### Contact forms plugin (plugins/forms)
 

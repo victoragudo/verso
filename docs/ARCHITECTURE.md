@@ -271,7 +271,14 @@ Module providers are registered in `bootstrap/providers.php`. This file is the o
 
 ### Public routes (Theme module)
 
-Order matters: `/` (home or front page), `/blog`, `/blog/{slug}`, `/category/{slug}`, `/tag/{slug}`, `/search`, `/feed`, `/sitemap.xml`, `/robots.txt`, then the catch-all `/{path}` for pages (nested slugs). The catch-all must be registered last by the Theme module.
+Order matters: `/` (home or front page), `/search`, `/feed`, `/sitemap.xml`, `/robots.txt`, `/{indexnow-key}.txt`, plugin public routes, then the catch-all `/{path}` (`theme.page`, `PublicPathController`). The catch-all must be registered last by the Theme module. It resolves archives, term pages and entries from the permalink settings (see below), so there are no per type or per taxonomy routes. The request attribute `verso.resolved` holds the `ResolvedPath`.
+
+### Permalinks and SEO settings
+
+- `App\Verso\Site\Permalinks`: `PermalinkPattern` (tokens `{slug}`, `{id}`, `{year}`, `{month}`, `{day}`, `{category}`; `{slug}` holds the whole path for hierarchical types), `PermalinkSettings` (settings `permalinks.structures`, `archive_bases`, `taxonomy_bases`, `trailing_slash`, `lowercase` and the `previous_*` lists; defaults come from the type `routeBase`), `Permalinks` (`entryPath()`, `termPath()`, `archivePath()`, `archiveUrl()`, `finish()`), `PermalinkResolver` (archive, then term, then entry patterns with the most fixed parts first, then older structures as 301 redirects) and `PermalinkClashes`.
+- `UpdatePermalinks` saves new values and keeps the old ones for redirects. Dates use the site time zone; `{category}` uses the first category (`verso.permalinks.category_taxonomy`) or `verso.permalinks.uncategorized`.
+- Admin page `admin.site.permalinks.edit` (capability `manage_settings`) with tabs URL structure, Sitemap and Search engines (`PUT admin.site.permalinks.update`, `.sitemap`, `.search`).
+- `Seo\SeoSettings` (`seo.*` and `reading.discourage_search`) feeds `SeoBuilder` (title format, default description and image, Organization or Person node) and the verification tags of `<x-verso-seo />`. `Sitemap\SitemapSettings` (`sitemap.*`) feeds `SitemapBuilder`; `entries.meta.seo.sitemap_exclude` leaves one entry out. `Support\RobotsTxtRules` checks robots.txt. IndexNow: `NotifyIndexNow` queues `PingIndexNow` on `EntryPublished` when a key is set.
 
 ### Performance and caches
 
