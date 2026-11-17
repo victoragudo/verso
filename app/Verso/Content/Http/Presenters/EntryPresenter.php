@@ -7,6 +7,7 @@ use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Revision;
 use App\Verso\Content\Models\Term;
 use App\Verso\Content\TaxonomyRegistry;
+use App\Verso\Plugins\Filters\AdminEntryRowFilter;
 
 // Turns entries into plain arrays for the admin pages.
 class EntryPresenter
@@ -14,13 +15,13 @@ class EntryPresenter
     public function __construct(protected TaxonomyRegistry $taxonomies) {}
 
     /**
-     * One row of the entries list.
+     * One row of the entries list. Plugins can add data with the AdminEntryRowFilter.
      *
      * @return array<string, mixed>
      */
     public function row(Entry $entry, User $user): array
     {
-        return [
+        return AdminEntryRowFilter::apply([
             'id' => $entry->id,
             'title' => $entry->title,
             'slug' => $entry->slug,
@@ -34,7 +35,7 @@ class EntryPresenter
                 'delete' => ! $entry->trashed() && $user->can('delete', $entry),
                 'restore' => $entry->trashed() && $user->can('restore', $entry),
             ],
-        ];
+        ], $entry, $user);
     }
 
     /**

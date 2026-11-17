@@ -17,6 +17,8 @@ use App\Verso\Plugins\Contracts\Filter;
 use App\Verso\Plugins\Contracts\PluginBlock;
 use App\Verso\Plugins\EntryPanels\EntryPanelRegistry;
 use App\Verso\Plugins\Filters\PublicRoutesFilter;
+use App\Verso\Plugins\Slots\AdminSlotRegistry;
+use App\Verso\Plugins\Slots\SlotItem;
 use App\Verso\Plugins\Support\PluginMigrator;
 use App\Verso\Theme\ThemeManager;
 use Closure;
@@ -65,6 +67,12 @@ abstract class PluginServiceProvider extends ServiceProvider
     protected function registerEntryPanel(EntryPanel $panel): void
     {
         $this->app->make(EntryPanelRegistry::class)->register($panel);
+    }
+
+    // Adds a React component to an admin screen. The plugin registers the component in resources/js/index.tsx.
+    protected function addAdminSlot(SlotItem $item): void
+    {
+        $this->app->make(AdminSlotRegistry::class)->add($item);
     }
 
     /**
