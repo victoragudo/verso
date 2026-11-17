@@ -84,6 +84,7 @@ class Storefront
                 ->whereNotIn('id', $ids)
                 ->pluck('id')
                 ->map(fn (mixed $id): int => (int) $id)
+                ->values()
                 ->all();
             $ids = [...$ids, ...$level];
         }
