@@ -134,6 +134,15 @@ Checks on main: 3330 Pest tests (parallel), pint, phpstan, types:check, 514 Vite
 
 Smoke test in a browser on a fresh `migrate:fresh --seed` (screenshots `phase4-*` in `.verso-state/screenshots`): log in as admin; create the field group "Travel details" with a text field and see it in the new post editor, save a post with it (stored in `meta.fields`); create a page with the "Full width" page template (stored in `meta.template`); upload the `weather-widget` fixture plugin zip and read its high risk report (score 34, undeclared network hosts with file and line, slug confirmation); open the Updates page (version 0.1.0, not checked yet, settings); as a guest, `/blog` returns MISS then HIT, and a request with its ETag in `If-None-Match` returns 304.
 
+## Install wizard (feat/wizard)
+
+Status: done, ready to merge.
+
+- Works with no .env and no database: .env is created from .env.example with a new APP_KEY, every request goes to /install with file sessions, file cache and the sync queue until the lock file exists.
+- Web wizard (Inertia, admin design system, Verso logo, stepper, dark mode, 390px): welcome and language, server checks with fixes, database cards (SQLite, MySQL, MariaDB, PostgreSQL) with test connection and create database, site and admin (strength meter), optional services (mail with test email, cache, sessions, queue, Redis test, S3 test write), content (demo, theme, plugins), masked review, live install with retry and a one-time dashboard link.
+- `verso:install` mirrors the steps with Laravel Prompts and has a full non-interactive mode for Docker and CI. Both share `EnvWriter`, `DatabaseConnectionTester`, `DatabaseCreator`, `StepRules` and `InstallPipeline`.
+- Checked: full non-interactive install against MySQL 8.4 and PostgreSQL 17 in temporary Docker containers (database created by the installer, demo content, plugin). Browser walk with SQLite and demo content, screenshots `wizard-*` in `.verso-state/screenshots`.
+
 ## What remains
 
 - The GitHub Actions workflows (CI and release) have not run: GitHub refused the first CI run because of the account billing or spending limit, so the CI badge shows failing. No release or tag exists yet, so a real end-to-end core update was never tried; all feed and download calls are faked in tests.
@@ -146,6 +155,8 @@ Smoke test in a browser on a fresh `migrate:fresh --seed` (screenshots `phase4-*
 - Not checked in a real browser: phone width on the custom fields, templates, plugin detail and Updates pages, the Patterns popover and the template debug panel. Real screen readers, 200% zoom and forced colors were not checked. QA leftovers are listed in docs/QA.md "What remains" (plugin removal on the plugin detail page, focus after Inertia page changes, the newsletter signup block heading level).
 - `npm run check` (vp check) fails on the intentionally broken fixture `tests/Fixtures/plugins/broken-json/verso.json`; it is not one of the required checks.
 - Some intermediate commits on the merged branches do not pass tests on their own (noted by each module); every merge tip does.
+
+- Install wizard: the UI text is English only (the chosen language sets the site locale); S3 storage and Redis need optional packages (`league/flysystem-aws-s3-v3`, phpredis or `predis/predis`) and were not tested against real services; the live progress screen was only seen briefly because a SQLite install takes under a second.
 
 ## Next up (requested, not started)
 
