@@ -21,6 +21,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $name
  * @property string $email
  * @property Role $role
+ * @property bool $show_admin_bar
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $two_factor_secret
@@ -30,7 +31,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'show_admin_bar'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
@@ -44,6 +45,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     protected $attributes = [
         'role' => 'subscriber',
+        'show_admin_bar' => true,
     ];
 
     /**
@@ -58,6 +60,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'role' => Role::class,
+            'show_admin_bar' => 'boolean',
         ];
     }
 
@@ -65,6 +68,12 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function hasCapability(Capability $capability): bool
     {
         return $this->role->has($capability);
+    }
+
+    // True when the user may see the admin bar on the site and did not turn it off.
+    public function seesAdminBar(): bool
+    {
+        return $this->show_admin_bar !== false && $this->hasCapability(Capability::ViewAdminBar);
     }
 
     public function isAdmin(): bool
