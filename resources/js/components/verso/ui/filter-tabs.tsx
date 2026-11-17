@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 export type FilterTab = {
@@ -15,7 +16,7 @@ type Props = {
 };
 
 // A row of filter links, like All, Published and Drafts, with counts.
-export function FilterTabs({ tabs, active, label = 'Filters' }: Props) {
+export function FilterTabs({ tabs, active, label = t('Filters') }: Props) {
     return (
         <nav
             aria-label={label}

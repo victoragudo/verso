@@ -2,6 +2,7 @@ import { ArrowBigUp, Eye, EyeOff } from 'lucide-react';
 import type { ComponentProps, KeyboardEvent, Ref } from 'react';
 import { useId, useState } from 'react';
 import { Input } from '@/components/ui/input';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 type Props = Omit<ComponentProps<'input'>, 'type'> & {
@@ -55,7 +56,7 @@ export default function PasswordInput({
                 {capsLockOn && (
                     <span className="flex items-center gap-1 rounded-sm bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning-text">
                         <ArrowBigUp aria-hidden="true" className="size-3.5" />
-                        Caps Lock is on
+                        {t('Caps Lock is on')}
                     </span>
                 )}
             </span>
@@ -63,7 +64,9 @@ export default function PasswordInput({
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-controls={inputId}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-label={
+                    showPassword ? t('Hide password') : t('Show password')
+                }
                 className="absolute inset-y-0 end-0 flex w-10 items-center justify-center rounded-e-md text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
             >
                 {showPassword ? (

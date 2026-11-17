@@ -5,6 +5,7 @@ namespace App\Verso\Core\Admin;
 use App\Models\User;
 use App\Verso\Access\Support\Ability;
 use App\Verso\Core\Enums\Capability;
+use App\Verso\I18n\Translate;
 use Closure;
 
 // A number shown on the admin dashboard, like "Published posts".
@@ -24,6 +25,7 @@ final readonly class DashboardStat
         public ?string $route = null,
         public array $parameters = [],
         public ?string $icon = null,
+        public ?string $plugin = null,
     ) {}
 
     public function visibleTo(User $user): bool
@@ -38,7 +40,7 @@ final readonly class DashboardStat
     {
         return [
             'key' => $this->key,
-            'label' => $this->label,
+            'label' => Translate::text($this->label, plugin: $this->plugin),
             'value' => ($this->count)(),
             'href' => $this->route === null ? null : route($this->route, $this->parameters, false),
             'icon' => $this->icon,

@@ -1,6 +1,7 @@
+import { currentLocale, msg, t } from '@/lib/i18n';
 import type { SearchableOption } from '@/lib/option-search';
 
-const GENERAL_GROUP = 'General';
+const GENERAL_GROUP = msg('General');
 const ZERO_OFFSET = 'UTC+00:00';
 const DISPLAY_LOCALE = 'en';
 
@@ -38,7 +39,8 @@ export function timezoneOptions(
 ): SearchableOption[] {
     return timezones.map((timezone) => {
         const slash = timezone.indexOf('/');
-        const group = slash === -1 ? GENERAL_GROUP : timezone.slice(0, slash);
+        const group =
+            slash === -1 ? t(GENERAL_GROUP) : timezone.slice(0, slash);
         const city = slash === -1 ? timezone : timezone.slice(slash + 1);
         const offset = timezoneOffset(timezone, now);
 
@@ -76,12 +78,20 @@ export function localeOptions(locales: string[]): SearchableOption[] {
         const tag = code.replaceAll('_', '-');
         const nativeName = languageName(tag, tag);
         const englishName = languageName(tag, DISPLAY_LOCALE);
+        const adminName = languageName(tag, currentLocale()) ?? englishName;
+        const keywords = [
+            ...new Set(
+                [englishName, adminName].filter(
+                    (name): name is string => name !== null,
+                ),
+            ),
+        ];
 
         return {
             value: code,
             label: nativeName ? capitalize(nativeName, tag) : code,
-            description: englishName ? `${englishName} · ${code}` : code,
-            keywords: englishName ? [englishName] : undefined,
+            description: adminName ? `${adminName} · ${code}` : code,
+            keywords: keywords.length > 0 ? keywords : undefined,
         };
     });
 }

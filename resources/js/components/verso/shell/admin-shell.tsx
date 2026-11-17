@@ -11,6 +11,7 @@ import { ViewAsBanner } from '@/components/verso/access/view-as-banner';
 import { OPEN_NAV_EVENT } from '@/hooks/use-flash-toast';
 import { usePageChangeFocus } from '@/hooks/use-page-change-focus';
 import { useReturnFocus } from '@/hooks/use-return-focus';
+import { currentDir, t } from '@/lib/i18n';
 import type { BreadcrumbItem } from '@/types';
 import { CommandMenu, useCommandShortcut } from './command-menu';
 import { SidebarNav } from './sidebar-nav';
@@ -70,9 +71,9 @@ export function AdminShell({ breadcrumbs, children }: Props) {
         <div className="min-h-svh bg-background">
             <a
                 href={`#${ADMIN_CONTENT_ID}`}
-                className="sr-only rounded-md bg-card px-4 py-2 text-sm font-medium text-foreground shadow-xs focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-50 focus:ring-[3px] focus:ring-ring/50"
+                className="sr-only rounded-md bg-card px-4 py-2 text-sm font-medium text-foreground shadow-xs focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:ring-[3px] focus:ring-ring/50"
             >
-                Skip to content
+                {t('Skip to content')}
             </a>
 
             <aside className="fixed inset-y-0 start-0 z-40 hidden w-60 border-e border-sidebar-border bg-sidebar lg:block">
@@ -81,13 +82,15 @@ export function AdminShell({ breadcrumbs, children }: Props) {
 
             <Sheet open={navOpen} onOpenChange={setNavOpen}>
                 <SheetContent
-                    side="left"
+                    side={currentDir() === 'rtl' ? 'right' : 'left'}
                     onCloseAutoFocus={navFocus.restore}
                     className="w-72 max-w-[85vw] gap-0 bg-sidebar p-0"
                 >
-                    <SheetTitle className="sr-only">Navigation</SheetTitle>
+                    <SheetTitle className="sr-only">
+                        {t('Navigation')}
+                    </SheetTitle>
                     <SheetDescription className="sr-only">
-                        Links to every admin page.
+                        {t('Links to every admin page.')}
                     </SheetDescription>
                     <SidebarNav
                         onNavigate={() => setNavOpen(false)}

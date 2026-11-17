@@ -1,3 +1,4 @@
+import { formatNumber, msg, t } from '@/lib/i18n';
 import { SiteDate } from './site-date';
 import { StatusBadge } from './status-badge';
 import type { StatusTone } from './status-badge';
@@ -19,12 +20,12 @@ export type ServerListColumn = {
 };
 
 const SEO_LABELS: Record<string, { label: string; tone: StatusTone }> = {
-    good: { label: 'Good', tone: 'success' },
-    ok: { label: 'Needs work', tone: 'warning' },
-    poor: { label: 'Poor', tone: 'danger' },
-    complete: { label: 'Complete', tone: 'success' },
-    partial: { label: 'Partial', tone: 'warning' },
-    missing: { label: 'Missing', tone: 'neutral' },
+    good: { label: msg('Good'), tone: 'success' },
+    ok: { label: msg('Needs work'), tone: 'warning' },
+    poor: { label: msg('Poor'), tone: 'danger' },
+    complete: { label: msg('Complete'), tone: 'success' },
+    partial: { label: msg('Partial'), tone: 'warning' },
+    missing: { label: msg('Missing'), tone: 'neutral' },
 };
 
 // Shown for an empty value, with words for screen readers.
@@ -32,7 +33,7 @@ function Empty() {
     return (
         <span className="text-muted-foreground">
             <span aria-hidden="true">—</span>
-            <span className="sr-only">None</span>
+            <span className="sr-only">{t('None')}</span>
         </span>
     );
 }
@@ -99,7 +100,7 @@ export function ListCell({
         case 'number':
             return (
                 <span className="tabular-nums">
-                    {Number(value).toLocaleString()}
+                    {formatNumber(Number(value))}
                 </span>
             );
         case 'date':
@@ -107,7 +108,7 @@ export function ListCell({
         case 'seo': {
             const seo = SEO_LABELS[String(value)] ?? SEO_LABELS.missing;
 
-            return <StatusBadge tone={seo.tone}>{seo.label}</StatusBadge>;
+            return <StatusBadge tone={seo.tone}>{t(seo.label)}</StatusBadge>;
         }
         default:
             return <span className="tabular-nums">{String(value)}</span>;

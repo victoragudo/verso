@@ -3,6 +3,7 @@
 namespace App\Verso\Core\Admin;
 
 use App\Models\User;
+use App\Verso\I18n\Translate;
 use App\Verso\Plugins\Filters\AdminNavFilter;
 
 // Keeps the list of admin sidebar items that modules register.
@@ -154,17 +155,17 @@ class AdminNavRegistry
             return [];
         }
 
-        $labels = [$item->label];
+        $labels = [$item->translatedLabel()];
         $seen = [$key => true];
 
         while ($item->parent !== null && isset($this->items[$item->parent]) && ! isset($seen[$item->parent])) {
             $seen[$item->parent] = true;
             $item = $this->items[$item->parent];
-            array_unshift($labels, $item->label);
+            array_unshift($labels, $item->translatedLabel());
         }
 
         if ($item->group !== NavGroup::Dashboard || $item->key !== 'dashboard') {
-            array_unshift($labels, $item->group->label());
+            array_unshift($labels, Translate::text($item->group->label()));
         }
 
         return $labels;

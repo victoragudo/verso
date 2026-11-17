@@ -1,5 +1,6 @@
 import type { Key, ReactNode } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { DEFAULT_CELL_CLASSES } from './list-view';
 import type { ColumnDefault, Density } from './list-view';
@@ -155,7 +156,7 @@ export function DataTable<T, K extends Key>({
                         {selection && (
                             <th className="sticky top-14 z-10 w-10 rounded-ss-lg border-b bg-muted/95 py-2 ps-4 text-start backdrop-blur">
                                 <Checkbox
-                                    aria-label="Select all rows"
+                                    aria-label={t('Select all rows')}
                                     checked={allSelected}
                                     onCheckedChange={(checked) =>
                                         selection.onChange(
@@ -186,7 +187,7 @@ export function DataTable<T, K extends Key>({
                         ))}
                         {rowActions && (
                             <th className="sticky top-14 z-10 w-12 rounded-se-lg border-b bg-muted/95 px-2 py-2 backdrop-blur">
-                                <span className="sr-only">Actions</span>
+                                <span className="sr-only">{t('Actions')}</span>
                             </th>
                         )}
                     </tr>

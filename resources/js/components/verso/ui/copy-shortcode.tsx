@@ -1,5 +1,6 @@
 import { Check, Copy } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 type Props = {
@@ -22,7 +23,7 @@ type CopyState = 'idle' | 'copied' | 'failed';
 export function CopyShortcode({
     value,
     blade = null,
-    label = 'Copy shortcode',
+    label = t('Copy shortcode'),
     messageMs = 2000,
     compact = false,
     className,
@@ -48,14 +49,14 @@ export function CopyShortcode({
     const copy = async () => {
         try {
             await navigator.clipboard.writeText(value);
-            report('copied', 'Copied');
+            report('copied', t('Copied'));
         } catch {
             // The text is selected, so Ctrl+C or Cmd+C copies it.
             fieldRef.current?.focus();
             fieldRef.current?.select();
             report(
                 'failed',
-                'Copy blocked. The text is selected: press Ctrl+C or ⌘C.',
+                t('Copy blocked. The text is selected: press Ctrl+C or ⌘C.'),
             );
         }
     };
@@ -64,7 +65,7 @@ export function CopyShortcode({
         <div className={cn('grid min-w-0 gap-1.5', className)}>
             <div className="flex min-w-0 items-center gap-1.5">
                 <label htmlFor={fieldId} className="sr-only">
-                    Shortcode
+                    {t('Shortcode')}
                 </label>
                 <input
                     id={fieldId}
@@ -110,7 +111,7 @@ export function CopyShortcode({
             {blade && (
                 <details className="text-xs text-muted-foreground">
                     <summary className="cursor-pointer select-none">
-                        Use it in a theme view
+                        {t('Use it in a theme view')}
                     </summary>
                     <code className="mt-1 block rounded-md bg-muted px-2 py-1.5 font-mono break-all text-foreground">
                         {blade}

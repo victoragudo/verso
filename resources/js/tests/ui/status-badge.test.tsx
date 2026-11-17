@@ -83,16 +83,13 @@ describe('StatusBadge', () => {
 
 describe('EntryStatusBadge', () => {
     it.each([
-        ['published', 'bg-success-soft'],
-        ['scheduled', 'bg-info-soft'],
-        ['draft', 'bg-neutral-soft'],
-        ['trash', 'bg-danger-soft'],
-    ] as const)('shows the %s status', (status, soft) => {
+        ['published', 'Published', 'bg-success-soft'],
+        ['scheduled', 'Scheduled', 'bg-info-soft'],
+        ['draft', 'Draft', 'bg-neutral-soft'],
+        ['trash', 'Trash', 'bg-danger-soft'],
+    ] as const)('shows the %s status', (status, label, soft) => {
         render(<EntryStatusBadge status={status} />);
 
-        const badge = screen.getByText(status);
-
-        expect(badge).toHaveClass(soft);
-        expect(badge).toHaveClass('capitalize');
+        expect(screen.getByText(label)).toHaveClass(soft);
     });
 });

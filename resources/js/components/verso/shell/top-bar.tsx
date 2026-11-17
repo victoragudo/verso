@@ -1,8 +1,11 @@
 import { Menu } from 'lucide-react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { VersoIcon } from '@/components/verso/icons';
+import { t } from '@/lib/i18n';
 import type { BreadcrumbItem } from '@/types';
 import { UserMenu } from './user-menu';
+
+const SEARCH_SHORTCUT = '⌘K';
 
 type Props = {
     breadcrumbs: BreadcrumbItem[];
@@ -17,7 +20,7 @@ export function TopBar({ breadcrumbs, onOpenNav, onOpenSearch }: Props) {
             <button
                 type="button"
                 onClick={onOpenNav}
-                aria-label="Open navigation"
+                aria-label={t('Open navigation')}
                 className="flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground lg:hidden"
             >
                 <Menu className="size-5" />
@@ -30,15 +33,15 @@ export function TopBar({ breadcrumbs, onOpenNav, onOpenSearch }: Props) {
             <button
                 type="button"
                 onClick={onOpenSearch}
-                aria-label="Search admin pages"
+                aria-label={t('Search admin pages')}
                 className="flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:h-9 md:w-64 md:justify-start md:gap-2 md:border md:bg-background md:px-3 md:text-sm"
             >
                 <VersoIcon name="search" size={18} className="shrink-0" />
                 <span className="hidden flex-1 text-start md:inline">
-                    Search pages
+                    {t('Search pages')}
                 </span>
                 <kbd className="hidden rounded border bg-card px-1.5 py-0.5 font-sans text-[11px] font-medium md:inline">
-                    ⌘K
+                    {SEARCH_SHORTCUT}
                 </kbd>
             </button>
 
