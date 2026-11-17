@@ -1580,3 +1580,235 @@ a.post-category:hover {
         break-after: avoid;
     }
 }
+
+/* Site Editor: parts edited in the admin and the site blocks inside them. */
+.site-part {
+    --part-ink: var(--ink, var(--text));
+    --part-rule: var(--rule, var(--border));
+    --part-paper: var(--paper, var(--bg));
+    color: var(--part-ink);
+}
+
+.site-part-header > .verso-section,
+.site-part-footer > .verso-section {
+    inline-size: min(100% - 2rem, var(--wide, 72rem));
+    margin-inline: auto;
+}
+
+.site-part-header {
+    border-block-end: 1px solid var(--part-rule);
+}
+
+.site-part-footer {
+    border-block-start: 1px solid var(--part-rule);
+    padding-block: 2.5rem;
+    color: var(--muted);
+}
+
+.verso-section > * {
+    margin-block: 0;
+}
+
+.verso-site-logo {
+    display: inline-flex;
+    align-items: center;
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.verso-site-logo img {
+    display: block;
+    inline-size: auto;
+}
+
+.verso-site-title a {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.verso-site-tagline {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.verso-nav {
+    position: relative;
+}
+
+.verso-nav__list,
+.verso-nav__submenu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.verso-nav__list a {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    color: inherit;
+    text-decoration: none;
+    border-radius: var(--radius, 6px);
+}
+
+.verso-nav__list a:hover,
+.verso-nav__list a[aria-current='page'] {
+    color: var(--accent);
+}
+
+.verso-nav__toggle {
+    font: inherit;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--part-rule);
+    border-radius: var(--radius, 6px);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.verso-nav__list[popover] {
+    inset: auto;
+    margin: 0;
+    padding: 0.5rem;
+    min-inline-size: 14rem;
+    border: 1px solid var(--part-rule);
+    border-radius: var(--radius, 6px);
+    background: var(--part-paper);
+    color: var(--part-ink);
+    position-try-fallbacks: flip-inline;
+}
+
+.verso-nav__submenu {
+    padding-inline-start: 1rem;
+}
+
+@media (min-width: 48rem) {
+    .verso-nav__toggle {
+        display: none;
+    }
+
+    .verso-nav__list,
+    .verso-nav__list[popover] {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        position: static;
+        padding: 0;
+        border: 0;
+        min-inline-size: 0;
+        background: transparent;
+    }
+
+    .verso-nav__list > li {
+        position: relative;
+    }
+
+    .verso-nav__submenu {
+        display: none;
+        position: absolute;
+        inset-block-start: 100%;
+        inset-inline-start: 0;
+        z-index: 10;
+        min-inline-size: 12rem;
+        padding: 0.5rem;
+        border: 1px solid var(--part-rule);
+        border-radius: var(--radius, 6px);
+        background: var(--part-paper);
+    }
+
+    .verso-nav__list > li:is(:hover, :focus-within) > .verso-nav__submenu {
+        display: block;
+    }
+}
+
+.verso-search {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.verso-search input,
+.verso-search button {
+    font: inherit;
+    padding: 0.45rem 0.75rem;
+    border: 1px solid var(--part-rule);
+    border-radius: var(--radius, 6px);
+    background: transparent;
+    color: inherit;
+}
+
+.verso-search button {
+    cursor: pointer;
+}
+
+.verso-social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.verso-social a,
+.verso-link-columns a {
+    color: inherit;
+}
+
+.verso-link-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 2rem;
+}
+
+.verso-link-columns h2 {
+    margin: 0 0 0.75rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--part-ink);
+}
+
+.verso-link-columns ul {
+    display: grid;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.verso-copyright {
+    font-size: 0.875rem;
+    color: var(--muted);
+}
+
+.verso-announcement {
+    padding: 0.55rem 1rem;
+    text-align: center;
+    font-size: 0.9rem;
+    text-wrap: balance;
+}
+
+.verso-announcement p {
+    margin: 0;
+}
+
+.verso-announcement a {
+    color: inherit;
+    font-weight: 600;
+}
+
+.verso-announcement--accent {
+    background: var(--accent);
+    color: var(--part-paper);
+}
+
+.verso-announcement--dark {
+    background: var(--part-ink);
+    color: var(--part-paper);
+}
+
+.verso-announcement--light {
+    background: var(--surface);
+    color: var(--part-ink);
+}

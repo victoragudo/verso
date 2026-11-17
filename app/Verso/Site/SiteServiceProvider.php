@@ -16,11 +16,23 @@ use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Core\Support\SiteTime;
+use App\Verso\Editor\BlockRegistry;
+use App\Verso\Plugins\Blocks\PluginBlockAdapter;
 use App\Verso\Plugins\Slots\AdminSlot;
 use App\Verso\Plugins\Slots\AdminSlotRegistry;
 use App\Verso\Plugins\Slots\SlotItem;
 use App\Verso\Site\Actions\SyncMenuItems;
 use App\Verso\Site\Actions\UpdatePermalinks;
+use App\Verso\Site\Blocks\AnnouncementBarBlock;
+use App\Verso\Site\Blocks\CopyrightBlock;
+use App\Verso\Site\Blocks\LinkColumnsBlock;
+use App\Verso\Site\Blocks\NavigationBlock;
+use App\Verso\Site\Blocks\SearchBlock;
+use App\Verso\Site\Blocks\SiteBlockRegistry;
+use App\Verso\Site\Blocks\SiteLogoBlock;
+use App\Verso\Site\Blocks\SiteTaglineBlock;
+use App\Verso\Site\Blocks\SiteTitleBlock;
+use App\Verso\Site\Blocks\SocialLinksBlock;
 use App\Verso\Site\Events\SiteSettingsUpdated;
 use App\Verso\Site\Listeners\InvalidateSitemap;
 use App\Verso\Site\Listeners\NormalizeEntrySeo;
@@ -82,6 +94,7 @@ class SiteServiceProvider extends ServiceProvider
             prefix: (string) config('verso.menus.cache_prefix'),
             ttl: (int) config('verso.menus.cache_ttl'),
         ));
+        $this->app->singleton(SiteBlockRegistry::class);
         $this->app->scoped(SitePartStore::class, fn (): SitePartStore => new SitePartStore(
             maxRevisions: (int) config('verso.site_parts.max_revisions'),
         ));
@@ -112,8 +125,15 @@ class SiteServiceProvider extends ServiceProvider
         });
     }
 
+    // Blocks for building headers and footers. They are shared with the editor like plugin blocks.
+    public const array SITE_BLOCKS = [
+        SiteLogoBlock::class, SiteTitleBlock::class, SiteTaglineBlock::class, NavigationBlock::class, SearchBlock::class,
+        SocialLinksBlock::class, LinkColumnsBlock::class, CopyrightBlock::class, AnnouncementBarBlock::class,
+    ];
+
     public function boot(): void
     {
+        $this->registerSiteBlocks();
         AdminRoutes::load(base_path('routes/verso/site.php'));
         Route::group([], base_path('routes/verso/site-public.php'));
 
@@ -163,5 +183,17 @@ class SiteServiceProvider extends ServiceProvider
         AdminNav::add(new NavItem(key: 'site.permalinks', label: 'Permalinks and SEO', route: 'admin.site.permalinks.edit', icon: 'seo', order: 93, capability: Capability::ManageSettings, group: NavGroup::Settings));
         AdminNav::add(new NavItem(key: 'site.menus', label: 'Menus', route: 'admin.site.menus.index', icon: 'menus', order: 91, capability: Capability::ManageThemes, group: NavGroup::Site));
         AdminNav::add(new NavItem(key: 'site.redirects', label: 'Redirects', route: 'admin.site.redirects.index', icon: 'redirects', order: 92, capability: Capability::ManageSettings, group: NavGroup::Site));
+    }
+
+    protected function registerSiteBlocks(): void
+    {
+        $siteBlocks = $this->app->make(SiteBlockRegistry::class);
+        $blocks = $this->app->make(BlockRegistry::class);
+
+        foreach (self::SITE_BLOCKS as $class) {
+            $block = $this->app->make($class);
+            $siteBlocks->register($block);
+            $blocks->register(new PluginBlockAdapter($block));
+        }
     }
 }
