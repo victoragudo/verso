@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Media\Models\Media;
+use App\Verso\Shortcodes\ShortcodeRegistry;
+use App\Verso\Shortcodes\Usage\UsageIndex;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,6 +15,7 @@ use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 use Verso\Plugins\Shop\Actions\SaveProduct;
+use Verso\Plugins\Shop\Blocks\ProductBlock;
 use Verso\Plugins\Shop\Http\Requests\ProductRequest;
 use Verso\Plugins\Shop\Models\Product;
 use Verso\Plugins\Shop\Models\ProductVariant;
@@ -91,6 +94,11 @@ class ProductController extends Controller
                 'status' => $entry->status->value,
                 'contentUrl' => route('admin.entries.edit', ['contentType' => Product::TYPE, 'entry' => $entry]),
                 'viewUrl' => $entry->isPublished() ? $entry->url() : null,
+            ],
+            'embed' => [
+                'shortcode' => app(ShortcodeRegistry::class)->snippet(ProductBlock::NAME, ['product' => $entry->slug]),
+                'blade' => app(ShortcodeRegistry::class)->bladeSnippet(ProductBlock::NAME, ['product' => $entry->slug]),
+                'usedIn' => app(UsageIndex::class)->usedIn(ProductBlock::NAME, [(string) $entry->slug, (string) $entry->id], (int) config('verso.shortcodes.used_in_limit')),
             ],
             'product' => [
                 'price' => $this->money->toDecimal($product->price, $currency),

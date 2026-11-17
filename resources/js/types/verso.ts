@@ -164,6 +164,10 @@ export type PluginBlockDefinition = {
     description: string;
     fields: PluginBlockField[];
     children: boolean;
+    // True when the block can also be written as a shortcode in text.
+    shortcode?: boolean;
+    // Shortcode attr names that mean a block attr, like { slug: 'form' }.
+    aliases?: Record<string, string>;
 };
 
 // A box added by a plugin to the entry editor side panel.

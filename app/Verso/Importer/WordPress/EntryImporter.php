@@ -8,6 +8,7 @@ use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Content\Enums\EntryStatus;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Importer\Content\ContentConverter;
+use App\Verso\Importer\Content\ShortcodeMapper;
 use App\Verso\Importer\Support\ImportReport;
 use App\Verso\Importer\Support\SeoMetaMapper;
 use App\Verso\Importer\Support\WordPressDates;
@@ -108,6 +109,24 @@ class EntryImporter
     }
 
     /**
+     * Converted blocks. Unknown shortcodes stay as text and are listed in the import summary.
+     *
+     * @return list<array<string, mixed>>
+     */
+    protected function blocks(WxrItem $item, ImportState $state): array
+    {
+        $blocks = $this->converter->convert($item->content, 'wordpress:'.$item->id, $state->media);
+        $unknown = app(ShortcodeMapper::class)->unknown($blocks);
+
+        if ($unknown !== []) {
+            $list = implode(', ', array_map(fn (string $name): string => '['.$name.']', $unknown));
+            $state->report->warn("\"{$item->title}\" uses unknown shortcodes {$list}. They were kept as text.");
+        }
+
+        return $blocks;
+    }
+
+    /**
      * @return array{title: string, slug: string|null, status: EntryStatus, published_at: CarbonImmutable|null, blocks: list<array<string, mixed>>, excerpt: string|null, menu_order: int, meta: array<string, mixed>, terms: array<string, list<int>>, parent_id?: int}
      */
     protected function data(WxrItem $item, string $type, ImportState $state, ?Entry $existing): array
@@ -118,7 +137,7 @@ class EntryImporter
             'slug' => $item->slug !== '' ? $item->slug : null,
             'status' => $this->status($item),
             'published_at' => $this->dates->parse($item->dateGmt, $item->status === 'draft' ? '' : $item->date),
-            'blocks' => $this->converter->convert($item->content, 'wordpress:'.$item->id, $state->media),
+            'blocks' => $this->blocks($item, $state),
             'excerpt' => $this->excerpt($item),
             'menu_order' => $item->menuOrder,
             'meta' => $this->meta($item, $state, $existing),

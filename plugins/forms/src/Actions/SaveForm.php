@@ -2,8 +2,9 @@
 
 namespace Verso\Plugins\Forms\Actions;
 
-use App\Verso\Theme\Cache\PageCache;
+use App\Verso\Shortcodes\Usage\EmbedInvalidator;
 use Verso\Plugins\Forms\Fields\FormField;
+use Verso\Plugins\Forms\FormsServiceProvider;
 use Verso\Plugins\Forms\Models\Form;
 
 // Creates or updates a form from the builder data.
@@ -28,6 +29,8 @@ class SaveForm
         ))));
         $settings['confirmation_enabled'] = (bool) ($settings['confirmation_enabled'] ?? false);
 
+        $oldSlug = (string) $form->getOriginal('slug');
+
         $form->fill([
             'title' => (string) $data['title'],
             'slug' => (string) $data['slug'],
@@ -35,8 +38,8 @@ class SaveForm
             'settings' => [...Form::DEFAULT_SETTINGS, ...array_map(fn ($value) => $value ?? '', $settings)],
         ])->save();
 
-        // Pages that show this form must show the new version.
-        app(PageCache::class)->flush();
+        // Pages that embed this form (by its old or new slug) must show the new version.
+        app(EmbedInvalidator::class)->changed(FormsServiceProvider::BLOCK, $oldSlug, $form->slug);
 
         return $form;
     }

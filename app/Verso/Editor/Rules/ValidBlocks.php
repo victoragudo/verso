@@ -3,6 +3,7 @@
 namespace App\Verso\Editor\Rules;
 
 use App\Verso\Editor\BlockRegistry;
+use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Contracts\Block;
 use Closure;
 use Illuminate\Contracts\Auth\Access\Authorizable;
@@ -120,7 +121,26 @@ class ValidBlocks implements ValidationRule
             return "you are not allowed to add \"{$type->name()}\" blocks.";
         }
 
-        return $this->shapeError($block, $type);
+        return $this->shapeError($block, $type) ?? $this->inlineError($block);
+    }
+
+    // Shortcodes in the text need the same capability as their block.
+    /** @param array<mixed> $block */
+    protected function inlineError(array $block): ?string
+    {
+        if (! is_string($block['content'] ?? null) || $this->isUnchanged($block)) {
+            return null;
+        }
+
+        foreach (app(BlockRenderer::class)->inlineNames($block['content']) as $name) {
+            $type = app(BlockRegistry::class)->find($name);
+
+            if ($type !== null && ! $this->mayUse($type)) {
+                return "you are not allowed to add \"{$name}\" shortcodes.";
+            }
+        }
+
+        return null;
     }
 
     // Checks the content, children and attrs fields of a block.

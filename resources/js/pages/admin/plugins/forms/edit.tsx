@@ -23,10 +23,13 @@ import type {
     FormSettings,
 } from '@/components/verso/forms/types';
 import {
+    CopyShortcode,
     EmptyState,
     PageHeader,
     SearchableSelect,
     SectionCard,
+    StatusBadge,
+    statusTone,
 } from '@/components/verso/ui';
 
 type Props = {
@@ -41,12 +44,24 @@ type Props = {
     fieldTypes: { value: string; label: string }[];
     limits: BuilderLimits;
     embed: string | null;
+    shortcode: string | null;
+    bladeSnippet: string | null;
+    usedIn: UsedInEntry[];
     urls: {
         index: string;
         save: string;
         destroy: string | null;
         submissions: string | null;
     };
+};
+
+type UsedInEntry = {
+    id: number;
+    title: string;
+    type: string;
+    status: string;
+    edit_url: string;
+    url: string;
 };
 
 type BuilderData = {
@@ -63,6 +78,9 @@ export default function FormBuilder({
     fieldTypes,
     limits,
     embed,
+    shortcode,
+    bladeSnippet,
+    usedIn,
     urls,
 }: Props) {
     const idPrefix = useId();
@@ -499,15 +517,54 @@ export default function FormBuilder({
                         </div>
                     </SectionCard>
 
-                    {embed && (
+                    {shortcode && (
                         <SectionCard title="Show the form">
                             <p className="mb-2 text-sm text-muted-foreground">
-                                Add the Form block to any page, or put this in a
-                                theme view:
+                                Paste this shortcode in any text, or add the
+                                Form block.
                             </p>
-                            <code className="block rounded-md bg-muted px-3 py-2 font-mono text-xs break-all">
-                                {embed}
-                            </code>
+                            <CopyShortcode
+                                value={shortcode}
+                                blade={bladeSnippet}
+                                label="Copy the shortcode of this form"
+                            />
+                            {embed && (
+                                <p className="mt-2 text-xs text-muted-foreground">
+                                    Forms plugin component:{' '}
+                                    <code className="font-mono break-all">
+                                        {embed}
+                                    </code>
+                                </p>
+                            )}
+                            <h3 className="mt-3 mb-1 text-sm font-medium">
+                                Used in
+                            </h3>
+                            {usedIn.length === 0 ? (
+                                <p className="text-sm text-muted-foreground">
+                                    No entry shows this form yet.
+                                </p>
+                            ) : (
+                                <ul className="grid gap-1 text-sm">
+                                    {usedIn.map((entry) => (
+                                        <li
+                                            key={entry.id}
+                                            className="flex min-w-0 items-center gap-2"
+                                        >
+                                            <Link
+                                                href={entry.edit_url}
+                                                className="truncate hover:underline"
+                                            >
+                                                {entry.title}
+                                            </Link>
+                                            <StatusBadge
+                                                tone={statusTone(entry.status)}
+                                            >
+                                                {entry.status}
+                                            </StatusBadge>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
                         </SectionCard>
                     )}
 

@@ -5,6 +5,8 @@ namespace App\Verso\Importer\Content;
 // Turns classic editor content (no block comments) into Verso blocks. Blank lines split blocks.
 class ClassicConverter
 {
+    public function __construct(protected ShortcodeMapper $shortcodes) {}
+
     // Tags that make a chunk too complex for a paragraph, so it is kept as HTML.
     protected const BLOCK_TAGS = 'div|table|figure|iframe|script|form|section|article|aside|video|audio|object|dl|h[1-6]|ul|ol|blockquote|pre|hr|p';
 
@@ -40,6 +42,7 @@ class ClassicConverter
             ?? $this->caption($chunk, $builder)
             ?? $this->gallery($chunk, $builder)
             ?? $this->embed($chunk, $builder)
+            ?? $this->shortcodes->map($chunk, $builder)
             ?? $this->image($chunk, $builder)
             ?? $this->paragraph($chunk, $builder);
     }

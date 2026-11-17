@@ -2,6 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
+    CopyShortcode,
     DataTable,
     EmptyState,
     PageHeader,
@@ -14,6 +15,7 @@ type FormRow = {
     id: number;
     title: string;
     slug: string;
+    shortcode: string;
     fields_count: number;
     submissions_count: number;
     new_count: number;
@@ -53,6 +55,19 @@ export default function FormsIndex({ forms, urls }: Props) {
                         {row.slug}
                     </div>
                 </div>
+            ),
+        },
+        {
+            key: 'shortcode',
+            header: 'Shortcode',
+            hideOnMobile: true,
+            className: 'w-64',
+            cell: (row) => (
+                <CopyShortcode
+                    value={row.shortcode}
+                    label={`Copy the shortcode of ${row.title}`}
+                    compact
+                />
             ),
         },
         {

@@ -4,13 +4,14 @@ namespace Verso\Plugins\Shop\Blocks;
 
 use App\Verso\Content\Models\Entry;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\EmbeddableBlock;
 use App\Verso\Plugins\Contracts\HasBlockFields;
 use App\Verso\Plugins\Contracts\PluginBlock;
 use App\Verso\Plugins\Enums\BlockFieldType;
 use Verso\Plugins\Shop\Support\Storefront;
 
 // Shows one product with its price and an "Add to cart" button inside any entry.
-class ProductBlock implements HasBlockFields, PluginBlock
+class ProductBlock implements EmbeddableBlock, HasBlockFields, PluginBlock
 {
     public const NAME = 'shop-product';
 
@@ -29,6 +30,26 @@ class ProductBlock implements HasBlockFields, PluginBlock
     public function description(): string
     {
         return 'One product from the shop with its price and a buy button.';
+    }
+
+    public function shortcode(): bool
+    {
+        return true;
+    }
+
+    public function keyAttribute(): ?string
+    {
+        return 'product';
+    }
+
+    public function attributeAliases(): array
+    {
+        return ['slug' => 'product', 'id' => 'product'];
+    }
+
+    public function capability(): ?string
+    {
+        return null;
     }
 
     public function fields(): array

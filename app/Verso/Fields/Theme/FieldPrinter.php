@@ -10,6 +10,9 @@ use App\Verso\Fields\Definitions\Field;
 use App\Verso\Fields\Enums\FieldType;
 use App\Verso\Fields\Values\FieldFormatter;
 use App\Verso\Media\Models\Media;
+use App\Verso\Shortcodes\Enums\ShortcodePlace;
+use App\Verso\Shortcodes\ShortcodeContext;
+use App\Verso\Shortcodes\ShortcodeExpander;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Collection;
@@ -48,7 +51,20 @@ class FieldPrinter
 
         $leaf = $this->leaf($field, $name);
 
-        return $leaf === null ? '' : $this->html($leaf, $this->values->get($entry, $name));
+        if ($leaf === null) {
+            return '';
+        }
+
+        $value = $this->values->get($entry, $name);
+
+        // Text and textarea fields may hold shortcodes, when the custom_field place is turned on.
+        if (is_string($value) && in_array($leaf->type, [FieldType::Text, FieldType::Textarea], true)) {
+            $html = app(ShortcodeExpander::class)->expandText($value, ShortcodeContext::for(ShortcodePlace::CustomField, $entry));
+
+            return $leaf->type === FieldType::Textarea ? nl2br($html) : $html;
+        }
+
+        return $this->html($leaf, $value);
     }
 
     // The nested field a dotted name points to.

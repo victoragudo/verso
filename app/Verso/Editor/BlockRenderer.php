@@ -2,6 +2,7 @@
 
 namespace App\Verso\Editor;
 
+use App\Verso\Editor\Contracts\InlineExpander;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Editor\Support\HtmlSanitizer;
 use App\Verso\Editor\Support\UrlSanitizer;
@@ -9,6 +10,8 @@ use App\Verso\Editor\Support\UrlSanitizer;
 // Turns entry blocks into safe HTML using the renderers in the block registry.
 class BlockRenderer
 {
+    protected ?InlineExpander $expander = null;
+
     public function __construct(
         protected BlockRegistry $registry,
         protected HtmlSanitizer $sanitizer,
@@ -59,6 +62,30 @@ class BlockRenderer
     public function sanitizeInline(string $html): string
     {
         return $this->sanitizer->inline($html);
+    }
+
+    // Shortcodes (or other inline tokens) are expanded by this, when set.
+    public function setInlineExpander(?InlineExpander $expander): void
+    {
+        $this->expander = $expander;
+    }
+
+    /**
+     * Text parts and block parts of sanitized inline HTML. Without an expander it is one text part.
+     *
+     * @return list<array{html: string, block: bool}>
+     */
+    public function inlineSegments(string $html): array
+    {
+        return $this->expander?->segments($html) ?? [['html' => $html, 'block' => false]];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function inlineNames(string $html): array
+    {
+        return $this->expander?->names($html) ?? [];
     }
 
     public function sanitizer(): HtmlSanitizer

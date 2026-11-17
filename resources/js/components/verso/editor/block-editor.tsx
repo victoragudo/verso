@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import type { Block, BlockPattern, PluginBlockDefinition } from '@/types';
+import { ShortcodeDefinitionsContext } from './shortcode-chip';
 import {
     BLOCK_TYPES,
     type BlockTypeDefinition,
@@ -132,10 +133,13 @@ function slashQuery(block: Block): string | null {
     return /^\/\S*$/.test(text) ? text.slice(1) : null;
 }
 
+// One shared empty list, so the text editors keep the same shortcode extensions.
+const NO_PLUGIN_BLOCKS: PluginBlockDefinition[] = [];
+
 export function BlockEditor({
     value,
     onChange,
-    pluginBlocks = [],
+    pluginBlocks = NO_PLUGIN_BLOCKS,
     patterns = [],
     onActiveEditorChange,
 }: BlockEditorProps) {
@@ -178,42 +182,47 @@ export function BlockEditor({
 
     return (
         <ActiveEditorContext.Provider value={reportEditor}>
-            <div
-                className="min-w-0 rounded-lg border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-950"
-                data-test="block-editor"
-            >
+            <ShortcodeDefinitionsContext.Provider value={pluginBlocks}>
                 <div
-                    ref={toolbarRef}
-                    role="toolbar"
-                    aria-label="Editor"
-                    {...({ focusgroup: 'toolbar wrap' } as object)}
-                    className="sticky top-0 z-20 flex [scrollbar-width:none] items-center gap-1 overflow-x-auto rounded-t-lg border-b border-zinc-200 bg-white/95 px-2 py-1.5 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95"
+                    className="min-w-0 rounded-lg border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-950"
+                    data-test="block-editor"
                 >
-                    <MarkToolbar editor={activeEditor} />
-                    <ToolbarSeparator />
-                    <InsertToolbar types={types} onInsert={insertFromToolbar} />
-                    {patterns.length > 0 && (
-                        <>
-                            <ToolbarSeparator className="ml-auto" />
-                            <div className="shrink-0">
-                                <PatternPicker
-                                    patterns={patterns}
-                                    onInsert={insertPattern}
-                                />
-                            </div>
-                        </>
-                    )}
+                    <div
+                        ref={toolbarRef}
+                        role="toolbar"
+                        aria-label="Editor"
+                        {...({ focusgroup: 'toolbar wrap' } as object)}
+                        className="sticky top-0 z-20 flex [scrollbar-width:none] items-center gap-1 overflow-x-auto rounded-t-lg border-b border-zinc-200 bg-white/95 px-2 py-1.5 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95"
+                    >
+                        <MarkToolbar editor={activeEditor} />
+                        <ToolbarSeparator />
+                        <InsertToolbar
+                            types={types}
+                            onInsert={insertFromToolbar}
+                        />
+                        {patterns.length > 0 && (
+                            <>
+                                <ToolbarSeparator className="ml-auto" />
+                                <div className="shrink-0">
+                                    <PatternPicker
+                                        patterns={patterns}
+                                        onInsert={insertPattern}
+                                    />
+                                </div>
+                            </>
+                        )}
+                    </div>
+                    <div className="px-2 py-4 sm:px-4">
+                        <BlockList
+                            value={value}
+                            onChange={onChange}
+                            types={types}
+                            onBlockFocus={setCursorBlockId}
+                            focusRequestId={focusRequestId}
+                        />
+                    </div>
                 </div>
-                <div className="px-2 py-4 sm:px-4">
-                    <BlockList
-                        value={value}
-                        onChange={onChange}
-                        types={types}
-                        onBlockFocus={setCursorBlockId}
-                        focusRequestId={focusRequestId}
-                    />
-                </div>
-            </div>
+            </ShortcodeDefinitionsContext.Provider>
         </ActiveEditorContext.Provider>
     );
 }
