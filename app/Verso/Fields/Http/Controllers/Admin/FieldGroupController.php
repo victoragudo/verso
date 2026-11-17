@@ -33,7 +33,7 @@ class FieldGroupController extends Controller
 
     public function index(): Response
     {
-        Gate::authorize(Capability::ManageSettings->value);
+        Gate::authorize(Capability::ManageFields->value);
 
         $ids = FieldGroupRecord::query()->pluck('id', 'key')->map(fn (mixed $id): int => (int) $id)->all();
 
@@ -49,7 +49,7 @@ class FieldGroupController extends Controller
 
     public function create(): Response
     {
-        Gate::authorize(Capability::ManageSettings->value);
+        Gate::authorize(Capability::ManageFields->value);
 
         return Inertia::render('admin/fields/edit', [
             ...$this->presenter->builderOptions(),
@@ -68,7 +68,7 @@ class FieldGroupController extends Controller
 
     public function edit(FieldGroupRecord $fieldGroup): Response
     {
-        Gate::authorize(Capability::ManageSettings->value);
+        Gate::authorize(Capability::ManageFields->value);
 
         try {
             $definition = $fieldGroup->toDefinition();
@@ -95,7 +95,7 @@ class FieldGroupController extends Controller
 
     public function destroy(DeleteFieldGroup $delete, FieldGroupRecord $fieldGroup): RedirectResponse
     {
-        Gate::authorize(Capability::ManageSettings->value);
+        Gate::authorize(Capability::ManageFields->value);
 
         $delete->handle($fieldGroup);
 
@@ -107,7 +107,7 @@ class FieldGroupController extends Controller
     // Copies a group from code or a JSON file into the database, so it can be edited.
     public function copy(SaveFieldGroup $save, string $key): RedirectResponse
     {
-        Gate::authorize(Capability::ManageSettings->value);
+        Gate::authorize(Capability::ManageFields->value);
 
         $group = $this->registry->find($key);
         abort_if($group === null, 404);
@@ -123,7 +123,7 @@ class FieldGroupController extends Controller
     // Downloads one group (?key=) or every group as JSON.
     public function export(Request $request, FieldGroupJson $json): HttpResponse
     {
-        Gate::authorize(Capability::ManageSettings->value);
+        Gate::authorize(Capability::ManageFields->value);
 
         $key = $request->query('key');
         $found = is_string($key) && $key !== '' ? $this->registry->find($key) : null;
@@ -143,7 +143,7 @@ class FieldGroupController extends Controller
 
     public function import(Request $request, ImportFieldGroups $import): RedirectResponse
     {
-        Gate::authorize(Capability::ManageSettings->value);
+        Gate::authorize(Capability::ManageFields->value);
 
         $request->validate([
             'file' => ['required', 'file', 'max:'.(int) config('verso.fields.import_max_kb')],

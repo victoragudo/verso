@@ -142,7 +142,7 @@ Name public routes `theme.*` so a missing page shows the theme 404 view.
 | `AdminNavFilter` | `fn (array $items, ?User $user): array` | Sidebar items (`NavItem`, flat, children have `parent`) one user sees, before parents and children are linked |
 | `AdminEntryRowFilter` | `fn (array $row, Entry $entry, User $user): array` | Data of one row of the admin entries table |
 | `AdminEntryColumnsFilter` | `fn (array $columns, ContentType $type): array` | Optional columns (`ListColumn`) of the admin entries table of one content type |
-| `EntryCapabilityFilter` | `fn (bool $allowed, User $user, EntryAbility $ability, ?Entry $entry): bool` | Every entry permission check (`viewAny`, `create`, `update`, `publish`, `delete`, `restore`) |
+| `EntryCapabilityFilter` | `fn (bool $allowed, User $user, EntryAbility $ability, ?Entry $entry): bool` | Every entry permission check (`viewAny`, `create`, `update`, `publish`, `delete`, `restore`), after the per content type capabilities |
 | `UploadRulesFilter` | `fn (array $rules, UploadedFile $file, ?User $uploader): array` | Validation rules of the `file` field of a media upload |
 | `ApiEntryFilter` | `fn (array $data, Entry $entry): array` | JSON of an entry in the public API |
 
@@ -302,6 +302,82 @@ new SlotItem(
 );
 ```
 
+## Capabilities and roles
+
+Every permission in Verso is a capability: a short key like `upload_files` or `forms.messages`. All of them live in one registry, `App\Verso\Access\Capabilities\CapabilityRegistry`, which the Roles page, the gate and the client `can` map read.
+
+### Where capabilities come from
+
+| Source | Example keys | How |
+|---|---|---|
+| Core | `edit_own_entries`, `manage_menus`, `promote_users`, `manage_permalinks` | `Capability` enum and `Access\Capabilities\CoreCapabilities` (label, help text, group, risk) |
+| Content types | `entries.post.publish`, `entries.product.delete_others` | Made for every registered type: `create`, `edit_own`, `edit_others`, `publish`, `delete_own`, `delete_others`, `read_private` |
+| Plugins | `forms.messages`, `newsletter.manage` | `capabilities` in `verso.json`, registered when the plugin is on |
+| Themes | `ashgrove.edit_banner` | `capabilities` in `theme.json`, registered while the theme is active |
+
+Each capability has a `label`, a `description`, a `group` (Content, Design, Tools, Administration, Settings, or the plugin name), an optional `section` (a sub heading like "Users" or "Pages"), a `risk` (`low`, `medium`, `high`, `critical`) and `implies` (keys it also gives). Old umbrella capabilities stay and imply the new fine grained ones, so nothing breaks: `manage_users` gives `list_users`, `create_users`, `edit_users`, `promote_users` and `delete_users`; `manage_settings` gives the settings areas; `manage_plugins` gives `install_plugins` and `activate_plugins`; `manage_themes` gives `edit_site` and `manage_menus`.
+
+For entries, the capability for every content type (`edit_any_entry`) or the one for a single type (`entries.page.edit_others`) is enough. `EntryPolicy` checks both, then runs `EntryCapabilityFilter`.
+
+### Declare capabilities and roles in a plugin
+
+```json
+"capabilities": [
+    {
+        "key": "harbor-bookings.manage",
+        "label": "Manage bookings",
+        "description": "Accept, move and cancel table bookings.",
+        "risk": "medium",
+        "section": "Bookings",
+        "roles": ["editor"],
+        "implies": ["harbor-bookings.view"]
+    },
+    { "key": "harbor-bookings.view", "label": "See bookings", "risk": "low" }
+],
+"roles": [
+    {
+        "slug": "front_desk",
+        "name": "Front desk",
+        "description": "Takes bookings at the door.",
+        "capabilities": ["harbor-bookings.manage", "upload_files"]
+    }
+]
+```
+
+Rules:
+
+- A plugin capability key must start with the plugin slug and a dot (`harbor-bookings.`). Core keys and the `entries.*` pattern cannot be declared. Limits: 50 capabilities and 10 roles per manifest.
+- `group` defaults to the plugin name. `risk` defaults to `medium`.
+- `roles` lists built-in roles (`admin`, `editor`, `author`, `contributor`, `subscriber`, `shop_manager`) that get the capability by default. Administrators always have every capability.
+- Plugin roles are like built-in roles: admins can change, clone and reset them, but not delete them. Their slug cannot be a built-in role slug.
+- An `admin.items.*.capability` may name a core capability, one of your own, or one another plugin declared.
+- `permissions` stays what it was: the core capabilities your code uses (checked by the plugin verification).
+- A theme declares the same two parts in `theme.json`. Its keys should start with the theme slug.
+
+Check them in your code like any capability:
+
+```php
+Route::middleware('can:harbor-bookings.manage')->group(...);
+$user->hasCapability('harbor-bookings.view');
+new SlotItem(slot: AdminSlot::DashboardWidgets, key: 'bookings-today', component: 'bookings.today', capability: 'harbor-bookings.view');
+```
+
+`NavItem`, `DashboardStat`, `DashboardPanel`, `DashboardNotice` and `SlotItem` take a `Capability`, a capability key, any gate ability (with `abilityArguments` on `NavItem`), or a closure `fn (User $user): bool`.
+
+In React, read the shared `can` map with `useCan()`: `const can = useCan(); can('harbor-bookings.manage')`. It only hides buttons; the server checks again.
+
+### Every admin route names a capability
+
+Admin routes must have a `can:` middleware (a capability, a gate ability like `AccessAbilities::INSTALL_EXTENSIONS`, or a policy ability like `can:viewAny,App\Verso\Content\Models\Entry,contentType`). `tests/Feature/Access/AdminRouteCapabilitiesTest.php` loops over every admin route, also the bundled plugin routes, and fails for a route without one. Only the dashboard, list view choices and leaving a role preview are on the allow list.
+
+### Roles, users and safety
+
+- Roles: built-in (`Role` enum), plugin roles and custom roles. `App\Verso\Access\Roles\Roles` merges the roles from code with the changes admins saved (`roles` table: a built-in role keeps only its added and removed capabilities, so new plugin defaults still arrive).
+- A user has a main role (`users.role`), extra roles (`role_user`) and single grants or denies (`user_capabilities`). `UserPermissions` joins the roles, adds grants, removes denies (and what they imply). Administrators always have everything; denies do not apply to them.
+- Nobody can give a capability or role they do not have (`EscalationGuard`). People may lower their own access but never raise it; taking away your own deny counts as raising it. The last administrator can never lose the role (`AdminGuard`, also for extra roles).
+- Changes are written to the audit log (`system_config_changes`, actions `role.*` and `user.*`) and shown on the role and user access pages.
+- Events: `Access\Events\RoleCreated` and `RoleDeleted`. The editor tools copy the tools of the source role to a cloned role.
+
 ## Shortcodes and embeds
 
 A plugin block with fields (`HasBlockFields`) is also a shortcode with the same name, like `[form slug="contact"]`, and a Blade embed, like `<x-verso-embed name="form" :attrs="['slug' => 'contact']" />`. Both use the block fields for validation and the block `render()` for the HTML. Implement `EmbeddableBlock` to turn the shortcode off, give attr aliases (`['slug' => 'form']`), the key attr for the usage index, and a capability.
@@ -454,4 +530,5 @@ Default roles of each tool come from `config/verso.php` (`builder.features`, env
 ## Testing
 
 - PHP: `Filters::add(...)` in a test, then call the page or the filter class. `Tests\Support\SharedSlots::item($response, AdminSlot::DashboardWidgets, 'key')` reads a shared slot item.
+- Permissions: `tests/Feature/Access/Helpers.php` has `userWith([...capabilities])`, `customRole()`, `giveExtraRoles()` and `overrideCapabilities()`.
 - JavaScript: `registerSlotComponent()` and `setPageProps({ versoSlots: { ... } })`, then render `<Slot name="..." context={...} />`. Call `clearSlotRegistry()` after each test.

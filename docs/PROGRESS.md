@@ -382,3 +382,36 @@ Still open:
 - The column block `width` (whole percent, no editor control) and image width and height (pixel sizes of the file) were left as numbers.
 - Custom values are checked for safety and units, not for type mixing (`calc(1px + 1deg)` in a length with angle units off is refused, but `calc(1px * 1px)` is not).
 - In inspector panels narrower than about 19rem the Styles panel shows one size per row.
+
+## Roles and permissions (feat/roles)
+
+Status: done, except the items under Still open.
+
+Done:
+
+- Capability registry (`App\Verso\Access`): every capability with label, help text, group (Content, Design, Tools, Administration, Settings, plugin name), section and risk. Sources: core enum, seven capabilities per content type (`entries.<type>.create|edit_own|edit_others|publish|delete_own|delete_others|read_private`), plugins (`capabilities` in `verso.json`) and the active theme (`theme.json`). New core capabilities: `read_private_entries`, `edit_others_media`, `edit_site`, `manage_menus`, `list_users`, `create_users`, `edit_users`, `promote_users`, `delete_users`, `manage_roles`, `install_plugins`, `activate_plugins`, `manage_general_settings`, `manage_permalinks`, `manage_editor_settings`, `manage_fields`. Old names still work; umbrellas imply the new ones. Plugins: `forms.manage`, `forms.messages`, `newsletter.manage`, `memberships.manage`, `analytics.view`.
+- Roles: built-in roles (Administrator locked, Editor, Author, Contributor, Subscriber, Shop manager when the Shop is on) and plugin roles can be changed, cloned and reset but not deleted; custom roles can be created, changed, cloned and deleted. Built-in roles store only their changes, so new plugin defaults still arrive.
+- Users have a main role, extra roles and single grants or denies. Administrators keep everything. Nobody gives what they do not have, nobody raises their own access (taking away your own deny counts), the last administrator (main or extra role) stays.
+- Admin: Administration > Users > Roles with the matrix (grouped, searchable, group filter, "only differences", tri-state "select group", sticky header row and first column, unsaved changes bar), a page per role (members, defaults diff, change log, clone, reset, delete, view as), compare view, and a user access page (main role, extra roles, grant or deny per capability with a live preview). The users list shows every role and follows `can`.
+- Enforcement: every admin route has a `can:` middleware (allow list: dashboard, list views, leaving a preview), checked by a test over all routes, also the bundled plugin routes. Policies use the fine capabilities (entries per type, media, users). Nav items, Cmd+K (built from the nav), dashboard stats, panels, notices and slot widgets are filtered by capability, gate ability or closure. Inertia shares `can` and `viewAs`. Entry lists hide unpublished entries of others without `read_private`. Editor tools, field rules and the analytics role filter look at every role of a user; a cloned role gets the editor tools of its source.
+- Audit log: role and access changes (who, when, what) go to the existing `system_config_changes` table and show on the role and user access pages; the System settings log hides them.
+- View as role: administrators preview the admin as a role, read only, with a banner and an exit button.
+- Docs: EXTENDING.md "Capabilities and roles", ARCHITECTURE.md "Roles and capabilities", CONFIGURATION.md (`verso.access.*`, forms and analytics defaults).
+- Tests: 131 Pest tests in `tests/Feature/Access` (registry, roles, permissions, escalation, every route, dashboard and nav per capability, content types, plugin and theme manifests, view as, migration), 54 Vitest tests for the roles UI. Checked with Playwright as admin and editor at 3440, 1440 and 390.
+
+Migration: `2026_11_21_100000_create_roles_tables` (`roles`, `role_user`, `user_capabilities`).
+
+Upgrade checklist:
+
+1. Run `php artisan migrate`. Nothing is copied: `users.role` stays the main role, the new tables start empty, so every user keeps the access they had.
+2. Editors keep forms, newsletter and media of others through the new plugin defaults. Memberships and Analytics stay admin only (`memberships.manage`, `analytics.view`).
+3. Sites that set `FORMS_CAPABILITY` or `ANALYTICS_CAPABILITY` keep their value. `FORMS_MESSAGES_CAPABILITY` (default `forms.messages`) is new.
+4. Custom code that checked `Capability::ManageUsers` or `ManageSettings` directly still works for admins; prefer the fine capabilities (`list_users`, `manage_general_settings` ...).
+5. Code that reads `$user->role` still gets the main role. Use `$user->roleSlugs()`, `hasRole()` or `User::withRole()` to include extra roles.
+
+Still open:
+
+- Strings are plain English, waiting for the i18n pass.
+- The audit lines of a user show old and new roles and overrides as data; a friendlier "what changed" text could be added.
+- Role page members link to their access page even when the viewer may not manage them (the server answers 403).
+- The public REST API is read only and shows published content only, so it needs no capability; there is no authenticated API yet.

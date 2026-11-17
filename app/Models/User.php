@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Verso\Access\Capabilities\CapabilityRegistry;
+use App\Verso\Access\Permissions\UserPermissions;
+use App\Verso\Access\Support\ViewAs;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Enums\Role;
 use App\Verso\Media\Models\Media;
@@ -10,11 +13,13 @@ use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
@@ -126,10 +131,86 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return route('theme.author', $this->slug ?? $this->uniqueSlug());
     }
 
-    // True when the role of the user gives this capability.
-    public function hasCapability(Capability $capability): bool
+    /** @var list<string>|null */
+    protected ?array $extraRoleCache = null;
+
+    /** @var array<string, bool>|null */
+    protected ?array $overrideCache = null;
+
+    // True when the roles and single grants of the user give this capability.
+    public function hasCapability(Capability|string $capability): bool
     {
-        return $this->role->has($capability);
+        return app(UserPermissions::class)->allows($this, $capability instanceof Capability ? $capability->value : $capability);
+    }
+
+    /**
+     * The main role first, then the extra roles.
+     *
+     * @return list<string>
+     */
+    public function roleSlugs(): array
+    {
+        // While an administrator previews a role, the admin answers as that role only.
+        $previewed = $this->exists ? app(ViewAs::class)->roleFor((int) $this->getKey()) : null;
+
+        return $previewed !== null ? [$previewed] : array_values(array_unique([$this->role->value, ...$this->extraRoles()]));
+    }
+
+    public function hasRole(Role|string $role): bool
+    {
+        return in_array($role instanceof Role ? $role->value : $role, $this->roleSlugs(), true);
+    }
+
+    /**
+     * Roles the user has on top of the main role.
+     *
+     * @return list<string>
+     */
+    public function extraRoles(): array
+    {
+        if (! $this->exists) {
+            return [];
+        }
+
+        return $this->extraRoleCache ??= array_values(DB::table('role_user')->where('user_id', $this->getKey())->orderBy('role')->pluck('role')->map(fn (mixed $role): string => (string) $role)->all());
+    }
+
+    /**
+     * Single capabilities given (true) or taken away (false) for this user only.
+     *
+     * @return array<string, bool>
+     */
+    public function capabilityOverrides(): array
+    {
+        if (! $this->exists) {
+            return [];
+        }
+
+        return $this->overrideCache ??= DB::table('user_capabilities')->where('user_id', $this->getKey())->orderBy('capability')
+            ->pluck('granted', 'capability')->map(fn (mixed $granted): bool => (bool) $granted)->all();
+    }
+
+    // Forget the loaded roles and capabilities, after they changed.
+    public function refreshAccess(): void
+    {
+        $this->extraRoleCache = null;
+        $this->overrideCache = null;
+        app(UserPermissions::class)->forget($this);
+    }
+
+    /**
+     * Users with this role, as main role or as an extra role.
+     *
+     * @param  Builder<User>  $query
+     * @return Builder<User>
+     */
+    public function scopeWithRole(Builder $query, Role|string $role): Builder
+    {
+        $slug = $role instanceof Role ? $role->value : $role;
+
+        return $query->where(fn (Builder $query) => $query
+            ->where('role', $slug)
+            ->orWhereIn('id', DB::table('role_user')->select('user_id')->where('role', $slug)));
     }
 
     // True when the user may see the admin bar on the site and did not turn it off.
@@ -145,18 +226,19 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->belongsTo(Media::class, 'avatar_media_id');
     }
 
+    // True when the user is an administrator, as main role or as an extra role.
     public function isAdmin(): bool
     {
-        return $this->role === Role::Admin;
+        return $this->hasRole(Role::Admin);
     }
 
     /**
-     * The capability values of the user, for the admin UI.
+     * Every capability the user has right now, for the admin UI.
      *
      * @return list<string>
      */
     public function capabilityNames(): array
     {
-        return array_map(fn (Capability $capability): string => $capability->value, $this->role->capabilities());
+        return array_values(array_filter(app(CapabilityRegistry::class)->keys(), fn (string $capability): bool => $this->hasCapability($capability)));
     }
 }

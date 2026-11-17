@@ -15,7 +15,7 @@ final readonly class PluginAdminItem
         public string $label,
         public string $route,
         public ?string $icon = null,
-        public ?Capability $capability = null,
+        public Capability|string|null $capability = null,
         public array $keywords = [],
     ) {}
 
@@ -29,7 +29,7 @@ final readonly class PluginAdminItem
             label: (string) $data['label'],
             route: (string) $data['route'],
             icon: isset($data['icon']) ? (string) $data['icon'] : null,
-            capability: isset($data['capability']) ? Capability::from((string) $data['capability']) : null,
+            capability: isset($data['capability']) ? (Capability::tryFrom((string) $data['capability']) ?? (string) $data['capability']) : null,
             keywords: PluginAdminMenu::cleanKeywords($data['keywords'] ?? []),
         );
     }

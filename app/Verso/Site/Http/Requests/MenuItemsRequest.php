@@ -24,7 +24,7 @@ class MenuItemsRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return $this->user()?->can(Capability::ManageThemes->value) ?? false;
+        return $this->user()?->can(Capability::ManageMenus->value) ?? false;
     }
 
     /**

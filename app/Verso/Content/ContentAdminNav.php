@@ -2,6 +2,7 @@
 
 namespace App\Verso\Content;
 
+use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
@@ -40,10 +41,11 @@ class ContentAdminNav
                 route: 'admin.entries.index',
                 icon: $type->icon,
                 order: $plugin === null ? $type->menuOrder : self::PLUGIN_TYPE_ORDER + $type->menuOrder,
-                capability: Capability::EditOwnEntries,
+                capability: 'viewAny',
                 parameters: ['contentType' => $type->name],
                 keywords: [$type->name, strtolower($type->label), ...(self::NAV_KEYWORDS[$type->name] ?? [])],
                 plugin: $plugin,
+                abilityArguments: [Entry::class, $type->name],
             ));
         }
 

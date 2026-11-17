@@ -22,7 +22,7 @@ class RedirectController extends Controller
 
     public function index(Request $request): Response
     {
-        Gate::authorize(Capability::ManageSettings->value);
+        Gate::authorize(Capability::ManagePermalinks->value);
 
         $search = trim((string) $request->query('search'));
         $sort = in_array($request->query('sort'), self::SORTS, true) ? (string) $request->query('sort') : self::SORTS[0];
@@ -67,7 +67,7 @@ class RedirectController extends Controller
 
     public function destroy(Redirect $redirect): RedirectResponse
     {
-        Gate::authorize(Capability::ManageSettings->value);
+        Gate::authorize(Capability::ManagePermalinks->value);
 
         $redirect->delete();
 

@@ -475,6 +475,8 @@ export type AdminUser = {
     email: string;
     role: UserRole;
     role_label: string;
+    roles: { slug: string; name: string }[];
+    can: { promote: boolean; delete: boolean };
     invited: boolean;
     entries_count: number;
     created_at: string | null;

@@ -45,7 +45,7 @@ final readonly class LocationRule
             LocationParam::ContentType => $context->contentType === null ? null : $context->contentType === $this->value,
             LocationParam::PageTemplate => $context->template === false ? null : ($context->template ?? '') === $this->value,
             LocationParam::TaxonomyTerm => $context->termIds === null ? null : in_array((int) $this->value, $context->termIds, true),
-            LocationParam::UserRole => $context->role === null ? null : $context->role === $this->value,
+            LocationParam::UserRole => $context->role === null ? null : ($context->role === $this->value || in_array($this->value, $context->roles, true)),
         };
 
         if ($result === null) {

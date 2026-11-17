@@ -3,6 +3,8 @@
 namespace App\Verso\Editor\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Verso\Access\Roles\RoleDefinition;
+use App\Verso\Access\Roles\Roles;
 use App\Verso\Content\ContentType;
 use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Core\Enums\Capability;
@@ -23,7 +25,7 @@ class EditorSettingsController extends Controller
 {
     public function edit(EditorAccess $access, EditorFeatureRegistry $features, ContentTypeRegistry $types, ThemeEditorLimits $theme): Response
     {
-        Gate::authorize(Capability::ManageSettings->value);
+        Gate::authorize(Capability::ManageEditorSettings->value);
 
         $saved = $access->savedBlocks();
 
@@ -33,7 +35,7 @@ class EditorSettingsController extends Controller
                 'roles' => $access->roles($feature->key),
                 'types' => $access->types($feature->key),
             ], $features->all()),
-            'roles' => array_map(fn (Role $role): array => ['value' => $role->value, 'label' => $role->label()], Role::cases()),
+            'roles' => array_values(array_map(fn (RoleDefinition $role): array => ['value' => $role->slug, 'label' => $role->name], app(Roles::class)->all())),
             'contentTypes' => array_values(array_map(fn (ContentType $type): array => [
                 'name' => $type->name,
                 'label' => $type->pluralLabel,

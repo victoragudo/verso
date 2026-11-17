@@ -7,11 +7,13 @@ final readonly class LocationContext
 {
     /**
      * @param  list<int>|null  $termIds
+     * @param  list<string>  $roles  every role of the user (main and extra), for user_role rules
      */
     public function __construct(
         public ?string $contentType = null,
         public string|false|null $template = false,
         public ?array $termIds = null,
         public ?string $role = null,
+        public array $roles = [],
     ) {}
 }

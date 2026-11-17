@@ -521,6 +521,9 @@ These stay in `config/*.php` with an env override. Most are structural (cache ke
 | `verso.benchmark.cached_budget_ms` | `VERSO_BENCHMARK_CACHED_BUDGET_MS` | 50 | ms | Most milliseconds a page may take with and without the page cache. 0 turns a budget off. |
 | `verso.benchmark.uncached_budget_ms` | `VERSO_BENCHMARK_UNCACHED_BUDGET_MS` | 250 | ms |  |
 | `verso.system.audit_limit` | `VERSO_SYSTEM_AUDIT_LIMIT` | 30 | items | Changes listed in the audit log of System settings. |
+| `verso.access.audit_limit` | `VERSO_ACCESS_AUDIT_LIMIT` | 30 | items | Role and access changes listed on the roles pages. |
+| `verso.access.members_limit` | `VERSO_ACCESS_MEMBERS_LIMIT` | 50 | users | People listed on a role page. |
+| `verso.access.compare_limit` | `VERSO_ACCESS_COMPARE_LIMIT` | 4 | roles | Roles shown side by side on the compare page. |
 | `verso.fields.json_folder` | `VERSO_FIELDS_JSON_FOLDER` | fields |  | Folder inside a theme or plugin with field group JSON files. |
 | `verso.fields.text_max` | `VERSO_FIELDS_TEXT_MAX` | 255 | characters | Longest value of text, email and url fields, in characters (a field can set a lower max). |
 | `verso.fields.textarea_max` | `VERSO_FIELDS_TEXTAREA_MAX` | 20000 | characters | Longest value of textarea and rich text fields, in characters. |
@@ -538,7 +541,8 @@ These stay in `config/*.php` with an env override. Most are structural (cache ke
 | `verso.demo.avatar_size` | `VERSO_DEMO_AVATAR_SIZE` | 320 | pixels | Width and height of the square demo author photos. |
 | `verso.demo.theme` | `VERSO_DEMO_THEME` | ashgrove |  | Theme the demo seeder turns on. The install wizard recommends it too. |
 | `verso.demo.plugins` | `VERSO_DEMO_PLUGINS` | reading-time,forms |  | Plugins the demo seeder turns on (comma separated slugs). |
-| `forms.capability` | `FORMS_CAPABILITY` | edit_any_entry |  | Capability needed to build forms and read submissions. |
+| `forms.capability` | `FORMS_CAPABILITY` | forms.manage |  | Capability needed to build forms. |
+| `forms.messages_capability` | `FORMS_MESSAGES_CAPABILITY` | forms.messages |  | Capability needed to read, export and delete form messages. |
 | `forms.max_options` | `FORMS_MAX_OPTIONS` | 50 | items | Most options one select, radio or checkbox field may have. |
 | `forms.text_max` | `FORMS_TEXT_MAX` | 255 | characters | Longest text accepted by a text field and by a textarea when the form does not set a limit. |
 | `forms.upload_types` | `FORMS_UPLOAD_TYPES` | pdf,jpg,jpeg,png,webp,gif,txt,csv,doc… |  |  |
@@ -595,7 +599,7 @@ These stay in `config/*.php` with an env override. Most are structural (cache ke
 | `shop.stripe.retry_delay` | `SHOP_STRIPE_RETRY_DELAY` | 300 | ms | Milliseconds to wait between tries. |
 | `analytics.enabled` | `ANALYTICS_ENABLED` | true |  | Turn the beacon on public pages on or off. |
 | `analytics.endpoint` | `ANALYTICS_ENDPOINT` | _verso/collect |  | Path that receives the beacon. It must not clash with a page slug. |
-| `analytics.capability` | `ANALYTICS_CAPABILITY` | manage_settings |  | Capability needed to see the stats and change the analytics settings. |
+| `analytics.capability` | `ANALYTICS_CAPABILITY` | analytics.view |  | Capability needed to see the stats. Changing the analytics settings also needs `manage_settings`. |
 | `analytics.breakpoints.tablet` | `ANALYTICS_TABLET_WIDTH` | 768 | pixels | Screen widths (in CSS pixels) where the tablet and desktop buckets start. |
 | `analytics.breakpoints.desktop` | `ANALYTICS_DESKTOP_WIDTH` | 1024 | pixels |  |
 | `analytics.defaults.retention_days` | `ANALYTICS_RETENTION_DAYS` | 30 | days | Default values of the settings shown on the analytics page. |

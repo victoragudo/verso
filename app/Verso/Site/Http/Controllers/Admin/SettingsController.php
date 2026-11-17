@@ -18,7 +18,7 @@ class SettingsController extends Controller
 {
     public function edit(UpdateSiteSettings $settings): Response
     {
-        Gate::authorize(Capability::ManageSettings->value);
+        Gate::authorize(Capability::ManageGeneralSettings->value);
 
         $values = $settings->current();
 

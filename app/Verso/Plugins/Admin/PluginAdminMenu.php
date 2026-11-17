@@ -2,8 +2,8 @@
 
 namespace App\Verso\Plugins\Admin;
 
+use App\Verso\Access\Capabilities\CapabilityDefinition;
 use App\Verso\Core\Admin\NavGroup;
-use App\Verso\Core\Enums\Capability;
 
 // Where a plugin puts its admin pages: one group and a list of links, from the "admin" part of verso.json.
 final readonly class PluginAdminMenu
@@ -68,7 +68,7 @@ final readonly class PluginAdminMenu
             'admin.items.*.label' => ['required', 'string', 'max:60'],
             'admin.items.*.route' => ['required', 'string', 'max:120', 'regex:'.self::ROUTE_PATTERN],
             'admin.items.*.icon' => ['nullable', 'string', 'regex:'.self::ICON_PATTERN],
-            'admin.items.*.capability' => ['nullable', 'string', 'in:'.implode(',', array_column(Capability::cases(), 'value'))],
+            'admin.items.*.capability' => ['nullable', 'string', 'max:120', 'regex:'.CapabilityDefinition::KEY_PATTERN],
             'admin.items.*.keywords' => ['nullable', 'array', 'list', 'max:'.$maxKeywords],
             'admin.items.*.keywords.*' => ['string', 'max:60'],
         ];

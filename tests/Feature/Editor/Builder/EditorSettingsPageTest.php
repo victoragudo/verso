@@ -21,7 +21,7 @@ it('shows the editor settings with the default roles', function () {
             ->where('contentTypes.0.name', 'post')
             ->where('contentTypes.0.blocks', null)
             ->where('themeBlocks', null)
-            ->has('roles', 6)
+            ->has('roles', 5)
             ->where('blocks', fn ($blocks) => collect($blocks)->contains('paragraph') && collect($blocks)->contains('section')));
 });
 

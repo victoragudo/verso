@@ -3,7 +3,9 @@
 namespace App\Verso\Core\Admin;
 
 use App\Models\User;
+use App\Verso\Access\Support\Ability;
 use App\Verso\Core\Enums\Capability;
+use Closure;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 
@@ -13,6 +15,7 @@ final readonly class NavItem
     /**
      * @param  array<string, mixed>  $parameters
      * @param  list<string>  $keywords  extra words (synonyms, other languages) that find the item in the search
+     * @param  array<int, mixed>  $abilityArguments  arguments for a Gate ability, like [Entry::class, 'post']
      */
     public function __construct(
         public string $key,
@@ -20,13 +23,14 @@ final readonly class NavItem
         public string $route,
         public string $icon = 'dot',
         public int $order = 100,
-        public ?Capability $capability = null,
+        public Capability|string|Closure|null $capability = null,
         public array $parameters = [],
         public NavGroup $group = NavGroup::Content,
         public ?string $parent = null,
         public array $keywords = [],
         public ?string $plugin = null,
         public ?string $fragment = null,
+        public array $abilityArguments = [],
     ) {}
 
     // True when the user may see this item: the item capability and the "can:" checks of its route.
@@ -41,7 +45,7 @@ final readonly class NavItem
             return false;
         }
 
-        if ($this->capability !== null && ! $user->hasCapability($this->capability)) {
+        if (! Ability::allows($user, $this->capability, $this->abilityArguments)) {
             return false;
         }
 
@@ -66,6 +70,7 @@ final readonly class NavItem
         return new self(
             $this->key, $this->label, $this->route, $this->icon, $this->order, $this->capability,
             $this->parameters, $group, $parent, $this->keywords, $plugin ?? $this->plugin, $this->fragment,
+            $this->abilityArguments,
         );
     }
 

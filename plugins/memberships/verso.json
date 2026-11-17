@@ -10,6 +10,14 @@
         "manage_users",
         "manage_settings"
     ],
+    "capabilities": [
+        {
+            "key": "memberships.manage",
+            "label": "Manage members and plans",
+            "description": "Give and take memberships and change plans.",
+            "risk": "high"
+        }
+    ],
     "admin": {
         "group": "tools",
         "label": "Members",

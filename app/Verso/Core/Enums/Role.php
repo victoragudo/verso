@@ -12,7 +12,7 @@ enum Role: string
     case Subscriber = 'subscriber';
     case ShopManager = 'shop_manager';
 
-    // The capabilities this role gives.
+    // The default capabilities of this built-in role. Admins can change them on the Roles page.
     /** @return list<Capability> */
     public function capabilities(): array
     {
@@ -28,15 +28,19 @@ enum Role: string
                 Capability::ManageTerms,
                 Capability::ModerateComments,
                 Capability::UseAi,
+                Capability::ReadPrivateEntries,
+                Capability::EditOthersMedia,
             ],
             self::Author => [
                 Capability::EditOwnEntries,
                 Capability::PublishEntries,
                 Capability::DeleteOwnEntries,
                 Capability::UploadFiles,
+                Capability::ReadPrivateEntries,
             ],
             self::Contributor => [
                 Capability::EditOwnEntries,
+                Capability::ReadPrivateEntries,
             ],
             self::Subscriber => [],
             self::ShopManager => [
@@ -46,6 +50,7 @@ enum Role: string
                 Capability::DeleteOwnEntries,
                 Capability::UploadFiles,
                 Capability::ManageTerms,
+                Capability::ReadPrivateEntries,
             ],
         };
     }
@@ -57,7 +62,23 @@ enum Role: string
 
     public function label(): string
     {
-        return ucfirst(str_replace('_', ' ', $this->value));
+        return match ($this) {
+            self::Admin => 'Administrator',
+            default => ucfirst(str_replace('_', ' ', $this->value)),
+        };
+    }
+
+    // A short sentence that explains the role on the Roles page.
+    public function description(): string
+    {
+        return match ($this) {
+            self::Admin => 'Full access to everything, including users, roles, plugins and system settings.',
+            self::Editor => 'Writes, publishes and edits everyone\'s content, media and comments.',
+            self::Author => 'Writes and publishes their own content and uploads media.',
+            self::Contributor => 'Writes their own drafts. Someone else publishes them.',
+            self::Subscriber => 'Can sign in and edit their own profile.',
+            self::ShopManager => 'Runs the shop: orders, products and shop settings.',
+        };
     }
 
     // Optional roles only show up when a plugin turns them on (like the shop manager with the Shop plugin).

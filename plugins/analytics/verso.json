@@ -9,6 +9,14 @@
     "permissions": [
         "manage_settings"
     ],
+    "capabilities": [
+        {
+            "key": "analytics.view",
+            "label": "See site analytics",
+            "description": "Open the Analytics tab of the dashboard and the visitors stat.",
+            "risk": "low"
+        }
+    ],
     "admin": {
         "group": "dashboard",
         "icon": "analytics",
