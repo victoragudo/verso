@@ -372,6 +372,8 @@ Every registry has `register(item)` (returns a function that removes that item),
 | `codeSerializers` | `name` (block type) | `serialize(block)` gives the inner code; `parse(inner, attrs)` gives the block back. Blocks without one use their content as it is. Core: heading, list, quote, code. |
 | `shortcuts` | `name` | `keys` like `Mod+Shift+D` (`Mod` is Ctrl, or Cmd on a Mac), `label`, `feature`, `inFields`, `run({ blocks, selectedId, setBlocks, move, undo, redo })`. Core: undo and redo, Alt+Shift+arrows to move the selected block. |
 | `breakpoints` | `name` | `label`, `maxWidth`, `order`. Filled from `verso.editor.breakpoints`. |
+| `pageEditorButtons` | `name` | Top bar of the Easy mode page editor: `label`, `icon`, `order`, `run(context)`. |
+| `pageSectionActions` | `name` | Toolbar of every section in the page editor, after Move, Duplicate, Hide and Delete: `label`, `order`, `shows(section)` (false leaves it out), `run({ ...context, section })`. |
 
 ### Code view format
 
@@ -495,6 +497,32 @@ $this->registerFontPair(new FontPair('diner', 'Diner', heading: 'humanist', body
 ```
 
 A theme can add or change presets and pairs in `theme.json` without PHP: `"easy": {"presets": {"calm": {"tokens": {"radius.base": "4px"}}, "harbor-night": {"label": "Harbor night", "tokens": {...}}}, "fontPairs": {"captain": {"label": "Captain", "heading": "system", "body": "georgia"}}, "fontFiles": {"newsreader": "fonts/newsreader-roman.woff2"}}`. A theme preset with a core key keeps the missing parts of the core one. `fontFiles` points font keys at files in `assets/`, so the font cards in the admin use the real fonts. `Easy\Styles\ThemeStyleOptions` merges all of this for one theme: `presets($theme)`, `fontPairs($theme)`, `fontPairTokens($theme, $pair)`, `colorRoles($theme)` (the palette roles `accent`, `background`, `text`, `muted`, `surface` the theme declares as `color.<role>`), `fontFaces($theme)` and `fits($theme, $tokens, $id, $value)`.
+
+### Visual page editor
+
+The page editor (`admin.easy.pages.edit`) shows the real page in a frame. Two client registries of the builder API let a plugin add tools to it from its builder module (`resources/js/builder.ts`), like an AI helper:
+
+- `api.pageEditorButtons.register({ name, label, icon, order, run(context) })`: a button in the top bar.
+- `api.pageSectionActions.register({ name, label, order, shows(section), run(context) })`: a button in the toolbar of each section; `context.section` is the top level block.
+
+`context` (`PageEditorContext` in `resources/js/lib/easy/page-editor-registry.ts`) holds `entry` (`id`, `title`, `type`), the current `blocks`, `change(blocks, message)` (one undo step, the message is read to screen reader users) and `announce(message)`. Keep block ids unique (`withFreshIds()` and `insertSections()` in `resources/js/lib/easy/page-blocks.ts` help) and only use blocks the server accepts: saving goes through `ValidBlocks`.
+
+```ts
+import { Sparkles } from 'lucide-react';
+import type { BuilderApi } from '@/builder';
+
+export default function (api: BuilderApi) {
+    api.pageSectionActions.register({
+        name: 'bakery/to-top',
+        label: 'Move to the top',
+        shows: (section) => section.type === 'section',
+        run: ({ blocks, section, change }) => change([section, ...blocks.filter((block) => block.id !== section.id)], 'Section moved to the top'),
+    });
+    api.pageEditorButtons.register({ name: 'bakery/tips', label: 'Writing tips', icon: Sparkles, run: ({ announce }) => announce('Short sentences work best.') });
+}
+```
+
+Sections a plugin registers in `SectionLibrary` show in the "Add section" gallery when their plugin is on; `admin.easy.sections.build` builds them on the server with fresh ids.
 
 ### Contrast checks (`Easy\Styles\ContrastChecker`)
 
