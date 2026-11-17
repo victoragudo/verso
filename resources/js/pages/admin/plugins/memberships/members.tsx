@@ -16,6 +16,7 @@ import {
 import { Pagination } from '@/components/verso/content/pagination';
 import {
     DataTable,
+    DatePicker,
     EmptyState,
     FilterTabs,
     PageHeader,
@@ -222,18 +223,19 @@ export default function MembersIndex({
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="expires_on">Ends on</Label>
-                                <Input
+                                <DatePicker
                                     id="expires_on"
-                                    type="date"
                                     value={data.expires_on}
-                                    onChange={(event) =>
-                                        setData(
-                                            'expires_on',
-                                            event.target.value,
-                                        )
+                                    placeholder="No end date"
+                                    onChange={(value) =>
+                                        setData('expires_on', value)
                                     }
+                                    aria-describedby="expires_on-hint"
                                 />
-                                <p className="text-xs text-muted-foreground">
+                                <p
+                                    id="expires_on-hint"
+                                    className="text-xs text-muted-foreground"
+                                >
                                     Leave empty for a membership with no end.
                                 </p>
                                 <InputError message={errors.expires_on} />
