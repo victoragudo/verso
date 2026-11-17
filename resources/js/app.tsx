@@ -16,6 +16,8 @@ void createInertiaApp({
     title: pageTitle,
     layout: (name) => {
         switch (true) {
+            case name.startsWith('install/'):
+                return undefined;
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):
