@@ -382,9 +382,9 @@ describe('cloneBlock', () => {
         const copy = cloneBlock(gallery);
         (copy.attrs.images as { alt: string }[])[0].alt = 'Lighthouse';
 
-        expect(
-            (gallery.attrs.images as { alt: string }[])[0].alt,
-        ).toBe('Harbor');
+        expect((gallery.attrs.images as { alt: string }[])[0].alt).toBe(
+            'Harbor',
+        );
     });
 
     it('gives nested blocks new ids too', () => {
@@ -407,7 +407,8 @@ describe('cloneBlock', () => {
             id: 'b_quote1',
             type: 'quote',
             attrs: { citation: 'Grace Hopper' },
-            content: '<p>The most dangerous phrase is "we have always done it this way".</p>',
+            content:
+                '<p>The most dangerous phrase is "we have always done it this way".</p>',
         };
 
         expect(cloneBlock(quote)).toMatchObject({

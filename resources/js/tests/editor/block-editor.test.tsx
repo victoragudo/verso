@@ -206,7 +206,9 @@ describe('BlockEditor', () => {
     it('appends a block from the Add block menu', async () => {
         const { last } = renderEditor([paragraph('b_p1', '<p>Hello</p>')]);
 
-        await userEvent.click(screen.getByRole('button', { name: 'Add block' }));
+        await userEvent.click(
+            screen.getByRole('button', { name: 'Add block' }),
+        );
         await userEvent.click(
             await screen.findByRole('menuitem', { name: 'Separator' }),
         );
@@ -240,7 +242,9 @@ describe('BlockEditor', () => {
         ]);
 
         await userEvent.click(
-            screen.getAllByRole('button', { name: 'Paragraph block options' })[0],
+            screen.getAllByRole('button', {
+                name: 'Paragraph block options',
+            })[0],
         );
         await userEvent.click(
             await screen.findByRole('menuitem', { name: /Move down/ }),
@@ -259,7 +263,9 @@ describe('BlockEditor', () => {
         ]);
 
         await userEvent.click(
-            screen.getAllByRole('button', { name: 'Paragraph block options' })[0],
+            screen.getAllByRole('button', {
+                name: 'Paragraph block options',
+            })[0],
         );
         await userEvent.click(
             await screen.findByRole('menuitem', { name: /Duplicate/ }),
@@ -278,7 +284,9 @@ describe('BlockEditor', () => {
         ]);
 
         await userEvent.click(
-            screen.getAllByRole('button', { name: 'Paragraph block options' })[1],
+            screen.getAllByRole('button', {
+                name: 'Paragraph block options',
+            })[1],
         );
         await userEvent.click(
             await screen.findByRole('menuitem', { name: /Delete/ }),
@@ -371,7 +379,9 @@ describe('BlockEditor columns', () => {
     it('adds a block inside a column', async () => {
         const { last } = renderEditor([columns(2)]);
 
-        await userEvent.click(screen.getAllByRole('button', { name: 'Add' })[1]);
+        await userEvent.click(
+            screen.getAllByRole('button', { name: 'Add' })[1],
+        );
         await userEvent.click(
             await screen.findByRole('menuitem', { name: 'Button' }),
         );

@@ -46,7 +46,10 @@ const paragraph: Block = {
 describe('switchListTag', () => {
     it('turns a bulleted list into a numbered list', () => {
         expect(
-            switchListTag('<ul><li><p>Flour</p></li><li><p>Water</p></li></ul>', true),
+            switchListTag(
+                '<ul><li><p>Flour</p></li><li><p>Water</p></li></ul>',
+                true,
+            ),
         ).toBe('<ol><li><p>Flour</p></li><li><p>Water</p></li></ol>');
     });
 
@@ -265,7 +268,8 @@ describe('QuoteBlockFields', () => {
         id: 'b_quote01',
         type: 'quote',
         attrs: { citation: 'Julia Child' },
-        content: '<p>No one is born a great cook.</p><p>One learns by doing.</p>',
+        content:
+            '<p>No one is born a great cook.</p><p>One learns by doing.</p>',
         children: [],
     };
 
@@ -273,7 +277,9 @@ describe('QuoteBlockFields', () => {
         await renderTextBlock(QuoteBlockFields, quote);
 
         expect(
-            screen.getByRole('textbox', { name: 'Quote' }).querySelectorAll('p'),
+            screen
+                .getByRole('textbox', { name: 'Quote' })
+                .querySelectorAll('p'),
         ).toHaveLength(2);
         expect(screen.getByRole('textbox', { name: 'Citation' })).toHaveValue(
             'Julia Child',
