@@ -27,7 +27,7 @@ use App\Verso\Site\Sitemap\SitemapBuilder;
 use App\Verso\Site\Sitemap\SitemapCache;
 use App\Verso\Site\View\Components\Menu;
 use App\Verso\Site\View\Components\Seo;
-use Illuminate\Cache\Events\KeyForgotten;
+use Illuminate\Cache\Events\ForgettingKey;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
@@ -89,7 +89,7 @@ class SiteServiceProvider extends ServiceProvider
         $flush = fn () => $this->app->make(MenuCache::class)->flush();
 
         Event::listen([EntrySaved::class, EntryPublished::class, EntryDeleted::class, SiteSettingsUpdated::class], $flush);
-        Event::listen(function (KeyForgotten $event) use ($flush): void {
+        Event::listen(function (ForgettingKey $event) use ($flush): void {
             if ($event->key === config('verso.settings.cache_key')) {
                 $flush();
             }

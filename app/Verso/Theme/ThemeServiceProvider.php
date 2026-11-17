@@ -28,7 +28,7 @@ use App\Verso\Theme\Http\Middleware\UseActiveTheme;
 use App\Verso\Theme\Listeners\FlushPageCache;
 use App\Verso\Theme\Support\ThemeComposer;
 use App\Verso\Theme\Support\ThemeResponse;
-use Illuminate\Cache\Events\KeyForgotten;
+use Illuminate\Cache\Events\ForgettingKey;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -133,7 +133,7 @@ class ThemeServiceProvider extends ServiceProvider
         };
 
         // The Settings service forgets its cache key after every change.
-        Event::listen(function (KeyForgotten $event) use ($flush): void {
+        Event::listen(function (ForgettingKey $event) use ($flush): void {
             if ($event->key === config('verso.settings.cache_key')) {
                 $flush();
             }

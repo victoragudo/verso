@@ -3,12 +3,14 @@
 use App\Models\User;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Models\Redirect;
+use App\Verso\Core\Settings\Settings;
 use App\Verso\Theme\Cache\PageCache;
 use App\Verso\Theme\Http\Middleware\MarkPageCacheBypass;
 use App\Verso\Theme\Http\Middleware\ServeCachedPage;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 
 beforeEach(function () {
@@ -149,4 +151,15 @@ it('keeps the bypass middleware in the web group when a new HTTP kernel is made'
     app(Kernel::class);
 
     expect(app('router')->getMiddlewareGroups()['web'])->toContain(MarkPageCacheBypass::class);
+});
+
+it('empties the cache when a setting changes while settings are not in the cache store', function () {
+    $this->get($this->path)->assertHeader(PageCache::HEADER, 'MISS');
+
+    // The settings entry expired, so forgetting it finds nothing to remove.
+    Cache::store()->getStore()->forget((string) config('verso.settings.cache_key'));
+
+    app(Settings::class)->set('site.name', 'Rail Diaries');
+
+    $this->get($this->path)->assertHeader(PageCache::HEADER, 'MISS')->assertSee('Rail Diaries');
 });
