@@ -20,6 +20,7 @@ import {
 } from '@/components/verso/editor/blocks/simple-blocks';
 import { TableBlockFields } from '@/components/verso/editor/blocks/table-block';
 import { patternToBlocks } from '@/components/verso/editor/patterns';
+import { StylesPanel } from '@/components/verso/editor/styles-panel';
 import {
     HeadingBlockFields,
     ListBlockFields,
@@ -161,17 +162,15 @@ export function registerCore(api: BuilderApi): void {
         items: ({ blocks }) =>
             blocks
                 .filter((block) => !block.hidden)
-                .map(
-                    (block): InsertItem => ({
-                        key: `block:${block.type}`,
-                        label: block.label,
-                        description: block.description,
-                        icon: block.icon,
-                        category: block.category ?? 'plugins',
-                        keywords: block.keywords,
-                        create: () => [block.create()],
-                    }),
-                ),
+                .map((block): InsertItem => ({
+                    key: `block:${block.type}`,
+                    label: block.label,
+                    description: block.description,
+                    icon: block.icon,
+                    category: block.category ?? 'plugins',
+                    keywords: block.keywords,
+                    create: () => [block.create()],
+                })),
     });
 
     api.insertSources.register({
@@ -179,17 +178,24 @@ export function registerCore(api: BuilderApi): void {
         label: 'Patterns',
         order: 20,
         items: ({ patterns }) =>
-            patterns.map(
-                (pattern): InsertItem => ({
-                    key: `pattern:${pattern.name}`,
-                    label: pattern.title,
-                    description: pattern.description,
-                    icon: LayoutTemplate,
-                    category: pattern.category,
-                    keywords: pattern.keywords,
-                    create: () => patternToBlocks(pattern),
-                }),
-            ),
+            patterns.map((pattern): InsertItem => ({
+                key: `pattern:${pattern.name}`,
+                label: pattern.title,
+                description: pattern.description,
+                icon: LayoutTemplate,
+                category: pattern.category,
+                keywords: pattern.keywords,
+                create: () => patternToBlocks(pattern),
+            })),
+    });
+
+    api.inspectorPanels.register({
+        name: 'core/styles',
+        title: 'Styles',
+        order: 20,
+        feature: 'styles_panel',
+        appliesTo: () => true,
+        component: StylesPanel,
     });
 
     Object.entries(BREAKPOINT_LABELS).forEach(([name, label], order) =>

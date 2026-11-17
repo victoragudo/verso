@@ -1,5 +1,7 @@
 import type { RequestPayload } from '@inertiajs/core';
 import type { EditorManifest } from '@/builder';
+import { findBlock, replaceBlock } from '@/builder/tree';
+import { BlockInspector } from '@/components/verso/editor/block-inspector';
 import { Head, router } from '@inertiajs/react';
 import { Monitor, RotateCcw, Smartphone, Tablet, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -76,6 +78,7 @@ export default function SiteEditorEdit({
     undoSteps,
 }: Props) {
     const [blocks, setBlocks] = useState<Block[]>(initialBlocks);
+    const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
     const [history, setHistory] = useState<Block[][]>([]);
     const [editorVersion, setEditorVersion] = useState(0);
     const [status, setStatus] = useState<SitePartStatus>(part.status);
@@ -274,6 +277,16 @@ export default function SiteEditorEdit({
                                 {part.revisions === 1 ? 'time' : 'times'}.
                             </p>
                         )}
+                        <h2 className="mt-2 text-base font-semibold text-foreground">
+                            Block
+                        </h2>
+                        <BlockInspector
+                            block={findBlock(blocks, selectedBlockId)}
+                            onChange={(next) =>
+                                change(replaceBlock(blocks, next.id, next))
+                            }
+                            editor={editor}
+                        />
                     </div>
                 }
             >
@@ -302,6 +315,7 @@ export default function SiteEditorEdit({
                             onChange={change}
                             pluginBlocks={siteBlocks}
                             editor={editor}
+                            onSelectBlock={setSelectedBlockId}
                             patterns={patterns}
                         />
                     </section>

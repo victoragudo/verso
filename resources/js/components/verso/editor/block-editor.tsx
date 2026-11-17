@@ -61,6 +61,8 @@ export type BlockEditorProps = {
     onActiveEditorChange?: (editor: Editor) => void;
     // Builder settings from the server: allowed blocks, features, style options.
     editor?: EditorManifest;
+    // Called with the id of the block people click or focus, at any depth.
+    onSelectBlock?: (id: string) => void;
 };
 
 type NestedBlockEditorProps = {
@@ -75,6 +77,9 @@ type DropTarget = { index: number; after: boolean };
 const MAX_COLUMNS = 4;
 
 const DRAG_TYPE = 'application/x-verso-block';
+
+// Lets nested lists report the block people work on, for the Block tab.
+const SelectBlockContext = createContext<((id: string) => void) | null>(null);
 
 // Lets nested editors tell the root editor which text block has focus.
 const ActiveEditorContext = createContext<((editor: Editor) => void) | null>(
@@ -102,6 +107,7 @@ export function BlockEditor({
     patterns = [],
     onActiveEditorChange,
     editor,
+    onSelectBlock,
 }: BlockEditorProps) {
     const [activeEditor, setActiveEditor] = useState<Editor | null>(null);
     const [cursorBlockId, setCursorBlockId] = useState<string | null>(null);
@@ -139,49 +145,51 @@ export function BlockEditor({
     };
 
     return (
-        <ActiveEditorContext.Provider value={reportEditor}>
-            <ShortcodeDefinitionsContext.Provider value={pluginBlocks}>
-                <div
-                    className="min-w-0 rounded-lg border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-950"
-                    data-test="block-editor"
-                >
+        <SelectBlockContext.Provider value={onSelectBlock ?? null}>
+            <ActiveEditorContext.Provider value={reportEditor}>
+                <ShortcodeDefinitionsContext.Provider value={pluginBlocks}>
                     <div
-                        ref={toolbarRef}
-                        role="toolbar"
-                        aria-label="Editor"
-                        {...({ focusgroup: 'toolbar wrap' } as object)}
-                        className="sticky top-0 z-20 flex [scrollbar-width:none] items-center gap-1 overflow-x-auto rounded-t-lg border-b border-zinc-200 bg-white/95 px-2 py-1.5 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95"
+                        className="min-w-0 rounded-lg border border-zinc-200 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-950"
+                        data-test="block-editor"
                     >
-                        <MarkToolbar editor={activeEditor} />
-                        <ToolbarSeparator />
-                        <InsertToolbar
-                            types={types}
-                            onInsert={insertFromToolbar}
-                        />
-                        {patterns.length > 0 && (
-                            <>
-                                <ToolbarSeparator className="ml-auto" />
-                                <div className="shrink-0">
-                                    <PatternPicker
-                                        patterns={patterns}
-                                        onInsert={insertPattern}
-                                    />
-                                </div>
-                            </>
-                        )}
+                        <div
+                            ref={toolbarRef}
+                            role="toolbar"
+                            aria-label="Editor"
+                            {...({ focusgroup: 'toolbar wrap' } as object)}
+                            className="sticky top-0 z-20 flex [scrollbar-width:none] items-center gap-1 overflow-x-auto rounded-t-lg border-b border-zinc-200 bg-white/95 px-2 py-1.5 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95"
+                        >
+                            <MarkToolbar editor={activeEditor} />
+                            <ToolbarSeparator />
+                            <InsertToolbar
+                                types={types}
+                                onInsert={insertFromToolbar}
+                            />
+                            {patterns.length > 0 && (
+                                <>
+                                    <ToolbarSeparator className="ml-auto" />
+                                    <div className="shrink-0">
+                                        <PatternPicker
+                                            patterns={patterns}
+                                            onInsert={insertPattern}
+                                        />
+                                    </div>
+                                </>
+                            )}
+                        </div>
+                        <div className="px-2 py-4 sm:px-4">
+                            <BlockList
+                                value={value}
+                                onChange={onChange}
+                                types={types}
+                                onBlockFocus={setCursorBlockId}
+                                focusRequestId={focusRequestId}
+                            />
+                        </div>
                     </div>
-                    <div className="px-2 py-4 sm:px-4">
-                        <BlockList
-                            value={value}
-                            onChange={onChange}
-                            types={types}
-                            onBlockFocus={setCursorBlockId}
-                            focusRequestId={focusRequestId}
-                        />
-                    </div>
-                </div>
-            </ShortcodeDefinitionsContext.Provider>
-        </ActiveEditorContext.Provider>
+                </ShortcodeDefinitionsContext.Provider>
+            </ActiveEditorContext.Provider>
+        </SelectBlockContext.Provider>
     );
 }
 
@@ -249,6 +257,7 @@ function BlockList({
 }) {
     const listId = useId();
     const reportEditor = useContext(ActiveEditorContext);
+    const selectBlock = useContext(SelectBlockContext);
     const [focusId, setFocusId] = useState<string | null>(null);
     const [slashIndex, setSlashIndex] = useState(0);
     const [dismissedSlash, setDismissedSlash] = useState<string | null>(null);
@@ -386,7 +395,11 @@ function BlockList({
                 return (
                     <div
                         key={block.id}
-                        onFocusCapture={() => onBlockFocus?.(block.id)}
+                        onFocusCapture={() => {
+                            onBlockFocus?.(block.id);
+                            selectBlock?.(block.id);
+                        }}
+                        onPointerDownCapture={() => selectBlock?.(block.id)}
                         onDragOver={(event) => {
                             if (
                                 dragIndex === null ||

@@ -38,7 +38,10 @@ export type BuilderStyleProperty = {
 export type InspectorPanelProps = {
     block: Block;
     onChange: (block: Block) => void;
+    // Screen size being edited: "base" (every screen), "tablet" or "mobile".
     device: string;
+    // Design limits of the theme, null when a list is free.
+    limits: EditorManifest['limits'];
 };
 
 // A panel in the "Block" tab of the editor sidebar.

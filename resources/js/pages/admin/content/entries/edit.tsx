@@ -1,5 +1,7 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import type { EditorManifest } from '@/builder';
+import { findBlock, replaceBlock } from '@/builder/tree';
+import { BlockInspector } from '@/components/verso/editor/block-inspector';
 import type { Editor } from '@tiptap/react';
 import {
     Copy,
@@ -195,6 +197,7 @@ function EntryEditor({
     const { data, setData, errors, processing } = form;
     // Blocks live outside useForm because their attrs are free-form JSON.
     const [blocks, setBlocks] = useState<Block[]>(entry?.blocks ?? []);
+    const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
     const blockError = (errors as Record<string, string | undefined>).blocks;
     const sidebarItems = useSlotItems('entry-sidebar');
     const publishItems = useSlotItems('entry-publish');
@@ -931,11 +934,15 @@ function EntryEditor({
                             </>
                         }
                         block={
-                            <p className="text-sm text-muted-foreground">
-                                Click a block in the canvas to edit it. Each
-                                block shows its own settings, and its menu can
-                                move, copy or remove it.
-                            </p>
+                            <BlockInspector
+                                block={findBlock(blocks, selectedBlockId)}
+                                onChange={(next) =>
+                                    setBlocks(
+                                        replaceBlock(blocks, next.id, next),
+                                    )
+                                }
+                                editor={editor}
+                            />
                         }
                     />
                 }
@@ -974,6 +981,7 @@ function EntryEditor({
                             onChange={setBlocks}
                             pluginBlocks={pluginBlocks}
                             editor={editor}
+                            onSelectBlock={setSelectedBlockId}
                             patterns={blockPatterns}
                             onActiveEditorChange={setActiveEditor}
                         />

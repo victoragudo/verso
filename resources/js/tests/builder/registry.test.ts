@@ -140,9 +140,9 @@ describe('core registration', () => {
             'core/blocks',
             'core/patterns',
         ]);
-        expect(
-            sources[0].items(context).map((item) => item.key),
-        ).not.toContain('block:column');
+        expect(sources[0].items(context).map((item) => item.key)).not.toContain(
+            'block:column',
+        );
         const [pattern] = sources[1].items(context);
         expect(pattern.label).toBe('Harbor hero');
         expect(pattern.create()[0].content).toBe('Fresh fish every morning');
@@ -176,7 +176,10 @@ describe('core registration', () => {
             },
             '/plugins/shop/resources/js/builder.ts': {
                 default: (api) =>
-                    api.categories.register({ name: 'commerce', label: 'Shop' }),
+                    api.categories.register({
+                        name: 'commerce',
+                        label: 'Shop',
+                    }),
             },
         });
 

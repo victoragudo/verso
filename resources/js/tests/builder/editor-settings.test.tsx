@@ -78,7 +78,9 @@ describe('EditorSettingsPage', () => {
             1,
         );
         expect(formData).toEqual({
-            features: { code_editor: { roles: ['admin', 'editor'], types: null } },
+            features: {
+                code_editor: { roles: ['admin', 'editor'], types: null },
+            },
             blocks: { post: ['paragraph', 'heading'], page: null },
         });
     });
@@ -99,7 +101,10 @@ describe('EditorSettingsPage', () => {
         );
 
         expect(setData).toHaveBeenCalledWith('features', {
-            code_editor: { roles: ['admin', 'editor'], types: ['post', 'page'] },
+            code_editor: {
+                roles: ['admin', 'editor'],
+                types: ['post', 'page'],
+            },
         });
     });
 
