@@ -14,6 +14,9 @@ final readonly class PluginManifest
     // Slugs are lowercase words joined by dashes, like "reading-time".
     public const SLUG_PATTERN = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
 
+    // Versions follow semantic versioning, like "1.4.0" or "2.0.0-beta.1".
+    public const VERSION_PATTERN = '/^\d+\.\d+\.\d+([-+][0-9A-Za-z.-]+)?$/';
+
     /**
      * @param  list<Capability>  $permissions
      * @param  array<string, string>  $autoload  PSR-4 namespace => folder inside the plugin
@@ -91,7 +94,7 @@ final readonly class PluginManifest
         $validator = Validator::make($data, [
             'name' => ['required', 'string', 'max:120'],
             'slug' => ['required', 'string', 'max:80', 'regex:'.self::SLUG_PATTERN],
-            'version' => ['required', 'string', 'regex:/^\d+\.\d+\.\d+([-+][0-9A-Za-z.-]+)?$/'],
+            'version' => ['required', 'string', 'regex:'.self::VERSION_PATTERN],
             'description' => ['nullable', 'string', 'max:500'],
             'provider' => ['required', 'string', 'regex:/^\\\\?[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)+$/'],
             'requires' => ['nullable', 'string', 'max:60'],

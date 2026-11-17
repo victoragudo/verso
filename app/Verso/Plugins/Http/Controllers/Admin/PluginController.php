@@ -4,6 +4,8 @@ namespace App\Verso\Plugins\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Verso\Core\Enums\Capability;
+use App\Verso\Extensions\Enums\ExtensionKind;
+use App\Verso\Extensions\ExtensionInstaller;
 use App\Verso\Plugins\Actions\DisablePlugin;
 use App\Verso\Plugins\Actions\EnablePlugin;
 use App\Verso\Plugins\Exceptions\PluginCannotBeEnabled;
@@ -17,10 +19,13 @@ use Inertia\Response;
 // Admin page to list plugins and turn them on or off.
 class PluginController extends Controller
 {
-    public function index(PluginManager $plugins): Response
+    public function index(PluginManager $plugins, ExtensionInstaller $installer): Response
     {
         return Inertia::render('admin/plugins/index', [
-            'plugins' => array_map(fn (Plugin $plugin): array => $plugin->toArray(), $plugins->all()),
+            'plugins' => array_map(fn (Plugin $plugin): array => [
+                ...$plugin->toArray(),
+                'removable' => $installer->removalProblem(ExtensionKind::Plugin, $plugin->slug) === null,
+            ], $plugins->all()),
             'capabilities' => array_combine(
                 array_column(Capability::cases(), 'value'),
                 array_map(fn (Capability $capability): string => ucfirst(str_replace('_', ' ', $capability->value)), Capability::cases()),

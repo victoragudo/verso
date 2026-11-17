@@ -7,6 +7,7 @@ use App\Verso\Plugins\Exceptions\PluginCannotBeEnabled;
 use App\Verso\Plugins\Exceptions\PluginNotFound;
 use Composer\Autoload\ClassLoader;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -147,8 +148,25 @@ class PluginManager
         $provider->setPlugin($plugin);
 
         $this->app->register($provider);
+        $this->registerMigrations($plugin);
 
         return $this->booted[$plugin->slug] = $provider;
+    }
+
+    // Let "php artisan migrate" also run the migrations of an enabled plugin.
+    protected function registerMigrations(Plugin $plugin): void
+    {
+        $path = $plugin->path.DIRECTORY_SEPARATOR.trim((string) config('verso.plugins.migrations_path'), '/\\');
+
+        if (! is_dir($path)) {
+            return;
+        }
+
+        $this->app->afterResolving('migrator', fn (Migrator $migrator) => $migrator->path($path));
+
+        if ($this->app->resolved('migrator')) {
+            $this->app->make('migrator')->path($path);
+        }
     }
 
     /**

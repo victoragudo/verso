@@ -4,19 +4,25 @@ namespace App\Verso\Theme\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Verso\Core\Enums\Capability;
+use App\Verso\Extensions\Enums\ExtensionKind;
+use App\Verso\Extensions\ExtensionInstaller;
 use App\Verso\Theme\Actions\ActivateTheme;
 use App\Verso\Theme\Cache\PageCache;
+use App\Verso\Theme\Customizer\ThemeCustomizer;
+use App\Verso\Theme\Http\Controllers\HomeController;
 use App\Verso\Theme\Theme;
 use App\Verso\Theme\ThemeManager;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 // Admin page to see the installed themes and choose the active one.
 class ThemeController extends Controller
 {
-    public function index(ThemeManager $themes, PageCache $cache): Response
+    public function index(ThemeManager $themes, PageCache $cache, ExtensionInstaller $installer): Response
     {
         Gate::authorize(Capability::ManageThemes->value);
 
@@ -26,6 +32,8 @@ class ThemeController extends Controller
             'themes' => array_values(array_map(fn (Theme $theme): array => [
                 ...$theme->toArray(),
                 'active' => $theme->slug === $active,
+                'removable' => $installer->removalProblem(ExtensionKind::Theme, $theme->slug) === null,
+                'customizable' => $theme->settings !== [],
             ], $themes->all())),
             'pageCache' => [
                 'enabled' => $cache->enabled(),
@@ -56,5 +64,58 @@ class ThemeController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Page cache cleared.']);
 
         return back();
+    }
+
+    // The customizer: a form built from the theme.json settings schema, with a live preview.
+    public function customize(ThemeManager $themes, ThemeCustomizer $customizer, string $theme): Response
+    {
+        Gate::authorize(Capability::ManageThemes->value);
+
+        $found = $themes->find($theme) ?? abort(404);
+        $schema = $customizer->schema($found);
+        $values = $customizer->values($found);
+        $logo = $customizer->logo($found);
+
+        return Inertia::render('admin/theme/customize', [
+            'theme' => [...$found->toArray(), 'active' => $themes->active()->slug === $found->slug],
+            'fields' => $schema->toArray(),
+            'schemaErrors' => $schema->errors,
+            'values' => $values,
+            'media' => $logo === null ? [] : [$logo->id => ['id' => $logo->id, 'url' => $logo->url(), 'filename' => $logo->filename]],
+            'fonts' => ThemeCustomizer::fontLabels(),
+        ]);
+    }
+
+    public function saveCustomization(Request $request, ThemeManager $themes, ThemeCustomizer $customizer, string $theme): RedirectResponse
+    {
+        Gate::authorize(Capability::ManageThemes->value);
+
+        $found = $themes->find($theme) ?? abort(404);
+        $data = $request->validate($customizer->schema($found)->rules());
+
+        $customizer->save($found, (array) ($data['values'] ?? []));
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "{$found->name} settings saved."]);
+
+        return back();
+    }
+
+    // Render the home page with the theme and the draft values from the query string.
+    public function preview(Request $request, ThemeManager $themes, ThemeCustomizer $customizer, string $theme): SymfonyResponse
+    {
+        Gate::authorize(Capability::ManageThemes->value);
+
+        $found = $themes->find($theme) ?? abort(404);
+        $values = $request->query('values', []);
+
+        $customizer->usePreview($found, is_array($values) ? $values : []);
+        $themes->usePreview($found->slug);
+
+        /** @var SymfonyResponse $response */
+        $response = app()->call([app(HomeController::class), '__invoke']);
+        $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
+        $response->headers->set('Cache-Control', 'no-store, private');
+
+        return $response;
     }
 }
