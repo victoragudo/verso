@@ -850,7 +850,7 @@ return [
         'image_quality' => (int) env('VERSO_DEMO_IMAGE_QUALITY', 78),
 
         // Plugins the demo seeder turns on (comma separated slugs).
-        'plugins' => array_values(array_filter(explode(',', (string) env('VERSO_DEMO_PLUGINS', 'reading-time')))),
+        'plugins' => array_values(array_filter(explode(',', (string) env('VERSO_DEMO_PLUGINS', 'reading-time,forms')))),
     ],
 
 ];

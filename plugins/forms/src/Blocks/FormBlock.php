@@ -1,0 +1,71 @@
+<?php
+
+namespace Verso\Plugins\Forms\Blocks;
+
+use App\Verso\Content\Models\Entry;
+use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\HasBlockFields;
+use App\Verso\Plugins\Contracts\PluginBlock;
+use App\Verso\Plugins\Enums\BlockFieldType;
+use Verso\Plugins\Forms\FormsServiceProvider;
+use Verso\Plugins\Forms\Models\Form;
+use Verso\Plugins\Forms\View\FormRenderer;
+
+// A block that shows one of the forms built in the admin.
+class FormBlock implements HasBlockFields, PluginBlock
+{
+    // Select value used before any form exists. Empty values are not allowed in selects.
+    public const NO_FORM = 'none';
+
+    public function name(): string
+    {
+        return FormsServiceProvider::BLOCK;
+    }
+
+    public function label(): string
+    {
+        return 'Form';
+    }
+
+    public function description(): string
+    {
+        return 'A contact form, or any other form built under Forms.';
+    }
+
+    public function fields(): array
+    {
+        $forms = Form::query()->orderBy('title')->orderBy('id')->pluck('title', 'slug')->all();
+
+        return [
+            new BlockField(
+                name: 'form',
+                label: 'Form',
+                type: BlockFieldType::Select,
+                default: array_key_first($forms) ?? self::NO_FORM,
+                options: $forms === [] ? [self::NO_FORM => 'No forms yet'] : $forms,
+                help: 'Build and change forms under Forms in the sidebar.',
+                required: true,
+                searchable: true,
+            ),
+            new BlockField(name: 'title', label: 'Heading', max: 120),
+            new BlockField(name: 'text', label: 'Text above the form', type: BlockFieldType::Textarea, max: 500),
+        ];
+    }
+
+    public function render(array $block, ?Entry $entry = null): string
+    {
+        $attrs = is_array($block['attrs'] ?? null) ? $block['attrs'] : [];
+        $text = fn (string $key): string => is_string($attrs[$key] ?? null) ? trim($attrs[$key]) : '';
+        $slug = $text('form');
+
+        if ($slug === '' || $slug === self::NO_FORM) {
+            return '';
+        }
+
+        return app(FormRenderer::class)->render(
+            Form::query()->where('slug', $slug)->first(),
+            $text('title'),
+            $text('text'),
+        );
+    }
+}
