@@ -134,7 +134,7 @@ export function InsertToolbar({ types, onInsert }: InsertToolbarProps) {
                         </Tooltip>
                         <DropdownMenuContent
                             align="start"
-                            className="max-h-96 w-56"
+                            className="max-h-[min(24rem,var(--radix-dropdown-menu-content-available-height))] w-56"
                             onCloseAutoFocus={(event) => event.preventDefault()}
                         >
                             {core.map(menuItem)}
