@@ -29,7 +29,7 @@ export function TrafficTable({ points }: { points: TrafficPoint[] }) {
                     </tr>
                 </thead>
                 <tbody className="divide-y">
-                    {[...points].reverse().map((point) => (
+                    {points.toReversed().map((point) => (
                         <tr key={point.date}>
                             <th
                                 scope="row"
