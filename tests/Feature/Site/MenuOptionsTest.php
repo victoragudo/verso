@@ -4,10 +4,12 @@ use App\Models\User;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Site\Enums\MenuItemVisibility;
+use App\Verso\Site\Menus\MenuCache;
 use App\Verso\Site\Menus\MenuLocations;
 use App\Verso\Site\Menus\MenuRenderer;
 use App\Verso\Site\Models\Menu;
 use App\Verso\Site\Models\MenuItem;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -106,4 +108,49 @@ it('keeps plugin locations next to theme locations', function () {
 
     expect(app(MenuLocations::class)->has('shop'))->toBeTrue()
         ->and(app(MenuLocations::class)->has('legal'))->toBeTrue();
+});
+
+it('puts the format version in the menu cache key', function () {
+    expect(app(MenuCache::class)->key('primary', url('/')))
+        ->toStartWith(config('verso.menus.cache_prefix').'.f'.MenuCache::FORMAT.'.v');
+});
+
+it('ignores a link tree cached by an older version', function () {
+    config(['verso.menus.cache_ttl' => 3600]);
+    app()->forgetInstance(MenuCache::class);
+    app()->forgetInstance(MenuRenderer::class);
+    MenuItem::factory()->create(['menu_id' => $this->menu->id, 'label' => 'Fresh link', 'url' => '/fresh']);
+
+    $oldKey = config('verso.menus.cache_prefix').'.v1.primary.'.sha1(url('/'));
+    cache()->put($oldKey, ['has_items' => true, 'links' => [['label' => 'Stale link', 'url' => url('/stale'), 'new_tab' => false, 'active' => false, 'children' => []]]], 3600);
+
+    expect(array_column(app(MenuRenderer::class)->links('primary'), 'label'))->toBe(['Fresh link']);
+});
+
+it('renders links in the old cached shape without the new keys', function () {
+    config(['verso.menus.cache_ttl' => 3600]);
+    app()->forgetInstance(MenuCache::class);
+    app()->forgetInstance(MenuRenderer::class);
+    $key = app(MenuCache::class)->key('primary', url('/'));
+    $oldShape = ['label' => 'Recipes', 'url' => url('/recipes'), 'new_tab' => true, 'active' => false, 'children' => [
+        ['label' => 'Rye bread', 'url' => url('/recipes/rye'), 'new_tab' => false, 'active' => false, 'children' => []],
+    ]];
+    cache()->put($key, ['has_items' => true, 'links' => [$oldShape]], 3600);
+
+    $links = app(MenuRenderer::class)->links('primary');
+
+    expect(array_column($links, 'label'))->toBe(['Recipes'])
+        ->and(Blade::render('<x-verso-menu location="primary" />'))->toContain('target="_blank" rel="noopener">Recipes</a>')
+        ->and(app(BlockRenderer::class)->render([['id' => 'n', 'type' => 'navigation', 'attrs' => ['location' => 'primary']]]))->toContain('>Rye bread</a>');
+});
+
+it('renders the Ashgrove home page with an old cached menu tree', function () {
+    $this->seed(DatabaseSeeder::class);
+    config(['verso.menus.cache_ttl' => 3600]);
+    app()->forgetInstance(MenuCache::class);
+    app()->forgetInstance(MenuRenderer::class);
+    $key = app(MenuCache::class)->key('primary', url('/'));
+    cache()->put($key, ['has_items' => true, 'links' => [['label' => 'Old home link', 'url' => url('/'), 'new_tab' => false, 'active' => false, 'children' => []]]], 3600);
+
+    $this->get('/')->assertOk()->assertSee('Old home link');
 });

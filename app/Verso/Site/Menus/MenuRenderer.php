@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Collection;
 /**
  * Turns the menu of a theme location into plain links for the public site.
  *
- * @phpstan-type MenuLink array{label: string, url: string, new_tab: bool, active: bool, mega: bool, rel: string|null, visibility: string, children: list<mixed>}
+ * @phpstan-type MenuLink array{label: string, url: string, new_tab: bool, active: bool, mega?: bool, rel?: string|null, visibility?: string, children: list<mixed>}
  */
 class MenuRenderer
 {
@@ -94,6 +94,7 @@ class MenuRenderer
 
     /**
      * Drops the links the visitor may not see (members only or guests only), with their children.
+     * Links cached by an older Verso have no visibility and are shown to everyone.
      *
      * @param  list<MenuLink>  $links
      * @return list<MenuLink>
@@ -103,7 +104,7 @@ class MenuRenderer
         $visible = [];
 
         foreach ($links as $link) {
-            if (! (MenuItemVisibility::tryFrom($link['visibility']) ?? MenuItemVisibility::Everyone)->allows($signedIn)) {
+            if (! (MenuItemVisibility::tryFrom((string) ($link['visibility'] ?? '')) ?? MenuItemVisibility::Everyone)->allows($signedIn)) {
                 continue;
             }
 

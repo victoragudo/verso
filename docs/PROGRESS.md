@@ -210,6 +210,8 @@ Done on the branch, one commit per step:
 6. Menus: theme locations, mega menu flag, rel words, visibility by sign in state, drag and drop.
 7. Templates view and export and import of the customization as JSON.
 
+Upgrade checklist: run `php artisan migrate` for `2026_11_17_500000_create_site_parts_table` and `2026_11_17_500100_add_display_options_to_menu_items_table`. Cached menu trees from before the upgrade are skipped because the menu cache key carries `MenuCache::FORMAT`, and the renderer reads the new link keys (`mega`, `rel`, `visibility`) with defaults.
+
 Still open: the dark mode toggle block, "Create child theme from these changes", per template choice of parts (a minimal header for landing pages), full templates and dynamic blocks, synced blocks, a per block Styles panel in the editor UI for `attrs.design`, icons on menu items, and the Easy mode spec.
 
 ### Theme verification before install
