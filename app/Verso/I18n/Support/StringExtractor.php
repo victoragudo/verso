@@ -15,13 +15,16 @@ class StringExtractor
     protected const PHP_CALL = '/(?<![\w>$])(?:__|trans|trans_choice|@lang|Lang::get|Lang::choice|Translate::text|Translate::icu)\(\s*(?:\'((?:[^\'\\\\]|\\\\.)*)\'|"((?:[^"\\\\$]|\\\\.)*)")/s';
 
     // Labels of registries that are translated when they are shown: label: '...', 'label' => '...'.
-    protected const PHP_LABEL = '/(?<![\w$>])\'?(label|pluralLabel|singularLabel|description|title|hint|help|placeholder|message|group_label|empty|emptyText|action)\'?\s*(?::|=>)\s*\'((?:[^\'\\\\]|\\\\.)+)\'/';
+    protected const PHP_LABEL = '/(?<![\w$>])\'?(label|pluralLabel|singularLabel|description|title|summary|hint|help|placeholder|message|group_label|empty|emptyText|action)\'?\s*(?::|=>)\s*\'((?:[^\'\\\\]|\\\\.)+)\'/';
 
     // Positional labels: new ConfigParameter('key', $group, 'Label', 'Description' ...) and new ConfigGroup(key, 'Label', 'Description' ...).
     protected const PHP_POSITIONAL = '/new\s+(?:ConfigParameter\(\s*\'[^\']*\'\s*,\s*[^,]+|ConfigGroup\(\s*[^,]+)\s*,\s*\'((?:[^\'\\\\]|\\\\.)*)\'\s*,\s*\'((?:[^\'\\\\]|\\\\.)*)\'/';
 
-    // keywords: ['a', 'b'] and 'keywords' => ['a', 'b'].
-    protected const PHP_KEYWORDS = '/\'?keywords\'?\s*(?::|=>)\s*\[([^\]]*)\]/';
+    // Lists of words or steps, like keywords: [...] and 'steps' => [...].
+    protected const PHP_KEYWORDS = '/\'?(?:keywords|steps)\'?\s*(?::|=>)\s*\[([^\]]*)\]/';
+
+    // Sample site content between these lines is written in the site language, so its labels are not admin text.
+    protected const PHP_CONTENT_BLOCK = '#//\s*i18n-ignore-start.*?//\s*i18n-ignore-end#s';
 
     // Keys of Laravel PHP lang files, like "validation.required", are not JSON keys.
     protected const GROUP_KEY = '/^[a-z0-9_-]+(\.[a-z0-9_-]+)+$/i';
@@ -95,6 +98,7 @@ class StringExtractor
     public function fromPhpLabels(string $code): array
     {
         $keys = [];
+        $code = (string) preg_replace(self::PHP_CONTENT_BLOCK, '', $code);
 
         preg_match_all(self::PHP_LABEL, $code, $labels, PREG_SET_ORDER);
 

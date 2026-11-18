@@ -59,6 +59,26 @@ it('finds registry labels and keywords in PHP', function () {
     expect($this->extractor->fromPhpLabels($code))->toBe(['Media', 'Shop manager', 'Items per page', 'How many files load at once.', 'Email', 'How Verso sends email.', 'files', 'images']);
 });
 
+it('finds help topic summaries and steps in PHP', function () {
+    $code = <<<'PHP'
+        new HelpTopic(key: 'upload-photos', title: 'Upload photos', summary: 'Keep your pictures in one place.', steps: ['Open Photos and files.', 'Drop your pictures on the page.']);
+        PHP;
+
+    expect($this->extractor->fromPhpLabels($code))->toBe(['Upload photos', 'Keep your pictures in one place.', 'Open Photos and files.', 'Drop your pictures on the page.']);
+});
+
+it('skips sample site content between ignore lines', function () {
+    $code = <<<'PHP'
+        new StarterSite(key: 'restaurant', label: 'Restaurant or cafe', description: 'Your menu and opening hours.',
+            // i18n-ignore-start
+            pages: [['title' => 'Almond croissant', 'button' => ['label' => 'Book a table']]],
+            // i18n-ignore-end
+        );
+        PHP;
+
+    expect($this->extractor->fromPhpLabels($code))->toBe(['Restaurant or cafe', 'Your menu and opening hours.']);
+});
+
 it('puts plugin files in the plugin namespace', function (string $path, ?string $namespace) {
     expect($this->extractor->namespaceFor(base_path($path)))->toBe($namespace);
 })->with([
