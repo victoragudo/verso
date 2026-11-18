@@ -63,6 +63,7 @@ import {
     styleOptionsFrom,
 } from '@/builder/canvas-styles';
 import { useEditorDevice } from '@/builder/device';
+import { stylePresets } from '@/builder/presets';
 import {
     applyPick,
     cleanSelection,
@@ -426,17 +427,23 @@ export function BlockEditor({
 
     const [device] = useEditorDevice();
     const styleProperties = builder.styleProperties.all();
+    const presetDesigns = useSyncExternalStore(
+        stylePresets.subscribe,
+        stylePresets.designs,
+        stylePresets.designs,
+    );
     const canvasCss = useMemo(
         () =>
             canvasStyleSheet(value, {
                 options: styleOptionsFrom(styleProperties),
                 device,
                 customCssMax: editor?.customCssMax ?? DEFAULT_CUSTOM_CSS_MAX,
+                presets: presetDesigns,
                 holdsChildren: (block) =>
                     Boolean(builder.blocks.get(block.type)?.acceptsChildren) ||
                     (block.children?.length ?? 0) > 0,
             }),
-        [value, device, editor?.customCssMax, styleProperties],
+        [value, device, editor?.customCssMax, styleProperties, presetDesigns],
     );
     const deviceWidth = builder.breakpoints.get(device)?.maxWidth ?? null;
 
@@ -453,7 +460,9 @@ export function BlockEditor({
             tree.announce(
                 t(
                     '{count, plural, one {# block selected.} other {# blocks selected.}}',
-                    { count: next.ids.length },
+                    {
+                        count: next.ids.length,
+                    },
                 ),
             );
         } else if (selection.ids.length > 1) {
@@ -514,7 +523,9 @@ export function BlockEditor({
                 tree.announce(
                     t(
                         '{count, plural, one {# block duplicated.} other {# blocks duplicated.}}',
-                        { count: ids.length },
+                        {
+                            count: ids.length,
+                        },
                     ),
                 );
             },
@@ -525,7 +536,9 @@ export function BlockEditor({
                         tree.announce(
                             t(
                                 '{count, plural, one {# block copied.} other {# blocks copied.}}',
-                                { count: ids.length },
+                                {
+                                    count: ids.length,
+                                },
                             ),
                         ),
                     );
@@ -552,7 +565,9 @@ export function BlockEditor({
                 tree.announce(
                     t(
                         '{count, plural, one {# block deleted.} other {# blocks deleted.}}',
-                        { count: ids.length },
+                        {
+                            count: ids.length,
+                        },
                     ),
                 );
             },

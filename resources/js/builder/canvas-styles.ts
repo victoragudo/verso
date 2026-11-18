@@ -1,6 +1,6 @@
 import type { Block } from '@/types';
 import { blockDeclarations, deviceDeclarations } from './style-css';
-import type { StyleOptions } from './style-css';
+import type { StyleOptions, StylePresetDesigns } from './style-css';
 import type { BuilderStyleProperty } from './types';
 
 // Prefix of the classes the canvas gives to styled blocks. The site uses "vs-<hash>"; the canvas uses the block id.
@@ -28,6 +28,8 @@ export type CanvasStyleOptions = {
     options: StyleOptions;
     device: string;
     customCssMax: number;
+    // Style presets by key, so blocks with attrs.preset show its styles.
+    presets?: StylePresetDesigns;
     // True for blocks that hold other blocks, like a section. By default: blocks that have children now.
     holdsChildren?: (block: Block) => boolean;
 };
@@ -57,7 +59,9 @@ export function styleOptionsFrom(
 
 // True when the block carries styles, so it needs a canvas class.
 export function hasCanvasStyles(block: Block): boolean {
-    return Boolean(block.attrs?.design || block.attrs?.customCss);
+    return Boolean(
+        block.attrs?.design || block.attrs?.customCss || block.attrs?.preset,
+    );
 }
 
 // One style sheet for every styled block of the tree, with the values of the chosen screen size.
@@ -67,6 +71,7 @@ export function canvasStyleSheet(
         options,
         device,
         customCssMax,
+        presets = {},
         holdsChildren = (block) => (block.children?.length ?? 0) > 0,
     }: CanvasStyleOptions,
 ): string {
@@ -75,7 +80,7 @@ export function canvasStyleSheet(
     const visit = (block: Block) => {
         if (hasCanvasStyles(block)) {
             const lines = deviceDeclarations(
-                blockDeclarations(block.attrs, options, customCssMax),
+                blockDeclarations(block.attrs, options, customCssMax, presets),
                 device,
             ).map((line) =>
                 line === HIDDEN_ON_SITE ? HIDDEN_IN_CANVAS : line,

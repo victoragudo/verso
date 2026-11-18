@@ -19,6 +19,7 @@ class BlockStyleCompiler
         protected BlockStyleSchema $schema,
         protected array $breakpoints,
         protected int $maxCustomCss,
+        protected ?StylePresets $presets = null,
     ) {}
 
     /**
@@ -29,7 +30,7 @@ class BlockStyleCompiler
     public function compile(array $attrs): ?CompiledStyle
     {
         $style = is_array($attrs[BlockStyleSchema::ATTR] ?? null) ? $attrs[BlockStyleSchema::ATTR] : [];
-        $declarations = $this->declarations($style);
+        $declarations = $this->declarations($this->withPreset($style, $attrs[BlockStyleSchema::PRESET_ATTR] ?? null));
         $custom = $this->sanitizeCustomCss($attrs[BlockStyleSchema::CUSTOM_CSS_ATTR] ?? null);
 
         if ($custom !== '') {
@@ -45,6 +46,19 @@ class BlockStyleCompiler
         $class = self::CLASS_PREFIX.substr(hash('xxh128', (string) json_encode($declarations)), 0, 10);
 
         return new CompiledStyle($class, $this->rules($class, $declarations));
+    }
+
+    /**
+     * The block styles on top of the styles of its preset. A preset that does not exist adds nothing.
+     *
+     * @param  array<mixed>  $style
+     * @return array<mixed>
+     */
+    public function withPreset(array $style, mixed $preset): array
+    {
+        $base = $this->presets?->design($preset) ?? [];
+
+        return $base === [] ? $style : array_replace_recursive($base, $style);
     }
 
     // Keeps only "property: value;" lines with safe text. Returns an empty text when nothing is left.
@@ -102,7 +116,37 @@ class BlockStyleCompiler
             }
         }
 
-        return $declarations;
+        return array_map($this->joinBackgrounds(...), $declarations);
+    }
+
+    /**
+     * A gradient and a picture both set background-image: one line with the gradient on top of the picture.
+     *
+     * @param  list<string>  $lines
+     * @return list<string>
+     */
+    protected function joinBackgrounds(array $lines): array
+    {
+        $prefix = 'background-image:';
+        $images = array_filter($lines, fn (string $line): bool => str_starts_with($line, $prefix));
+
+        if (count($images) < 2) {
+            return $lines;
+        }
+
+        $joined = $prefix.implode(', ', array_map(fn (string $line): string => substr($line, strlen($prefix)), $images));
+        $first = array_key_first($images);
+        $result = [];
+
+        foreach ($lines as $index => $line) {
+            if ($index === $first) {
+                $result[] = $joined;
+            } elseif (! isset($images[$index])) {
+                $result[] = $line;
+            }
+        }
+
+        return $result;
     }
 
     /**

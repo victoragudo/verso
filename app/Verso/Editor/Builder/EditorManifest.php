@@ -3,6 +3,8 @@
 namespace App\Verso\Editor\Builder;
 
 use App\Models\User;
+use App\Verso\Core\Enums\Capability;
+use App\Verso\Editor\Styles\StylePresets;
 use App\Verso\Editor\Support\ElementPolicy;
 use App\Verso\I18n\Translate;
 use App\Verso\Plugins\PluginManager;
@@ -27,7 +29,7 @@ class EditorManifest
     ) {}
 
     /**
-     * @return array{version: int, categories: list<array<string, mixed>>, styleProperties: list<array<string, mixed>>, breakpoints: list<array{key: string, maxWidth: int|null}>, features: list<string>, allowedBlocks: list<string>|null, recentLimit: int, undoSteps: int, undoMergeMs: int, customCssMax: int, elementTags: list<array{value: string, label: string}>, modules: list<string>, limits: array<string, list<string>|null>}
+     * @return array{version: int, categories: list<array<string, mixed>>, styleProperties: list<array<string, mixed>>, breakpoints: list<array{key: string, maxWidth: int|null}>, features: list<string>, allowedBlocks: list<string>|null, recentLimit: int, undoSteps: int, undoMergeMs: int, customCssMax: int, elementTags: list<array{value: string, label: string}>, modules: list<string>, limits: array<string, list<string>|null>, stylePresets: list<array<string, mixed>>, canEditPresets: bool}
      */
     public function for(?User $user, ?string $type = null): array
     {
@@ -54,6 +56,8 @@ class EditorManifest
             'elementTags' => app(ElementPolicy::class)->tagOptions(),
             'modules' => $this->modules(),
             'limits' => $limits,
+            'stylePresets' => app(StylePresets::class)->toArray(),
+            'canEditPresets' => $user?->can(Capability::EditStyles->value) ?? false,
         ];
     }
 

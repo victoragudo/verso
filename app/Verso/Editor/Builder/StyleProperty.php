@@ -12,7 +12,7 @@ use InvalidArgumentException;
 final readonly class StyleProperty
 {
     // Value kinds that need no fixed list of words.
-    public const array FREE_KINDS = ['length', 'angle', 'time', 'color', 'overlay', 'number', 'weight', 'columns', 'sticky', 'hidden', 'token'];
+    public const array FREE_KINDS = ['length', 'angle', 'time', 'color', 'overlay', 'number', 'weight', 'columns', 'sticky', 'hidden', 'token', 'gradient', 'image', 'focal', 'zIndex'];
 
     // Kinds checked by a value rule (App\Verso\Core\Css\CssValueRule).
     public const array VALUE_KINDS = ['length', 'angle', 'time'];
@@ -80,7 +80,10 @@ final readonly class StyleProperty
         return match ($kind) {
             'length', 'angle', 'time' => 'length',
             'color', 'overlay' => 'color',
-            'number', 'weight', 'columns' => 'number',
+            'number', 'weight', 'columns', 'zIndex' => 'number',
+            'gradient' => 'gradient',
+            'image' => 'image',
+            'focal' => 'focal',
             'sticky', 'hidden' => 'toggle',
             'token' => 'token',
             default => 'select',

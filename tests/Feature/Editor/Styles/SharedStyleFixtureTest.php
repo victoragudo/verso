@@ -5,6 +5,8 @@ use App\Verso\Editor\Builder\EditorManifest;
 use App\Verso\Editor\Builder\StylePropertyRegistry;
 use App\Verso\Editor\Styles\BlockStyleCompiler;
 use App\Verso\Editor\Styles\BlockStyleSchema;
+use App\Verso\Editor\Styles\StylePreset;
+use App\Verso\Editor\Styles\StylePresets;
 
 // The editor canvas makes the same CSS in TypeScript (resources/js/builder/style-css.ts). Both read this file.
 function sharedStyleFixture(): array
@@ -41,7 +43,13 @@ it('sends the CSS property of every option to the editor', function () {
 
 it('compiles every shared case to the expected rules', function (array $case) {
     $fixture = sharedStyleFixture();
-    $compiler = new BlockStyleCompiler(new BlockStyleSchema, $fixture['breakpoints'], $fixture['customCssMax']);
+    $presets = new StylePresets;
+
+    foreach ($fixture['presets'] as $key => $design) {
+        $presets->register(new StylePreset($key, ucfirst($key), $design));
+    }
+
+    $compiler = new BlockStyleCompiler(new BlockStyleSchema, $fixture['breakpoints'], $fixture['customCssMax'], $presets);
     $style = $compiler->compile($case['attrs']);
 
     expect($style === null ? null : str_replace($style->class, 'vs-x', $style->css))->toBe($case['css']);

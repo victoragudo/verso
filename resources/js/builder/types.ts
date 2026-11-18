@@ -161,6 +161,9 @@ export type EditorManifest = {
     modules?: string[];
     // Tags the HTML element block may use, with plain names.
     elementTags?: { value: string; label: string }[];
+    // Style presets ("Card", "Hero") every block can use, and if this person may change them.
+    stylePresets?: StylePresetItem[];
+    canEditPresets?: boolean;
     limits: {
         colors: string[] | null;
         fonts: string[] | null;
@@ -168,4 +171,13 @@ export type EditorManifest = {
         // Units the theme allows in the unit picker, null for every unit.
         units?: string[] | null;
     };
+};
+
+// A style preset: a named set of block styles. "saved" presets were made in the editor.
+export type StylePresetItem = {
+    key: string;
+    label: string;
+    design: Record<string, unknown>;
+    source: 'core' | 'theme' | 'saved';
+    changed: boolean;
 };

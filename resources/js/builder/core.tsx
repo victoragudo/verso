@@ -36,6 +36,7 @@ import {
 import { msg } from '@/lib/i18n';
 import type { PluginBlockDefinition } from '@/types';
 import { registerCoreSerializers } from './code';
+import { stylePresets } from './presets';
 import type { BuilderApi } from './index';
 import type { BuilderBlock, EditorManifest, InsertItem } from './types';
 
@@ -303,6 +304,8 @@ export function registerPluginBlocks(
 // Takes the categories, style options and screen sizes from the server.
 export function applyManifest(api: BuilderApi, manifest: EditorManifest): void {
     setElementTags(manifest.elementTags ?? []);
+    stylePresets.set(manifest.stylePresets ?? []);
+    stylePresets.setEditable(manifest.canEditPresets === true);
     manifest.categories.forEach((category) =>
         api.categories.register({
             name: category.key,

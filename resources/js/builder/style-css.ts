@@ -1,6 +1,14 @@
 import { cssValueRule, normalizeCssValue } from '@/lib/css-value';
 import type { CssValueRule } from '@/lib/css-value';
-import { DESIGN_ATTR, STYLE_KEYWORD_CSS, styleValueRule } from './styles';
+import {
+    DESIGN_ATTR,
+    mergeDesign,
+    PRESET_ATTR,
+    STYLE_KEYWORD_CSS,
+    styleValueRule,
+} from './styles';
+import type { Design } from './styles';
+import { focalCss, gradientCss, imageCss, zIndexCss } from './style-values';
 
 // The CSS rules of block styles, made the same way as BlockStyleCompiler in PHP.
 // tests/Fixtures/block-styles.json holds cases that both the PHP and the TS tests check, so the two never drift.
@@ -30,6 +38,7 @@ const TOKEN_KINDS = [
     'overlay',
     'number',
     'token',
+    'gradient',
 ];
 const BLOCKED_CSS = [
     '{',
@@ -108,6 +117,14 @@ export function styleCssValue(
                 : null;
         case 'hidden':
             return typeof value === 'boolean' ? (value ? 'none' : '') : null;
+        case 'gradient':
+            return gradientCss(value);
+        case 'image':
+            return imageCss(value);
+        case 'focal':
+            return focalCss(value);
+        case 'zIndex':
+            return zIndexCss(value);
         case 'token':
             return null;
         default:
@@ -180,16 +197,43 @@ export function sanitizeCustomCss(css: unknown, max: number): string {
         .join(';');
 }
 
+// A gradient and a picture both set background-image: one line with the gradient on top. Same as PHP joinBackgrounds().
+function joinBackgrounds(lines: string[]): string[] {
+    const prefix = 'background-image:';
+    const images = lines.filter((line) => line.startsWith(prefix));
+
+    if (images.length < 2) {
+        return lines;
+    }
+
+    const joined =
+        prefix + images.map((line) => line.slice(prefix.length)).join(', ');
+    const first = lines.indexOf(images[0]);
+
+    return lines.flatMap((line, index) =>
+        index === first ? [joined] : line.startsWith(prefix) ? [] : [line],
+    );
+}
+
+// Style presets by key: the styles each one adds under the block styles.
+export type StylePresetDesigns = Record<string, Design>;
+
 // The CSS declarations of a block by screen size, in the order of the options. Empty sizes are left out.
 export function blockDeclarations(
     attrs: Record<string, unknown> | undefined,
     options: StyleOptions,
     customCssMax: number,
+    presets: StylePresetDesigns = {},
 ): Declarations {
     const declarations: Declarations = Object.fromEntries(
         STYLE_DEVICES.map((device) => [device, [] as string[]]),
     );
-    const style = isObject(attrs?.[DESIGN_ATTR]) ? attrs[DESIGN_ATTR] : {};
+    const own = isObject(attrs?.[DESIGN_ATTR]) ? attrs[DESIGN_ATTR] : {};
+    const preset = attrs?.[PRESET_ATTR];
+    const style =
+        typeof preset === 'string' && presets[preset]
+            ? mergeDesign(presets[preset], own)
+            : own;
 
     if (isValidDesign(options, style)) {
         Object.entries(options).forEach(([path, [property, kind, rule]]) => {
@@ -210,6 +254,10 @@ export function blockDeclarations(
             });
         });
     }
+
+    STYLE_DEVICES.forEach((device) => {
+        declarations[device] = joinBackgrounds(declarations[device]);
+    });
 
     const custom = sanitizeCustomCss(attrs?.[CUSTOM_CSS_ATTR], customCssMax);
 

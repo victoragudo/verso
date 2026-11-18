@@ -10,6 +10,7 @@ use App\Verso\Editor\Builder\EditorAccess;
 use App\Verso\Editor\Contracts\Block;
 use App\Verso\Editor\Contracts\RequiresFeature;
 use App\Verso\Editor\Styles\BlockStyleSchema;
+use App\Verso\Editor\Styles\StylePreset;
 use App\Verso\I18n\Translate;
 use Closure;
 use Illuminate\Contracts\Auth\Access\Authorizable;
@@ -177,7 +178,7 @@ class ValidBlocks implements ValidationRule
         }
 
         $rules = $type->rules();
-        $shared = array_values(array_diff([BlockStyleSchema::ATTR, BlockStyleSchema::CUSTOM_CSS_ATTR], array_keys($rules)));
+        $shared = array_values(array_diff([BlockStyleSchema::ATTR, BlockStyleSchema::CUSTOM_CSS_ATTR, BlockStyleSchema::PRESET_ATTR], array_keys($rules)));
         $styleError = $this->styleError($block, Arr::only($attrs, $shared));
 
         if ($styleError !== null) {
@@ -253,6 +254,12 @@ class ValidBlocks implements ValidationRule
             if ($errors !== []) {
                 return Translate::text('design :problem', ['problem' => $errors[0]]);
             }
+        }
+
+        $preset = $attrs[BlockStyleSchema::PRESET_ATTR] ?? null;
+
+        if ($preset !== null && (! is_string($preset) || preg_match(StylePreset::KEY_PATTERN, $preset) !== 1)) {
+            return Translate::text('the style preset name is not valid.');
         }
 
         $customCss = $attrs[BlockStyleSchema::CUSTOM_CSS_ATTR] ?? null;

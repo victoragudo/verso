@@ -10,6 +10,7 @@ use App\Verso\Core\Admin\NavGroup;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
+use App\Verso\Core\Settings\Settings;
 use App\Verso\Editor\Blocks\ButtonBlock;
 use App\Verso\Editor\Blocks\CodeBlock;
 use App\Verso\Editor\Blocks\ColumnBlock;
@@ -42,15 +43,19 @@ use App\Verso\Editor\CustomCode\CustomCodeStore;
 use App\Verso\Editor\CustomCode\StylesheetSanitizer;
 use App\Verso\Editor\Styles\BlockStyleCompiler;
 use App\Verso\Editor\Styles\BlockStyleSchema;
+use App\Verso\Editor\Styles\StylePresetChanged;
+use App\Verso\Editor\Styles\StylePresets;
 use App\Verso\Editor\Support\ElementPolicy;
 use App\Verso\Editor\Support\EmbedResolver;
 use App\Verso\Editor\Support\HtmlSanitizer;
 use App\Verso\Editor\Support\UrlSanitizer;
+use App\Verso\Plugins\BlockOutputCache;
 use App\Verso\Plugins\FilterRegistry;
 use App\Verso\Plugins\Filters\EntryContentFilter;
 use App\Verso\Plugins\Filters\HeadTagsFilter;
 use App\Verso\Plugins\Filters\ThemeFooterFilter;
 use App\Verso\Theme\Cache\PageCache;
+use App\Verso\Theme\ThemeManager;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
@@ -122,7 +127,18 @@ class EditorServiceProvider extends ServiceProvider
             schema: $app->make(BlockStyleSchema::class),
             breakpoints: array_map(intval(...), (array) config('verso.editor.breakpoints')),
             maxCustomCss: (int) config('verso.editor.custom_css_max'),
+            presets: $app->make(StylePresets::class),
         ));
+        $this->app->scoped(StylePresets::class, function (Application $app): StylePresets {
+            $presets = new StylePresets(
+                settings: $app->make(Settings::class),
+                themePresets: StylePresets::themeReader($app->make(ThemeManager::class)),
+                maxSaved: (int) config('verso.editor.presets.max_saved'),
+            );
+            (new CoreBuilderItems)->registerPresets($presets);
+
+            return $presets;
+        });
     }
 
     public function boot(): void
@@ -130,6 +146,12 @@ class EditorServiceProvider extends ServiceProvider
         // Copied roles get the editor tools of their source; deleted roles leave the lists.
         Event::listen(fn (RoleCreated $event) => $event->role->basedOn === null ? null : $this->app->make(EditorAccess::class)->copyRole($event->role->basedOn, $event->role->slug));
         Event::listen(fn (RoleDeleted $event) => $this->app->make(EditorAccess::class)->forgetRole($event->role->slug));
+
+        // A changed preset changes the HTML of every page that uses it.
+        Event::listen(StylePresetChanged::class, function (): void {
+            $this->app->make(BlockOutputCache::class)->flush();
+            $this->app->make(PageCache::class)->flush();
+        });
 
         AdminRoutes::load(base_path('routes/verso/editor.php'));
         Route::group([], base_path('routes/verso/editor-public.php'));

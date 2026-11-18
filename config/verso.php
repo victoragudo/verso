@@ -16,7 +16,7 @@ return [
         'max_blocks' => (int) env('VERSO_EDITOR_MAX_BLOCKS', 2000),
 
         // How deep blocks can be nested (columns inside an entry count as one level).
-        'max_depth' => (int) env('VERSO_EDITOR_MAX_DEPTH', 4),
+        'max_depth' => (int) env('VERSO_EDITOR_MAX_DEPTH', 8),
 
         // Longest text a plugin block text field can hold, in characters.
         'plugin_text_max' => (int) env('VERSO_EDITOR_PLUGIN_TEXT_MAX', 1000),
@@ -28,10 +28,16 @@ return [
         ],
 
         // Capability a user needs to save custom CSS on a block.
-        'custom_css_capability' => env('VERSO_EDITOR_CUSTOM_CSS_CAPABILITY', 'manage_settings'),
+        'custom_css_capability' => env('VERSO_EDITOR_CUSTOM_CSS_CAPABILITY', 'edit_custom_css'),
 
         // Longest custom CSS one block can hold, in characters.
         'custom_css_max' => (int) env('VERSO_EDITOR_CUSTOM_CSS_MAX', 2000),
+
+        // Style presets ("Card", "Hero") people save from the Styles panel.
+        'presets' => [
+            // Most saved presets the site keeps.
+            'max_saved' => (int) env('VERSO_STYLE_PRESETS_MAX', 100),
+        ],
 
         // Privacy friendly players used by the embed block.
         'embed' => [
