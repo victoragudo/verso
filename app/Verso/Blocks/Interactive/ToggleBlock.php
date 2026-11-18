@@ -6,11 +6,12 @@ use App\Verso\Blocks\Support\ModuleBlock;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Contracts\HasChildBlocks;
 use App\Verso\Plugins\Enums\BlockFieldType;
 
 // One part that opens and closes, like "Show the ingredients". A plain <details>, no JavaScript.
-class ToggleBlock extends ModuleBlock implements HasChildBlocks
+class ToggleBlock extends ModuleBlock implements CacheableBlock, HasChildBlocks
 {
     public const NAME = 'toggle';
 

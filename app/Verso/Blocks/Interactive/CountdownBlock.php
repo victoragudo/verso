@@ -7,13 +7,14 @@ use App\Verso\Core\Support\SiteTime;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Enums\BlockFieldType;
 use Carbon\CarbonImmutable;
 use Throwable;
 
 // Days, hours, minutes and seconds until a date in the site time zone. The page shows the date itself,
 // so it makes sense without JavaScript; the script ticks every second and says the end once, politely.
-class CountdownBlock extends ModuleBlock
+class CountdownBlock extends ModuleBlock implements CacheableBlock
 {
     public const NAME = 'countdown';
 

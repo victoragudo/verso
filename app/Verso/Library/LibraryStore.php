@@ -28,9 +28,9 @@ class LibraryStore
             'kind' => $data['kind'] ?? $item->kind,
             'title' => $data['title'] ?? $item->title,
             'category' => $data['category'] ?? $item->category,
-            'keywords' => array_values(array_slice(array_filter(array_map(fn ($word): string => mb_substr(trim((string) $word), 0, 40), $data['keywords'] ?? $item->keywords)), 0, 20)),
+            'keywords' => array_slice(array_filter(array_map(fn ($word): string => mb_substr(trim((string) $word), 0, 40), $data['keywords'] ?? $item->keywords)), 0, 20),
             'blocks' => array_values($data['blocks'] ?? $item->blocks),
-            'user_id' => $user?->id ?? $item->user_id,
+            'user_id' => $user->id ?? $item->user_id,
         ])->save();
 
         LibraryChanged::dispatch($item->id, $item->kind);
@@ -56,13 +56,13 @@ class LibraryStore
 
         return [
             'format' => self::FORMAT,
-            'items' => $items->map(fn (LibraryItem $item): array => [
+            'items' => array_values($items->map(fn (LibraryItem $item): array => [
                 'kind' => $item->kind,
                 'title' => $item->title,
                 'category' => $item->category,
                 'keywords' => $item->keywords,
                 'blocks' => $item->blocks,
-            ])->values()->all(),
+            ])->all()),
         ];
     }
 

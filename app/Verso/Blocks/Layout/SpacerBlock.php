@@ -6,10 +6,11 @@ use App\Verso\Blocks\Support\ModuleBlock;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Enums\BlockFieldType;
 
 // Empty space between blocks. Its height can change per screen size in the Styles panel (Size, Height).
-class SpacerBlock extends ModuleBlock
+class SpacerBlock extends ModuleBlock implements CacheableBlock
 {
     public const NAME = 'spacer';
 

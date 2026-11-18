@@ -28,9 +28,6 @@ class BlockRenderer
     /** @var array<string, true> asset keys the blocks of the running render need */
     protected array $assetKeys = [];
 
-    // Request attribute with the asset keys already printed on this page.
-    public const string PRINTED_ASSETS = 'verso.block_assets';
-
     // Edit mode: every block tells the visual editor its id and type, and hidden blocks stay on screen.
     protected bool $markers = false;
 
@@ -87,7 +84,7 @@ class BlockRenderer
     }
 
     /**
-     * Link and script tags of the assets the drawn blocks need, each once per page.
+     * Link and script tags of the assets the drawn blocks need, each once per render.
      *
      * @return array{before: string, after: string}
      */
@@ -100,15 +97,13 @@ class BlockRenderer
             return ['before' => '', 'after' => ''];
         }
 
-        $printed = (array) request()->attributes->get(self::PRINTED_ASSETS, []);
-        $new = array_values(array_diff($keys, $printed));
-        request()->attributes->set(self::PRINTED_ASSETS, [...$printed, ...$new]);
-
-        return $this->assets->tags($new);
+        // Each render prints its own tags, so cached HTML is complete. A second link to the same file
+        // costs nothing, and a module script runs once per page however often it is named.
+        return $this->assets->tags($keys);
     }
 
     /**
-     * Link and script tags of some assets that are not printed on this page yet, for HTML drawn outside blocks
+     * Link and script tags of some assets, for HTML drawn outside blocks
      * (like a theme builder header).
      *
      * @param  list<string>  $keys

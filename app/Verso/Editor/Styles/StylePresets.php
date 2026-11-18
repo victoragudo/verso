@@ -53,7 +53,7 @@ class StylePresets
 
         foreach ($this->saved() as $key => $saved) {
             $base = $presets[$key] ?? null;
-            $presets[$key] = new StylePreset($key, $saved['label'], $saved['design'], $base?->source ?? StylePreset::SAVED, $base !== null);
+            $presets[$key] = new StylePreset($key, $saved['label'], $saved['design'], $base->source ?? StylePreset::SAVED, $base !== null);
         }
 
         return $this->all = $presets;
@@ -71,7 +71,7 @@ class StylePresets
      */
     public function design(mixed $key): array
     {
-        return is_string($key) ? ($this->find($key)?->design ?? []) : [];
+        return is_string($key) ? ($this->find($key)->design ?? []) : [];
     }
 
     /**
@@ -104,6 +104,55 @@ class StylePresets
         $saved = $this->saved();
         unset($saved[$key]);
         $this->store($saved);
+    }
+
+    /**
+     * A short hash of the presets some blocks use, at any depth. It changes when one of those presets changes.
+     *
+     * @param  array<int, mixed>  $blocks
+     */
+    public function fingerprint(array $blocks): string
+    {
+        $used = $this->used($blocks);
+
+        if ($used === []) {
+            return '';
+        }
+
+        sort($used);
+
+        return substr(hash('xxh128', (string) json_encode(array_map(fn (string $key): array => $this->design($key), $used))), 0, 12);
+    }
+
+    /**
+     * The preset keys some blocks use, at any depth.
+     *
+     * @param  array<int, mixed>  $blocks
+     * @return list<string>
+     */
+    public function used(array $blocks): array
+    {
+        $keys = [];
+
+        foreach ($blocks as $block) {
+            if (! is_array($block)) {
+                continue;
+            }
+
+            $preset = $block['attrs'][BlockStyleSchema::PRESET_ATTR] ?? null;
+
+            if (is_string($preset) && $preset !== '') {
+                $keys[$preset] = true;
+            }
+
+            if (is_array($block['children'] ?? null)) {
+                foreach ($this->used($block['children']) as $key) {
+                    $keys[$key] = true;
+                }
+            }
+        }
+
+        return array_keys($keys);
     }
 
     /** @return list<array{key: string, label: string, design: array<string, mixed>, source: string, changed: bool}> */

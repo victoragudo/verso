@@ -5,11 +5,12 @@ namespace App\Verso\Blocks\Interactive;
 use App\Verso\Blocks\Support\ModuleBlock;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Contracts\HasChildBlocks;
 use App\Verso\Plugins\Contracts\HasParentBlocks;
 
 // One slide of a slider. Any blocks fit inside.
-class SlideBlock extends ModuleBlock implements HasChildBlocks, HasParentBlocks
+class SlideBlock extends ModuleBlock implements CacheableBlock, HasChildBlocks, HasParentBlocks
 {
     public const NAME = 'slide';
 

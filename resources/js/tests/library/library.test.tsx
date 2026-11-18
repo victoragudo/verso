@@ -135,12 +135,10 @@ describe('SyncedBlockFields', () => {
 describe('SaveToLibraryDialog', () => {
     it('saves the blocks as a synced block', async () => {
         const saved = { ...banner, id: 20, title: 'Footer promise' };
-        const fetchMock = vi
-            .fn()
-            .mockResolvedValue({
-                ok: true,
-                json: async () => ({ item: saved }),
-            });
+        const fetchMock = vi.fn().mockResolvedValue({
+            ok: true,
+            json: async () => ({ item: saved }),
+        });
         vi.stubGlobal('fetch', fetchMock);
         const onSaved = vi.fn();
         render(

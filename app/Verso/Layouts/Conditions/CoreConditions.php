@@ -33,7 +33,7 @@ final class CoreConditions
     {
         $registry->register(self::make(key: 'everywhere', label: 'Everywhere', weight: 0, options: null, matches: fn (): bool => true));
         $registry->register(self::make(key: 'page_kind', label: 'Kind of page', weight: 10, options: fn (): array => array_map(
-            fn (string $value, array $kind): array => ['value' => $value, 'label' => Translate::text($kind['label'])],
+            fn (string|int $value, array $kind): array => ['value' => (string) $value, 'label' => Translate::text($kind['label'])],
             array_keys(self::PAGE_KINDS),
             self::PAGE_KINDS,
         ), matches: fn (PageContext $page, string $value): bool => $page->kind === $value || ($value === 'entry' && $page->kind === 'front-page')));
@@ -41,15 +41,15 @@ final class CoreConditions
             fn ($type): array => ['value' => $type->name, 'label' => Translate::text($type->pluralLabel)],
             app(ContentTypeRegistry::class)->all(),
         )), matches: fn (PageContext $page, string $value): bool => $page->type() === $value));
-        $registry->register(self::make(key: 'entry', label: 'One entry or page', weight: 100, options: fn (): array => Entry::query()->published()->orderBy('type')->orderBy('title')->limit(self::MAX_CHOICES)->get(['id', 'title', 'type'])
-            ->map(fn (Entry $entry): array => ['value' => (string) $entry->id, 'label' => $entry->title.' ('.$entry->type.')'])->values()->all(),
+        $registry->register(self::make(key: 'entry', label: 'One entry or page', weight: 100, options: fn (): array => array_values(Entry::query()->published()->orderBy('type')->orderBy('title')->limit(self::MAX_CHOICES)->get(['id', 'title', 'type'])
+            ->map(fn (Entry $entry): array => ['value' => (string) $entry->id, 'label' => $entry->title.' ('.$entry->type.')'])->values()->all()),
             matches: fn (PageContext $page, string $value): bool => $page->entry !== null && (string) $page->entry->id === $value));
-        $registry->register(self::make(key: 'term', label: 'Category or tag', weight: 60, options: fn (): array => Term::query()->orderBy('taxonomy')->orderBy('name')->limit(self::MAX_CHOICES)->get(['id', 'name', 'taxonomy'])
-            ->map(fn (Term $term): array => ['value' => (string) $term->id, 'label' => $term->name.' ('.Translate::text(app(TaxonomyRegistry::class)->find($term->taxonomy)->label ?? $term->taxonomy).')'])->values()->all(),
+        $registry->register(self::make(key: 'term', label: 'Category or tag', weight: 60, options: fn (): array => array_values(Term::query()->orderBy('taxonomy')->orderBy('name')->limit(self::MAX_CHOICES)->get(['id', 'name', 'taxonomy'])
+            ->map(fn (Term $term): array => ['value' => (string) $term->id, 'label' => $term->name.' ('.Translate::text(app(TaxonomyRegistry::class)->find($term->taxonomy)->label ?? $term->taxonomy).')'])->values()->all()),
             matches: fn (PageContext $page, string $value): bool => ($page->term !== null && (string) $page->term->id === $value)
                 || ($page->entry !== null && $page->entry->terms->contains(fn (Term $term): bool => (string) $term->id === $value))));
-        $registry->register(self::make(key: 'author', label: 'Author', weight: 50, options: fn (): array => User::query()->whereIn('id', Entry::query()->select('author_id'))->orderBy('name')->limit(self::MAX_CHOICES)->get(['id', 'name'])
-            ->map(fn (User $user): array => ['value' => (string) $user->id, 'label' => $user->name])->values()->all(),
+        $registry->register(self::make(key: 'author', label: 'Author', weight: 50, options: fn (): array => array_values(User::query()->whereIn('id', Entry::query()->select('author_id'))->orderBy('name')->limit(self::MAX_CHOICES)->get(['id', 'name'])
+            ->map(fn (User $user): array => ['value' => (string) $user->id, 'label' => $user->name])->values()->all()),
             matches: fn (PageContext $page, string $value): bool => $page->author !== null && (string) $page->author->id === $value));
         $registry->register(self::make(key: 'visitor', label: 'Visitor', weight: 5, options: fn (): array => [
             ['value' => 'guest', 'label' => Translate::text('Not signed in')],

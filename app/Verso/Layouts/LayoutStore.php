@@ -12,7 +12,7 @@ class LayoutStore
     /** @var list<SiteLayout>|null */
     protected ?array $published = null;
 
-    /** @var array<string, SiteLayout> layouts shown with unsaved changes in this request, for the editor preview */
+    /** @var array<int, SiteLayout> layouts shown with unsaved changes in this request, for the editor preview */
     protected array $previews = [];
 
     public function __construct(protected int $maxRevisions) {}
@@ -24,7 +24,9 @@ class LayoutStore
      */
     public function live(LayoutKind $kind): array
     {
-        $this->published ??= SiteLayout::query()->whereNotNull('published_blocks')->where('status', '!=', SiteLayout::OFF)->get()->all();
+        if ($this->published === null) {
+            $this->published = array_values(SiteLayout::query()->whereNotNull('published_blocks')->where('status', '!=', SiteLayout::OFF)->get()->all());
+        }
         $previews = array_values(array_filter($this->previews, fn (SiteLayout $layout): bool => $layout->kind === $kind));
         $ids = array_map(fn (SiteLayout $layout): int => $layout->id, $previews);
 
@@ -46,12 +48,12 @@ class LayoutStore
         $copy->priority = PHP_INT_MAX;
         $copy->status = SiteLayout::PUBLISHED;
         $copy->conditions = [['type' => 'everywhere']];
-        $this->previews[(string) $layout->id] = $copy;
+        $this->previews[$layout->id] = $copy;
     }
 
     public function isPreview(SiteLayout $layout): bool
     {
-        return isset($this->previews[(string) $layout->id]);
+        return isset($this->previews[$layout->id]);
     }
 
     /**

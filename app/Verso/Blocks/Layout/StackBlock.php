@@ -6,11 +6,12 @@ use App\Verso\Blocks\Support\ModuleBlock;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Contracts\HasChildBlocks;
 use App\Verso\Plugins\Enums\BlockFieldType;
 
 // Blocks one after another with even space, up and down or side by side.
-class StackBlock extends ModuleBlock implements HasChildBlocks
+class StackBlock extends ModuleBlock implements CacheableBlock, HasChildBlocks
 {
     public const NAME = 'stack';
 

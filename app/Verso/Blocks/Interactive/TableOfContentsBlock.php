@@ -6,12 +6,13 @@ use App\Verso\Blocks\Support\ModuleBlock;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Enums\BlockFieldType;
 use Illuminate\Support\Str;
 
 // Links to the headings of the page. The block leaves a place holder; when the whole content is drawn,
 // fill() gives the headings ids and writes the list. The script marks the part people are reading.
-class TableOfContentsBlock extends ModuleBlock
+class TableOfContentsBlock extends ModuleBlock implements CacheableBlock
 {
     public const NAME = 'table-of-contents';
 

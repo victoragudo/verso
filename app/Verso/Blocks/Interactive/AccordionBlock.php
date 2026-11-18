@@ -6,13 +6,14 @@ use App\Verso\Blocks\Support\ModuleBlock;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Contracts\HasStarterBlocks;
 use App\Verso\Plugins\Contracts\RestrictsChildBlocks;
 use App\Verso\Plugins\Enums\BlockFieldType;
 
 // Questions or parts that open and close, built on <details>, so it works without JavaScript.
 // With "one at a time", opening one closes the others (the details "name" attribute).
-class AccordionBlock extends ModuleBlock implements HasStarterBlocks, RestrictsChildBlocks
+class AccordionBlock extends ModuleBlock implements CacheableBlock, HasStarterBlocks, RestrictsChildBlocks
 {
     public const NAME = 'accordion';
 

@@ -6,10 +6,11 @@ use App\Verso\Blocks\Support\ModuleBlock;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Enums\BlockFieldType;
 
 // One icon from the bundled icon set, in the text color. With a link it becomes a named link.
-class IconBlock extends ModuleBlock
+class IconBlock extends ModuleBlock implements CacheableBlock
 {
     public const NAME = 'icon';
 

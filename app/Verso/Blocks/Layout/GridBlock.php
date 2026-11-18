@@ -6,11 +6,12 @@ use App\Verso\Blocks\Support\ModuleBlock;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Contracts\HasChildBlocks;
 use App\Verso\Plugins\Enums\BlockFieldType;
 
 // A grid of blocks. By default it fits as many columns as there is room for; the Styles panel sets fixed columns per screen size.
-class GridBlock extends ModuleBlock implements HasChildBlocks
+class GridBlock extends ModuleBlock implements CacheableBlock, HasChildBlocks
 {
     public const NAME = 'grid';
 

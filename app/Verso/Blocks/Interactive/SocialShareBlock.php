@@ -7,11 +7,12 @@ use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Editor\Support\RenderContext;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Enums\BlockFieldType;
 
 // Share links for the current page. Plain links to each network, no social scripts and no tracking,
 // plus a "Copy link" button and the device share sheet where the browser has one.
-class SocialShareBlock extends ModuleBlock
+class SocialShareBlock extends ModuleBlock implements CacheableBlock
 {
     public const NAME = 'social-share';
 
@@ -61,7 +62,7 @@ class SocialShareBlock extends ModuleBlock
     {
         $entry = app(RenderContext::class)->entry();
         $url = $entry?->url() ?? url()->current();
-        $title = $entry?->title ?? '';
+        $title = $entry->title ?? '';
         $links = '';
 
         foreach (self::NETWORKS as $network => $pattern) {

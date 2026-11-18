@@ -6,12 +6,13 @@ use App\Verso\Blocks\Support\ModuleBlock;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Contracts\HasStarterBlocks;
 use App\Verso\Plugins\Contracts\RestrictsChildBlocks;
 use App\Verso\Plugins\Enums\BlockFieldType;
 
 // A list where each line starts with an icon, like "Free delivery" with a truck.
-class IconListBlock extends ModuleBlock implements HasStarterBlocks, RestrictsChildBlocks
+class IconListBlock extends ModuleBlock implements CacheableBlock, HasStarterBlocks, RestrictsChildBlocks
 {
     public const NAME = 'icon-list';
 

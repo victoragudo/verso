@@ -6,11 +6,12 @@ use App\Verso\Blocks\Support\ModuleBlock;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Contracts\HasParentBlocks;
 use App\Verso\Plugins\Enums\BlockFieldType;
 
 // One line of an icon list.
-class IconListItemBlock extends ModuleBlock implements HasParentBlocks
+class IconListItemBlock extends ModuleBlock implements CacheableBlock, HasParentBlocks
 {
     public const NAME = 'icon-list-item';
 

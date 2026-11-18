@@ -6,12 +6,13 @@ use App\Verso\Blocks\Support\ModuleBlock;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Contracts\HasChildBlocks;
 use App\Verso\Plugins\Contracts\HasParentBlocks;
 use App\Verso\Plugins\Enums\BlockFieldType;
 
 // One tab of a tabs block: its name and the blocks of its panel.
-class TabBlock extends ModuleBlock implements HasChildBlocks, HasParentBlocks
+class TabBlock extends ModuleBlock implements CacheableBlock, HasChildBlocks, HasParentBlocks
 {
     public const NAME = 'tab';
 

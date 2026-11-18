@@ -31,7 +31,9 @@ class EditorManifest
     ) {}
 
     /**
-     * @return array{version: int, categories: list<array<string, mixed>>, styleProperties: list<array<string, mixed>>, breakpoints: list<array{key: string, maxWidth: int|null}>, features: list<string>, allowedBlocks: list<string>|null, recentLimit: int, undoSteps: int, undoMergeMs: int, customCssMax: int, elementTags: list<array{value: string, label: string}>, modules: list<string>, limits: array<string, list<string>|null>, stylePresets: list<array<string, mixed>>, canEditPresets: bool}
+     * Every key the editor reads; modules add more with extend().
+     *
+     * @return array<string, mixed>
      */
     public function for(?User $user, ?string $type = null): array
     {

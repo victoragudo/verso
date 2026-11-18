@@ -38,9 +38,9 @@ class LibraryController extends Controller
             'patterns' => array_map(fn (array $pattern): array => [
                 'name' => (string) $pattern['name'],
                 'title' => (string) $pattern['title'],
-                'category' => (string) ($pattern['category'] ?? ''),
-                'description' => (string) ($pattern['description'] ?? ''),
-                'keywords' => array_values((array) ($pattern['keywords'] ?? [])),
+                'category' => $pattern['category'],
+                'description' => $pattern['description'],
+                'keywords' => $pattern['keywords'],
             ], app(BlockPatterns::class)->toArray($theme)),
             'exportUrl' => route('admin.library.export'),
         ]);

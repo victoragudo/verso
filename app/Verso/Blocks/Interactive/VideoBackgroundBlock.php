@@ -6,12 +6,13 @@ use App\Verso\Blocks\Support\ModuleBlock;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Contracts\HasChildBlocks;
 use App\Verso\Plugins\Enums\BlockFieldType;
 
 // A box with a silent looping video behind its blocks. It has a pause button and stays still
 // for people who ask for less motion; the poster picture shows until the video plays.
-class VideoBackgroundBlock extends ModuleBlock implements HasChildBlocks
+class VideoBackgroundBlock extends ModuleBlock implements CacheableBlock, HasChildBlocks
 {
     public const NAME = 'video-background';
 

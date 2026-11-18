@@ -6,13 +6,14 @@ use App\Verso\Blocks\Support\ModuleBlock;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Contracts\HasChildBlocks;
 use App\Verso\Plugins\Contracts\HasStarterBlocks;
 use App\Verso\Plugins\Enums\BlockFieldType;
 
 // The mobile menu designer: a "Menu" button that opens a drawer with any blocks (menus, buttons, social links,
 // a search). A native modal dialog, so focus, Escape and the backdrop work. It shows only on small screens.
-class MobileMenuBlock extends ModuleBlock implements HasChildBlocks, HasStarterBlocks
+class MobileMenuBlock extends ModuleBlock implements CacheableBlock, HasChildBlocks, HasStarterBlocks
 {
     public const NAME = 'mobile-menu';
 

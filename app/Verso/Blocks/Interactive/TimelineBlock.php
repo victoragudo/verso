@@ -5,11 +5,12 @@ namespace App\Verso\Blocks\Interactive;
 use App\Verso\Blocks\Support\ModuleBlock;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Contracts\HasStarterBlocks;
 use App\Verso\Plugins\Contracts\RestrictsChildBlocks;
 
 // Steps or dates in order on a line, like the story of a business. An ordered list, no JavaScript.
-class TimelineBlock extends ModuleBlock implements HasStarterBlocks, RestrictsChildBlocks
+class TimelineBlock extends ModuleBlock implements CacheableBlock, HasStarterBlocks, RestrictsChildBlocks
 {
     public const NAME = 'timeline';
 

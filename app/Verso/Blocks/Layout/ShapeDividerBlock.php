@@ -6,11 +6,12 @@ use App\Verso\Blocks\Support\ModuleBlock;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Enums\BlockFieldType;
 
 // A shaped edge between two sections: a wave, a curve, a slope, a zigzag. It takes the text color, so set
 // Colors, Text in the Styles panel to the color of the next section.
-class ShapeDividerBlock extends ModuleBlock
+class ShapeDividerBlock extends ModuleBlock implements CacheableBlock
 {
     public const NAME = 'shape-divider';
 

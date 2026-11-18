@@ -7,6 +7,7 @@ use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Editor\Support\RenderContext;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Contracts\RendersWithRenderer;
 use App\Verso\Plugins\Filters\BlockHtmlFilter;
 use App\Verso\Plugins\Filters\EntryContentFilter;
@@ -60,7 +61,9 @@ class ContentRenderer
                 continue;
             }
 
-            if (is_string($block['type'] ?? null) && $this->pluginBlocks->has($block['type'])) {
+            $plugin = is_string($block['type'] ?? null) ? $this->pluginBlocks->find($block['type']) : null;
+
+            if ($plugin !== null && ! $plugin instanceof CacheableBlock) {
                 return true;
             }
 

@@ -6,11 +6,12 @@ use App\Verso\Blocks\Support\ModuleBlock;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Enums\BlockFieldType;
 
 // A box that stands out: a note, a tip, a warning or an error. The kind is said in words and shown with an icon,
 // never only with a color.
-class AlertBlock extends ModuleBlock
+class AlertBlock extends ModuleBlock implements CacheableBlock
 {
     public const NAME = 'alert';
 

@@ -14,8 +14,6 @@ use Illuminate\Support\Facades\Validator;
 
 function drawBlocks(array $blocks): string
 {
-    request()->attributes->remove(BlockRenderer::PRINTED_ASSETS);
-
     return app(BlockRenderer::class)->render($blocks);
 }
 

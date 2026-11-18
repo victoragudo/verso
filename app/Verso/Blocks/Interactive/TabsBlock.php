@@ -6,13 +6,14 @@ use App\Verso\Blocks\Support\ModuleBlock;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Contracts\HasStarterBlocks;
 use App\Verso\Plugins\Contracts\RestrictsChildBlocks;
 use App\Verso\Plugins\Enums\BlockFieldType;
 
 // Tabs: a row of buttons, one panel shown at a time. The first panel shows without JavaScript too;
 // the script adds arrow keys and "find in page" support. Each tab is a "tab" block with any blocks inside.
-class TabsBlock extends ModuleBlock implements HasStarterBlocks, RestrictsChildBlocks
+class TabsBlock extends ModuleBlock implements CacheableBlock, HasStarterBlocks, RestrictsChildBlocks
 {
     public const NAME = 'tabs';
 

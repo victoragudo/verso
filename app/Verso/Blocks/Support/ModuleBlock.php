@@ -94,6 +94,7 @@ abstract class ModuleBlock implements EmbeddableBlock, HasBlockCategory, HasBloc
         return is_numeric($value) ? max($min, min($max, (float) $value)) : $default;
     }
 
+    /** @param list<string> $allowed */
     protected function choice(BlockData $block, string $key, array $allowed, string $default): string
     {
         $value = $block->attrs[$key] ?? null;
@@ -167,7 +168,7 @@ abstract class ModuleBlock implements EmbeddableBlock, HasBlockCategory, HasBloc
         $children = [];
 
         foreach ($block->children as $child) {
-            if (is_array($child) && ($child['type'] ?? null) === $type) {
+            if (($child['type'] ?? null) === $type) {
                 $children[] = BlockData::from($child, $block->depth + 1);
             }
         }

@@ -6,12 +6,13 @@ use App\Verso\Blocks\Support\ModuleBlock;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Contracts\HasChildBlocks;
 use App\Verso\Plugins\Contracts\HasParentBlocks;
 use App\Verso\Plugins\Enums\BlockFieldType;
 
 // One step of a timeline: a date or step name, a title and any blocks.
-class TimelineItemBlock extends ModuleBlock implements HasChildBlocks, HasParentBlocks
+class TimelineItemBlock extends ModuleBlock implements CacheableBlock, HasChildBlocks, HasParentBlocks
 {
     public const NAME = 'timeline-item';
 

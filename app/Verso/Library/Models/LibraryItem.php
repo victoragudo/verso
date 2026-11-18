@@ -51,7 +51,7 @@ class LibraryItem extends Model
             'kind' => $this->kind,
             'title' => $this->title,
             'category' => $this->category,
-            'keywords' => array_values(array_map('strval', $this->keywords)),
+            'keywords' => array_map('strval', $this->keywords),
             'blocks' => $this->blocks,
             'updatedAt' => $this->updated_at?->toIso8601String(),
         ];

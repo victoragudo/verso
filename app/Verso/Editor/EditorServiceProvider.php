@@ -46,13 +46,13 @@ use App\Verso\Editor\CustomCode\StylesheetSanitizer;
 use App\Verso\Editor\Styles\BlockStyleCompiler;
 use App\Verso\Editor\Styles\BlockStyleSchema;
 use App\Verso\Editor\Styles\StylePresetChanged;
+use App\Verso\Editor\Styles\StylePresetInvalidator;
 use App\Verso\Editor\Styles\StylePresets;
 use App\Verso\Editor\Support\ElementPolicy;
 use App\Verso\Editor\Support\EmbedResolver;
 use App\Verso\Editor\Support\HtmlSanitizer;
 use App\Verso\Editor\Support\RenderContext;
 use App\Verso\Editor\Support\UrlSanitizer;
-use App\Verso\Plugins\BlockOutputCache;
 use App\Verso\Plugins\FilterRegistry;
 use App\Verso\Plugins\Filters\EntryContentFilter;
 use App\Verso\Plugins\Filters\HeadTagsFilter;
@@ -154,10 +154,7 @@ class EditorServiceProvider extends ServiceProvider
         Event::listen(fn (RoleDeleted $event) => $this->app->make(EditorAccess::class)->forgetRole($event->role->slug));
 
         // A changed preset changes the HTML of every page that uses it.
-        Event::listen(StylePresetChanged::class, function (): void {
-            $this->app->make(BlockOutputCache::class)->flush();
-            $this->app->make(PageCache::class)->flush();
-        });
+        Event::listen(StylePresetChanged::class, StylePresetInvalidator::class);
 
         AdminRoutes::load(base_path('routes/verso/editor.php'));
         Route::group([], base_path('routes/verso/editor-public.php'));

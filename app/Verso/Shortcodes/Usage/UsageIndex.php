@@ -3,6 +3,7 @@
 namespace App\Verso\Shortcodes\Usage;
 
 use App\Verso\Content\Models\Entry;
+use App\Verso\Editor\Styles\BlockStyleSchema;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Plugins\Contracts\EmbeddableBlock;
 use App\Verso\Shortcodes\Enums\UsageKind;
@@ -16,6 +17,9 @@ use Illuminate\Support\Facades\DB;
 // Records which entries use which plugin blocks and shortcodes. Unknown shortcodes are kept too, to find orphans.
 class UsageIndex
 {
+    // Usage name of style presets.
+    public const string PRESET = 'style-preset';
+
     public function __construct(
         protected PluginBlockRegistry $blocks,
         protected ShortcodeRegistry $shortcodes,
@@ -115,6 +119,11 @@ class UsageIndex
             }
 
             $plugin = $this->blocks->find($block['type']);
+            $preset = $block['attrs'][BlockStyleSchema::PRESET_ATTR] ?? null;
+
+            if (is_string($preset) && $preset !== '') {
+                $rows[] = ['kind' => UsageKind::Style->value, 'name' => self::PRESET, 'key' => mb_substr($preset, 0, 190)];
+            }
 
             if ($plugin !== null) {
                 $attrs = is_array($block['attrs'] ?? null) ? $block['attrs'] : [];

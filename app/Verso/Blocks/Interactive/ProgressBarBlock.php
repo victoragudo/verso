@@ -6,10 +6,11 @@ use App\Verso\Blocks\Support\ModuleBlock;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Enums\BlockFieldType;
 
 // A labelled bar that shows how far something is, like "Funding: 70%". A native <progress>, no JavaScript.
-class ProgressBarBlock extends ModuleBlock
+class ProgressBarBlock extends ModuleBlock implements CacheableBlock
 {
     public const NAME = 'progress-bar';
 

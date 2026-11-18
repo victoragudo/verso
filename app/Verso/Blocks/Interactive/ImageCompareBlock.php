@@ -6,11 +6,12 @@ use App\Verso\Blocks\Support\ModuleBlock;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Enums\BlockFieldType;
 
 // Two pictures on top of each other with a slider to compare them, like before and after.
 // It uses a real range input, so it works with the keyboard. Without JavaScript both pictures show side by side.
-class ImageCompareBlock extends ModuleBlock
+class ImageCompareBlock extends ModuleBlock implements CacheableBlock
 {
     public const NAME = 'image-compare';
 

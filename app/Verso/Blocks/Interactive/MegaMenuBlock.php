@@ -6,13 +6,14 @@ use App\Verso\Blocks\Support\ModuleBlock;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Contracts\HasChildBlocks;
 use App\Verso\Plugins\Enums\BlockFieldType;
 
 // A menu entry that opens a big panel with any blocks: columns of links, pictures, a button.
 // Site navigation, not an app menu: a button with aria-expanded and a popover panel; links stay in the Tab order.
 // On wide screens with a mouse it also opens on hover. Without JavaScript the panel shows under the button.
-class MegaMenuBlock extends ModuleBlock implements HasChildBlocks
+class MegaMenuBlock extends ModuleBlock implements CacheableBlock, HasChildBlocks
 {
     public const NAME = 'mega-menu';
 

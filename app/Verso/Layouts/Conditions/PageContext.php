@@ -40,6 +40,6 @@ final readonly class PageContext
     // The content type of the page: of the entry, or of the archive.
     public function type(): ?string
     {
-        return $this->entry?->type ?? $this->contentType?->name;
+        return $this->entry->type ?? $this->contentType?->name;
     }
 }

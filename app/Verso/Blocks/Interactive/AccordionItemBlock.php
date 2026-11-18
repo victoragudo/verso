@@ -6,12 +6,13 @@ use App\Verso\Blocks\Support\ModuleBlock;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Contracts\HasChildBlocks;
 use App\Verso\Plugins\Contracts\HasParentBlocks;
 use App\Verso\Plugins\Enums\BlockFieldType;
 
 // One part of an accordion: a summary line and the blocks that show when it opens.
-class AccordionItemBlock extends ModuleBlock implements HasChildBlocks, HasParentBlocks
+class AccordionItemBlock extends ModuleBlock implements CacheableBlock, HasChildBlocks, HasParentBlocks
 {
     public const NAME = 'accordion-item';
 

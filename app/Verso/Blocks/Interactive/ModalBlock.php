@@ -7,12 +7,13 @@ use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Icons\IconLibrary;
 use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
 use App\Verso\Plugins\Contracts\HasChildBlocks;
 use App\Verso\Plugins\Enums\BlockFieldType;
 
 // A button that opens a modal dialog with any blocks inside. Native <dialog>: focus, Escape and the
 // backdrop are handled by the browser. Without JavaScript the content shows under the button.
-class ModalBlock extends ModuleBlock implements HasChildBlocks
+class ModalBlock extends ModuleBlock implements CacheableBlock, HasChildBlocks
 {
     public const NAME = 'modal';
 
