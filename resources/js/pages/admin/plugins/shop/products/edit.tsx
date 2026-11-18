@@ -13,6 +13,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { EntryStatusBadge } from '@/components/verso/content/status-badge';
 import { MediaPicker } from '@/components/verso/media/media-picker';
 import {
     FormField,
@@ -29,9 +30,9 @@ import {
     EmptyState,
     PageHeader,
     SectionCard,
-    StatusBadge,
-    statusTone,
 } from '@/components/verso/ui';
+import { t } from '@/lib/i18n';
+import type { EntryStatus } from '@/types';
 
 type Props = {
     entry: {
@@ -126,18 +127,24 @@ export default function ShopProductEdit({
 
     return (
         <>
-            <Head title={`${entry.title} · Price and stock`} />
+            <Head
+                title={t('shop::{title} · Price and stock', {
+                    title: entry.title,
+                })}
+            />
             <PageHeader
                 icon="product"
                 title={
                     <span className="flex flex-wrap items-center gap-2">
                         {entry.title}
-                        <StatusBadge tone={statusTone(entry.status)}>
-                            {entry.status}
-                        </StatusBadge>
+                        <EntryStatusBadge
+                            status={entry.status as EntryStatus}
+                        />
                     </span>
                 }
-                description="Price, stock, photos and options. The name and description live in the content editor."
+                description={t(
+                    'shop::Price, stock, photos and options. The name and description live in the content editor.',
+                )}
                 actions={
                     <>
                         <Button
@@ -146,7 +153,7 @@ export default function ShopProductEdit({
                             className="min-h-10 md:min-h-9"
                         >
                             <Link href={entry.contentUrl}>
-                                Edit description
+                                {t('shop::Edit description')}
                             </Link>
                         </Button>
                         {entry.viewUrl && (
@@ -161,7 +168,7 @@ export default function ShopProductEdit({
                                     rel="noreferrer"
                                 >
                                     <ExternalLink className="size-4" />
-                                    View
+                                    {t('View')}
                                 </a>
                             </Button>
                         )}
@@ -175,9 +182,11 @@ export default function ShopProductEdit({
             >
                 <div className="flex min-w-0 flex-col gap-4">
                     <SectionCard
-                        title="Options"
+                        title={t('shop::Options')}
                         icon="categories"
-                        description="Sizes, colours or other choices. Each option has its own stock and can have its own price."
+                        description={t(
+                            'shop::Sizes, colours or other choices. Each option has its own stock and can have its own price.',
+                        )}
                         actions={
                             <Button
                                 type="button"
@@ -187,7 +196,7 @@ export default function ShopProductEdit({
                                 className="min-h-10 md:min-h-8"
                             >
                                 <Plus className="size-4" />
-                                Add option
+                                {t('shop::Add option')}
                             </Button>
                         }
                         contentClassName={
@@ -199,8 +208,10 @@ export default function ShopProductEdit({
                         {data.variants.length === 0 ? (
                             <EmptyState
                                 icon="categories"
-                                title="No options"
-                                description="Customers buy the product as it is."
+                                title={t('shop::No options')}
+                                description={t(
+                                    'shop::Customers buy the product as it is.',
+                                )}
                             />
                         ) : (
                             <ul className="grid gap-4">
@@ -210,10 +221,10 @@ export default function ShopProductEdit({
                                         className="grid gap-3 rounded-md border p-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_8rem_6rem_auto]"
                                     >
                                         <VariantInput
-                                            label="Name"
+                                            label={t('Name')}
                                             id={`variant-${index}-name`}
                                             value={variant.option_name}
-                                            placeholder="Size"
+                                            placeholder={t('shop::Size')}
                                             error={
                                                 fieldErrors[
                                                     `variants.${index}.option_name`
@@ -228,10 +239,10 @@ export default function ShopProductEdit({
                                             }
                                         />
                                         <VariantInput
-                                            label="Value"
+                                            label={t('shop::Value')}
                                             id={`variant-${index}-value`}
                                             value={variant.option_value}
-                                            placeholder="Medium"
+                                            placeholder={t('shop::Medium')}
                                             error={
                                                 fieldErrors[
                                                     `variants.${index}.option_value`
@@ -246,7 +257,7 @@ export default function ShopProductEdit({
                                             }
                                         />
                                         <VariantInput
-                                            label="SKU"
+                                            label={t('shop::SKU')}
                                             id={`variant-${index}-sku`}
                                             value={variant.sku}
                                             error={
@@ -259,7 +270,12 @@ export default function ShopProductEdit({
                                             }
                                         />
                                         <VariantInput
-                                            label={`Price (${currency})`}
+                                            label={t(
+                                                'shop::Price ({currency})',
+                                                {
+                                                    currency,
+                                                },
+                                            )}
                                             id={`variant-${index}-price`}
                                             value={variant.price}
                                             placeholder={data.price}
@@ -278,7 +294,7 @@ export default function ShopProductEdit({
                                             }
                                         />
                                         <VariantInput
-                                            label="Stock"
+                                            label={t('shop::Stock')}
                                             id={`variant-${index}-stock`}
                                             value={String(variant.stock)}
                                             type="number"
@@ -303,7 +319,14 @@ export default function ShopProductEdit({
                                                 onClick={() =>
                                                     removeVariant(index)
                                                 }
-                                                aria-label={`Remove option ${variant.option_value || index + 1}`}
+                                                aria-label={t(
+                                                    'shop::Remove option {option}',
+                                                    {
+                                                        option:
+                                                            variant.option_value ||
+                                                            index + 1,
+                                                    },
+                                                )}
                                                 className="size-10 text-muted-foreground md:size-9"
                                             >
                                                 <Trash2 className="size-4" />
@@ -317,9 +340,11 @@ export default function ShopProductEdit({
                     </SectionCard>
 
                     <SectionCard
-                        title="Photos"
+                        title={t('shop::Photos')}
                         icon="media"
-                        description="Shown under the featured image on the product page."
+                        description={t(
+                            'shop::Shown under the featured image on the product page.',
+                        )}
                         actions={
                             <Button
                                 type="button"
@@ -329,13 +354,13 @@ export default function ShopProductEdit({
                                 className="min-h-10 md:min-h-8"
                             >
                                 <Plus className="size-4" />
-                                Add photo
+                                {t('shop::Add photo')}
                             </Button>
                         }
                     >
                         {data.gallery.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
-                                No extra photos yet.
+                                {t('shop::No extra photos yet.')}
                             </p>
                         ) : (
                             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
@@ -359,7 +384,12 @@ export default function ShopProductEdit({
                                                 onClick={() =>
                                                     moveImage(index, -1)
                                                 }
-                                                aria-label={`Move ${image.filename} earlier`}
+                                                aria-label={t(
+                                                    'shop::Move {name} earlier',
+                                                    {
+                                                        name: image.filename,
+                                                    },
+                                                )}
                                             >
                                                 <ArrowUp className="size-4" />
                                             </Button>
@@ -375,7 +405,12 @@ export default function ShopProductEdit({
                                                 onClick={() =>
                                                     moveImage(index, 1)
                                                 }
-                                                aria-label={`Move ${image.filename} later`}
+                                                aria-label={t(
+                                                    'shop::Move {name} later',
+                                                    {
+                                                        name: image.filename,
+                                                    },
+                                                )}
                                             >
                                                 <ArrowDown className="size-4" />
                                             </Button>
@@ -394,7 +429,12 @@ export default function ShopProductEdit({
                                                         ),
                                                     )
                                                 }
-                                                aria-label={`Remove ${image.filename}`}
+                                                aria-label={t(
+                                                    'shop::Remove {name}',
+                                                    {
+                                                        name: image.filename,
+                                                    },
+                                                )}
                                             >
                                                 <X className="size-4" />
                                             </Button>
@@ -409,7 +449,7 @@ export default function ShopProductEdit({
 
                 <div className="flex min-w-0 flex-col gap-4 @3xl/page:sticky @3xl/page:top-20">
                     <SectionCard
-                        title="Price and stock"
+                        title={t('shop::Price and stock')}
                         icon="shop"
                         contentClassName="grid gap-4"
                         footer={
@@ -418,15 +458,15 @@ export default function ShopProductEdit({
                                 disabled={processing}
                                 className="min-h-10 md:min-h-9"
                             >
-                                Save product
+                                {t('shop::Save product')}
                             </Button>
                         }
                     >
                         <FormField
-                            label="Price"
+                            label={t('shop::Price')}
                             id="price"
                             error={errors.price}
-                            hint="Without tax, like 24.90."
+                            hint={t('shop::Without tax, like 24.90.')}
                         >
                             <MoneyPrefix currency={currency}>
                                 <Input
@@ -441,7 +481,11 @@ export default function ShopProductEdit({
                                 />
                             </MoneyPrefix>
                         </FormField>
-                        <FormField label="SKU" id="sku" error={errors.sku}>
+                        <FormField
+                            label={t('shop::SKU')}
+                            id="sku"
+                            error={errors.sku}
+                        >
                             <Input
                                 id="sku"
                                 value={data.sku}
@@ -452,8 +496,8 @@ export default function ShopProductEdit({
                             />
                         </FormField>
                         <ToggleField
-                            label="Track stock"
-                            hint="Stop selling when nothing is left."
+                            label={t('shop::Track stock')}
+                            hint={t('shop::Stop selling when nothing is left.')}
                             checked={data.track_stock}
                             onChange={(checked) =>
                                 setData('track_stock', checked)
@@ -461,7 +505,7 @@ export default function ShopProductEdit({
                         />
                         {data.track_stock && data.variants.length === 0 && (
                             <FormField
-                                label="In stock"
+                                label={t('shop::In stock')}
                                 id="stock"
                                 error={errors.stock}
                             >
@@ -482,21 +526,26 @@ export default function ShopProductEdit({
                         )}
                         {data.track_stock && data.variants.length > 0 && (
                             <p className="text-sm text-muted-foreground">
-                                Stock is counted for each option.
+                                {t('shop::Stock is counted for each option.')}
                             </p>
                         )}
                     </SectionCard>
 
                     {embed && (
-                        <SectionCard title="Show in any text" icon="product">
+                        <SectionCard
+                            title={t('shop::Show in any text')}
+                            icon="product"
+                        >
                             <CopyShortcode
                                 value={embed.shortcode}
                                 blade={embed.blade}
-                                label="Copy the shortcode of this product"
+                                label={t(
+                                    'shop::Copy the shortcode of this product',
+                                )}
                             />
                             {embed.usedIn.length > 0 && (
                                 <p className="mt-2 text-xs text-muted-foreground">
-                                    Used in:{' '}
+                                    {t('shop::Used in:')}{' '}
                                     {embed.usedIn.map((usage, index) => (
                                         <span key={usage.id}>
                                             {index > 0 && ', '}
@@ -575,7 +624,7 @@ function VariantInput({
 
 ShopProductEdit.layout = (props: Props) => ({
     breadcrumbs: [
-        { title: 'Products', href: props.indexUrl },
+        { title: t('shop::Products'), href: props.indexUrl },
         { title: props.entry.title, href: props.updateUrl },
     ],
 });

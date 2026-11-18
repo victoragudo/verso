@@ -14,13 +14,8 @@ use Verso\Plugins\Shop\Models\Product;
 // Data the public shop views need: product lists, price labels and images.
 class Storefront
 {
-    // Sort orders for product lists, by key.
-    public const SORTS = [
-        'newest' => 'Newest first',
-        'price_asc' => 'Price, low to high',
-        'price_desc' => 'Price, high to low',
-        'title' => 'Name, A to Z',
-    ];
+    // Sort orders for product lists.
+    public const SORTS = ['newest', 'price_asc', 'price_desc', 'title'];
 
     public function __construct(
         protected Money $money,
@@ -110,13 +105,26 @@ class Storefront
             ->first();
     }
 
+    /**
+     * @return array<string, string>
+     */
+    public function sortLabels(): array
+    {
+        return [
+            'newest' => __('shop::Newest first'),
+            'price_asc' => __('shop::Price, low to high'),
+            'price_desc' => __('shop::Price, high to low'),
+            'title' => __('shop::Name, A to Z'),
+        ];
+    }
+
     // The price text: "€24.00", or "From €18.00" when variants cost different amounts.
     public function priceLabel(Product $product): string
     {
         [$low, $high] = $product->priceRange();
         $price = $this->money->format($low, $this->currency());
 
-        return $low === $high ? $price : 'From '.$price;
+        return $low === $high ? $price : __('shop::From :price', ['price' => $price]);
     }
 
     // A price in the shop currency, or in the given one (like the currency of an old order).

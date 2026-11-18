@@ -51,10 +51,10 @@ class ProductRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'price.regex' => 'Use a number with a dot, like 24.90.',
-            'variants.*.price.regex' => 'Use a number with a dot, like 24.90.',
-            'variants.*.option_name.required' => 'Each option needs a name, like Size.',
-            'variants.*.option_value.required' => 'Each option needs a value, like Medium.',
+            'price.regex' => __('shop::Use a number with a dot, like 24.90.'),
+            'variants.*.price.regex' => __('shop::Use a number with a dot, like 24.90.'),
+            'variants.*.option_name.required' => __('shop::Each option needs a name, like Size.'),
+            'variants.*.option_value.required' => __('shop::Each option needs a value, like Medium.'),
         ];
     }
 
@@ -72,7 +72,7 @@ class ProductRequest extends FormRequest
                 $key = mb_strtolower(trim((string) ($variant['option_name'] ?? ''))).'|'.mb_strtolower(trim((string) ($variant['option_value'] ?? '')));
 
                 if (isset($seen[$key])) {
-                    $validator->errors()->add("variants.{$index}.option_value", 'This option is listed twice.');
+                    $validator->errors()->add("variants.{$index}.option_value", __('shop::This option is listed twice.'));
                 }
 
                 $seen[$key] = true;

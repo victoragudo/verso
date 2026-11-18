@@ -51,7 +51,7 @@ class OrderController extends Controller
         try {
             $start = $gateway->start($order);
         } catch (PaymentFailed) {
-            return redirect()->to($order->url())->with('shop.error', 'We could not start the payment. Please try again in a moment.');
+            return redirect()->to($order->url())->with('shop.error', __('shop::We could not start the payment. Please try again in a moment.'));
         }
 
         return $start->redirectUrl !== null ? redirect()->away($start->redirectUrl) : redirect()->to($order->url());

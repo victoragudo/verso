@@ -31,6 +31,11 @@ class Money
         return (string) Number::currency($amount, in: strtoupper($currency), locale: $this->locale, precision: $decimals);
     }
 
+    public function toMajor(int $minor, string $currency): float
+    {
+        return $minor / (10 ** $this->decimals($currency));
+    }
+
     // A plain decimal string for forms, like "12.50".
     public function toDecimal(int $minor, string $currency): string
     {

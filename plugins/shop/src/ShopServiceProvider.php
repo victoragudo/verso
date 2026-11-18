@@ -192,9 +192,9 @@ class ShopServiceProvider extends PluginServiceProvider
         Entry::resolveRelationUsing('shopProduct', fn (Entry $entry): HasOne => $entry->hasOne(Product::class));
 
         $this->addFilter(AdminEntryColumnsFilter::class, fn (array $columns, ContentType $type): array => $type->name !== Product::TYPE ? $columns : [
-            new ListColumn('price', 'Price', 'money', 'always', ['shopProduct.variants']),
-            new ListColumn('stock', 'Stock', 'number', 'md', ['shopProduct.variants']),
-            new ListColumn('sku', 'SKU', 'text', '2xl', ['shopProduct.variants']),
+            new ListColumn('price', __('shop::Price'), 'money', 'always', ['shopProduct.variants']),
+            new ListColumn('stock', __('shop::Stock'), 'number', 'md', ['shopProduct.variants']),
+            new ListColumn('sku', __('shop::SKU'), 'text', '2xl', ['shopProduct.variants']),
             ...$columns,
         ]);
 
@@ -225,7 +225,7 @@ class ShopServiceProvider extends PluginServiceProvider
 
         return $low === $high
             ? $money->format($low, $currency)
-            : $money->format($low, $currency).' to '.$money->format($high, $currency);
+            : __('shop:::low to :high', ['low' => $money->format($low, $currency), 'high' => $money->format($high, $currency)]);
     }
 
     protected function registerAdmin(): void
@@ -242,6 +242,7 @@ class ShopServiceProvider extends PluginServiceProvider
             route: 'admin.shop.orders.index',
             parameters: ['status' => OrderStatus::Paid->value],
             icon: 'orders',
+            plugin: 'shop',
         )));
     }
 

@@ -13,6 +13,7 @@ import {
     StatusBadge,
 } from '@/components/verso/ui';
 import type { DataTableColumn, FilterTab } from '@/components/verso/ui';
+import { formatCurrency, t } from '@/lib/i18n';
 import type { Paginated } from '@/types';
 
 type Props = {
@@ -34,7 +35,7 @@ export default function ShopOrdersIndex({
     const columns: DataTableColumn<ShopOrderRow>[] = [
         {
             key: 'number',
-            header: 'Order',
+            header: t('shop::Order'),
             primary: true,
             cell: (order) => (
                 <Link
@@ -47,7 +48,7 @@ export default function ShopOrdersIndex({
         },
         {
             key: 'customer',
-            header: 'Customer',
+            header: t('shop::Customer'),
             className: 'max-w-0 w-1/3',
             cell: (order) => (
                 <span className="block min-w-0 truncate">
@@ -60,34 +61,39 @@ export default function ShopOrdersIndex({
         },
         {
             key: 'date',
-            header: 'Date',
+            header: t('Date'),
             className: 'whitespace-nowrap text-muted-foreground',
             cell: (order) =>
                 order.createdAt ? <SiteDate iso={order.createdAt} /> : null,
         },
         {
             key: 'status',
-            header: 'Status',
+            header: t('Status'),
             cell: (order) => (
                 <StatusBadge tone={order.tone}>{order.statusLabel}</StatusBadge>
             ),
         },
         {
             key: 'payment',
-            header: 'Payment',
+            header: t('shop::Payment'),
             hideOnMobile: true,
             className: 'whitespace-nowrap text-muted-foreground',
             cell: (order) => order.payment,
         },
         {
             key: 'total',
-            header: 'Total',
+            header: t('shop::Total'),
             className: 'whitespace-nowrap md:text-end',
             cell: (order) => (
                 <span className="font-medium text-foreground">
-                    {order.total}
+                    {formatCurrency(order.total, order.currency)}
                     <span className="block text-xs font-normal text-muted-foreground">
-                        {order.items} {order.items === 1 ? 'item' : 'items'}
+                        {t(
+                            'shop::{count, plural, one {# item} other {# items}}',
+                            {
+                                count: order.items,
+                            },
+                        )}
                     </span>
                 </span>
             ),
@@ -96,11 +102,13 @@ export default function ShopOrdersIndex({
 
     return (
         <>
-            <Head title="Orders" />
+            <Head title={t('shop::Orders')} />
             <PageHeader
                 icon="orders"
-                title="Orders"
-                description="Everything customers bought, newest first."
+                title={t('shop::Orders')}
+                description={t(
+                    'shop::Everything customers bought, newest first.',
+                )}
             />
 
             <div className="flex flex-col gap-4">
@@ -108,7 +116,7 @@ export default function ShopOrdersIndex({
                     <FilterTabs
                         tabs={tabs}
                         active={filters.status}
-                        label="Order status"
+                        label={t('shop::Order status')}
                     />
                     <form
                         role="search"
@@ -127,13 +135,13 @@ export default function ShopOrdersIndex({
                         }}
                         className="relative w-full lg:w-72"
                     >
-                        <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             type="search"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Order number, name or email"
-                            aria-label="Search orders"
+                            placeholder={t('shop::Order number, name or email')}
+                            aria-label={t('shop::Search orders')}
                             className="ps-9"
                         />
                     </form>
@@ -143,10 +151,12 @@ export default function ShopOrdersIndex({
                     rows={orders.data}
                     columns={columns}
                     rowKey={(order) => order.id}
-                    caption="Orders"
-                    rowLabel={(order) => `order ${order.number}`}
+                    caption={t('shop::Orders')}
+                    rowLabel={(order) =>
+                        t('shop::Order {number}', { number: order.number })
+                    }
                     rowActions={(order) => [
-                        { label: 'Open order', href: order.url },
+                        { label: t('shop::Open order'), href: order.url },
                     ]}
                     empty={
                         <EmptyState
@@ -154,10 +164,12 @@ export default function ShopOrdersIndex({
                             title={
                                 filters.search !== '' ||
                                 filters.status !== 'all'
-                                    ? 'No orders match this filter'
-                                    : 'No orders yet'
+                                    ? t('shop::No orders match this filter')
+                                    : t('shop::No orders yet')
                             }
-                            description="Orders show up here as soon as customers check out."
+                            description={t(
+                                'shop::Orders show up here as soon as customers check out.',
+                            )}
                         />
                     }
                 />
@@ -169,5 +181,5 @@ export default function ShopOrdersIndex({
 }
 
 ShopOrdersIndex.layout = (props: Props) => ({
-    breadcrumbs: [{ title: 'Orders', href: props.indexUrl }],
+    breadcrumbs: [{ title: t('shop::Orders'), href: props.indexUrl }],
 });

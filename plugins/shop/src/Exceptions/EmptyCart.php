@@ -9,6 +9,6 @@ class EmptyCart extends RuntimeException
 {
     public function __construct()
     {
-        parent::__construct('Your cart is empty.');
+        parent::__construct(__('shop::Your cart is empty.'));
     }
 }

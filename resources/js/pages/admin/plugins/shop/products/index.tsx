@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Pagination } from '@/components/verso/content/pagination';
+import { EntryStatusBadge } from '@/components/verso/content/status-badge';
 import type { ShopProductRow } from '@/components/verso/shop/types';
 import {
     chooserColumns,
@@ -13,11 +14,11 @@ import {
     PageHeader,
     SiteDate,
     StatusBadge,
-    statusTone,
     useListView,
 } from '@/components/verso/ui';
 import type { DataTableColumn, ListViewState } from '@/components/verso/ui';
-import type { Paginated } from '@/types';
+import { formatCurrency, formatNumber, t } from '@/lib/i18n';
+import type { EntryStatus, Paginated } from '@/types';
 
 type Props = {
     products: Paginated<ShopProductRow>;
@@ -43,7 +44,7 @@ export default function ShopProductsIndex({
     const columns: DataTableColumn<ShopProductRow>[] = [
         {
             key: 'title',
-            header: 'Product',
+            header: t('shop::Product'),
             primary: true,
             className:
                 'w-[45%] max-w-0 @min-[80rem]/table:w-[32%] @min-[125rem]/table:w-[24%]',
@@ -56,26 +57,30 @@ export default function ShopProductsIndex({
                         {product.title}
                     </Link>
                     {product.status !== 'published' && (
-                        <StatusBadge tone={statusTone(product.status)}>
-                            {product.status}
-                        </StatusBadge>
+                        <EntryStatusBadge
+                            status={product.status as EntryStatus}
+                        />
                     )}
                 </span>
             ),
         },
         {
             key: 'price',
-            header: `Price (${currency})`,
+            header: t('shop::Price ({currency})', { currency }),
             className: 'whitespace-nowrap',
             cell: (product) =>
-                product.price ?? (
-                    <span className="text-muted-foreground">Not set</span>
+                product.price ? (
+                    priceText(product.price, currency)
+                ) : (
+                    <span className="text-muted-foreground">
+                        {t('shop::Not set')}
+                    </span>
                 ),
         },
         {
             key: 'sku',
-            header: 'SKU',
-            label: 'SKU',
+            header: t('shop::SKU'),
+            label: t('shop::SKU'),
             optional: true,
             defaultFrom: 'md',
             className:
@@ -84,40 +89,36 @@ export default function ShopProductsIndex({
         },
         {
             key: 'stock',
-            header: 'Stock',
+            header: t('shop::Stock'),
             className: 'whitespace-nowrap md:text-end',
             cell: (product) => <StockCell product={product} />,
         },
         {
             key: 'variants',
-            header: 'Options',
-            label: 'Options',
+            header: t('shop::Options'),
+            label: t('shop::Options'),
             optional: true,
             defaultFrom: 'lg',
             hideOnMobile: true,
             className: 'whitespace-nowrap text-muted-foreground md:text-end',
-            cell: (product) => product.variants || '·',
+            cell: (product) =>
+                product.variants ? formatNumber(product.variants) : '·',
         },
         {
             key: 'status',
-            header: 'Status',
-            label: 'Status',
+            header: t('Status'),
+            label: t('Status'),
             optional: true,
             defaultFrom: 'xl',
             className: 'whitespace-nowrap',
             cell: (product) => (
-                <StatusBadge
-                    tone={statusTone(product.status)}
-                    className="capitalize"
-                >
-                    {product.status}
-                </StatusBadge>
+                <EntryStatusBadge status={product.status as EntryStatus} />
             ),
         },
         {
             key: 'updated',
-            header: 'Last modified',
-            label: 'Last modified',
+            header: t('Last modified'),
+            label: t('Last modified'),
             optional: true,
             defaultFrom: '2xl',
             className: 'whitespace-nowrap text-muted-foreground',
@@ -127,16 +128,18 @@ export default function ShopProductsIndex({
 
     return (
         <>
-            <Head title="Products" />
+            <Head title={t('shop::Products')} />
             <PageHeader
                 icon="shop"
-                title="Products"
-                description="Prices, SKUs and stock of your products."
+                title={t('shop::Products')}
+                description={t(
+                    'shop::Prices, SKUs and stock of your products.',
+                )}
                 actions={
                     <Button asChild className="min-h-10 md:min-h-9">
                         <Link href={createUrl}>
                             <Plus className="size-4" />
-                            New product
+                            {t('shop::New product')}
                         </Link>
                     </Button>
                 }
@@ -158,13 +161,13 @@ export default function ShopProductsIndex({
                         }}
                         className="relative min-w-0 flex-1 sm:w-72 sm:flex-none"
                     >
-                        <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             type="search"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Name or SKU"
-                            aria-label="Search products"
+                            placeholder={t('shop::Name or SKU')}
+                            aria-label={t('shop::Search products')}
                             className="ps-9"
                         />
                     </form>
@@ -183,16 +186,19 @@ export default function ShopProductsIndex({
                     visibleColumns={view.columns}
                     density={view.density}
                     rowKey={(product) => product.id}
-                    caption="Products"
+                    caption={t('shop::Products')}
                     rowLabel={(product) => product.title}
                     rowActions={(product) => [
                         {
-                            label: 'Edit price and stock',
+                            label: t('shop::Edit price and stock'),
                             href: product.editUrl,
                         },
-                        { label: 'Edit description', href: product.contentUrl },
                         {
-                            label: 'View in shop',
+                            label: t('shop::Edit description'),
+                            href: product.contentUrl,
+                        },
+                        {
+                            label: t('shop::View in shop'),
                             href: product.viewUrl ?? undefined,
                             external: true,
                             hidden: product.viewUrl === null,
@@ -203,13 +209,17 @@ export default function ShopProductsIndex({
                             icon="product"
                             title={
                                 filters.search !== ''
-                                    ? 'No products match your search'
-                                    : 'No products yet'
+                                    ? t('shop::No products match your search')
+                                    : t('shop::No products yet')
                             }
-                            description="Write the product first, then set its price and stock here."
+                            description={t(
+                                'shop::Write the product first, then set its price and stock here.',
+                            )}
                             action={
                                 <Button asChild variant="outline" size="sm">
-                                    <Link href={createUrl}>New product</Link>
+                                    <Link href={createUrl}>
+                                        {t('shop::New product')}
+                                    </Link>
                                 </Button>
                             }
                         />
@@ -224,16 +234,36 @@ export default function ShopProductsIndex({
 
 function StockCell({ product }: { product: ShopProductRow }) {
     if (!product.tracksStock || product.stock === null) {
-        return <span className="text-muted-foreground">Not tracked</span>;
+        return (
+            <span className="text-muted-foreground">
+                {t('shop::Not tracked')}
+            </span>
+        );
     }
 
     if (product.stock === 0) {
-        return <StatusBadge tone="danger">Sold out</StatusBadge>;
+        return <StatusBadge tone="danger">{t('shop::Sold out')}</StatusBadge>;
     }
 
-    return <span className="text-foreground">{product.stock}</span>;
+    return (
+        <span className="text-foreground">{formatNumber(product.stock)}</span>
+    );
+}
+
+function priceText(
+    price: NonNullable<ShopProductRow['price']>,
+    currency: string,
+): string {
+    const low = formatCurrency(price.low, currency);
+
+    return price.low === price.high
+        ? low
+        : t('shop::{low} to {high}', {
+              low,
+              high: formatCurrency(price.high, currency),
+          });
 }
 
 ShopProductsIndex.layout = (props: Props) => ({
-    breadcrumbs: [{ title: 'Products', href: props.indexUrl }],
+    breadcrumbs: [{ title: t('shop::Products'), href: props.indexUrl }],
 });

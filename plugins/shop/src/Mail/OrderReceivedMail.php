@@ -26,8 +26,8 @@ class OrderReceivedMail extends Mailable
     {
         return new Envelope(
             subject: $this->forShop
-                ? "New order {$this->order->number()} from {$this->order->customer_name}"
-                : "We received your order {$this->order->number()}",
+                ? __('shop::New order :number from :name', ['number' => $this->order->number(), 'name' => $this->order->customer_name])
+                : __('shop::We received your order :number', ['number' => $this->order->number()]),
             replyTo: $this->forShop ? [$this->order->customer_email] : [],
         );
     }

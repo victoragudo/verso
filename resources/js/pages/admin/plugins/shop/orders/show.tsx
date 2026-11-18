@@ -18,6 +18,7 @@ import {
     SiteDate,
     StatusBadge,
 } from '@/components/verso/ui';
+import { formatCurrency, formatPercent, t, Trans } from '@/lib/i18n';
 
 type Props = {
     order: ShopOrder;
@@ -35,6 +36,8 @@ export default function ShopOrderShow({
 }: Props) {
     const form = useForm({ status: nextStatuses[0]?.value ?? '', note: '' });
     const { data, setData, errors, processing } = form;
+    const money = (amount: number) => formatCurrency(amount, order.currency);
+    const placedAt = order.createdAt;
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
@@ -46,22 +49,25 @@ export default function ShopOrderShow({
 
     return (
         <>
-            <Head title={`Order ${order.number}`} />
+            <Head title={t('shop::Order {number}', { number: order.number })} />
             <PageHeader
                 icon="orders"
                 title={
                     <span className="flex flex-wrap items-center gap-2">
-                        Order {order.number}
+                        {t('shop::Order {number}', { number: order.number })}
                         <StatusBadge tone={order.tone}>
                             {order.statusLabel}
                         </StatusBadge>
                     </span>
                 }
                 description={
-                    order.createdAt ? (
-                        <>
-                            Placed <SiteDate iso={order.createdAt} />
-                        </>
+                    placedAt ? (
+                        <Trans
+                            text={t('shop::Placed <date></date>')}
+                            components={{
+                                date: () => <SiteDate iso={placedAt} />,
+                            }}
+                        />
                     ) : undefined
                 }
                 actions={
@@ -76,7 +82,7 @@ export default function ShopOrderShow({
                             rel="noreferrer"
                         >
                             <ExternalLink className="size-4" />
-                            Customer view
+                            {t('shop::Customer view')}
                         </a>
                     </Button>
                 }
@@ -85,7 +91,7 @@ export default function ShopOrderShow({
             <div className="grid items-start gap-4 @3xl/page:grid-cols-[minmax(0,1fr)_clamp(20rem,24cqi,30rem)]">
                 <div className="flex min-w-0 flex-col gap-4">
                     <SectionCard
-                        title="Items"
+                        title={t('shop::Items')}
                         icon="product"
                         contentClassName="p-0 sm:p-0"
                     >
@@ -102,7 +108,10 @@ export default function ShopOrderShow({
                                         <p className="text-muted-foreground">
                                             {[
                                                 item.variant,
-                                                item.sku && `SKU ${item.sku}`,
+                                                item.sku &&
+                                                    t('shop::SKU {sku}', {
+                                                        sku: item.sku,
+                                                    }),
                                             ]
                                                 .filter(Boolean)
                                                 .join(' · ')}
@@ -110,10 +119,13 @@ export default function ShopOrderShow({
                                     </div>
                                     <div className="shrink-0 text-end tabular-nums">
                                         <p className="font-medium text-foreground">
-                                            {item.total}
+                                            {money(item.total)}
                                         </p>
                                         <p className="text-muted-foreground">
-                                            {item.quantity} × {item.unitPrice}
+                                            {t('shop::{quantity} × {price}', {
+                                                quantity: item.quantity,
+                                                price: money(item.unitPrice),
+                                            })}
                                         </p>
                                     </div>
                                 </li>
@@ -121,26 +133,31 @@ export default function ShopOrderShow({
                         </ul>
                         <dl className="grid gap-1.5 border-t px-4 py-3 text-sm tabular-nums sm:px-5">
                             <TotalRow
-                                label="Subtotal"
-                                value={order.totals.subtotal}
+                                label={t('shop::Subtotal')}
+                                value={money(order.totals.subtotal)}
                             />
                             <TotalRow
-                                label="Shipping"
-                                value={order.totals.shipping}
+                                label={t('shop::Shipping')}
+                                value={money(order.totals.shipping)}
                             />
                             <TotalRow
-                                label={`Tax (${order.totals.taxRate})`}
-                                value={order.totals.tax}
+                                label={t('shop::Tax ({rate})', {
+                                    rate: formatPercent(
+                                        order.totals.taxRate,
+                                        2,
+                                    ),
+                                })}
+                                value={money(order.totals.tax)}
                             />
                             <TotalRow
-                                label="Total"
-                                value={order.totals.total}
+                                label={t('shop::Total')}
+                                value={money(order.totals.total)}
                                 strong
                             />
                         </dl>
                     </SectionCard>
 
-                    <SectionCard title="History" icon="calendar">
+                    <SectionCard title={t('shop::History')} icon="calendar">
                         <ol className="grid gap-3 text-sm">
                             {order.history.map((change) => (
                                 <li key={change.id} className="flex gap-3">
@@ -151,8 +168,16 @@ export default function ShopOrderShow({
                                     <div className="min-w-0">
                                         <p className="text-foreground">
                                             {change.from
-                                                ? `${change.from} → ${change.to}`
-                                                : `Placed as ${change.to}`}
+                                                ? t('shop::{from} → {to}', {
+                                                      from: change.from,
+                                                      to: change.to,
+                                                  })
+                                                : t(
+                                                      'shop::Placed as {status}',
+                                                      {
+                                                          status: change.to,
+                                                      },
+                                                  )}
                                         </p>
                                         <p className="text-muted-foreground">
                                             {change.createdAt && (
@@ -175,19 +200,29 @@ export default function ShopOrderShow({
                 </div>
 
                 <div className="flex min-w-0 flex-col gap-4">
-                    <SectionCard title="Change status" icon="settings">
+                    <SectionCard
+                        title={t('shop::Change status')}
+                        icon="settings"
+                    >
                         {nextStatuses.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
-                                This order is {order.statusLabel.toLowerCase()}.
-                                Its status cannot change any more.
+                                {t(
+                                    'shop::This order is {status, select, cancelled {cancelled} refunded {refunded} other {{label}}}. Its status cannot change any more.',
+                                    {
+                                        status: order.status,
+                                        label: order.statusLabel,
+                                    },
+                                )}
                             </p>
                         ) : (
                             <form onSubmit={submit} className="grid gap-4">
                                 <FormField
-                                    label="New status"
+                                    label={t('shop::New status')}
                                     id="status"
                                     error={errors.status}
-                                    hint="The customer gets an email about the change."
+                                    hint={t(
+                                        'shop::The customer gets an email about the change.',
+                                    )}
                                 >
                                     <Select
                                         value={data.status}
@@ -214,7 +249,7 @@ export default function ShopOrderShow({
                                     </Select>
                                 </FormField>
                                 <FormField
-                                    label="Note (optional)"
+                                    label={t('shop::Note (optional)')}
                                     id="note"
                                     error={errors.note}
                                 >
@@ -224,7 +259,9 @@ export default function ShopOrderShow({
                                         onChange={(event) =>
                                             setData('note', event.target.value)
                                         }
-                                        placeholder="Sent with the morning post"
+                                        placeholder={t(
+                                            'shop::Sent with the morning post',
+                                        )}
                                     />
                                 </FormField>
                                 <Button
@@ -232,17 +269,20 @@ export default function ShopOrderShow({
                                     disabled={processing}
                                     className="min-h-10 md:min-h-9"
                                 >
-                                    Update status
+                                    {t('shop::Update status')}
                                 </Button>
                             </form>
                         )}
                     </SectionCard>
 
-                    <SectionCard title="Customer" icon="users">
+                    <SectionCard title={t('shop::Customer')} icon="users">
                         <dl className="grid gap-3 text-sm">
-                            <Detail label="Name" value={order.customer.name} />
                             <Detail
-                                label="Email"
+                                label={t('Name')}
+                                value={order.customer.name}
+                            />
+                            <Detail
+                                label={t('Email')}
                                 value={
                                     <a
                                         href={`mailto:${order.customer.email}`}
@@ -254,12 +294,12 @@ export default function ShopOrderShow({
                             />
                             {order.customer.phone && (
                                 <Detail
-                                    label="Phone"
+                                    label={t('shop::Phone')}
                                     value={order.customer.phone}
                                 />
                             )}
                             <Detail
-                                label="Ship to"
+                                label={t('shop::Ship to')}
                                 value={
                                     <address className="not-italic">
                                         {order.address.map((line, index) => (
@@ -271,20 +311,23 @@ export default function ShopOrderShow({
                                 }
                             />
                             {order.notes && (
-                                <Detail label="Notes" value={order.notes} />
+                                <Detail
+                                    label={t('shop::Notes')}
+                                    value={order.notes}
+                                />
                             )}
                         </dl>
                     </SectionCard>
 
-                    <SectionCard title="Payment" icon="api">
+                    <SectionCard title={t('shop::Payment')} icon="api">
                         <dl className="grid gap-3 text-sm">
                             <Detail
-                                label="Method"
+                                label={t('shop::Method')}
                                 value={order.payment.gateway}
                             />
                             {order.payment.reference && (
                                 <Detail
-                                    label="Reference"
+                                    label={t('shop::Reference')}
                                     value={
                                         <span className="font-mono text-xs break-all">
                                             {order.payment.reference}
@@ -293,16 +336,19 @@ export default function ShopOrderShow({
                                 />
                             )}
                             <Detail
-                                label="Paid"
+                                label={t('shop::Paid')}
                                 value={
                                     order.paidAt ? (
                                         <SiteDate iso={order.paidAt} />
                                     ) : (
-                                        'Not yet'
+                                        t('shop::Not yet')
                                     )
                                 }
                             />
-                            <Detail label="Currency" value={order.currency} />
+                            <Detail
+                                label={t('shop::Currency')}
+                                value={order.currency}
+                            />
                         </dl>
                     </SectionCard>
                 </div>
@@ -345,7 +391,7 @@ function Detail({ label, value }: { label: string; value: ReactNode }) {
 
 ShopOrderShow.layout = (props: Props) => ({
     breadcrumbs: [
-        { title: 'Orders', href: props.indexUrl },
+        { title: t('shop::Orders'), href: props.indexUrl },
         { title: props.order.number, href: props.showUrl },
     ],
 });

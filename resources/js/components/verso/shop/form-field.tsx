@@ -76,7 +76,7 @@ export function MoneyPrefix({
 }) {
     return (
         <div className="relative">
-            <span className="pointer-events-none absolute top-1/2 start-3 -translate-y-1/2 text-xs font-medium text-muted-foreground">
+            <span className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-xs font-medium text-muted-foreground">
                 {currency}
             </span>
             {children}

@@ -1,12 +1,14 @@
 <x-mail::message>
-# Order {{ $order->number() }}: {{ $order->status->label() }}
+# {{ __('shop::Order :number: :status', ['number' => $order->number(), 'status' => $order->status->label()]) }}
 
-Hi {{ $order->customer_name }}, {{ lcfirst($message) }}
+{{ __('shop::Hi :name,', ['name' => $order->customer_name]) }}
+
+{{ $message }}
 
 @include('shop::mail.order-lines')
 
 <x-mail::button :url="$order->url()">
-See your order
+{{ __('shop::See your order') }}
 </x-mail::button>
 
 {{ $siteName }}
