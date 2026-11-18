@@ -5,6 +5,7 @@ namespace App\Verso\Easy\Pages;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Theme\Support\ThemeResponse;
+use App\Verso\Theme\ThemeManager;
 use Symfony\Component\HttpFoundation\Response;
 
 // Draws an entry with the theme from unsaved blocks, in edit mode, for the frame of the visual page editor.
@@ -13,6 +14,7 @@ class PageFrame
     public function __construct(
         protected ThemeResponse $theme,
         protected BlockRenderer $blocks,
+        protected ThemeManager $themes,
     ) {}
 
     /**
@@ -24,6 +26,8 @@ class PageFrame
     {
         $copy = clone $entry;
         $copy->blocks = $blocks;
+        // Admin requests only know the fallback theme views, so point "theme::" at the active theme.
+        $this->themes->registerViews();
         $this->blocks->showMarkers();
 
         try {

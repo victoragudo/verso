@@ -5,6 +5,7 @@ use App\Verso\Content\Enums\EntryAbility;
 use App\Verso\Content\Enums\EntryStatus;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Enums\Role;
+use App\Verso\Core\Settings\Settings;
 use App\Verso\Easy\Sections\SectionKit;
 use App\Verso\Easy\Sections\SectionLibrary;
 use App\Verso\Media\Models\Media;
@@ -109,6 +110,18 @@ it('draws the real page from unsaved blocks with editor markers, never cached an
     expect($public)->toContain('Fresh bread on Harbour Lane')
         ->and($public)->not->toContain('Sourdough every morning')
         ->and($public)->not->toContain('data-verso-block="');
+});
+
+it('draws the frame with the views of the active theme, like the public page', function () {
+    app(Settings::class)->set('theme.active', 'ashgrove');
+
+    $frame = (string) $this->actingAs($this->admin)
+        ->postJson(route('admin.easy.pages.frame', $this->page), ['blocks' => $this->blocks])
+        ->assertOk()
+        ->getContent();
+
+    expect($frame)->toContain('<a class="brand"')
+        ->and($frame)->toContain('Fresh bread on Harbour Lane');
 });
 
 it('rejects invalid blocks in the frame with a plain message', function () {
