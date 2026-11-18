@@ -14,7 +14,7 @@ const ICONS = [
     'paintbrush', 'scissors', 'briefcase', 'chart-bar', 'chart-line', 'trending-up', 'award', 'trophy', 'medal', 'crown',
     'target', 'compass', 'map', 'plane', 'car', 'bike', 'dumbbell', 'activity', 'stethoscope', 'paw-print',
     'baby', 'flower-2', 'tree-pine', 'mountain', 'waves', 'anchor', 'sparkles', 'circle-play', 'download', 'upload',
-    'arrow-right', 'arrow-left', 'arrow-up', 'arrow-down', 'chevron-right', 'chevron-down', 'plus', 'minus', 'quote', 'badge-check',
+    'arrow-right', 'arrow-left', 'arrow-up', 'arrow-down', 'chevron-right', 'chevron-down', 'plus', 'minus', 'quote', 'badge-check', 'menu',
 ];
 
 const root = resolve(import.meta.dirname, '../..');

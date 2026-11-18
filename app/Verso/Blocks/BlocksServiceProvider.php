@@ -23,6 +23,8 @@ use App\Verso\Blocks\Interactive\IconBlock;
 use App\Verso\Blocks\Interactive\IconListBlock;
 use App\Verso\Blocks\Interactive\IconListItemBlock;
 use App\Verso\Blocks\Interactive\ImageCompareBlock;
+use App\Verso\Blocks\Interactive\MegaMenuBlock;
+use App\Verso\Blocks\Interactive\MobileMenuBlock;
 use App\Verso\Blocks\Interactive\ModalBlock;
 use App\Verso\Blocks\Interactive\ProgressBarBlock;
 use App\Verso\Blocks\Interactive\SlideBlock;
@@ -63,7 +65,7 @@ class BlocksServiceProvider extends ServiceProvider
         SliderBlock::class, SlideBlock::class, ImageCompareBlock::class, VideoBackgroundBlock::class,
         IconBlock::class, IconListBlock::class, IconListItemBlock::class, CounterBlock::class, ProgressBarBlock::class,
         TimelineBlock::class, TimelineItemBlock::class, AlertBlock::class, CountdownBlock::class,
-        SocialShareBlock::class, TableOfContentsBlock::class, ModalBlock::class,
+        SocialShareBlock::class, TableOfContentsBlock::class, ModalBlock::class, MegaMenuBlock::class, MobileMenuBlock::class,
         PostTitleBlock::class, PostFeaturedImageBlock::class, PostContentBlock::class, PostExcerptBlock::class,
         PostDateBlock::class, PostAuthorBlock::class, PostTermsBlock::class, PostFieldBlock::class,
         ReadingTimeBlock::class, BreadcrumbsBlock::class, ArchiveTitleBlock::class, QueryLoopBlock::class,
