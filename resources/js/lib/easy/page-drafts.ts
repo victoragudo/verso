@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/i18n';
 import type { Block } from '@/types';
 
 // Automatic drafts of the visual page editor: a copy on this device for when the internet is gone,
@@ -108,19 +109,19 @@ export function pickDraft(
     return newest ?? null;
 }
 
-// "14:32" for today, "17 Nov, 14:32" for another day, in the language of the browser.
+// "14:32" for today, "17 Nov, 14:32" for another day, in the admin language. Empty for a bad date.
 export function draftTime(iso: string, now: Date = new Date()): string {
     const date = new Date(iso);
 
     if (Number.isNaN(date.getTime())) {
-        return 'earlier';
+        return '';
     }
 
     const today = date.toDateString() === now.toDateString();
 
-    return new Intl.DateTimeFormat(undefined, {
+    return formatDateTime(date, {
         ...(today ? {} : { day: 'numeric', month: 'short' }),
         hour: '2-digit',
         minute: '2-digit',
-    }).format(date);
+    });
 }

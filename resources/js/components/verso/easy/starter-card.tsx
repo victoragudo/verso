@@ -1,3 +1,4 @@
+import { formatList, t } from '@/lib/i18n';
 import { VersoIcon } from '@/components/verso/icons';
 import { StatusBadge } from '@/components/verso/ui';
 import { pageTitles, pluginsLine, postsLine } from '@/lib/easy/starters';
@@ -56,7 +57,7 @@ export function StarterCard({
                         </span>
                         {current && (
                             <StatusBadge tone="success">
-                                Your site now
+                                {t('Your site now')}
                             </StatusBadge>
                         )}
                     </span>
@@ -66,7 +67,9 @@ export function StarterCard({
                     >
                         <span className="block">{starter.description}</span>
                         <span className="mt-2 block font-medium text-foreground">
-                            Pages: {pageTitles(starter).join(', ')}
+                            {t('Pages: {pages}', {
+                                pages: formatList(pageTitles(starter), 'unit'),
+                            })}
                         </span>
                         {posts && <span className="block">{posts}</span>}
                         {plugins && <span className="block">{plugins}</span>}

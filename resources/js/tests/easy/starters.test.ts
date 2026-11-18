@@ -30,7 +30,7 @@ describe('starter helpers', () => {
     it('names the plugins a starter turns on', () => {
         expect(pluginsLine(restaurant)).toBe('Turns on: Contact forms');
         expect(pluginsLine(shop)).toBe(
-            'Turns on: Online shop, Contact forms and loyalty-cards',
+            'Turns on: Online shop, Contact forms, and loyalty-cards',
         );
         expect(pluginsLine({ ...restaurant, plugins: [] })).toBeNull();
     });

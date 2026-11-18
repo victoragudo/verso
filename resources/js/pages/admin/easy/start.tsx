@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { ConfirmStarterDialog } from '@/components/verso/easy/confirm-starter-dialog';
 import { StarterCard } from '@/components/verso/easy/starter-card';
 import { PageHeader } from '@/components/verso/ui';
+import { t } from '@/lib/i18n';
 import { plainVisitErrors } from '@/lib/easy/plain-errors';
 import type { StarterSummary } from '@/lib/easy/starters';
 import { store } from '@/routes/admin/easy/start';
@@ -34,7 +35,7 @@ export default function GuidedStart({ starters, current, hasPages }: Props) {
             { starter: selected },
             {
                 ...plainVisitErrors(setRequestError, {
-                    retry: 'Build my site',
+                    retry: t('Build my site'),
                 }),
                 onStart: () => setProcessing(true),
                 onFinish: () => setProcessing(false),
@@ -60,18 +61,20 @@ export default function GuidedStart({ starters, current, hasPages }: Props) {
 
     return (
         <>
-            <Head title="Guided start" />
+            <Head title={t('Guided start')} />
             <PageHeader
                 icon="starter"
-                title="What is your site for?"
-                description="Pick the closest match. We add pages, menus, sample text and pictures. You can change all of it later."
+                title={t('What is your site for?')}
+                description={t(
+                    'Pick the closest match. We add pages, menus, sample text and pictures. You can change all of it later.',
+                )}
             />
 
             <form onSubmit={submit} aria-busy={processing}>
                 <fieldset
                     aria-describedby={error ? 'starter-error' : undefined}
                 >
-                    <legend className="sr-only">Kind of site</legend>
+                    <legend className="sr-only">{t('Kind of site')}</legend>
                     <div className="auto-fit-grid gap-4 [--grid-min:17rem]">
                         {starters.map((starter) => (
                             <StarterCard
@@ -102,17 +105,19 @@ export default function GuidedStart({ starters, current, hasPages }: Props) {
                         aria-live="polite"
                     >
                         {processing
-                            ? 'Building your site. This takes a few seconds.'
+                            ? t('Building your site. This takes a few seconds.')
                             : chosen
-                              ? `You picked: ${chosen.label}.`
-                              : 'Pick one kind of site above.'}
+                              ? t('You picked: {site}.', { site: chosen.label })
+                              : t('Pick one kind of site above.')}
                     </p>
                     <Button
                         type="submit"
                         disabled={!chosen || processing}
                         className={TOUCH_TARGET}
                     >
-                        {processing ? 'Building your site' : 'Build my site'}
+                        {processing
+                            ? t('Building your site')
+                            : t('Build my site')}
                     </Button>
                 </div>
             </form>

@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { TOUCH_TARGET } from './touch';
@@ -44,14 +45,15 @@ export function ConfirmStarterDialog({
                 id="confirm-starter-title"
                 className="text-lg font-semibold text-foreground"
             >
-                Add the {starterLabel} site?
+                {t('Add the {site} site?', { site: starterLabel })}
             </h2>
             <p
                 id="confirm-starter-text"
                 className="mt-2 text-sm text-muted-foreground"
             >
-                This adds new pages and replaces your main menu. Your existing
-                pages stay.
+                {t(
+                    'This adds new pages and replaces your main menu. Your existing pages stay.',
+                )}
             </p>
             <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 <Button
@@ -61,14 +63,14 @@ export function ConfirmStarterDialog({
                     onClick={() => dialog.current?.close()}
                     className={TOUCH_TARGET}
                 >
-                    Cancel
+                    {t('Cancel')}
                 </Button>
                 <Button
                     type="button"
                     onClick={onConfirm}
                     className={TOUCH_TARGET}
                 >
-                    Add the pages
+                    {t('Add the pages')}
                 </Button>
             </div>
         </dialog>

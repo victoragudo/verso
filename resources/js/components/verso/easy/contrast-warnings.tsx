@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { VersoIcon } from '@/components/verso/icons';
 import type { ContrastWarning } from '@/lib/easy/contrast';
@@ -17,7 +18,7 @@ export function ContrastWarnings({ warnings, onFix }: Props) {
                         aria-hidden="true"
                         className="size-2 rounded-full bg-success-text"
                     />
-                    All colors are easy to read.
+                    {t('All colors are easy to read.')}
                 </p>
             ) : (
                 <ul className="grid gap-2">
@@ -41,7 +42,7 @@ export function ContrastWarnings({ warnings, onFix }: Props) {
                                 className="min-h-11 pointer-fine:md:min-h-8"
                                 onClick={() => onFix(warning)}
                             >
-                                Fix it
+                                {t('Fix it')}
                             </Button>
                         </li>
                     ))}

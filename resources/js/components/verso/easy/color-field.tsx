@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useEffect, useId, useState } from 'react';
 import InputError from '@/components/input-error';
 import { Input } from '@/components/ui/input';
@@ -55,7 +56,7 @@ export function ColorField({ label, value, error, onChange, onDone }: Props) {
                     value={value}
                     onChange={(event) => onChange(event.target.value)}
                     onBlur={onDone}
-                    aria-label={`${label}: pick a color`}
+                    aria-label={t('{color}: pick a color', { color: label })}
                     className="size-11 shrink-0 cursor-pointer rounded-md border bg-transparent p-1 pointer-fine:md:size-9"
                 />
                 <Input
@@ -72,7 +73,9 @@ export function ColorField({ label, value, error, onChange, onDone }: Props) {
             </div>
             {invalid && (
                 <p id={`${id}-hint`} className="text-xs text-muted-foreground">
-                    Use a color code like #2e5e4e.
+                    {t('Use a color code like {example}.', {
+                        example: '#2e5e4e',
+                    })}
                 </p>
             )}
             <InputError message={error} />

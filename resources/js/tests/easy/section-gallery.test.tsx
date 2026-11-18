@@ -62,7 +62,7 @@ describe('SectionGallery', () => {
         await user.type(screen.getByLabelText('Search sections'), 'fireworks');
         expect(
             screen.getByText(
-                'No section matches "fireworks". Try another word.',
+                'No section matches “fireworks”. Try another word.',
             ),
         ).toBeInTheDocument();
     });

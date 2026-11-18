@@ -1,4 +1,5 @@
 import { findBlock, replaceBlock } from '@/builder/tree';
+import { t } from '@/lib/i18n';
 import type { Block } from '@/types';
 
 // Block tree operations of the visual page editor. Top level blocks are "sections".
@@ -291,7 +292,7 @@ export function sectionName(blocks: Block[], id: string): string {
     const block = blocks[index];
 
     if (!block) {
-        return 'Section';
+        return t('Section');
     }
 
     const label =
@@ -299,8 +300,8 @@ export function sectionName(blocks: Block[], id: string): string {
     const heading = label || firstHeading(block);
 
     return heading
-        ? `Section ${index + 1}: ${heading}`
-        : `Section ${index + 1}`;
+        ? t('Section {number}: {heading}', { number: index + 1, heading })
+        : t('Section {number}', { number: index + 1 });
 }
 
 function firstHeading(block: Block): string {

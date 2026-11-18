@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useId, useState } from 'react';
 import type { DragEvent } from 'react';
 import InputError from '@/components/input-error';
@@ -60,25 +61,26 @@ export function LogoDrop({
                     {logo ? (
                         <img
                             src={logo.url}
-                            alt="Your logo"
+                            alt={t('Your logo')}
                             className="max-h-full max-w-full object-contain"
                         />
                     ) : (
                         <span className="text-xs text-muted-foreground">
-                            No logo
+                            {t('No logo')}
                         </span>
                     )}
                 </span>
                 <span className="grid w-full min-w-0 flex-1 gap-1 @md:w-auto">
                     <label htmlFor={id} className="text-sm font-medium">
-                        {logo ? 'Change your logo' : 'Add your logo'}
+                        {logo ? t('Change your logo') : t('Add your logo')}
                     </label>
                     <span
                         id={`${id}-hint`}
                         className="text-xs text-muted-foreground"
                     >
-                        Drop a picture here, or choose one. PNG or JPG work
-                        best. We take colors from it.
+                        {t(
+                            'Drop a picture here, or choose one. PNG or JPG work best. We take colors from it.',
+                        )}
                     </span>
                     <span className="mt-1 flex flex-wrap items-center justify-center gap-2 @md:justify-start">
                         <input
@@ -106,7 +108,7 @@ export function LogoDrop({
                                 className={TOUCH_TARGET}
                                 onClick={onRemove}
                             >
-                                Remove logo
+                                {t('Remove logo')}
                             </Button>
                         )}
                     </span>

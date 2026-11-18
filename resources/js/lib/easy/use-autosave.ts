@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { msg, t } from '@/lib/i18n';
 import type { Block } from '@/types';
 import { clearDeviceDraft, writeDeviceDraft } from './page-drafts';
 import { PageEditorError } from './page-requests';
@@ -23,10 +24,10 @@ type Options = {
 
 export const AUTOSAVE_LABELS: Record<AutosaveStatus, string> = {
     idle: '',
-    saving: 'Saving…',
-    saved: 'All changes saved as a draft',
-    offline: 'Offline, saved on this device',
-    error: 'Not saved as a draft yet, your changes are still here',
+    saving: msg('Saving…'),
+    saved: msg('All changes saved as a draft'),
+    offline: msg('Offline, saved on this device'),
+    error: msg('Not saved as a draft yet, your changes are still here'),
 };
 
 const isOffline = () =>
@@ -154,5 +155,7 @@ export function useAutosave({
         };
     }, [enabled, run]);
 
-    return { status, error, label: AUTOSAVE_LABELS[status] };
+    const label = AUTOSAVE_LABELS[status];
+
+    return { status, error, label: label ? t(label) : '' };
 }

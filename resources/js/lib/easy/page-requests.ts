@@ -1,3 +1,4 @@
+import { msg } from '@/lib/i18n';
 import { xsrfToken } from '@/lib/json-request';
 import type { Block } from '@/types';
 import {
@@ -19,10 +20,10 @@ export class PageEditorError extends Error {
     }
 }
 
-const DRAW: ErrorAction = { retry: 'Undo' };
-const BUILD: ErrorAction = { retry: 'Add section' };
-const VERSIONS: ErrorAction = { retry: 'Restore this page' };
-const DRAFT: ErrorAction = { retry: 'Save' };
+const DRAW: ErrorAction = { retry: msg('Undo') };
+const BUILD: ErrorAction = { retry: msg('Add section') };
+const VERSIONS: ErrorAction = { retry: msg('Restore this page') };
+const DRAFT: ErrorAction = { retry: msg('Save') };
 
 // One earlier version of the page, from the revisions.
 export type PageVersion = {

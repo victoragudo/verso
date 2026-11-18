@@ -1,3 +1,4 @@
+import { currentDir, formatNumber, t } from '@/lib/i18n';
 import { usePage } from '@inertiajs/react';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -68,26 +69,29 @@ export function HelpPanel({ open, onOpenChange, onCloseAutoFocus }: Props) {
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
             <SheetContent
-                side="right"
+                side={currentDir() === 'rtl' ? 'left' : 'right'}
                 onCloseAutoFocus={onCloseAutoFocus}
                 className="w-full gap-0 overflow-y-auto overscroll-contain sm:max-w-md"
             >
                 <SheetHeader className="border-b px-5 pt-5 pb-4">
-                    <SheetTitle>Help</SheetTitle>
+                    <SheetTitle>{t('Help')}</SheetTitle>
                     <SheetDescription>
-                        Short steps for the things people do most. Help for this
-                        page comes first.
+                        {t(
+                            'Short steps for the things people do most. Help for this page comes first.',
+                        )}
                     </SheetDescription>
                     <search className="mt-3">
                         <label htmlFor={searchId} className="sr-only">
-                            Search help
+                            {t('Search help')}
                         </label>
                         <Input
                             id={searchId}
                             type="search"
                             value={query}
                             onChange={(event) => setQuery(event.target.value)}
-                            placeholder="Search help, like “menu” or “logo”"
+                            placeholder={t(
+                                'Search help, like “menu” or “logo”',
+                            )}
                             autoComplete="off"
                             enterKeyHint="search"
                         />
@@ -102,15 +106,16 @@ export function HelpPanel({ open, onOpenChange, onCloseAutoFocus }: Props) {
                 <div className="flex-1 px-5 py-4">
                     {state.status === 'loading' && (
                         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                            <Spinner /> Loading help
+                            <Spinner /> {t('Loading help')}
                         </p>
                     )}
 
                     {state.status === 'failed' && (
                         <div role="alert" className="grid gap-3 text-sm">
                             <p>
-                                Help could not be loaded. Check your connection
-                                and try again.
+                                {t(
+                                    'Help could not be loaded. Check your connection and try again.',
+                                )}
                             </p>
                             <Button
                                 variant="outline"
@@ -120,20 +125,24 @@ export function HelpPanel({ open, onOpenChange, onCloseAutoFocus }: Props) {
                                     setAttempt((value) => value + 1);
                                 }}
                             >
-                                Try again
+                                {t('Try again')}
                             </Button>
                         </div>
                     )}
 
                     {state.status === 'ready' && topics.length === 0 && (
                         <p className="text-sm text-muted-foreground">
-                            Nothing found. Try another word, like “page”,
-                            “photo” or “colors”.
+                            {t(
+                                'Nothing found. Try another word, like “page”, “photo” or “colors”.',
+                            )}
                         </p>
                     )}
 
                     {state.status === 'ready' && topics.length > 0 && (
-                        <ul className="grid gap-2" aria-label="Help topics">
+                        <ul
+                            className="grid gap-2"
+                            aria-label={t('Help topics')}
+                        >
                             {topics.map((topic, index) => (
                                 <li key={topic.key}>
                                     <HelpTopicItem
@@ -205,7 +214,7 @@ export function HelpTopicItem({
                 </span>
                 {forThisPage && (
                     <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand">
-                        This page
+                        {t('This page')}
                     </span>
                 )}
             </summary>
@@ -221,7 +230,7 @@ export function HelpTopicItem({
                                 aria-hidden="true"
                                 className="flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium text-muted-foreground"
                             >
-                                {index + 1}
+                                {formatNumber(index + 1)}
                             </span>
                             <span className="pt-0.5">{step}</span>
                         </li>
@@ -234,7 +243,7 @@ export function HelpTopicItem({
                         rel="noreferrer noopener"
                         className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-brand hover:underline pointer-fine:md:min-h-8"
                     >
-                        Watch a short video (opens in a new tab)
+                        {t('Watch a short video (opens in a new tab)')}
                     </a>
                 )}
             </div>

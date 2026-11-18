@@ -1,3 +1,5 @@
+import { formatList, msg, t } from '@/lib/i18n';
+
 // Shapes and plain words for the guided start ("What is your site for?").
 
 export type StarterPage = {
@@ -48,10 +50,10 @@ const SHAPES: Record<string, PreviewShape> = {
 
 // Plain names of the plugins a starter turns on.
 const PLUGIN_NAMES: Record<string, string> = {
-    forms: 'Contact forms',
-    shop: 'Online shop',
-    newsletter: 'Newsletter',
-    memberships: 'Memberships',
+    forms: msg('Contact forms'),
+    shop: msg('Online shop'),
+    newsletter: msg('Newsletter'),
+    memberships: msg('Memberships'),
 };
 
 // The preview shape of a section. Sections from plugins that are not listed look like a plain strip.
@@ -77,21 +79,20 @@ export function postsLine(starter: StarterSummary): string | null {
         return null;
     }
 
-    return posts === 1 ? '1 sample post' : `${posts} sample posts`;
+    return t('{count, plural, one {# sample post} other {# sample posts}}', {
+        count: posts,
+    });
 }
 
 // "Turns on: Online shop and Contact forms", or null when no plugin is needed.
 export function pluginsLine(starter: StarterSummary): string | null {
-    const names = starter.plugins.map((slug) => PLUGIN_NAMES[slug] ?? slug);
+    const names = starter.plugins.map((slug) =>
+        PLUGIN_NAMES[slug] ? t(PLUGIN_NAMES[slug]) : slug,
+    );
 
     if (names.length === 0) {
         return null;
     }
 
-    const list =
-        names.length === 1
-            ? names[0]
-            : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
-
-    return `Turns on: ${list}`;
+    return t('Turns on: {plugins}', { plugins: formatList(names) });
 }

@@ -305,7 +305,7 @@ describe('Easy mode screens pass axe (WCAG 2.2 AA)', () => {
                 />
             </>,
         );
-        await screen.findByTitle(/Your page "Harbor Lane Bakery"/);
+        await screen.findByTitle(/Your page “Harbor Lane Bakery”/);
 
         expect(await axeViolations()).toEqual([]);
     });

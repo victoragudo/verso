@@ -1,18 +1,25 @@
+import { msg, t } from '@/lib/i18n';
 import type { DashboardPanel, DashboardStat, VersoNavItem } from '@/types';
 
 // The dashboard in simple mode: only numbers and lists that lead to pages in the menu, with plain names.
 
-// Plain names for dashboard parts whose usual name is technical, by key.
+// Plain names for dashboard parts whose usual name is technical, by key. Translated when shown.
 export const PLAIN_DASHBOARD_LABELS: Record<string, string> = {
-    'recent-entries': 'Latest pages and posts',
-    media: 'Photos and files',
-    drafts: 'Not published yet',
+    'recent-entries': msg('Latest pages and posts'),
+    media: msg('Photos and files'),
+    drafts: msg('Not published yet'),
 };
 
 export const PLAIN_EMPTY_TEXTS: Record<string, string> = {
-    'recent-entries':
+    'recent-entries': msg(
         'Nothing written yet. Your new pages and posts show here.',
+    ),
 };
+
+// The plain text for a key translated, or the text the server sent (already translated).
+function plain(texts: Record<string, string>, key: string, fallback: string) {
+    return texts[key] ? t(texts[key]) : fallback;
+}
 
 function pathOf(href: string): string {
     return href.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
@@ -41,7 +48,7 @@ export function simpleStats(
         .filter((stat) => stat.href !== null && leadsToMenuPage(stat.href, nav))
         .map((stat) => ({
             ...stat,
-            label: PLAIN_DASHBOARD_LABELS[stat.key] ?? stat.label,
+            label: plain(PLAIN_DASHBOARD_LABELS, stat.key, stat.label),
         }));
 }
 
@@ -53,7 +60,7 @@ export function simplePanels(
         .filter((panel) => leadsToMenuPage(panel.href, nav))
         .map((panel) => ({
             ...panel,
-            label: PLAIN_DASHBOARD_LABELS[panel.key] ?? panel.label,
-            emptyText: PLAIN_EMPTY_TEXTS[panel.key] ?? panel.emptyText,
+            label: plain(PLAIN_DASHBOARD_LABELS, panel.key, panel.label),
+            emptyText: plain(PLAIN_EMPTY_TEXTS, panel.key, panel.emptyText),
         }));
 }

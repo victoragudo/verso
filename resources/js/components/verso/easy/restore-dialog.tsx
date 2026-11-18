@@ -7,6 +7,7 @@ import {
     PageEditorError,
 } from '@/lib/easy/page-requests';
 import type { PageVersion } from '@/lib/easy/page-requests';
+import { formatList, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { TOUCH_TARGET } from './touch';
 
@@ -22,6 +23,15 @@ type Loaded =
     | { state: 'loading' }
     | { state: 'ready'; versions: PageVersion[] }
     | { state: 'failed'; message: string };
+
+// The name of the preview frame, with the time of the version when it is known.
+function previewTitle(version: PageVersion): string {
+    const time = version.savedAt ? draftTime(version.savedAt) : '';
+
+    return time
+        ? t('Preview of the version from {time}', { time })
+        : t('Preview of an earlier version');
+}
 
 // "Restore this page": the earlier versions of the page, a preview of the picked one and a Restore button.
 // Restoring only changes the editor (one undo step); the page changes for visitors after Save.
@@ -108,12 +118,12 @@ export function RestoreDialog({
             <div className="flex flex-wrap items-start justify-between gap-3 border-b px-5 py-4">
                 <div className="min-w-0">
                     <h2 id={`${id}-title`} className="text-lg font-semibold">
-                        Restore this page
+                        {t('Restore this page')}
                     </h2>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Pick an earlier version to see it. Restoring puts it in
-                        the editor, and you can undo it. Visitors see it after
-                        you save.
+                        {t(
+                            'Pick an earlier version to see it. Restoring puts it in the editor, and you can undo it. Visitors see it after you save.',
+                        )}
                     </p>
                 </div>
                 <Button
@@ -122,7 +132,7 @@ export function RestoreDialog({
                     className={TOUCH_TARGET}
                     onClick={() => dialog.current?.close()}
                 >
-                    Close
+                    {t('Close')}
                 </Button>
             </div>
 
@@ -133,7 +143,7 @@ export function RestoreDialog({
                             role="status"
                             className="p-2 text-sm text-muted-foreground"
                         >
-                            Looking for earlier versions…
+                            {t('Looking for earlier versions…')}
                         </p>
                     )}
                     {loaded.state === 'failed' && (
@@ -149,14 +159,15 @@ export function RestoreDialog({
                             role="status"
                             className="p-2 text-sm text-muted-foreground"
                         >
-                            There are no earlier versions yet. Each time you
-                            save, the version before is kept here.
+                            {t(
+                                'There are no earlier versions yet. Each time you save, the version before is kept here.',
+                            )}
                         </p>
                     )}
                     {versions.length > 0 && (
                         <fieldset>
                             <legend className="sr-only">
-                                Earlier versions
+                                {t('Earlier versions')}
                             </legend>
                             <ul className="grid gap-1.5">
                                 {versions.map((item) => (
@@ -181,16 +192,25 @@ export function RestoreDialog({
                                             />
                                             <span className="grid min-w-0 gap-0.5">
                                                 <span className="font-medium">
-                                                    {item.savedAt
-                                                        ? draftTime(
-                                                              item.savedAt,
-                                                          )
-                                                        : 'Earlier'}
+                                                    {(item.savedAt &&
+                                                        draftTime(
+                                                            item.savedAt,
+                                                        )) ||
+                                                        t('Earlier')}
                                                 </span>
                                                 <span className="truncate text-muted-foreground">
-                                                    {[item.author, item.summary]
-                                                        .filter(Boolean)
-                                                        .join(', ')}
+                                                    {formatList(
+                                                        [
+                                                            item.author,
+                                                            item.summary,
+                                                        ].filter(
+                                                            (
+                                                                part,
+                                                            ): part is string =>
+                                                                Boolean(part),
+                                                        ),
+                                                        'unit',
+                                                    )}
                                                 </span>
                                             </span>
                                         </label>
@@ -209,7 +229,7 @@ export function RestoreDialog({
                     )}
                     {version && preview !== null ? (
                         <iframe
-                            title={`Preview of the version from ${version.savedAt ? draftTime(version.savedAt) : 'earlier'}`}
+                            title={previewTitle(version)}
                             srcDoc={preview}
                             sandbox="allow-same-origin"
                             className="min-h-0 w-full flex-1 rounded-md border bg-white"
@@ -217,7 +237,7 @@ export function RestoreDialog({
                         />
                     ) : (
                         <div className="grid flex-1 place-items-center text-sm text-muted-foreground">
-                            {version ? 'Drawing the preview…' : ''}
+                            {version ? t('Drawing the preview…') : ''}
                         </div>
                     )}
                 </div>
@@ -231,7 +251,7 @@ export function RestoreDialog({
                     className={TOUCH_TARGET}
                     onClick={() => dialog.current?.close()}
                 >
-                    Cancel
+                    {t('Cancel')}
                 </Button>
                 <Button
                     type="button"
@@ -245,7 +265,7 @@ export function RestoreDialog({
                     }}
                     data-test="restore-version"
                 >
-                    Restore this version
+                    {t('Restore this version')}
                 </Button>
             </div>
         </dialog>

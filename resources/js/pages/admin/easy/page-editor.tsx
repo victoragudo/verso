@@ -39,10 +39,7 @@ import { SectionGallery } from '@/components/verso/easy/section-gallery';
 import { MediaPicker } from '@/components/verso/media/media-picker';
 import { Slot } from '@/components/verso/slots';
 import { StatusBadge } from '@/components/verso/ui';
-import {
-    CORE_SECTION_ACTIONS,
-    FIX_COLORS_ACTION,
-} from '@/lib/easy/frame-bridge';
+import { coreSectionActions, FIX_COLORS_ACTION } from '@/lib/easy/frame-bridge';
 import type { FrameFocus, FrameSection } from '@/lib/easy/frame-bridge';
 import {
     duplicateSection,
@@ -93,6 +90,7 @@ import type { SectionInfo } from '@/lib/easy/sections';
 import { markFocus, returnFocus } from '@/lib/easy/return-focus';
 import type { FocusMark } from '@/lib/easy/return-focus';
 import { useAutosave } from '@/lib/easy/use-autosave';
+import { msg, t } from '@/lib/i18n';
 import {
     draft as draftRoute,
     frame as frameRoute,
@@ -142,9 +140,9 @@ type Ask =
 const DEFAULT_AUTOSAVE_DELAY = 2000;
 
 const STATUS_LABELS: Record<string, string> = {
-    published: 'Published',
-    draft: 'Draft',
-    scheduled: 'Scheduled',
+    published: msg('Published'),
+    draft: msg('Draft'),
+    scheduled: msg('Scheduled'),
 };
 
 const ICON_BUTTON = 'size-11 shrink-0 md:size-11';
@@ -279,7 +277,9 @@ export default function PageEditor({
         if (found) {
             change(
                 found.blocks,
-                'Your unsaved changes are back. Press Undo to go back to the saved page.',
+                t(
+                    'Your unsaved changes are back. Press Undo to go back to the saved page.',
+                ),
             );
         }
 
@@ -290,20 +290,20 @@ export default function PageEditor({
         clearDeviceDraft(entry.id);
         discardDraft(discardRoute(entry.id).url).catch(() => undefined);
         setFound(null);
-        announce('Unsaved changes thrown away');
+        announce(t('Unsaved changes thrown away'));
     };
 
     const undoChange = useCallback(() => {
         if (canUndo(state)) {
             dispatch({ type: 'undo' });
-            announce('Change undone');
+            announce(t('Change undone'));
         }
     }, [state, announce]);
 
     const redoChange = useCallback(() => {
         if (canRedo(state)) {
             dispatch({ type: 'redo' });
-            announce('Change done again');
+            announce(t('Change done again'));
         }
     }, [state, announce]);
 
@@ -319,7 +319,7 @@ export default function PageEditor({
 
             setSaving(publish ? 'publish' : 'save');
             setSaveError(null);
-            const action = { retry: publish ? 'Publish' : 'Save' };
+            const action = { retry: publish ? msg('Publish') : msg('Save') };
             const failed = (message: string) => {
                 writeDeviceDraft(entry.id, sent);
                 setSaveError(message);
@@ -339,7 +339,9 @@ export default function PageEditor({
                     onSuccess: () => {
                         dispatch({ type: 'saved', blocks: sent });
                         clearDeviceDraft(entry.id);
-                        announce(publish ? 'Page published' : 'Page saved');
+                        announce(
+                            publish ? t('Page published') : t('Page saved'),
+                        );
                     },
                     onError: (errors) =>
                         failed(
@@ -360,18 +362,34 @@ export default function PageEditor({
     const startOver = () => {
         change(
             state.saved,
-            'Back to the last saved version. Press Undo to get your changes back.',
+            t(
+                'Back to the last saved version. Press Undo to get your changes back.',
+            ),
         );
     };
 
     const restoreVersion = (version: PageVersion) => {
-        const when = version.savedAt ? draftTime(version.savedAt) : 'earlier';
+        const time = version.savedAt ? draftTime(version.savedAt) : '';
         change(
             version.blocks,
-            `The version from ${when} is back in the editor. Press Save to keep it, or Undo to go back.`,
+            time
+                ? t(
+                      'The version from {time} is back in the editor. Press Save to keep it, or Undo to go back.',
+                      { time },
+                  )
+                : t(
+                      'An earlier version is back in the editor. Press Save to keep it, or Undo to go back.',
+                  ),
         );
         toast(
-            `The version from ${when} is in the editor. Press Save to keep it.`,
+            time
+                ? t(
+                      'The version from {time} is in the editor. Press Save to keep it.',
+                      { time },
+                  )
+                : t(
+                      'An earlier version is in the editor. Press Save to keep it.',
+                  ),
         );
     };
 
@@ -449,7 +467,7 @@ export default function PageEditor({
         (removed: Block, index: number) => {
             change(
                 insertSections(blocksRef.current, index, [removed]),
-                'Section put back',
+                t('Section put back'),
                 {
                     kind: 'section',
                     sectionId: removed.id,
@@ -472,11 +490,11 @@ export default function PageEditor({
                 return;
             }
 
-            change(next, 'Section deleted', { kind: 'add', index });
-            toast('Section deleted.', {
+            change(next, t('Section deleted'), { kind: 'add', index });
+            toast(t('Section deleted.'), {
                 duration: undoSeconds * 1000,
                 action: {
-                    label: 'Undo',
+                    label: t('Undo'),
                     onClick: () => restore(removed, index),
                 },
             });
@@ -497,7 +515,9 @@ export default function PageEditor({
                     if (warning) {
                         change(
                             fixSectionColors(current, warning, colors),
-                            'Colors fixed. The text in this section is easy to read now.',
+                            t(
+                                'Colors fixed. The text in this section is easy to read now.',
+                            ),
                             { kind: 'section', sectionId: id },
                         );
                     }
@@ -509,7 +529,9 @@ export default function PageEditor({
                     const direction = action === 'move-up' ? 'up' : 'down';
                     change(
                         moveSection(current, id, direction),
-                        `Section moved ${direction}`,
+                        direction === 'up'
+                            ? t('Section moved up')
+                            : t('Section moved down'),
                         { kind: 'action', sectionId: id, action },
                     );
                     break;
@@ -517,7 +539,7 @@ export default function PageEditor({
                 case 'duplicate':
                     change(
                         duplicateSection(current, id),
-                        'Section duplicated',
+                        t('Section duplicated'),
                         { kind: 'action', sectionId: id, action },
                     );
                     break;
@@ -528,8 +550,8 @@ export default function PageEditor({
                     change(
                         toggleHidden(current, id),
                         hidden
-                            ? 'Section shown on your site'
-                            : 'Section hidden. Visitors will not see it.',
+                            ? t('Section shown on your site')
+                            : t('Section hidden. Visitors will not see it.'),
                         { kind: 'action', sectionId: id, action },
                     );
                     break;
@@ -575,7 +597,7 @@ export default function PageEditor({
             if (built.length > 0) {
                 change(
                     insertSections(blocksRef.current, galleryIndex, built),
-                    'Section added',
+                    t('Section added'),
                     {
                         kind: 'section',
                         sectionId: built[0].id,
@@ -588,7 +610,7 @@ export default function PageEditor({
             setGalleryError(
                 error instanceof Error
                     ? error.message
-                    : 'This section could not be added.',
+                    : t('This section could not be added.'),
             );
         } finally {
             setBusyKey(null);
@@ -599,7 +621,7 @@ export default function PageEditor({
         if (imageTarget) {
             change(
                 setImage(blocksRef.current, imageTarget, media),
-                'Picture replaced',
+                t('Picture replaced'),
                 { kind: 'image', ...imageTarget },
             );
         }
@@ -624,28 +646,28 @@ export default function PageEditor({
             .map((action) => action.name),
     }));
     const actions = [
-        ...CORE_SECTION_ACTIONS,
+        ...coreSectionActions(),
         ...extraActions.map(({ name, label }) => ({ name, label })),
     ];
     const buttons = useRegistryItems(builder.pageEditorButtons);
     const published = entry.status === 'published';
-    const typeLabel = entry.typeLabel.toLowerCase();
-    const backLabel = published ? 'Back to site' : 'Back';
-    const saveLabel = published ? 'Save changes' : 'Save draft';
+    const kind = entry.type === 'post' ? 'post' : 'page';
+    const backLabel = published ? t('Back to site') : t('Back');
+    const saveLabel = published ? t('Save changes') : t('Save draft');
     const saveState = saving
         ? saving === 'publish'
-            ? 'Publishing…'
-            : 'Saving…'
+            ? t('Publishing…')
+            : t('Saving…')
         : dirty
-          ? autosave.label || 'Unsaved changes'
-          : 'All changes saved';
+          ? autosave.label || t('Unsaved changes')
+          : t('All changes saved');
     const spokenState =
         !saving && dirty && autosave.status !== 'saving' ? autosave.label : '';
     const width = previewWidths[device];
 
     return (
         <>
-            <Head title={`Edit ${entry.title}`} />
+            <Head title={t('Edit {title}', { title: entry.title })} />
             <div
                 className="flex h-dvh flex-col bg-background"
                 data-test="page-editor"
@@ -672,7 +694,9 @@ export default function PageEditor({
                             {entry.title}
                         </h1>
                         <StatusBadge tone={published ? 'success' : 'neutral'}>
-                            {STATUS_LABELS[entry.status] ?? entry.status}
+                            {STATUS_LABELS[entry.status]
+                                ? t(STATUS_LABELS[entry.status])
+                                : entry.status}
                         </StatusBadge>
                         <span
                             className="hidden truncate text-xs text-muted-foreground sm:inline"
@@ -697,20 +721,20 @@ export default function PageEditor({
                         onValueChange={(value) =>
                             value && setDevice(value as Device)
                         }
-                        aria-label="Screen size"
+                        aria-label={t('Screen size')}
                         className="hidden lg:flex"
                     >
                         {DEVICES.map(({ value, label, Icon }) => (
                             <ToggleGroupItem
                                 key={value}
                                 value={value}
-                                aria-label={label}
-                                title={label}
+                                aria-label={t(label)}
+                                title={t(label)}
                                 className="h-11 px-3"
                             >
                                 <Icon aria-hidden="true" />
                                 <span className="hidden xl:inline">
-                                    {label}
+                                    {t(label)}
                                 </span>
                             </ToggleGroupItem>
                         ))}
@@ -722,8 +746,8 @@ export default function PageEditor({
                             variant="ghost"
                             size="icon"
                             className={ICON_BUTTON}
-                            aria-label="Undo"
-                            title="Undo"
+                            aria-label={t('Undo')}
+                            title={t('Undo')}
                             aria-disabled={!canUndo(state)}
                             onClick={undoChange}
                         >
@@ -734,8 +758,8 @@ export default function PageEditor({
                             variant="ghost"
                             size="icon"
                             className={ICON_BUTTON}
-                            aria-label="Redo"
-                            title="Redo"
+                            aria-label={t('Redo')}
+                            title={t('Redo')}
                             aria-disabled={!canRedo(state)}
                             onClick={redoChange}
                         >
@@ -786,7 +810,7 @@ export default function PageEditor({
                                 onClick={() => save(true)}
                                 data-test="publish-page"
                             >
-                                Publish
+                                {t('Publish')}
                             </Button>
                         )}
                         <DropdownMenu modal={false}>
@@ -796,8 +820,8 @@ export default function PageEditor({
                                     variant="ghost"
                                     size="icon"
                                     className={ICON_BUTTON}
-                                    aria-label="More actions"
-                                    title="More actions"
+                                    aria-label={t('More actions')}
+                                    title={t('More actions')}
                                 >
                                     <MoreVertical aria-hidden="true" />
                                 </Button>
@@ -809,14 +833,17 @@ export default function PageEditor({
                                 >
                                     {saveLabel}
                                 </DropdownMenuItem>
-                                {DEVICES.map(({ value, label, Icon }) => (
+                                {DEVICES.map(({ value, Icon }) => (
                                     <DropdownMenuItem
                                         key={value}
                                         className="min-h-11 lg:hidden"
                                         onSelect={() => setDevice(value)}
                                     >
                                         <Icon aria-hidden="true" />
-                                        Show on {label.toLowerCase()}
+                                        {t(
+                                            '{device, select, desktop {Show on a computer} tablet {Show on a tablet} other {Show on a phone}}',
+                                            { device: value },
+                                        )}
                                     </DropdownMenuItem>
                                 ))}
                                 <DropdownMenuItem
@@ -825,7 +852,7 @@ export default function PageEditor({
                                     data-test="open-restore"
                                 >
                                     <History aria-hidden="true" />
-                                    Restore this page
+                                    {t('Restore this page')}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                     className="min-h-11"
@@ -836,11 +863,11 @@ export default function PageEditor({
                                     data-test="start-over"
                                 >
                                     <RotateCcw aria-hidden="true" />
-                                    Start over
+                                    {t('Start over')}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem asChild className="min-h-11">
                                     <a href={entry.advancedUrl}>
-                                        Advanced editor
+                                        {t('Advanced editor')}
                                     </a>
                                 </DropdownMenuItem>
                             </DropdownMenuContent>
@@ -871,7 +898,10 @@ export default function PageEditor({
                     <EditorFrame
                         html={drawn?.html ?? null}
                         width={width}
-                        title={`Your ${typeLabel} "${entry.title}", click a text or a picture to change it`}
+                        title={t(
+                            '{kind, select, post {Your post “{title}”, click a text or a picture to change it} other {Your page “{title}”, click a text or a picture to change it}}',
+                            { kind, title: entry.title },
+                        )}
                         takeFocus={() => {
                             const focus = focusRef.current;
                             focusRef.current = null;
@@ -931,38 +961,45 @@ export default function PageEditor({
             />
             <ConfirmDialog
                 open={ask?.kind === 'publish-empty'}
-                title={`Publish an empty ${typeLabel}?`}
-                confirmLabel="Publish anyway"
+                title={t(
+                    '{kind, select, post {Publish an empty post?} other {Publish an empty page?}}',
+                    { kind },
+                )}
+                confirmLabel={t('Publish anyway')}
                 onConfirm={() => save(true, true)}
                 onClose={() => setAsk(null)}
             >
-                This {typeLabel} has no sections yet, so visitors will see an
-                empty page. You can add a section first.
+                {t(
+                    '{kind, select, post {This post has no sections yet, so visitors will see an empty page. You can add a section first.} other {This page has no sections yet, so visitors will see an empty page. You can add a section first.}}',
+                    { kind },
+                )}
             </ConfirmDialog>
             <ConfirmDialog
                 open={ask?.kind === 'start-over'}
-                title="Start over?"
-                confirmLabel="Start over"
+                title={t('Start over?')}
+                confirmLabel={t('Start over')}
                 danger
                 onConfirm={startOver}
                 onClose={() => setAsk(null)}
             >
-                This puts back the last saved version of the {typeLabel}. You
-                can still press Undo to get your changes back.
+                {t(
+                    '{kind, select, post {This puts back the last saved version of the post. You can still press Undo to get your changes back.} other {This puts back the last saved version of the page. You can still press Undo to get your changes back.}}',
+                    { kind },
+                )}
             </ConfirmDialog>
             <ConfirmDialog
                 open={ask?.kind === 'delete-front'}
-                title="Empty your home page?"
-                confirmLabel="Delete the section"
+                title={t('Empty your home page?')}
+                confirmLabel={t('Delete the section')}
                 danger
                 onConfirm={() =>
                     ask?.kind === 'delete-front' && deleteSection(ask.sectionId)
                 }
                 onClose={() => setAsk(null)}
             >
-                This is the last section of your home page. Visitors see your
-                home page first, so it would look empty until you add a new
-                section. You can press Undo.
+                {t(
+                    'This is the last section of your home page. Visitors see your home page first, so it would look empty until you add a new section. You can press Undo.',
+                )}
             </ConfirmDialog>
             <Slot name="page-editor" context={{}} />
         </>

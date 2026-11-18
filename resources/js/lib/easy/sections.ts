@@ -1,3 +1,5 @@
+import { currentLocale, msg, t } from '@/lib/i18n';
+
 // Ready sections as the server lists them (SectionLibrary::toArray()), and the gallery search.
 
 export type SectionInfo = {
@@ -12,22 +14,24 @@ export type SectionInfo = {
 
 // Plain names of the core categories. Unknown categories get their key with a capital letter.
 const CATEGORY_LABELS: Record<string, string> = {
-    intro: 'Welcome',
-    content: 'Text',
-    media: 'Pictures',
-    trust: 'Reviews',
-    sales: 'Prices',
-    people: 'People',
-    help: 'Help',
-    contact: 'Contact',
-    action: 'Call to action',
+    intro: msg('Welcome'),
+    content: msg('Text'),
+    media: msg('Pictures'),
+    trust: msg('Reviews'),
+    sales: msg('Prices'),
+    people: msg('People'),
+    help: msg('Help'),
+    contact: msg('Contact'),
+    action: msg('Call to action'),
 };
 
 export function categoryLabel(category: string): string {
-    return (
-        CATEGORY_LABELS[category] ??
-        category.charAt(0).toUpperCase() + category.slice(1).replace(/-/g, ' ')
-    );
+    const label = CATEGORY_LABELS[category];
+
+    return label
+        ? t(label)
+        : category.charAt(0).toUpperCase() +
+              category.slice(1).replace(/-/g, ' ');
 }
 
 // The categories used by the sections, in the order they first appear.
@@ -51,7 +55,7 @@ export function sectionCategories(
 
 const normalize = (text: string) =>
     text
-        .toLocaleLowerCase()
+        .toLocaleLowerCase(currentLocale())
         .normalize('NFD')
         .replace(/\p{Diacritic}/gu, '');
 

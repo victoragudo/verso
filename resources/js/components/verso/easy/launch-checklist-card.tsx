@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Link, router } from '@inertiajs/react';
 import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -35,12 +36,12 @@ export function LaunchChecklistCard({ data }: { data: LaunchChecklistData }) {
 
     return (
         <SectionCard
-            title="Launch checklist"
+            title={t('Launch checklist')}
             icon="launch"
             description={
                 complete
-                    ? 'Every step is done. You can hide this list now.'
-                    : 'A few steps to make your site ready for visitors.'
+                    ? t('Every step is done. You can hide this list now.')
+                    : t('A few steps to make your site ready for visitors.')
             }
             className="mb-6"
             actions={
@@ -51,7 +52,7 @@ export function LaunchChecklistCard({ data }: { data: LaunchChecklistData }) {
                         disabled={busy !== null}
                         onClick={() => post('dismiss', data.dismissUrl)}
                     >
-                        Hide checklist
+                        {t('Hide checklist')}
                     </Button>
                 )
             }
@@ -71,7 +72,7 @@ export function LaunchChecklistCard({ data }: { data: LaunchChecklistData }) {
                     className="h-2 min-w-40 flex-1 appearance-none overflow-clip rounded-full border-0 bg-muted [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-brand [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-brand [&::-webkit-progress-value]:transition-[inline-size] motion-reduce:[&::-webkit-progress-value]:transition-none"
                 />
             </div>
-            <ol className="divide-y" aria-label="Steps">
+            <ol className="divide-y" aria-label={t('Steps')}>
                 {data.items.map((item) => (
                     <li key={item.key}>
                         <CheckRow
@@ -102,7 +103,7 @@ function CheckRow({
     onPost: () => void;
 }) {
     const actionLabel =
-        item.done && item.method === 'get' ? 'Change' : item.action;
+        item.done && item.method === 'get' ? t('Change') : item.action;
     const variant = isNext ? 'default' : 'outline';
 
     return (
@@ -120,7 +121,8 @@ function CheckRow({
                     >
                         {item.label}
                         <span className="sr-only">
-                            {item.done ? ' (done)' : ' (not done yet)'}
+                            {' '}
+                            {item.done ? t('(done)') : t('(not done yet)')}
                         </span>
                     </p>
                     <p className="mt-0.5 max-w-prose text-sm text-muted-foreground">
@@ -129,7 +131,7 @@ function CheckRow({
                 </div>
             </div>
             {!(item.done && item.method === 'post') && (
-                <div className="shrink-0 pl-9 sm:pl-0">
+                <div className="shrink-0 ps-9 sm:ps-0">
                     {item.method === 'post' ? (
                         <Button
                             variant={variant}
@@ -138,7 +140,7 @@ function CheckRow({
                             aria-busy={busy}
                             onClick={onPost}
                         >
-                            {busy ? 'Working on it' : actionLabel}
+                            {busy ? t('Working on it') : actionLabel}
                         </Button>
                     ) : (
                         <Button
@@ -146,9 +148,14 @@ function CheckRow({
                             variant={item.done ? 'ghost' : variant}
                             className={TOUCH_TARGET}
                         >
-                            <Link href={item.href}>
+                            <Link
+                                href={item.href}
+                                aria-label={t('{action}: {step}', {
+                                    action: actionLabel,
+                                    step: item.label,
+                                })}
+                            >
                                 {actionLabel}
-                                <span className="sr-only">: {item.label}</span>
                             </Link>
                         </Button>
                     )}

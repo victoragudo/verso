@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import {
     hexToHsl,
     hslToHex,
@@ -177,9 +178,10 @@ export function buildPalettes(
     const choices: PaletteChoice[] = [
         {
             key: 'light',
-            label: 'From your logo',
-            description:
+            label: t('From your logo'),
+            description: t(
                 'A light page with your logo color for links and buttons.',
+            ),
             colors: {
                 accent,
                 background: tint(0.25, 0.98),
@@ -190,8 +192,8 @@ export function buildPalettes(
         },
         {
             key: 'dark',
-            label: 'Dark',
-            description: 'Light text on a deep background. Calm at night.',
+            label: t('Dark'),
+            description: t('Light text on a deep background. Calm at night.'),
             colors: {
                 accent: hslToHex({ h, s, l: Math.max(l, 0.62) }),
                 background: tint(0.3, 0.1),
@@ -202,8 +204,8 @@ export function buildPalettes(
         },
         {
             key: 'soft',
-            label: 'Soft',
-            description: 'A gentle tint of your color behind everything.',
+            label: t('Soft'),
+            description: t('A gentle tint of your color behind everything.'),
             colors: {
                 accent: hslToHex({ h, s: s * 0.8, l: Math.min(l, 0.4) }),
                 background: tint(0.45, 0.95),
@@ -214,8 +216,8 @@ export function buildPalettes(
         },
         {
             key: 'complementary',
-            label: 'Two colors',
-            description: 'Your logo color plus a second color for panels.',
+            label: t('Two colors'),
+            description: t('Your logo color plus a second color for panels.'),
             colors: {
                 accent,
                 background: tint(0.08, 0.99),

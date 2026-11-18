@@ -1,3 +1,5 @@
+import { msg, t } from '@/lib/i18n';
+
 // Plain sentences with a next step for the errors people meet while building their site.
 // Shared by the page editor, "Make it yours" and the guided start.
 
@@ -12,11 +14,11 @@ export type ErrorKind =
 
 // What the person was doing, so the next step can name the button to press again.
 export type ErrorAction = {
-    // Like "save", "publish", "build your site". Used in "then press Save".
+    // The English label of the button, like msg('Save'). It is translated in the message: "then press Save".
     retry: string;
 };
 
-const SAVE: ErrorAction = { retry: 'Save' };
+const SAVE: ErrorAction = { retry: msg('Save') };
 
 // The kind of error for an HTTP status, or for a request that never reached the server.
 export function errorKind(status: number | null): ErrorKind {
@@ -45,23 +47,45 @@ export function plainMessage(
     action: ErrorAction = SAVE,
     detail?: string,
 ): string {
+    const button = t(action.retry);
+
     switch (kind) {
         case 'offline':
-            return `You seem to be offline. Check your internet connection, then press ${action.retry}.`;
+            return t(
+                'You seem to be offline. Check your internet connection, then press {button}.',
+                { button },
+            );
         case 'session':
-            return `Your session ended. Sign in again in a new tab, then come back here and press ${action.retry}.`;
+            return t(
+                'Your session ended. Sign in again in a new tab, then come back here and press {button}.',
+                { button },
+            );
         case 'forbidden':
-            return 'You do not have permission to do this. Ask the person who runs the site to give you access.';
+            return t(
+                'You do not have permission to do this. Ask the person who runs the site to give you access.',
+            );
         case 'too-large':
-            return `This is too big to send in one go. Use a smaller picture or remove a section, then press ${action.retry}.`;
+            return t(
+                'This is too big to send in one go. Use a smaller picture or remove a section, then press {button}.',
+                { button },
+            );
         case 'invalid':
             return detail && detail.trim() !== ''
                 ? detail
-                : `Something on the page is not right. Undo your last change, then press ${action.retry}.`;
+                : t(
+                      'Something on the page is not right. Undo your last change, then press {button}.',
+                      { button },
+                  );
         case 'server':
-            return `Something went wrong on our side. Your changes are still here. Wait a moment, then press ${action.retry}.`;
+            return t(
+                'Something went wrong on our side. Your changes are still here. Wait a moment, then press {button}.',
+                { button },
+            );
         default:
-            return `That did not work. Your changes are still here. Press ${action.retry} to try again.`;
+            return t(
+                'That did not work. Your changes are still here. Press {button} to try again.',
+                { button },
+            );
     }
 }
 

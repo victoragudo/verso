@@ -13,6 +13,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { SectionIllustration } from '@/components/verso/easy/section-illustration';
 import { filterSections, sectionCategories } from '@/lib/easy/sections';
 import type { SectionInfo } from '@/lib/easy/sections';
+import { t } from '@/lib/i18n';
 
 type Props = {
     open: boolean;
@@ -55,29 +56,30 @@ export function SectionGallery({
                 onCloseAutoFocus={onCloseAutoFocus}
             >
                 <DialogHeader>
-                    <DialogTitle>Add a section</DialogTitle>
+                    <DialogTitle>{t('Add a section')}</DialogTitle>
                     <DialogDescription>
-                        Pick a ready section. It takes the colors and fonts of
-                        your site, and you can change every text and picture.
+                        {t(
+                            'Pick a ready section. It takes the colors and fonts of your site, and you can change every text and picture.',
+                        )}
                     </DialogDescription>
                 </DialogHeader>
 
                 <div className="flex flex-wrap items-center gap-3">
                     <label htmlFor={searchId} className="sr-only">
-                        Search sections
+                        {t('Search sections')}
                     </label>
                     <div className="relative min-w-[min(100%,16rem)] flex-1">
                         <Search
                             aria-hidden="true"
-                            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                            className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                         />
                         <Input
                             id={searchId}
                             type="search"
                             value={query}
                             onChange={(event) => setQuery(event.target.value)}
-                            placeholder="Search, like prices or map"
-                            className="h-11 pl-9"
+                            placeholder={t('Search, like prices or map')}
+                            className="h-11 ps-9"
                             autoComplete="off"
                         />
                     </div>
@@ -86,11 +88,11 @@ export function SectionGallery({
                         variant="outline"
                         value={category}
                         onValueChange={(value) => setCategory(value || ALL)}
-                        aria-label="Kind of section"
+                        aria-label={t('Kind of section')}
                         className="flex-wrap"
                     >
                         <ToggleGroupItem value={ALL} className="h-11 px-3">
-                            All
+                            {t('All')}
                         </ToggleGroupItem>
                         {categories.map((item) => (
                             <ToggleGroupItem
@@ -114,15 +116,20 @@ export function SectionGallery({
                 )}
 
                 <p role="status" className="sr-only">
-                    {shown.length === 1
-                        ? '1 section'
-                        : `${shown.length} sections`}
+                    {t('{count, plural, one {# section} other {# sections}}', {
+                        count: shown.length,
+                    })}
                 </p>
 
                 <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-1">
                     {shown.length === 0 ? (
                         <p className="py-10 text-center text-sm text-muted-foreground">
-                            No section matches "{query}". Try another word.
+                            {t(
+                                'No section matches “{query}”. Try another word.',
+                                {
+                                    query,
+                                },
+                            )}
                         </p>
                     ) : (
                         <ul className="auto-fit-grid gap-3 [--grid-min:13rem]">
@@ -134,7 +141,7 @@ export function SectionGallery({
                                         disabled={busyKey !== null}
                                         aria-busy={busyKey === section.key}
                                         data-test={`section-${section.key}`}
-                                        className="flex h-full w-full flex-col gap-3 rounded-lg border bg-card p-3 text-left shadow-xs transition-colors hover:border-zinc-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-wait disabled:opacity-70 dark:hover:border-zinc-600"
+                                        className="flex h-full w-full flex-col gap-3 rounded-lg border bg-card p-3 text-start shadow-xs transition-colors hover:border-zinc-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-wait disabled:opacity-70 dark:hover:border-zinc-600"
                                     >
                                         <span className="block overflow-hidden rounded-md border bg-muted/40 p-2">
                                             <SectionIllustration

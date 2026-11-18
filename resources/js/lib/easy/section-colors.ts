@@ -1,3 +1,4 @@
+import { msg, t } from '@/lib/i18n';
 import type { Block } from '@/types';
 import { isHexColor, normalizeHex } from './color';
 import { BODY_TEXT, contrastRatio, fixColor, LARGE_TEXT } from './contrast';
@@ -24,8 +25,9 @@ export type SectionColorWarning = {
     groups: ColorGroup[];
 };
 
-export const SECTION_COLOR_MESSAGE =
-    'Some text in this section is hard to read on its background.';
+export const SECTION_COLOR_MESSAGE = msg(
+    'Some text in this section is hard to read on its background.',
+);
 
 const TOKEN = /^var:(color\.[a-z0-9-]+)$/;
 
@@ -181,7 +183,7 @@ export function reviewSectionColors(
             : [
                   {
                       sectionId: section.id,
-                      message: SECTION_COLOR_MESSAGE,
+                      message: t(SECTION_COLOR_MESSAGE),
                       groups,
                   },
               ];

@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Field } from '@/components/verso/site/settings-fields';
 import { PageHeader, SectionCard, StatusBadge } from '@/components/verso/ui';
+import { formatNumber, t } from '@/lib/i18n';
 import { details } from '@/routes/admin/easy';
 import { update } from '@/routes/admin/easy/details';
 import { TOUCH_TARGET } from '@/components/verso/easy/touch';
@@ -63,11 +64,13 @@ export default function SiteDetailsPage({ details: values, limits }: Props) {
 
     return (
         <>
-            <Head title="Your site details" />
+            <Head title={t('Your site details')} />
             <PageHeader
                 icon="site"
-                title="Your site details"
-                description="How people reach you, where they follow you and what search engines show about your site."
+                title={t('Your site details')}
+                description={t(
+                    'How people reach you, where they follow you and what search engines show about your site.',
+                )}
             />
 
             <form
@@ -77,12 +80,14 @@ export default function SiteDetailsPage({ details: values, limits }: Props) {
             >
                 <div id="contact" className="scroll-mt-20">
                     <SectionCard
-                        title="Contact details"
-                        description="Shown in the contact and map sections you add to your pages."
+                        title={t('Contact details')}
+                        description={t(
+                            'Shown in the contact and map sections you add to your pages.',
+                        )}
                         contentClassName="grid gap-4 @md/page:grid-cols-2"
                     >
                         <Field
-                            label="Email address"
+                            label={t('Email address')}
                             id="email"
                             error={errors.email}
                         >
@@ -99,7 +104,7 @@ export default function SiteDetailsPage({ details: values, limits }: Props) {
                             />
                         </Field>
                         <Field
-                            label="Phone number"
+                            label={t('Phone number')}
                             id="phone"
                             error={errors.phone}
                         >
@@ -116,10 +121,12 @@ export default function SiteDetailsPage({ details: values, limits }: Props) {
                             />
                         </Field>
                         <Field
-                            label="Address"
+                            label={t('Address')}
                             id="address"
                             error={errors.address}
-                            hint="The street, number, postcode and town, like on a letter."
+                            hint={t(
+                                'The street, number, postcode and town, like on a letter.',
+                            )}
                         >
                             <Textarea
                                 id="address"
@@ -134,10 +141,10 @@ export default function SiteDetailsPage({ details: values, limits }: Props) {
                             />
                         </Field>
                         <Field
-                            label="Opening hours"
+                            label={t('Opening hours')}
                             id="hours"
                             error={errors.hours}
-                            hint="Leave it empty if you have none."
+                            hint={t('Leave it empty if you have none.')}
                         >
                             <Input
                                 id="hours"
@@ -148,7 +155,9 @@ export default function SiteDetailsPage({ details: values, limits }: Props) {
                                 onChange={(event) =>
                                     setData('hours', event.target.value)
                                 }
-                                placeholder="Monday to Friday, 9:00 to 18:00"
+                                placeholder={t(
+                                    'Monday to Friday, 9:00 to 18:00',
+                                )}
                             />
                         </Field>
                     </SectionCard>
@@ -156,14 +165,22 @@ export default function SiteDetailsPage({ details: values, limits }: Props) {
 
                 <div id="social" className="scroll-mt-20">
                     <SectionCard
-                        title="Social profiles"
-                        description="Your social links can show in the footer of your site, and they help search engines know these profiles are yours."
+                        title={t('Social profiles')}
+                        description={t(
+                            'Your social links can show in the footer of your site, and they help search engines know these profiles are yours.',
+                        )}
                     >
                         <Field
-                            label="Profile addresses"
+                            label={t('Profile addresses')}
                             id="social-links"
                             error={socialError}
-                            hint={`One address per line, up to ${limits.social}. Like https://instagram.com/yourname.`}
+                            hint={t(
+                                'One address per line, up to {count}. Like {example}.',
+                                {
+                                    count: formatNumber(limits.social),
+                                    example: 'https://instagram.com/yourname',
+                                },
+                            )}
                         >
                             <Textarea
                                 id="social-links"
@@ -182,15 +199,19 @@ export default function SiteDetailsPage({ details: values, limits }: Props) {
 
                 <div id="search" className="scroll-mt-20">
                     <SectionCard
-                        title="Search engines"
-                        description="What people see about your site in Google and other search results."
+                        title={t('Search engines')}
+                        description={t(
+                            'What people see about your site in Google and other search results.',
+                        )}
                         contentClassName="grid gap-4"
                     >
                         <Field
-                            label="Tagline"
+                            label={t('Tagline')}
                             id="tagline"
                             error={errors.tagline}
-                            hint="A few words under your site name, like “Fresh bread every morning”."
+                            hint={t(
+                                'A few words under your site name, like “Fresh bread every morning”.',
+                            )}
                         >
                             <Input
                                 id="tagline"
@@ -203,10 +224,18 @@ export default function SiteDetailsPage({ details: values, limits }: Props) {
                             />
                         </Field>
                         <Field
-                            label="Short description"
+                            label={t('Short description')}
                             id="description"
                             error={errors.description}
-                            hint={`One or two sentences about what you do. ${data.description.length} of ${limits.description} characters.`}
+                            hint={t(
+                                '{limit, plural, one {One or two sentences about what you do. {length} of # character.} other {One or two sentences about what you do. {length} of # characters.}}',
+                                {
+                                    length: formatNumber(
+                                        data.description.length,
+                                    ),
+                                    limit: limits.description,
+                                },
+                            )}
                         >
                             <Textarea
                                 id="description"
@@ -224,8 +253,8 @@ export default function SiteDetailsPage({ details: values, limits }: Props) {
 
                 <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-3 rounded-lg border bg-card px-4 py-3 shadow-xs">
                     {form.isDirty && (
-                        <StatusBadge tone="warning" className="mr-auto">
-                            Unsaved changes
+                        <StatusBadge tone="warning" className="me-auto">
+                            {t('Unsaved changes')}
                         </StatusBadge>
                     )}
                     <Button
@@ -233,7 +262,7 @@ export default function SiteDetailsPage({ details: values, limits }: Props) {
                         disabled={processing}
                         className={TOUCH_TARGET}
                     >
-                        Save details
+                        {t('Save details')}
                     </Button>
                 </div>
             </form>
@@ -241,6 +270,6 @@ export default function SiteDetailsPage({ details: values, limits }: Props) {
     );
 }
 
-SiteDetailsPage.layout = {
-    breadcrumbs: [{ title: 'Your site details', href: details() }],
-};
+SiteDetailsPage.layout = () => ({
+    breadcrumbs: [{ title: t('Your site details'), href: details() }],
+});

@@ -1,3 +1,4 @@
+import { formatList, t } from '@/lib/i18n';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { RotateCcw, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -138,13 +139,15 @@ export default function MakeItYours(props: Props) {
 
     const undoPick = () => {
         setHistory(undoChoice);
-        setAnnouncement('Last pick undone. The preview shows it.');
+        setAnnouncement(t('Last pick undone. The preview shows it.'));
     };
 
     const backToSaved = () => {
         change(() => saved);
         setAnnouncement(
-            'Back to the colors, fonts and style you had. Press Undo to get your picks back.',
+            t(
+                'Back to the colors, fonts and style you had. Press Undo to get your picks back.',
+            ),
         );
     };
 
@@ -205,7 +208,9 @@ export default function MakeItYours(props: Props) {
     const takeLogo = async (file: File) => {
         if (!LOGO_TYPES.split(',').includes(file.type)) {
             setLogoStatus(
-                'This file is not a picture we can use. Pick a PNG or JPG file.',
+                t(
+                    'This file is not a picture we can use. Pick a PNG or JPG file.',
+                ),
             );
 
             return;
@@ -219,12 +224,19 @@ export default function MakeItYours(props: Props) {
             showLogoColors(found, true);
             setLogoStatus(
                 found.length > 0
-                    ? `We found ${found.length} ${found.length === 1 ? 'color' : 'colors'} in your logo and made palettes from them.`
-                    : 'We could not find colors in this picture. Pick a palette below.',
+                    ? t(
+                          '{count, plural, one {We found # color in your logo and made palettes from them.} other {We found # colors in your logo and made palettes from them.}}',
+                          { count: found.length },
+                      )
+                    : t(
+                          'We could not find colors in this picture. Pick a palette below.',
+                      ),
             );
         } catch {
             setLogoStatus(
-                'We could not read the colors of this picture. Pick a palette below.',
+                t(
+                    'We could not read the colors of this picture. Pick a palette below.',
+                ),
             );
         }
 
@@ -242,8 +254,10 @@ export default function MakeItYours(props: Props) {
             } catch (error) {
                 setLogoStatus(
                     error instanceof Error
-                        ? `The logo was not uploaded: ${error.message}`
-                        : 'The logo was not uploaded.',
+                        ? t('The logo was not uploaded: {reason}', {
+                              reason: error.message,
+                          })
+                        : t('The logo was not uploaded.'),
                 );
             }
         }
@@ -254,7 +268,7 @@ export default function MakeItYours(props: Props) {
 
     const removeLogo = () => {
         change(() => ({ logo: null, logoChanged: true }));
-        setLogoStatus('The logo is removed. Save to keep this change.');
+        setLogoStatus(t('The logo is removed. Save to keep this change.'));
     };
 
     const pickPalette = (key: string) =>
@@ -300,7 +314,7 @@ export default function MakeItYours(props: Props) {
     const save = (event: FormEvent) => {
         event.preventDefault();
         setSaveError(null);
-        const action = { retry: 'Save my look' };
+        const action = { retry: t('Save my look') };
 
         router.put(
             update.url(),
@@ -317,7 +331,9 @@ export default function MakeItYours(props: Props) {
                 onError: (found) =>
                     setSaveError(
                         firstValidationMessage(found, 'style') ??
-                            'Some picks need a change. Look at the messages above, then press Save my look.',
+                            t(
+                                'Some picks need a change. Look at the messages above, then press Save my look.',
+                            ),
                     ),
                 ...plainVisitErrors(setSaveError, action),
                 onFinish: () => setSaving(false),
@@ -328,8 +344,8 @@ export default function MakeItYours(props: Props) {
     const paletteCards = [
         {
             key: CURRENT,
-            label: 'Your colors now',
-            description: 'Keep the colors the site has today.',
+            label: t('Your colors now'),
+            description: t('Keep the colors the site has today.'),
             colors: props.colors,
         },
         ...(fromLogo ? palettes : palettes.map(withoutLogo)),
@@ -337,11 +353,14 @@ export default function MakeItYours(props: Props) {
 
     return (
         <>
-            <Head title="Make it yours" />
+            <Head title={t('Make it yours')} />
             <PageHeader
                 icon="palette"
-                title="Make it yours"
-                description={`Add your logo, pick colors, fonts and a style. The preview shows your real site with ${props.theme.name} as you go. Nothing changes for visitors until you save.`}
+                title={t('Make it yours')}
+                description={t(
+                    'Add your logo, pick colors, fonts and a style. The preview shows your real site with {theme} as you go. Nothing changes for visitors until you save.',
+                    { theme: props.theme.name },
+                )}
             />
 
             <div className="grid items-start gap-6 @5xl/page:grid-cols-[minmax(24rem,32rem)_minmax(0,1fr)] @[120rem]/page:grid-cols-[minmax(28rem,40rem)_minmax(0,1fr)] landscape:@2xl/page:@max-5xl/page:grid-cols-[minmax(20rem,1fr)_minmax(0,1.25fr)]">
@@ -351,7 +370,7 @@ export default function MakeItYours(props: Props) {
                     className="grid min-w-0 gap-6"
                 >
                     {props.logoSupported && (
-                        <SectionCard title="Your logo" icon="media">
+                        <SectionCard title={t('Your logo')} icon="media">
                             <LogoDrop
                                 logo={logo}
                                 busy={busy}
@@ -368,13 +387,15 @@ export default function MakeItYours(props: Props) {
                         <SectionCard
                             id="colors"
                             className="scroll-mt-20"
-                            title="Colors"
+                            title={t('Colors')}
                             icon="palette"
-                            description="Pick a palette, then change any color if you like."
+                            description={t(
+                                'Pick a palette, then change any color if you like.',
+                            )}
                         >
                             <fieldset>
                                 <legend className="sr-only">
-                                    Color palette
+                                    {t('Color palette')}
                                 </legend>
                                 <div className="auto-fit-grid gap-3 [--grid-min:9.5rem]">
                                     {paletteCards.map((choice) => (
@@ -400,7 +421,7 @@ export default function MakeItYours(props: Props) {
 
                             <fieldset className="mt-6">
                                 <legend className="mb-3 text-sm font-semibold">
-                                    Each color
+                                    {t('Each color')}
                                 </legend>
                                 <div className="auto-grid gap-4 [--grid-min:13rem]">
                                     {props.roles.map((role) => (
@@ -433,12 +454,16 @@ export default function MakeItYours(props: Props) {
 
                     {props.fontPairs.length > 0 && (
                         <SectionCard
-                            title="Fonts"
+                            title={t('Fonts')}
                             icon="posts"
-                            description="Each card is written in its own fonts."
+                            description={t(
+                                'Each card is written in its own fonts.',
+                            )}
                         >
                             <fieldset>
-                                <legend className="sr-only">Font pair</legend>
+                                <legend className="sr-only">
+                                    {t('Font pair')}
+                                </legend>
                                 <div className="auto-fit-grid gap-3 [--grid-min:14rem]">
                                     {props.fontPairs.map((pair) => (
                                         <ChoiceCard
@@ -446,7 +471,10 @@ export default function MakeItYours(props: Props) {
                                             name="font-pair"
                                             value={pair.key}
                                             label={pair.label}
-                                            description={`${pair.headingLabel} and ${pair.bodyLabel}`}
+                                            description={formatList([
+                                                pair.headingLabel,
+                                                pair.bodyLabel,
+                                            ])}
                                             checked={fontPairKey === pair.key}
                                             onSelect={pickFontPair}
                                         >
@@ -483,12 +511,16 @@ export default function MakeItYours(props: Props) {
 
                     {props.presets.length > 0 && (
                         <SectionCard
-                            title="Style"
+                            title={t('Style')}
                             icon="customize"
-                            description="Corners and spacing for the whole site."
+                            description={t(
+                                'Corners and spacing for the whole site.',
+                            )}
                         >
                             <fieldset>
-                                <legend className="sr-only">Style</legend>
+                                <legend className="sr-only">
+                                    {t('Style')}
+                                </legend>
                                 <div className="auto-fit-grid gap-3 [--grid-min:11rem]">
                                     {props.presets.map((item) => (
                                         <ChoiceCard
@@ -530,7 +562,9 @@ export default function MakeItYours(props: Props) {
                                 variant="ghost"
                                 className={TOUCH_TARGET}
                             >
-                                <Link href={dashboard().url}>Skip for now</Link>
+                                <Link href={dashboard().url}>
+                                    {t('Skip for now')}
+                                </Link>
                             </Button>
                             <Button
                                 type="button"
@@ -542,7 +576,7 @@ export default function MakeItYours(props: Props) {
                                 }
                             >
                                 <Undo2 aria-hidden="true" />
-                                Undo
+                                {t('Undo')}
                             </Button>
                             <Button
                                 type="button"
@@ -551,7 +585,7 @@ export default function MakeItYours(props: Props) {
                                 onClick={backToSaved}
                             >
                                 <RotateCcw aria-hidden="true" />
-                                Back to the colors I had
+                                {t('Back to the colors I had')}
                             </Button>
                         </div>
                         <Button
@@ -559,7 +593,7 @@ export default function MakeItYours(props: Props) {
                             disabled={saving || busy}
                             className={cn(TOUCH_TARGET, 'ms-auto')}
                         >
-                            {saving ? 'Saving' : 'Save my look'}
+                            {saving ? t('Saving') : t('Save my look')}
                         </Button>
                     </div>
                 </form>
@@ -580,9 +614,10 @@ function withoutLogo(choice: PaletteChoice): PaletteChoice {
     return choice.key === 'light'
         ? {
               ...choice,
-              label: 'Light',
-              description:
+              label: t('Light'),
+              description: t(
                   'A light page with your accent color for links and buttons.',
+              ),
           }
         : choice;
 }
@@ -610,6 +645,6 @@ function PresetDrawing({ preset }: { preset: StylePresetInfo }) {
     );
 }
 
-MakeItYours.layout = {
-    breadcrumbs: [{ title: 'Make it yours', href: stylePage() }],
-};
+MakeItYours.layout = () => ({
+    breadcrumbs: [{ title: t('Make it yours'), href: stylePage() }],
+});

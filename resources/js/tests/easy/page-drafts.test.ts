@@ -94,6 +94,6 @@ describe('page drafts', () => {
 
         expect(draftTime('2026-11-18T14:32:00', now)).toMatch(/14:32|2:32/);
         expect(draftTime('2026-11-17T14:32:00', now)).toMatch(/17/);
-        expect(draftTime('not a date', now)).toBe('earlier');
+        expect(draftTime('not a date', now)).toBe('');
     });
 });

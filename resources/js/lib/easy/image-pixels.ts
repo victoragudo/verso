@@ -1,3 +1,5 @@
+import { t } from '@/lib/i18n';
+
 // Reads the pixels of an image in the browser, shrunk so the longest side has at most maxSize pixels.
 export async function readImagePixels(
     src: string,
@@ -20,7 +22,7 @@ export async function readImagePixels(
     const context = canvas.getContext('2d', { willReadFrequently: true });
 
     if (!context) {
-        throw new Error('This browser cannot read the colors of pictures.');
+        throw new Error(t('This browser cannot read the colors of pictures.'));
     }
 
     context.drawImage(image, 0, 0, width, height);

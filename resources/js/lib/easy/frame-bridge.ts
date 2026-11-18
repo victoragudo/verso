@@ -1,3 +1,4 @@
+import { currentDir, currentLocale, msg, t } from '@/lib/i18n';
 import type { ImageTarget, TextField } from './page-blocks';
 
 // Makes the page in the editor frame editable: click to edit text, buttons to replace pictures,
@@ -49,14 +50,31 @@ export type FrameBridge = {
     isEditing: () => boolean;
 };
 
-// The core section actions, in toolbar order.
+// The core section actions, in toolbar order. Labels are English keys: pass them through t() before use.
 export const CORE_SECTION_ACTIONS: FrameSectionAction[] = [
-    { name: 'move-up', label: 'Move up', disabledAt: 'first' },
-    { name: 'move-down', label: 'Move down', disabledAt: 'last' },
-    { name: 'duplicate', label: 'Duplicate' },
-    { name: 'toggle-hidden', label: 'Hide', hiddenLabel: 'Show' },
-    { name: 'delete', label: 'Delete' },
+    { name: 'move-up', label: msg('Move up'), disabledAt: 'first' },
+    { name: 'move-down', label: msg('Move down'), disabledAt: 'last' },
+    { name: 'duplicate', label: msg('Duplicate') },
+    { name: 'toggle-hidden', label: msg('Hide'), hiddenLabel: msg('Show') },
+    { name: 'delete', label: msg('Delete') },
 ];
+
+// The core section actions with labels in the admin language.
+export function coreSectionActions(): FrameSectionAction[] {
+    return CORE_SECTION_ACTIONS.map((action) => ({
+        ...action,
+        label: t(action.label),
+        hiddenLabel: action.hiddenLabel ? t(action.hiddenLabel) : undefined,
+    }));
+}
+
+// Editor tools in the frame speak the admin language, while the page keeps the site language.
+function adminLanguage<T extends HTMLElement>(el: T): T {
+    el.lang = currentLocale();
+    el.dir = currentDir();
+
+    return el;
+}
 
 // The toolbar action of a section with a color warning.
 export const FIX_COLORS_ACTION = 'fix-colors';
@@ -384,7 +402,7 @@ export function attachBridge(
         for (const part of textParts(el)) {
             part.el.setAttribute(TEXT_ATTR, part.field);
             part.el.tabIndex = 0;
-            part.el.setAttribute('aria-description', 'Press Enter to edit');
+            part.el.setAttribute('aria-description', t('Press Enter to edit'));
         }
 
         if (el.dataset.versoType === 'image' && el.querySelector('img')) {
@@ -609,15 +627,18 @@ function toolbar(
     index: number,
     options: FrameBridgeOptions,
 ): HTMLElement {
-    const bar = doc.createElement('div');
+    const bar = adminLanguage(doc.createElement('div'));
     bar.className = BAR_CLASS;
     bar.setAttribute('role', 'toolbar');
-    bar.setAttribute('aria-label', `Tools for ${section.name}`);
+    bar.setAttribute(
+        'aria-label',
+        t('Tools for {section}', { section: section.name }),
+    );
     bar.setAttribute('focusgroup', 'toolbar wrap');
     const last = options.sections.length - 1;
 
     if (section.warning) {
-        const fix = button(doc, 'Fix colors', () =>
+        const fix = button(doc, t('Fix colors'), () =>
             options.onSectionAction(section.id, FIX_COLORS_ACTION),
         );
         fix.dataset.action = FIX_COLORS_ACTION;
@@ -700,15 +721,15 @@ function addButton(
     index: number,
     onAdd: (index: number) => void,
 ): HTMLElement {
-    const row = doc.createElement('div');
+    const row = adminLanguage(doc.createElement('div'));
     row.className = ADD_CLASS;
     row.dataset.index = String(index);
-    const add = button(doc, '+ Add section', () => onAdd(index));
+    const add = button(doc, `+ ${t('Add section')}`, () => onAdd(index));
     add.setAttribute(
         'aria-label',
         index === 0
-            ? 'Add a section at the top'
-            : `Add a section after section ${index}`,
+            ? t('Add a section at the top')
+            : t('Add a section after section {number}', { number: index }),
     );
     row.append(add);
 
@@ -725,7 +746,7 @@ function firstSectionButton(
     const add = row.querySelector('button');
 
     if (add) {
-        add.textContent = '+ Add your first section';
+        add.textContent = `+ ${t('Add your first section')}`;
         add.removeAttribute('aria-label');
     }
 
@@ -737,11 +758,16 @@ function imageButton(
     target: ImageTarget,
     onImage: (target: ImageTarget) => void,
 ): HTMLButtonElement {
-    const el = button(doc, 'Replace image', () => onImage(target));
+    const el = adminLanguage(
+        button(doc, t('Replace image'), () => onImage(target)),
+    );
     el.className = IMAGE_BUTTON_CLASS;
 
     if (target.index !== undefined) {
-        el.setAttribute('aria-label', `Replace picture ${target.index + 1}`);
+        el.setAttribute(
+            'aria-label',
+            t('Replace picture {number}', { number: target.index + 1 }),
+        );
     }
 
     return el;
@@ -750,7 +776,7 @@ function imageButton(
 // Small labels on top of a section: "Hidden on your site" and "Colors hard to read" (screen readers hear
 // the warning as the section description). Words, not only colors.
 function badges(doc: Document, section: FrameSection): HTMLElement {
-    const wrap = doc.createElement('span');
+    const wrap = adminLanguage(doc.createElement('span'));
     wrap.className = BADGES_CLASS;
     const add = (text: string, kind: string) => {
         const el = doc.createElement('span');
@@ -763,11 +789,11 @@ function badges(doc: Document, section: FrameSection): HTMLElement {
     };
 
     if (section.hidden) {
-        add('Hidden on your site', 'hidden');
+        add(t('Hidden on your site'), 'hidden');
     }
 
     if (section.warning) {
-        add('Colors hard to read', 'contrast').setAttribute(
+        add(t('Colors hard to read'), 'contrast').setAttribute(
             'aria-hidden',
             'true',
         );

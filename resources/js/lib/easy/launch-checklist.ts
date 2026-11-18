@@ -1,3 +1,5 @@
+import { t } from '@/lib/i18n';
+
 // The launch checklist on the dashboard: rows, progress and the next step.
 
 export type LaunchCheckItem = {
@@ -20,10 +22,10 @@ export type LaunchChecklistData = {
 // "5 of 8 done", or a cheer when everything is done.
 export function progressLabel(done: number, total: number): string {
     if (total > 0 && done >= total) {
-        return 'All done. Your site is ready.';
+        return t('All done. Your site is ready.');
     }
 
-    return `${done} of ${total} done`;
+    return t('{done, number} of {total, number} done', { done, total });
 }
 
 // The first step that still needs doing, or null.

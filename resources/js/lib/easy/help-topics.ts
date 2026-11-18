@@ -1,4 +1,5 @@
 import { normalize } from '@/components/verso/shell/command-menu';
+import { t } from '@/lib/i18n';
 import { help } from '@/routes/admin/easy';
 
 // Help panel topics: order them for the current page, search them and load them once.
@@ -65,10 +66,12 @@ export function resultsMessage(count: number, query: string): string {
     }
 
     if (count === 0) {
-        return `No help found for “${query.trim()}”.`;
+        return t('No help found for “{query}”.', { query: query.trim() });
     }
 
-    return count === 1 ? '1 topic found.' : `${count} topics found.`;
+    return t('{count, plural, one {# topic found.} other {# topics found.}}', {
+        count,
+    });
 }
 
 export class HelpTopicsError extends Error {}
@@ -86,7 +89,7 @@ export function loadHelpTopics(): Promise<HelpTopic[]> {
     })
         .then(async (response) => {
             if (!response.ok) {
-                throw new HelpTopicsError('Help could not be loaded.');
+                throw new HelpTopicsError(t('Help could not be loaded.'));
             }
 
             return ((await response.json()) as { topics: HelpTopic[] }).topics;
@@ -96,7 +99,7 @@ export function loadHelpTopics(): Promise<HelpTopic[]> {
 
             throw error instanceof HelpTopicsError
                 ? error
-                : new HelpTopicsError('Help could not be loaded.');
+                : new HelpTopicsError(t('Help could not be loaded.'));
         });
 
     return cached;

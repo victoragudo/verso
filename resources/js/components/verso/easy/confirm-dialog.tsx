@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { t } from '@/lib/i18n';
 import { TOUCH_TARGET } from './touch';
 
 type Props = {
@@ -21,7 +22,7 @@ export function ConfirmDialog({
     title,
     children,
     confirmLabel,
-    cancelLabel = 'Cancel',
+    cancelLabel,
     danger = false,
     onConfirm,
     onClose,
@@ -71,7 +72,7 @@ export function ConfirmDialog({
                     onClick={() => dialog.current?.close()}
                     className={TOUCH_TARGET}
                 >
-                    {cancelLabel}
+                    {cancelLabel ?? t('Cancel')}
                 </Button>
                 <Button
                     type="button"

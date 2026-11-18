@@ -1,3 +1,4 @@
+import { msg, t } from '@/lib/i18n';
 import { hexToRgb, isHexColor, mixRgb, rgbToHex } from './color';
 
 // WCAG contrast checks for a site palette. App\Verso\Easy\Styles\ContrastChecker does the same on the server,
@@ -34,7 +35,7 @@ type Check = {
     message: string;
 };
 
-// Pairs to check, in order. ":direction" becomes "darker" or "lighter".
+// Pairs to check, in order. Each message picks its words by direction (darker or lighter).
 export const CONTRAST_CHECKS: Check[] = [
     {
         key: 'text-background',
@@ -42,8 +43,9 @@ export const CONTRAST_CHECKS: Check[] = [
         background: 'background',
         minimum: BODY_TEXT,
         fix: 'text',
-        message:
-            'The text is hard to read on this background. Try a :direction text color.',
+        message: msg(
+            '{direction, select, darker {The text is hard to read on this background. Try a darker text color.} other {The text is hard to read on this background. Try a lighter text color.}}',
+        ),
     },
     {
         key: 'muted-background',
@@ -51,8 +53,9 @@ export const CONTRAST_CHECKS: Check[] = [
         background: 'background',
         minimum: BODY_TEXT,
         fix: 'muted',
-        message:
-            'Quiet text, like dates and captions, is hard to read on this background. Try a :direction quiet text color.',
+        message: msg(
+            '{direction, select, darker {Quiet text, like dates and captions, is hard to read on this background. Try a darker quiet text color.} other {Quiet text, like dates and captions, is hard to read on this background. Try a lighter quiet text color.}}',
+        ),
     },
     {
         key: 'accent-background',
@@ -60,8 +63,9 @@ export const CONTRAST_CHECKS: Check[] = [
         background: 'background',
         minimum: LARGE_TEXT,
         fix: 'accent',
-        message:
-            'Links and buttons are hard to see on this background. Try a :direction accent color.',
+        message: msg(
+            '{direction, select, darker {Links and buttons are hard to see on this background. Try a darker accent color.} other {Links and buttons are hard to see on this background. Try a lighter accent color.}}',
+        ),
     },
     {
         key: 'text-surface',
@@ -69,8 +73,9 @@ export const CONTRAST_CHECKS: Check[] = [
         background: 'surface',
         minimum: BODY_TEXT,
         fix: 'surface',
-        message:
-            'Text on panels is hard to read. Try a :direction panel color.',
+        message: msg(
+            '{direction, select, darker {Text on panels is hard to read. Try a darker panel color.} other {Text on panels is hard to read. Try a lighter panel color.}}',
+        ),
     },
 ];
 
@@ -169,7 +174,7 @@ export function reviewPalette(palette: Palette): ContrastWarning[] {
             minimum: check.minimum,
             fix: check.fix,
             direction,
-            message: check.message.replace(':direction', direction),
+            message: t(check.message, { direction }),
         });
     }
 
