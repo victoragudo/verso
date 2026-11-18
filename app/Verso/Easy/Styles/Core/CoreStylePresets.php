@@ -20,7 +20,7 @@ class CoreStylePresets
         ));
         $registry->register(new StylePreset(
             key: 'bold',
-            label: 'Bold',
+            label: 'Striking',
             description: 'Square corners, strong headings and big gaps. Hard to miss.',
             tokens: $this->tokens('0px', ['0.5rem', '1rem', '2rem', '3.5rem']),
             fontPair: 'modern',
