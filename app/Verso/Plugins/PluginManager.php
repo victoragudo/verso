@@ -4,6 +4,7 @@ namespace App\Verso\Plugins;
 
 use App\Verso\Access\Capabilities\ManifestAccess;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\I18n\Translation\TranslationNamespaces;
 use App\Verso\Plugins\Admin\PluginNavPlacement;
 use App\Verso\Plugins\Exceptions\PluginCannotBeEnabled;
 use App\Verso\Plugins\Exceptions\PluginNotFound;
@@ -156,11 +157,21 @@ class PluginManager
 
         $this->app->register($provider);
         $this->registerMigrations($plugin);
+        $this->registerTranslations($plugin);
 
         // The sidebar links from verso.json use route(), so they are added once the app has booted.
         $this->app->booted(fn () => $this->app->make(PluginNavPlacement::class)->register($plugin));
 
         return $this->booted[$plugin->slug] = $provider;
+    }
+
+    // Admin strings of the plugin, read from lang/<code>.json with the "<slug>::" prefix.
+    protected function registerTranslations(Plugin $plugin): void
+    {
+        $this->app->make(TranslationNamespaces::class)->add(
+            $plugin->slug,
+            $plugin->path.DIRECTORY_SEPARATOR.trim((string) config('verso.i18n.extension_lang_path'), '/\\'),
+        );
     }
 
     // Let "php artisan migrate" also run the migrations of an enabled plugin.
@@ -222,11 +233,11 @@ class PluginManager
         $class = (string) $plugin->manifest?->provider;
 
         if (! class_exists($class)) {
-            throw PluginCannotBeEnabled::because($plugin->slug, ["The provider class {$class} was not found."]);
+            throw PluginCannotBeEnabled::because($plugin->slug, [__('The provider class :class was not found.', ['class' => $class])]);
         }
 
         if (! is_subclass_of($class, PluginServiceProvider::class)) {
-            throw PluginCannotBeEnabled::because($plugin->slug, ["The provider class {$class} must extend ".PluginServiceProvider::class.'.']);
+            throw PluginCannotBeEnabled::because($plugin->slug, [__('The provider class :class must extend :parent.', ['class' => $class, 'parent' => PluginServiceProvider::class])]);
         }
 
         return $class;

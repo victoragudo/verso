@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { SectionCard } from '@/components/verso/ui';
+import { formatBytes, t } from '@/lib/i18n';
 import {
     destroy as removeAvatar,
     store as storeAvatar,
@@ -88,7 +89,9 @@ export function PublicProfileCard({ profile }: { profile: PublicProfile }) {
 
         if (file.size > limits.avatarMaxKb * 1024) {
             setErrors({
-                avatar: `The photo is too big. Use one under ${Math.floor(limits.avatarMaxKb / 1024) || 1} MB.`,
+                avatar: t('The photo is too big. Use one under {size}.', {
+                    size: formatBytes(limits.avatarMaxKb * 1024),
+                }),
             });
 
             return;
@@ -128,8 +131,10 @@ export function PublicProfileCard({ profile }: { profile: PublicProfile }) {
 
     return (
         <SectionCard
-            title="Public profile"
-            description="Themes show this next to your posts and on your author page."
+            title={t('Public profile')}
+            description={t(
+                'Themes show this next to your posts and on your author page.',
+            )}
             className="col-span-full"
             actions={
                 profile.authorUrl && (
@@ -137,18 +142,18 @@ export function PublicProfileCard({ profile }: { profile: PublicProfile }) {
                         href={profile.authorUrl}
                         className="text-sm text-brand underline-offset-4 hover:underline"
                     >
-                        View your author page
+                        {t('View your author page')}
                     </a>
                 )
             }
         >
             <div className="grid gap-6 @3xl/page:grid-cols-[minmax(12rem,16rem)_minmax(0,1fr)]">
                 <div className="grid content-start gap-3">
-                    <Label htmlFor="avatar">Profile photo</Label>
+                    <Label htmlFor="avatar">{t('Profile photo')}</Label>
                     {profile.avatar ? (
                         <img
                             src={profile.avatar.url}
-                            alt="Your profile photo"
+                            alt={t('Your profile photo')}
                             width={96}
                             height={96}
                             className="size-24 rounded-full border object-cover"
@@ -158,7 +163,7 @@ export function PublicProfileCard({ profile }: { profile: PublicProfile }) {
                             aria-hidden="true"
                             className="flex size-24 items-center justify-center rounded-full border bg-muted text-sm text-muted-foreground"
                         >
-                            No photo
+                            {t('No photo')}
                         </span>
                     )}
                     {profile.canUploadAvatar ? (
@@ -179,8 +184,10 @@ export function PublicProfileCard({ profile }: { profile: PublicProfile }) {
                                 className="text-xs text-muted-foreground"
                             >
                                 {uploading
-                                    ? 'Uploading…'
-                                    : 'A square JPEG, PNG, WebP or AVIF photo works best. It goes to the media library.'}
+                                    ? t('Uploading…')
+                                    : t(
+                                          'A square JPEG, PNG, WebP or AVIF photo works best. It goes to the media library.',
+                                      )}
                             </p>
                         </>
                     ) : (
@@ -188,8 +195,9 @@ export function PublicProfileCard({ profile }: { profile: PublicProfile }) {
                             id={avatarHelpId}
                             className="text-xs text-muted-foreground"
                         >
-                            Your role cannot upload files, so ask an admin to
-                            add a photo.
+                            {t(
+                                'Your role cannot upload files, so ask an admin to add a photo.',
+                            )}
                         </p>
                     )}
                     <InputError message={errors.avatar} />
@@ -205,7 +213,7 @@ export function PublicProfileCard({ profile }: { profile: PublicProfile }) {
                                     })
                                 }
                             >
-                                Remove photo
+                                {t('Remove photo')}
                             </Button>
                         </div>
                     )}
@@ -213,7 +221,7 @@ export function PublicProfileCard({ profile }: { profile: PublicProfile }) {
 
                 <form onSubmit={save} className="grid content-start gap-5">
                     <div className="grid gap-2">
-                        <Label htmlFor="bio">Bio</Label>
+                        <Label htmlFor="bio">{t('Bio')}</Label>
                         <Textarea
                             id="bio"
                             value={bio}
@@ -228,19 +236,26 @@ export function PublicProfileCard({ profile }: { profile: PublicProfile }) {
                             id={bioHelpId}
                             className="text-xs text-muted-foreground tabular-nums"
                         >
-                            A few lines about you. {bio.length} of{' '}
-                            {limits.bioMax} characters.
+                            {t(
+                                'A few lines about you. {length, number} of {max, number} characters.',
+                                { length: bio.length, max: limits.bioMax },
+                            )}
                         </p>
                         <InputError message={errors.bio} />
                     </div>
 
                     <fieldset className="grid gap-2">
                         <legend className="mb-1 text-sm font-medium">
-                            Social links
+                            {t('Social links')}
                         </legend>
                         <p className="text-xs text-muted-foreground">
-                            Full addresses, like https://bsky.app/profile/you.
-                            Up to {limits.socialLinksMax}.
+                            {t(
+                                'Full addresses, like {example}. Up to {max, number}.',
+                                {
+                                    example: 'https://bsky.app/profile/you',
+                                    max: limits.socialLinksMax,
+                                },
+                            )}
                         </p>
                         <ul className="auto-grid gap-2 [--grid-min:18rem]">
                             {links.map((link, index) => (
@@ -249,7 +264,9 @@ export function PublicProfileCard({ profile }: { profile: PublicProfile }) {
                                         htmlFor={`social-link-${index}`}
                                         className="sr-only"
                                     >
-                                        Social link {index + 1}
+                                        {t('Social link {number, number}', {
+                                            number: index + 1,
+                                        })}
                                     </Label>
                                     <Input
                                         id={`social-link-${index}`}
@@ -258,9 +275,7 @@ export function PublicProfileCard({ profile }: { profile: PublicProfile }) {
                                         autoComplete="url"
                                         placeholder="https://"
                                         value={link}
-                                        aria-invalid={Boolean(
-                                            rowErrors[index],
-                                        )}
+                                        aria-invalid={Boolean(rowErrors[index])}
                                         onChange={(event) =>
                                             setLink(index, event.target.value)
                                         }
@@ -278,7 +293,7 @@ export function PublicProfileCard({ profile }: { profile: PublicProfile }) {
                             disabled={saving}
                             className="min-h-10 md:min-h-9"
                         >
-                            {saving ? 'Saving…' : 'Save public profile'}
+                            {saving ? t('Saving…') : t('Save public profile')}
                         </Button>
                     </div>
                 </form>

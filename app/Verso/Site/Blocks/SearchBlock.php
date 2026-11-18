@@ -15,19 +15,19 @@ class SearchBlock extends SiteBlock
 
     public function label(): string
     {
-        return 'Search';
+        return __('Search');
     }
 
     public function description(): string
     {
-        return 'A search box for your site.';
+        return __('A search box for your site.');
     }
 
     public function fields(): array
     {
         return [
-            new BlockField('placeholder', 'Hint inside the box', BlockFieldType::Text, 'Search', max: 80),
-            new BlockField('buttonLabel', 'Button text', BlockFieldType::Text, 'Search', max: 40),
+            new BlockField('placeholder', __('Hint inside the box'), BlockFieldType::Text, 'Search', max: 80),
+            new BlockField('buttonLabel', __('Button text'), BlockFieldType::Text, 'Search', max: 40),
         ];
     }
 

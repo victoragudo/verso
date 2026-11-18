@@ -24,18 +24,18 @@ class SocialLinksBlock extends SiteBlock
 
     public function label(): string
     {
-        return 'Social links';
+        return __('Social links');
     }
 
     public function description(): string
     {
-        return 'Links to your social profiles.';
+        return __('Links to your social profiles.');
     }
 
     public function fields(): array
     {
         return [
-            new BlockField('links', 'Profile addresses', BlockFieldType::Textarea, '', help: 'One address per line, like https://instagram.com/yourname. Leave it empty to show the social profiles of the site.', max: 2000),
+            new BlockField('links', __('Profile addresses'), BlockFieldType::Textarea, '', help: __('One address per line, like https://instagram.com/yourname. Leave it empty to show the social profiles of the site.'), max: 2000),
         ];
     }
 

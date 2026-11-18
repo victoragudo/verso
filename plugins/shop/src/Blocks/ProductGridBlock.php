@@ -3,6 +3,7 @@
 namespace Verso\Plugins\Shop\Blocks;
 
 use App\Verso\Content\Models\Entry;
+use App\Verso\I18n\Translate;
 use App\Verso\Plugins\Blocks\BlockField;
 use App\Verso\Plugins\Contracts\HasBlockFields;
 use App\Verso\Plugins\Contracts\PluginBlock;
@@ -18,7 +19,7 @@ class ProductGridBlock implements HasBlockFields, PluginBlock
     // Category value that means "no filter". Slugs never start with "_", so it cannot clash.
     public const ALL_CATEGORIES = '_all';
 
-    public const COLUMNS = ['2' => '2 columns', '3' => '3 columns', '4' => '4 columns'];
+    public const COLUMNS = ['2', '3', '4'];
 
     public function __construct(protected Storefront $storefront) {}
 
@@ -29,12 +30,12 @@ class ProductGridBlock implements HasBlockFields, PluginBlock
 
     public function label(): string
     {
-        return 'Product grid';
+        return __('shop::Product grid');
     }
 
     public function description(): string
     {
-        return 'A grid of products from the shop.';
+        return __('shop::A grid of products from the shop.');
     }
 
     public function fields(): array
@@ -42,7 +43,7 @@ class ProductGridBlock implements HasBlockFields, PluginBlock
         return [
             new BlockField(
                 name: 'limit',
-                label: 'Number of products',
+                label: __('shop::Number of products'),
                 type: BlockFieldType::Number,
                 default: 6,
                 min: 1,
@@ -50,27 +51,41 @@ class ProductGridBlock implements HasBlockFields, PluginBlock
             ),
             new BlockField(
                 name: 'columns',
-                label: 'Columns',
+                label: __('shop::Columns'),
                 type: BlockFieldType::Select,
                 default: '3',
-                options: self::COLUMNS,
+                options: $this->columnOptions(),
             ),
             new BlockField(
                 name: 'sort',
-                label: 'Order',
+                label: __('shop::Order'),
                 type: BlockFieldType::Select,
                 default: 'newest',
-                options: Storefront::SORTS,
+                options: $this->storefront->sortLabels(),
             ),
             new BlockField(
                 name: 'category',
-                label: 'Category',
+                label: __('shop::Category'),
                 type: BlockFieldType::Select,
                 default: self::ALL_CATEGORIES,
                 options: $this->categoryOptions(),
-                help: 'Show only products of one category (and its sub categories).',
+                help: __('shop::Show only products of one category (and its sub categories).'),
             ),
         ];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function columnOptions(): array
+    {
+        $options = [];
+
+        foreach (self::COLUMNS as $count) {
+            $options[(int) $count] = Translate::icu('shop::{count, plural, one {# column} other {# columns}}', ['count' => (int) $count]);
+        }
+
+        return $options;
     }
 
     /**
@@ -80,7 +95,7 @@ class ProductGridBlock implements HasBlockFields, PluginBlock
      */
     public function categoryOptions(): array
     {
-        $options = [self::ALL_CATEGORIES => 'All categories'];
+        $options = [self::ALL_CATEGORIES => __('shop::All categories')];
 
         foreach ($this->storefront->categories() as $category) {
             $options[$category->slug] = $category->name;
@@ -94,8 +109,8 @@ class ProductGridBlock implements HasBlockFields, PluginBlock
         $attrs = is_array($block['attrs'] ?? null) ? $block['attrs'] : [];
         $limit = is_numeric($attrs['limit'] ?? null) ? (int) $attrs['limit'] : 6;
         $limit = min(max(1, $limit), max(1, (int) config('shop.grid_max')));
-        $columns = is_scalar($attrs['columns'] ?? null) && array_key_exists((string) $attrs['columns'], self::COLUMNS) ? (string) $attrs['columns'] : '3';
-        $sort = is_string($attrs['sort'] ?? null) && array_key_exists($attrs['sort'], Storefront::SORTS) ? $attrs['sort'] : 'newest';
+        $columns = is_scalar($attrs['columns'] ?? null) && in_array((string) $attrs['columns'], self::COLUMNS, true) ? (string) $attrs['columns'] : '3';
+        $sort = is_string($attrs['sort'] ?? null) && in_array($attrs['sort'], Storefront::SORTS, true) ? $attrs['sort'] : 'newest';
 
         $slug = is_string($attrs['category'] ?? null) ? trim($attrs['category']) : '';
         $slug = $slug === self::ALL_CATEGORIES ? '' : $slug;

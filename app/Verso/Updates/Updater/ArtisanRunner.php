@@ -29,7 +29,7 @@ class ArtisanRunner
         if ($result->failed()) {
             $output = trim($result->errorOutput()) ?: trim($result->output());
 
-            throw UpdateFailed::because("php artisan {$command} failed: ".mb_substr($output, -500));
+            throw UpdateFailed::because(__(':program failed: :output', ['program' => 'php artisan '.$command, 'output' => mb_substr($output, -500)]));
         }
 
         return trim($result->output());

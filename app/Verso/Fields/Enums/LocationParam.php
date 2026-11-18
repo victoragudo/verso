@@ -13,10 +13,10 @@ enum LocationParam: string
     public function label(): string
     {
         return match ($this) {
-            self::ContentType => 'Content type',
-            self::PageTemplate => 'Page template',
-            self::TaxonomyTerm => 'Taxonomy term',
-            self::UserRole => 'User role',
+            self::ContentType => __('Content type'),
+            self::PageTemplate => __('Page template'),
+            self::TaxonomyTerm => __('Taxonomy term'),
+            self::UserRole => __('User role'),
         };
     }
 }

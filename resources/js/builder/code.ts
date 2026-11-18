@@ -1,4 +1,5 @@
 import { newBlockId } from '@/components/verso/editor/block-types';
+import { t } from '@/lib/i18n';
 import type { Block } from '@/types';
 import { builder } from './index';
 import type { BuilderApi } from './index';
@@ -152,8 +153,18 @@ export function parseCode(code: string): ParsedCode {
                     error: {
                         line,
                         message: top
-                            ? `This closes a "${type}" block, but the "${top.block.type}" block from line ${top.line} is still open.`
-                            : `This closes a "${type}" block that was never opened.`,
+                            ? t(
+                                  'This closes a "{type}" block, but the "{open}" block from line {line} is still open.',
+                                  {
+                                      type,
+                                      open: top.block.type,
+                                      line: String(top.line),
+                                  },
+                              )
+                            : t(
+                                  'This closes a "{type}" block that was never opened.',
+                                  { type },
+                              ),
                     },
                 };
             }
@@ -165,7 +176,10 @@ export function parseCode(code: string): ParsedCode {
         if (!builder.blocks.has(type)) {
             return {
                 ok: false,
-                error: { line, message: `"${type}" is not a known block.` },
+                error: {
+                    line,
+                    message: t('"{type}" is not a known block.', { type }),
+                },
             };
         }
 
@@ -189,7 +203,10 @@ export function parseCode(code: string): ParsedCode {
                     ok: false,
                     error: {
                         line,
-                        message: `The settings of the "${type}" block are not valid JSON.`,
+                        message: t(
+                            'The settings of the "{type}" block are not valid JSON.',
+                            { type },
+                        ),
                     },
                 };
             }
@@ -219,7 +236,13 @@ export function parseCode(code: string): ParsedCode {
             ok: false,
             error: {
                 line: open.line,
-                message: `The "${open.block.type}" block is never closed. Add <!-- /verso:${open.block.type} --> after its content.`,
+                message: t(
+                    'The "{type}" block is never closed. Add {marker} after its content.',
+                    {
+                        type: open.block.type,
+                        marker: `<!-- /verso:${open.block.type} -->`,
+                    },
+                ),
             },
         };
     }
@@ -252,8 +275,9 @@ export async function codeToBlocks(
             return {
                 error: {
                     line: item.line,
-                    message:
+                    message: t(
                         'This HTML could not be turned into blocks. Check it, or wrap it in block markers.',
+                    ),
                 },
             };
         }

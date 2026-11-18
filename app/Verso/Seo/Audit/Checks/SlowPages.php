@@ -19,12 +19,12 @@ class SlowPages extends BaseCheck
 
     public function label(): string
     {
-        return 'Slow pages';
+        return __('Slow pages');
     }
 
     public function description(): string
     {
-        return "The content of these pages took more than {$this->slowMs} ms to build. The page cache hides it for most visitors, but search engines may see slow first loads. Large embeds, many images or heavy plugin blocks are the usual cause.";
+        return __('The content of these pages took more than :ms ms to build. The page cache hides it for most visitors, but search engines may see slow first loads. Large embeds, many images or heavy plugin blocks are the usual cause.', ['ms' => $this->slowMs]);
     }
 
     public function severity(): Severity
@@ -35,7 +35,7 @@ class SlowPages extends BaseCheck
     public function run(AuditContext $context): CheckResult
     {
         if (! $context->crawl->hasResults()) {
-            return CheckResult::pending('Run the link check to measure your pages.');
+            return CheckResult::pending(message: 'Run the link check to measure your pages.');
         }
 
         $times = PageReport::query()->pluck('render_ms', 'entry_id')->all();
@@ -45,7 +45,7 @@ class SlowPages extends BaseCheck
             $ms = (int) ($times[$entry->id] ?? 0);
 
             if ($ms > $this->slowMs) {
-                $items[] = $entry->item("Content took {$ms} ms to build.");
+                $items[] = $entry->item(message: 'Content took {ms, number} ms to build.', values: ['ms' => $ms]);
             }
         }
 

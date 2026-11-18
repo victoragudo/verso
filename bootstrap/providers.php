@@ -10,6 +10,7 @@ use App\Verso\Easy\EasyServiceProvider;
 use App\Verso\Editor\EditorServiceProvider;
 use App\Verso\Extensions\ExtensionsServiceProvider;
 use App\Verso\Fields\FieldsServiceProvider;
+use App\Verso\I18n\I18nServiceProvider;
 use App\Verso\Importer\ImporterServiceProvider;
 use App\Verso\Media\MediaServiceProvider;
 use App\Verso\Plugins\PluginsServiceProvider;
@@ -26,6 +27,7 @@ return [
     FortifyServiceProvider::class,
     CoreServiceProvider::class,
     AccessServiceProvider::class,
+    I18nServiceProvider::class,
     ContentServiceProvider::class,
     EditorServiceProvider::class,
     MediaServiceProvider::class,

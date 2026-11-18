@@ -12,6 +12,6 @@ class PluginCannotBeEnabled extends RuntimeException
      */
     public static function because(string $slug, array $problems): self
     {
-        return new self("The plugin \"{$slug}\" cannot be enabled: ".implode(' ', $problems));
+        return new self(__('The plugin ":slug" cannot be enabled: :problems', ['slug' => $slug, 'problems' => implode(' ', $problems)]));
     }
 }

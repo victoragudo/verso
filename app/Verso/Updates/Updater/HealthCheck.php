@@ -29,16 +29,16 @@ class HealthCheck
             try {
                 $response = Http::timeout($this->timeout)->withHeaders(['Cache-Control' => 'no-cache'])->get($url);
             } catch (ConnectionException $exception) {
-                throw UpdateFailed::because("The site did not answer at {$url} ({$exception->getMessage()}).");
+                throw UpdateFailed::because(__('The site did not answer at :url (:error).', ['url' => $url, 'error' => $exception->getMessage()]));
             }
 
             if (! $response->successful()) {
-                throw UpdateFailed::because("The site answered {$response->status()} at {$url}.");
+                throw UpdateFailed::because(__('The site answered :status at :url.', ['status' => $response->status(), 'url' => $url]));
             }
 
             $checked[] = $path;
         }
 
-        return 'Pages answered: '.implode(', ', $checked).'.';
+        return __('Pages answered: :pages.', ['pages' => implode(', ', $checked)]);
     }
 }

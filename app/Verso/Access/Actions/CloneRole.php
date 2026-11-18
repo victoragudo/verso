@@ -19,7 +19,7 @@ class CloneRole
 
     public function handle(User $actor, RoleDefinition $source, ?string $name = null): RoleDefinition
     {
-        $name = trim((string) $name) !== '' ? trim((string) $name) : "{$source->name} (copy)";
+        $name = trim((string) $name) !== '' ? trim((string) $name) : __(':name (copy)', ['name' => $source->displayName()]);
 
         return $this->saveRole->handle($actor, null, [
             'slug' => $this->freeSlug(Str::ascii($name)),

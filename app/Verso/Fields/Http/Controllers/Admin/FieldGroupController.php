@@ -14,6 +14,7 @@ use App\Verso\Fields\Http\Presenters\FieldGroupPresenter;
 use App\Verso\Fields\Http\Requests\FieldGroupRequest;
 use App\Verso\Fields\Json\FieldGroupJson;
 use App\Verso\Fields\Models\FieldGroupRecord;
+use App\Verso\I18n\Translate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -61,7 +62,7 @@ class FieldGroupController extends Controller
     {
         $record = $save->handle($request->definition());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Field group \"{$record->title}\" created."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Field group ":title" created.', ['title' => $record->title])]);
 
         return to_route('admin.fields.edit', $record);
     }
@@ -88,7 +89,7 @@ class FieldGroupController extends Controller
     {
         $save->handle($request->definition(), $fieldGroup);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Field group saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Field group saved.')]);
 
         return to_route('admin.fields.edit', $fieldGroup);
     }
@@ -99,7 +100,7 @@ class FieldGroupController extends Controller
 
         $delete->handle($fieldGroup);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Field group \"{$fieldGroup->title}\" deleted."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Field group ":title" deleted.', ['title' => $fieldGroup->title])]);
 
         return to_route('admin.fields.index');
     }
@@ -115,7 +116,7 @@ class FieldGroupController extends Controller
 
         $record = $save->handle($group);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "\"{$group->title}\" can now be edited here."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('":title" can now be edited here.', ['title' => $group->title])]);
 
         return to_route('admin.fields.edit', $record);
     }
@@ -159,7 +160,7 @@ class FieldGroupController extends Controller
         }
 
         $count = count($result['created']) + count($result['updated']);
-        Inertia::flash('toast', ['type' => 'success', 'message' => $count === 1 ? 'Imported 1 field group.' : "Imported {$count} field groups."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => Translate::icu('{count, plural, one {Imported # field group.} other {Imported # field groups.}}', ['count' => $count])]);
 
         return to_route('admin.fields.index');
     }

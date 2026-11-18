@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/react';
 import { activeNavKey } from '@/components/verso/shell/nav-groups';
 import { FilterTabs } from '@/components/verso/ui';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { t } from '@/lib/i18n';
 
 const DASHBOARD_KEY = 'dashboard';
 
@@ -17,13 +18,13 @@ export function DashboardTabs() {
         return null;
     }
 
-    const items = [{ ...overview, label: 'Overview' }, ...pages];
+    const items = [{ ...overview, label: t('Overview') }, ...pages];
     const active = activeNavKey(items, currentUrl) ?? DASHBOARD_KEY;
 
     return (
         <div className="mb-6">
             <FilterTabs
-                label="Dashboard pages"
+                label={t('Dashboard pages')}
                 active={active}
                 tabs={items.map((item) => ({
                     key: item.key,

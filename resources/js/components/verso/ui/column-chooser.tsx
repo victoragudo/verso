@@ -11,6 +11,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { t } from '@/lib/i18n';
 import { defaultColumnsAt } from './list-view';
 import type { ColumnDefault, Density } from './list-view';
 
@@ -77,14 +78,14 @@ export function ColumnChooser({
             <DropdownMenuTrigger asChild>
                 <Button variant="outline" className="min-h-10 md:min-h-9">
                     <Columns3 aria-hidden="true" />
-                    View
+                    {t('View')}
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
                 align="end"
                 className="max-h-[min(32rem,70dvh)] w-60 overflow-y-auto"
             >
-                <DropdownMenuLabel>Columns</DropdownMenuLabel>
+                <DropdownMenuLabel>{t('Columns')}</DropdownMenuLabel>
                 {columns.map((column) => (
                     <DropdownMenuCheckboxItem
                         key={column.key}
@@ -101,10 +102,10 @@ export function ColumnChooser({
                     disabled={visible === null}
                     onSelect={() => onChange(null)}
                 >
-                    Use the default columns
+                    {t('Use the default columns')}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel>Density</DropdownMenuLabel>
+                <DropdownMenuLabel>{t('Density')}</DropdownMenuLabel>
                 <DropdownMenuRadioGroup
                     value={density}
                     onValueChange={(value) => onDensityChange(value as Density)}
@@ -113,13 +114,13 @@ export function ColumnChooser({
                         value="comfortable"
                         onSelect={(event) => event.preventDefault()}
                     >
-                        Comfortable
+                        {t('Comfortable')}
                     </DropdownMenuRadioItem>
                     <DropdownMenuRadioItem
                         value="compact"
                         onSelect={(event) => event.preventDefault()}
                     >
-                        Compact
+                        {t('Compact')}
                     </DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>
             </DropdownMenuContent>

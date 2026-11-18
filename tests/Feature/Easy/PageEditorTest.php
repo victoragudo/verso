@@ -246,7 +246,7 @@ it('links the admin bar edit button to the visual editor and keeps the advanced 
     $this->actingAs($this->admin)->get('/bakery')
         ->assertOk()
         ->assertSee('href="'.route('admin.easy.pages.edit', $this->page).'" data-verso-visual-edit', false)
-        ->assertSee('<span>Edit<span class="verso-adminbar__phone-hidden"> page</span></span>', false)
+        ->assertSee('<span class="verso-adminbar__phone-hidden">Edit page</span>', false)
         ->assertSee('href="'.route('admin.entries.edit', ['contentType' => 'page', 'entry' => $this->page->id]).'">Advanced editor</a>', false);
 });
 

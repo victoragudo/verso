@@ -12,10 +12,4 @@ abstract class BaseCheck implements SeoCheck
     {
         return null;
     }
-
-    // "1 page" or "3 pages".
-    protected function count(int $count, string $singular, string $plural): string
-    {
-        return $count.' '.($count === 1 ? $singular : $plural);
-    }
 }

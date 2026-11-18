@@ -21,9 +21,9 @@ enum Severity: string
     public function label(): string
     {
         return match ($this) {
-            self::Critical => 'Important',
-            self::Warning => 'Should fix',
-            self::Notice => 'Good to fix',
+            self::Critical => __('Important'),
+            self::Warning => __('Should fix'),
+            self::Notice => __('Good to fix'),
         };
     }
 }

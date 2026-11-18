@@ -21,12 +21,12 @@ class PermissionCheck
 
         foreach ($scan->capabilities as $capability => $place) {
             if (! in_array($capability, $declared, true)) {
-                $scan->add('permission.undeclared', Severity::Medium, "The code needs \"{$capability}\", but verso.json does not ask for it.", $place['file'], $place['line']);
+                $scan->add('permission.undeclared', Severity::Medium, message: 'The code needs ":capability", but verso.json does not ask for it.', file: $place['file'], line: $place['line'], replace: ['capability' => $capability]);
             }
         }
 
         foreach (array_diff($declared, array_keys($scan->capabilities)) as $capability) {
-            $scan->add('permission.unused', Severity::Info, "verso.json asks for \"{$capability}\", but no code that needs it was found.", 'verso.json');
+            $scan->add('permission.unused', Severity::Info, message: 'verso.json asks for ":capability", but no code that needs it was found.', file: 'verso.json', replace: ['capability' => $capability]);
         }
 
         $this->checkNetwork($manifest, $scan);
@@ -69,13 +69,13 @@ class PermissionCheck
     {
         foreach ($scan->hosts as $host => $place) {
             if (! $this->allows($manifest->network, $host)) {
-                $scan->add('permission.undeclared-network', Severity::Medium, "The code connects to {$host}, which is not in the network list of verso.json.", $place['file'], $place['line']);
+                $scan->add('permission.undeclared-network', Severity::Medium, message: 'The code connects to :host, which is not in the network list of verso.json.', file: $place['file'], line: $place['line'], replace: ['host' => $host]);
             }
         }
 
         if ($scan->networkCalls !== [] && $scan->hosts === [] && $manifest->network === []) {
             $first = $scan->networkCalls[0];
-            $scan->add('permission.undeclared-network', Severity::Medium, 'The code opens network connections, but verso.json declares no network hosts.', $first['file'], $first['line']);
+            $scan->add('permission.undeclared-network', Severity::Medium, message: 'The code opens network connections, but verso.json declares no network hosts.', file: $first['file'], line: $first['line']);
         }
     }
 }

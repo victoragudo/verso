@@ -31,10 +31,10 @@ import {
     createCapabilityFilter,
     groupCapabilities,
     orderedKeys,
-    plural,
     sameKeys,
     toggleAll,
 } from '@/lib/access';
+import { t } from '@/lib/i18n';
 import {
     clone,
     compare,
@@ -182,7 +182,7 @@ export default function RoleShow({
                                     },
                                 })}
                             >
-                                Compare
+                                {t('Compare')}
                             </Link>
                         </Button>
                         {canViewAs && (
@@ -198,21 +198,21 @@ export default function RoleShow({
                                     )
                                 }
                             >
-                                View the admin as this role
+                                {t('View the admin as this role')}
                             </Button>
                         )}
                         <Button
                             variant="outline"
                             onClick={() => setCloning(true)}
                         >
-                            Clone
+                            {t('Clone')}
                         </Button>
                         {role.builtIn && role.modified && (
                             <Button
                                 variant="outline"
                                 onClick={() => setConfirming('reset')}
                             >
-                                Reset to defaults
+                                {t('Reset to defaults')}
                             </Button>
                         )}
                         {!role.builtIn && (
@@ -220,12 +220,12 @@ export default function RoleShow({
                                 variant="outline"
                                 onClick={() => setConfirming('delete')}
                             >
-                                Delete
+                                {t('Delete')}
                             </Button>
                         )}
                         {!role.locked && (
                             <Button onClick={() => save()} disabled={!dirty}>
-                                Save
+                                {t('Save')}
                             </Button>
                         )}
                     </>
@@ -237,18 +237,22 @@ export default function RoleShow({
                     className="mb-4"
                     tone="info"
                     icon="shield"
-                    title="Administrators always have every capability"
-                    description="This role cannot be changed, so nobody can lock the site out."
+                    title={t('Administrators always have every capability')}
+                    description={t(
+                        'This role cannot be changed, so nobody can lock the site out.',
+                    )}
                 />
             )}
 
             <div className="grid items-start gap-6 @6xl/page:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] @[120rem]/page:grid-cols-[minmax(0,1fr)_minmax(24rem,30rem)]">
                 <form onSubmit={save} className="grid min-w-0 gap-4">
                     {!role.locked && (
-                        <SectionCard title="Details">
+                        <SectionCard title={t('Details')}>
                             <div className="grid gap-4 @3xl/page:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
                                 <div className="grid content-start gap-2">
-                                    <Label htmlFor="role-name">Name</Label>
+                                    <Label htmlFor="role-name">
+                                        {t('Name')}
+                                    </Label>
                                     <Input
                                         id="role-name"
                                         value={name}
@@ -263,7 +267,7 @@ export default function RoleShow({
                                 </div>
                                 <div className="grid content-start gap-2">
                                     <Label htmlFor="role-description">
-                                        Description
+                                        {t('Description')}
                                     </Label>
                                     <Textarea
                                         id="role-description"
@@ -288,15 +292,23 @@ export default function RoleShow({
                             />
                         </div>
                         <p className="text-sm text-muted-foreground tabular-nums">
-                            {selected.size} of {capabilities.length}{' '}
-                            capabilities
-                            {defaultSet && (added > 0 || removed > 0) && (
-                                <>
-                                    {', '}
-                                    {added} added and {removed} removed compared
-                                    with the defaults
-                                </>
-                            )}
+                            {defaultSet && (added > 0 || removed > 0)
+                                ? t(
+                                      '{selected, number} of {total, plural, one {# capability} other {# capabilities}}, {added, number} added and {removed, number} removed compared with the defaults',
+                                      {
+                                          selected: selected.size,
+                                          total: capabilities.length,
+                                          added,
+                                          removed,
+                                      },
+                                  )
+                                : t(
+                                      '{selected, number} of {total, plural, one {# capability} other {# capabilities}}',
+                                      {
+                                          selected: selected.size,
+                                          total: capabilities.length,
+                                      },
+                                  )}
                         </p>
                     </div>
 
@@ -306,7 +318,7 @@ export default function RoleShow({
                         <div className="rounded-lg border bg-card shadow-xs">
                             <EmptyState
                                 icon="search"
-                                title="No capability matches your search."
+                                title={t('No capability matches your search.')}
                             />
                         </div>
                     ) : (
@@ -323,7 +335,7 @@ export default function RoleShow({
                     {dirty && (
                         <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 shadow-xs">
                             <p role="status" className="text-sm">
-                                This role has unsaved changes.
+                                {t('This role has unsaved changes.')}
                             </p>
                             <div className="flex flex-wrap gap-2">
                                 <Button
@@ -331,9 +343,9 @@ export default function RoleShow({
                                     variant="outline"
                                     onClick={discard}
                                 >
-                                    Discard
+                                    {t('Discard')}
                                 </Button>
-                                <Button type="submit">Save</Button>
+                                <Button type="submit">{t('Save')}</Button>
                             </div>
                         </div>
                     )}
@@ -344,7 +356,7 @@ export default function RoleShow({
                     <AccessAuditCard
                         entries={audit}
                         capabilities={capabilities}
-                        description="Changes to this role, newest first."
+                        description={t('Changes to this role, newest first.')}
                     />
                 </aside>
             </div>
@@ -356,9 +368,11 @@ export default function RoleShow({
             />
             <ConfirmDialog
                 open={confirming === 'reset'}
-                title={`Reset ${role.name} to its defaults?`}
-                description="The capabilities go back to the ones Verso and your plugins give this role. Everyone with this role gets them at once."
-                confirmLabel="Reset to defaults"
+                title={t('Reset {role} to its defaults?', { role: role.name })}
+                description={t(
+                    'The capabilities go back to the ones Verso and your plugins give this role. Everyone with this role gets them at once.',
+                )}
+                confirmLabel={t('Reset to defaults')}
                 onConfirm={() => {
                     setConfirming(null);
                     send(() =>
@@ -374,13 +388,16 @@ export default function RoleShow({
             <ConfirmDialog
                 open={confirming === 'delete'}
                 destructive
-                title={`Delete ${role.name}?`}
+                title={t('Delete {role}?', { role: role.name })}
                 description={
                     role.users > 0
-                        ? `${plural(role.users, 'person has', 'people have')} this role and will lose it. This cannot be undone.`
-                        : 'Nobody has this role. This cannot be undone.'
+                        ? t(
+                              '{count, plural, one {# person has} other {# people have}} this role and will lose it. This cannot be undone.',
+                              { count: role.users },
+                          )
+                        : t('Nobody has this role. This cannot be undone.')
                 }
-                confirmLabel="Delete role"
+                confirmLabel={t('Delete role')}
                 onConfirm={() => {
                     setConfirming(null);
                     send(() => router.delete(destroy.url(role.slug), finish));
@@ -398,17 +415,16 @@ function MembersCard({ members }: { members: RoleMembers }) {
     return (
         <SectionCard
             icon="users"
-            title="Members"
-            description={plural(
-                members.total,
-                'person has this role',
-                'people have this role',
+            title={t('Members')}
+            description={t(
+                '{count, plural, one {# person has this role} other {# people have this role}}',
+                { count: members.total },
             )}
             contentClassName="p-0"
         >
             {members.items.length === 0 ? (
                 <p className="px-4 py-3 text-sm text-muted-foreground sm:px-5">
-                    Nobody has this role yet.
+                    {t('Nobody has this role yet.')}
                 </p>
             ) : (
                 <ul className="divide-y">
@@ -430,7 +446,7 @@ function MembersCard({ members }: { members: RoleMembers }) {
                             </span>
                             {member.main && (
                                 <StatusBadge tone="neutral">
-                                    Main role
+                                    {t('Main role')}
                                 </StatusBadge>
                             )}
                         </li>
@@ -439,7 +455,10 @@ function MembersCard({ members }: { members: RoleMembers }) {
             )}
             {more > 0 && (
                 <p className="border-t px-4 py-2 text-xs text-muted-foreground sm:px-5">
-                    And {plural(more, 'more person', 'more people')}.
+                    {t(
+                        'And {count, plural, one {# more person} other {# more people}}.',
+                        { count: more },
+                    )}
                 </p>
             )}
         </SectionCard>
@@ -457,7 +476,9 @@ function CloneDialog({
     onClose: () => void;
 }) {
     const errors = (usePage().props.errors ?? {}) as Record<string, string>;
-    const [name, setName] = useState(`${role.name} copy`);
+    const [name, setName] = useState(() =>
+        t('{role} copy', { role: role.name }),
+    );
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
@@ -468,16 +489,19 @@ function CloneDialog({
         <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Clone {role.name}</DialogTitle>
+                    <DialogTitle>
+                        {t('Clone {role}', { role: role.name })}
+                    </DialogTitle>
                     <DialogDescription>
-                        The new role starts with the same capabilities. Nobody
-                        has it yet.
+                        {t(
+                            'The new role starts with the same capabilities. Nobody has it yet.',
+                        )}
                     </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={submit} className="grid gap-4">
                     <div className="grid gap-2">
                         <Label htmlFor="clone-role-name">
-                            Name of the new role
+                            {t('Name of the new role')}
                         </Label>
                         <Input
                             id="clone-role-name"
@@ -494,10 +518,10 @@ function CloneDialog({
                             variant="outline"
                             onClick={onClose}
                         >
-                            Cancel
+                            {t('Cancel')}
                         </Button>
                         <Button type="submit" disabled={!name.trim()}>
-                            Clone role
+                            {t('Clone role')}
                         </Button>
                     </DialogFooter>
                 </form>
@@ -508,8 +532,8 @@ function CloneDialog({
 
 RoleShow.layout = (props: { role: AccessRole }) => ({
     breadcrumbs: [
-        { title: 'Users', href: usersIndex() },
-        { title: 'Roles', href: index() },
+        { title: t('Users'), href: usersIndex() },
+        { title: t('Roles'), href: index() },
         { title: props.role.name, href: show(props.role.slug) },
     ],
 });

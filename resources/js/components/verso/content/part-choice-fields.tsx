@@ -8,6 +8,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { INHERIT_STYLE } from '@/components/verso/content/part-choices';
+import { t } from '@/lib/i18n';
 import type { PartChoice } from '@/types';
 
 type Props = {
@@ -25,7 +26,7 @@ export function PartChoiceFields({
     value,
     onChange,
     errors = {},
-    inheritLabel = 'Same as the template or the site',
+    inheritLabel,
     idPrefix = 'part-style',
 }: Props) {
     return (
@@ -39,7 +40,9 @@ export function PartChoiceFields({
 
                 return (
                     <div key={choice.name} className="grid gap-2">
-                        <Label htmlFor={id}>{choice.label} style</Label>
+                        <Label htmlFor={id}>
+                            {t('{part} style', { part: choice.label })}
+                        </Label>
                         <Select
                             value={current}
                             onValueChange={(style) =>
@@ -51,7 +54,8 @@ export function PartChoiceFields({
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value={INHERIT_STYLE}>
-                                    {inheritLabel}
+                                    {inheritLabel ??
+                                        t('Same as the template or the site')}
                                 </SelectItem>
                                 {choice.options.map((option) => (
                                     <SelectItem
@@ -63,7 +67,12 @@ export function PartChoiceFields({
                                 ))}
                                 {!known && (
                                     <SelectItem value={current}>
-                                        {current} (not in the active theme)
+                                        {t(
+                                            '{style} (not in the active theme)',
+                                            {
+                                                style: current,
+                                            },
+                                        )}
                                     </SelectItem>
                                 )}
                             </SelectContent>

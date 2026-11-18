@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { t } from '@/lib/i18n';
 
 export type SelectionActions = {
     moveUp?: () => void;
@@ -31,48 +32,55 @@ export function SelectionBar({
     return (
         <div
             role="toolbar"
-            aria-label="Selected blocks"
+            aria-label={t('Selected blocks')}
             data-test="selection-bar"
             className="flex flex-wrap items-center gap-1 border-b border-zinc-200 bg-primary/5 px-2 py-1.5 dark:border-zinc-800"
         >
             <span className="px-2 text-sm font-medium tabular-nums">
-                {count} blocks selected
+                {t(
+                    '{count, plural, one {# block selected} other {# blocks selected}}',
+                    { count },
+                )}
             </span>
             <BarButton
                 icon={ArrowUp}
-                label="Move up"
+                label={t('Move up')}
                 onClick={actions.moveUp}
             />
             <BarButton
                 icon={ArrowDown}
-                label="Move down"
+                label={t('Move down')}
                 onClick={actions.moveDown}
             />
             <BarButton
                 icon={Copy}
-                label="Duplicate"
+                label={t('Duplicate')}
                 onClick={actions.duplicate}
             />
             <BarButton
                 icon={ClipboardCopy}
-                label="Copy"
+                label={t('Copy')}
                 onClick={actions.copy}
             />
             <BarButton
                 icon={Group}
-                label="Group in a section"
+                label={t('Group in a section')}
                 onClick={actions.group}
             />
-            <BarButton icon={Trash2} label="Delete" onClick={actions.remove} />
+            <BarButton
+                icon={Trash2}
+                label={t('Delete')}
+                onClick={actions.remove}
+            />
             <Button
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="ml-auto h-8 px-2"
+                className="ms-auto h-8 px-2"
                 onClick={actions.clear}
             >
                 <X />
-                Clear selection
+                {t('Clear selection')}
             </Button>
         </div>
     );

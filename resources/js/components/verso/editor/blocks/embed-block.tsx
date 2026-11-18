@@ -1,4 +1,5 @@
 import { Input } from '@/components/ui/input';
+import { t } from '@/lib/i18n';
 import type { BlockFieldProps } from './shared';
 import { stringAttr, withAttrs } from './shared';
 
@@ -28,9 +29,11 @@ export function EmbedBlockFields({ block, onChange }: BlockFieldProps) {
     return (
         <div className="grid gap-2">
             <Input
-                aria-label="Video link"
+                aria-label={t('Video link')}
                 type="url"
-                placeholder="https://www.youtube.com/watch?v=... or https://vimeo.com/..."
+                placeholder={t(
+                    'https://www.youtube.com/watch?v=... or https://vimeo.com/...',
+                )}
                 value={url}
                 onChange={(event) =>
                     onChange(withAttrs(block, { url: event.target.value }))
@@ -40,7 +43,7 @@ export function EmbedBlockFields({ block, onChange }: BlockFieldProps) {
                 <div className="aspect-video overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
                     <iframe
                         src={preview}
-                        title={stringAttr(block, 'title') || 'Video preview'}
+                        title={stringAttr(block, 'title') || t('Video preview')}
                         loading="lazy"
                         referrerPolicy="strict-origin-when-cross-origin"
                         sandbox="allow-scripts allow-same-origin allow-presentation"
@@ -50,15 +53,16 @@ export function EmbedBlockFields({ block, onChange }: BlockFieldProps) {
             ) : (
                 url !== '' && (
                     <p className="text-xs text-muted-foreground">
-                        Only YouTube and Vimeo show a player. Other links are
-                        shown as a plain link.
+                        {t(
+                            'Only YouTube and Vimeo show a player. Other links are shown as a plain link.',
+                        )}
                     </p>
                 )
             )}
             <div className="grid gap-2 sm:grid-cols-2">
                 <Input
-                    aria-label="Video title"
-                    placeholder="Title for screen readers"
+                    aria-label={t('Video title')}
+                    placeholder={t('Title for screen readers')}
                     value={stringAttr(block, 'title')}
                     onChange={(event) =>
                         onChange(
@@ -67,8 +71,8 @@ export function EmbedBlockFields({ block, onChange }: BlockFieldProps) {
                     }
                 />
                 <Input
-                    aria-label="Caption"
-                    placeholder="Caption"
+                    aria-label={t('Caption')}
+                    placeholder={t('Caption')}
                     value={stringAttr(block, 'caption')}
                     onChange={(event) =>
                         onChange(

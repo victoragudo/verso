@@ -66,14 +66,14 @@ class MemberController
             'plan_id' => ['required', 'integer', Rule::exists(Plan::class, 'id')],
             'expires_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
             'note' => ['nullable', 'string', 'max:255'],
-        ], ['email.exists' => 'No user has this email address. Invite them first on the Users page.']);
+        ], ['email.exists' => __('memberships::No user has this email address. Invite them first on the Users page.')]);
 
         $user = User::query()->where('email', $data['email'])->firstOrFail();
         $plan = Plan::query()->findOrFail((int) $data['plan_id']);
 
         $assign->handle($user, $plan, $this->endOfDay($data['expires_on'] ?? null), $data['note'] ?? null);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$user->name} is now a member of {$plan->name}."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('memberships:::user is now a member of :plan.', ['user' => $user->name, 'plan' => $plan->name])]);
 
         return back();
     }
@@ -91,7 +91,7 @@ class MemberController
             'status' => $data['status'],
         ]);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Membership updated.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('memberships::Membership updated.')]);
 
         return back();
     }
@@ -100,7 +100,7 @@ class MemberController
     {
         $membership->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Membership removed.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('memberships::Membership removed.')]);
 
         return back();
     }

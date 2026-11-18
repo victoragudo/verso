@@ -128,7 +128,7 @@ class TemplatePartChoices
                     }
 
                     if (! isset($definitions[$part]['variants'][$value]) && ($stored[$part] ?? null) !== $value) {
-                        $fail('Choose a header or footer style offered by the active theme.');
+                        $fail(__('Choose a header or footer style offered by the active theme.'));
                     }
                 },
             ],

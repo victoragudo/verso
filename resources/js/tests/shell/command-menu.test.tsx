@@ -9,12 +9,14 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     CommandMenu,
+    extraCommands,
     matchScore,
     normalize,
     searchCommands,
     toCommands,
     useCommandShortcut,
 } from '@/components/verso/shell/command-menu';
+import { setMessages } from '@/lib/i18n';
 import type { VersoNavItem } from '@/types';
 import { resetPageProps, router, setPageProps } from '@/tests/mocks/inertia';
 
@@ -424,6 +426,40 @@ describe('search helpers', () => {
             ['Administration', 'System'],
             ['Administration', 'System', 'Server health'],
         ]);
+    });
+
+    it('translates the section names in the path', () => {
+        setMessages('es', { Administration: 'Administración' });
+
+        const commands = toCommands([
+            {
+                key: 'system',
+                label: 'Sistema',
+                href: '/admin/system/settings',
+                icon: 'customize',
+                group: 'administration',
+            },
+        ]);
+
+        expect(commands[0].path).toEqual(['Administración', 'Sistema']);
+        expect(commands[0].section).toBe('Administración');
+    });
+
+    it('finds the translated profile by its English and translated words', () => {
+        setMessages('es', {
+            'Your profile': 'Tu perfil',
+            Account: 'Cuenta',
+            Password: 'Contraseña',
+        });
+
+        const [profileCommand] = extraCommands();
+
+        expect(profileCommand.label).toBe('Tu perfil');
+        expect(profileCommand.path).toEqual(['Cuenta', 'Tu perfil']);
+        expect(matchScore(profileCommand, 'contraseña')).toBeGreaterThan(0);
+        expect(matchScore(profileCommand, 'password')).toBeGreaterThan(0);
+        expect(matchScore(profileCommand, 'account')).toBeGreaterThan(0);
+        expect(matchScore(profileCommand, 'your profile')).toBeGreaterThan(0);
     });
 
     it('keeps the sidebar order for equal scores', () => {

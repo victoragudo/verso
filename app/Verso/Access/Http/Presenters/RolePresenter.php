@@ -24,7 +24,7 @@ class RolePresenter
      */
     public function capabilities(): array
     {
-        return array_map(fn (CapabilityDefinition $definition): array => $definition->toArray(), $this->capabilities->all());
+        return array_map(fn (CapabilityDefinition $definition): array => $definition->present(), $this->capabilities->all());
     }
 
     /**
@@ -45,7 +45,7 @@ class RolePresenter
     public function role(RoleDefinition $role, User $viewer, ?int $users = null): array
     {
         return [
-            ...$role->toArray(),
+            ...$role->present(),
             // Admins have every capability, also ones added later by plugins.
             'capabilities' => $role->locked ? $this->capabilities->keys() : $role->capabilities,
             'users' => $users ?? ($this->userCounts()[$role->slug] ?? 0),

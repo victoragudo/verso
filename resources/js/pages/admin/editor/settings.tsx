@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { NoticeBanner, PageHeader, SectionCard } from '@/components/verso/ui';
+import { t } from '@/lib/i18n';
 import { update } from '@/routes/admin/editor/settings';
 
 export type EditorFeatureSetting = {
@@ -104,17 +105,21 @@ export default function EditorSettingsPage({
 
     return (
         <>
-            <Head title="Editor settings" />
+            <Head title={t('Editor settings')} />
             <PageHeader
                 icon="settings"
-                title="Editor settings"
-                description="Choose which editor tools people get and which blocks they can add."
+                title={t('Editor settings')}
+                description={t(
+                    'Choose which editor tools people get and which blocks they can add.',
+                )}
             />
 
             <form onSubmit={submit} className="flex flex-col gap-4">
                 <SectionCard
-                    title="Editor tools"
-                    description="Turn tools on for the roles that need them. Fewer tools keep the editor simple."
+                    title={t('Editor tools')}
+                    description={t(
+                        'Turn tools on for the roles that need them. Fewer tools keep the editor simple.',
+                    )}
                     contentClassName="divide-y"
                 >
                     {features.map((feature) => {
@@ -137,7 +142,7 @@ export default function EditorSettingsPage({
                                 <div className="flex flex-col gap-3">
                                     <fieldset>
                                         <legend className="mb-2 text-sm font-medium">
-                                            Roles
+                                            {t('Roles')}
                                         </legend>
                                         <div className="flex flex-wrap gap-x-5 gap-y-2">
                                             {roles.map((role) => (
@@ -166,12 +171,12 @@ export default function EditorSettingsPage({
                                     </fieldset>
                                     <fieldset>
                                         <legend className="mb-2 text-sm font-medium">
-                                            Where
+                                            {t('Where')}
                                         </legend>
                                         <div className="flex flex-wrap gap-x-5 gap-y-2">
                                             <CheckOption
                                                 id={`${feature.key}-all-types`}
-                                                label="Everywhere"
+                                                label={t('Everywhere')}
                                                 checked={value.types === null}
                                                 onToggle={() =>
                                                     setFeature(feature.key, {
@@ -218,15 +223,22 @@ export default function EditorSettingsPage({
                 </SectionCard>
 
                 <SectionCard
-                    title="Blocks"
-                    description="Pick the blocks people can add to each kind of content."
+                    title={t('Blocks')}
+                    description={t(
+                        'Pick the blocks people can add to each kind of content.',
+                    )}
                     contentClassName="flex flex-col gap-5"
                 >
                     {themeBlocks !== null && (
                         <NoticeBanner
                             tone="info"
-                            title={`Your theme allows ${themeBlocks.length} blocks`}
-                            description="Blocks outside the theme list stay hidden, even when they are ticked here."
+                            title={t(
+                                '{count, plural, one {Your theme allows # block} other {Your theme allows # blocks}}',
+                                { count: themeBlocks.length },
+                            )}
+                            description={t(
+                                'Blocks outside the theme list stay hidden, even when they are ticked here.',
+                            )}
                         />
                     )}
                     {contentTypes.map((type) => {
@@ -242,7 +254,7 @@ export default function EditorSettingsPage({
                                 </legend>
                                 <CheckOption
                                     id={`blocks-${type.name}-all`}
-                                    label="All blocks"
+                                    label={t('All blocks')}
                                     checked={selected === null}
                                     onToggle={() =>
                                         setBlocks(
@@ -281,7 +293,7 @@ export default function EditorSettingsPage({
 
                 <div className="flex justify-end">
                     <Button type="submit" disabled={processing}>
-                        Save settings
+                        {t('Save settings')}
                     </Button>
                 </div>
             </form>

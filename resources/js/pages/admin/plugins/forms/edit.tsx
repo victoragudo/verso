@@ -22,15 +22,16 @@ import type {
     FormFieldType,
     FormSettings,
 } from '@/components/verso/forms/types';
+import { EntryStatusBadge } from '@/components/verso/content/status-badge';
 import {
     CopyShortcode,
     EmptyState,
     PageHeader,
     SearchableSelect,
     SectionCard,
-    StatusBadge,
-    statusTone,
 } from '@/components/verso/ui';
+import { msg, t, Trans } from '@/lib/i18n';
+import type { EntryStatus } from '@/types';
 
 type Props = {
     form: {
@@ -126,14 +127,19 @@ export default function FormBuilder({
         if (
             urls.destroy &&
             window.confirm(
-                `Delete ${saved?.title}? Its messages and uploaded files are deleted too.`,
+                t(
+                    'forms::Delete {title}? Its messages and uploaded files are deleted too.',
+                    { title: saved?.title ?? '' },
+                ),
             )
         ) {
             router.delete(urls.destroy);
         }
     };
 
-    const title = saved ? `Edit ${saved.title}` : 'New form';
+    const title = saved
+        ? t('forms::Edit {title}', { title: saved.title })
+        : t('forms::New form');
 
     return (
         <>
@@ -141,16 +147,22 @@ export default function FormBuilder({
             <PageHeader
                 icon="forms"
                 title={title}
-                description="Fields people fill in, and what happens when they send the form."
+                description={t(
+                    'forms::Fields people fill in, and what happens when they send the form.',
+                )}
                 actions={
                     <>
                         {urls.submissions && (
                             <Button asChild variant="outline">
-                                <Link href={urls.submissions}>Messages</Link>
+                                <Link href={urls.submissions}>
+                                    {t('forms::Messages')}
+                                </Link>
                             </Button>
                         )}
                         <Button asChild variant="outline">
-                            <Link href={urls.index}>All forms</Link>
+                            <Link href={urls.index}>
+                                {t('forms::All forms')}
+                            </Link>
                         </Button>
                     </>
                 }
@@ -161,10 +173,10 @@ export default function FormBuilder({
                 className="grid gap-6 @3xl/page:grid-cols-[minmax(0,1fr)_clamp(20rem,24cqi,30rem)]"
             >
                 <div className="grid min-w-0 content-start gap-4">
-                    <SectionCard title="Details">
+                    <SectionCard title={t('forms::Details')}>
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div className="grid gap-2">
-                                <Label htmlFor="form-title">Title</Label>
+                                <Label htmlFor="form-title">{t('Title')}</Label>
                                 <Input
                                     id="form-title"
                                     value={data.title}
@@ -186,7 +198,7 @@ export default function FormBuilder({
                                 <InputError message={errors.title} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="form-slug">Slug</Label>
+                                <Label htmlFor="form-slug">{t('Slug')}</Label>
                                 <Input
                                     id="form-slug"
                                     value={data.slug}
@@ -208,22 +220,26 @@ export default function FormBuilder({
                     </SectionCard>
 
                     <SectionCard
-                        title="Fields"
-                        description="Half width fields sit side by side on wide screens."
+                        title={t('forms::Fields')}
+                        description={t(
+                            'forms::Half width fields sit side by side on wide screens.',
+                        )}
                         footer={
                             <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
                                 <Label
                                     htmlFor="new-field-type"
                                     className="sr-only"
                                 >
-                                    New field type
+                                    {t('forms::New field type')}
                                 </Label>
                                 <SearchableSelect
                                     id="new-field-type"
                                     value={newType}
                                     onValueChange={setNewType}
                                     options={fieldTypes}
-                                    searchPlaceholder="Search field types"
+                                    searchPlaceholder={t(
+                                        'forms::Search field types',
+                                    )}
                                     className="w-full sm:w-56"
                                 />
                                 <Button
@@ -235,7 +251,7 @@ export default function FormBuilder({
                                     }
                                 >
                                     <Plus className="size-4" />
-                                    Add field
+                                    {t('forms::Add field')}
                                 </Button>
                             </div>
                         }
@@ -243,8 +259,10 @@ export default function FormBuilder({
                         {data.fields.length === 0 ? (
                             <EmptyState
                                 icon="forms"
-                                title="This form has no fields yet."
-                                description="Pick a field type below and add it."
+                                title={t('forms::This form has no fields yet.')}
+                                description={t(
+                                    'forms::Pick a field type below and add it.',
+                                )}
                             />
                         ) : (
                             <ol className="grid grid-cols-[minmax(0,1fr)] gap-3">
@@ -293,11 +311,11 @@ export default function FormBuilder({
                 </div>
 
                 <div className="grid content-start gap-4">
-                    <SectionCard title="After sending">
+                    <SectionCard title={t('forms::After sending')}>
                         <div className="grid gap-4">
                             <div className="grid gap-2">
                                 <Label htmlFor="submit-label">
-                                    Button label
+                                    {t('forms::Button label')}
                                 </Label>
                                 <Input
                                     id="submit-label"
@@ -316,7 +334,7 @@ export default function FormBuilder({
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="success-message">
-                                    Thank you message
+                                    {t('forms::Thank you message')}
                                 </Label>
                                 <Textarea
                                     id="success-message"
@@ -337,7 +355,7 @@ export default function FormBuilder({
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="redirect-url">
-                                    Or send people to
+                                    {t('forms::Or send people to')}
                                 </Label>
                                 <Input
                                     id="redirect-url"
@@ -358,8 +376,9 @@ export default function FormBuilder({
                                     id="redirect-url-help"
                                     className="text-xs text-muted-foreground"
                                 >
-                                    Leave empty to show the message on the same
-                                    page.
+                                    {t(
+                                        'forms::Leave empty to show the message on the same page.',
+                                    )}
                                 </p>
                                 <InputError
                                     message={allErrors['settings.redirect_url']}
@@ -369,13 +388,15 @@ export default function FormBuilder({
                     </SectionCard>
 
                     <SectionCard
-                        title="Emails"
-                        description="Sent in the background. Replies go to the sender."
+                        title={t('forms::Emails')}
+                        description={t(
+                            'forms::Sent in the background. Replies go to the sender.',
+                        )}
                     >
                         <div className="grid gap-4">
                             <div className="grid gap-2">
                                 <Label htmlFor="notify-emails">
-                                    Send each message to
+                                    {t('forms::Send each message to')}
                                 </Label>
                                 <Textarea
                                     id="notify-emails"
@@ -383,7 +404,9 @@ export default function FormBuilder({
                                     defaultValue={data.settings.notify_emails.join(
                                         ', ',
                                     )}
-                                    placeholder="hello@example.com, sales@example.com"
+                                    placeholder={t(
+                                        'forms::hello@example.com, sales@example.com',
+                                    )}
                                     onBlur={(event) =>
                                         setSetting(
                                             'notify_emails',
@@ -403,7 +426,9 @@ export default function FormBuilder({
                                 />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="notify-subject">Subject</Label>
+                                <Label htmlFor="notify-subject">
+                                    {t('forms::Subject')}
+                                </Label>
                                 <Input
                                     id="notify-subject"
                                     value={data.settings.notify_subject}
@@ -421,7 +446,9 @@ export default function FormBuilder({
                                 />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="notify-body">Message</Label>
+                                <Label htmlFor="notify-body">
+                                    {t('forms::Message')}
+                                </Label>
                                 <Textarea
                                     id="notify-body"
                                     rows={4}
@@ -448,13 +475,15 @@ export default function FormBuilder({
                                         )
                                     }
                                 />
-                                Send a copy to the person who wrote
+                                {t(
+                                    'forms::Send a copy to the person who wrote',
+                                )}
                             </label>
                             {data.settings.confirmation_enabled && (
                                 <>
                                     <div className="grid gap-2">
                                         <Label htmlFor="confirmation-subject">
-                                            Copy subject
+                                            {t('forms::Copy subject')}
                                         </Label>
                                         <Input
                                             id="confirmation-subject"
@@ -479,7 +508,7 @@ export default function FormBuilder({
                                     </div>
                                     <div className="grid gap-2">
                                         <Label htmlFor="confirmation-body">
-                                            Copy message
+                                            {t('forms::Copy message')}
                                         </Label>
                                         <Textarea
                                             id="confirmation-body"
@@ -509,39 +538,64 @@ export default function FormBuilder({
                                 id="placeholders-help"
                                 className="text-xs text-muted-foreground"
                             >
-                                Placeholders:{' '}
-                                <span className="font-mono break-words">
-                                    {placeholders(data.fields).join(' ')}
-                                </span>
+                                <Trans
+                                    text={t(
+                                        'forms::Placeholders: <list>{placeholders}</list>',
+                                        {
+                                            placeholders: placeholders(
+                                                data.fields,
+                                            ).join(' '),
+                                        },
+                                    )}
+                                    components={{
+                                        list: (text) => (
+                                            <span className="font-mono break-words">
+                                                {text}
+                                            </span>
+                                        ),
+                                    }}
+                                />
                             </p>
                         </div>
                     </SectionCard>
 
                     {shortcode && (
-                        <SectionCard title="Show the form">
+                        <SectionCard title={t('forms::Show the form')}>
                             <p className="mb-2 text-sm text-muted-foreground">
-                                Paste this shortcode in any text, or add the
-                                Form block.
+                                {t(
+                                    'forms::Paste this shortcode in any text, or add the Form block.',
+                                )}
                             </p>
                             <CopyShortcode
                                 value={shortcode}
                                 blade={bladeSnippet}
-                                label="Copy the shortcode of this form"
+                                label={t(
+                                    'forms::Copy the shortcode of this form',
+                                )}
                             />
                             {embed && (
                                 <p className="mt-2 text-xs text-muted-foreground">
-                                    Forms plugin component:{' '}
-                                    <code className="font-mono break-all">
-                                        {embed}
-                                    </code>
+                                    <Trans
+                                        text={t(
+                                            'forms::Forms plugin component: <code>{embed}</code>',
+                                            { embed },
+                                        )}
+                                        components={{
+                                            code: (text) => (
+                                                <code className="font-mono break-all">
+                                                    {text}
+                                                </code>
+                                            ),
+                                        }}
+                                    />
                                 </p>
                             )}
                             <h3 className="mt-3 mb-1 text-sm font-medium">
-                                Used in
+                                {t('forms::Used in')}
                             </h3>
                             {usedIn.length === 0 ? (
                                 <p className="text-sm text-muted-foreground">
-                                    No entry shows this form yet.
+                                    {t('forms::No entry shows this form yet.')}
                                 </p>
                             ) : (
                                 <ul className="grid gap-1 text-sm">
@@ -556,11 +610,11 @@ export default function FormBuilder({
                                             >
                                                 {entry.title}
                                             </Link>
-                                            <StatusBadge
-                                                tone={statusTone(entry.status)}
-                                            >
-                                                {entry.status}
-                                            </StatusBadge>
+                                            <EntryStatusBadge
+                                                status={
+                                                    entry.status as EntryStatus
+                                                }
+                                            />
                                         </li>
                                     ))}
                                 </ul>
@@ -570,7 +624,9 @@ export default function FormBuilder({
 
                     <div className="flex flex-wrap items-center gap-2">
                         <Button type="submit" disabled={processing}>
-                            {saved ? 'Save form' : 'Create form'}
+                            {saved
+                                ? t('forms::Save form')
+                                : t('forms::Create form')}
                         </Button>
                         {urls.destroy && (
                             <Button
@@ -579,7 +635,7 @@ export default function FormBuilder({
                                 className="text-danger-text"
                                 onClick={remove}
                             >
-                                Delete form
+                                {t('forms::Delete form')}
                             </Button>
                         )}
                     </div>
@@ -591,7 +647,7 @@ export default function FormBuilder({
 
 FormBuilder.layout = {
     breadcrumbs: [
-        { title: 'Forms', href: '/admin/forms' },
-        { title: 'Form builder', href: '#' },
+        { title: msg('forms::Forms'), href: '/admin/forms' },
+        { title: msg('forms::Form builder'), href: '#' },
     ],
 };

@@ -8,6 +8,7 @@ use App\Verso\Editor\Blocks\SectionBlock;
 use App\Verso\Editor\Builder\EditorManifest;
 use App\Verso\Editor\Builder\ThemeEditorLimits;
 use App\Verso\Editor\Rules\ValidBlocks;
+use App\Verso\I18n\Translate;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Site\Blocks\SiteBlockRegistry;
 use App\Verso\Site\Models\SitePart;
@@ -100,7 +101,7 @@ class SiteEditorController extends Controller
         $key = $this->partKey($theme, $part);
         $this->store->publish($theme->slug, $key, $this->validatedBlocks($request, $theme, $key), $request->user()?->id);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => $this->defaults->label($key, $this->parts->available($theme)).' published. Visitors see it now.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':part published. Visitors see it now.', ['part' => $this->defaults->label($key, $this->parts->available($theme))])]);
 
         return back();
     }
@@ -114,7 +115,7 @@ class SiteEditorController extends Controller
         $key = $this->partKey($theme, $part);
         $this->store->restoreDefault($theme->slug, $key);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => $this->defaults->label($key, $this->parts->available($theme)).' is back to the theme original.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':part is back to the theme original.', ['part' => $this->defaults->label($key, $this->parts->available($theme))])]);
 
         return to_route('admin.site-editor.edit', $key);
     }
@@ -128,11 +129,11 @@ class SiteEditorController extends Controller
         $theme = $this->themes->active();
 
         if (! $variants->choose($theme, $data['part'], $data['style'])) {
-            return back()->withErrors(['style' => 'This theme does not offer that style.']);
+            return back()->withErrors(['style' => __('This theme does not offer that style.')]);
         }
 
         $definition = $variants->definitions($theme)[$data['part']];
-        Inertia::flash('toast', ['type' => 'success', 'message' => $definition['label'].' style changed to '.$definition['variants'][$data['style']]['label'].'.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':part style changed to :style.', ['part' => $definition['label'], 'style' => $definition['variants'][$data['style']]['label']])]);
 
         return back();
     }
@@ -150,11 +151,11 @@ class SiteEditorController extends Controller
         if ($rejected !== []) {
             return back()->withErrors(array_combine(
                 array_map(fn (string $id): string => "values.{$id}", $rejected),
-                array_map(fn (string $id): string => "{$tokens[$id]['label']}: this value is not allowed.", $rejected),
+                array_map(fn (string $id): string => __(':setting: this value is not allowed.', ['setting' => $tokens[$id]['label']]), $rejected),
             ));
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Colors and fonts saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Colors and fonts saved.')]);
 
         return back();
     }
@@ -201,7 +202,7 @@ class SiteEditorController extends Controller
             return back()->withErrors(['file' => $exception->getMessage()]);
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Imported {$result['parts']} parts and {$result['menus']} menus."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => Translate::icu('Imported {parts, plural, one {# part} other {# parts}} and {menus, plural, one {# menu} other {# menus}}.', ['parts' => $result['parts'], 'menus' => $result['menus']])]);
 
         return to_route('admin.site-editor');
     }

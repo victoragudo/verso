@@ -44,7 +44,7 @@ class AttachmentImporter
         $url = $item->attachmentUrl;
 
         if (preg_match('#^https?://#i', $url) !== 1) {
-            return $this->fail($state, "Attachment {$item->id} has no valid URL, so it was skipped.");
+            return $this->fail($state, __('Attachment :id has no valid URL, so it was skipped.', ['id' => $item->id]));
         }
 
         $path = $this->pathFor($item);
@@ -61,13 +61,13 @@ class AttachmentImporter
                 ->retry($this->retries + 1, $this->retryDelay, throw: false)
                 ->get($url);
         } catch (Throwable $exception) {
-            return $this->fail($state, "Could not download {$url}: {$exception->getMessage()}");
+            return $this->fail($state, __('Could not download :url: :error', ['url' => $url, 'error' => $exception->getMessage()]));
         }
 
-        $problem = $this->problemWith($response);
+        $problem = $this->problemWith($response, $url);
 
         if ($problem !== null) {
-            return $this->fail($state, "Could not download {$url}: {$problem}.");
+            return $this->fail($state, $problem);
         }
 
         $body = $response->body();
@@ -99,20 +99,24 @@ class AttachmentImporter
         return implode('/', [trim($this->directory, '/'), ...$folders, $name.($extension !== '' ? '.'.strtolower($extension) : '')]);
     }
 
-    protected function problemWith(Response $response): ?string
+    protected function problemWith(Response $response, string $url): ?string
     {
         if (! $response->successful()) {
-            return 'the server answered '.$response->status();
+            return __('Could not download :url: the server answered :status.', ['url' => $url, 'status' => $response->status()]);
         }
 
         $length = (int) $response->header('Content-Length');
         $size = strlen($response->body());
 
         if ($length > $this->maxBytes || $size > $this->maxBytes) {
-            return 'the file is larger than '.$this->maxBytes.' bytes';
+            return __('Could not download :url: the file is larger than :bytes bytes.', ['url' => $url, 'bytes' => $this->maxBytes]);
         }
 
-        return $size === 0 ? 'the file is empty' : null;
+        if ($size === 0) {
+            return __('Could not download :url: the file is empty.', ['url' => $url]);
+        }
+
+        return null;
     }
 
     protected function remember(WxrItem $item, ImportState $state, string $path, Filesystem $storage, ?string $body): ImportedMedia

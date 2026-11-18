@@ -10,15 +10,15 @@ class AssetScanner
 {
     // JavaScript that runs code built from strings.
     protected const JS_EVAL_PATTERNS = [
-        '/\beval\s*\(/' => 'eval() runs code built at runtime.',
-        '/\bnew\s+Function\s*\(/' => 'new Function() runs code built from a string.',
-        '/\bset(?:Timeout|Interval)\s*\(\s*[\'"`]/' => 'A timer is given code as a string.',
+        '/\beval\s*\(/' => ['message' => 'eval() runs code built at runtime.'],
+        '/\bnew\s+Function\s*\(/' => ['message' => 'new Function() runs code built from a string.'],
+        '/\bset(?:Timeout|Interval)\s*\(\s*[\'"`]/' => ['message' => 'A timer is given code as a string.'],
     ];
 
     // JavaScript that adds scripts or raw HTML to the page.
     protected const JS_INJECTION_PATTERNS = [
-        '/createElement\s*\(\s*[\'"]script[\'"]\s*\)/i' => 'Adds a script element to the page at runtime.',
-        '/\bdocument\.write(?:ln)?\s*\(/' => 'document.write() injects raw HTML into the page.',
+        '/createElement\s*\(\s*[\'"]script[\'"]\s*\)/i' => ['message' => 'Adds a script element to the page at runtime.'],
+        '/\bdocument\.write(?:ln)?\s*\(/' => ['message' => 'document.write() injects raw HTML into the page.'],
     ];
 
     // URLs in script sources, dynamic imports and requests.
@@ -46,16 +46,16 @@ class AssetScanner
 
         foreach ($this->lines($code) as $number => $line) {
             if (str_contains($line, '{!!')) {
-                $result->add('blade.raw-output', Severity::Low, 'Prints data without escaping with {!! !!}.', $file, $number);
+                $result->add('blade.raw-output', Severity::Low, message: 'Prints data without escaping with {!! !!}.', file: $file, line: $number);
             }
 
             if (preg_match('/<script\b(?![^>]*\bsrc\s*=)[^>]*>/i', $line) === 1) {
                 $insideScript = true;
-                $result->add('blade.inline-script', Severity::Low, 'An inline script runs on every page that uses this view.', $file, $number);
+                $result->add('blade.inline-script', Severity::Low, message: 'An inline script runs on every page that uses this view.', file: $file, line: $number);
             }
 
             if ($insideScript && preg_match('/\{\{|\{!!|@json|@js\b/', $line) === 1) {
-                $result->add('blade.script-injection', Severity::Medium, 'Data is printed inside an inline script, which can inject code.', $file, $number);
+                $result->add('blade.script-injection', Severity::Medium, message: 'Data is printed inside an inline script, which can inject code.', file: $file, line: $number);
             }
 
             if (str_contains(strtolower($line), '</script')) {
@@ -69,13 +69,13 @@ class AssetScanner
     // Rules shared by JavaScript files and Blade views.
     protected function checkScriptLine(string $file, int $number, string $line, ScanResult $result, string $prefix): void
     {
-        foreach (self::JS_EVAL_PATTERNS as $pattern => $message) {
+        foreach (self::JS_EVAL_PATTERNS as $pattern => ['message' => $message]) {
             if (preg_match($pattern, $line) === 1) {
                 $result->add($prefix.'.eval', Severity::Medium, $message, $file, $number);
             }
         }
 
-        foreach (self::JS_INJECTION_PATTERNS as $pattern => $message) {
+        foreach (self::JS_INJECTION_PATTERNS as $pattern => ['message' => $message]) {
             if (preg_match($pattern, $line) === 1) {
                 $result->add($prefix.'.script-injection', Severity::Medium, $message, $file, $number);
             }
@@ -84,7 +84,7 @@ class AssetScanner
         foreach ([self::SCRIPT_SRC_PATTERN, self::IMPORT_URL_PATTERN] as $pattern) {
             if (preg_match_all($pattern, $line, $matches, PREG_SET_ORDER) > 0) {
                 foreach ($matches as $match) {
-                    $result->add($prefix.'.external-script', Severity::Medium, "Loads a script from {$match[2]}.", $file, $number);
+                    $result->add($prefix.'.external-script', Severity::Medium, message: 'Loads a script from :host.', file: $file, line: $number, replace: ['host' => $match[2]]);
                     $result->nameHost($match[2], $file, $number);
                 }
             }
@@ -93,7 +93,7 @@ class AssetScanner
         if (preg_match_all(self::REQUEST_URL_PATTERN, $line, $matches, PREG_SET_ORDER) > 0) {
             foreach ($matches as $match) {
                 $result->callNetwork($file, $number);
-                $result->add($prefix.'.external-request', Severity::Low, "Sends browser requests to {$match[2]}.", $file, $number);
+                $result->add($prefix.'.external-request', Severity::Low, message: 'Sends browser requests to :host.', file: $file, line: $number, replace: ['host' => $match[2]]);
                 $result->nameHost($match[2], $file, $number);
             }
         }

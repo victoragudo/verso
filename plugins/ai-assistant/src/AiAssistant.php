@@ -179,7 +179,7 @@ class AiAssistant
     public function altText(User $user, Media $media): array
     {
         if (! in_array($media->mime_type, $this->imageTypes, true)) {
-            throw AiProviderError::invalidRequest('only JPEG, PNG, GIF and WebP images can be described.');
+            throw AiProviderError::unsupportedImage();
         }
 
         if ($media->size > $this->limits['max_image_bytes']) {
@@ -191,7 +191,7 @@ class AiAssistant
         $bytes = Storage::disk($media->disk)->get($media->path);
 
         if ($bytes === null) {
-            throw AiProviderError::invalidRequest('the image file is missing.');
+            throw AiProviderError::missingImage();
         }
 
         if (strlen($bytes) > $this->limits['max_image_bytes']) {
@@ -250,7 +250,7 @@ class AiAssistant
         $translated = array_values(array_filter((array) ($data['segments'] ?? []), is_string(...)));
 
         if (! is_string($data['title'] ?? null) || count($translated) !== count($segments)) {
-            throw new AiProviderError('The translation lost some text pieces. Try again.');
+            throw AiProviderError::lostSegments();
         }
 
         return [

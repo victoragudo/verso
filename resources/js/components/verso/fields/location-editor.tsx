@@ -9,6 +9,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { SearchableSelect } from '@/components/verso/ui';
+import { t } from '@/lib/i18n';
 import type { ChoiceOption, LocationParam, LocationRule } from './types';
 
 export type LocationChoices = {
@@ -56,20 +57,22 @@ export function LocationEditor({ value, onChange, choices }: Props) {
         <div className="grid gap-3">
             {value.length === 0 && (
                 <p className="text-sm text-muted-foreground">
-                    No rules yet, so this group shows nowhere.
+                    {t('No rules yet, so this group shows nowhere.')}
                 </p>
             )}
             {value.map((rules, set) => (
                 <div key={set} className="grid gap-2">
                     {set > 0 && (
                         <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                            or
+                            {t('or')}
                         </span>
                     )}
                     <div
                         className="grid gap-2 rounded-md border bg-muted/20 p-3"
                         role="group"
-                        aria-label={`Rule set ${set + 1}`}
+                        aria-label={t('Rule set {number}', {
+                            number: set + 1,
+                        })}
                     >
                         {rules.map((rule, index) => (
                             <RuleRow
@@ -80,7 +83,14 @@ export function LocationEditor({ value, onChange, choices }: Props) {
                                     updateRule(set, index, next)
                                 }
                                 onRemove={() => removeRule(set, index)}
-                                label={`Rule ${index + 1} of set ${set + 1}`}
+                                label={t('Rule {rule} of set {set}', {
+                                    rule: index + 1,
+                                    set: set + 1,
+                                })}
+                                removeLabel={t(
+                                    'Remove rule {rule} of set {set}',
+                                    { rule: index + 1, set: set + 1 },
+                                )}
                             />
                         ))}
                         <Button
@@ -99,7 +109,7 @@ export function LocationEditor({ value, onChange, choices }: Props) {
                             }
                         >
                             <Plus />
-                            And
+                            {t('And')}
                         </Button>
                     </div>
                 </div>
@@ -111,7 +121,9 @@ export function LocationEditor({ value, onChange, choices }: Props) {
                 onClick={() => onChange([...value, [{ ...NEW_RULE }]])}
             >
                 <Plus />
-                {value.length === 0 ? 'Add a rule' : 'Add an "or" rule set'}
+                {value.length === 0
+                    ? t('Add a rule')
+                    : t('Add an "or" rule set')}
             </Button>
         </div>
     );
@@ -123,6 +135,7 @@ type RuleRowProps = {
     onChange: (rule: LocationRule) => void;
     onRemove: () => void;
     label: string;
+    removeLabel: string;
 };
 
 function valueChoices(
@@ -141,7 +154,14 @@ function valueChoices(
     }
 }
 
-function RuleRow({ rule, choices, onChange, onRemove, label }: RuleRowProps) {
+function RuleRow({
+    rule,
+    choices,
+    onChange,
+    onRemove,
+    label,
+    removeLabel,
+}: RuleRowProps) {
     const options = valueChoices(rule.param, choices);
 
     return (
@@ -162,7 +182,7 @@ function RuleRow({ rule, choices, onChange, onRemove, label }: RuleRowProps) {
                     })
                 }
             >
-                <SelectTrigger aria-label="Show when" className="w-full">
+                <SelectTrigger aria-label={t('Show when')} className="w-full">
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -179,12 +199,12 @@ function RuleRow({ rule, choices, onChange, onRemove, label }: RuleRowProps) {
                     onChange({ ...rule, operator: operator as '==' | '!=' })
                 }
             >
-                <SelectTrigger aria-label="Operator" className="w-full">
+                <SelectTrigger aria-label={t('Operator')} className="w-full">
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="==">is</SelectItem>
-                    <SelectItem value="!=">is not</SelectItem>
+                    <SelectItem value="==">{t('is')}</SelectItem>
+                    <SelectItem value="!=">{t('is not')}</SelectItem>
                 </SelectContent>
             </Select>
             {options ? (
@@ -192,13 +212,13 @@ function RuleRow({ rule, choices, onChange, onRemove, label }: RuleRowProps) {
                     value={rule.value}
                     onValueChange={(value) => onChange({ ...rule, value })}
                     options={options}
-                    aria-label="Value"
-                    emptyText="Nothing matches."
+                    aria-label={t('Value')}
+                    emptyText={t('Nothing matches.')}
                     className="w-full"
                 />
             ) : (
                 <Input
-                    aria-label="Template name"
+                    aria-label={t('Template name')}
                     value={rule.value}
                     placeholder="landing"
                     onChange={(event) =>
@@ -210,7 +230,7 @@ function RuleRow({ rule, choices, onChange, onRemove, label }: RuleRowProps) {
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label={`Remove ${label.toLowerCase()}`}
+                aria-label={removeLabel}
                 onClick={onRemove}
             >
                 <X />

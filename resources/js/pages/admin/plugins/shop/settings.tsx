@@ -19,6 +19,7 @@ import {
 } from '@/components/verso/shop/form-field';
 import type { ShopSettingsForm } from '@/components/verso/shop/types';
 import { PageHeader, SectionCard, StatusBadge } from '@/components/verso/ui';
+import { formatList, t } from '@/lib/i18n';
 
 type Props = {
     settings: ShopSettingsForm;
@@ -31,6 +32,10 @@ type Props = {
     currencies: string[];
     updateUrl: string;
 };
+
+const SAVED_SECRET = '••••••••';
+const STRIPE_SECRET_KEY_PREFIX = 'sk_live_';
+const STRIPE_WEBHOOK_SECRET_PREFIX = 'whsec_';
 
 type Form = ShopSettingsForm & {
     stripe_secret_key: string;
@@ -76,25 +81,31 @@ export default function ShopSettingsPage({
 
     return (
         <>
-            <Head title="Shop settings" />
+            <Head title={t('shop::Shop settings')} />
             <PageHeader
                 icon="shop"
-                title="Shop settings"
-                description="Prices, shipping, order emails and how customers pay."
+                title={t('shop::Shop settings')}
+                description={t(
+                    'shop::Prices, shipping, order emails and how customers pay.',
+                )}
             />
 
             <form onSubmit={submit} className="section-grid">
                 <SectionCard
                     icon="shop"
-                    title="Prices and tax"
-                    description="Prices are saved without tax. Tax is added at the checkout."
+                    title={t('shop::Prices and tax')}
+                    description={t(
+                        'shop::Prices are saved without tax. Tax is added at the checkout.',
+                    )}
                     contentClassName="grid gap-4 md:grid-cols-2"
                 >
                     <FormField
-                        label="Currency"
+                        label={t('shop::Currency')}
                         id="currency"
                         error={errors.currency}
-                        hint="Changing it does not convert saved prices."
+                        hint={t(
+                            'shop::Changing it does not convert saved prices.',
+                        )}
                     >
                         <Select
                             value={data.currency}
@@ -115,10 +126,10 @@ export default function ShopSettingsPage({
                         </Select>
                     </FormField>
                     <FormField
-                        label="Tax rate (%)"
+                        label={t('shop::Tax rate (%)')}
                         id="tax_rate"
                         error={errors.tax_rate}
-                        hint="Use 0 when you do not charge tax."
+                        hint={t('shop::Use 0 when you do not charge tax.')}
                     >
                         <Input
                             id="tax_rate"
@@ -134,8 +145,10 @@ export default function ShopSettingsPage({
                     </FormField>
                     <ToggleField
                         className="md:col-span-2"
-                        label="Charge tax on shipping"
-                        hint="Tax is worked out on the products and the shipping price."
+                        label={t('shop::Charge tax on shipping')}
+                        hint={t(
+                            'shop::Tax is worked out on the products and the shipping price.',
+                        )}
                         checked={data.tax_shipping}
                         onChange={(checked) => setData('tax_shipping', checked)}
                     />
@@ -143,12 +156,12 @@ export default function ShopSettingsPage({
 
                 <SectionCard
                     icon="orders"
-                    title="Shipping"
-                    description="One flat price for every order."
+                    title={t('shop::Shipping')}
+                    description={t('shop::One flat price for every order.')}
                     contentClassName="grid gap-4 md:grid-cols-2"
                 >
                     <FormField
-                        label="Flat shipping price"
+                        label={t('shop::Flat shipping price')}
                         id="shipping_rate"
                         error={errors.shipping_rate}
                     >
@@ -160,16 +173,16 @@ export default function ShopSettingsPage({
                                 onChange={(event) =>
                                     setData('shipping_rate', event.target.value)
                                 }
-                                className="pl-12 tabular-nums"
+                                className="ps-12 tabular-nums"
                                 required
                             />
                         </MoneyPrefix>
                     </FormField>
                     <FormField
-                        label="Free shipping from"
+                        label={t('shop::Free shipping from')}
                         id="free_shipping_over"
                         error={errors.free_shipping_over}
-                        hint="Leave empty to always charge shipping."
+                        hint={t('shop::Leave empty to always charge shipping.')}
                     >
                         <MoneyPrefix currency={data.currency}>
                             <Input
@@ -182,7 +195,7 @@ export default function ShopSettingsPage({
                                         event.target.value,
                                     )
                                 }
-                                className="pl-12 tabular-nums"
+                                className="ps-12 tabular-nums"
                             />
                         </MoneyPrefix>
                     </FormField>
@@ -190,14 +203,16 @@ export default function ShopSettingsPage({
 
                 <SectionCard
                     icon="users"
-                    title="Order emails"
-                    description="Customers always get an email for new orders and status changes."
+                    title={t('shop::Order emails')}
+                    description={t(
+                        'shop::Customers always get an email for new orders and status changes.',
+                    )}
                 >
                     <FormField
-                        label="Send a copy of new orders to"
+                        label={t('shop::Send a copy of new orders to')}
                         id="notify_email"
                         error={errors.notify_email}
-                        hint="Leave empty if you do not want a copy."
+                        hint={t('shop::Leave empty if you do not want a copy.')}
                     >
                         <Input
                             id="notify_email"
@@ -213,23 +228,29 @@ export default function ShopSettingsPage({
 
                 <SectionCard
                     icon="settings"
-                    title="Bank transfer"
-                    description="Customers send the money themselves. You mark the order as paid."
+                    title={t('shop::Bank transfer')}
+                    description={t(
+                        'shop::Customers send the money themselves. You mark the order as paid.',
+                    )}
                     contentClassName="grid gap-4"
                 >
                     <ToggleField
-                        label="Offer bank transfer"
-                        hint="Shown as a payment method at the checkout."
+                        label={t('shop::Offer bank transfer')}
+                        hint={t(
+                            'shop::Shown as a payment method at the checkout.',
+                        )}
                         checked={data.bank_transfer_enabled}
                         onChange={(checked) =>
                             setData('bank_transfer_enabled', checked)
                         }
                     />
                     <FormField
-                        label="Payment instructions"
+                        label={t('shop::Payment instructions')}
                         id="bank_transfer_instructions"
                         error={errors.bank_transfer_instructions}
-                        hint="Shown on the order page and in the order email, for example your IBAN."
+                        hint={t(
+                            'shop::Shown on the order page and in the order email, for example your IBAN.',
+                        )}
                     >
                         <Textarea
                             id="bank_transfer_instructions"
@@ -247,8 +268,10 @@ export default function ShopSettingsPage({
 
                 <SectionCard
                     icon="api"
-                    title="Stripe Checkout"
-                    description="Card payments on a secure Stripe page."
+                    title={t('shop::Stripe Checkout')}
+                    description={t(
+                        'shop::Card payments on a secure Stripe page.',
+                    )}
                     actions={
                         <StatusBadge
                             tone={
@@ -262,29 +285,33 @@ export default function ShopSettingsPage({
                             {settings.stripe_enabled &&
                             stripe.hasSecretKey &&
                             stripe.hasWebhookSecret
-                                ? 'Active'
-                                : 'Off'}
+                                ? t('shop::Active')
+                                : t('shop::Off')}
                         </StatusBadge>
                     }
                     contentClassName="grid gap-4 md:grid-cols-2"
                 >
                     <ToggleField
                         className="md:col-span-2"
-                        label="Offer card payments with Stripe"
-                        hint="Needs the secret key and the webhook signing secret."
+                        label={t('shop::Offer card payments with Stripe')}
+                        hint={t(
+                            'shop::Needs the secret key and the webhook signing secret.',
+                        )}
                         checked={data.stripe_enabled}
                         onChange={(checked) =>
                             setData('stripe_enabled', checked)
                         }
                     />
                     <FormField
-                        label="Secret key"
+                        label={t('shop::Secret key')}
                         id="stripe_secret_key"
                         error={errors.stripe_secret_key}
                         hint={
                             stripe.hasSecretKey
-                                ? 'A key is saved. Leave empty to keep it.'
-                                : 'Starts with sk_test_ or sk_live_.'
+                                ? t(
+                                      'shop::A key is saved. Leave empty to keep it.',
+                                  )
+                                : t('shop::Starts with sk_test_ or sk_live_.')
                         }
                     >
                         <Input
@@ -296,18 +323,22 @@ export default function ShopSettingsPage({
                                 setData('stripe_secret_key', event.target.value)
                             }
                             placeholder={
-                                stripe.hasSecretKey ? '••••••••' : 'sk_live_'
+                                stripe.hasSecretKey
+                                    ? SAVED_SECRET
+                                    : STRIPE_SECRET_KEY_PREFIX
                             }
                         />
                     </FormField>
                     <FormField
-                        label="Webhook signing secret"
+                        label={t('shop::Webhook signing secret')}
                         id="stripe_webhook_secret"
                         error={errors.stripe_webhook_secret}
                         hint={
                             stripe.hasWebhookSecret
-                                ? 'A secret is saved. Leave empty to keep it.'
-                                : 'Starts with whsec_.'
+                                ? t(
+                                      'shop::A secret is saved. Leave empty to keep it.',
+                                  )
+                                : t('shop::Starts with whsec_.')
                         }
                     >
                         <Input
@@ -322,13 +353,15 @@ export default function ShopSettingsPage({
                                 )
                             }
                             placeholder={
-                                stripe.hasWebhookSecret ? '••••••••' : 'whsec_'
+                                stripe.hasWebhookSecret
+                                    ? SAVED_SECRET
+                                    : STRIPE_WEBHOOK_SECRET_PREFIX
                             }
                         />
                     </FormField>
                     <div className="grid gap-2 md:col-span-2">
                         <p className="text-sm font-medium text-foreground">
-                            Webhook endpoint
+                            {t('shop::Webhook endpoint')}
                         </p>
                         <div className="flex min-w-0 items-center gap-2">
                             <code className="min-w-0 flex-1 truncate rounded-md border bg-muted/50 px-3 py-2 font-mono text-xs">
@@ -339,7 +372,7 @@ export default function ShopSettingsPage({
                                 variant="outline"
                                 size="icon"
                                 onClick={copyWebhookUrl}
-                                aria-label="Copy the webhook URL"
+                                aria-label={t('shop::Copy the webhook URL')}
                                 className="size-10 md:size-9"
                             >
                                 {copied ? (
@@ -350,15 +383,19 @@ export default function ShopSettingsPage({
                             </Button>
                         </div>
                         <p className="text-xs text-muted-foreground">
-                            Add this URL in your Stripe dashboard with these
-                            events: {stripe.events.join(', ')}.
+                            {t(
+                                'shop::Add this URL in your Stripe dashboard with these events: {events}.',
+                                { events: formatList(stripe.events) },
+                            )}
                         </p>
                     </div>
                     {(stripe.hasSecretKey || stripe.hasWebhookSecret) && (
                         <ToggleField
                             className="md:col-span-2"
-                            label="Remove the saved Stripe keys"
-                            hint="Card payments stop until new keys are added."
+                            label={t('shop::Remove the saved Stripe keys')}
+                            hint={t(
+                                'shop::Card payments stop until new keys are added.',
+                            )}
                             checked={data.remove_stripe_keys}
                             onChange={(checked) =>
                                 setData('remove_stripe_keys', checked)
@@ -373,7 +410,7 @@ export default function ShopSettingsPage({
                         disabled={processing}
                         className="min-h-10 md:min-h-9"
                     >
-                        Save settings
+                        {t('Save settings')}
                     </Button>
                 </div>
             </form>
@@ -382,5 +419,5 @@ export default function ShopSettingsPage({
 }
 
 ShopSettingsPage.layout = (props: Props) => ({
-    breadcrumbs: [{ title: 'Shop settings', href: props.updateUrl }],
+    breadcrumbs: [{ title: t('shop::Shop settings'), href: props.updateUrl }],
 });

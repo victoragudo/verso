@@ -23,6 +23,10 @@ enum RiskLevel: string
 
     public function label(): string
     {
-        return ucfirst($this->value).' risk';
+        return match ($this) {
+            self::Low => __('Low risk'),
+            self::Medium => __('Medium risk'),
+            self::High => __('High risk'),
+        };
     }
 }

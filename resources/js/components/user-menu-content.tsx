@@ -9,7 +9,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { UserInfo } from '@/components/user-info';
 import { saveSimpleMode } from '@/components/verso/easy/simple-mode-switch';
+import { LanguageMenu } from '@/components/verso/i18n/language-menu';
 import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
+import { t } from '@/lib/i18n';
 import { logout } from '@/routes';
 import { edit } from '@/routes/profile';
 import type { User } from '@/types';
@@ -30,7 +32,7 @@ export function UserMenuContent({ user }: Props) {
     return (
         <>
             <DropdownMenuLabel className="p-0 font-normal">
-                <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+                <div className="flex items-center gap-2 px-1 py-1.5 text-start text-sm">
                     <UserInfo user={user} showEmail={true} />
                 </div>
             </DropdownMenuLabel>
@@ -43,8 +45,8 @@ export function UserMenuContent({ user }: Props) {
                         prefetch
                         onClick={cleanup}
                     >
-                        <Settings className="mr-2" />
-                        Settings
+                        <Settings className="me-2" />
+                        {t('Settings')}
                     </Link>
                 </DropdownMenuItem>
                 {simpleMode != null && (
@@ -55,9 +57,10 @@ export function UserMenuContent({ user }: Props) {
                         }
                         className="min-h-10 md:min-h-8"
                     >
-                        Simple mode
+                        {t('Simple mode')}
                     </DropdownMenuCheckboxItem>
                 )}
+                <LanguageMenu />
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
@@ -68,8 +71,8 @@ export function UserMenuContent({ user }: Props) {
                     onClick={handleLogout}
                     data-test="logout-button"
                 >
-                    <LogOut className="mr-2" />
-                    Log out
+                    <LogOut className="me-2" />
+                    {t('Log out')}
                 </Link>
             </DropdownMenuItem>
         </>

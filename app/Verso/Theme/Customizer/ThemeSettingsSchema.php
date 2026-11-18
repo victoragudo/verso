@@ -31,12 +31,12 @@ final readonly class ThemeSettingsSchema
         $errors = [];
 
         if (count($settings) > self::MAX_FIELDS) {
-            return new self([], ['A theme can declare at most '.self::MAX_FIELDS.' settings.']);
+            return new self([], [__('A theme can declare at most :count settings.', ['count' => self::MAX_FIELDS])]);
         }
 
         foreach ($settings as $key => $definition) {
             if (! is_array($definition)) {
-                $errors[] = "The setting \"{$key}\" must be an object.";
+                $errors[] = __('The setting ":key" must be an object.', ['key' => $key]);
 
                 continue;
             }

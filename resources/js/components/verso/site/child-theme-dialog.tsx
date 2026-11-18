@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { t } from '@/lib/i18n';
 import { childTheme } from '@/routes/admin/site-editor';
 
 // Folder name made from a theme name, like the server does: "Harbor Light" becomes "harbor-light".
@@ -33,7 +34,7 @@ type ChildThemeForm = { name: string; slug: string; activate: boolean };
 export function ChildThemeDialog({ themeName }: { themeName: string }) {
     const [open, setOpen] = useState(false);
     const [data, setForm] = useState<ChildThemeForm>({
-        name: `${themeName} custom`,
+        name: t('{theme} custom', { theme: themeName }),
         slug: '',
         activate: false,
     });
@@ -65,24 +66,29 @@ export function ChildThemeDialog({ themeName }: { themeName: string }) {
                 onClick={() => setOpen(true)}
             >
                 <GitBranchPlus aria-hidden="true" />
-                Create child theme
+                {t('Create child theme')}
             </Button>
-            <Dialog open={open} onOpenChange={(next) => !processing && setOpen(next)}>
+            <Dialog
+                open={open}
+                onOpenChange={(next) => !processing && setOpen(next)}
+            >
                 <DialogContent>
                     <form onSubmit={submit} className="grid gap-4">
                         <DialogHeader>
                             <DialogTitle>
-                                Create a child theme from these changes
+                                {t('Create a child theme from these changes')}
                             </DialogTitle>
                             <DialogDescription>
-                                A new theme based on {themeName}, with your
-                                published header, footer and other parts, and
-                                your colors and fonts built in. Drafts are not
-                                included.
+                                {t(
+                                    'A new theme based on {theme}, with your published header, footer and other parts, and your colors and fonts built in. Drafts are not included.',
+                                    { theme: themeName },
+                                )}
                             </DialogDescription>
                         </DialogHeader>
                         <div className="grid gap-2">
-                            <Label htmlFor="child-theme-name">Theme name</Label>
+                            <Label htmlFor="child-theme-name">
+                                {t('Theme name')}
+                            </Label>
                             <Input
                                 id="child-theme-name"
                                 value={data.name}
@@ -95,7 +101,9 @@ export function ChildThemeDialog({ themeName }: { themeName: string }) {
                             <InputError message={errors.name} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="child-theme-slug">Folder name</Label>
+                            <Label htmlFor="child-theme-slug">
+                                {t('Folder name')}
+                            </Label>
                             <Input
                                 id="child-theme-slug"
                                 value={data.slug}
@@ -110,8 +118,11 @@ export function ChildThemeDialog({ themeName }: { themeName: string }) {
                                 id="child-theme-slug-help"
                                 className="text-xs text-muted-foreground"
                             >
-                                The theme is saved in themes/
-                                {slugFromName(data.slug || data.name) || '…'}.
+                                {t('The theme is saved in themes/{folder}.', {
+                                    folder:
+                                        slugFromName(data.slug || data.name) ||
+                                        '…',
+                                })}
                             </p>
                             <InputError message={errors.slug} />
                         </div>
@@ -127,7 +138,7 @@ export function ChildThemeDialog({ themeName }: { themeName: string }) {
                                 htmlFor="child-theme-activate"
                                 className="font-normal"
                             >
-                                Use the new theme now
+                                {t('Use the new theme now')}
                             </Label>
                         </div>
                         <DialogFooter>
@@ -136,7 +147,9 @@ export function ChildThemeDialog({ themeName }: { themeName: string }) {
                                 disabled={processing || data.name.trim() === ''}
                                 className="min-h-10 md:min-h-9"
                             >
-                                {processing ? 'Creating…' : 'Create theme'}
+                                {processing
+                                    ? t('Creating…')
+                                    : t('Create theme')}
                             </Button>
                         </DialogFooter>
                     </form>

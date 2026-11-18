@@ -14,6 +14,7 @@ import {
     StatusBadge,
 } from '@/components/verso/ui';
 import type { FilterTab } from '@/components/verso/ui';
+import { msg, t } from '@/lib/i18n';
 import { localeOptions, timezoneOptions } from '@/lib/select-options';
 import { edit, update } from '@/routes/admin/site/settings';
 import type { SiteSettings, SiteSettingsOptions } from '@/types';
@@ -46,7 +47,7 @@ export default function SiteSettingsPage({ settings, options, seoUrl }: Props) {
     );
     const pages = useMemo(
         () => [
-            { value: LATEST_POSTS, label: 'Latest posts' },
+            { value: LATEST_POSTS, label: t('Latest posts') },
             ...options.pages.map((page) => ({
                 value: String(page.id),
                 label: page.title,
@@ -74,11 +75,11 @@ export default function SiteSettingsPage({ settings, options, seoUrl }: Props) {
 
     return (
         <>
-            <Head title="Settings" />
+            <Head title={t('Settings')} />
             <PageHeader
                 icon="settings"
-                title="Settings"
-                description="How your site is named, read and found."
+                title={t('Settings')}
+                description={t('How your site is named, read and found.')}
             />
 
             {tabs.list.length > 1 && (
@@ -86,7 +87,7 @@ export default function SiteSettingsPage({ settings, options, seoUrl }: Props) {
                     <FilterTabs
                         tabs={tabs.list}
                         active={tabs.active?.key ?? GENERAL_TAB}
-                        label="Settings sections"
+                        label={t('Settings sections')}
                     />
                 </div>
             )}
@@ -100,11 +101,15 @@ export default function SiteSettingsPage({ settings, options, seoUrl }: Props) {
                 <form onSubmit={submit} className="section-grid">
                     <SectionCard
                         icon="site"
-                        title="General"
-                        description="The name and address of your site."
+                        title={t('General')}
+                        description={t('The name and address of your site.')}
                         contentClassName="grid gap-4 md:grid-cols-2"
                     >
-                        <Field label="Site name" id="name" error={errors.name}>
+                        <Field
+                            label={t('Site name')}
+                            id="name"
+                            error={errors.name}
+                        >
                             <Input
                                 id="name"
                                 value={data.name}
@@ -115,7 +120,7 @@ export default function SiteSettingsPage({ settings, options, seoUrl }: Props) {
                             />
                         </Field>
                         <Field
-                            label="Tagline"
+                            label={t('Tagline')}
                             id="tagline"
                             error={errors.tagline}
                         >
@@ -128,7 +133,7 @@ export default function SiteSettingsPage({ settings, options, seoUrl }: Props) {
                             />
                         </Field>
                         <Field
-                            label="Site address (URL)"
+                            label={t('Site address (URL)')}
                             id="url"
                             error={errors.url}
                             className="md:col-span-2"
@@ -144,9 +149,12 @@ export default function SiteSettingsPage({ settings, options, seoUrl }: Props) {
                             />
                         </Field>
                         <Field
-                            label="Language"
+                            label={t('Language')}
                             id="locale"
                             error={errors.locale}
+                            hint={t(
+                                'The language of your public site. Your admin language is set separately in your profile.',
+                            )}
                         >
                             <SearchableSelect
                                 id="locale"
@@ -155,14 +163,14 @@ export default function SiteSettingsPage({ settings, options, seoUrl }: Props) {
                                     setData('locale', value)
                                 }
                                 options={locales}
-                                searchPlaceholder="Search languages"
-                                emptyText="No language matches."
+                                searchPlaceholder={t('Search languages')}
+                                emptyText={t('No language matches.')}
                                 aria-invalid={Boolean(errors.locale)}
                                 className="w-full"
                             />
                         </Field>
                         <Field
-                            label="Timezone"
+                            label={t('Timezone')}
                             id="timezone"
                             error={errors.timezone}
                         >
@@ -173,8 +181,8 @@ export default function SiteSettingsPage({ settings, options, seoUrl }: Props) {
                                     setData('timezone', value)
                                 }
                                 options={timezones}
-                                searchPlaceholder="Search time zones"
-                                emptyText="No time zone matches."
+                                searchPlaceholder={t('Search time zones')}
+                                emptyText={t('No time zone matches.')}
                                 aria-invalid={Boolean(errors.timezone)}
                                 className="w-full"
                             />
@@ -183,12 +191,14 @@ export default function SiteSettingsPage({ settings, options, seoUrl }: Props) {
 
                     <SectionCard
                         icon="entries"
-                        title="Reading"
-                        description="What visitors see first and how lists are split."
+                        title={t('Reading')}
+                        description={t(
+                            'What visitors see first and how lists are split.',
+                        )}
                         contentClassName="grid gap-4 md:grid-cols-2"
                     >
                         <Field
-                            label="Home page shows"
+                            label={t('Home page shows')}
                             id="front_page"
                             error={errors.front_page}
                             className="md:col-span-2"
@@ -200,14 +210,14 @@ export default function SiteSettingsPage({ settings, options, seoUrl }: Props) {
                                     setData('front_page', value)
                                 }
                                 options={pages}
-                                searchPlaceholder="Search pages"
-                                emptyText="No page matches."
+                                searchPlaceholder={t('Search pages')}
+                                emptyText={t('No page matches.')}
                                 aria-invalid={Boolean(errors.front_page)}
                                 className="w-full"
                             />
                         </Field>
                         <Field
-                            label="Posts per page"
+                            label={t('Posts per page')}
                             id="posts_per_page"
                             error={errors.posts_per_page}
                         >
@@ -225,7 +235,7 @@ export default function SiteSettingsPage({ settings, options, seoUrl }: Props) {
                             />
                         </Field>
                         <Field
-                            label="Revisions to keep per entry"
+                            label={t('Revisions to keep per entry')}
                             id="revisions_limit"
                             error={errors.revisions_limit}
                         >
@@ -246,39 +256,43 @@ export default function SiteSettingsPage({ settings, options, seoUrl }: Props) {
 
                     <SectionCard
                         icon="comments"
-                        title="Discussion"
-                        description="Let visitors leave comments on posts."
+                        title={t('Discussion')}
+                        description={t('Let visitors leave comments on posts.')}
                     >
                         <ToggleRow
                             checked={data.comments_enabled}
                             onChange={(checked) =>
                                 setData('comments_enabled', checked)
                             }
-                            label="Allow comments"
-                            hint="When off, no comment list or form is shown on the site."
+                            label={t('Allow comments')}
+                            hint={t(
+                                'When off, no comment list or form is shown on the site.',
+                            )}
                         />
                     </SectionCard>
 
                     <SectionCard
                         icon="seo"
-                        title="Search engines"
-                        description="URL structure, sitemap, robots.txt and search engine settings."
+                        title={t('Search engines')}
+                        description={t(
+                            'URL structure, sitemap, robots.txt and search engine settings.',
+                        )}
                     >
                         <p className="text-sm text-muted-foreground">
-                            These settings live on their own page.{' '}
+                            {t('These settings live on their own page.')}{' '}
                             <Link
                                 href={seoUrl}
                                 className="font-medium text-brand hover:underline"
                             >
-                                Open Permalinks and SEO
+                                {t('Open Permalinks and SEO')}
                             </Link>
                         </p>
                     </SectionCard>
 
                     <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-3 rounded-lg border bg-card px-4 py-3 shadow-xs">
                         {form.isDirty && (
-                            <StatusBadge tone="warning" className="mr-auto">
-                                Unsaved changes
+                            <StatusBadge tone="warning" className="me-auto">
+                                {t('Unsaved changes')}
                             </StatusBadge>
                         )}
                         <Button
@@ -286,7 +300,7 @@ export default function SiteSettingsPage({ settings, options, seoUrl }: Props) {
                             disabled={processing}
                             className="min-h-10 md:min-h-9"
                         >
-                            Save settings
+                            {t('Save settings')}
                         </Button>
                     </div>
                 </form>
@@ -303,7 +317,7 @@ function useSettingsTabs(): { list: FilterTab[]; active: SlotItem | null } {
 
     return {
         list: [
-            { key: GENERAL_TAB, label: 'General', href: path },
+            { key: GENERAL_TAB, label: t('General'), href: path },
             ...items.map((item) => ({
                 key: item.key,
                 label: item.label ?? item.key,
@@ -315,5 +329,5 @@ function useSettingsTabs(): { list: FilterTab[]; active: SlotItem | null } {
 }
 
 SiteSettingsPage.layout = {
-    breadcrumbs: [{ title: 'Settings', href: edit() }],
+    breadcrumbs: [{ title: msg('Settings'), href: edit() }],
 };

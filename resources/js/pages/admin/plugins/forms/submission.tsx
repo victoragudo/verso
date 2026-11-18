@@ -12,6 +12,7 @@ import {
     SiteDate,
     StatusBadge,
 } from '@/components/verso/ui';
+import { formatBytes, msg, t } from '@/lib/i18n';
 
 type Answer = {
     name: string;
@@ -32,30 +33,22 @@ type Props = {
 };
 
 const MOVES: { status: SubmissionStatus; label: string }[] = [
-    { status: 'new', label: 'Mark as new' },
-    { status: 'archived', label: 'Archive' },
-    { status: 'spam', label: 'Spam' },
+    { status: 'new', label: msg('forms::Mark as new') },
+    { status: 'archived', label: msg('forms::Archive') },
+    { status: 'spam', label: msg('forms::Mark as spam') },
 ];
 
 const SPAM_REASONS: Record<string, string> = {
-    honeypot: 'A hidden field only bots fill in was filled in.',
-    too_fast: 'The form was sent faster than a person can type.',
-    missing_timer: 'The form was sent without its time check.',
-    links: 'The message has many links.',
-    blocked_word: 'The message has a blocked word.',
+    honeypot: msg('forms::A hidden field only bots fill in was filled in.'),
+    too_fast: msg('forms::The form was sent faster than a person can type.'),
+    missing_timer: msg('forms::The form was sent without its time check.'),
+    links: msg('forms::The message has many links.'),
+    blocked_word: msg('forms::The message has a blocked word.'),
 };
-
-const KILOBYTE = 1024;
-
-function fileSize(bytes: number): string {
-    return bytes >= KILOBYTE * KILOBYTE
-        ? `${(bytes / KILOBYTE / KILOBYTE).toFixed(1)} MB`
-        : `${Math.max(1, Math.round(bytes / KILOBYTE))} KB`;
-}
 
 // One message: every answer, its status and the actions on it.
 export default function SubmissionShow({ submission, urls }: Props) {
-    const sender = submission.name || submission.email || 'Someone';
+    const sender = submission.name || submission.email || t('forms::Someone');
     const visible = submission.fields.filter(
         (field) => field.type !== 'hidden',
     );
@@ -65,35 +58,41 @@ export default function SubmissionShow({ submission, urls }: Props) {
         router.put(urls.status, { status }, { preserveScroll: true });
 
     const remove = () => {
-        if (window.confirm(`Delete this message from ${sender}?`)) {
+        if (
+            window.confirm(
+                t('forms::Delete this message from {sender}?', { sender }),
+            )
+        ) {
             router.delete(urls.destroy);
         }
     };
 
     return (
         <>
-            <Head title={`Message from ${sender}`} />
+            <Head title={t('forms::Message from {sender}', { sender })} />
             <PageHeader
                 icon="forms"
-                title={`Message from ${sender}`}
+                title={t('forms::Message from {sender}', { sender })}
                 description={submission.form.title}
                 actions={
                     <>
                         {submission.email && (
                             <Button asChild>
                                 <a href={`mailto:${submission.email}`}>
-                                    Reply by email
+                                    {t('forms::Reply by email')}
                                 </a>
                             </Button>
                         )}
                         <Button asChild variant="outline">
-                            <Link href={urls.index}>Back to inbox</Link>
+                            <Link href={urls.index}>
+                                {t('forms::Back to inbox')}
+                            </Link>
                         </Button>
                     </>
                 }
             />
             <div className="grid gap-6 @3xl/page:grid-cols-[minmax(0,1fr)_clamp(20rem,24cqi,30rem)]">
-                <SectionCard title="Answers">
+                <SectionCard title={t('forms::Answers')}>
                     <dl className="grid gap-4">
                         {visible.map((field) => (
                             <div key={field.name} className="grid gap-1">
@@ -107,13 +106,17 @@ export default function SubmissionShow({ submission, urls }: Props) {
                                             className="inline-flex items-center gap-1.5 text-info-text underline-offset-4 hover:underline"
                                         >
                                             <Download className="size-4" />
-                                            {field.file.name} (
-                                            {fileSize(field.file.size)})
+                                            {t('forms::{name} ({size})', {
+                                                name: field.file.name,
+                                                size: formatBytes(
+                                                    field.file.size,
+                                                ),
+                                            })}
                                         </a>
                                     ) : (
                                         field.value || (
                                             <span className="text-muted-foreground">
-                                                No answer
+                                                {t('forms::No answer')}
                                             </span>
                                         )
                                     )}
@@ -124,7 +127,7 @@ export default function SubmissionShow({ submission, urls }: Props) {
                 </SectionCard>
 
                 <div className="grid content-start gap-4">
-                    <SectionCard title="Status">
+                    <SectionCard title={t('Status')}>
                         <div className="grid gap-3">
                             <div>
                                 <StatusBadge
@@ -136,8 +139,13 @@ export default function SubmissionShow({ submission, urls }: Props) {
                             {submission.status === 'spam' &&
                                 submission.spam_reason && (
                                     <p className="text-sm text-muted-foreground">
-                                        {SPAM_REASONS[submission.spam_reason] ??
-                                            submission.spam_reason}
+                                        {SPAM_REASONS[submission.spam_reason]
+                                            ? t(
+                                                  SPAM_REASONS[
+                                                      submission.spam_reason
+                                                  ],
+                                              )
+                                            : submission.spam_reason}
                                     </p>
                                 )}
                             <div className="flex flex-wrap gap-2">
@@ -150,7 +158,7 @@ export default function SubmissionShow({ submission, urls }: Props) {
                                         variant="outline"
                                         onClick={() => move(item.status)}
                                     >
-                                        {item.label}
+                                        {t(item.label)}
                                     </Button>
                                 ))}
                                 <Button
@@ -159,15 +167,17 @@ export default function SubmissionShow({ submission, urls }: Props) {
                                     className="text-danger-text"
                                     onClick={remove}
                                 >
-                                    Delete
+                                    {t('Delete')}
                                 </Button>
                             </div>
                         </div>
                     </SectionCard>
-                    <SectionCard title="Details">
+                    <SectionCard title={t('forms::Details')}>
                         <dl className="grid gap-3 text-sm">
                             <div className="grid gap-0.5">
-                                <dt className="text-muted-foreground">Sent</dt>
+                                <dt className="text-muted-foreground">
+                                    {t('forms::Sent')}
+                                </dt>
                                 <dd>
                                     <SiteDate iso={submission.created_at} />
                                 </dd>
@@ -175,7 +185,7 @@ export default function SubmissionShow({ submission, urls }: Props) {
                             {submission.page_url && (
                                 <div className="grid gap-0.5">
                                     <dt className="text-muted-foreground">
-                                        Page
+                                        {t('forms::Page')}
                                     </dt>
                                     <dd className="break-all">
                                         <a
@@ -198,7 +208,7 @@ export default function SubmissionShow({ submission, urls }: Props) {
                             {submission.user_agent && (
                                 <div className="grid gap-0.5">
                                     <dt className="text-muted-foreground">
-                                        Browser
+                                        {t('forms::Browser')}
                                     </dt>
                                     <dd className="text-xs break-words text-muted-foreground">
                                         {submission.user_agent}
@@ -215,7 +225,7 @@ export default function SubmissionShow({ submission, urls }: Props) {
 
 SubmissionShow.layout = {
     breadcrumbs: [
-        { title: 'Forms', href: '/admin/forms' },
-        { title: 'Inbox', href: '/admin/forms/submissions' },
+        { title: msg('forms::Forms'), href: '/admin/forms' },
+        { title: msg('forms::Inbox'), href: '/admin/forms/submissions' },
     ],
 };

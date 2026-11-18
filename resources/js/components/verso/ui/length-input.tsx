@@ -14,12 +14,14 @@ import {
     TIME_UNITS,
 } from '@/lib/css-value';
 import type { CssValueRule } from '@/lib/css-value';
+import { msg, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 // Picker values that are not units.
 const NO_UNIT = ':none';
 const CUSTOM = ':custom';
 const KEYWORD_PREFIX = 'kw:';
+const CUSTOM_FUNCTIONS = ['calc()', 'clamp()', 'var()'];
 
 // A design token like "var:spacing.md" (only where the caller allows tokens).
 const TOKEN = /^var:[a-z][a-z0-9]*\.[a-z0-9][a-z0-9-]{0,40}$/;
@@ -29,69 +31,73 @@ const TYPED_NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)$/;
 
 // Plain names of the units, shown in the list and used by the search.
 const UNIT_NAMES: Record<string, string> = {
-    px: 'pixels',
-    cm: 'centimeters',
-    mm: 'millimeters',
-    Q: 'quarter millimeters',
-    in: 'inches',
-    pc: 'picas',
-    pt: 'points',
-    em: 'text size of the block',
-    rem: 'text size of the page',
-    ex: 'height of x',
-    rex: 'height of x on the page',
-    cap: 'height of capitals',
-    rcap: 'height of capitals on the page',
-    ch: 'width of 0',
-    rch: 'width of 0 on the page',
-    ic: 'width of a CJK sign',
-    ric: 'width of a CJK sign on the page',
-    lh: 'line height',
-    rlh: 'line height of the page',
-    vw: 'screen width',
-    vh: 'screen height',
-    vi: 'screen inline size',
-    vb: 'screen block size',
-    vmin: 'smaller screen side',
-    vmax: 'bigger screen side',
-    cqw: 'container width',
-    cqh: 'container height',
-    cqi: 'container inline size',
-    cqb: 'container block size',
-    cqmin: 'smaller container side',
-    cqmax: 'bigger container side',
-    '%': 'percent',
-    deg: 'degrees',
-    rad: 'radians',
-    grad: 'gradians',
-    turn: 'turns',
-    s: 'seconds',
-    ms: 'milliseconds',
+    px: msg('pixels'),
+    cm: msg('centimeters'),
+    mm: msg('millimeters'),
+    Q: msg('quarter millimeters'),
+    in: msg('inches'),
+    pc: msg('picas'),
+    pt: msg('points'),
+    em: msg('text size of the block'),
+    rem: msg('text size of the page'),
+    ex: msg('height of x'),
+    rex: msg('height of x on the page'),
+    cap: msg('height of capitals'),
+    rcap: msg('height of capitals on the page'),
+    ch: msg('width of 0'),
+    rch: msg('width of 0 on the page'),
+    ic: msg('width of a CJK sign'),
+    ric: msg('width of a CJK sign on the page'),
+    lh: msg('line height'),
+    rlh: msg('line height of the page'),
+    vw: msg('screen width'),
+    vh: msg('screen height'),
+    vi: msg('screen inline size'),
+    vb: msg('screen block size'),
+    vmin: msg('smaller screen side'),
+    vmax: msg('bigger screen side'),
+    cqw: msg('container width'),
+    cqh: msg('container height'),
+    cqi: msg('container inline size'),
+    cqb: msg('container block size'),
+    cqmin: msg('smaller container side'),
+    cqmax: msg('bigger container side'),
+    '%': msg('percent'),
+    deg: msg('degrees'),
+    rad: msg('radians'),
+    grad: msg('gradians'),
+    turn: msg('turns'),
+    s: msg('seconds'),
+    ms: msg('milliseconds'),
 };
 
 const VIEWPORT_PREFIX: Record<string, string> = {
-    sv: 'small',
-    lv: 'large',
-    dv: 'dynamic',
+    sv: msg('small'),
+    lv: msg('large'),
+    dv: msg('dynamic'),
 };
 
 const GROUP_LABELS: Record<string, string> = {
-    absolute: 'Absolute',
-    font: 'Text relative',
-    viewport: 'Screen',
-    container: 'Container',
-    percent: 'Percent',
+    absolute: msg('Absolute'),
+    font: msg('Text relative'),
+    viewport: msg('Screen'),
+    container: msg('Container'),
+    percent: msg('Percent'),
 };
 
 // Plain name of a unit, like "screen height, dynamic" for dvh.
 export function unitName(unit: string): string {
     const prefix = VIEWPORT_PREFIX[unit.slice(0, 2)];
+    const viewportName = UNIT_NAMES[`v${unit.slice(2)}`];
 
-    if (prefix && UNIT_NAMES[`v${unit.slice(2)}`]) {
-        return `${UNIT_NAMES[`v${unit.slice(2)}`]}, ${prefix}`;
+    if (prefix && viewportName) {
+        return t('{unit}, {variant}', {
+            unit: t(viewportName),
+            variant: t(prefix),
+        });
     }
 
-    return UNIT_NAMES[unit] ?? unit;
+    return UNIT_NAMES[unit] ? t(UNIT_NAMES[unit]) : unit;
 }
 
 // The choices of the unit picker: common units first, then every other unit, keywords, no unit and custom.
@@ -106,18 +112,18 @@ export function unitOptions(rule: CssValueRule): SearchableOption[] {
     const common = COMMON_UNITS.filter((unit) => rule.units.includes(unit));
     const groups: [string, string[]][] =
         rule.type === 'angle'
-            ? [['Angle', ANGLE_UNITS]]
+            ? [[t('Angle'), ANGLE_UNITS]]
             : rule.type === 'time'
-              ? [['Time', TIME_UNITS]]
+              ? [[t('Time'), TIME_UNITS]]
               : rule.type === 'number'
                 ? []
                 : Object.entries(LENGTH_UNIT_GROUPS).map(([name, units]) => [
-                      GROUP_LABELS[name] ?? name,
+                      GROUP_LABELS[name] ? t(GROUP_LABELS[name]) : name,
                       units,
                   ]);
 
     return [
-        ...common.map((unit) => option(unit, 'Common')),
+        ...common.map((unit) => option(unit, t('Common'))),
         ...groups.flatMap(([group, units]) =>
             units
                 .filter(
@@ -129,16 +135,16 @@ export function unitOptions(rule: CssValueRule): SearchableOption[] {
         ...rule.keywords.map((keyword) => ({
             value: KEYWORD_PREFIX + keyword,
             label: keyword,
-            description: 'keyword',
-            group: 'Keywords',
+            description: t('keyword'),
+            group: t('Keywords'),
         })),
         ...(rule.unitless
             ? [
                   {
                       value: NO_UNIT,
-                      label: 'No unit',
-                      description: 'plain number',
-                      group: 'Other',
+                      label: t('No unit'),
+                      description: t('plain number'),
+                      group: t('Other'),
                       keywords: ['number', 'unitless'],
                   },
               ]
@@ -147,9 +153,9 @@ export function unitOptions(rule: CssValueRule): SearchableOption[] {
             ? [
                   {
                       value: CUSTOM,
-                      label: 'Custom',
-                      description: 'calc(), clamp(), var()',
-                      group: 'Other',
+                      label: t('Custom'),
+                      description: CUSTOM_FUNCTIONS.join(', '),
+                      group: t('Other'),
                       keywords: ['calc', 'clamp', 'min', 'max', 'var'],
                   },
               ]
@@ -232,25 +238,15 @@ export function composeLength(
 }
 
 function hint(rule: CssValueRule): string {
-    const parts = [
-        rule.type === 'angle'
-            ? 'an angle like 45deg'
-            : rule.type === 'time'
-              ? 'a time like 200ms'
-              : rule.type === 'number'
-                ? 'a number like 1.5'
-                : 'a size like 16px, 1.5rem or 50%',
-    ];
-
-    if (rule.keywords.length > 0) {
-        parts.push(rule.keywords.join(', '));
-    }
-
-    if (rule.custom) {
-        parts.push('calc(), clamp(), min(), max() or var(--name)');
-    }
-
-    return `Use ${parts.join(', or ')}.`;
+    return t(
+        'Use {type, select, angle {an angle like 45deg} time {a time like 200ms} number {a number like 1.5} other {a size like 16px, 1.5rem or 50%}}{hasKeywords, select, yes {, or {keywords}} other {}}{custom, select, yes {, or calc(), clamp(), min(), max() or var(--name)} other {}}.',
+        {
+            type: rule.type,
+            hasKeywords: rule.keywords.length > 0 ? 'yes' : 'no',
+            keywords: rule.keywords.join(', '),
+            custom: rule.custom ? 'yes' : 'no',
+        },
+    );
 }
 
 export type LengthInputProps = {
@@ -459,9 +455,9 @@ export function LengthInput({
                     onValueChange={pickUnit}
                     options={options}
                     disabled={disabled}
-                    aria-label={`${label} unit`}
-                    searchPlaceholder="Search units"
-                    emptyText="No unit found."
+                    aria-label={t('{field} unit', { field: label })}
+                    searchPlaceholder={t('Search units')}
+                    emptyText={t('No unit found.')}
                     showSelectedDescription={false}
                     className="w-auto shrink-0"
                     triggerClassName={cn(

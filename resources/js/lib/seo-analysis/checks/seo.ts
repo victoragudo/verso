@@ -1,20 +1,45 @@
+import { msg, t } from '@/lib/i18n';
 import { wordsOf } from '../text';
 import type { AnalysisCheck, AnalysisContext, CheckOutcome } from '../types';
-import { good, ok, percent, plural, problem } from './helpers';
+import { good, ok, percent, problem } from './helpers';
 
-// A length this many characters outside the range is only a small problem.
 const LENGTH_TOLERANCE = 10;
 const MIN_WORDS_FOR_DENSITY = 100;
 
-// Checks the length of a text against a range in characters.
+type LengthMessages = {
+    tooShort: string;
+    tooLong: string;
+    good: string;
+};
+
+const TITLE_LENGTH_MESSAGES: LengthMessages = {
+    tooShort: msg(
+        'The SEO title is {count, plural, one {# character} other {# characters}}. Make it at least {min}.',
+    ),
+    tooLong: msg(
+        'The SEO title is {count, plural, one {# character} other {# characters}}. Google may cut it after {max}.',
+    ),
+    good: msg('The SEO title has a good length. Well done.'),
+};
+
+const DESCRIPTION_LENGTH_MESSAGES: LengthMessages = {
+    tooShort: msg(
+        'The meta description is {count, plural, one {# character} other {# characters}}. Make it at least {min}.',
+    ),
+    tooLong: msg(
+        'The meta description is {count, plural, one {# character} other {# characters}}. Google may cut it after {max}.',
+    ),
+    good: msg('The meta description has a good length. Well done.'),
+};
+
 function lengthOutcome(
     length: number,
     min: number,
     max: number,
-    name: string,
+    messages: LengthMessages,
 ): CheckOutcome {
     if (length < min) {
-        const message = `The ${name} is ${plural(length, 'character')}. Make it at least ${min}.`;
+        const message = t(messages.tooShort, { count: length, min });
 
         return length >= min - LENGTH_TOLERANCE
             ? ok(message)
@@ -22,14 +47,14 @@ function lengthOutcome(
     }
 
     if (length > max) {
-        const message = `The ${name} is ${plural(length, 'character')}. Google may cut it after ${max}.`;
+        const message = t(messages.tooLong, { count: length, max });
 
         return length <= max + LENGTH_TOLERANCE
             ? ok(message)
             : problem(message);
     }
 
-    return good(`The ${name} has a good length. Well done.`);
+    return good(t(messages.good));
 }
 
 function subheadings(context: AnalysisContext): string[] {
@@ -42,103 +67,123 @@ export const SEO_CHECKS: AnalysisCheck[] = [
     {
         id: 'keyphrase-set',
         group: 'seo',
-        label: 'Focus keyphrase',
+        label: msg('Focus keyphrase'),
         run: ({ keyphrase }) =>
             keyphrase.isEmpty
-                ? problem('Set a focus keyphrase to get keyphrase tips.')
-                : good('You set a focus keyphrase. Good.'),
+                ? problem(t('Set a focus keyphrase to get keyphrase tips.'))
+                : good(t('You set a focus keyphrase. Good.')),
     },
     {
         id: 'keyphrase-length',
         group: 'seo',
-        label: 'Keyphrase length',
+        label: msg('Keyphrase length'),
         needsKeyphrase: true,
         run: ({ keyphrase, config }) =>
             keyphrase.words.length > config.keyphraseMaxWords
                 ? ok(
-                      `The keyphrase has ${plural(keyphrase.words.length, 'main word')}. Try ${config.keyphraseMaxWords} or fewer.`,
+                      t(
+                          'The keyphrase has {count, plural, one {# main word} other {# main words}}. Try {max} or fewer.',
+                          {
+                              count: keyphrase.words.length,
+                              max: config.keyphraseMaxWords,
+                          },
+                      ),
                   )
-                : good('The keyphrase has a good length.'),
+                : good(t('The keyphrase has a good length.')),
     },
     {
         id: 'keyphrase-title',
         group: 'seo',
-        label: 'Keyphrase in SEO title',
+        label: msg('Keyphrase in SEO title'),
         needsKeyphrase: true,
         run: ({ keyphrase, input }) =>
             keyphrase.matches(input.seoTitle)
-                ? good('The focus keyphrase is in the SEO title. Well done.')
-                : problem('Add the focus keyphrase to the SEO title.'),
+                ? good(t('The focus keyphrase is in the SEO title. Well done.'))
+                : problem(t('Add the focus keyphrase to the SEO title.')),
     },
     {
         id: 'keyphrase-intro',
         group: 'seo',
-        label: 'Keyphrase in introduction',
+        label: msg('Keyphrase in introduction'),
         needsKeyphrase: true,
         run: ({ keyphrase, content }) => {
             if (content.firstParagraph === '') {
                 return problem(
-                    'Write a first paragraph that uses the focus keyphrase.',
+                    t('Write a first paragraph that uses the focus keyphrase.'),
                 );
             }
 
             return keyphrase.matches(content.firstParagraph)
-                ? good('The focus keyphrase is in the first paragraph. Good.')
-                : problem('Use the focus keyphrase in the first paragraph.');
+                ? good(
+                      t('The focus keyphrase is in the first paragraph. Good.'),
+                  )
+                : problem(t('Use the focus keyphrase in the first paragraph.'));
         },
     },
     {
         id: 'keyphrase-slug',
         group: 'seo',
-        label: 'Keyphrase in slug',
+        label: msg('Keyphrase in slug'),
         needsKeyphrase: true,
         run: ({ keyphrase, input }) =>
             keyphrase.matches(input.slug.replace(/[-_/]+/g, ' '))
-                ? good('The focus keyphrase is in the slug. Great.')
-                : ok('Add the focus keyphrase to the slug (the URL).'),
+                ? good(t('The focus keyphrase is in the slug. Great.'))
+                : ok(t('Add the focus keyphrase to the slug (the URL).')),
     },
     {
         id: 'keyphrase-description',
         group: 'seo',
-        label: 'Keyphrase in meta description',
+        label: msg('Keyphrase in meta description'),
         needsKeyphrase: true,
         run: ({ keyphrase, input }) => {
             if (input.description.trim() === '') {
                 return problem(
-                    'Write a meta description that uses the focus keyphrase.',
+                    t(
+                        'Write a meta description that uses the focus keyphrase.',
+                    ),
                 );
             }
 
             return keyphrase.matches(input.description)
-                ? good('The focus keyphrase is in the meta description. Good.')
-                : problem('Add the focus keyphrase to the meta description.');
+                ? good(
+                      t(
+                          'The focus keyphrase is in the meta description. Good.',
+                      ),
+                  )
+                : problem(
+                      t('Add the focus keyphrase to the meta description.'),
+                  );
         },
     },
     {
         id: 'keyphrase-headings',
         group: 'seo',
-        label: 'Keyphrase in subheadings',
+        label: msg('Keyphrase in subheadings'),
         needsKeyphrase: true,
         run: (context) => {
             const texts = subheadings(context);
 
             if (texts.length === 0) {
                 return ok(
-                    'Add H2 or H3 subheadings and use the focus keyphrase in one of them.',
+                    t(
+                        'Add H2 or H3 subheadings and use the focus keyphrase in one of them.',
+                    ),
                 );
             }
 
             return texts.some((text) => context.keyphrase.matches(text))
-                ? good('The focus keyphrase is in a subheading. Nice.')
+                ? good(t('The focus keyphrase is in a subheading. Nice.'))
                 : problem(
-                      'Use the focus keyphrase in at least one H2 or H3 subheading.',
+                      t(
+                          'Use the focus keyphrase in at least one H2 or H3 subheading.',
+                      ),
                   );
         },
     },
     {
         id: 'keyphrase-density',
         group: 'seo',
-        label: 'Keyphrase density',
+        label: msg('Keyphrase density'),
         needsKeyphrase: true,
         run: ({ keyphrase, content, config }) => {
             const total = content.words.length;
@@ -149,50 +194,65 @@ export const SEO_CHECKS: AnalysisCheck[] = [
 
             const count = keyphrase.count(content.text);
             const density = percent(count, total);
-            const found = `The focus keyphrase shows up ${plural(count, 'time')} (${density}%).`;
+            const values = { count, density };
 
             if (density < config.keyphraseDensityMin) {
-                return problem(`${found} Use it a few more times.`);
+                return problem(
+                    t(
+                        'The focus keyphrase shows up {count, plural, one {# time} other {# times}} ({density, number}%). Use it a few more times.',
+                        values,
+                    ),
+                );
             }
 
             if (density > config.keyphraseDensityMax) {
                 return problem(
-                    `${found} That is too often. Use it a bit less.`,
+                    t(
+                        'The focus keyphrase shows up {count, plural, one {# time} other {# times}} ({density, number}%). That is too often. Use it a bit less.',
+                        values,
+                    ),
                 );
             }
 
-            return good(`${found} That is just right.`);
+            return good(
+                t(
+                    'The focus keyphrase shows up {count, plural, one {# time} other {# times}} ({density, number}%). That is just right.',
+                    values,
+                ),
+            );
         },
     },
     {
         id: 'title-length',
         group: 'seo',
-        label: 'SEO title length',
+        label: msg('SEO title length'),
         run: ({ input, config }) => {
             const length = input.seoTitle.trim().length;
 
             if (length === 0) {
-                return problem('Add an SEO title.');
+                return problem(t('Add an SEO title.'));
             }
 
             return lengthOutcome(
                 length,
                 config.titleMin,
                 config.titleMax,
-                'SEO title',
+                TITLE_LENGTH_MESSAGES,
             );
         },
     },
     {
         id: 'description-length',
         group: 'seo',
-        label: 'Meta description length',
+        label: msg('Meta description length'),
         run: ({ input, config }) => {
             const length = input.description.trim().length;
 
             if (length === 0) {
                 return problem(
-                    'Add a meta description. Google shows it under the title.',
+                    t(
+                        'Add a meta description. Google shows it under the title.',
+                    ),
                 );
             }
 
@@ -200,7 +260,7 @@ export const SEO_CHECKS: AnalysisCheck[] = [
                 length,
                 config.descriptionMin,
                 config.descriptionMax,
-                'meta description',
+                DESCRIPTION_LENGTH_MESSAGES,
             );
 
             return outcome.status === 'problem' ? ok(outcome.message) : outcome;
@@ -209,16 +269,22 @@ export const SEO_CHECKS: AnalysisCheck[] = [
     {
         id: 'text-length',
         group: 'seo',
-        label: 'Text length',
+        label: msg('Text length'),
         run: ({ content, config }) => {
             const count = content.words.length;
-            const found = `The text has ${plural(count, 'word')}.`;
-
             if (count >= config.minWords) {
-                return good(`${found} Good job.`);
+                return good(
+                    t(
+                        'The text has {count, plural, one {# word} other {# words}}. Good job.',
+                        { count },
+                    ),
+                );
             }
 
-            const advice = `${found} Write at least ${config.minWords}.`;
+            const advice = t(
+                'The text has {count, plural, one {# word} other {# words}}. Write at least {min}.',
+                { count, min: config.minWords },
+            );
 
             return count >= config.minWords / 2 ? ok(advice) : problem(advice);
         },
@@ -226,43 +292,51 @@ export const SEO_CHECKS: AnalysisCheck[] = [
     {
         id: 'internal-links',
         group: 'seo',
-        label: 'Internal links',
+        label: msg('Internal links'),
         run: ({ content }) => {
             const count = content.links.filter((link) => link.internal).length;
 
             return count > 0
                 ? good(
-                      `You link to ${plural(count, 'other page')} on your site. Good.`,
+                      t(
+                          'You link to {count, plural, one {# other page} other {# other pages}} on your site. Good.',
+                          { count },
+                      ),
                   )
-                : problem('Add a link to another page on your site.');
+                : problem(t('Add a link to another page on your site.'));
         },
     },
     {
         id: 'outbound-links',
         group: 'seo',
-        label: 'Outbound links',
+        label: msg('Outbound links'),
         run: ({ content }) => {
             const outbound = content.links.filter((link) => !link.internal);
 
             if (outbound.length === 0) {
-                return ok('Add a link to a useful page on another site.');
+                return ok(t('Add a link to a useful page on another site.'));
             }
 
             if (outbound.every((link) => link.nofollow)) {
                 return ok(
-                    'All your links to other sites are nofollow. Make at least one a normal link.',
+                    t(
+                        'All your links to other sites are nofollow. Make at least one a normal link.',
+                    ),
                 );
             }
 
             return good(
-                `You link to ${plural(outbound.length, 'page')} on other sites. Good.`,
+                t(
+                    'You link to {count, plural, one {# page} other {# pages}} on other sites. Good.',
+                    { count: outbound.length },
+                ),
             );
         },
     },
     {
         id: 'image-alt',
         group: 'seo',
-        label: 'Image alt text',
+        label: msg('Image alt text'),
         run: ({ content, keyphrase }) => {
             const images = content.images;
 
@@ -274,38 +348,47 @@ export const SEO_CHECKS: AnalysisCheck[] = [
 
             if (missing > 0) {
                 return problem(
-                    `${plural(missing, 'image')} ${missing === 1 ? 'has' : 'have'} no alt text. Describe each image for people who cannot see it.`,
+                    t(
+                        '{count, plural, one {# image has} other {# images have}} no alt text. Describe each image for people who cannot see it.',
+                        { count: missing },
+                    ),
                 );
             }
 
             if (keyphrase.isEmpty) {
-                return good('All images have alt text. Well done.');
+                return good(t('All images have alt text. Well done.'));
             }
 
             return images.some((image) => keyphrase.matches(image.alt))
                 ? good(
-                      'All images have alt text, and one uses the focus keyphrase. Well done.',
+                      t(
+                          'All images have alt text, and one uses the focus keyphrase. Well done.',
+                      ),
                   )
                 : good(
-                      'All images have alt text. You can also use the focus keyphrase in one of them.',
+                      t(
+                          'All images have alt text. You can also use the focus keyphrase in one of them.',
+                      ),
                   );
         },
     },
     {
         id: 'images',
         group: 'seo',
-        label: 'Images',
+        label: msg('Images'),
         run: ({ content, input }) =>
             content.images.length > 0 || input.hasFeaturedImage
-                ? good('This page has images. Nice.')
+                ? good(t('This page has images. Nice.'))
                 : ok(
-                      'Add an image or a featured image to make the page more inviting.',
+                      t(
+                          'Add an image or a featured image to make the page more inviting.',
+                      ),
                   ),
     },
     {
         id: 'slug-length',
         group: 'seo',
-        label: 'Slug length',
+        label: msg('Slug length'),
         run: ({ input, config }) => {
             const count = wordsOf(input.slug.replace(/[-_/]+/g, ' ')).length;
 
@@ -315,20 +398,25 @@ export const SEO_CHECKS: AnalysisCheck[] = [
 
             return count > config.slugMaxWords
                 ? ok(
-                      `The slug has ${plural(count, 'word')}. Keep it to ${config.slugMaxWords} or fewer.`,
+                      t(
+                          'The slug has {count, plural, one {# word} other {# words}}. Keep it to {max} or fewer.',
+                          { count, max: config.slugMaxWords },
+                      ),
                   )
-                : good('The slug is short and clear.');
+                : good(t('The slug is short and clear.'));
         },
     },
     {
         id: 'single-h1',
         group: 'seo',
-        label: 'Single H1',
+        label: msg('Single H1'),
         run: ({ content }) =>
             content.headings.some((heading) => heading.level === 1)
                 ? problem(
-                      'The page title is already the H1. Use H2 for sections.',
+                      t(
+                          'The page title is already the H1. Use H2 for sections.',
+                      ),
                   )
-                : good('The page has only one H1, the title. Good.'),
+                : good(t('The page has only one H1, the title. Good.')),
     },
 ];

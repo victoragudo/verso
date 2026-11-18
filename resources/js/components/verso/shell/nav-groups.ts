@@ -1,3 +1,4 @@
+import { msg, t } from '@/lib/i18n';
 import type { VersoNavGroup, VersoNavItem } from '@/types';
 
 // One sidebar item with the items shown inside it.
@@ -12,11 +13,11 @@ export type NavSection = {
 // Section names. The dashboard section has no heading.
 export const GROUP_LABELS: Record<VersoNavGroup, string | null> = {
     dashboard: null,
-    content: 'Content',
-    design: 'Design',
-    tools: 'Tools',
-    administration: 'Administration',
-    settings: 'Settings',
+    content: msg('Content'),
+    design: msg('Design'),
+    tools: msg('Tools'),
+    administration: msg('Administration'),
+    settings: msg('Settings'),
 };
 
 export const GROUP_ORDER: VersoNavGroup[] = [
@@ -27,6 +28,12 @@ export const GROUP_ORDER: VersoNavGroup[] = [
     'administration',
     'settings',
 ];
+
+export function groupLabel(group: VersoNavGroup): string | null {
+    const label = GROUP_LABELS[group];
+
+    return label ? t(label) : null;
+}
 
 // Turns the flat list from the server into a tree, keeping the server order.
 // A child whose parent is missing is shown at the top of its group.
@@ -59,7 +66,7 @@ export function groupNavItems(items: VersoNavItem[]): NavSection[] {
 
     return GROUP_ORDER.map((group) => ({
         group,
-        label: GROUP_LABELS[group],
+        label: groupLabel(group),
         items: tree.filter((node) => (node.group ?? 'content') === group),
     })).filter((section) => section.items.length > 0);
 }
@@ -129,7 +136,7 @@ export function navPath(items: VersoNavItem[], key: string): string[] {
         item.label,
     ];
     const top = byKey.get(ancestorKeys(items, key)[0] ?? key)!;
-    const section = GROUP_LABELS[top.group];
+    const section = groupLabel(top.group);
 
     return section && top.key !== 'dashboard' ? [section, ...labels] : labels;
 }

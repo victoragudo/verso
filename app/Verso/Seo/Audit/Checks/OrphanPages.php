@@ -20,12 +20,12 @@ class OrphanPages extends BaseCheck
 
     public function label(): string
     {
-        return 'Pages with no links to them';
+        return __('Pages with no links to them');
     }
 
     public function description(): string
     {
-        return 'No other page and no menu links to these pages. Link to them from related posts or add them to a menu.';
+        return __('No other page and no menu links to these pages. Link to them from related posts or add them to a menu.');
     }
 
     public function severity(): Severity
@@ -36,7 +36,7 @@ class OrphanPages extends BaseCheck
     public function run(AuditContext $context): CheckResult
     {
         if (! $context->crawl->hasResults()) {
-            return CheckResult::pending('Run the link check to find pages with no links to them.');
+            return CheckResult::pending(message: 'Run the link check to find pages with no links to them.');
         }
 
         $linked = SeoLink::query()->where('status', LinkStatus::Ok)->whereNotNull('target_entry_id')
@@ -50,7 +50,7 @@ class OrphanPages extends BaseCheck
 
         foreach ($candidates as $entry) {
             if (! isset($known[$entry->id])) {
-                $items[] = $entry->item('No page or menu links here.');
+                $items[] = $entry->item(message: 'No page or menu links here.');
             }
         }
 

@@ -72,9 +72,9 @@ it('feeds the broken links, orphan pages and slow pages checks', function () {
     $report = app(SeoAudit::class)->report(fresh: true);
 
     expect($report->result('broken-links')->affected)->toBe(1)
-        ->and($report->result('broken-links')->items[0]->detail)->toBe('Links to /blog/gone.')
+        ->and($report->result('broken-links')->items[0]->displayDetail())->toBe('Links to /blog/gone.')
         ->and(collect($report->result('orphan-pages')->items)->pluck('title')->all())->toBe(['Nobody links here'])
-        ->and($report->result('slow-pages')->items[0]->detail)->toBe('Content took 450 ms to build.');
+        ->and($report->result('slow-pages')->items[0]->displayDetail())->toBe('Content took 450 ms to build.');
 });
 
 it('starts only one check at a time and forgets entries that were unpublished', function () {

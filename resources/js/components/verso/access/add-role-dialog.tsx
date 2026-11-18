@@ -21,6 +21,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { t } from '@/lib/i18n';
 import { store } from '@/routes/admin/roles';
 import type { RoleSummary } from '@/types';
 
@@ -70,15 +71,16 @@ export function AddRoleDialog({
         <Dialog open={open} onOpenChange={(next) => !next && close()}>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Add role</DialogTitle>
+                    <DialogTitle>{t('Add role')}</DialogTitle>
                     <DialogDescription>
-                        Start empty or copy the capabilities of a role you
-                        already have.
+                        {t(
+                            'Start empty or copy the capabilities of a role you already have.',
+                        )}
                     </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={submit} className="grid gap-4">
                     <div className="grid gap-2">
-                        <Label htmlFor="new-role-name">Name</Label>
+                        <Label htmlFor="new-role-name">{t('Name')}</Label>
                         <Input
                             id="new-role-name"
                             value={name}
@@ -91,7 +93,7 @@ export function AddRoleDialog({
                     </div>
                     <div className="grid gap-2">
                         <Label htmlFor="new-role-description">
-                            Description (optional)
+                            {t('Description (optional)')}
                         </Label>
                         <Textarea
                             id="new-role-description"
@@ -105,14 +107,14 @@ export function AddRoleDialog({
                         <InputError message={errors.description} />
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="new-role-from">Start from</Label>
+                        <Label htmlFor="new-role-from">{t('Start from')}</Label>
                         <Select value={from} onValueChange={setFrom}>
                             <SelectTrigger id="new-role-from">
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value={EMPTY_START}>
-                                    An empty role
+                                    {t('An empty role')}
                                 </SelectItem>
                                 {roles.map((role) => (
                                     <SelectItem
@@ -128,13 +130,13 @@ export function AddRoleDialog({
                     </div>
                     <DialogFooter>
                         <Button type="button" variant="outline" onClick={close}>
-                            Cancel
+                            {t('Cancel')}
                         </Button>
                         <Button
                             type="submit"
                             disabled={processing || !name.trim()}
                         >
-                            Add role
+                            {t('Add role')}
                         </Button>
                     </DialogFooter>
                 </form>

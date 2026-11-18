@@ -69,7 +69,7 @@ class ManagedIniFile
     public function write(IniTarget $target, array $values): array
     {
         if (! $this->writable($target)) {
-            throw new RuntimeException('Verso cannot write '.$target->fileName($this->userIniName).'. Use the snippets instead.');
+            throw new RuntimeException(__('Verso cannot write :file. Use the snippets instead.', ['file' => $target->fileName($this->userIniName)]));
         }
 
         $path = $this->path($target);
@@ -78,7 +78,7 @@ class ManagedIniFile
 
         if (is_file($path)) {
             if (! is_dir($this->backupPath) && ! mkdir($this->backupPath, 0775, true) && ! is_dir($this->backupPath)) {
-                throw new RuntimeException('The backup folder cannot be created.');
+                throw new RuntimeException(__('The backup folder cannot be created.'));
             }
 
             $backup = $this->backupPath.DIRECTORY_SEPARATOR.ltrim(basename($path), '.').'.'.Carbon::now()->format('Ymd-His-u').'.bak';

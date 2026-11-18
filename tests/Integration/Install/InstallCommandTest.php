@@ -123,7 +123,7 @@ it('asks every question in interactive mode', function () {
         ->expectsQuestion('Site name', 'Northwind Garden Club')
         ->expectsQuestion('Tagline (optional)', 'Seeds, soil and good company')
         ->expectsQuestion('Site address', 'https://northwindgardens.example')
-        ->expectsChoice('Site language', 'en', (array) config('verso.install.languages'))
+        ->expectsChoice('Site language', 'en', app(WizardOptions::class)->languages())
         ->expectsQuestion('Time zone', 'Europe/London')
         ->expectsQuestion('Admin name', 'Agnes Holloway')
         ->expectsQuestion('Admin email', 'agnes@northwindgardens.example')

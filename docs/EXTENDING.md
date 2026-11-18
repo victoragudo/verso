@@ -772,6 +772,32 @@ $this->registerHelpTopic(new HelpTopic(
 
 `ratio($a, $b)` (WCAG contrast ratio), `luminance($hex)`, `passes($fg, $bg, $minimum)`, `review($colors)` (warnings for a palette by role: text and quiet text on the background need 4.5, the accent needs 3, text on panels needs 4.5) and `fix($color, $other, $minimum)` (moves a color toward black or white until it passes). `resources/js/lib/easy/contrast.ts` does the same in the browser; `tests/Fixtures/contrast.json` holds the cases both test suites check, so add a case there when you change a rule.
 
+## Translations
+
+The admin is translated into 15 languages (see docs/I18N.md). Plugins and themes ship their own strings.
+
+1. Write English in your code and wrap it, with your slug as prefix:
+   - PHP: `__('harbor-weather::Tide table')`, `__('harbor-weather::Updated :time.', ['time' => $time])`, plurals with `\App\Verso\I18n\Translate::icu('harbor-weather::{count, plural, one {# station} other {# stations}}', ['count' => $count])`.
+   - React: `import { t, msg } from '@/lib/i18n';` then `t('harbor-weather::Tide table')`, `t('harbor-weather::{count, plural, one {# station} other {# stations}}', { count })`. Common admin words can use the core key: `t('Save')`.
+   - Labels you declare in `verso.json` (name, description, `admin` labels and keywords), in `theme.json` (setting labels, help, templates, menu locations, part styles) and in labels you register in PHP (nav items, dashboard stats, System settings, blocks and block fields, content types) stay in English: Verso translates them with your prefix first and the core key second when it shows them.
+2. Add `lang/<code>.json` files to your plugin or theme folder (`plugins/harbor-weather/lang/es.json`). Keys have no prefix; Verso adds `<slug>::` when it loads them:
+
+```json
+{
+    "Tide table": "Tabla de mareas",
+    "{count, plural, one {# station} other {# stations}}": "{count, plural, one {# estación} other {# estaciones}}"
+}
+```
+
+3. `php artisan verso:lang-extract` writes `lang/en.json` of your plugin or theme from the code and manifests and lists missing keys per language (`--missing`).
+
+How it loads:
+
+- The files of enabled plugins and of the active theme (with its parents) are merged into the per language bundle the admin downloads (`/i18n/<code>/<version>.json`). The version changes when a file changes, so browsers always get fresh strings. A disabled plugin adds nothing, except its name and description on the Plugins page, which are read from its own lang file.
+- A missing translation falls back to your `en.json`, then to the text without the prefix.
+- Messages use the ICU format (`{name}`, `plural`, `select`) in React and `:name` placeholders or ICU (`Translate::icu`) in PHP. Keep the same placeholders in every language; `tests/Feature/I18n/LangFilesTest.php` shows how the core checks them.
+- Use logical CSS (`margin-inline-start`, Tailwind `ms-`, `ps-`, `start-`, `text-start`) so your screens work in Arabic, which is shown right to left.
+
 ## Testing
 
 - PHP: `Filters::add(...)` in a test, then call the page or the filter class. `Tests\Support\SharedSlots::item($response, AdminSlot::DashboardWidgets, 'key')` reads a shared slot item.

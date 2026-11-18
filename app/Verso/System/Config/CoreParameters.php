@@ -25,6 +25,12 @@ class CoreParameters
 
     protected const MONTH_SECONDS = 2_592_000;
 
+    protected const MAIL_SERVICES = [
+        'smtp' => ['label' => 'SMTP server'],
+        'sendmail' => ['label' => 'Sendmail'],
+        'log' => ['label' => 'Log only'],
+    ];
+
     public function register(ConfigRegistry $registry): void
     {
         foreach ($this->groups() as $group) {
@@ -136,7 +142,7 @@ class CoreParameters
         $restart = [Apply::RestartQueue];
 
         return [
-            new ConfigParameter('mail.default', $group, 'Mail service', 'How email leaves the server. "Log only" writes email to the log file and sends nothing.', Type::Choice, options: ['smtp' => 'SMTP server', 'sendmail' => 'Sendmail', 'log' => 'Log only'], env: 'MAIL_MAILER', apply: $restart),
+            new ConfigParameter('mail.default', $group, 'Mail service', 'How email leaves the server. "Log only" writes email to the log file and sends nothing.', Type::Choice, options: $this->optionLabels(self::MAIL_SERVICES), env: 'MAIL_MAILER', apply: $restart),
             new ConfigParameter('mail.from.address', $group, 'Sender address', 'Address that email comes from.', Type::Text, min: 3, max: 190, env: 'MAIL_FROM_ADDRESS', apply: $restart, format: ConfigParameter::FORMAT_EMAIL),
             new ConfigParameter('mail.from.name', $group, 'Sender name', 'Name people see next to the sender address.', Type::Text, min: 1, max: 120, env: 'MAIL_FROM_NAME', apply: $restart),
             new ConfigParameter('mail.mailers.smtp.host', $group, 'SMTP host', 'Name or IP address of the SMTP server.', Type::Text, min: 1, max: 190, env: 'MAIL_HOST', apply: $restart, format: ConfigParameter::FORMAT_HOST),
@@ -175,5 +181,14 @@ class CoreParameters
             new ConfigParameter('verso.api.per_page', $group, 'Items per page', 'Items per page when the client does not ask for a number.', unit: Unit::Items, min: 1, max: 500, env: 'VERSO_API_PER_PAGE'),
             new ConfigParameter('verso.api.max_per_page', $group, 'Most items per page', 'Most items per page a client can ask for.', unit: Unit::Items, min: 1, max: 500, env: 'VERSO_API_MAX_PER_PAGE'),
         ];
+    }
+
+    /**
+     * @param  array<string, array{label: string}>  $options
+     * @return array<string, string>
+     */
+    protected function optionLabels(array $options): array
+    {
+        return array_map(fn (array $option): string => $option['label'], $options);
     }
 }

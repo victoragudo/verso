@@ -33,22 +33,22 @@ class NavigationBlock extends SiteBlock
 
     public function label(): string
     {
-        return 'Menu';
+        return __('Menu');
     }
 
     public function description(): string
     {
-        return 'Links from one of your menus.';
+        return __('Links from one of your menus.');
     }
 
     public function fields(): array
     {
-        $places = $this->locations->all();
+        $places = $this->locations->translated();
 
         return [
-            new BlockField('location', 'Which menu', BlockFieldType::Select, array_key_first($places) ?? 'primary', $places === [] ? ['primary' => 'Primary menu'] : $places, 'Pick the menu to show. Edit its links in Site, Menus.'),
-            new BlockField('label', 'Name for screen readers', BlockFieldType::Text, 'Main', max: 60),
-            new BlockField('collapse', 'Fold into a "Menu" button on phones', BlockFieldType::Toggle, true),
+            new BlockField('location', __('Which menu'), BlockFieldType::Select, array_key_first($places) ?? 'primary', $places === [] ? ['primary' => __('Primary menu')] : $places, __('Pick the menu to show. Edit its links in Site, Menus.')),
+            new BlockField('label', __('Name for screen readers'), BlockFieldType::Text, 'Main', max: 60),
+            new BlockField('collapse', __('Fold into a "Menu" button on phones'), BlockFieldType::Toggle, true),
         ];
     }
 

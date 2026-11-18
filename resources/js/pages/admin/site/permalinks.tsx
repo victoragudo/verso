@@ -4,6 +4,7 @@ import { SearchEnginesForm } from '@/components/verso/site/permalinks/search-eng
 import { SitemapForm } from '@/components/verso/site/permalinks/sitemap-form';
 import { FilterTabs, PageHeader } from '@/components/verso/ui';
 import type { SearchableOption } from '@/components/verso/ui';
+import { msg, t } from '@/lib/i18n';
 import { edit } from '@/routes/admin/site/permalinks';
 import type {
     PermalinkTaxonomy,
@@ -30,9 +31,9 @@ type Props = {
 };
 
 const TABS = [
-    { key: 'permalinks', label: 'URL structure' },
-    { key: 'sitemap', label: 'Sitemap' },
-    { key: 'search', label: 'Search engines' },
+    { key: 'permalinks', label: msg('URL structure') },
+    { key: 'sitemap', label: msg('Sitemap') },
+    { key: 'search', label: msg('Search engines') },
 ];
 
 // "Permalinks and SEO": how addresses are built, the sitemap and search engine settings.
@@ -45,21 +46,24 @@ export default function PermalinksPage(props: Props) {
 
     return (
         <>
-            <Head title="Permalinks and SEO" />
+            <Head title={t('Permalinks and SEO')} />
             <PageHeader
                 icon="seo"
-                title="Permalinks and SEO"
-                description="How addresses look, what search engines find and how pages are shown in results."
+                title={t('Permalinks and SEO')}
+                description={t(
+                    'How addresses look, what search engines find and how pages are shown in results.',
+                )}
             />
 
             <div className="mb-4">
                 <FilterTabs
                     tabs={TABS.map((tab) => ({
-                        ...tab,
+                        key: tab.key,
+                        label: t(tab.label),
                         href: `${path}?tab=${tab.key}`,
                     }))}
                     active={active}
-                    label="Permalinks and SEO sections"
+                    label={t('Permalinks and SEO sections')}
                 />
             </div>
 
@@ -98,5 +102,5 @@ export default function PermalinksPage(props: Props) {
 }
 
 PermalinksPage.layout = {
-    breadcrumbs: [{ title: 'Permalinks and SEO', href: edit() }],
+    breadcrumbs: [{ title: msg('Permalinks and SEO'), href: edit() }],
 };

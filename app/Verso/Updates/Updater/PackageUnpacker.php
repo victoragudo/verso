@@ -18,7 +18,7 @@ class PackageUnpacker
         $zip = new ZipArchive;
 
         if ($zip->open($zipPath) !== true) {
-            throw UpdateFailed::because('The package is not a valid zip file.');
+            throw UpdateFailed::because(__('The package is not a valid zip file.'));
         }
 
         try {
@@ -30,7 +30,7 @@ class PackageUnpacker
             $this->files->ensureDirectoryExists($directory, 0755, true);
 
             if (! $zip->extractTo($directory)) {
-                throw UpdateFailed::because('The package could not be unpacked.');
+                throw UpdateFailed::because(__('The package could not be unpacked.'));
             }
         } finally {
             $zip->close();
@@ -53,7 +53,7 @@ class PackageUnpacker
             || in_array('..', explode('/', $name), true);
 
         if ($unsafe) {
-            throw UpdateFailed::because("The package holds an unsafe file name ({$name}).");
+            throw UpdateFailed::because(__('The package holds an unsafe file name (:name).', ['name' => $name]));
         }
     }
 
@@ -70,7 +70,7 @@ class PackageUnpacker
             return $folders[0];
         }
 
-        throw UpdateFailed::because('The package is not a Verso release (artisan was not found).');
+        throw UpdateFailed::because(__('The package is not a Verso release (artisan was not found).'));
     }
 
     protected function checkVersion(string $root, string $expectedVersion): void
@@ -79,7 +79,7 @@ class PackageUnpacker
         $version = $this->files->exists($file) ? trim($this->files->get($file)) : '';
 
         if (! Version::isValid($version) || ! Version::parse($version)->equals(Version::parse($expectedVersion))) {
-            throw UpdateFailed::because("The package holds version \"{$version}\", not {$expectedVersion}.");
+            throw UpdateFailed::because(__('The package holds version ":version", not :expected.', ['version' => $version, 'expected' => $expectedVersion]));
         }
     }
 }

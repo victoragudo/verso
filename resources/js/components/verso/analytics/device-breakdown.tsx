@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { formatNumber, formatPercent } from './format';
 import type { DeviceShare } from './types';
 
@@ -10,15 +11,21 @@ export function DeviceBreakdown({ devices }: { devices: DeviceShare[] }) {
                     <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
                         <span className="text-foreground">{device.label}</span>
                         <span className="text-muted-foreground tabular-nums">
-                            <span className="font-medium text-foreground">
-                                {formatPercent(device.share)}
-                            </span>{' '}
-                            · {formatNumber(device.views)} views
+                            {t(
+                                'analytics::{share} · {views, plural, one {# view} other {# views}}',
+                                {
+                                    share: formatPercent(device.share),
+                                    views: device.views,
+                                },
+                            )}
                         </span>
                     </div>
                     <div
                         role="meter"
-                        aria-label={`${device.label} share of page views`}
+                        aria-label={t(
+                            'analytics::{device} share of page views',
+                            { device: device.label },
+                        )}
                         aria-valuemin={0}
                         aria-valuemax={100}
                         aria-valuenow={Math.round(device.share * 100)}

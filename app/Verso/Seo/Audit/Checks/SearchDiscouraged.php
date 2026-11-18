@@ -27,12 +27,12 @@ class SearchDiscouraged extends BaseCheck implements FixableCheck
 
     public function label(): string
     {
-        return 'Search engines are asked to stay away';
+        return __('Search engines are asked to stay away');
     }
 
     public function description(): string
     {
-        return 'The "Discourage search engines" switch is on, so no page of the site shows up in search results. Turn it off when the site is ready.';
+        return __('The "Discourage search engines" switch is on, so no page of the site shows up in search results. Turn it off when the site is ready.');
     }
 
     public function severity(): Severity
@@ -42,7 +42,7 @@ class SearchDiscouraged extends BaseCheck implements FixableCheck
 
     public function fix(): ?IssueFix
     {
-        return IssueFix::action('Let search engines in');
+        return IssueFix::action(__('Let search engines in'));
     }
 
     public function fixCapability(): Capability
@@ -52,7 +52,7 @@ class SearchDiscouraged extends BaseCheck implements FixableCheck
 
     public function run(AuditContext $context): CheckResult
     {
-        return $this->seo->discourage() ? CheckResult::failed('Every page tells search engines not to show it.') : CheckResult::passed();
+        return $this->seo->discourage() ? CheckResult::failed(message: 'Every page tells search engines not to show it.') : CheckResult::passed();
     }
 
     public function applyFix(): string
@@ -60,6 +60,6 @@ class SearchDiscouraged extends BaseCheck implements FixableCheck
         $this->settings->set(SeoSettings::DISCOURAGE, false);
         event(new SiteSettingsUpdated([SeoSettings::DISCOURAGE]));
 
-        return 'Search engines can now show your site.';
+        return __('Search engines can now show your site.');
     }
 }

@@ -64,7 +64,7 @@ class CompatibilityCheck
         $verso = (string) config('verso.version');
 
         if (! $manifest->supports($verso)) {
-            $scan->add('compat.verso-version', Severity::High, "The plugin needs Verso {$manifest->requires}, but this site runs Verso {$verso}.", 'verso.json');
+            $scan->add('compat.verso-version', Severity::High, message: 'The plugin needs Verso :requires, but this site runs Verso :version.', file: 'verso.json', replace: ['requires' => $manifest->requires, 'version' => $verso]);
         }
 
         $constraints = array_filter([
@@ -76,9 +76,9 @@ class CompatibilityCheck
             $normalized = VersionConstraint::normalizeConstraint($constraint);
 
             if (! VersionConstraint::isValid($normalized)) {
-                $scan->add('compat.php-version', Severity::Low, "The PHP version constraint \"{$constraint}\" could not be read.", $file);
+                $scan->add('compat.php-version', Severity::Low, message: 'The PHP version constraint ":constraint" could not be read.', file: $file, replace: ['constraint' => $constraint]);
             } elseif (! VersionConstraint::satisfies(PHP_VERSION, $normalized)) {
-                $scan->add('compat.php-version', Severity::High, "The plugin needs PHP {$constraint}, but this site runs PHP ".PHP_VERSION.'.', $file);
+                $scan->add('compat.php-version', Severity::High, message: 'The plugin needs PHP :constraint, but this site runs PHP :version.', file: $file, replace: ['constraint' => $constraint, 'version' => PHP_VERSION]);
             }
         }
     }
@@ -98,14 +98,14 @@ class CompatibilityCheck
 
             if (str_starts_with($package, 'ext-')) {
                 if (! extension_loaded(substr($package, 4))) {
-                    $scan->add('compat.php-extension', Severity::High, 'The plugin needs the PHP extension "'.substr($package, 4).'", which is not loaded.', 'composer.json');
+                    $scan->add('compat.php-extension', Severity::High, message: 'The plugin needs the PHP extension ":extension", which is not loaded.', file: 'composer.json', replace: ['extension' => substr($package, 4)]);
                 }
 
                 continue;
             }
 
             if (! InstalledVersions::isInstalled($package)) {
-                $scan->add('compat.composer-require', Severity::Medium, "The plugin needs the Composer package {$package} ({$constraint}), which this site does not have.", 'composer.json');
+                $scan->add('compat.composer-require', Severity::Medium, message: 'The plugin needs the Composer package :package (:constraint), which this site does not have.', file: 'composer.json', replace: ['package' => $package, 'constraint' => $constraint]);
 
                 continue;
             }
@@ -114,7 +114,7 @@ class CompatibilityCheck
             $normalized = VersionConstraint::normalizeConstraint($constraint);
 
             if (preg_match('/^\d+(\.\d+)*$/', $version) === 1 && VersionConstraint::isValid($normalized) && ! VersionConstraint::satisfies($version, $normalized)) {
-                $scan->add('compat.composer-require', Severity::Medium, "The plugin needs {$package} {$constraint}, but this site has {$version}.", 'composer.json');
+                $scan->add('compat.composer-require', Severity::Medium, message: 'The plugin needs :package :constraint, but this site has :version.', file: 'composer.json', replace: ['package' => $package, 'constraint' => $constraint, 'version' => $version]);
             }
         }
     }
@@ -130,7 +130,7 @@ class CompatibilityCheck
         $pluginFolders = array_map(fn (mixed $folder): string|false => realpath((string) $folder), (array) config('verso.plugins.paths'));
 
         if (! in_array($installPath, $pluginFolders, true)) {
-            $scan->add('compat.slug-clash', Severity::High, "The slug \"{$manifest->slug}\" is already used by a plugin installed with Composer.", 'verso.json');
+            $scan->add('compat.slug-clash', Severity::High, message: 'The slug ":slug" is already used by a plugin installed with Composer.', file: 'verso.json', replace: ['slug' => $manifest->slug]);
         }
     }
 
@@ -161,7 +161,7 @@ class CompatibilityCheck
             $owner = $owners[$table] ?? ($this->tableExists($table) ? 'this site' : null);
 
             if ($owner !== null) {
-                $scan->add('compat.table-clash', Severity::High, "The table \"{$table}\" is already used by {$owner}.", $place['file'], $place['line']);
+                $scan->add('compat.table-clash', Severity::High, message: 'The table ":table" is already used by :owner.', file: $place['file'], line: $place['line'], replace: ['table' => $table, 'owner' => $owner]);
             }
         }
     }
@@ -194,7 +194,7 @@ class CompatibilityCheck
             $owner ??= config()->has($key) ? 'this site' : null;
 
             if ($owner !== null) {
-                $scan->add('compat.config-clash', Severity::Medium, "The config key \"{$key}\" is already used by {$owner}.", $file);
+                $scan->add('compat.config-clash', Severity::Medium, message: 'The config key ":key" is already used by :owner.', file: $file, replace: ['key' => $key, 'owner' => $owner]);
             }
         }
     }
@@ -204,22 +204,29 @@ class CompatibilityCheck
      */
     protected function checkClasses(PluginManifest $manifest, string $path, ScanResult $scan, array $others, ?Plugin $same): void
     {
+        $clashingNamespaces = [];
+
         foreach ($others as $plugin) {
             foreach (array_keys($plugin->manifest->autoload ?? []) as $namespace) {
                 if (array_key_exists($namespace, $manifest->autoload)) {
-                    $scan->add('compat.class-clash', Severity::High, "The namespace {$namespace} is already used by ".($plugin->manifest->name ?? $plugin->slug).'.', 'verso.json');
+                    $clashingNamespaces[] = $namespace;
+                    $scan->add('compat.class-clash', Severity::High, message: 'The namespace :namespace is already used by :owner.', file: 'verso.json', replace: ['namespace' => $namespace, 'owner' => $plugin->manifest->name ?? $plugin->slug]);
                 }
             }
         }
 
         foreach ($scan->classes as $class => $place) {
+            if ($this->inNamespaces($class, $clashingNamespaces)) {
+                continue;
+            }
+
             $existing = $this->classFile($class);
 
             if ($existing === null || ! is_file($existing) || $this->isInside($existing, $path) || ($same !== null && $this->isInside($existing, $same->path))) {
                 continue;
             }
 
-            $scan->add('compat.class-clash', Severity::High, "The class {$class} already exists on this site.", $place['file'], $place['line']);
+            $scan->add('compat.class-clash', Severity::High, message: 'The class :class already exists on this site.', file: $place['file'], line: $place['line'], replace: ['class' => $class]);
         }
     }
 
@@ -237,14 +244,14 @@ class CompatibilityCheck
             $existing = $route['name'] !== null ? $routes->getByName($route['name']) : null;
 
             if ($existing !== null && ! $this->ownedBy($existing, $same)) {
-                $scan->add('compat.route-clash', Severity::High, "The route name \"{$route['name']}\" is already used on this site.", 'routes');
+                $scan->add('compat.route-clash', Severity::High, message: 'The route name ":name" is already used on this site.', file: 'routes', replace: ['name' => $route['name']]);
 
                 continue;
             }
 
             foreach ($routes->getRoutes() as $candidate) {
                 if ($candidate->uri() === $route['uri'] && array_intersect($candidate->methods(), $route['methods']) !== [] && ! $this->ownedBy($candidate, $same)) {
-                    $scan->add('compat.route-clash', Severity::High, 'The address '.implode('|', $route['methods'])." /{$route['uri']} is already used on this site.", 'routes');
+                    $scan->add('compat.route-clash', Severity::High, message: 'The address :methods /:uri is already used on this site.', file: 'routes', replace: ['methods' => implode('|', $route['methods']), 'uri' => $route['uri']]);
                     break;
                 }
             }
@@ -254,9 +261,13 @@ class CompatibilityCheck
     // Content types, taxonomies and blocks the plugin registers must not replace existing ones.
     protected function checkRegistered(SandboxResult $sandbox, ?Plugin $same, ScanResult $scan): void
     {
-        $labels = ['content_types' => 'content type', 'taxonomies' => 'taxonomy', 'blocks' => 'block'];
+        $messages = [
+            'content_types' => ['message' => 'The content type ":key" is already registered on this site.'],
+            'taxonomies' => ['message' => 'The taxonomy ":key" is already registered on this site.'],
+            'blocks' => ['message' => 'The block ":key" is already registered on this site.'],
+        ];
 
-        foreach ($labels as $kind => $label) {
+        foreach ($messages as $kind => ['message' => $message]) {
             foreach ($sandbox->registered[$kind] ?? [] as $key) {
                 $exists = match ($kind) {
                     'content_types' => $this->contentTypes->has($key),
@@ -265,7 +276,7 @@ class CompatibilityCheck
                 };
 
                 if ($exists && ($kind === 'blocks' || $same === null || ! $same->enabled)) {
-                    $scan->add('compat.slug-clash', Severity::High, "The {$label} \"{$key}\" is already registered on this site.", 'verso.json');
+                    $scan->add('compat.slug-clash', Severity::High, $message, 'verso.json', replace: ['key' => $key]);
                 }
             }
         }
@@ -308,6 +319,20 @@ class CompatibilityCheck
 
     // File that declares an existing class, or null when no such class is loaded or can be autoloaded.
     // A class loaded from a file that is gone (a removed plugin) does not count as a clash.
+    /**
+     * @param  list<string>  $namespaces
+     */
+    protected function inNamespaces(string $class, array $namespaces): bool
+    {
+        foreach ($namespaces as $namespace) {
+            if (str_starts_with(ltrim($class, '\\'), $namespace)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     protected function classFile(string $class): ?string
     {
         try {

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Editor\Contracts\InlineExpander;
+use App\Verso\I18n\Translate;
 use App\Verso\Plugins\ContentRenderer;
 use App\Verso\Shortcodes\Enums\ShortcodePlace;
 use App\Verso\Shortcodes\Parsing\ShortcodeLimits;
@@ -70,7 +71,7 @@ class ShortcodeExpander implements InlineExpander
         $definition = $this->registry->find($name);
 
         if ($definition === null) {
-            return $this->warning("Unknown embed \"{$name}\".", '', $context);
+            return $this->warning(Translate::text('Unknown embed ":name".', ['name' => $name]), '', $context);
         }
 
         $result = $definition->validate($attrs);
@@ -118,7 +119,7 @@ class ShortcodeExpander implements InlineExpander
         $definition = $this->registry->find($node->name);
 
         if ($definition === null) {
-            return $this->broken($node, "Unknown shortcode \"{$node->name}\".", $context);
+            return $this->broken($node, Translate::text('Unknown shortcode ":name".', ['name' => $node->name]), $context);
         }
 
         if (! $node->valid()) {
@@ -132,7 +133,7 @@ class ShortcodeExpander implements InlineExpander
         }
 
         if ($node->inner !== null && $this->depth >= ShortcodeLimits::fromConfig()->maxDepth) {
-            return $this->broken($node, 'Shortcodes are nested too deeply.', $context);
+            return $this->broken($node, Translate::text('Shortcodes are nested too deeply.'), $context);
         }
 
         $this->depth++;
@@ -179,7 +180,7 @@ class ShortcodeExpander implements InlineExpander
         }
 
         return $original.'<span class="verso-shortcode-warning" role="note" data-verso-no-cache style="display:inline-block;margin:0 .25em;padding:.1em .5em;border:1px solid #b45309;border-radius:4px;background:#fffbeb;color:#78350f;font:500 .8rem/1.4 system-ui,sans-serif">'
-            .e('Shortcode problem (only admins see this): '.$message).'</span>';
+            .e(Translate::text('Shortcode problem (only admins see this): :message', ['message' => $message])).'</span>';
     }
 
     protected function viewerSeesWarnings(): bool

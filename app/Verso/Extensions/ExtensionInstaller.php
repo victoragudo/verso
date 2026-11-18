@@ -123,7 +123,7 @@ class ExtensionInstaller
         $kind = $package->kind;
 
         if ($staged->isDowngrade()) {
-            throw ExtensionInstallFailed::because("Version {$package->version} is older than the installed version {$staged->installedVersion}.");
+            throw ExtensionInstallFailed::because(__('Version :version is older than the installed version :installed.', ['version' => $package->version, 'installed' => (string) $staged->installedVersion]));
         }
 
         $target = $this->targetPath($kind, $package->slug);
@@ -142,7 +142,7 @@ class ExtensionInstaller
         } catch (Throwable $exception) {
             $this->rollback($target, $backup);
 
-            throw ExtensionInstallFailed::because("{$package->name} {$package->version} could not be enabled, so the change was rolled back. ".$exception->getMessage());
+            throw ExtensionInstallFailed::because(__(':name :version could not be enabled, so the change was rolled back. :error', ['name' => $package->name, 'version' => $package->version, 'error' => $exception->getMessage()]));
         }
 
         $this->pruneBackups($kind, $package->slug);
@@ -184,23 +184,25 @@ class ExtensionInstaller
     public function removalProblem(ExtensionKind $kind, string $slug): ?string
     {
         if ($this->installedVersion($kind, $slug) === null) {
-            return "The {$kind->value} \"{$slug}\" is not installed in ".$kind->installPath().'.';
+            return $kind === ExtensionKind::Plugin
+                ? __('The plugin ":slug" is not installed in :path.', ['slug' => $slug, 'path' => $kind->installPath()])
+                : __('The theme ":slug" is not installed in :path.', ['slug' => $slug, 'path' => $kind->installPath()]);
         }
 
         if ($kind === ExtensionKind::Theme && $this->themes->active()->slug === $slug) {
-            return 'This theme is in use. Activate another theme first.';
+            return __('This theme is in use. Activate another theme first.');
         }
 
         if ($kind === ExtensionKind::Theme && $this->themes->fallback()?->slug === $slug) {
             $missing = $this->themes->missingRequiredViews($this->themes->active());
 
             if ($missing !== []) {
-                return 'The active theme still uses these views from this theme: '.implode(', ', $missing).'.';
+                return __('The active theme still uses these views from this theme: :views.', ['views' => implode(', ', $missing)]);
             }
         }
 
         if ($kind === ExtensionKind::Theme && in_array($slug, array_map(fn (Theme $theme): string => $theme->slug, $this->themes->lineage($this->themes->active())), true)) {
-            return 'The active theme is a child of this theme. Activate another theme first.';
+            return __('The active theme is a child of this theme. Activate another theme first.');
         }
 
         return null;
@@ -244,7 +246,7 @@ class ExtensionInstaller
             $this->files->ensureDirectoryExists(dirname($backup), 0755, true);
 
             if (! $this->files->moveDirectory($target, $backup)) {
-                throw ExtensionInstallFailed::because("The current version in {$target} could not be moved to a backup.");
+                throw ExtensionInstallFailed::because(__('The current version in :path could not be moved to a backup.', ['path' => $target]));
             }
         }
 
@@ -253,7 +255,7 @@ class ExtensionInstaller
         if (! $this->files->moveDirectory($unpacked, $target)) {
             $this->rollback($target, $backup);
 
-            throw ExtensionInstallFailed::because("The new files could not be moved to {$target}.");
+            throw ExtensionInstallFailed::because(__('The new files could not be moved to :path.', ['path' => $target]));
         }
 
         $this->refresh();

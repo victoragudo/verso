@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { DEFAULT_ANALYSIS_CONFIG, ratingOf } from './config';
 import { createKeyphraseMatcher } from './keyphrase';
 import { languageOf } from './languages';
@@ -51,7 +52,7 @@ function runCheck(
         return {
             id: check.id,
             group: check.group,
-            label: check.label,
+            label: t(check.label),
             status: outcome.status,
             message: outcome.message,
             weight: Math.max(0, check.weight ?? 1),

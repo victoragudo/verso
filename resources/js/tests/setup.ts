@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
+import { setMessages } from '@/lib/i18n';
 
 // Browser APIs that jsdom does not have but Radix and ProseMirror call.
 class ResizeObserverStub {
@@ -59,5 +60,7 @@ stub(document, 'elementFromPoint', () => null);
 
 afterEach(() => {
     cleanup();
+    // Every test starts in English with no loaded strings.
+    setMessages('en', {}, 'ltr');
     vi.unstubAllGlobals();
 });

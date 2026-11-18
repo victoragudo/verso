@@ -1,9 +1,15 @@
 import { useState } from 'react';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { hostOf, truncate } from './seo-text';
 
 type Network = 'facebook' | 'x';
+
+const NETWORK_NAMES: Record<Network, string> = {
+    facebook: 'Facebook',
+    x: 'X',
+};
 
 type Props = {
     title: string;
@@ -21,7 +27,7 @@ export function SocialPreview({ title, description, image, url }: Props) {
         <div className="grid min-w-0 gap-2">
             <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-medium text-muted-foreground">
-                    Share preview
+                    {t('Share preview')}
                 </p>
                 <ToggleGroup
                     type="single"
@@ -31,13 +37,13 @@ export function SocialPreview({ title, description, image, url }: Props) {
                     onValueChange={(value) =>
                         value && setNetwork(value as Network)
                     }
-                    aria-label="Social network"
+                    aria-label={t('Social network')}
                 >
                     <ToggleGroupItem value="facebook" className="px-2 text-xs">
-                        Facebook
+                        {NETWORK_NAMES.facebook}
                     </ToggleGroupItem>
                     <ToggleGroupItem value="x" className="px-2 text-xs">
-                        X
+                        {NETWORK_NAMES.x}
                     </ToggleGroupItem>
                 </ToggleGroup>
             </div>
@@ -46,7 +52,9 @@ export function SocialPreview({ title, description, image, url }: Props) {
                     'min-w-0 overflow-hidden border bg-card',
                     network === 'x' ? 'rounded-2xl' : 'rounded-md',
                 )}
-                aria-label={`Share preview on ${network === 'x' ? 'X' : 'Facebook'}`}
+                aria-label={t('Share preview on {network}', {
+                    network: NETWORK_NAMES[network],
+                })}
                 data-network={network}
             >
                 {image ? (
@@ -58,7 +66,7 @@ export function SocialPreview({ title, description, image, url }: Props) {
                     />
                 ) : (
                     <div className="grid aspect-[1.91/1] w-full place-items-center bg-muted px-4 text-center text-xs text-muted-foreground">
-                        No image. Add a featured or share image.
+                        {t('No image. Add a featured or share image.')}
                     </div>
                 )}
                 {network === 'facebook' ? (
@@ -67,7 +75,7 @@ export function SocialPreview({ title, description, image, url }: Props) {
                             {host}
                         </p>
                         <p className="line-clamp-2 text-sm font-semibold break-words text-foreground">
-                            {truncate(title || 'Untitled', 88)}
+                            {truncate(title || t('Untitled'), 88)}
                         </p>
                         {description && (
                             <p className="line-clamp-1 text-xs break-words text-muted-foreground">
@@ -78,10 +86,10 @@ export function SocialPreview({ title, description, image, url }: Props) {
                 ) : (
                     <div className="grid gap-0.5 px-3 py-2">
                         <p className="line-clamp-1 text-sm break-words text-foreground">
-                            {truncate(title || 'Untitled', 70)}
+                            {truncate(title || t('Untitled'), 70)}
                         </p>
                         <p className="truncate text-xs text-muted-foreground">
-                            From {host}
+                            {t('From {host}', { host })}
                         </p>
                     </div>
                 )}

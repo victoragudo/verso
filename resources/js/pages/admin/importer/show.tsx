@@ -14,6 +14,7 @@ import {
 } from '@/components/verso/ui';
 import type { DataTableColumn } from '@/components/verso/ui';
 import { useSiteDates } from '@/hooks/use-site-dates';
+import { formatNumber, msg, t } from '@/lib/i18n';
 import { index, show } from '@/routes/admin/import';
 import type { ImportDetail, ImportReportRow } from '@/types';
 
@@ -25,42 +26,43 @@ type Props = {
 type ReportCount = 'created' | 'updated' | 'skipped' | 'failed';
 
 const KIND_LABELS: Record<string, string> = {
-    authors: 'Authors',
-    terms: 'Categories and tags',
-    media: 'Images and files',
-    entries: 'Posts and pages',
-    comments: 'Comments',
-    redirects: 'Redirects',
+    authors: msg('Authors'),
+    terms: msg('Categories and tags'),
+    media: msg('Images and files'),
+    entries: msg('Posts and pages'),
+    comments: msg('Comments'),
+    redirects: msg('Redirects'),
 };
 
 const COUNT_LABELS: Record<ReportCount, string> = {
-    created: 'Created',
-    updated: 'Updated',
-    skipped: 'Skipped',
-    failed: 'Failed',
+    created: msg('Created'),
+    updated: msg('Updated'),
+    skipped: msg('Skipped'),
+    failed: msg('Failed'),
 };
 
 const COUNT_KEYS = Object.keys(COUNT_LABELS) as ReportCount[];
 
-const reportColumns: DataTableColumn<ImportReportRow>[] = [
+const reportColumns = (): DataTableColumn<ImportReportRow>[] => [
     {
         key: 'kind',
-        header: 'What',
+        header: t('What'),
         primary: true,
         className: 'w-full',
-        cell: (row) => KIND_LABELS[row.kind] ?? row.kind,
+        cell: (row) =>
+            KIND_LABELS[row.kind] ? t(KIND_LABELS[row.kind]) : row.kind,
     },
     ...COUNT_KEYS.map((count) => ({
         key: count,
-        header: COUNT_LABELS[count],
-        className: 'text-right',
+        header: t(COUNT_LABELS[count]),
+        className: 'text-end',
         cell: (row: ImportReportRow) =>
             count === 'failed' && row.failed > 0 ? (
                 <span className="font-medium text-danger-text">
-                    {row.failed}
+                    {formatNumber(row.failed)}
                 </span>
             ) : (
-                row[count]
+                formatNumber(row[count])
             ),
     })),
 ];
@@ -79,11 +81,20 @@ export default function ImportShow({ import: run, pollInterval }: Props) {
 
     return (
         <>
-            <Head title={`Import ${run.original_name}`} />
+            <Head title={t('Import {file}', { file: run.original_name })} />
             <PageHeader
                 icon="importer"
                 title={<span className="break-all">{run.original_name}</span>}
-                description={`Uploaded ${formatDate(run.created_at)}${run.user ? ` by ${run.user}` : ''}.`}
+                description={
+                    run.user
+                        ? t('Uploaded {date} by {user}.', {
+                              date: formatDate(run.created_at),
+                              user: run.user,
+                          })
+                        : t('Uploaded {date}.', {
+                              date: formatDate(run.created_at),
+                          })
+                }
                 actions={
                     <Button
                         variant="outline"
@@ -92,7 +103,7 @@ export default function ImportShow({ import: run, pollInterval }: Props) {
                     >
                         <Link href={index.url()}>
                             <ArrowLeft />
-                            All imports
+                            {t('All imports')}
                         </Link>
                     </Button>
                 }
@@ -102,7 +113,7 @@ export default function ImportShow({ import: run, pollInterval }: Props) {
 
             <div className="mt-6 grid gap-4">
                 <SectionCard
-                    title="Progress"
+                    title={t('Progress')}
                     actions={
                         <ImportStatusBadge
                             status={run.status}
@@ -148,15 +159,19 @@ function Summary({ run }: { run: ImportDetail }) {
     return (
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
             <StatCard
-                label="Items done"
+                label={t('Items done')}
                 value={run.processed}
-                hint={run.total === null ? undefined : `of ${run.total}`}
+                hint={
+                    run.total === null
+                        ? undefined
+                        : t('of {total}', { total: run.total })
+                }
             />
             {run.report &&
                 totals.map((total) => (
                     <StatCard
                         key={total.key}
-                        label={COUNT_LABELS[total.key]}
+                        label={t(COUNT_LABELS[total.key])}
                         value={total.value}
                     />
                 ))}
@@ -178,22 +193,25 @@ function ReportSection({
         <>
             <section className="min-w-0">
                 <h2 className="mb-3 text-sm font-semibold text-foreground">
-                    Report
+                    {t('Report')}
                 </h2>
                 <DataTable
                     rows={rows}
-                    columns={reportColumns}
+                    columns={reportColumns()}
                     rowKey={(row) => row.kind}
-                    caption="Import report"
+                    caption={t('Import report')}
                 />
             </section>
 
             {messages.length > 0 && (
                 <SectionCard
-                    title="Warnings"
+                    title={t('Warnings')}
                     description={
                         dropped > 0
-                            ? `${dropped} more warnings were not shown.`
+                            ? t(
+                                  '{count, plural, one {# more warning was not shown.} other {# more warnings were not shown.}}',
+                                  { count: dropped },
+                              )
                             : undefined
                     }
                     contentClassName="p-0"
@@ -224,21 +242,33 @@ function statusLine(
 ): string {
     switch (run.status) {
         case 'pending':
-            return 'Waiting for the queue to start the import.';
+            return t('Waiting for the queue to start the import.');
         case 'running':
             return run.total
-                ? `${run.processed} of ${run.total} items done.`
-                : 'Reading the file.';
+                ? t('{processed} of {total} items done.', {
+                      processed: run.processed,
+                      total: run.total,
+                  })
+                : t('Reading the file.');
         case 'completed':
-            return `Finished ${formatDate(run.finished_at)}${run.duration !== null ? ` in ${run.duration} s` : ''}.`;
+            return run.duration !== null
+                ? t('Finished {date} in {duration}.', {
+                      date: formatDate(run.finished_at),
+                      duration: formatNumber(run.duration, {
+                          style: 'unit',
+                          unit: 'second',
+                          unitDisplay: 'short',
+                      }),
+                  })
+                : t('Finished {date}.', { date: formatDate(run.finished_at) });
         case 'failed':
-            return `Stopped ${formatDate(run.finished_at)}.`;
+            return t('Stopped {date}.', { date: formatDate(run.finished_at) });
     }
 }
 
 ImportShow.layout = (props: Props) => ({
     breadcrumbs: [
-        { title: 'Import', href: index() },
+        { title: t('Import'), href: index() },
         { title: props.import.original_name, href: show(props.import.id) },
     ],
 });

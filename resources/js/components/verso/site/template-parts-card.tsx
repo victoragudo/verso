@@ -6,7 +6,9 @@ import {
     INHERIT_STYLE,
     inheritedLabel,
 } from '@/components/verso/content/part-choices';
+import { partNameInSentence } from '@/components/verso/site/site-part-status';
 import { SectionCard } from '@/components/verso/ui';
+import { formatList, t } from '@/lib/i18n';
 import { parts as saveParts } from '@/routes/admin/site-editor/templates';
 import type { PartChoice, TemplatePartsRow } from '@/types';
 
@@ -30,8 +32,10 @@ export function TemplatePartsCard({ parts, templates }: Props) {
 
     return (
         <SectionCard
-            title="Header and footer per page template"
-            description="Pages that use a template get these styles. A page can still pick its own in the editor."
+            title={t('Header and footer per page template')}
+            description={t(
+                'Pages that use a template get these styles. A page can still pick its own in the editor.',
+            )}
             className="mt-6"
         >
             <ul className="auto-grid gap-4 [--grid-min:18rem]" role="list">
@@ -55,13 +59,16 @@ function TemplatePartsItem({
     const [errors, setErrors] = useState<Record<string, string>>({});
     const changed =
         JSON.stringify(picked) !== JSON.stringify(pickedOf(row, parts));
-    const themeNote = parts
-        .filter((part) => row.themeParts[part.name])
-        .map(
-            (part) =>
-                `${inheritedLabel(part, row.themeParts[part.name])} ${part.label.toLowerCase()}`,
-        )
-        .join(' and ');
+    const themeNote = formatList(
+        parts
+            .filter((part) => row.themeParts[part.name])
+            .map((part) =>
+                t('{style} {part}', {
+                    style: inheritedLabel(part, row.themeParts[part.name]),
+                    part: partNameInSentence(part.label),
+                }),
+            ),
+    );
 
     const save = () =>
         router.put(
@@ -96,8 +103,10 @@ function TemplatePartsItem({
                 <h3 className="font-medium text-foreground">{row.label}</h3>
                 <p className="text-sm text-muted-foreground">
                     {themeNote
-                        ? `The theme gives it the ${themeNote}.`
-                        : 'The theme uses the site styles.'}
+                        ? t('The theme gives it the {parts}.', {
+                              parts: themeNote,
+                          })
+                        : t('The theme uses the site styles.')}
                 </p>
             </div>
             <PartChoiceFields
@@ -105,7 +114,7 @@ function TemplatePartsItem({
                 value={picked}
                 onChange={setPicked}
                 errors={errors}
-                inheritLabel="As the theme says"
+                inheritLabel={t('As the theme says')}
                 idPrefix={`template-${row.name}`}
             />
             <div>
@@ -116,7 +125,7 @@ function TemplatePartsItem({
                     onClick={save}
                     className="min-h-10 md:min-h-9"
                 >
-                    {saving ? 'Saving…' : 'Save'}
+                    {saving ? t('Saving…') : t('Save')}
                 </Button>
             </div>
         </li>

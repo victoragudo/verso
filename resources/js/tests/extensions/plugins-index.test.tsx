@@ -117,6 +117,34 @@ describe('Plugins and themes page', () => {
         ).toHaveAttribute('aria-current', 'page');
     });
 
+    it('labels each plugin state in words and explains how to create a plugin when none exist', () => {
+        const { unmount } = renderPage('plugins');
+
+        expect(screen.getByText('Enabled')).toBeVisible();
+        expect(screen.getByText('Disabled')).toBeVisible();
+        unmount();
+
+        render(
+            <PluginsIndex
+                tab="plugins"
+                tabs={['plugins']}
+                plugins={[]}
+                themes={[]}
+                add={null}
+                registry={null}
+                capabilities={capabilityLabels}
+                versoVersion="0.1.0"
+            />,
+        );
+
+        expect(screen.getByText('php artisan verso:make-plugin').tagName).toBe(
+            'CODE',
+        );
+        expect(screen.getByText(/Create one with/).textContent).toBe(
+            'Create one with php artisan verso:make-plugin.',
+        );
+    });
+
     it('tells where an enabled plugin is, with a link', () => {
         renderPage('plugins');
 

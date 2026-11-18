@@ -44,7 +44,7 @@ class RoleMatrixRequest extends FormRequest
     {
         foreach (array_keys((array) $value) as $slug) {
             if (! app(Roles::class)->exists((string) $slug)) {
-                $fail("The role \"{$slug}\" does not exist.");
+                $fail(__('The role ":role" does not exist.', ['role' => (string) $slug]));
             }
         }
     }
@@ -52,7 +52,7 @@ class RoleMatrixRequest extends FormRequest
     protected function knownCapability(string $attribute, mixed $value, Closure $fail): void
     {
         if (! app(CapabilityRegistry::class)->has((string) $value)) {
-            $fail("The capability \"{$value}\" does not exist.");
+            $fail(__('The capability ":capability" does not exist.', ['capability' => (string) $value]));
         }
     }
 }

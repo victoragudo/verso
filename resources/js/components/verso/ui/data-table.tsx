@@ -1,5 +1,6 @@
 import type { Key, ReactNode } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { DEFAULT_CELL_CLASSES } from './list-view';
 import type { ColumnDefault, Density } from './list-view';
@@ -153,9 +154,9 @@ export function DataTable<T, K extends Key>({
                 <thead>
                     <tr>
                         {selection && (
-                            <th className="sticky top-14 z-10 w-10 rounded-tl-lg border-b bg-muted/95 py-2 pl-4 text-left backdrop-blur">
+                            <th className="sticky top-14 z-10 w-10 rounded-ss-lg border-b bg-muted/95 py-2 ps-4 text-start backdrop-blur">
                                 <Checkbox
-                                    aria-label="Select all rows"
+                                    aria-label={t('Select all rows')}
                                     checked={allSelected}
                                     onCheckedChange={(checked) =>
                                         selection.onChange(
@@ -170,13 +171,13 @@ export function DataTable<T, K extends Key>({
                                 key={column.key}
                                 scope="col"
                                 className={cn(
-                                    'sticky top-14 z-10 border-b bg-muted/95 px-4 py-2 text-left text-xs font-medium whitespace-nowrap text-muted-foreground backdrop-blur',
+                                    'sticky top-14 z-10 border-b bg-muted/95 px-4 py-2 text-start text-xs font-medium whitespace-nowrap text-muted-foreground backdrop-blur',
                                     index === 0 &&
                                         !selection &&
-                                        'rounded-tl-lg',
+                                        'rounded-ss-lg',
                                     index === shown.length - 1 &&
                                         !rowActions &&
-                                        'rounded-tr-lg',
+                                        'rounded-se-lg',
                                     column.className,
                                     widthClass,
                                 )}
@@ -185,8 +186,8 @@ export function DataTable<T, K extends Key>({
                             </th>
                         ))}
                         {rowActions && (
-                            <th className="sticky top-14 z-10 w-12 rounded-tr-lg border-b bg-muted/95 px-2 py-2 backdrop-blur">
-                                <span className="sr-only">Actions</span>
+                            <th className="sticky top-14 z-10 w-12 rounded-se-lg border-b bg-muted/95 px-2 py-2 backdrop-blur">
+                                <span className="sr-only">{t('Actions')}</span>
                             </th>
                         )}
                     </tr>
@@ -206,7 +207,7 @@ export function DataTable<T, K extends Key>({
                                 {selection && (
                                     <td
                                         className={cn(
-                                            'pl-4 align-middle',
+                                            'ps-4 align-middle',
                                             cellPadding,
                                         )}
                                     >
@@ -235,7 +236,7 @@ export function DataTable<T, K extends Key>({
                                 {rowActions && (
                                     <td
                                         className={cn(
-                                            'px-2 text-right align-middle',
+                                            'px-2 text-end align-middle',
                                             density === 'compact'
                                                 ? 'py-0.5'
                                                 : 'py-1.5',
@@ -307,7 +308,7 @@ export function DataTable<T, K extends Key>({
                                 )}
                             </div>
                             {rowActions && (
-                                <div className="-my-2 -mr-2 shrink-0">
+                                <div className="-my-2 -me-2 shrink-0">
                                     <RowActions
                                         actions={rowActions(row)}
                                         label={actionsLabel(row)}

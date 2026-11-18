@@ -27,12 +27,12 @@ class SitemapOff extends BaseCheck implements FixableCheck
 
     public function label(): string
     {
-        return 'The sitemap is off';
+        return __('The sitemap is off');
     }
 
     public function description(): string
     {
-        return 'The sitemap is a list of all your pages for search engines. With it on, new pages are found sooner.';
+        return __('The sitemap is a list of all your pages for search engines. With it on, new pages are found sooner.');
     }
 
     public function severity(): Severity
@@ -42,7 +42,7 @@ class SitemapOff extends BaseCheck implements FixableCheck
 
     public function fix(): ?IssueFix
     {
-        return IssueFix::action('Turn the sitemap on');
+        return IssueFix::action(__('Turn the sitemap on'));
     }
 
     public function fixCapability(): Capability
@@ -52,7 +52,7 @@ class SitemapOff extends BaseCheck implements FixableCheck
 
     public function run(AuditContext $context): CheckResult
     {
-        return $this->sitemap->enabled() ? CheckResult::passed() : CheckResult::failed('Search engines get no list of your pages.');
+        return $this->sitemap->enabled() ? CheckResult::passed() : CheckResult::failed(message: 'Search engines get no list of your pages.');
     }
 
     public function applyFix(): string
@@ -60,6 +60,6 @@ class SitemapOff extends BaseCheck implements FixableCheck
         $this->settings->set(SitemapSettings::ENABLED, true);
         event(new SiteSettingsUpdated([SitemapSettings::ENABLED]));
 
-        return 'The sitemap is on.';
+        return __('The sitemap is on.');
     }
 }

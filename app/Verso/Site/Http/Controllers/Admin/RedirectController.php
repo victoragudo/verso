@@ -60,7 +60,7 @@ class RedirectController extends Controller
             $request->integer('status_code'),
         );
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Redirect from {$redirect->from_path} saved."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Redirect from :path saved.', ['path' => $redirect->from_path])]);
 
         return to_route('admin.site.redirects.index');
     }
@@ -71,7 +71,7 @@ class RedirectController extends Controller
 
         $redirect->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Redirect deleted.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Redirect deleted.')]);
 
         return back();
     }

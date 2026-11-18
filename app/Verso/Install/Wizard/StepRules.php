@@ -162,7 +162,7 @@ class StepRules
     {
         return function (string $attribute, mixed $value, Closure $fail): void {
             if (is_string($value) && ! in_array($value, $this->options->availableDrivers(), true)) {
-                $fail('PHP cannot talk to this database: its PDO extension is not loaded.');
+                $fail(__('PHP cannot talk to this database: its PDO extension is not loaded.'));
             }
         };
     }
@@ -172,7 +172,7 @@ class StepRules
     {
         return function (string $attribute, mixed $value, Closure $fail): void {
             if ($value === 'redis' && ! (bool) $this->options->services()['redis_available']) {
-                $fail('Redis needs the phpredis extension or the predis/predis package.');
+                $fail(__('Redis needs the phpredis extension or the predis/predis package.'));
             }
         };
     }
@@ -183,19 +183,19 @@ class StepRules
     protected function attributes(): array
     {
         return [
-            'site_url' => 'site address',
-            'admin_name' => 'admin name',
-            'admin_email' => 'admin email',
-            'admin_password' => 'admin password',
-            'mail_host' => 'SMTP host',
-            'mail_port' => 'SMTP port',
-            'mail_from_address' => 'sender address',
-            'redis_host' => 'Redis host',
-            'redis_port' => 'Redis port',
-            's3_key' => 'access key',
-            's3_secret' => 'secret key',
-            's3_bucket' => 'bucket',
-            's3_region' => 'region',
+            'site_url' => __('site address'),
+            'admin_name' => __('admin name'),
+            'admin_email' => __('admin email'),
+            'admin_password' => __('admin password'),
+            'mail_host' => __('SMTP host'),
+            'mail_port' => __('SMTP port'),
+            'mail_from_address' => __('sender address'),
+            'redis_host' => __('Redis host'),
+            'redis_port' => __('Redis port'),
+            's3_key' => __('access key'),
+            's3_secret' => __('secret key'),
+            's3_bucket' => __('bucket'),
+            's3_region' => __('region'),
         ];
     }
 }

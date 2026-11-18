@@ -59,10 +59,10 @@ class BuilderRules
     public function messages(): array
     {
         return [
-            'fields.required' => 'Add at least one field.',
-            'fields.*.name.regex' => 'Use lower case letters, numbers and _ only, starting with a letter.',
-            'fields.*.options.required_if' => 'Add at least one option.',
-            'slug.regex' => 'Use lower case letters, numbers and dashes only.',
+            'fields.required' => __('forms::Add at least one field.'),
+            'fields.*.name.regex' => __('forms::Use lower case letters, numbers and _ only, starting with a letter.'),
+            'fields.*.options.required_if' => __('forms::Add at least one option.'),
+            'slug.regex' => __('forms::Use lower case letters, numbers and dashes only.'),
         ];
     }
 
@@ -73,7 +73,7 @@ class BuilderRules
             $names = array_map(fn ($field): string => is_array($field) ? (string) ($field['name'] ?? '') : '', is_array($value) ? $value : []);
 
             if (count($names) !== count(array_unique($names))) {
-                $fail('Each field needs its own name.');
+                $fail(__('forms::Each field needs its own name.'));
             }
         };
     }

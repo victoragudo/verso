@@ -22,11 +22,11 @@ class FieldGroupJson
         try {
             $data = json_decode($json, true, 64, JSON_THROW_ON_ERROR);
         } catch (JsonException) {
-            throw new InvalidFieldDefinition('The file is not valid JSON.');
+            throw new InvalidFieldDefinition(__('The file is not valid JSON.'));
         }
 
         if (! is_array($data)) {
-            throw new InvalidFieldDefinition('The file holds no field groups.');
+            throw new InvalidFieldDefinition(__('The file holds no field groups.'));
         }
 
         $items = match (true) {
@@ -37,14 +37,14 @@ class FieldGroupJson
         };
 
         if ($items === []) {
-            throw new InvalidFieldDefinition('The file holds no field groups.');
+            throw new InvalidFieldDefinition(__('The file holds no field groups.'));
         }
 
         $groups = [];
 
         foreach ($items as $item) {
             if (! is_array($item)) {
-                throw new InvalidFieldDefinition('Every field group must be an object.');
+                throw new InvalidFieldDefinition(__('Every field group must be an object.'));
             }
 
             $groups[] = FieldGroup::fromArray($item, $source);

@@ -14,6 +14,7 @@ import {
     SiteDate,
 } from '@/components/verso/ui';
 import type { DataTableColumn } from '@/components/verso/ui';
+import { formatBytes, formatNumber, t } from '@/lib/i18n';
 import { index, show, store } from '@/routes/admin/import';
 import type { ImportSummary } from '@/types';
 
@@ -22,10 +23,10 @@ type Props = {
     maxUploadKb: number;
 };
 
-const columns: DataTableColumn<ImportSummary>[] = [
+const importColumns = (): DataTableColumn<ImportSummary>[] => [
     {
         key: 'file',
-        header: 'File',
+        header: t('File'),
         primary: true,
         className: 'max-w-0 w-full',
         cell: (item) => (
@@ -39,31 +40,34 @@ const columns: DataTableColumn<ImportSummary>[] = [
     },
     {
         key: 'status',
-        header: 'Status',
+        header: t('Status'),
         cell: (item) => (
             <ImportStatusBadge status={item.status} label={item.status_label} />
         ),
     },
     {
         key: 'user',
-        header: 'Started by',
+        header: t('Started by'),
         className: 'whitespace-nowrap',
         hideOnMobile: true,
-        cell: (item) => item.user ?? 'Deleted user',
+        cell: (item) => item.user ?? t('Deleted user'),
     },
     {
         key: 'items',
-        header: 'Items',
-        className: 'whitespace-nowrap text-right',
+        header: t('Items'),
+        className: 'whitespace-nowrap text-end',
         hideOnMobile: true,
         cell: (item) =>
             item.total === null
-                ? item.processed
-                : `${item.processed} / ${item.total}`,
+                ? formatNumber(item.processed)
+                : t('{processed} / {total}', {
+                      processed: item.processed,
+                      total: item.total,
+                  }),
     },
     {
         key: 'uploaded',
-        header: 'Uploaded',
+        header: t('Uploaded'),
         className: 'whitespace-nowrap text-muted-foreground',
         cell: (item) => <SiteDate iso={item.created_at} />,
     },
@@ -80,24 +84,28 @@ export default function ImportIndex({ imports, maxUploadKb }: Props) {
 
     return (
         <>
-            <Head title="Import" />
+            <Head title={t('Import')} />
             <PageHeader
                 icon="importer"
-                title="Import"
-                description="Move posts, pages, categories, tags, authors, images and comments from WordPress."
+                title={t('Import')}
+                description={t(
+                    'Move posts, pages, categories, tags, authors, images and comments from WordPress.',
+                )}
             />
 
             <SectionCard
                 title="WordPress"
                 icon="importer"
-                description="In WordPress, open Tools > Export, choose All content and download the file. Then upload it here. Running the same file again updates what was imported before, it does not copy it."
+                description={t(
+                    'In WordPress, open Tools > Export, choose All content and download the file. Then upload it here. Running the same file again updates what was imported before, it does not copy it.',
+                )}
             >
                 <form
                     onSubmit={submit}
                     className="flex flex-col gap-4 sm:flex-row sm:items-start"
                 >
                     <div className="grid min-w-0 flex-1 gap-2">
-                        <Label htmlFor="file">Export file (.xml)</Label>
+                        <Label htmlFor="file">{t('Export file (.xml)')}</Label>
                         <Input
                             id="file"
                             type="file"
@@ -111,7 +119,9 @@ export default function ImportIndex({ imports, maxUploadKb }: Props) {
                             }
                         />
                         <p className="text-xs text-muted-foreground">
-                            Up to {Math.round(maxUploadKb / 1024)} MB.
+                            {t('Up to {size}.', {
+                                size: formatBytes(maxUploadKb * 1024),
+                            })}
                         </p>
                         <InputError message={form.errors.file} />
                     </div>
@@ -122,25 +132,30 @@ export default function ImportIndex({ imports, maxUploadKb }: Props) {
                     >
                         <Upload />
                         {form.processing
-                            ? `Uploading ${form.progress?.percentage ?? 0}%`
-                            : 'Start import'}
+                            ? t('Uploading {percent}', {
+                                  percent: formatNumber(
+                                      (form.progress?.percentage ?? 0) / 100,
+                                      { style: 'percent' },
+                                  ),
+                              })
+                            : t('Start import')}
                     </Button>
                 </form>
             </SectionCard>
 
             <h2 className="mt-8 mb-3 text-sm font-semibold text-foreground">
-                Recent imports
+                {t('Recent imports')}
             </h2>
             <DataTable
                 rows={imports}
-                columns={columns}
+                columns={importColumns()}
                 rowKey={(item) => item.id}
-                caption="Recent imports"
+                caption={t('Recent imports')}
                 empty={
                     <EmptyState
                         icon="importer"
-                        title="No imports yet."
-                        description="Upload an export file above to start."
+                        title={t('No imports yet.')}
+                        description={t('Upload an export file above to start.')}
                     />
                 }
             />
@@ -148,6 +163,6 @@ export default function ImportIndex({ imports, maxUploadKb }: Props) {
     );
 }
 
-ImportIndex.layout = {
-    breadcrumbs: [{ title: 'Import', href: index() }],
-};
+ImportIndex.layout = () => ({
+    breadcrumbs: [{ title: t('Import'), href: index() }],
+});

@@ -54,6 +54,7 @@ import {
     type EditorSettingsTab,
 } from '@/components/verso/content/editor-settings-tabs';
 import { EditorShortcutsDialog } from '@/components/verso/content/editor-shortcuts-dialog';
+import { inlineLabel } from '@/components/verso/content/inline-label';
 import { EntryStatusBadge } from '@/components/verso/content/status-badge';
 import { FieldGroupsPanel } from '@/components/verso/fields/field-groups-panel';
 import { groupMatches, initialValues } from '@/components/verso/fields/logic';
@@ -80,6 +81,7 @@ import { useMediaQuery } from '@/hooks/use-media-query';
 import { useReturnFocus } from '@/hooks/use-return-focus';
 import { useSiteDates } from '@/hooks/use-site-dates';
 import { useUnsavedChanges } from '@/hooks/use-unsaved-changes';
+import { msg, t, Trans } from '@/lib/i18n';
 import { destroy, index, store, update } from '@/routes/admin/entries';
 import { restore as restoreRevision } from '@/routes/admin/entries/revisions';
 import type {
@@ -244,7 +246,7 @@ function EntryEditor({
     ];
     const parentOptions = useMemo(
         () => [
-            { value: NO_PARENT, label: 'No parent' },
+            { value: NO_PARENT, label: t('No parent') },
             ...parents.map((parent) => ({
                 value: String(parent.id),
                 label: parent.title,
@@ -410,8 +412,10 @@ function EntryEditor({
         onToggleSidebar: sidebarState.toggle,
     });
 
-    const label = contentType.label.toLowerCase();
-    const title = entry ? `Edit ${label}` : `New ${label}`;
+    const label = inlineLabel(contentType.label);
+    const title = entry
+        ? t('Edit {type}', { type: label })
+        : t('New {type}', { type: label });
     const live = entry?.status === 'published' || entry?.status === 'scheduled';
     const inFuture =
         data.published_at !== '' &&
@@ -419,12 +423,12 @@ function EntryEditor({
     const primary = primaryAction({ canPublish: can.publish, live, inFuture });
     const showSaveDraft = can.publish && !live;
     const saveState = processing
-        ? 'Saving…'
+        ? t('Saving…')
         : dirty
-          ? 'Unsaved changes'
+          ? t('Unsaved changes')
           : entry
-            ? 'Saved'
-            : 'Not saved yet';
+            ? t('Saved')
+            : t('Not saved yet');
     const canPreview = entry?.status === 'published';
 
     const copyLink = async () => {
@@ -434,9 +438,9 @@ function EntryEditor({
 
         try {
             await navigator.clipboard.writeText(entry.url);
-            toast.success('Link copied.');
+            toast.success(t('Link copied.'));
         } catch {
-            toast.error('The link could not be copied.');
+            toast.error(t('The link could not be copied.'));
         }
     };
 
@@ -474,14 +478,14 @@ function EntryEditor({
             order: SIDEBAR_ORDER.publish,
             node: (
                 <SectionCard
-                    title="Status and visibility"
+                    title={t('Status and visibility')}
                     actions={
                         entry && <EntryStatusBadge status={entry.status} />
                     }
                     contentClassName="grid grid-cols-[minmax(0,1fr)] gap-4"
                 >
                     <div className="grid gap-2">
-                        <Label htmlFor="status">Status</Label>
+                        <Label htmlFor="status">{t('Status')}</Label>
                         <Select
                             value={data.status}
                             onValueChange={(value) =>
@@ -504,18 +508,20 @@ function EntryEditor({
                         </Select>
                         {!can.publish && (
                             <p className="text-xs text-muted-foreground">
-                                An editor will review and publish it.
+                                {t('An editor will review and publish it.')}
                             </p>
                         )}
                         <InputError message={errors.status} />
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="published_at">Publish date</Label>
+                        <Label htmlFor="published_at">
+                            {t('Publish date')}
+                        </Label>
                         <DateTimePicker
                             id="published_at"
                             value={data.published_at}
                             onChange={(value) => setData('published_at', value)}
-                            placeholder="Not set"
+                            placeholder={t('Not set')}
                             min={
                                 data.status === 'scheduled'
                                     ? toLocalInput(new Date().toISOString())
@@ -524,16 +530,24 @@ function EntryEditor({
                             aria-invalid={Boolean(errors.published_at)}
                         />
                         <p className="text-xs text-muted-foreground">
-                            Time zone: {timeZone}
+                            {t('Time zone: {timeZone}', { timeZone })}
                         </p>
                         <InputError message={errors.published_at} />
                     </div>
                     {entry?.author && (
                         <p className="text-sm text-muted-foreground">
-                            Author:{' '}
-                            <span className="text-foreground">
-                                {entry.author.name}
-                            </span>
+                            <Trans
+                                text={t('Author: <name>{author}</name>', {
+                                    author: entry.author.name,
+                                })}
+                                components={{
+                                    name: (text) => (
+                                        <span className="text-foreground">
+                                            {text}
+                                        </span>
+                                    ),
+                                }}
+                            />
                         </p>
                     )}
                     <Slot name="entry-publish" context={editorContext} />
@@ -545,18 +559,18 @@ function EntryEditor({
             order: SIDEBAR_ORDER.link,
             node: (
                 <SectionCard
-                    title="Link"
+                    title={t('Link')}
                     icon="site"
                     contentClassName="grid gap-2"
                 >
-                    <Label htmlFor="slug">Slug</Label>
+                    <Label htmlFor="slug">{t('Slug')}</Label>
                     <Input
                         id="slug"
                         value={data.slug}
                         onChange={(event) =>
                             setData('slug', event.target.value)
                         }
-                        placeholder="Made from the title when empty"
+                        placeholder={t('Made from the title when empty')}
                     />
                     <InputError message={errors.slug} />
                     {entry && (
@@ -577,12 +591,12 @@ function EntryEditor({
             order: SIDEBAR_ORDER.attributes,
             node: contentType.hierarchical && (
                 <SectionCard
-                    title="Page attributes"
+                    title={t('Page attributes')}
                     icon="pages"
                     contentClassName="grid grid-cols-[minmax(0,1fr)] gap-4"
                 >
                     <div className="grid gap-2">
-                        <Label htmlFor="parent_id">Parent</Label>
+                        <Label htmlFor="parent_id">{t('Parent')}</Label>
                         <SearchableSelect
                             id="parent_id"
                             value={data.parent_id}
@@ -590,15 +604,15 @@ function EntryEditor({
                                 setData('parent_id', value)
                             }
                             options={parentOptions}
-                            searchPlaceholder="Search pages"
-                            emptyText="No page matches."
+                            searchPlaceholder={t('Search pages')}
+                            emptyText={t('No page matches.')}
                             aria-invalid={Boolean(errors.parent_id)}
                             className="w-full"
                         />
                         <InputError message={errors.parent_id} />
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="menu_order">Order</Label>
+                        <Label htmlFor="menu_order">{t('Order')}</Label>
                         <Input
                             id="menu_order"
                             type="number"
@@ -625,7 +639,9 @@ function EntryEditor({
                     actions={
                         termCount(taxonomy.name) > 0 && (
                             <span className="text-xs text-muted-foreground tabular-nums">
-                                {termCount(taxonomy.name)} selected
+                                {t('{count, number} selected', {
+                                    count: termCount(taxonomy.name),
+                                })}
                             </span>
                         )
                     }
@@ -633,7 +649,9 @@ function EntryEditor({
                 >
                     {taxonomy.terms.length === 0 ? (
                         <p className="px-2 py-2 text-sm text-muted-foreground">
-                            No {taxonomy.pluralLabel.toLowerCase()} yet.
+                            {t('No {type} yet.', {
+                                type: inlineLabel(taxonomy.pluralLabel),
+                            })}
                         </p>
                     ) : (
                         <ul>
@@ -668,25 +686,27 @@ function EntryEditor({
             order: SIDEBAR_ORDER.template,
             node: (pageTemplates.length > 0 || partChoices.length > 0) && (
                 <SectionCard
-                    title="Template"
+                    title={t('Template')}
                     icon="themes"
                     contentClassName="grid gap-2"
                 >
                     {pageTemplates.length > 0 && (
                         <>
-                            <Label htmlFor="template">Page template</Label>
+                            <Label htmlFor="template">
+                                {t('Page template')}
+                            </Label>
                             <SearchableSelect
                                 id="template"
                                 value={template}
                                 onValueChange={setTemplate}
                                 options={pageTemplateOptions}
-                                searchPlaceholder="Search templates"
-                                emptyText="No template matches."
+                                searchPlaceholder={t('Search templates')}
+                                emptyText={t('No template matches.')}
                                 aria-invalid={Boolean(templateError)}
                                 className="w-full"
                             />
                             <p className="text-xs text-muted-foreground">
-                                Templates come from the active theme.
+                                {t('Templates come from the active theme.')}
                             </p>
                             <InputError message={templateError} />
                         </>
@@ -736,9 +756,9 @@ function EntryEditor({
             node: entry &&
                 (featureEnabled(editor, 'custom_css') ||
                     featureEnabled(editor, 'custom_js')) && (
-                    <SectionCard title="Custom code" icon="settings">
+                    <SectionCard title={t('Custom code')} icon="settings">
                         <p className="mb-3 text-sm text-muted-foreground">
-                            Extra CSS and JavaScript for this page only.
+                            {t('Extra CSS and JavaScript for this page only.')}
                         </p>
                         <EntryCustomCode entryId={entry.id} />
                     </SectionCard>
@@ -754,13 +774,13 @@ function EntryEditor({
                     className="min-w-0 scroll-mt-14 rounded-lg focus:outline-none"
                 >
                     <SectionCard
-                        title="Revisions"
+                        title={t('Revisions')}
                         icon="entries"
                         contentClassName="p-0 sm:p-0"
                     >
                         {revisions.length === 0 ? (
                             <p className="px-4 py-4 text-sm text-muted-foreground sm:px-5">
-                                No revisions yet.
+                                {t('No revisions yet.')}
                             </p>
                         ) : (
                             <ul className="divide-y">
@@ -774,11 +794,16 @@ function EntryEditor({
                                                 {revision.title}
                                             </p>
                                             <p className="text-xs text-muted-foreground tabular-nums">
-                                                {formatDate(
-                                                    revision.created_at,
-                                                )}
-                                                {revision.author &&
-                                                    ` by ${revision.author}`}
+                                                {revision.author
+                                                    ? t('{date} by {author}', {
+                                                          date: formatDate(
+                                                              revision.created_at,
+                                                          ),
+                                                          author: revision.author,
+                                                      })
+                                                    : formatDate(
+                                                          revision.created_at,
+                                                      )}
                                             </p>
                                         </div>
                                         <Button
@@ -795,7 +820,7 @@ function EntryEditor({
                                                 as="button"
                                                 preserveScroll
                                             >
-                                                Restore
+                                                {t('Restore')}
                                             </Link>
                                         </Button>
                                     </li>
@@ -825,7 +850,9 @@ function EntryEditor({
             <Head title={title} />
             <EditorLayout
                 backHref={index.url(type)}
-                backLabel={`Back to ${contentType.pluralLabel.toLowerCase()}`}
+                backLabel={t('Back to {type}', {
+                    type: inlineLabel(contentType.pluralLabel),
+                })}
                 wide={sidebarState.wide}
                 sidebarOpen={sidebarState.open}
                 onSidebarOpenChange={sidebarState.setOpen}
@@ -863,7 +890,7 @@ function EntryEditor({
                                     target="_blank"
                                     rel="noreferrer"
                                 >
-                                    Preview
+                                    {t('Preview')}
                                     <ExternalLink aria-hidden="true" />
                                 </a>
                             </Button>
@@ -873,9 +900,9 @@ function EntryEditor({
                                 variant="ghost"
                                 className="hidden md:inline-flex"
                                 disabled
-                                title="Publish it to see it on the site"
+                                title={t('Publish it to see it on the site')}
                             >
-                                Preview
+                                {t('Preview')}
                             </Button>
                         )}
                         {showSaveDraft && (
@@ -886,7 +913,7 @@ function EntryEditor({
                                 disabled={processing}
                                 onClick={() => save('draft')}
                             >
-                                Save draft
+                                {t('Save draft')}
                             </Button>
                         )}
                         <Button
@@ -894,7 +921,7 @@ function EntryEditor({
                             disabled={processing}
                             onClick={() => save(primary.status)}
                         >
-                            {primary.label}
+                            {t(primary.label)}
                         </Button>
                     </>
                 }
@@ -908,13 +935,13 @@ function EntryEditor({
                                     rel="noreferrer"
                                 >
                                     <ExternalLink />
-                                    Preview
+                                    {t('Preview')}
                                 </a>
                             </DropdownMenuItem>
                         ) : (
                             <DropdownMenuItem className="md:hidden" disabled>
                                 <ExternalLink />
-                                Preview
+                                {t('Preview')}
                             </DropdownMenuItem>
                         )}
                         {showSaveDraft && (
@@ -924,19 +951,19 @@ function EntryEditor({
                                 onSelect={() => save('draft')}
                             >
                                 <Save />
-                                Save draft
+                                {t('Save draft')}
                             </DropdownMenuItem>
                         )}
                         {entry && (
                             <DropdownMenuItem onSelect={() => void copyLink()}>
                                 <Copy />
-                                Copy link
+                                {t('Copy link')}
                             </DropdownMenuItem>
                         )}
                         {entry && (
                             <DropdownMenuItem onSelect={showRevisions}>
                                 <History />
-                                View revisions
+                                {t('View revisions')}
                             </DropdownMenuItem>
                         )}
                         <DropdownMenuItem
@@ -946,7 +973,7 @@ function EntryEditor({
                             }}
                         >
                             <Keyboard />
-                            Keyboard shortcuts
+                            {t('Keyboard shortcuts')}
                         </DropdownMenuItem>
                         {entry && can.delete && (
                             <>
@@ -956,7 +983,7 @@ function EntryEditor({
                                     onSelect={moveToTrash}
                                 >
                                     <Trash2 />
-                                    Move to trash
+                                    {t('Move to trash')}
                                 </DropdownMenuItem>
                             </>
                         )}
@@ -1000,12 +1027,12 @@ function EntryEditor({
                     id={FORM_ID}
                     ref={formRef}
                     onSubmit={submit}
-                    className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-8 px-[clamp(1rem,4cqi,4rem)] pt-8 pb-24 sm:pt-12 in-data-[content-width=reading]:max-w-[52rem]"
+                    className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] gap-8 px-[clamp(1rem,4cqi,4rem)] pt-8 pb-24 in-data-[content-width=reading]:max-w-[52rem] sm:pt-12"
                 >
                     <div className="grid gap-2">
                         <textarea
                             id="title"
-                            aria-label="Title"
+                            aria-label={t('Title')}
                             rows={1}
                             value={data.title}
                             onChange={(event) =>
@@ -1015,7 +1042,7 @@ function EntryEditor({
                                 )
                             }
                             onKeyDown={keepTitleOnOneLine}
-                            placeholder="Add title"
+                            placeholder={t('Add title')}
                             required
                             aria-invalid={Boolean(errors.title)}
                             className="[field-sizing:content] w-full resize-none border-0 bg-transparent p-0 text-3xl leading-tight font-semibold tracking-tight text-balance text-foreground placeholder:text-zinc-400 focus:outline-none sm:text-4xl dark:placeholder:text-zinc-600"
@@ -1038,14 +1065,16 @@ function EntryEditor({
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="excerpt">Excerpt</Label>
+                        <Label htmlFor="excerpt">{t('Excerpt')}</Label>
                         <Textarea
                             id="excerpt"
                             value={data.excerpt}
                             onChange={(event) =>
                                 setData('excerpt', event.target.value)
                             }
-                            placeholder="A short summary for lists and search results"
+                            placeholder={t(
+                                'A short summary for lists and search results',
+                            )}
                             rows={3}
                         />
                         <InputError message={errors.excerpt} />
@@ -1080,16 +1109,16 @@ function primaryAction({
     inFuture: boolean;
 }): { label: string; status: EntryStatus | null } {
     if (!canPublish) {
-        return { label: 'Save draft', status: 'draft' };
+        return { label: msg('Save draft'), status: 'draft' };
     }
 
     if (live) {
-        return { label: 'Update', status: null };
+        return { label: msg('Update'), status: null };
     }
 
     return inFuture
-        ? { label: 'Schedule', status: 'scheduled' }
-        : { label: 'Publish', status: 'published' };
+        ? { label: msg('Schedule'), status: 'scheduled' }
+        : { label: msg('Publish'), status: 'published' };
 }
 
 // Enter in the title does not add a new line, like a heading. Enter that confirms an IME word still works.

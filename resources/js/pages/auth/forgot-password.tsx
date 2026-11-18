@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { focusFirstError } from '@/lib/form-focus';
+import { t, Trans } from '@/lib/i18n';
 import { login } from '@/routes';
 import { email } from '@/routes/password';
 
@@ -13,7 +14,7 @@ import { email } from '@/routes/password';
 export default function ForgotPassword({ status }: { status?: string }) {
     return (
         <>
-            <Head title="Forgot password" />
+            <Head title={t('Forgot password')} />
 
             {status && (
                 <p
@@ -29,7 +30,9 @@ export default function ForgotPassword({ status }: { status?: string }) {
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
+                                <Label htmlFor="email">
+                                    {t('Email address')}
+                                </Label>
                                 <Input
                                     id="email"
                                     type="email"
@@ -54,23 +57,29 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                     {processing && (
                                         <Spinner aria-hidden="true" />
                                     )}
-                                    Email password reset link
+                                    {t('Email password reset link')}
                                 </Button>
                             </div>
                         </>
                     )}
                 </Form>
 
-                <div className="space-x-1 text-center text-sm text-muted-foreground">
-                    <span>Or, return to</span>
-                    <TextLink href={login()}>log in</TextLink>
+                <div className="text-center text-sm text-muted-foreground">
+                    <Trans
+                        text={t('Or, return to <link>log in</link>')}
+                        components={{
+                            link: (text) => (
+                                <TextLink href={login()}>{text}</TextLink>
+                            ),
+                        }}
+                    />
                 </div>
             </div>
         </>
     );
 }
 
-ForgotPassword.layout = {
-    title: 'Forgot password',
-    description: 'Enter your email to receive a password reset link',
-};
+ForgotPassword.layout = () => ({
+    title: t('Forgot password'),
+    description: t('Enter your email to receive a password reset link'),
+});

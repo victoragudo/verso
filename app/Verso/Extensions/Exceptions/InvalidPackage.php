@@ -12,7 +12,7 @@ class InvalidPackage extends RuntimeException
      */
     public function __construct(public readonly array $errors)
     {
-        parent::__construct('The package was refused: '.implode(' ', $errors));
+        parent::__construct(__('The package was refused: :errors', ['errors' => implode(' ', $errors)]));
     }
 
     /**

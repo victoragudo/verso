@@ -13,6 +13,11 @@ import { EditorLayout } from '@/components/verso/content/editor-layout';
 import { BlockEditor } from '@/components/verso/editor/block-editor';
 import type { Block, PluginBlockDefinition } from '@/types';
 
+vi.mock(
+    '@inertiajs/react',
+    async () => (await import('@/tests/mocks/inertia')).inertiaMock,
+);
+
 const manifest: EditorManifest = {
     version: 1,
     categories: [],

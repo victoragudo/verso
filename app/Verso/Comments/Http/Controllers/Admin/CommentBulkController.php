@@ -7,6 +7,7 @@ use App\Verso\Comments\Actions\DeleteComments;
 use App\Verso\Comments\Actions\ModerateComments;
 use App\Verso\Comments\Enums\CommentStatus;
 use App\Verso\Comments\Models\Comment;
+use App\Verso\I18n\Translate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -44,17 +45,16 @@ class CommentBulkController extends Controller
             ? $deleteComments->handle($ids)
             : $moderateComments->handle($ids, self::ACTIONS[$action]);
 
-        $noun = $done === 1 ? 'comment' : 'comments';
-        $verb = match ($action) {
-            'approve' => 'approved',
-            'unapprove' => 'unapproved',
-            'spam' => 'marked as spam',
-            'trash' => 'moved to the trash',
-            'restore' => 'restored',
-            default => 'deleted',
+        $message = match ($action) {
+            'approve' => '{count, plural, one {# comment approved.} other {# comments approved.}}',
+            'unapprove' => '{count, plural, one {# comment unapproved.} other {# comments unapproved.}}',
+            'spam' => '{count, plural, one {# comment marked as spam.} other {# comments marked as spam.}}',
+            'trash' => '{count, plural, one {# comment moved to the trash.} other {# comments moved to the trash.}}',
+            'restore' => '{count, plural, one {# comment restored.} other {# comments restored.}}',
+            default => '{count, plural, one {# comment deleted.} other {# comments deleted.}}',
         };
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$done} {$noun} {$verb}."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => Translate::icu($message, ['count' => $done])]);
 
         return back();
     }

@@ -40,7 +40,7 @@ class ExtensionController extends Controller
         $data = $request->validate(['block_high_risk' => ['required', 'boolean']]);
         $verification->setBlocksHighRisk((bool) $data['block_high_risk']);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => $data['block_high_risk'] ? 'High risk plugins are now blocked.' : 'High risk plugins can be installed after a confirmation.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => $data['block_high_risk'] ? __('High risk plugins are now blocked.') : __('High risk plugins can be installed after a confirmation.')]);
 
         return back();
     }
@@ -131,7 +131,7 @@ class ExtensionController extends Controller
 
         $installer->discard($token);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'The upload was discarded.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('The upload was discarded.')]);
 
         return to_route('admin.plugins.index', ['tab' => 'add']);
     }
@@ -151,7 +151,12 @@ class ExtensionController extends Controller
             return back();
         }
 
-        $message = "The {$extensionKind->value} \"{$slug}\" was removed".($deleteData ? ' with its data.' : '. Its data was kept.');
+        $message = match (true) {
+            $extensionKind === ExtensionKind::Plugin && $deleteData => __('The plugin ":slug" was removed with its data.', ['slug' => $slug]),
+            $extensionKind === ExtensionKind::Plugin => __('The plugin ":slug" was removed. Its data was kept.', ['slug' => $slug]),
+            $deleteData => __('The theme ":slug" was removed with its data.', ['slug' => $slug]),
+            default => __('The theme ":slug" was removed. Its data was kept.', ['slug' => $slug]),
+        };
         Inertia::flash('toast', ['type' => 'success', 'message' => $message]);
 
         return $this->afterRemoval($extensionKind, $slug);

@@ -13,6 +13,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { SectionCard, StatusBadge } from '@/components/verso/ui';
+import { t } from '@/lib/i18n';
 import { phpLimits } from '@/routes/admin/system/settings';
 import { CodeSnippet } from './code-snippet';
 import type { ServerLimits } from './types';
@@ -27,8 +28,11 @@ export function ServerLimitsCard({ server }: { server: ServerLimits }) {
     return (
         <SectionCard
             icon="devices"
-            title={<span id="server-limits">Server limits</span>}
-            description={`PHP ${server.sapi} on ${server.webServer}.`}
+            title={<span id="server-limits">{t('Server limits')}</span>}
+            description={t('PHP {sapi} on {server}.', {
+                sapi: server.sapi,
+                server: server.webServer,
+            })}
             className="scroll-mt-20"
             contentClassName="grid gap-4"
         >
@@ -38,11 +42,11 @@ export function ServerLimitsCard({ server }: { server: ServerLimits }) {
                         key={name}
                         className="min-w-0 rounded-md border px-3 py-2"
                     >
-                        <dt className="truncate font-mono text-xs text-muted-foreground">
+                        <dt className="font-mono text-xs break-all text-muted-foreground">
                             {name}
                         </dt>
                         <dd className="font-medium tabular-nums">
-                            {value ?? 'Not set'}
+                            {value ?? t('Not set')}
                         </dd>
                     </div>
                 ))}
@@ -50,12 +54,14 @@ export function ServerLimitsCard({ server }: { server: ServerLimits }) {
 
             {server.recommended.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                    PHP limits already fit your settings.
+                    {t('PHP limits already fit your settings.')}
                 </p>
             ) : (
                 <div className="grid gap-3">
                     <p className="text-sm">
-                        These PHP values are lower than your settings need:
+                        {t(
+                            'These PHP values are lower than your settings need:',
+                        )}
                     </p>
                     <ul className="grid gap-2 text-sm">
                         {server.recommended.map((row) => (
@@ -67,7 +73,7 @@ export function ServerLimitsCard({ server }: { server: ServerLimits }) {
                                     {row.name}
                                 </span>
                                 <span className="tabular-nums">
-                                    {row.current ?? 'unset'} →{' '}
+                                    {row.current ?? t('unset')} →{' '}
                                     <strong>{row.value}</strong>
                                 </span>
                                 <StatusBadge
@@ -84,20 +90,23 @@ export function ServerLimitsCard({ server }: { server: ServerLimits }) {
                     </ul>
                     {target === null ? (
                         <p className="text-sm text-muted-foreground">
-                            This PHP setup ({server.sapi}) reads no file in
-                            public/, so copy a snippet below into the server
-                            configuration.
+                            {t(
+                                'This PHP setup ({sapi}) reads no file in public/, so copy a snippet below into the server configuration.',
+                                { sapi: server.sapi },
+                            )}
                         </p>
                     ) : !target.writable ? (
                         <p className="text-sm text-muted-foreground">
-                            Verso cannot write {target.file}. Copy a snippet
-                            below, or give PHP write access to the file.
+                            {t(
+                                'Verso cannot write {file}. Copy a snippet below, or give PHP write access to the file.',
+                                { file: target.file },
+                            )}
                         </p>
                     ) : null}
                     {canApply && (
                         <div>
                             <Button type="button" onClick={() => setOpen(true)}>
-                                Apply to {target.file}
+                                {t('Apply to {file}', { file: target.file })}
                             </Button>
                         </div>
                     )}
@@ -107,7 +116,7 @@ export function ServerLimitsCard({ server }: { server: ServerLimits }) {
             {server.snippets.length > 0 && (
                 <div className="grid gap-2">
                     <h3 className="text-sm font-medium">
-                        Snippets for your server
+                        {t('Snippets for your server')}
                     </h3>
                     {server.snippets.map((snippet) => (
                         <details
@@ -119,7 +128,7 @@ export function ServerLimitsCard({ server }: { server: ServerLimits }) {
                                 {snippet.label}
                                 {snippet.recommended && (
                                     <StatusBadge tone="info">
-                                        Fits this server
+                                        {t('Fits this server')}
                                     </StatusBadge>
                                 )}
                             </summary>
@@ -129,7 +138,9 @@ export function ServerLimitsCard({ server }: { server: ServerLimits }) {
                                 </p>
                                 <CodeSnippet
                                     code={snippet.code}
-                                    label={`Copy the ${snippet.label} snippet`}
+                                    label={t('Copy the {name} snippet', {
+                                        name: snippet.label,
+                                    })}
                                 />
                             </div>
                         </details>
@@ -178,27 +189,29 @@ function ApplyDialog({
             <DialogContent className="sm:max-w-2xl">
                 <DialogHeader>
                     <DialogTitle>
-                        Write PHP limits to {target.file}?
+                        {t('Write PHP limits to {file}?', {
+                            file: target.file,
+                        })}
                     </DialogTitle>
                     <DialogDescription>
-                        Verso adds or replaces only this block. A copy of the
-                        old file is kept in storage/app/private/system/backups.
+                        {t(
+                            'Verso adds or replaces only this block. A copy of the old file is kept in storage/app/private/system/backups.',
+                        )}
                     </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={submit} className="grid gap-4">
                     {target.preview && (
                         <CodeSnippet
                             code={target.preview}
-                            label="Copy the block"
+                            label={t('Copy the block')}
                         />
                     )}
                     {target.key === 'user_ini' && (
                         <p className="text-sm text-muted-foreground">
-                            PHP reads .user.ini again after up to{' '}
-                            {server.cacheTtl} seconds (user_ini.cache_ttl), so
-                            the new limits can take a few minutes. A
-                            php_admin_value in the PHP-FPM pool still wins over
-                            this file.
+                            {t(
+                                '{seconds, plural, one {PHP reads .user.ini again after up to # second (user_ini.cache_ttl), so the new limits can take a few minutes. A php_admin_value in the PHP-FPM pool still wins over this file.} other {PHP reads .user.ini again after up to # seconds (user_ini.cache_ttl), so the new limits can take a few minutes. A php_admin_value in the PHP-FPM pool still wins over this file.}}',
+                                { seconds: server.cacheTtl },
+                            )}
                         </p>
                     )}
                     <div className="grid gap-1">
@@ -210,8 +223,10 @@ function ApplyDialog({
                                 }
                                 className="mt-0.5"
                             />
-                            I understand that Verso changes {target.file} on
-                            this server.
+                            {t(
+                                'I understand that Verso changes {file} on this server.',
+                                { file: target.file },
+                            )}
                         </label>
                         <InputError message={form.errors.confirm} />
                     </div>
@@ -221,10 +236,10 @@ function ApplyDialog({
                             variant="outline"
                             onClick={() => onOpenChange(false)}
                         >
-                            Cancel
+                            {t('Cancel')}
                         </Button>
                         <Button type="submit" disabled={form.processing}>
-                            Write the limits
+                            {t('Write the limits')}
                         </Button>
                     </DialogFooter>
                 </form>

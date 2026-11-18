@@ -12,7 +12,7 @@
     <p class="shop-card__meta">
         <span class="shop-price">{{ $storefront->priceLabel($product) }}</span>
         @unless ($product->inStock())
-            <span class="shop-stock shop-stock--out">Out of stock</span>
+            <span class="shop-stock shop-stock--out">{{ __('shop::Out of stock') }}</span>
         @endunless
     </p>
 </article>

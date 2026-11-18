@@ -28,6 +28,7 @@ import {
     orderedKeys,
     sameKeys,
 } from '@/lib/access';
+import { t } from '@/lib/i18n';
 import { index as usersIndex } from '@/routes/admin/users';
 import { edit, update } from '@/routes/admin/users/access';
 import type {
@@ -195,14 +196,17 @@ export default function UserAccess({
 
     return (
         <>
-            <Head title={`Access of ${user.name}`} />
+            <Head title={t('Access of {name}', { name: user.name })} />
             <PageHeader
                 icon="shield"
-                title={`Access of ${user.name}`}
-                description={`${user.email}. Roles give most capabilities; use grants and denies only for exceptions.`}
+                title={t('Access of {name}', { name: user.name })}
+                description={t(
+                    '{email}. Roles give most capabilities; use grants and denies only for exceptions.',
+                    { email: user.email },
+                )}
                 actions={
                     <Button onClick={save} disabled={!dirty || saving}>
-                        Save
+                        {t('Save')}
                     </Button>
                 }
             />
@@ -225,20 +229,26 @@ export default function UserAccess({
                     className="mb-4"
                     tone="warning"
                     icon="warning"
-                    title="Administrators always have every capability"
-                    description="Denies do not apply to administrators, so they cannot lock the site out. Grants and denies take effect only without the Administrator role."
+                    title={t('Administrators always have every capability')}
+                    description={t(
+                        'Denies do not apply to administrators, so they cannot lock the site out. Grants and denies take effect only without the Administrator role.',
+                    )}
                 />
             )}
 
             <div className="grid items-start gap-6 @6xl/page:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] @[120rem]/page:grid-cols-[minmax(0,1fr)_minmax(24rem,30rem)]">
                 <div className="grid min-w-0 gap-4">
                     <SectionCard
-                        title="Roles"
-                        description="The main role, plus extra roles that add their capabilities."
+                        title={t('Roles')}
+                        description={t(
+                            'The main role, plus extra roles that add their capabilities.',
+                        )}
                     >
                         <div className="grid gap-4 @3xl/page:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
                             <div className="grid content-start gap-2">
-                                <Label htmlFor="main-role">Main role</Label>
+                                <Label htmlFor="main-role">
+                                    {t('Main role')}
+                                </Label>
                                 <Select
                                     value={role}
                                     onValueChange={changeMainRole}
@@ -268,7 +278,7 @@ export default function UserAccess({
                             </div>
                             <fieldset className="grid content-start gap-1">
                                 <legend className="mb-1 text-sm font-medium">
-                                    Extra roles
+                                    {t('Extra roles')}
                                 </legend>
                                 <div className="auto-grid gap-x-4 [--grid-min:12rem]">
                                     {roles
@@ -325,8 +335,14 @@ export default function UserAccess({
                             role="status"
                             className="text-sm text-muted-foreground tabular-nums"
                         >
-                            {user.name} can use {effective.size} of{' '}
-                            {capabilities.length} capabilities
+                            {t(
+                                '{name} can use {count, number} of {total, plural, one {# capability} other {# capabilities}}',
+                                {
+                                    name: user.name,
+                                    count: effective.size,
+                                    total: capabilities.length,
+                                },
+                            )}
                         </p>
                     </div>
 
@@ -334,7 +350,7 @@ export default function UserAccess({
                         <div className="rounded-lg border bg-card shadow-xs">
                             <EmptyState
                                 icon="search"
-                                title="No capability matches your search."
+                                title={t('No capability matches your search.')}
                             />
                         </div>
                     ) : (
@@ -401,14 +417,19 @@ export default function UserAccess({
                     {dirty && (
                         <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 shadow-xs">
                             <p className="text-sm">
-                                The access of {user.name} has unsaved changes.
+                                {t(
+                                    'The access of {name} has unsaved changes.',
+                                    {
+                                        name: user.name,
+                                    },
+                                )}
                             </p>
                             <div className="flex flex-wrap gap-2">
                                 <Button variant="outline" onClick={discard}>
-                                    Discard
+                                    {t('Discard')}
                                 </Button>
                                 <Button onClick={save} disabled={saving}>
-                                    Save
+                                    {t('Save')}
                                 </Button>
                             </div>
                         </div>
@@ -419,7 +440,9 @@ export default function UserAccess({
                     <AccessAuditCard
                         entries={audit}
                         capabilities={capabilities}
-                        description="Changes to the access of this user, newest first."
+                        description={t(
+                            'Changes to the access of this user, newest first.',
+                        )}
                     />
                 </aside>
             </div>
@@ -429,7 +452,7 @@ export default function UserAccess({
 
 UserAccess.layout = (props: { user: AccessSubject }) => ({
     breadcrumbs: [
-        { title: 'Users', href: usersIndex() },
+        { title: t('Users'), href: usersIndex() },
         { title: props.user.name, href: edit(props.user.id) },
     ],
 });

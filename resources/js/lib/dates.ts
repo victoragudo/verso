@@ -1,6 +1,8 @@
 // Date helpers for admin forms and lists. Dates come from the server in UTC
 // and are shown in the site time zone (the site.timezone setting).
 
+import { currentLocale } from '@/lib/i18n';
+
 // Used when no time zone is known yet.
 export const DEFAULT_TIMEZONE = 'UTC';
 
@@ -52,7 +54,7 @@ export function fromLocalInput(value: string): string | null {
     return value ? value : null;
 }
 
-// A short date and time in the site time zone, like "Nov 17, 2026, 9:30 AM".
+// A short date and time in the site time zone, in the admin language, like "Nov 17, 2026, 9:30 AM".
 export function formatDate(
     iso: string | null,
     timeZone: string = DEFAULT_TIMEZONE,
@@ -63,7 +65,7 @@ export function formatDate(
         return '';
     }
 
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(currentLocale(), {
         dateStyle: 'medium',
         timeStyle: 'short',
         timeZone,
@@ -81,7 +83,7 @@ export function formatDay(
         return '';
     }
 
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(currentLocale(), {
         dateStyle: 'medium',
         timeZone,
     }).format(date);

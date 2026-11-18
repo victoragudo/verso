@@ -25,12 +25,12 @@ class MembersOnlyBlock implements HasBlockFields, HasChildBlocks, PluginBlock
 
     public function label(): string
     {
-        return 'Members only';
+        return __('memberships::Members only');
     }
 
     public function description(): string
     {
-        return 'Hides the blocks inside it from visitors who are not members.';
+        return __('memberships::Hides the blocks inside it from visitors who are not members.');
     }
 
     public function fields(): array
@@ -38,16 +38,16 @@ class MembersOnlyBlock implements HasBlockFields, HasChildBlocks, PluginBlock
         return [
             new BlockField(
                 name: 'plan',
-                label: 'Who can see it',
+                label: __('memberships::Who can see it'),
                 type: BlockFieldType::Select,
                 default: MembershipAccess::ANY_MEMBER,
-                options: [MembershipAccess::ANY_MEMBER => 'Any member', ...Plan::query()->orderBy('level')->pluck('name', 'slug')->all()],
+                options: [MembershipAccess::ANY_MEMBER => __('memberships::Any member'), ...Plan::query()->orderBy('level')->pluck('name', 'slug')->all()],
             ),
             new BlockField(
                 name: 'message',
-                label: 'Teaser text',
+                label: __('memberships::Teaser text'),
                 type: BlockFieldType::Textarea,
-                help: 'Shown to visitors instead of the content. Empty uses the default text.',
+                help: __('memberships::Shown to visitors instead of the content. Empty uses the default text.'),
                 max: 500,
             ),
         ];

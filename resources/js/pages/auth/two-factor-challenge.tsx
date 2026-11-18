@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/input-otp';
 import { Spinner } from '@/components/ui/spinner';
 import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
+import { t, Trans } from '@/lib/i18n';
 import { store } from '@/routes/two-factor/login';
 
 // Asks for a two factor code or a recovery code after the password.
@@ -26,18 +27,24 @@ export default function TwoFactorChallenge() {
     }>(() => {
         if (showRecoveryInput) {
             return {
-                title: 'Recovery code',
-                description:
+                title: t('Recovery code'),
+                description: t(
                     'Please confirm access to your account by entering one of your emergency recovery codes.',
-                toggleText: 'login using an authentication code',
+                ),
+                toggleText: t(
+                    'or you can <toggle>log in using an authentication code</toggle>',
+                ),
             };
         }
 
         return {
-            title: 'Authentication code',
-            description:
+            title: t('Authentication code'),
+            description: t(
                 'Enter the authentication code provided by your authenticator application.',
-            toggleText: 'login using a recovery code',
+            ),
+            toggleText: t(
+                'or you can <toggle>log in using a recovery code</toggle>',
+            ),
         };
     }, [showRecoveryInput]);
 
@@ -54,7 +61,7 @@ export default function TwoFactorChallenge() {
 
     return (
         <>
-            <Head title="Two-factor authentication" />
+            <Head title={t('Two-factor authentication')} />
 
             <div className="space-y-6">
                 <Form
@@ -68,7 +75,7 @@ export default function TwoFactorChallenge() {
                             {showRecoveryInput ? (
                                 <div className="grid gap-2">
                                     <Label htmlFor="recovery_code">
-                                        Recovery code
+                                        {t('Recovery code')}
                                     </Label>
                                     <Input
                                         id="recovery_code"
@@ -97,7 +104,9 @@ export default function TwoFactorChallenge() {
                                             pattern={REGEXP_ONLY_DIGITS}
                                             autoComplete="one-time-code"
                                             inputMode="numeric"
-                                            aria-label="Authentication code"
+                                            aria-label={t(
+                                                'Authentication code',
+                                            )}
                                             autoFocus
                                         >
                                             <InputOTPGroup>
@@ -123,20 +132,28 @@ export default function TwoFactorChallenge() {
                                 disabled={processing}
                             >
                                 {processing && <Spinner aria-hidden="true" />}
-                                Continue
+                                {t('Continue')}
                             </Button>
 
                             <div className="text-center text-sm text-muted-foreground">
-                                <span>or you can </span>
-                                <button
-                                    type="button"
-                                    className="inline-flex min-h-10 cursor-pointer items-center text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
-                                    onClick={() =>
-                                        toggleRecoveryMode(clearErrors)
-                                    }
-                                >
-                                    {authConfigContent.toggleText}
-                                </button>
+                                <Trans
+                                    text={authConfigContent.toggleText}
+                                    components={{
+                                        toggle: (text) => (
+                                            <button
+                                                type="button"
+                                                className="inline-flex min-h-10 cursor-pointer items-center text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                                                onClick={() =>
+                                                    toggleRecoveryMode(
+                                                        clearErrors,
+                                                    )
+                                                }
+                                            >
+                                                {text}
+                                            </button>
+                                        ),
+                                    }}
+                                />
                             </div>
                         </>
                     )}

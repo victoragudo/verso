@@ -9,8 +9,12 @@ import {
 } from '@/components/verso/ui';
 import { CustomizationActions } from '@/components/verso/site/customization-actions';
 import { PartStylePicker } from '@/components/verso/site/part-style-picker';
-import { PART_STATUS } from '@/components/verso/site/site-part-status';
+import {
+    PART_STATUS,
+    partNameInSentence,
+} from '@/components/verso/site/site-part-status';
 import { StylesPanel } from '@/components/verso/site/styles-panel';
+import { msg, t, Trans } from '@/lib/i18n';
 import { siteEditor } from '@/routes/admin';
 import { edit } from '@/routes/admin/site-editor';
 import type { GlobalStylesData, SitePartStyle, SitePartSummary } from '@/types';
@@ -25,8 +29,10 @@ type Props = {
 
 // Short help for the parts most themes have. Other parts get a general line.
 const PART_HELP: Record<string, string> = {
-    header: 'The top of every page: logo, menu and search.',
-    footer: 'The bottom of every page: links, social profiles and copyright.',
+    header: msg('The top of every page: logo, menu and search.'),
+    footer: msg(
+        'The bottom of every page: links, social profiles and copyright.',
+    ),
 };
 
 // Site Editor home: the header, footer and other parts of the active theme.
@@ -42,11 +48,14 @@ export default function SiteEditorIndex({
 
     return (
         <>
-            <Head title="Site Editor" />
+            <Head title={t('Site Editor')} />
             <PageHeader
-                title="Site Editor"
+                title={t('Site Editor')}
                 icon="siteEditor"
-                description={`Change the parts of ${theme.name} that every page shares. Edits stay private until you publish them.`}
+                description={t(
+                    'Change the parts of {theme} that every page shares. Edits stay private until you publish them.',
+                    { theme: theme.name },
+                )}
                 actions={<CustomizationActions themeName={theme.name} />}
             />
             {errors.file && (
@@ -61,8 +70,10 @@ export default function SiteEditorIndex({
             {parts.length === 0 ? (
                 <EmptyState
                     icon="siteEditor"
-                    title="This theme has no parts to edit"
-                    description="Pick a theme with a header or footer in Themes to use the Site Editor."
+                    title={t('This theme has no parts to edit')}
+                    description={t(
+                        'Pick a theme with a header or footer in Themes to use the Site Editor.',
+                    )}
                 />
             ) : (
                 <ul
@@ -81,16 +92,27 @@ export default function SiteEditorIndex({
                                 <StatusBadge
                                     tone={PART_STATUS[part.status].tone}
                                 >
-                                    {PART_STATUS[part.status].label}
+                                    {t(PART_STATUS[part.status].label)}
                                 </StatusBadge>
                             </div>
                             <p className="text-sm text-muted-foreground">
-                                {PART_HELP[part.key.split('-')[0]] ??
-                                    'A piece of the theme used on some pages.'}
+                                {t(
+                                    PART_HELP[part.key.split('-')[0]] ??
+                                        msg(
+                                            'A piece of the theme used on some pages.',
+                                        ),
+                                )}
                             </p>
                             {part.editedAt && (
                                 <p className="text-xs text-muted-foreground">
-                                    Last change <SiteDate iso={part.editedAt} />
+                                    <Trans
+                                        text={t('Last change <date></date>')}
+                                        components={{
+                                            date: () => (
+                                                <SiteDate iso={part.editedAt} />
+                                            ),
+                                        }}
+                                    />
                                 </p>
                             )}
                             <Button
@@ -100,7 +122,9 @@ export default function SiteEditorIndex({
                             >
                                 <Link href={edit(part.key).url}>
                                     <Pencil aria-hidden="true" />
-                                    Edit {part.label.toLowerCase()}
+                                    {t('Edit {part}', {
+                                        part: partNameInSentence(part.label),
+                                    })}
                                 </Link>
                             </Button>
                         </li>
@@ -128,5 +152,5 @@ export default function SiteEditorIndex({
 }
 
 SiteEditorIndex.layout = {
-    breadcrumbs: [{ title: 'Site Editor', href: siteEditor() }],
+    breadcrumbs: [{ title: msg('Site Editor'), href: siteEditor() }],
 };

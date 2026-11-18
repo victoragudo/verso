@@ -2,6 +2,7 @@
 
 namespace App\Verso\Plugins\Blocks;
 
+use App\Verso\I18n\Translate;
 use App\Verso\Plugins\Contracts\EmbeddableBlock;
 use App\Verso\Plugins\Contracts\HasBlockCategory;
 use App\Verso\Plugins\Contracts\HasBlockFields;
@@ -59,10 +60,10 @@ class PluginBlockRegistry
         return array_values(array_map(
             fn (PluginBlock $block): array => [
                 'name' => $block->name(),
-                'label' => $block->label(),
-                'description' => $block instanceof HasBlockFields ? $block->description() : '',
+                'label' => $this->text($block->label(), $block->name()),
+                'description' => $block instanceof HasBlockFields ? $this->text($block->description(), $block->name()) : '',
                 'fields' => $block instanceof HasBlockFields
-                    ? array_map(fn (BlockField $field): array => $field->toArray(), $block->fields())
+                    ? array_map(fn (BlockField $field): array => $field->toArray($this->pluginOf($block->name())), $block->fields())
                     : [],
                 'children' => $block instanceof HasChildBlocks,
                 'shortcode' => $block instanceof HasBlockFields && (! $block instanceof EmbeddableBlock || $block->shortcode()),
@@ -71,5 +72,12 @@ class PluginBlockRegistry
             ],
             $this->blocks,
         ));
+    }
+
+    protected function text(string $text, string $name): string
+    {
+        $plugin = $this->pluginOf($name);
+
+        return $plugin === '' || $text === '' ? $text : Translate::text($text, plugin: $plugin);
     }
 }

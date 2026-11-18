@@ -65,8 +65,12 @@ enum Role: string
     public function label(): string
     {
         return match ($this) {
-            self::Admin => 'Administrator',
-            default => ucfirst(str_replace('_', ' ', $this->value)),
+            self::Admin => __('Administrator'),
+            self::Editor => __('Editor'),
+            self::Author => __('Author'),
+            self::Contributor => __('Contributor'),
+            self::Subscriber => __('Subscriber'),
+            self::ShopManager => __('Shop manager'),
         };
     }
 
@@ -74,12 +78,12 @@ enum Role: string
     public function description(): string
     {
         return match ($this) {
-            self::Admin => 'Full access to everything, including users, roles, plugins and system settings.',
-            self::Editor => 'Writes, publishes and edits everyone\'s content, media and comments.',
-            self::Author => 'Writes and publishes their own content and uploads media.',
-            self::Contributor => 'Writes their own drafts. Someone else publishes them.',
-            self::Subscriber => 'Can sign in and edit their own profile.',
-            self::ShopManager => 'Runs the shop: orders, products and shop settings.',
+            self::Admin => __('Full access to everything, including users, roles, plugins and system settings.'),
+            self::Editor => __('Writes, publishes and edits everyone\'s content, media and comments.'),
+            self::Author => __('Writes and publishes their own content and uploads media.'),
+            self::Contributor => __('Writes their own drafts. Someone else publishes them.'),
+            self::Subscriber => __('Can sign in and edit their own profile.'),
+            self::ShopManager => __('Runs the shop: orders, products and shop settings.'),
         };
     }
 

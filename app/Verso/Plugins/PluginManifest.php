@@ -59,17 +59,17 @@ final readonly class PluginManifest
     public static function decode(string $file): array
     {
         if (! is_file($file)) {
-            throw new InvalidManifest($file, ['The manifest file does not exist.']);
+            throw new InvalidManifest($file, [__('The manifest file does not exist.')]);
         }
 
         try {
             $data = json_decode((string) file_get_contents($file), true, 32, JSON_THROW_ON_ERROR);
         } catch (JsonException $exception) {
-            throw new InvalidManifest($file, ['The manifest is not valid JSON ('.$exception->getMessage().').']);
+            throw new InvalidManifest($file, [__('The manifest is not valid JSON (:error).', ['error' => $exception->getMessage()])]);
         }
 
         if (! is_array($data)) {
-            throw new InvalidManifest($file, ['The manifest must be a JSON object.']);
+            throw new InvalidManifest($file, [__('The manifest must be a JSON object.')]);
         }
 
         return $data;
@@ -141,12 +141,12 @@ final readonly class PluginManifest
         $errors = array_values($validator->errors()->all());
 
         if (is_string($data['requires'] ?? null) && ! VersionConstraint::isValid($data['requires'])) {
-            $errors[] = 'The requires field is not a valid version constraint.';
+            $errors[] = __('The requires field is not a valid version constraint.');
         }
 
         foreach ((array) ($data['autoload']['psr-4'] ?? []) as $namespace => $folder) {
             if (! is_string($namespace) || ! str_ends_with($namespace, '\\') || ! is_string($folder) || str_contains($folder, '..')) {
-                $errors[] = 'Each autoload.psr-4 entry must map a namespace ending in "\\" to a folder inside the plugin.';
+                $errors[] = __('Each autoload.psr-4 entry must map a namespace ending in "\\" to a folder inside the plugin.');
                 break;
             }
         }
@@ -156,7 +156,7 @@ final readonly class PluginManifest
         }
 
         if ($matchFolder && is_string($data['slug'] ?? null) && basename($path) !== $data['slug']) {
-            $errors[] = 'The slug must match the plugin folder name "'.basename($path).'".';
+            $errors[] = __('The slug must match the plugin folder name ":folder".', ['folder' => basename($path)]);
         }
 
         return $errors;

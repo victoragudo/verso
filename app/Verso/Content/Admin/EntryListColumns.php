@@ -20,6 +20,7 @@ class EntryListColumns
     public function __construct(
         protected TaxonomyRegistry $taxonomies,
         protected ResponsiveImages $images,
+        protected ContentLabels $labels,
     ) {}
 
     /**
@@ -29,19 +30,19 @@ class EntryListColumns
      */
     public function for(ContentType $type): array
     {
-        $columns = [new ListColumn('featured_image', 'Image', 'image', 'xl')];
+        $columns = [new ListColumn('featured_image', __('Image'), 'image', 'xl')];
 
         $first = true;
         foreach ($this->taxonomies->forContentType($type->name) as $name => $taxonomy) {
-            $columns[] = new ListColumn('tax.'.$name, $taxonomy->pluralLabel, 'tags', $first ? 'lg' : 'xl');
+            $columns[] = new ListColumn('tax.'.$name, $this->labels->taxonomyPluralLabel($taxonomy), 'tags', $first ? 'lg' : 'xl');
             $first = false;
         }
 
         array_push(
             $columns,
-            new ListColumn('word_count', 'Words', 'number', '2xl'),
-            new ListColumn('updated_at', 'Last modified', 'date', 'xl'),
-            new ListColumn('seo', 'SEO', 'seo', '3xl'),
+            new ListColumn('word_count', __('Words'), 'number', '2xl'),
+            new ListColumn('updated_at', __('Last modified'), 'date', 'xl'),
+            new ListColumn('seo', __('SEO'), 'seo', '3xl'),
         );
 
         return AdminEntryColumnsFilter::apply($columns, $type);

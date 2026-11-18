@@ -113,6 +113,10 @@
     text-overflow: ellipsis;
 }
 
+.verso-adminbar__phone-only {
+    display: none;
+}
+
 .verso-adminbar__cache {
     display: inline-block;
     padding-inline: 0.5rem;
@@ -291,6 +295,10 @@
     .verso-adminbar__name {
         max-inline-size: 7rem;
     }
+
+    .verso-adminbar__phone-only {
+        display: inline;
+    }
 }
 
 @media (forced-colors: active) {
@@ -323,8 +331,8 @@
     }
 }
 </style>
-<a class="verso-adminbar-skip" href="#{{ $skipTarget }}">Skip to content</a>
-<nav class="verso-adminbar" aria-label="Site administration">
+<a class="verso-adminbar-skip" href="#{{ $skipTarget }}">{{ __('Skip to content') }}</a>
+<nav class="verso-adminbar" aria-label="{{ __('Site administration') }}">
     <ul>
         <li>
             <a class="verso-adminbar__item verso-adminbar__site" href="{{ $dashboardUrl }}">
@@ -332,11 +340,11 @@
                 <span class="verso-adminbar__phone-hidden verso-adminbar__name">{{ $siteName }}</span>
             </a>
         </li>
-        <li><a class="verso-adminbar__item" href="{{ $dashboardUrl }}">Dashboard</a></li>
+        <li><a class="verso-adminbar__item" href="{{ $dashboardUrl }}">{{ __('Dashboard') }}</a></li>
         @if ($newLinks !== [])
             <li class="verso-adminbar__wide">
                 <button class="verso-adminbar__item" type="button" popovertarget="verso-adminbar-new" aria-controls="verso-adminbar-new" aria-expanded="false">
-                    New
+                    {{ __('New') }}
                     <svg class="verso-adminbar__chevron" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2 3.75 5 6.75l3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button>
                 <ul id="verso-adminbar-new" class="verso-adminbar__menu" popover="auto" data-verso-adminbar-menu data-align="start">
@@ -347,35 +355,35 @@
             </li>
         @endif
         @if ($editLink !== null && $visualEditUrl !== null)
-            <li><a class="verso-adminbar__item" href="{{ $visualEditUrl }}" data-verso-visual-edit><span>Edit<span class="verso-adminbar__phone-hidden"> {{ $editLink->label }}</span></span></a></li>
+            <li><a class="verso-adminbar__item" href="{{ $visualEditUrl }}" data-verso-visual-edit><span class="verso-adminbar__phone-only" aria-hidden="true">{{ __('Edit') }}</span><span class="verso-adminbar__phone-hidden">{{ __('Edit :type', ['type' => $editLink->label]) }}</span></a></li>
             <li class="verso-adminbar__wide">
-                <button class="verso-adminbar__item" type="button" popovertarget="verso-adminbar-edit" aria-controls="verso-adminbar-edit" aria-expanded="false" aria-label="More ways to edit" title="More ways to edit">
+                <button class="verso-adminbar__item" type="button" popovertarget="verso-adminbar-edit" aria-controls="verso-adminbar-edit" aria-expanded="false" aria-label="{{ __('More ways to edit') }}" title="{{ __('More ways to edit') }}">
                     <svg class="verso-adminbar__chevron" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2 3.75 5 6.75l3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button>
                 <ul id="verso-adminbar-edit" class="verso-adminbar__menu" popover="auto" data-verso-adminbar-menu data-align="start">
-                    <li><a class="verso-adminbar__menu-item" href="{{ $editLink->url }}">Advanced editor</a></li>
+                    <li><a class="verso-adminbar__menu-item" href="{{ $editLink->url }}">{{ __('Advanced editor') }}</a></li>
                 </ul>
             </li>
         @elseif ($editLink !== null)
-            <li><a class="verso-adminbar__item" href="{{ $editLink->url }}"><span>Edit<span class="verso-adminbar__phone-hidden"> {{ $editLink->label }}</span></span></a></li>
+            <li><a class="verso-adminbar__item" href="{{ $editLink->url }}"><span class="verso-adminbar__phone-only" aria-hidden="true">{{ __('Edit') }}</span><span class="verso-adminbar__phone-hidden">{{ __('Edit :type', ['type' => $editLink->label]) }}</span></a></li>
         @endif
         @if ($customizeUrl !== null)
-            <li class="verso-adminbar__wide"><a class="verso-adminbar__item" href="{{ $customizeUrl }}">Customize</a></li>
+            <li class="verso-adminbar__wide"><a class="verso-adminbar__item" href="{{ $customizeUrl }}">{{ __('Customize') }}</a></li>
         @endif
     </ul>
     <ul>
-        <li class="verso-adminbar__wide"><span class="verso-adminbar__cache">Cache: {{ $cacheStatus }}</span></li>
+        <li class="verso-adminbar__wide"><span class="verso-adminbar__cache">{{ __('Cache: :status', ['status' => $cacheStatus]) }}</span></li>
         <li>
             <button class="verso-adminbar__item" type="button" popovertarget="verso-adminbar-user" aria-controls="verso-adminbar-user" aria-expanded="false">
                 <span class="verso-adminbar__name">{{ $userName }}</span>
                 <svg class="verso-adminbar__chevron" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2 3.75 5 6.75l3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
             <ul id="verso-adminbar-user" class="verso-adminbar__menu" popover="auto" data-verso-adminbar-menu data-align="end">
-                <li><a class="verso-adminbar__menu-item" href="{{ $profileUrl }}">Profile</a></li>
+                <li><a class="verso-adminbar__menu-item" href="{{ $profileUrl }}">{{ __('Profile') }}</a></li>
                 <li>
                     <form method="POST" action="{{ $logoutUrl }}">
                         <input type="hidden" name="_token" value="{{ $csrfToken }}">
-                        <button class="verso-adminbar__menu-item" type="submit">Log out</button>
+                        <button class="verso-adminbar__menu-item" type="submit">{{ __('Log out') }}</button>
                     </form>
                 </li>
             </ul>

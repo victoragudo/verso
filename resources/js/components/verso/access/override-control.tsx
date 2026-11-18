@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { StatusBadge } from '@/components/verso/ui';
+import { msg, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { Capability } from '@/types';
 import { RiskBadge } from './risk-badge';
@@ -7,9 +8,9 @@ import { RiskBadge } from './risk-badge';
 export type OverrideState = 'inherit' | 'grant' | 'deny';
 
 const OPTIONS: { value: OverrideState; label: string }[] = [
-    { value: 'inherit', label: 'From roles' },
-    { value: 'grant', label: 'Grant' },
-    { value: 'deny', label: 'Deny' },
+    { value: 'inherit', label: msg('From roles') },
+    { value: 'grant', label: msg('Grant') },
+    { value: 'deny', label: msg('Deny') },
 ];
 
 type Props = {
@@ -93,19 +94,19 @@ export const OverrideControl = memo(function OverrideControl({
                                 }
                                 className="sr-only"
                             />
-                            {option.label}
+                            {t(option.label)}
                         </label>
                     );
                 })}
             </fieldset>
-            <span className="w-28 shrink-0 text-end">
+            <span className="min-w-28 shrink-0 text-end">
                 {allowed ? (
                     <StatusBadge tone="success">
-                        {hadIt ? 'Allowed' : 'Will be allowed'}
+                        {hadIt ? t('Allowed') : t('Will be allowed')}
                     </StatusBadge>
                 ) : (
                     <StatusBadge tone={hadIt ? 'danger' : 'neutral'}>
-                        {hadIt ? 'Will be taken' : 'Not allowed'}
+                        {hadIt ? t('Will be taken') : t('Not allowed')}
                     </StatusBadge>
                 )}
             </span>

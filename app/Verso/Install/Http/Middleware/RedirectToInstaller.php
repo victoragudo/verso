@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 class RedirectToInstaller
 {
     /** @var list<string> */
-    protected const OPEN_PATHS = ['install', 'install/*', 'up'];
+    protected const OPEN_PATHS = ['install', 'install/*', 'up', 'i18n/*', 'locale'];
 
     public function __construct(
         protected InstallState $state,
@@ -32,7 +32,7 @@ class RedirectToInstaller
         }
 
         if ($request->expectsJson()) {
-            return response()->json(['message' => 'Verso is not installed yet.', 'install_url' => url('/install')], 503);
+            return response()->json(['message' => __('Verso is not installed yet.'), 'install_url' => url('/install')], 503);
         }
 
         return redirect('/install');

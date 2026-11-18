@@ -52,6 +52,7 @@ use App\Verso\Site\Sitemap\SitemapCache;
 use App\Verso\Site\Sitemap\SitemapSettings;
 use App\Verso\Site\View\Components\Menu;
 use App\Verso\Site\View\Components\Seo;
+use App\Verso\Theme\Support\ThemeText;
 use App\Verso\Theme\ThemeManager;
 use Illuminate\Cache\Events\ForgettingKey;
 use Illuminate\Contracts\Foundation\Application;
@@ -88,7 +89,10 @@ class SiteServiceProvider extends ServiceProvider
         ));
         $this->app->singleton(MenuLocations::class, function (Application $app): MenuLocations {
             $locations = new MenuLocations(array_map(strval(...), (array) config('verso.menus.locations')));
-            $locations->defer(fn (): array => $this->themeMenuLocations($app));
+            $locations->defer(
+                fn (): array => $this->themeMenuLocations($app),
+                fn (string $label): string => $app->make(ThemeText::class)->text($app->make(ThemeManager::class)->active(), $label),
+            );
 
             return $locations;
         });

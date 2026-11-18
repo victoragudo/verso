@@ -53,6 +53,18 @@ final readonly class BlockPattern
         );
     }
 
+    public function withText(string $title, string $category, string $description): self
+    {
+        return new self(
+            name: $this->name,
+            title: $title,
+            category: $category,
+            blocks: $this->blocks,
+            description: $description,
+            keywords: $this->keywords,
+        );
+    }
+
     /**
      * Block types used by the pattern, nested ones included.
      *

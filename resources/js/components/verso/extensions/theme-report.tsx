@@ -1,4 +1,5 @@
 import { SectionCard, StatusBadge } from '@/components/verso/ui';
+import { formatBytes, formatList, formatNumber, msg, t } from '@/lib/i18n';
 import type {
     PreviewPage,
     ThemeQualityMarker,
@@ -7,19 +8,39 @@ import type {
 
 // Plain words for each quality marker of a theme.
 export const QUALITY_LABELS: Record<ThemeQualityMarker, string> = {
-    seo: 'SEO tags (<x-verso-seo />)',
-    head: 'Plugin head hook (<x-verso-head />)',
-    footer: 'Plugin footer hook (<x-verso-footer />)',
-    skipLink: 'Skip to content link',
-    lang: 'Page language (lang attribute)',
+    seo: msg('SEO tags ({tag})'),
+    head: msg('Plugin head hook ({tag})'),
+    footer: msg('Plugin footer hook ({tag})'),
+    skipLink: msg('Skip to content link'),
+    lang: msg('Page language (lang attribute)'),
+};
+
+const QUALITY_TAGS: Partial<Record<ThemeQualityMarker, string>> = {
+    seo: '<x-verso-seo />',
+    head: '<x-verso-head />',
+    footer: '<x-verso-footer />',
 };
 
 // Names of the pages a theme renders in the sandbox.
 export const PAGE_LABELS: Record<string, string> = {
-    home: 'Home page',
-    entry: 'A post',
-    archive: 'Blog archive',
+    home: msg('Home page'),
+    entry: msg('A post'),
+    archive: msg('Blog archive'),
 };
+
+const PREVIEW_TITLES: Record<string, string> = {
+    home: msg('Preview of the home page'),
+    entry: msg('Preview of a post'),
+    archive: msg('Preview of the blog archive'),
+};
+
+export function formatSeconds(seconds: number): string {
+    return formatNumber(seconds, {
+        style: 'unit',
+        unit: 'second',
+        unitDisplay: 'short',
+    });
+}
 
 // Rendered HTML runs with no scripts and may not load anything from the network.
 const PREVIEW_POLICY =
@@ -34,34 +55,43 @@ export function previewDocument(html: string): string {
 export function ThemeChecksCard({ theme }: { theme: ThemeReportDetails }) {
     return (
         <SectionCard
-            title="Requirements and quality"
-            description="What theme.json declares, and what the views include."
+            title={t('Requirements and quality')}
+            description={t(
+                'What theme.json declares, and what the views include.',
+            )}
         >
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-                <dt className="text-muted-foreground">Needs</dt>
+                <dt className="text-muted-foreground">{t('Needs')}</dt>
                 <dd>
-                    Verso {theme.requires ?? 'not declared'}, PHP{' '}
-                    {theme.php ?? 'not declared'}
+                    {t('Verso {verso}, PHP {php}', {
+                        verso: theme.requires ?? t('not declared'),
+                        php: theme.php ?? t('not declared'),
+                    })}
                 </dd>
-                <dt className="text-muted-foreground">Parent</dt>
-                <dd>{theme.parent ?? 'None'}</dd>
-                <dt className="text-muted-foreground">Screenshot</dt>
+                <dt className="text-muted-foreground">{t('Parent')}</dt>
+                <dd>{theme.parent ?? t('None')}</dd>
+                <dt className="text-muted-foreground">{t('Screenshot')}</dt>
                 <dd className="font-mono text-xs break-all">
-                    {theme.screenshot ?? 'None'}
+                    {theme.screenshot ?? t('None')}
                 </dd>
-                <dt className="text-muted-foreground">Declared hosts</dt>
+                <dt className="text-muted-foreground">{t('Declared hosts')}</dt>
                 <dd className="break-all">
                     {theme.network.length === 0
-                        ? 'None'
-                        : theme.network.join(', ')}
+                        ? t('None')
+                        : formatList(theme.network, 'unit')}
                 </dd>
-                <dt className="text-muted-foreground">Hosts in code</dt>
+                <dt className="text-muted-foreground">{t('Hosts in code')}</dt>
                 <dd className="break-all">
-                    {theme.hosts.length === 0 ? 'None' : theme.hosts.join(', ')}
+                    {theme.hosts.length === 0
+                        ? t('None')
+                        : formatList(theme.hosts, 'unit')}
                 </dd>
             </dl>
 
-            <ul className="mt-4 grid gap-2 text-sm" aria-label="Quality checks">
+            <ul
+                className="mt-4 grid gap-2 text-sm"
+                aria-label={t('Quality checks')}
+            >
                 {(Object.keys(QUALITY_LABELS) as ThemeQualityMarker[]).map(
                     (marker) => (
                         <li
@@ -69,7 +99,9 @@ export function ThemeChecksCard({ theme }: { theme: ThemeReportDetails }) {
                             className="flex items-center justify-between gap-3"
                         >
                             <span className="min-w-0 break-words text-body">
-                                {QUALITY_LABELS[marker]}
+                                {t(QUALITY_LABELS[marker], {
+                                    tag: QUALITY_TAGS[marker],
+                                })}
                             </span>
                             <StatusBadge
                                 tone={
@@ -78,7 +110,9 @@ export function ThemeChecksCard({ theme }: { theme: ThemeReportDetails }) {
                                         : 'warning'
                                 }
                             >
-                                {theme.quality[marker] ? 'Found' : 'Missing'}
+                                {theme.quality[marker]
+                                    ? t('Found')
+                                    : t('Missing')}
                             </StatusBadge>
                         </li>
                     ),
@@ -96,8 +130,10 @@ export function PreviewPages({ pages }: { pages: PreviewPage[] }) {
 
     return (
         <SectionCard
-            title="Preview"
-            description="Pages rendered with demo posts in the sandbox. Scripts and outside files are turned off in the preview."
+            title={t('Preview')}
+            description={t(
+                'Pages rendered with demo posts in the sandbox. Scripts and outside files are turned off in the preview.',
+            )}
         >
             <ul className="auto-fit-grid gap-4 [--grid-min:22rem]">
                 {pages.map((page) => (
@@ -107,7 +143,9 @@ export function PreviewPages({ pages }: { pages: PreviewPage[] }) {
                     >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="text-sm font-medium text-foreground">
-                                {PAGE_LABELS[page.name] ?? page.name}
+                                {PAGE_LABELS[page.name]
+                                    ? t(PAGE_LABELS[page.name])
+                                    : page.name}
                             </span>
                             <StatusBadge
                                 tone={
@@ -115,21 +153,29 @@ export function PreviewPages({ pages }: { pages: PreviewPage[] }) {
                                 }
                             >
                                 {page.status === 200
-                                    ? 'Rendered'
-                                    : `Error ${page.status}`}
+                                    ? t('Rendered')
+                                    : t('Error {status}', {
+                                          status: String(page.status),
+                                      })}
                             </StatusBadge>
                         </div>
                         <p className="font-mono text-xs break-all text-muted-foreground">
-                            {page.path} · {Math.ceil(page.bytes / 1024)} KB ·{' '}
-                            {page.seconds} s
+                            {page.path} · {formatBytes(page.bytes)} ·{' '}
+                            {formatSeconds(page.seconds)}
                         </p>
                         {page.html === '' ? (
                             <p className="rounded-md bg-muted/50 px-3 py-6 text-center text-sm text-muted-foreground">
-                                No preview kept for this page.
+                                {t('No preview kept for this page.')}
                             </p>
                         ) : (
                             <iframe
-                                title={`Preview of the ${(PAGE_LABELS[page.name] ?? page.name).toLowerCase()}`}
+                                title={
+                                    PREVIEW_TITLES[page.name]
+                                        ? t(PREVIEW_TITLES[page.name])
+                                        : t('Preview of {page}', {
+                                              page: page.name,
+                                          })
+                                }
                                 srcDoc={previewDocument(page.html)}
                                 sandbox=""
                                 loading="lazy"

@@ -82,6 +82,18 @@ final readonly class PageTemplate
         return $clean;
     }
 
+    public function withText(string $label, string $description): self
+    {
+        return new self(
+            name: $this->name,
+            label: $label,
+            view: $this->view,
+            types: $this->types,
+            description: $description,
+            parts: $this->parts,
+        );
+    }
+
     public function appliesTo(string $type): bool
     {
         return in_array($type, $this->types, true);

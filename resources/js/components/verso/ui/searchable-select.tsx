@@ -9,6 +9,7 @@ import {
 import { SearchIcon } from '@/components/verso/icons';
 import { createOptionFilter } from '@/lib/option-search';
 import type { SearchableOption } from '@/lib/option-search';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 export type { SearchableOption } from '@/lib/option-search';
@@ -88,9 +89,9 @@ export function SearchableSelect({
     value,
     onValueChange,
     options,
-    placeholder = 'Select an option',
-    searchPlaceholder = 'Search',
-    emptyText = 'No results found.',
+    placeholder = t('Select an option'),
+    searchPlaceholder = t('Search'),
+    emptyText = t('No results found.'),
     disabled = false,
     'aria-invalid': ariaInvalid,
     'aria-label': ariaLabel,
@@ -362,7 +363,7 @@ export function SearchableSelect({
                                                     }
                                                 }}
                                                 onClick={() => choose(option)}
-                                                className="relative flex min-h-10 w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm select-none data-[active]:bg-accent data-[active]:text-accent-foreground md:min-h-8"
+                                                className="relative flex min-h-10 w-full cursor-default items-center gap-2 rounded-sm py-1.5 ps-2 pe-8 text-sm select-none data-[active]:bg-accent data-[active]:text-accent-foreground md:min-h-8"
                                             >
                                                 <span className="min-w-0 flex-1 truncate">
                                                     {option.label}
@@ -375,7 +376,7 @@ export function SearchableSelect({
                                                 {isSelected && (
                                                     <CheckIcon
                                                         aria-hidden="true"
-                                                        className="absolute right-2 size-4 text-muted-foreground"
+                                                        className="absolute end-2 size-4 text-muted-foreground"
                                                     />
                                                 )}
                                             </div>
@@ -387,7 +388,7 @@ export function SearchableSelect({
                     </div>
                     {hiddenCount > 0 && (
                         <p className="border-t px-3 py-2 text-xs text-muted-foreground">
-                            Keep typing to see more
+                            {t('Keep typing to see more')}
                         </p>
                     )}
                 </PopoverContent>

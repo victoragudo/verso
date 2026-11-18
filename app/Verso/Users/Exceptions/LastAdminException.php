@@ -12,12 +12,12 @@ class LastAdminException extends RuntimeException
 {
     public static function forRoleChange(): self
     {
-        return new self('The site needs at least one admin. Make another user an admin first.');
+        return new self(__('The site needs at least one admin. Make another user an admin first.'));
     }
 
     public static function forDelete(): self
     {
-        return new self('You cannot delete the last admin of the site.');
+        return new self(__('You cannot delete the last admin of the site.'));
     }
 
     // Show the problem as a normal form error instead of a server error.

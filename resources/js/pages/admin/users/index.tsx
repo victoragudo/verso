@@ -31,6 +31,7 @@ import { VersoIcon } from '@/components/verso/icons';
 import { useCan } from '@/hooks/use-can';
 import { useInitials } from '@/hooks/use-initials';
 import { index as rolesIndex } from '@/routes/admin/roles';
+import { formatNumber, t } from '@/lib/i18n';
 import { index, role as updateRole } from '@/routes/admin/users';
 import { edit as editAccess } from '@/routes/admin/users/access';
 import { resend as resendInvitation } from '@/routes/admin/users/invitation';
@@ -68,7 +69,7 @@ export default function UsersIndex({
     const [deleting, setDeleting] = useState<AdminUser | null>(null);
 
     const tabs = [
-        { key: 'all' as const, label: 'All' },
+        { key: 'all' as const, label: t('All') },
         ...roleTabs.map((tab) => ({ key: tab.value, label: tab.label })),
     ].map((tab) => ({
         key: tab.key,
@@ -106,17 +107,17 @@ export default function UsersIndex({
 
     const rowActions = (user: AdminUser): RowAction[] => [
         {
-            label: 'Manage access',
+            label: t('Manage access'),
             href: editAccess.url(user.id),
             hidden: !user.can.promote,
         },
         {
-            label: 'Resend invitation',
+            label: t('Resend invitation'),
             onSelect: () => resend(user),
             hidden: !user.invited,
         },
         {
-            label: 'Delete user',
+            label: t('Delete user'),
             onSelect: () => setDeleting(user),
             destructive: true,
             hidden: user.is_self || !user.can.delete,
@@ -154,7 +155,7 @@ export default function UsersIndex({
     const columns: DataTableColumn<AdminUser>[] = [
         {
             key: 'user',
-            header: 'User',
+            header: t('User'),
             primary: true,
             className:
                 'w-[45%] max-w-0 @min-[80rem]/table:w-[32%] @min-[125rem]/table:w-[24%]',
@@ -162,27 +163,27 @@ export default function UsersIndex({
         },
         {
             key: 'role',
-            header: 'Role',
+            header: t('Role'),
             cell: roleCell,
         },
         {
             key: 'status',
-            header: 'Status',
-            cell: () => <StatusBadge tone="success">Active</StatusBadge>,
+            header: t('Status'),
+            cell: () => <StatusBadge tone="success">{t('Active')}</StatusBadge>,
         },
         {
             key: 'entries',
-            header: 'Entries',
-            label: 'Entries',
+            header: t('Entries'),
+            label: t('Entries'),
             optional: true,
             defaultFrom: 'md',
-            className: 'text-right',
-            cell: (user) => user.entries_count,
+            className: 'text-end',
+            cell: (user) => formatNumber(user.entries_count),
         },
         {
             key: 'joined',
-            header: 'Joined',
-            label: 'Joined',
+            header: t('Joined'),
+            label: t('Joined'),
             optional: true,
             defaultFrom: 'lg',
             className: 'whitespace-nowrap text-muted-foreground',
@@ -191,8 +192,8 @@ export default function UsersIndex({
         },
         {
             key: 'email',
-            header: 'Email',
-            label: 'Email',
+            header: t('Email'),
+            label: t('Email'),
             optional: true,
             defaultFrom: 'xl',
             className: 'whitespace-nowrap',
@@ -207,22 +208,22 @@ export default function UsersIndex({
         },
         {
             key: 'two_factor',
-            header: 'Two-factor',
-            label: 'Two-factor sign in',
+            header: t('Two-factor'),
+            label: t('Two-factor sign in'),
             optional: true,
             defaultFrom: '2xl',
             className: 'whitespace-nowrap',
             cell: (user) =>
                 user.two_factor ? (
-                    <StatusBadge tone="success">On</StatusBadge>
+                    <StatusBadge tone="success">{t('On')}</StatusBadge>
                 ) : (
-                    <StatusBadge tone="neutral">Off</StatusBadge>
+                    <StatusBadge tone="neutral">{t('Off')}</StatusBadge>
                 ),
         },
         {
             key: 'updated',
-            header: 'Last modified',
-            label: 'Last modified',
+            header: t('Last modified'),
+            label: t('Last modified'),
             optional: true,
             defaultFrom: '2xl',
             className: 'whitespace-nowrap text-muted-foreground',
@@ -232,18 +233,18 @@ export default function UsersIndex({
 
     return (
         <>
-            <Head title="Users" />
+            <Head title={t('Users')} />
             <PageHeader
                 icon="users"
-                title="Users"
-                description="People who can sign in to this site."
+                title={t('Users')}
+                description={t('People who can sign in to this site.')}
                 actions={
                     <>
                         {canDo('manage_roles') && (
                             <Button variant="outline" asChild>
                                 <Link href={rolesIndex.url()}>
                                     <VersoIcon name="shield" size={16} />
-                                    Roles
+                                    {t('Roles')}
                                 </Link>
                             </Button>
                         )}
@@ -254,11 +255,11 @@ export default function UsersIndex({
                                     onClick={() => setAdding('create')}
                                 >
                                     <UserPlus />
-                                    Add user
+                                    {t('Add user')}
                                 </Button>
                                 <Button onClick={() => setAdding('invite')}>
                                     <Mail />
-                                    Invite
+                                    {t('Invite')}
                                 </Button>
                             </>
                         )}
@@ -279,7 +280,7 @@ export default function UsersIndex({
                 <FilterTabs
                     tabs={tabs}
                     active={filters.role ?? 'all'}
-                    label="Filter users by role"
+                    label={t('Filter users by role')}
                 />
                 <div className="flex w-full items-center gap-2 lg:w-auto">
                     <form
@@ -287,14 +288,14 @@ export default function UsersIndex({
                         role="search"
                         className="relative min-w-0 flex-1 lg:w-72 lg:flex-none"
                     >
-                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             type="search"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Search by name or email"
-                            aria-label="Search users"
-                            className="pl-9"
+                            placeholder={t('Search by name or email')}
+                            aria-label={t('Search users')}
+                            className="ps-9"
                         />
                     </form>
                     <ColumnChooser
@@ -313,7 +314,7 @@ export default function UsersIndex({
                 visibleColumns={view.columns}
                 density={view.density}
                 rowKey={(user) => user.id}
-                caption="Users"
+                caption={t('Users')}
                 rowLabel={(user) => user.name}
                 rowActions={rowActions}
                 empty={
@@ -321,8 +322,10 @@ export default function UsersIndex({
                         icon="users"
                         title={
                             filters.search
-                                ? `No users match “${filters.search}”.`
-                                : 'No active users here yet.'
+                                ? t('No users match “{search}”.', {
+                                      search: filters.search,
+                                  })
+                                : t('No active users here yet.')
                         }
                         action={
                             !filters.search &&
@@ -332,7 +335,7 @@ export default function UsersIndex({
                                     onClick={() => setAdding('invite')}
                                 >
                                     <Mail />
-                                    Invite someone
+                                    {t('Invite someone')}
                                 </Button>
                             )
                         }
@@ -343,11 +346,11 @@ export default function UsersIndex({
             {/* Users > Invitations in the sidebar links here. */}
             <div id="invitations" className="mt-6 scroll-mt-20">
                 <SectionCard
-                    title="Pending invitations"
+                    title={t('Pending invitations')}
                     description={
                         invitations.length > 0
-                            ? 'These people have not chosen a password yet.'
-                            : 'Nobody is waiting to accept an invitation.'
+                            ? t('These people have not chosen a password yet.')
+                            : t('Nobody is waiting to accept an invitation.')
                     }
                     icon="users"
                     contentClassName="p-0"
@@ -363,21 +366,23 @@ export default function UsersIndex({
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <StatusBadge tone="warning">
-                                        Invited
+                                        {t('Invited')}
                                     </StatusBadge>
                                     {roleCell(user)}
                                 </div>
-                                <div className="ml-auto flex items-center gap-1">
+                                <div className="ms-auto flex items-center gap-1">
                                     <Button
                                         variant="outline"
                                         size="sm"
                                         className="min-h-10 md:min-h-8"
                                         onClick={() => resend(user)}
                                     >
-                                        Resend
+                                        {t('Resend')}
                                     </Button>
                                     <RowActions
-                                        label={`Actions for ${user.name}`}
+                                        label={t('Actions for {name}', {
+                                            name: user.name,
+                                        })}
                                         actions={rowActions(user).filter(
                                             (action) => action.destructive,
                                         )}
@@ -424,7 +429,7 @@ function UserIdentity({ user }: { user: AdminUser }) {
                         {user.name}
                     </span>
                     {user.is_self && (
-                        <StatusBadge tone="neutral">You</StatusBadge>
+                        <StatusBadge tone="neutral">{t('You')}</StatusBadge>
                     )}
                 </div>
                 <div className="truncate text-sm font-normal text-muted-foreground">
@@ -436,5 +441,5 @@ function UserIdentity({ user }: { user: AdminUser }) {
 }
 
 UsersIndex.layout = () => ({
-    breadcrumbs: [{ title: 'Users', href: index() }],
+    breadcrumbs: [{ title: t('Users'), href: index() }],
 });

@@ -74,7 +74,7 @@ class WordPressImporter
         }
 
         if (! $this->comments->available()) {
-            $state->report->warn('Comments were not imported because the comments table does not exist yet.');
+            $state->report->warn(__('Comments were not imported because the comments table does not exist yet.'));
         }
 
         return $state->report;
@@ -103,7 +103,7 @@ class WordPressImporter
             $work();
         } catch (Throwable $exception) {
             $state->report->add($kind, ImportReport::FAILED);
-            $state->report->warn('An item could not be imported: '.$exception->getMessage());
+            $state->report->warn(__('An item could not be imported: :error', ['error' => $exception->getMessage()]));
             report($exception);
         }
 
@@ -126,7 +126,7 @@ class WordPressImporter
             }
 
             if ($parentId === null) {
-                $state->report->warn("The parent of \"{$entry->title}\" was not in the file, so it stays at the top level.");
+                $state->report->warn(__('The parent of ":title" was not in the file, so it stays at the top level.', ['title' => $entry->title]));
 
                 continue;
             }
@@ -136,7 +136,7 @@ class WordPressImporter
                 $this->updateEntry->handle($entry, ['parent_id' => $parentId]);
                 $this->forgetTemporaryRedirect($pathBefore, $entry);
             } catch (InvalidArgumentException) {
-                $state->report->warn("\"{$entry->title}\" cannot have that parent, so it stays at the top level.");
+                $state->report->warn(__('":title" cannot have that parent, so it stays at the top level.', ['title' => $entry->title]));
             }
         }
 

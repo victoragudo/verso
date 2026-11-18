@@ -1,3 +1,4 @@
+import { currentLocale, t } from '@/lib/i18n';
 import type { Block } from '@/types';
 
 // Props shared by every block field editor.
@@ -24,4 +25,15 @@ export function boolAttr(block: Block, key: string, fallback = false): boolean {
     const value = block.attrs?.[key];
 
     return typeof value === 'boolean' ? value : fallback;
+}
+
+const CAPITALIZED_NOUN_LOCALES = ['de'];
+
+export function labelInSentence(label: string): string {
+    const locale = currentLocale();
+    const text = t(label);
+
+    return CAPITALIZED_NOUN_LOCALES.includes(locale)
+        ? text
+        : text.toLocaleLowerCase(locale);
 }

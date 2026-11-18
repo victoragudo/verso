@@ -9,6 +9,6 @@ class StagedPackageNotFound extends RuntimeException
 {
     public static function token(string $token): self
     {
-        return new self("The uploaded package \"{$token}\" was not found or has expired.");
+        return new self(__('The uploaded package ":token" was not found or has expired.', ['token' => $token]));
     }
 }

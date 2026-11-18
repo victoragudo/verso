@@ -55,7 +55,7 @@ describe('admin bar', function () {
         $edit = $xpath->query('//nav[@aria-label="Site administration"]//ul/li/a[@data-verso-visual-edit]');
 
         expect($edit->length)->toBe(1)
-            ->and(a11yText($edit->item(0)))->toBe('Edit page')
+            ->and(a11yText($xpath->query('.//span[not(@aria-hidden="true")]', $edit->item(0))->item(0)))->toBe('Edit page')
             ->and($edit->item(0)?->attributes?->getNamedItem('href')?->nodeValue)->toBe(route('admin.easy.pages.edit', $this->page));
     });
 

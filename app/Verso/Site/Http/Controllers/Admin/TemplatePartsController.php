@@ -30,12 +30,12 @@ class TemplatePartsController extends Controller
 
         foreach ($data['parts'] as $part => $style) {
             if ($style !== null && ! collect($offered[$part]['options'] ?? [])->contains('value', $style)) {
-                return back()->withErrors(['parts.'.$part => 'Choose a style offered by the theme.']);
+                return back()->withErrors(['parts.'.$part => __('Choose a style offered by the theme.')]);
             }
         }
 
         $choices->saveForTemplate($theme, $found->name, array_filter($data['parts'], is_string(...)));
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Header and footer saved for \"{$found->label}\"."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Header and footer saved for ":template".', ['template' => $found->label])]);
 
         return back();
     }

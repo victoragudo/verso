@@ -9,12 +9,12 @@
                 <span class="verso-comment__author">{{ $comment->author_name }}</span>
             @endif
             @if ($comment->created_at)
-                <time class="verso-comment__date" datetime="{{ $siteTime->iso($comment->created_at) }}">{{ $siteTime->local($comment->created_at)->toFormattedDayDateString() }}</time>
+                <time class="verso-comment__date" datetime="{{ $siteTime->iso($comment->created_at) }}">{{ $siteTime->local($comment->created_at)->locale(app()->getLocale())->isoFormat('ddd, ll') }}</time>
             @endif
         </footer>
         <div class="verso-comment__content">{!! $comment->bodyHtml() !!}</div>
         @if ($open)
-            <a class="verso-comment__reply" href="{{ url()->current() }}?reply_to={{ $comment->id }}#respond">Reply</a>
+            <a class="verso-comment__reply" href="{{ url()->current() }}?reply_to={{ $comment->id }}#respond">{{ __('Reply') }}</a>
         @endif
     </article>
 

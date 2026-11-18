@@ -25,12 +25,12 @@ class FormBlock implements EmbeddableBlock, HasBlockFields, PluginBlock
 
     public function label(): string
     {
-        return 'Form';
+        return __('forms::Form');
     }
 
     public function description(): string
     {
-        return 'A contact form, or any other form built under Forms.';
+        return __('forms::A contact form, or any other form built under Forms.');
     }
 
     public function shortcode(): bool
@@ -60,16 +60,16 @@ class FormBlock implements EmbeddableBlock, HasBlockFields, PluginBlock
         return [
             new BlockField(
                 name: 'form',
-                label: 'Form',
+                label: __('forms::Form'),
                 type: BlockFieldType::Select,
                 default: array_key_first($forms) ?? self::NO_FORM,
-                options: $forms === [] ? [self::NO_FORM => 'No forms yet'] : $forms,
-                help: 'Build and change forms under Forms in the sidebar.',
+                options: $forms === [] ? [self::NO_FORM => __('forms::No forms yet')] : $forms,
+                help: __('forms::Build and change forms under Forms in the sidebar.'),
                 required: true,
                 searchable: true,
             ),
-            new BlockField(name: 'title', label: 'Heading', max: 120),
-            new BlockField(name: 'text', label: 'Text above the form', type: BlockFieldType::Textarea, max: 500),
+            new BlockField(name: 'title', label: __('forms::Heading'), max: 120),
+            new BlockField(name: 'text', label: __('forms::Text above the form'), type: BlockFieldType::Textarea, max: 500),
         ];
     }
 

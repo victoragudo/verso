@@ -31,7 +31,7 @@ class ImportUploadRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'file.extensions' => 'Upload the .xml file from Tools > Export in WordPress.',
+            'file.extensions' => __('Upload the .xml file from Tools > Export in WordPress.'),
         ];
     }
 

@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
+import { msg, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { formatDay, formatNumber, formatTick, niceTicks } from './format';
 import type { TrafficPoint } from './types';
@@ -18,14 +19,14 @@ type Series = {
 export const trafficSeries: Series[] = [
     {
         key: 'visitors',
-        label: 'Visitors',
+        label: msg('analytics::Visitors'),
         stroke: 'stroke-[#2563eb] dark:stroke-[#3b82f6]',
         fill: 'fill-[#2563eb] dark:fill-[#3b82f6]',
         swatch: 'bg-[#2563eb] dark:bg-[#3b82f6]',
     },
     {
         key: 'views',
-        label: 'Page views',
+        label: msg('analytics::Page views'),
         stroke: 'stroke-[#059669]',
         fill: 'fill-[#059669]',
         swatch: 'bg-[#059669]',
@@ -175,7 +176,15 @@ export function TrafficChart({ points, className }: Props) {
                     className="block overflow-visible rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 >
                     <title id={titleId}>
-                        {`Daily visitors and page views from ${points[0] ? formatDay(points[0].date) : ''} to ${lastPoint ? formatDay(lastPoint.date) : ''}. Use the arrow keys to read each day.`}
+                        {t(
+                            'analytics::Daily visitors and page views from {from} to {to}. Use the arrow keys to read each day.',
+                            {
+                                from: points[0]
+                                    ? formatDay(points[0].date)
+                                    : '',
+                                to: lastPoint ? formatDay(lastPoint.date) : '',
+                            },
+                        )}
                     </title>
 
                     {ticks.map((tick) => (
@@ -324,7 +333,7 @@ export function TrafficChart({ points, className }: Props) {
                                     {formatNumber(activePoint[series.key])}
                                 </span>
                                 <span className="text-muted-foreground">
-                                    {series.label}
+                                    {t(series.label)}
                                 </span>
                             </li>
                         ))}
@@ -347,7 +356,7 @@ export function TrafficLegend() {
                         aria-hidden="true"
                         className={cn('h-0.5 w-4 rounded-full', series.swatch)}
                     />
-                    {series.label}
+                    {t(series.label)}
                 </li>
             ))}
         </ul>

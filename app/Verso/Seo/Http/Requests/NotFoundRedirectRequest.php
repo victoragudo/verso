@@ -33,7 +33,7 @@ class NotFoundRedirectRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'to_path.regex' => 'Use a path starting with / or a full http(s) URL.',
+            'to_path.regex' => __('Use a path starting with / or a full http(s) URL.'),
         ];
     }
 
@@ -46,7 +46,7 @@ class NotFoundRedirectRequest extends FormRequest
 
                 if ($validator->errors()->isEmpty() && $hit instanceof NotFoundHit
                     && Redirect::normalizeTarget($this->string('to_path')->toString()) === $hit->path) {
-                    $validator->errors()->add('to_path', 'A redirect cannot point to itself.');
+                    $validator->errors()->add('to_path', __('A redirect cannot point to itself.'));
                 }
             },
         ];

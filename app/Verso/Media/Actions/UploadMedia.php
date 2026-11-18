@@ -51,7 +51,7 @@ class UploadMedia
         $path = $file->storeAs($folder, $name, ['disk' => $this->disk]);
 
         if ($path === false) {
-            throw ValidationException::withMessages(['file' => 'The file could not be saved.']);
+            throw ValidationException::withMessages(['file' => __('The file could not be saved.')]);
         }
 
         $media = new Media([

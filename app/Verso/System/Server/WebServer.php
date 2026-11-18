@@ -33,8 +33,8 @@ enum WebServer: string
             self::Apache => 'Apache',
             self::LiteSpeed => 'LiteSpeed',
             self::Caddy => 'Caddy',
-            self::PhpBuiltIn => 'PHP built-in server',
-            self::Unknown => 'Unknown web server',
+            self::PhpBuiltIn => __('PHP built-in server'),
+            self::Unknown => __('Unknown web server'),
         };
     }
 }

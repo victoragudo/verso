@@ -26,12 +26,12 @@ class StripeCheckoutGateway implements PaymentGateway
 
     public function label(): string
     {
-        return 'Card (Stripe)';
+        return __('shop::Card (Stripe)');
     }
 
     public function description(): string
     {
-        return 'Pay by card on a secure Stripe page.';
+        return __('shop::Pay by card on a secure Stripe page.');
     }
 
     // Needs both keys: the secret key to create payments and the webhook secret to trust Stripe's answer.

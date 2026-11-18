@@ -8,6 +8,7 @@ import {
     SectionCard,
     StatusBadge,
 } from '@/components/verso/ui';
+import { formatList, msg, t } from '@/lib/i18n';
 import { activate, customize, index, verify } from '@/routes/admin/themes';
 import type { ThemeDetail, VerificationReport } from '@/types';
 
@@ -47,7 +48,7 @@ export default function ThemeShow({
             disabled={checking}
             className="min-h-10 md:min-h-9"
         >
-            {checking ? 'Checking…' : 'Run checks again'}
+            {checking ? t('Checking…') : t('Run checks again')}
         </Button>
     );
 
@@ -57,7 +58,7 @@ export default function ThemeShow({
             <PageHeader
                 icon="themes"
                 title={theme.name}
-                description={theme.description || 'No description.'}
+                description={theme.description || t('No description.')}
                 actions={
                     <>
                         {theme.customizable && (
@@ -67,7 +68,7 @@ export default function ThemeShow({
                                 className="min-h-10 md:min-h-9"
                             >
                                 <Link href={customize.url(theme.slug)}>
-                                    Customize
+                                    {t('Customize')}
                                 </Link>
                             </Button>
                         )}
@@ -76,7 +77,7 @@ export default function ThemeShow({
                                 onClick={activateTheme}
                                 className="min-h-10 md:min-h-9"
                             >
-                                Activate
+                                {t('Activate')}
                             </Button>
                         )}
                     </>
@@ -94,8 +95,12 @@ export default function ThemeShow({
                         <SectionCard>
                             <EmptyState
                                 icon="shield"
-                                title="This theme has not been checked yet."
-                                description="Run the checks to look for missing views, risky code and quality problems, and to render it with demo posts in a sandbox."
+                                title={t(
+                                    'This theme has not been checked yet.',
+                                )}
+                                description={t(
+                                    'Run the checks to look for missing views, risky code and quality problems, and to render it with demo posts in a sandbox.',
+                                )}
                                 action={checkButton}
                             />
                         </SectionCard>
@@ -103,51 +108,59 @@ export default function ThemeShow({
                 </div>
 
                 <SectionCard
-                    title="Details"
+                    title={t('Details')}
                     actions={
                         theme.active ? (
-                            <StatusBadge tone="success">Active</StatusBadge>
+                            <StatusBadge tone="success">
+                                {t('Active')}
+                            </StatusBadge>
                         ) : (
-                            <StatusBadge tone="neutral">Installed</StatusBadge>
+                            <StatusBadge tone="neutral">
+                                {t('Installed')}
+                            </StatusBadge>
                         )
                     }
                 >
                     <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-                        <dt className="text-muted-foreground">Version</dt>
+                        <dt className="text-muted-foreground">
+                            {t('Version')}
+                        </dt>
                         <dd className="tabular-nums">{theme.version}</dd>
-                        <dt className="text-muted-foreground">Slug</dt>
+                        <dt className="text-muted-foreground">{t('Slug')}</dt>
                         <dd className="font-mono text-xs break-all">
                             {theme.slug}
                         </dd>
                         {theme.author !== '' && (
                             <>
                                 <dt className="text-muted-foreground">
-                                    Author
+                                    {t('Author')}
                                 </dt>
                                 <dd>{theme.author}</dd>
                             </>
                         )}
-                        <dt className="text-muted-foreground">Parent</dt>
-                        <dd>{theme.parentName ?? theme.parent ?? 'None'}</dd>
-                        <dt className="text-muted-foreground">Site</dt>
+                        <dt className="text-muted-foreground">{t('Parent')}</dt>
+                        <dd>{theme.parentName ?? theme.parent ?? t('None')}</dd>
+                        <dt className="text-muted-foreground">{t('Site')}</dt>
                         <dd>Verso {versoVersion}</dd>
                     </dl>
 
                     {theme.missingParent !== null && (
                         <p className="mt-4 rounded-md bg-danger-soft px-3 py-2 text-sm text-danger-text">
-                            The parent theme {theme.missingParent} is not
-                            installed.
+                            {t('The parent theme {parent} is not installed.', {
+                                parent: theme.missingParent,
+                            })}
                         </p>
                     )}
 
                     {theme.missingViews.length > 0 && (
                         <div className="mt-4 rounded-md bg-warning-soft px-3 py-2 text-sm text-warning-text">
                             <p>
-                                These views come from the fallback theme,
-                                because this theme does not have them:
+                                {t(
+                                    'These views come from the fallback theme, because this theme does not have them:',
+                                )}
                             </p>
                             <p className="mt-1 font-mono text-xs break-all">
-                                {theme.missingViews.join(', ')}
+                                {formatList(theme.missingViews, 'unit')}
                             </p>
                         </div>
                     )}
@@ -157,7 +170,7 @@ export default function ThemeShow({
                             href={index.url()}
                             className="text-brand hover:underline"
                         >
-                            Back to all themes
+                            {t('Back to all themes')}
                         </Link>
                     </p>
                 </SectionCard>
@@ -168,7 +181,7 @@ export default function ThemeShow({
 
 ThemeShow.layout = {
     breadcrumbs: [
-        { title: 'Themes', href: index() },
-        { title: 'Theme', href: index() },
+        { title: msg('Themes'), href: index() },
+        { title: msg('Theme'), href: index() },
     ],
 };

@@ -15,12 +15,12 @@ enum OrderStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Pending => 'Pending payment',
-            self::Paid => 'Paid',
-            self::Shipped => 'Shipped',
-            self::Completed => 'Completed',
-            self::Cancelled => 'Cancelled',
-            self::Refunded => 'Refunded',
+            self::Pending => __('shop::Pending payment'),
+            self::Paid => __('shop::Paid'),
+            self::Shipped => __('shop::Shipped'),
+            self::Completed => __('shop::Completed'),
+            self::Cancelled => __('shop::Cancelled'),
+            self::Refunded => __('shop::Refunded'),
         };
     }
 

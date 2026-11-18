@@ -19,6 +19,7 @@ import {
     DateTimePicker,
     SearchableSelect,
 } from '@/components/verso/ui';
+import { t } from '@/lib/i18n';
 import { initialValues, isRecord, moveItem, visibleFields } from './logic';
 import { MediaField } from './media-field';
 import { RelationSelect } from './relation-select';
@@ -179,7 +180,7 @@ function FieldControl({
                         html={text(value)}
                         onChange={(html) => onChange(html)}
                         variant="paragraphs"
-                        placeholder={field.placeholder || 'Write here'}
+                        placeholder={field.placeholder || t('Write here')}
                         label={field.label}
                     />
                 </div>
@@ -232,7 +233,7 @@ function FieldControl({
             ) : (
                 <Select value={text(value)} onValueChange={onChange}>
                     <SelectTrigger {...common} className="w-full">
-                        <SelectValue placeholder="Pick an option" />
+                        <SelectValue placeholder={t('Pick an option')} />
                     </SelectTrigger>
                     <SelectContent>
                         {options.map((option) => (
@@ -332,7 +333,7 @@ function FieldControl({
                     {...common}
                     value={text(value)}
                     onChange={(next) => onChange(next || null)}
-                    placeholder="Pick a date"
+                    placeholder={t('Pick a date')}
                 />
             );
         case 'date_time':
@@ -341,7 +342,7 @@ function FieldControl({
                     {...common}
                     value={text(value)}
                     onChange={(next) => onChange(next || null)}
-                    placeholder="Pick a date and time"
+                    placeholder={t('Pick a date and time')}
                 />
             );
         case 'color':
@@ -349,7 +350,7 @@ function FieldControl({
                 <div className="flex items-center gap-2">
                     <input
                         type="color"
-                        aria-label={`${field.label} picker`}
+                        aria-label={t('{label} picker', { label: field.label })}
                         value={text(value) || '#000000'}
                         onChange={(event) => onChange(event.target.value)}
                         className="h-10 w-12 cursor-pointer rounded-md border bg-background p-1 md:h-9"
@@ -460,19 +461,22 @@ export function RepeaterInput({
         <div className="grid gap-3">
             {rows.length === 0 && (
                 <p className="rounded-md border border-dashed px-3 py-4 text-center text-sm text-muted-foreground">
-                    No rows yet.
+                    {t('No rows yet.')}
                 </p>
             )}
             {rows.map((row, index) => (
                 <div
                     key={index}
                     className="grid gap-3 rounded-md border bg-muted/20 p-3 sm:p-4"
-                    aria-label={`${field.label} row ${index + 1}`}
+                    aria-label={t('{label} row {number}', {
+                        label: field.label,
+                        number: index + 1,
+                    })}
                     role="group"
                 >
                     <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-medium text-muted-foreground tabular-nums">
-                            Row {index + 1}
+                            {t('Row {number}', { number: index + 1 })}
                         </span>
                         <div className="flex gap-1">
                             <Button
@@ -481,7 +485,9 @@ export function RepeaterInput({
                                 size="icon"
                                 className="size-8"
                                 disabled={index === 0}
-                                aria-label={`Move row ${index + 1} up`}
+                                aria-label={t('Move row {number} up', {
+                                    number: index + 1,
+                                })}
                                 onClick={() =>
                                     onChange(moveItem(rows, index, index - 1))
                                 }
@@ -494,7 +500,9 @@ export function RepeaterInput({
                                 size="icon"
                                 className="size-8"
                                 disabled={index === rows.length - 1}
-                                aria-label={`Move row ${index + 1} down`}
+                                aria-label={t('Move row {number} down', {
+                                    number: index + 1,
+                                })}
                                 onClick={() =>
                                     onChange(moveItem(rows, index, index + 1))
                                 }
@@ -506,7 +514,9 @@ export function RepeaterInput({
                                 variant="ghost"
                                 size="icon"
                                 className="size-8"
-                                aria-label={`Remove row ${index + 1}`}
+                                aria-label={t('Remove row {number}', {
+                                    number: index + 1,
+                                })}
                                 onClick={() =>
                                     onChange(
                                         rows.filter(
@@ -544,7 +554,7 @@ export function RepeaterInput({
                     }
                 >
                     <Plus />
-                    Add row
+                    {t('Add row')}
                 </Button>
             )}
         </div>

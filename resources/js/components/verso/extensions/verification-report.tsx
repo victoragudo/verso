@@ -7,7 +7,8 @@ import {
     StatusBadge,
 } from '@/components/verso/ui';
 import type { DataTableColumn, StatusTone } from '@/components/verso/ui';
-import { PreviewPages, ThemeChecksCard } from './theme-report';
+import { formatNumber, msg, t, Trans } from '@/lib/i18n';
+import { formatSeconds, PreviewPages, ThemeChecksCard } from './theme-report';
 import type {
     FindingSeverity,
     RiskLevel,
@@ -33,13 +34,32 @@ export const SEVERITY_TONES: Record<FindingSeverity, StatusTone> = {
 
 const SEVERITY_ORDER: FindingSeverity[] = ['high', 'medium', 'low', 'info'];
 
+const SEVERITY_LABELS: Record<FindingSeverity, string> = {
+    high: msg('High'),
+    medium: msg('Medium'),
+    low: msg('Low'),
+    info: msg('Info'),
+};
+
 // Plain words for each sandbox result.
 const SANDBOX_LABELS: Record<SandboxRun['status'], string> = {
-    passed: 'No errors',
-    failed: 'Failed',
-    timeout: 'Stopped: took too long',
-    crashed: 'Stopped without a result',
-    skipped: 'Not run',
+    passed: msg('No errors'),
+    failed: msg('Failed'),
+    timeout: msg('Stopped: took too long'),
+    crashed: msg('Stopped without a result'),
+    skipped: msg('Not run'),
+};
+
+const STAGE_LABELS: Record<string, string> = {
+    setup: msg('Setup'),
+    database: msg('Database'),
+    manifest: msg('Manifest'),
+    migrate: msg('Migrations'),
+    rollback: msg('Rollback'),
+    boot: msg('Boot'),
+    seed: msg('Demo content'),
+    theme: msg('Theme'),
+    render: msg('Render'),
 };
 
 const SANDBOX_TONES: Record<SandboxRun['status'], StatusTone> = {
@@ -50,15 +70,14 @@ const SANDBOX_TONES: Record<SandboxRun['status'], StatusTone> = {
     skipped: 'neutral',
 };
 
-const SOURCE_LABELS: Record<VerificationReport['source'], string> = {
-    upload: 'uploaded zip',
-    registry: 'registry package',
-    installed: 'installed files',
-};
-
 // "Low risk", "Medium risk" or "High risk".
 export function riskLabel(risk: RiskLevel): string {
-    return `${risk.charAt(0).toUpperCase()}${risk.slice(1)} risk`;
+    return t(
+        '{risk, select, low {Low risk} medium {Medium risk} other {High risk}}',
+        {
+            risk,
+        },
+    );
 }
 
 // Where a finding is, like "src/Backup.php:12".
@@ -76,10 +95,10 @@ export function RiskBadge({ risk }: { risk: RiskLevel }) {
     return <StatusBadge tone={RISK_TONES[risk]}>{riskLabel(risk)}</StatusBadge>;
 }
 
-const COLUMNS: DataTableColumn<VerificationFinding>[] = [
+const findingColumns = (): DataTableColumn<VerificationFinding>[] => [
     {
         key: 'finding',
-        header: 'Finding',
+        header: t('Finding'),
         primary: true,
         wrap: true,
         cell: (finding) => (
@@ -93,17 +112,17 @@ const COLUMNS: DataTableColumn<VerificationFinding>[] = [
     },
     {
         key: 'severity',
-        header: 'Severity',
+        header: t('Severity'),
         className: 'w-28',
         cell: (finding) => (
             <StatusBadge tone={SEVERITY_TONES[finding.severity]}>
-                {finding.severity}
+                {t(SEVERITY_LABELS[finding.severity])}
             </StatusBadge>
         ),
     },
     {
         key: 'location',
-        header: 'File',
+        header: t('File'),
         wrap: true,
         cell: (finding) => (
             <span className="font-mono text-xs break-all text-muted-foreground">
@@ -130,23 +149,30 @@ export function VerificationReportCard({
     const theme = report.details.theme;
     const noun = report.kind === 'theme' ? 'theme' : 'plugin';
     const blocking = report.blocking ?? [];
+    const files = report.details.files;
+    const checked =
+        files === undefined
+            ? t(
+                  '{source, select, upload {Checked <date></date> from the uploaded zip.} registry {Checked <date></date> from the registry package.} other {Checked <date></date> from the installed files.}}',
+                  { source: report.source },
+              )
+            : t(
+                  '{source, select, upload {Checked <date></date> from the uploaded zip, {count, plural, one {# file} other {# files}} scanned.} registry {Checked <date></date> from the registry package, {count, plural, one {# file} other {# files}} scanned.} other {Checked <date></date> from the installed files, {count, plural, one {# file} other {# files}} scanned.}}',
+                  { source: report.source, count: files },
+              );
 
     return (
         <div className="flex min-w-0 flex-col gap-4">
             <SectionCard
                 icon="shield"
-                title="Verification"
+                title={t('Verification')}
                 description={
-                    <>
-                        Checked{' '}
-                        {report.checkedAt && (
-                            <SiteDate iso={report.checkedAt} />
-                        )}{' '}
-                        from the {SOURCE_LABELS[report.source]}
-                        {report.details.files !== undefined &&
-                            `, ${report.details.files} files scanned`}
-                        .
-                    </>
+                    <Trans
+                        text={checked}
+                        components={{
+                            date: () => <SiteDate iso={report.checkedAt} />,
+                        }}
+                    />
                 }
                 actions={
                     <div className="flex items-center gap-2">
@@ -157,9 +183,11 @@ export function VerificationReportCard({
             >
                 <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
                     <div className="rounded-md border px-3 py-2">
-                        <dt className="text-xs text-muted-foreground">Score</dt>
+                        <dt className="text-xs text-muted-foreground">
+                            {t('Score')}
+                        </dt>
                         <dd className="text-lg font-semibold text-foreground tabular-nums">
-                            {report.score}
+                            {formatNumber(report.score)}
                         </dd>
                     </div>
                     {SEVERITY_ORDER.map((severity) => (
@@ -167,11 +195,11 @@ export function VerificationReportCard({
                             key={severity}
                             className="rounded-md border px-3 py-2"
                         >
-                            <dt className="text-xs text-muted-foreground capitalize">
-                                {severity}
+                            <dt className="text-xs text-muted-foreground">
+                                {t(SEVERITY_LABELS[severity])}
                             </dt>
                             <dd className="text-lg font-semibold text-foreground tabular-nums">
-                                {report.counts[severity]}
+                                {formatNumber(report.counts[severity])}
                             </dd>
                         </div>
                     ))}
@@ -183,8 +211,10 @@ export function VerificationReportCard({
                         className="mt-4 rounded-md bg-danger-soft px-3 py-2 text-sm text-danger-text"
                     >
                         <p className="font-medium">
-                            This {noun} cannot be installed until these findings
-                            are fixed:
+                            {t(
+                                '{kind, select, theme {This theme cannot be installed until these findings are fixed:} other {This plugin cannot be installed until these findings are fixed:}}',
+                                { kind: noun },
+                            )}
                         </p>
                         <ul className="mt-1 flex flex-wrap gap-1.5">
                             {blocking.map((rule) => (
@@ -198,17 +228,20 @@ export function VerificationReportCard({
             </SectionCard>
 
             <DataTable
-                caption="Findings"
+                caption={t('Findings')}
                 rows={report.findings}
-                columns={COLUMNS}
+                columns={findingColumns()}
                 rowKey={(finding) =>
                     `${finding.rule}:${findingLocation(finding)}:${finding.message}`
                 }
                 empty={
                     <EmptyState
                         icon="shield"
-                        title="No findings."
-                        description={`The checks found nothing risky in this ${noun}.`}
+                        title={t('No findings.')}
+                        description={t(
+                            '{kind, select, theme {The checks found nothing risky in this theme.} other {The checks found nothing risky in this plugin.}}',
+                            { kind: noun },
+                        )}
                     />
                 }
             />
@@ -243,33 +276,41 @@ function PermissionsCard({
 
     return (
         <SectionCard
-            title="Permissions and network"
-            description="What verso.json asks for, compared with what the code uses."
+            title={t('Permissions and network')}
+            description={t(
+                'What verso.json asks for, compared with what the code uses.',
+            )}
         >
             <dl className="grid gap-3 text-sm">
                 <ListRow
-                    label="Declared"
+                    label={t('Declared')}
                     values={permissions.declared.map(
                         (value) => capabilities[value] ?? value,
                     )}
                 />
                 <ListRow
-                    label="Used"
+                    label={t('Used')}
                     values={permissions.used.map(
                         (value) => capabilities[value] ?? value,
                     )}
                 />
                 {undeclared.length > 0 && (
                     <ListRow
-                        label="Not declared"
+                        label={t('Not declared')}
                         tone="danger"
                         values={undeclared.map(
                             (value) => capabilities[value] ?? value,
                         )}
                     />
                 )}
-                <ListRow label="Allowed hosts" values={permissions.network} />
-                <ListRow label="Hosts in code" values={permissions.hosts} />
+                <ListRow
+                    label={t('Allowed hosts')}
+                    values={permissions.network}
+                />
+                <ListRow
+                    label={t('Hosts in code')}
+                    values={permissions.hosts}
+                />
             </dl>
         </SectionCard>
     );
@@ -289,7 +330,7 @@ function ListRow({
             <dt className="text-muted-foreground">{label}</dt>
             <dd className="flex min-w-0 flex-wrap gap-1.5">
                 {values.length === 0 ? (
-                    <span className="text-muted-foreground">None</span>
+                    <span className="text-muted-foreground">{t('None')}</span>
                 ) : (
                     values.map((value) => (
                         <StatusBadge key={value} tone={tone ?? 'neutral'}>
@@ -316,49 +357,65 @@ function SandboxCard({
 
     return (
         <SectionCard
-            title={isTheme ? 'Sandbox render' : 'Sandbox boot'}
+            title={isTheme ? t('Sandbox render') : t('Sandbox boot')}
             description={
                 isTheme
-                    ? 'The theme rendered a home page, a post and the archive with demo posts and a temporary database.'
-                    : 'The plugin booted alone with a temporary database.'
+                    ? t(
+                          'The theme rendered a home page, a post and the archive with demo posts and a temporary database.',
+                      )
+                    : t('The plugin booted alone with a temporary database.')
             }
             actions={
                 <StatusBadge tone={SANDBOX_TONES[sandbox.status]}>
-                    {SANDBOX_LABELS[sandbox.status]}
+                    {t(SANDBOX_LABELS[sandbox.status])}
                 </StatusBadge>
             }
         >
             {sandbox.status === 'skipped' ? (
                 <p className="text-sm text-muted-foreground">
                     {isTheme
-                        ? 'The theme was not rendered: the sandbox is off, or required files are missing.'
-                        : 'The sandbox is turned off, so the plugin was not booted.'}
+                        ? t(
+                              'The theme was not rendered: the sandbox is off, or required files are missing.',
+                          )
+                        : t(
+                              'The sandbox is turned off, so the plugin was not booted.',
+                          )}
                 </p>
             ) : isTheme ? (
                 <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-                    <dt className="text-muted-foreground">Pages</dt>
+                    <dt className="text-muted-foreground">{t('Pages')}</dt>
                     <dd className="tabular-nums">
-                        {
-                            (sandbox.pages ?? []).filter(
+                        {t('{rendered} of {total} rendered', {
+                            rendered: (sandbox.pages ?? []).filter(
                                 (page) => page.status === 200,
-                            ).length
-                        }{' '}
-                        of {(sandbox.pages ?? []).length} rendered
+                            ).length,
+                            total: (sandbox.pages ?? []).length,
+                        })}
                     </dd>
-                    <dt className="text-muted-foreground">Time</dt>
-                    <dd className="tabular-nums">{sandbox.seconds} s</dd>
+                    <dt className="text-muted-foreground">{t('Time')}</dt>
+                    <dd className="tabular-nums">
+                        {formatSeconds(sandbox.seconds)}
+                    </dd>
                 </dl>
             ) : (
                 <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-                    <dt className="text-muted-foreground">Migrations</dt>
+                    <dt className="text-muted-foreground">{t('Migrations')}</dt>
                     <dd className="tabular-nums">
-                        {sandbox.migrated.length} up,{' '}
-                        {sandbox.rolledBack.length} down
+                        {t('{up} up, {down} down', {
+                            up: sandbox.migrated.length,
+                            down: sandbox.rolledBack.length,
+                        })}
                     </dd>
-                    <dt className="text-muted-foreground">Routes added</dt>
-                    <dd className="tabular-nums">{sandbox.routes.length}</dd>
-                    <dt className="text-muted-foreground">Time</dt>
-                    <dd className="tabular-nums">{sandbox.seconds} s</dd>
+                    <dt className="text-muted-foreground">
+                        {t('Routes added')}
+                    </dt>
+                    <dd className="tabular-nums">
+                        {formatNumber(sandbox.routes.length)}
+                    </dd>
+                    <dt className="text-muted-foreground">{t('Time')}</dt>
+                    <dd className="tabular-nums">
+                        {formatSeconds(sandbox.seconds)}
+                    </dd>
                 </dl>
             )}
             {sandbox.errors.length > 0 && (
@@ -368,8 +425,12 @@ function SandboxCard({
                             key={`${error.stage}:${error.message}`}
                             className="rounded-md bg-danger-soft px-3 py-2 text-sm break-words text-danger-text"
                         >
-                            <span className="font-medium capitalize">
-                                {error.stage}:
+                            <span className="font-medium">
+                                {t('{stage}:', {
+                                    stage: STAGE_LABELS[error.stage]
+                                        ? t(STAGE_LABELS[error.stage])
+                                        : error.stage,
+                                })}
                             </span>{' '}
                             {error.message}
                         </li>

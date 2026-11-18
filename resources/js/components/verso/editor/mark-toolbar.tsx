@@ -4,6 +4,7 @@ import { type FormEvent, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Toggle } from '@/components/ui/toggle';
+import { t } from '@/lib/i18n';
 
 type MarkState = {
     bold: boolean;
@@ -77,7 +78,7 @@ export function MarkToolbar({
     return (
         <div
             role="group"
-            aria-label="Text formatting"
+            aria-label={t('Text formatting')}
             className="flex shrink-0 items-center gap-0.5"
             onMouseDown={(event) => {
                 if (!(event.target instanceof HTMLInputElement)) {
@@ -87,7 +88,7 @@ export function MarkToolbar({
         >
             <Toggle
                 size="sm"
-                aria-label="Bold"
+                aria-label={t('Bold')}
                 pressed={state.bold}
                 disabled={disabled}
                 onPressedChange={() =>
@@ -98,7 +99,7 @@ export function MarkToolbar({
             </Toggle>
             <Toggle
                 size="sm"
-                aria-label="Italic"
+                aria-label={t('Italic')}
                 pressed={state.italic}
                 disabled={disabled}
                 onPressedChange={() =>
@@ -109,7 +110,7 @@ export function MarkToolbar({
             </Toggle>
             <Toggle
                 size="sm"
-                aria-label="Inline code"
+                aria-label={t('Inline code')}
                 pressed={state.code}
                 disabled={disabled}
                 onPressedChange={() =>
@@ -120,7 +121,7 @@ export function MarkToolbar({
             </Toggle>
             <Toggle
                 size="sm"
-                aria-label="Link"
+                aria-label={t('Link')}
                 pressed={state.link || linkOpen}
                 disabled={disabled}
                 onPressedChange={() =>
@@ -134,7 +135,7 @@ export function MarkToolbar({
                     type="button"
                     variant="ghost"
                     size="sm"
-                    aria-label="Remove link"
+                    aria-label={t('Remove link')}
                     onClick={() =>
                         editor
                             ?.chain()
@@ -151,8 +152,8 @@ export function MarkToolbar({
                 <form onSubmit={applyLink} className="flex items-center gap-1">
                     <Input
                         autoFocus
-                        aria-label="Link address"
-                        placeholder="https://example.org or /blog/post"
+                        aria-label={t('Link address')}
+                        placeholder={t('https://example.org or /blog/post')}
                         value={href}
                         onChange={(event) => setHref(event.target.value)}
                         onKeyDown={(event) => {
@@ -164,7 +165,7 @@ export function MarkToolbar({
                         className="h-8 w-64"
                     />
                     <Button type="submit" size="sm">
-                        Apply
+                        {t('Apply')}
                     </Button>
                 </form>
             )}

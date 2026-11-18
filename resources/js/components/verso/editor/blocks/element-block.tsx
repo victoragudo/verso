@@ -3,6 +3,7 @@ import { useId } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { msg, t } from '@/lib/i18n';
 import type { BlockFieldProps } from './shared';
 import { stringAttr, withAttrs } from './shared';
 
@@ -10,9 +11,9 @@ export type ElementTag = { value: string; label: string };
 
 // Tags the server allows; the editor settings replace this list when they load.
 let elementTags: ElementTag[] = [
-    { value: 'div', label: 'Box (div)' },
-    { value: 'section', label: 'Section' },
-    { value: 'span', label: 'Inline text (span)' },
+    { value: 'div', label: msg('Box (div)') },
+    { value: 'section', label: msg('Section') },
+    { value: 'span', label: msg('Inline text (span)') },
 ];
 
 export function setElementTags(tags: ElementTag[]): void {
@@ -51,8 +52,11 @@ export function attributeWarning(tag: string, name: string): string | null {
     }
 
     return /^on/i.test(name) || name === 'style'
-        ? `"${name}" is not allowed here. Use the HTML block for scripts and inline styles.`
-        : `"${name}" can not be used on <${tag}>.`;
+        ? t(
+              '"{name}" is not allowed here. Use the HTML block for scripts and inline styles.',
+              { name },
+          )
+        : t('"{name}" can not be used on {tag}.', { name, tag: `<${tag}>` });
 }
 
 type Row = [string, string];
@@ -84,7 +88,7 @@ export function ElementBlockFields({ block, onChange }: BlockFieldProps) {
         <div className="grid gap-3">
             <div className="grid gap-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]">
                 <div className="grid gap-1">
-                    <Label htmlFor={`${id}-tag`}>Element</Label>
+                    <Label htmlFor={`${id}-tag`}>{t('Element')}</Label>
                     <select
                         id={`${id}-tag`}
                         value={tag}
@@ -97,17 +101,17 @@ export function ElementBlockFields({ block, onChange }: BlockFieldProps) {
                     >
                         {getElementTags().map((option) => (
                             <option key={option.value} value={option.value}>
-                                {option.label}
+                                {t(option.label)}
                             </option>
                         ))}
                     </select>
                 </div>
                 <div className="grid gap-1">
-                    <Label htmlFor={`${id}-text`}>Text (optional)</Label>
+                    <Label htmlFor={`${id}-text`}>{t('Text (optional)')}</Label>
                     <Input
                         id={`${id}-text`}
                         value={block.content ?? ''}
-                        placeholder="Text shown inside the element"
+                        placeholder={t('Text shown inside the element')}
                         onChange={(event) =>
                             onChange({ ...block, content: event.target.value })
                         }
@@ -115,11 +119,14 @@ export function ElementBlockFields({ block, onChange }: BlockFieldProps) {
                 </div>
             </div>
             <fieldset className="grid gap-2">
-                <legend className="mb-1 text-sm font-medium">Attributes</legend>
+                <legend className="mb-1 text-sm font-medium">
+                    {t('Attributes')}
+                </legend>
                 {rows.length === 0 && (
                     <p className="text-xs text-muted-foreground">
-                        For example an id, a class, or aria-label for screen
-                        readers.
+                        {t(
+                            'For example an id, a class, or aria-label for screen readers.',
+                        )}
                     </p>
                 )}
                 {rows.map(([name, value], index) => {
@@ -129,9 +136,11 @@ export function ElementBlockFields({ block, onChange }: BlockFieldProps) {
                         <div key={index} className="grid gap-1">
                             <div className="flex gap-2">
                                 <Input
-                                    aria-label={`Attribute ${index + 1} name`}
+                                    aria-label={t('Attribute {number} name', {
+                                        number: index + 1,
+                                    })}
                                     value={name}
-                                    placeholder="name"
+                                    placeholder={t('name')}
                                     aria-invalid={warning !== null}
                                     onChange={(event) =>
                                         setRows(
@@ -150,9 +159,11 @@ export function ElementBlockFields({ block, onChange }: BlockFieldProps) {
                                     className="h-8 w-40 font-mono text-xs"
                                 />
                                 <Input
-                                    aria-label={`Attribute ${index + 1} value`}
+                                    aria-label={t('Attribute {number} value', {
+                                        number: index + 1,
+                                    })}
                                     value={value}
-                                    placeholder="value"
+                                    placeholder={t('value')}
                                     onChange={(event) =>
                                         setRows(
                                             rows.map((row, i): Row =>
@@ -172,7 +183,9 @@ export function ElementBlockFields({ block, onChange }: BlockFieldProps) {
                                     variant="ghost"
                                     size="sm"
                                     className="h-8 px-2"
-                                    aria-label={`Remove attribute ${name || index + 1}`}
+                                    aria-label={t('Remove attribute {name}', {
+                                        name: name || String(index + 1),
+                                    })}
                                     onClick={() =>
                                         setRows(
                                             rows.filter((_, i) => i !== index),
@@ -207,7 +220,7 @@ export function ElementBlockFields({ block, onChange }: BlockFieldProps) {
                         }}
                     >
                         <Plus />
-                        Add attribute
+                        {t('Add attribute')}
                     </Button>
                 </div>
             </fieldset>

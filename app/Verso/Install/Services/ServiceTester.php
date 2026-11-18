@@ -54,9 +54,9 @@ class ServiceTester
         try {
             $this->mail->purge($name);
             $this->mail->mailer($name)->raw(
-                'This is a test email from the Verso installer. Your mail settings work.',
+                __('This is a test email from the Verso installer. Your mail settings work.'),
                 function ($message) use ($settings, $to): void {
-                    $message->to($to)->subject('Verso test email');
+                    $message->to($to)->subject(__('Verso test email'));
 
                     if ($settings->mailFromAddress !== '') {
                         $message->from($settings->mailFromAddress, $settings->mailFromName ?: null);
@@ -64,18 +64,18 @@ class ServiceTester
                 },
             );
         } catch (Throwable $exception) {
-            return new ServiceTestResult(false, 'The email could not be sent: '.$this->safe($exception, $settings));
+            return new ServiceTestResult(false, __('The email could not be sent: :error', ['error' => $this->safe($exception, $settings)]));
         } finally {
             $this->mail->purge($name);
         }
 
-        return new ServiceTestResult(true, "A test email was sent to {$to}.");
+        return new ServiceTestResult(true, __('A test email was sent to :email.', ['email' => $to]));
     }
 
     public function testRedis(ServiceSettings $settings): ServiceTestResult
     {
         if (! $this->redisAvailable()) {
-            return new ServiceTestResult(false, 'PHP has no Redis client. Install the phpredis extension or the predis/predis package.');
+            return new ServiceTestResult(false, __('PHP has no Redis client. Install the phpredis extension or the predis/predis package.'));
         }
 
         $name = self::TEST_NAME;
@@ -92,19 +92,19 @@ class ServiceTester
             $this->redis->purge($name);
             $this->redis->connection($name)->command('ping');
         } catch (Throwable $exception) {
-            return new ServiceTestResult(false, 'Redis did not answer: '.$this->safe($exception, $settings));
+            return new ServiceTestResult(false, __('Redis did not answer: :error', ['error' => $this->safe($exception, $settings)]));
         } finally {
             $this->redis->purge($name);
         }
 
-        return new ServiceTestResult(true, "Redis at {$settings->redisHost}:{$settings->redisPort} answered.");
+        return new ServiceTestResult(true, __('Redis at :host::port answered.', ['host' => $settings->redisHost, 'port' => $settings->redisPort]));
     }
 
     // Write a small file to the bucket, read it back and delete it.
     public function testStorage(ServiceSettings $settings, string $probe): ServiceTestResult
     {
         if (! $this->s3Available()) {
-            return new ServiceTestResult(false, 'S3 storage needs the league/flysystem-aws-s3-v3 package (composer require league/flysystem-aws-s3-v3).');
+            return new ServiceTestResult(false, __('S3 storage needs the league/flysystem-aws-s3-v3 package (composer require league/flysystem-aws-s3-v3).'));
         }
 
         $contents = 'verso '.bin2hex(random_bytes(8));
@@ -115,12 +115,12 @@ class ServiceTester
             $readBack = $disk->get($probe);
             $disk->delete($probe);
         } catch (Throwable $exception) {
-            return new ServiceTestResult(false, 'The bucket test failed: '.$this->safe($exception, $settings));
+            return new ServiceTestResult(false, __('The bucket test failed: :error', ['error' => $this->safe($exception, $settings)]));
         }
 
         return $readBack === $contents
-            ? new ServiceTestResult(true, "Wrote, read and removed a test file in the bucket {$settings->s3Bucket}.")
-            : new ServiceTestResult(false, 'The test file came back changed. Check the endpoint and bucket.');
+            ? new ServiceTestResult(true, __('Wrote, read and removed a test file in the bucket :bucket.', ['bucket' => $settings->s3Bucket]))
+            : new ServiceTestResult(false, __('The test file came back changed. Check the endpoint and bucket.'));
     }
 
     protected function safe(Throwable $exception, ServiceSettings $settings): string

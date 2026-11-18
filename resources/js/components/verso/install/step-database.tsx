@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
+import { msg, t } from '@/lib/i18n';
 import {
     ChoiceCards,
     Field,
@@ -45,11 +46,15 @@ type Props = {
 };
 
 const DESCRIPTIONS: Record<string, string> = {
-    sqlite: 'One file, no server. Best for small sites and quick starts.',
-    mysql: 'The most common choice on shared hosting. Version 8.0 or newer.',
-    mariadb: 'A MySQL compatible server. Version 10.6 or newer.',
-    pgsql: 'A strong choice for bigger sites. Version 14 or newer.',
+    sqlite: msg('One file, no server. Best for small sites and quick starts.'),
+    mysql: msg(
+        'The most common choice on shared hosting. Version 8.0 or newer.',
+    ),
+    mariadb: msg('A MySQL compatible server. Version 10.6 or newer.'),
+    pgsql: msg('A strong choice for bigger sites. Version 14 or newer.'),
 };
+
+const TABLE_PREFIX_EXAMPLE = 'vs_';
 
 const text = (value: unknown): string =>
     typeof value === 'string' || typeof value === 'number' ? String(value) : '';
@@ -127,8 +132,10 @@ export function DatabaseStep({
 
     return (
         <StepFrame
-            title="Database"
-            description="Verso keeps posts, pages, users and settings in a database. Pick one and check that Verso can reach it."
+            title={t('Database')}
+            description={t(
+                'Verso keeps posts, pages, users and settings in a database. Pick one and check that Verso can reach it.',
+            )}
             back="requirements"
             formRef={formRef}
             onSubmit={(event) => {
@@ -136,7 +143,7 @@ export function DatabaseStep({
                 submit(event);
             }}
             processing={form.processing}
-            submitLabel="Save and continue"
+            submitLabel={t('Save and continue')}
             errors={connectionError ? [connectionError] : []}
             extraActions={
                 <Button
@@ -150,7 +157,7 @@ export function DatabaseStep({
                     ) : (
                         <PlugZap aria-hidden="true" />
                     )}
-                    Test connection
+                    {t('Test connection')}
                 </Button>
             }
         >
@@ -163,13 +170,22 @@ export function DatabaseStep({
                         />
                         <div>
                             <p className="font-medium">
-                                We found a working database in your environment
+                                {t(
+                                    'We found a working database in your environment',
+                                )}
                             </p>
                             <p className="text-blue-900/80 dark:text-blue-100/80">
-                                {text(detected.settings.driver)} at{' '}
-                                {text(detected.settings.host)}:
-                                {text(detected.settings.port)}, database{' '}
-                                {text(detected.settings.database)}.{' '}
+                                {t(
+                                    '{driver} at {host}:{port}, database {database}.',
+                                    {
+                                        driver: text(detected.settings.driver),
+                                        host: text(detected.settings.host),
+                                        port: text(detected.settings.port),
+                                        database: text(
+                                            detected.settings.database,
+                                        ),
+                                    },
+                                )}{' '}
                                 {detected.message}
                             </p>
                         </div>
@@ -179,13 +195,13 @@ export function DatabaseStep({
                         onClick={useDetected}
                         disabled={form.processing}
                     >
-                        Use this database
+                        {t('Use this database')}
                     </Button>
                 </div>
             )}
 
             <ChoiceCards
-                legend="Database type"
+                legend={t('Database type')}
                 name="driver"
                 value={form.data.driver}
                 onChange={changeDriver}
@@ -194,19 +210,25 @@ export function DatabaseStep({
                 options={drivers.map((item) => ({
                     value: item.value,
                     label: item.label,
-                    badge: item.value === 'sqlite' ? 'Recommended' : undefined,
+                    badge:
+                        item.value === 'sqlite' ? t('Recommended') : undefined,
                     disabled: !item.available,
                     description: item.available
-                        ? DESCRIPTIONS[item.value]
-                        : `Needs the ${item.extension} PHP extension.`,
+                        ? DESCRIPTIONS[item.value] &&
+                          t(DESCRIPTIONS[item.value])
+                        : t('Needs the {extension} PHP extension.', {
+                              extension: item.extension,
+                          }),
                 }))}
             />
 
             {isSqlite ? (
                 <Field
-                    label="Database file"
+                    label={t('Database file')}
                     error={form.errors.database}
-                    hint="A path inside the project folder, or a full path. The file is created for you."
+                    hint={t(
+                        'A path inside the project folder, or a full path. The file is created for you.',
+                    )}
                 >
                     <Input
                         name="database"
@@ -223,10 +245,12 @@ export function DatabaseStep({
             ) : (
                 <div className="grid gap-4 sm:grid-cols-6">
                     <Field
-                        label="Host"
+                        label={t('Host')}
                         error={form.errors.host}
                         className="sm:col-span-4"
-                        hint="Often 127.0.0.1, localhost, or the name of the database service in Docker."
+                        hint={t(
+                            'Often 127.0.0.1, localhost, or the name of the database service in Docker.',
+                        )}
                     >
                         <Input
                             name="host"
@@ -241,7 +265,7 @@ export function DatabaseStep({
                         />
                     </Field>
                     <Field
-                        label="Port"
+                        label={t('Port')}
                         error={form.errors.port}
                         className="sm:col-span-2"
                     >
@@ -260,7 +284,7 @@ export function DatabaseStep({
                         />
                     </Field>
                     <Field
-                        label="Database name"
+                        label={t('Database name')}
                         error={form.errors.database}
                         className="sm:col-span-3"
                     >
@@ -277,7 +301,7 @@ export function DatabaseStep({
                         />
                     </Field>
                     <Field
-                        label="Username"
+                        label={t('Username')}
                         error={form.errors.username}
                         className="sm:col-span-3"
                     >
@@ -294,7 +318,7 @@ export function DatabaseStep({
                         />
                     </Field>
                     <Field
-                        label="Password"
+                        label={t('Password')}
                         error={form.errors.password}
                         className="sm:col-span-6"
                     >
@@ -310,7 +334,7 @@ export function DatabaseStep({
                     </Field>
                     {form.data.driver === 'pgsql' && (
                         <Field
-                            label="SSL mode"
+                            label={t('SSL mode')}
                             error={form.errors.sslmode}
                             className="sm:col-span-3"
                         >
@@ -333,11 +357,11 @@ export function DatabaseStep({
                     {form.data.driver !== 'pgsql' && (
                         <details className="group sm:col-span-6">
                             <summary className="cursor-pointer text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                                Character set and collation
+                                {t('Character set and collation')}
                             </summary>
                             <div className="mt-3 grid gap-4 sm:grid-cols-2">
                                 <Field
-                                    label="Character set"
+                                    label={t('Character set')}
                                     error={form.errors.charset}
                                 >
                                     <Input
@@ -353,7 +377,7 @@ export function DatabaseStep({
                                     />
                                 </Field>
                                 <Field
-                                    label="Collation"
+                                    label={t('Collation')}
                                     error={form.errors.collation}
                                 >
                                     <Input
@@ -375,10 +399,12 @@ export function DatabaseStep({
             )}
 
             <Field
-                label="Table prefix"
+                label={t('Table prefix')}
                 optional
                 error={form.errors.prefix}
-                hint="Use a prefix like vs_ when the database already holds other tables with the same names."
+                hint={t(
+                    'Use a prefix like vs_ when the database already holds other tables with the same names.',
+                )}
                 className="max-w-xs"
             >
                 <Input
@@ -389,14 +415,18 @@ export function DatabaseStep({
                     }
                     spellCheck={false}
                     autoCapitalize="none"
-                    placeholder="vs_"
+                    placeholder={TABLE_PREFIX_EXAMPLE}
                 />
             </Field>
 
             {result && (
                 <ResultBox
                     ok={result.ok}
-                    title={result.ok ? 'Connection works' : 'Connection failed'}
+                    title={
+                        result.ok
+                            ? t('Connection works')
+                            : t('Connection failed')
+                    }
                 >
                     <p>{result.message}</p>
                     {result.hint && <p className="opacity-80">{result.hint}</p>}
@@ -411,12 +441,13 @@ export function DatabaseStep({
                                     disabled={testing !== null}
                                 >
                                     {testing === 'create' && <Spinner />}
-                                    Create database
+                                    {t('Create database')}
                                 </Button>
                             ) : (
                                 <span className="text-xs">
-                                    This user may not create databases. Create
-                                    it in your hosting panel.
+                                    {t(
+                                        'This user may not create databases. Create it in your hosting panel.',
+                                    )}
                                 </span>
                             )}
                             <label className="flex items-center gap-2 text-xs">
@@ -430,7 +461,7 @@ export function DatabaseStep({
                                         )
                                     }
                                 />
-                                Create it when I continue
+                                {t('Create it when I continue')}
                             </label>
                         </div>
                     )}

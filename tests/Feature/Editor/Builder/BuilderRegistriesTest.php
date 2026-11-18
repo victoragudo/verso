@@ -262,6 +262,18 @@ it('lets a plugin add an editor feature', function () {
         ->and(app(EditorManifest::class)->for($admin)['features'])->toContain('ai_writer');
 });
 
+it('sends category, style and element tag labels in the admin language', function () {
+    app('translator')->addLines(['*.Media' => 'Medios', '*.Font weight' => 'Grosor de letra', '*.Box (div)' => 'Caja (div)'], 'es');
+    app()->setLocale('es');
+
+    $manifest = app(EditorManifest::class)->for(User::factory()->admin()->create());
+
+    expect(collect($manifest['categories'])->firstWhere('key', 'media')['label'])->toBe('Medios')
+        ->and(collect($manifest['styleProperties'])->firstWhere('path', 'typography.fontWeight')['label'])->toBe('Grosor de letra')
+        ->and(collect($manifest['elementTags'])->firstWhere('value', 'div')['label'])->toBe('Caja (div)')
+        ->and(app(StylePropertyRegistry::class)->find('typography.fontWeight')?->label)->toBe('Font weight');
+});
+
 it('stores feature choices in the settings', function () {
     app(EditorAccess::class)->save(['custom_css' => ['roles' => [], 'types' => null]], []);
 

@@ -1,5 +1,6 @@
+@php($i18n = $page['props']['i18n'] ?? null)
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'light') == 'dark'])>
+<html lang="{{ $i18n['locale'] ?? str_replace('_', '-', app()->getLocale()) }}" dir="{{ $i18n['dir'] ?? 'ltr' }}" @class(['dark' => ($appearance ?? 'light') == 'dark'])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -36,6 +37,10 @@
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
         <link rel="preload" href="/fonts/figtree/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+        @if (! empty($i18n['bundle']))
+            {{-- Admin strings of the chosen language, fetched by the app before the first render. --}}
+            <link rel="preload" href="{{ $i18n['bundle'] }}" as="fetch" type="application/json" crossorigin="anonymous" data-verso-i18n>
+        @endif
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])

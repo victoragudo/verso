@@ -29,11 +29,11 @@ class ThemeVerifier
 
     // Messages and severities of the quality markers that are missing from the theme and its parents.
     protected const MISSING_MARKERS = [
-        'seo' => ['theme.no-seo', Severity::Medium, 'No view uses <x-verso-seo />, so pages miss their title, description and social tags.'],
-        'head' => ['theme.no-head-hook', Severity::Medium, 'No view uses <x-verso-head />, so plugins like analytics cannot add to the page head.'],
-        'footer' => ['theme.no-footer-hook', Severity::Medium, 'No view uses <x-verso-footer />, so plugins cannot add scripts at the end of the page.'],
-        'skipLink' => ['theme.no-skip-link', Severity::Low, 'No "Skip to content" link found. Keyboard users need it to jump past the menu.'],
-        'lang' => ['theme.no-lang', Severity::Medium, 'No html tag with a lang attribute found.'],
+        'seo' => ['rule' => 'theme.no-seo', 'severity' => Severity::Medium, 'message' => 'No view uses <x-verso-seo />, so pages miss their title, description and social tags.'],
+        'head' => ['rule' => 'theme.no-head-hook', 'severity' => Severity::Medium, 'message' => 'No view uses <x-verso-head />, so plugins like analytics cannot add to the page head.'],
+        'footer' => ['rule' => 'theme.no-footer-hook', 'severity' => Severity::Medium, 'message' => 'No view uses <x-verso-footer />, so plugins cannot add scripts at the end of the page.'],
+        'skipLink' => ['rule' => 'theme.no-skip-link', 'severity' => Severity::Low, 'message' => 'No "Skip to content" link found. Keyboard users need it to jump past the menu.'],
+        'lang' => ['rule' => 'theme.no-lang', 'severity' => Severity::Medium, 'message' => 'No html tag with a lang attribute found.'],
     ];
 
     public function __construct(
@@ -53,7 +53,7 @@ class ThemeVerifier
             $manifest = Theme::readManifest($path);
         } catch (InvalidArgumentException $exception) {
             return $this->report(basename($path), '0.0.0', [
-                new Finding(ThemeRequirementsCheck::MANIFEST_INVALID, Severity::High, $exception->getMessage(), ThemeRequirementsCheck::MANIFEST),
+                new Finding(ThemeRequirementsCheck::MANIFEST_INVALID, Severity::High, ':error', ThemeRequirementsCheck::MANIFEST, replace: ['error' => $exception->getMessage()]),
             ], ['name' => basename($path)]);
         }
 
@@ -73,7 +73,7 @@ class ThemeVerifier
 
         if ($incomplete) {
             $sandbox = SandboxResult::skipped();
-            $scan->add('sandbox.skipped', Severity::Info, 'The theme was not rendered, because required views or its parent theme are missing.');
+            $scan->add('sandbox.skipped', Severity::Info, message: 'The theme was not rendered, because required views or its parent theme are missing.');
         } else {
             $sandbox = $withSandbox ? $this->sandbox->runTheme($path, $theme->slug, $this->supportThemes($theme)) : SandboxResult::skipped();
             $this->addSandboxFindings($sandbox, $scan);
@@ -124,7 +124,7 @@ class ThemeVerifier
             if ($kind === CodeScanner::KIND_BLADE) {
                 $this->theme->scanBlade($file, $code, $scan, $declared);
             } elseif ($kind === CodeScanner::KIND_PHP) {
-                $scan->add('theme.php-file', Severity::High, 'Themes may only hold Blade views. This PHP file would never be loaded by Verso.', $file);
+                $scan->add('theme.php-file', Severity::High, message: 'Themes may only hold Blade views. This PHP file would never be loaded by Verso.', file: $file);
             }
         });
 
@@ -168,7 +168,7 @@ class ThemeVerifier
 
         $hasLangFinding = array_any($scan->findings, fn (Finding $finding): bool => $finding->rule === 'theme.no-lang');
 
-        foreach (self::MISSING_MARKERS as $marker => [$rule, $severity, $message]) {
+        foreach (self::MISSING_MARKERS as $marker => ['rule' => $rule, 'severity' => $severity, 'message' => $message]) {
             if (! $found[$marker] && ! ($marker === 'lang' && $hasLangFinding)) {
                 $scan->add($rule, $severity, $message);
             }
@@ -203,20 +203,20 @@ class ThemeVerifier
     protected function addSandboxFindings(SandboxResult $sandbox, ScanResult $scan): void
     {
         match ($sandbox->status) {
-            SandboxResult::SKIPPED => $scan->add('sandbox.skipped', Severity::Info, 'The theme was not rendered in the sandbox.'),
-            SandboxResult::TIMEOUT => $scan->add('sandbox.timeout', Severity::High, 'Rendering the theme in the sandbox took too long and was stopped.'),
-            SandboxResult::CRASHED => $scan->add(self::RENDER_FAILED, Severity::High, 'The sandbox process stopped without a result: '.$sandbox->firstOutputLine()),
+            SandboxResult::SKIPPED => $scan->add('sandbox.skipped', Severity::Info, message: 'The theme was not rendered in the sandbox.'),
+            SandboxResult::TIMEOUT => $scan->add('sandbox.timeout', Severity::High, message: 'Rendering the theme in the sandbox took too long and was stopped.'),
+            SandboxResult::CRASHED => $scan->add(self::RENDER_FAILED, Severity::High, message: 'The sandbox process stopped without a result: :output', file: null, replace: ['output' => $sandbox->firstOutputLine()]),
             default => null,
         };
 
         foreach ($sandbox->errors as $error) {
-            [$rule, $severity, $prefix] = match ($error['stage']) {
-                'render' => [self::RENDER_FAILED, Severity::High, ''],
-                'theme' => [self::RENDER_FAILED, Severity::High, 'The theme could not be activated: '],
-                default => ['sandbox.error', Severity::Medium, 'The sandbox could not be prepared: '],
+            ['rule' => $rule, 'severity' => $severity, 'message' => $message] = match ($error['stage']) {
+                'render' => ['rule' => self::RENDER_FAILED, 'severity' => Severity::High, 'message' => ':error'],
+                'theme' => ['rule' => self::RENDER_FAILED, 'severity' => Severity::High, 'message' => 'The theme could not be activated: :error'],
+                default => ['rule' => 'sandbox.error', 'severity' => Severity::Medium, 'message' => 'The sandbox could not be prepared: :error'],
             };
 
-            $scan->add($rule, $severity, $prefix.$error['message'], $error['file'], $error['line']);
+            $scan->add($rule, $severity, $message, $error['file'], $error['line'], ['error' => $error['message']]);
         }
     }
 

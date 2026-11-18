@@ -1,4 +1,5 @@
 import { SectionCard, SiteDate } from '@/components/verso/ui';
+import { formatList, t } from '@/lib/i18n';
 import type { AccessAuditEntry, Capability } from '@/types';
 
 type Props = {
@@ -27,31 +28,36 @@ export function auditSummary(entry: AccessAuditEntry): string {
     switch (entry.action) {
         case 'role.create':
             return details.based_on
-                ? `Created from ${text(details.based_on)}`
-                : 'Created';
+                ? t('Created from {role}', { role: text(details.based_on) })
+                : t('Created');
         case 'role.update':
             return details.renamed
-                ? `Renamed from ${text(details.renamed)}`
-                : 'Changed capabilities';
+                ? t('Renamed from {name}', { name: text(details.renamed) })
+                : t('Changed capabilities');
         case 'role.delete': {
             const users = Number(details.users ?? 0);
 
             return users > 0
-                ? `Deleted and taken from ${users === 1 ? '1 user' : `${users} users`}`
-                : 'Deleted';
+                ? t(
+                      'Deleted and taken from {count, plural, one {# user} other {# users}}',
+                      { count: users },
+                  )
+                : t('Deleted');
         }
         case 'role.reset':
-            return 'Reset to defaults';
+            return t('Reset to defaults');
         case 'user.role':
             return entry.new === 'added'
-                ? `Given to ${user}`
-                : `Taken from ${user}`;
+                ? t('Given to {user}', { user })
+                : t('Taken from {user}', { user });
         case 'user.access':
-            return user ? `Changed the access of ${user}` : 'Changed access';
+            return user
+                ? t('Changed the access of {user}', { user })
+                : t('Changed access');
         case 'role.view_as':
             return entry.new === 'stop'
-                ? 'Stopped the preview'
-                : 'Previewed as this role';
+                ? t('Stopped the preview')
+                : t('Previewed as this role');
         default:
             return entry.action;
     }
@@ -62,19 +68,21 @@ export function AccessAuditCard({
     entries,
     capabilities = [],
     roleNames,
-    title = 'Recent changes',
-    description = 'Who changed what, newest first.',
+    title = t('Recent changes'),
+    description = t('Who changed what, newest first.'),
 }: Props) {
     const labels = new Map(
         capabilities.map((capability) => [capability.key, capability.label]),
     );
     const names = (keys: string[]) =>
-        keys.map((key) => labels.get(key) ?? key).join(', ');
+        formatList(keys.map((key) => labels.get(key) ?? key));
 
     return (
         <SectionCard icon="clock" title={title} description={description}>
             {entries.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No change yet.</p>
+                <p className="text-sm text-muted-foreground">
+                    {t('No change yet.')}
+                </p>
             ) : (
                 <ol className="grid gap-3 text-sm">
                     {entries.map((entry) => {
@@ -103,16 +111,20 @@ export function AccessAuditCard({
                                 </p>
                                 {added.length > 0 && (
                                     <p className="break-words text-success-text">
-                                        Added: {names(added)}
+                                        {t('Added: {capabilities}', {
+                                            capabilities: names(added),
+                                        })}
                                     </p>
                                 )}
                                 {removed.length > 0 && (
                                     <p className="break-words text-danger-text">
-                                        Removed: {names(removed)}
+                                        {t('Removed: {capabilities}', {
+                                            capabilities: names(removed),
+                                        })}
                                     </p>
                                 )}
                                 <p className="text-xs text-muted-foreground">
-                                    {entry.user ?? 'Someone'}
+                                    {entry.user ?? t('Someone')}
                                     {entry.at && ', '}
                                     <SiteDate iso={entry.at} />
                                 </p>

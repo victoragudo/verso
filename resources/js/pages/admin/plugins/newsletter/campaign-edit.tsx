@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/select';
 import { BlockEditor } from '@/components/verso/editor/block-editor';
 import { PageHeader, SectionCard } from '@/components/verso/ui';
+import { msg, t } from '@/lib/i18n';
 import type { Block, PluginBlockDefinition } from '@/types';
 import { QueueNotice } from '@/components/verso/newsletter/queue-notice';
 import type { QueueNoticeData } from '@/components/verso/newsletter/queue-notice';
@@ -96,31 +97,42 @@ function CampaignEditor({
         if (
             urls.send &&
             window.confirm(
-                `Send “${data.subject}” to ${campaign?.recipients.toLocaleString() ?? 0} subscribers now? Save your changes first.`,
+                t(
+                    'newsletter::{count, plural, one {Send “{subject}” to # subscriber now? Save your changes first.} other {Send “{subject}” to # subscribers now? Save your changes first.}}',
+                    { subject: data.subject, count: campaign?.recipients ?? 0 },
+                ),
             )
         ) {
             router.post(urls.send);
         }
     };
 
+    const pageTitle = campaign
+        ? t('newsletter::Edit campaign')
+        : t('newsletter::New campaign');
+
     return (
         <>
-            <Head title={campaign ? 'Edit campaign' : 'New campaign'} />
+            <Head title={pageTitle} />
             <PageHeader
                 icon="newsletter"
-                title={campaign ? 'Edit campaign' : 'New campaign'}
-                description="Write with the same blocks as entries. Links and images must use full URLs."
+                title={pageTitle}
+                description={t(
+                    'newsletter::Write with the same blocks as entries. Links and images must use full URLs.',
+                )}
                 actions={
                     <>
                         <Button asChild variant="outline">
-                            <Link href={urls.index}>Campaigns</Link>
+                            <Link href={urls.index}>
+                                {t('newsletter::Campaigns')}
+                            </Link>
                         </Button>
                         <Button
                             type="submit"
                             form={FORM_ID}
                             disabled={processing}
                         >
-                            Save draft
+                            {t('Save draft')}
                         </Button>
                     </>
                 }
@@ -134,32 +146,40 @@ function CampaignEditor({
             >
                 <SectionCard contentClassName="grid gap-5">
                     <div className="grid gap-2">
-                        <Label htmlFor="subject">Subject</Label>
+                        <Label htmlFor="subject">
+                            {t('newsletter::Subject')}
+                        </Label>
                         <Input
                             id="subject"
                             value={data.subject}
                             onChange={(event) =>
                                 setData('subject', event.target.value)
                             }
-                            placeholder="Autumn in the Douro valley"
+                            placeholder={t(
+                                'newsletter::Autumn in the Douro valley',
+                            )}
                             required
                         />
                         <InputError message={errors.subject} />
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="preheader">Preview text</Label>
+                        <Label htmlFor="preheader">
+                            {t('newsletter::Preview text')}
+                        </Label>
                         <Input
                             id="preheader"
                             value={data.preheader}
                             onChange={(event) =>
                                 setData('preheader', event.target.value)
                             }
-                            placeholder="Shown next to the subject in the inbox"
+                            placeholder={t(
+                                'newsletter::Shown next to the subject in the inbox',
+                            )}
                         />
                         <InputError message={errors.preheader} />
                     </div>
                     <div className="grid gap-2">
-                        <Label>Content</Label>
+                        <Label>{t('Content')}</Label>
                         <BlockEditor
                             value={blocks}
                             onChange={setBlocks}
@@ -170,9 +190,14 @@ function CampaignEditor({
                 </SectionCard>
 
                 <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
-                    <SectionCard title="Recipients" icon="users">
+                    <SectionCard
+                        title={t('newsletter::Recipients')}
+                        icon="users"
+                    >
                         <div className="grid gap-2">
-                            <Label htmlFor="list_id">Send to</Label>
+                            <Label htmlFor="list_id">
+                                {t('newsletter::Send to')}
+                            </Label>
                             <Select
                                 value={data.list_id}
                                 onValueChange={(value) =>
@@ -184,7 +209,7 @@ function CampaignEditor({
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value={EVERYONE}>
-                                        All subscribers
+                                        {t('newsletter::All subscribers')}
                                     </SelectItem>
                                     {lists.map((list) => (
                                         <SelectItem
@@ -198,8 +223,10 @@ function CampaignEditor({
                             </Select>
                             {campaign && (
                                 <p className="text-xs text-muted-foreground tabular-nums">
-                                    {campaign.recipients.toLocaleString()}{' '}
-                                    confirmed subscribers right now.
+                                    {t(
+                                        'newsletter::{count, plural, one {# confirmed subscriber right now.} other {# confirmed subscribers right now.}}',
+                                        { count: campaign.recipients },
+                                    )}
                                 </p>
                             )}
                             <InputError message={errors.list_id} />
@@ -207,9 +234,11 @@ function CampaignEditor({
                     </SectionCard>
 
                     <SectionCard
-                        title="Tracking"
+                        title={t('newsletter::Tracking')}
                         icon="seo"
-                        description="Off by default to respect privacy."
+                        description={t(
+                            'newsletter::Off by default to respect privacy.',
+                        )}
                     >
                         <div className="grid gap-2">
                             <label className="flex min-h-10 items-center gap-2.5 text-sm md:min-h-8">
@@ -219,7 +248,7 @@ function CampaignEditor({
                                         setData('track_opens', value === true)
                                     }
                                 />
-                                Count opens
+                                {t('newsletter::Count opens')}
                             </label>
                             <label className="flex min-h-10 items-center gap-2.5 text-sm md:min-h-8">
                                 <Checkbox
@@ -228,19 +257,22 @@ function CampaignEditor({
                                         setData('track_clicks', value === true)
                                     }
                                 />
-                                Count clicks
+                                {t('newsletter::Count clicks')}
                             </label>
                         </div>
                     </SectionCard>
 
                     {campaign && urls.test && (
-                        <SectionCard title="Send" icon="newsletter">
+                        <SectionCard
+                            title={t('newsletter::Send')}
+                            icon="newsletter"
+                        >
                             <div className="grid gap-3">
                                 <div className="grid gap-2">
                                     <Label htmlFor="test-email">
-                                        Test address
+                                        {t('newsletter::Test address')}
                                     </Label>
-                                    <div className="flex gap-2">
+                                    <div className="flex flex-wrap gap-2">
                                         <Input
                                             id="test-email"
                                             type="email"
@@ -267,13 +299,13 @@ function CampaignEditor({
                                                 })
                                             }
                                         >
-                                            Test
+                                            {t('newsletter::Test')}
                                         </Button>
                                     </div>
                                     <InputError message={test.errors.email} />
                                 </div>
                                 <Button type="button" onClick={send}>
-                                    Send campaign
+                                    {t('newsletter::Send campaign')}
                                 </Button>
                                 {urls.destroy && (
                                     <Button
@@ -284,14 +316,16 @@ function CampaignEditor({
                                             if (
                                                 urls.destroy &&
                                                 window.confirm(
-                                                    'Delete this draft?',
+                                                    t(
+                                                        'newsletter::Delete this draft?',
+                                                    ),
                                                 )
                                             ) {
                                                 router.delete(urls.destroy);
                                             }
                                         }}
                                     >
-                                        Delete draft
+                                        {t('newsletter::Delete draft')}
                                     </Button>
                                 )}
                             </div>
@@ -305,6 +339,9 @@ function CampaignEditor({
 
 CampaignEdit.layout = {
     breadcrumbs: [
-        { title: 'Newsletter', href: '/admin/plugins/newsletter/campaigns' },
+        {
+            title: msg('newsletter::Newsletter'),
+            href: '/admin/plugins/newsletter/campaigns',
+        },
     ],
 };

@@ -1,8 +1,10 @@
 import { router } from '@inertiajs/react';
 import { type RefObject, useEffect } from 'react';
+import { msg, t } from '@/lib/i18n';
 
-export const LEAVE_MESSAGE =
-    'You have unsaved changes. Leave this page and lose them?';
+export const LEAVE_MESSAGE = msg(
+    'You have unsaved changes. Leave this page and lose them?',
+);
 
 // Asks before leaving while there are unsaved changes: on Inertia visits and on tab close or reload.
 // Visits that start while `allowVisit` is true (like saving) pass without a question.
@@ -28,7 +30,7 @@ export function useUnsavedChanges(
                 return;
             }
 
-            if (!window.confirm(LEAVE_MESSAGE)) {
+            if (!window.confirm(t(LEAVE_MESSAGE))) {
                 event.preventDefault();
             }
         });

@@ -1,3 +1,5 @@
+import { t } from '@/lib/i18n';
+
 // Calls the JSON endpoints of the install wizard (test buttons and the install runner).
 
 export class InstallRequestError extends Error {
@@ -37,7 +39,7 @@ export async function installRequest<T>(
         });
     } catch {
         throw new InstallRequestError(
-            'The server did not answer. Check that it is running.',
+            t('The server did not answer. Check that it is running.'),
             0,
         );
     }
@@ -54,8 +56,8 @@ export async function installRequest<T>(
 
         throw new InstallRequestError(
             response.status === 429
-                ? 'Too many tries. Wait a minute, then try again.'
-                : (firstError ?? data.message ?? 'Something went wrong.'),
+                ? t('Too many tries. Wait a minute, then try again.')
+                : (firstError ?? data.message ?? t('Something went wrong.')),
             response.status,
         );
     }

@@ -28,9 +28,12 @@ final class ScanResult
     /** @var array<string, string> config key => file that adds it */
     public array $configKeys = [];
 
-    public function add(string $rule, Severity $severity, string $message, ?string $file = null, ?int $line = null): void
+    /**
+     * @param  array<string, string|int>  $replace
+     */
+    public function add(string $rule, Severity $severity, string $message, ?string $file = null, ?int $line = null, array $replace = []): void
     {
-        $this->findings[] = new Finding($rule, $severity, $message, $file, $line);
+        $this->findings[] = new Finding($rule, $severity, $message, $file, $line, $replace);
     }
 
     public function useCapability(string $capability, string $file, int $line): void

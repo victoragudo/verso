@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { CustomCodeFields } from '@/components/verso/editor/custom-code-fields';
 import { PageHeader, SectionCard } from '@/components/verso/ui';
+import { t } from '@/lib/i18n';
 import { update } from '@/routes/admin/editor/code';
 
 type Props = {
@@ -22,11 +23,13 @@ export default function CustomCodePage({ css, js, can }: Props) {
 
     return (
         <>
-            <Head title="Custom code" />
+            <Head title={t('Custom code')} />
             <PageHeader
                 icon="settings"
-                title="Custom code"
-                description="Add your own CSS and JavaScript to every page. Single pages can add more in the editor."
+                title={t('Custom code')}
+                description={t(
+                    'Add your own CSS and JavaScript to every page. Single pages can add more in the editor.',
+                )}
             />
             <form onSubmit={submit} className="flex flex-col gap-4">
                 <SectionCard contentClassName="grid gap-4">
@@ -44,7 +47,7 @@ export default function CustomCodePage({ css, js, can }: Props) {
                 </SectionCard>
                 <div className="flex justify-end">
                     <Button type="submit" disabled={form.processing}>
-                        Save custom code
+                        {t('Save custom code')}
                     </Button>
                 </div>
             </form>

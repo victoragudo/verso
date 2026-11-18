@@ -1,5 +1,7 @@
 // Calls the AI assistant endpoints. Errors carry the message the server sent.
 
+import { t } from '@/lib/i18n';
+
 export class AiRequestError extends Error {
     constructor(
         message: string,
@@ -43,7 +45,7 @@ export async function askAssistant<T>(
             throw error;
         }
 
-        throw new AiRequestError('Check your connection and try again.', 0);
+        throw new AiRequestError(t('Check your connection and try again.'), 0);
     }
 
     const data = (await response.json().catch(() => ({}))) as {
@@ -58,7 +60,7 @@ export async function askAssistant<T>(
             : undefined;
 
         throw new AiRequestError(
-            firstError ?? data.message ?? 'Something went wrong.',
+            firstError ?? data.message ?? t('Something went wrong.'),
             response.status,
         );
     }

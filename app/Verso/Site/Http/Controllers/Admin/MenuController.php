@@ -3,6 +3,7 @@
 namespace App\Verso\Site\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Verso\Content\Admin\ContentLabels;
 use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
@@ -36,6 +37,7 @@ class MenuController extends Controller
         protected MenuLocations $locations,
         protected ContentTypeRegistry $types,
         protected TaxonomyRegistry $taxonomies,
+        protected ContentLabels $labels,
     ) {}
 
     public function index(Request $request): Response
@@ -95,7 +97,7 @@ class MenuController extends Controller
     {
         $menu = $createMenu->handle((string) $request->validated('name'), $request->location());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Menu \"{$menu->name}\" created."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Menu “:name” created.', ['name' => $menu->name])]);
 
         return to_route('admin.site.menus.index', ['menu' => $menu->id]);
     }
@@ -104,7 +106,7 @@ class MenuController extends Controller
     {
         $updateMenu->handle($menu, (string) $request->validated('name'), $request->location());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Menu saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Menu saved.')]);
 
         return to_route('admin.site.menus.index', ['menu' => $menu->id]);
     }
@@ -113,7 +115,7 @@ class MenuController extends Controller
     {
         $syncItems->handle($menu, $request->items());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Menu items saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Menu items saved.')]);
 
         return to_route('admin.site.menus.index', ['menu' => $menu->id]);
     }
@@ -124,7 +126,7 @@ class MenuController extends Controller
 
         $deleteMenu->handle($menu);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Menu deleted.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Menu deleted.')]);
 
         return to_route('admin.site.menus.index');
     }
@@ -174,7 +176,7 @@ class MenuController extends Controller
             $entries[] = [
                 'kind' => 'entry',
                 'name' => $type->name,
-                'label' => $type->pluralLabel,
+                'label' => $this->labels->typePluralLabel($type),
                 ...$this->entryItems($type->name),
             ];
         }
@@ -183,7 +185,7 @@ class MenuController extends Controller
             $terms[] = [
                 'kind' => 'term',
                 'name' => $taxonomy->name,
-                'label' => $taxonomy->pluralLabel,
+                'label' => $this->labels->taxonomyPluralLabel($taxonomy),
                 ...$this->termItems($taxonomy->name),
             ];
         }

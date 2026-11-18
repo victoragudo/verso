@@ -4,6 +4,7 @@ namespace App\Verso\Theme;
 
 use App\Verso\Comments\Enums\CommentStatus;
 use App\Verso\Comments\Models\Comment;
+use App\Verso\Content\Admin\ContentLabels;
 use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Content\Events\EntryDeleted;
 use App\Verso\Content\Events\EntryPublished;
@@ -38,6 +39,7 @@ use App\Verso\Theme\Listeners\FlushPageCache;
 use App\Verso\Theme\Styles\GlobalStyles;
 use App\Verso\Theme\Support\ThemeComposer;
 use App\Verso\Theme\Support\ThemeResponse;
+use App\Verso\Theme\Support\ThemeText;
 use App\Verso\Theme\Templates\BlockPatterns;
 use App\Verso\Theme\Templates\PartVariants;
 use App\Verso\Theme\Templates\TemplateDebug;
@@ -97,6 +99,7 @@ class ThemeServiceProvider extends ServiceProvider
                 fn (mixed $font): string => (string) (is_array($font) ? ($font['stack'] ?? '') : ''),
                 (array) config('verso.themes.fonts'),
             )),
+            text: $app->make(ThemeText::class),
         ));
 
         $this->app->scoped(AdminBar::class, fn (Application $app): AdminBar => new AdminBar(
@@ -106,6 +109,7 @@ class ThemeServiceProvider extends ServiceProvider
             settings: $app->make(Settings::class),
             cache: $app->make(PageCache::class),
             context: $app->make(AdminBarContext::class),
+            labels: $app->make(ContentLabels::class),
             enabled: (bool) config('verso.admin_bar.enabled'),
             height: (int) config('verso.admin_bar.height'),
         ));

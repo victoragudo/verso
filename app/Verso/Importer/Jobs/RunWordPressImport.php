@@ -11,13 +11,14 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Traits\Localizable;
 use RuntimeException;
 use Throwable;
 
 // Runs an uploaded WordPress import in the queue and keeps its status up to date.
 class RunWordPressImport implements ShouldQueue
 {
-    use Dispatchable, Queueable;
+    use Dispatchable, Localizable, Queueable;
 
     // An import is never retried on its own: a second try would only repeat the same error.
     public int $tries = 1;
@@ -42,8 +43,13 @@ class RunWordPressImport implements ShouldQueue
             return;
         }
 
-        $temporary = null;
         $limits->raiseForHeavyTask();
+        $this->withLocale($import->user?->preferredLocale(), fn () => $this->run($import, $importer));
+    }
+
+    protected function run(Import $import, WordPressImporter $importer): void
+    {
+        $temporary = null;
 
         try {
             [$path, $temporary] = $this->localFile($import);
@@ -75,14 +81,14 @@ class RunWordPressImport implements ShouldQueue
         $import = Import::query()->find($this->importId);
 
         if ($import !== null && ! $import->status->isFinished()) {
-            $import->markFailed($exception?->getMessage() ?? 'The import stopped before it finished.');
+            $this->withLocale($import->user?->preferredLocale(), fn () => $import->markFailed($exception?->getMessage() ?? __('The import stopped before it finished.')));
         }
     }
 
     // The person who uploaded the file owns posts with unknown authors.
     protected function owner(Import $import): User
     {
-        return $import->user ?? throw new RuntimeException('The user who started this import no longer exists.');
+        return $import->user ?? throw new RuntimeException(__('The user who started this import no longer exists.'));
     }
 
     /**
@@ -98,7 +104,7 @@ class RunWordPressImport implements ShouldQueue
             return [$disk->path($import->path), null];
         }
 
-        $stream = $disk->readStream($import->path) ?? throw new RuntimeException('The uploaded file is missing.');
+        $stream = $disk->readStream($import->path) ?? throw new RuntimeException(__('The uploaded file is missing.'));
         $temporary = (string) tempnam(sys_get_temp_dir(), 'verso-wxr');
         file_put_contents($temporary, $stream);
 

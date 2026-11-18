@@ -10,6 +10,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { t } from '@/lib/i18n';
 
 export const ALL_GROUPS = 'all';
 
@@ -43,26 +44,26 @@ export function CapabilityFilters({
             >
                 <Search
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                    className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                 />
                 <Input
                     type="search"
                     value={search}
                     onChange={(event) => onSearch(event.target.value)}
-                    placeholder="Search capabilities"
-                    aria-label="Search capabilities"
-                    className="pl-9"
+                    placeholder={t('Search capabilities')}
+                    aria-label={t('Search capabilities')}
+                    className="ps-9"
                 />
             </div>
             {groups && onGroup && (
                 <div className="w-full basis-48 @lg/page:w-56 @lg/page:flex-none">
                     <Select value={group} onValueChange={onGroup}>
-                        <SelectTrigger aria-label="Capability group">
+                        <SelectTrigger aria-label={t('Capability group')}>
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value={ALL_GROUPS}>
-                                All groups
+                                {t('All groups')}
                             </SelectItem>
                             {groups.map((item) => (
                                 <SelectItem key={item} value={item}>
@@ -86,7 +87,7 @@ export function CapabilityFilters({
                         htmlFor={`${id}-differences`}
                         className="font-normal"
                     >
-                        Show only differences
+                        {t('Show only differences')}
                     </Label>
                 </div>
             )}

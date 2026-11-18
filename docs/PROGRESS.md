@@ -452,3 +452,30 @@ Upgrade checklist:
 5. Optional: set `VERSO_404_IGNORE`, `VERSO_404_RETENTION_DAYS` or `VERSO_SEO_CRAWL_SCHEDULE` (empty turns the automatic check off).
 
 Checks: 4625 Pest tests (parallel), pint, phpstan, types:check, 1406 Vitest tests, build and legacy-scan pass. Overview, 404 monitor and editor SEO card checked in a browser at 3440, 1440 and 390 px (no horizontal scroll; opening the editor does not mark it changed).
+
+## Admin i18n (feat/i18n)
+
+Status: done, except the items under Still open. Guide: docs/I18N.md. Glossary: docs/I18N-GLOSSARY.md. Plugins and themes: "Translations" in docs/EXTENDING.md.
+
+Done:
+
+- 15 admin languages: English (source), Spanish, Simplified Chinese, Hindi, Arabic (right to left), Brazilian Portuguese, Bengali, Russian, Japanese, French, German, Indonesian, Turkish, Korean and Italian, with about 4,470 strings each (core, the 8 bundled plugins and both themes). `VERSO_ADMIN_LOCALES` limits the list.
+- One system for server and client: `lang/<code>.json` (keys are the English text) read by Laravel `__()` and by the browser bundle `/i18n/<code>/<version>.json` (core plus enabled plugins and the active theme, versioned by a file hash, cached for a year, preloaded, loaded before the first render, never in the JS bundle). `t()` and `msg()` with ICU arguments, plurals (Intl.PluralRules) and select; `Trans` for links inside sentences; PHP `Translate::icu()` with the same ICU rules and CLDR plurals without intl. Dates, numbers, money, percents, relative times, lists and file sizes use Intl in the admin language (date time picker, tables, stats, charts).
+- Laravel validation, auth, password and pagination messages in every language (Laravel Lang, MIT; translated validation messages use the inline form shown under each field).
+- Per user admin language (`users.admin_locale`, migration `2026_11_22_100000`), default the site language, else English. Switchers in the user menu, Settings > Profile (with "Same as the site"), the login screens and the installer (browser language detected, picked language kept at sign in). Mail and notifications use the receiver's admin language. The site language stays separate; the editor canvas uses the site language and its direction.
+- RTL: `<html lang dir>` follows the admin language, Radix gets the direction, physical utilities became logical (`ms`, `pe`, `start`, `border-s`, `text-end`), sheets slide from the start or end, direction icons are mirrored, user titles are isolated with `<bdi>`.
+- Plugins and themes ship `lang/<code>.json`, namespaced by slug (`shop::Orders`); registry labels (nav, dashboard stats, System settings, capabilities, roles, blocks, content types, theme.json labels) are translated when sent, plugin key first, then core. Cmd+K matches translated and English words.
+- Every visible admin string is extracted (pages, components, nav, Cmd+K, toasts, empty states, errors, aria labels, titles, flash and validation messages, mails, verification findings, SEO checks). Cached reports (SEO audit, plugin verification) store English sentences with values and translate them on display.
+- Checks: `php artisan verso:lang-extract` (`--check`, `--missing`, `--prune`), `node scripts/i18n/hardcoded-strings.mjs` with an allow list, Vitest `hardcoded-strings.test.ts` (fails on English text outside `t()`), Pest `LangFilesTest` (every language has every key, same ICU arguments, `:placeholders` and tags, complete plurals, Laravel files, catalogs in step with the code).
+- Browser check (Playwright) of the dashboard, the posts list, the entry editor and General settings in es, de, ar and ja at 1920 and 390 px, and ja at 3440 px: right `lang` and `dir`, no horizontal scroll, no untranslated admin text, main area uses the full width.
+
+Checks: 4757 Pest tests (parallel), pint, phpstan, types:check, 1451 Vitest tests, build and legacy-scan pass.
+
+Still open:
+
+- Translations were written by language models with a glossary and automatic checks; a native review per language is still worth doing (each glossary lists the choices that were unsure).
+- Log entries and console output stay English. Update step messages and import warnings are saved in the language of the person or worker that ran them; order history notes of the shop stay English.
+- Content that people typed (default texts of new form and signup blocks, `Form::DEFAULT_SETTINGS`, the memberships teaser default) is not translated.
+- The plugin block category "Examples" of the Builder Example plugin and the alt text suggester name of the AI Assistant are not translated yet.
+- The week in the date picker always starts on Monday; it could follow `Intl.Locale.getWeekInfo()`.
+- Mixed direction sentences built on the server (like "Marco Bellini on A Slow Weekend in Porto" in Arabic) do not isolate the inserted names yet.

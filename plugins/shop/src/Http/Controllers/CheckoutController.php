@@ -45,7 +45,7 @@ class CheckoutController extends Controller
         $gateway = $this->gateways->available((string) $request->validated('payment_gateway'));
 
         if ($gateway === null) {
-            return back()->withErrors(['payment_gateway' => 'Please choose a payment method.'])->withInput();
+            return back()->withErrors(['payment_gateway' => __('shop::Please choose a payment method.')])->withInput();
         }
 
         try {
@@ -63,7 +63,7 @@ class CheckoutController extends Controller
             $changeStatus->handle($order, OrderStatus::Cancelled, note: $exception->getMessage());
 
             return to_route('theme.shop.order', ['token' => $order->token])
-                ->with('shop.error', 'We could not start the payment. Your order was cancelled, please try again.');
+                ->with('shop.error', __('shop::We could not start the payment. Your order was cancelled, please try again.'));
         }
 
         return $start->redirectUrl !== null

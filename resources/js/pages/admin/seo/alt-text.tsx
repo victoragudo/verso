@@ -12,6 +12,7 @@ import {
     NoticeBanner,
     PageHeader,
 } from '@/components/verso/ui';
+import { msg, t } from '@/lib/i18n';
 import { xsrfToken } from '@/lib/json-request';
 import { index } from '@/routes/admin/seo';
 import { index as altTextIndex, update } from '@/routes/admin/seo/alt-text';
@@ -62,7 +63,7 @@ export async function fetchSuggestion(
         throw new Error(
             typeof data.message === 'string'
                 ? data.message
-                : 'No suggestion this time. Try again later.',
+                : t('No suggestion this time. Try again later.'),
         );
     }
 
@@ -146,18 +147,23 @@ export default function AltTextPage({
 
     return (
         <>
-            <Head title="Add alt text" />
+            <Head title={t('Add alt text')} />
             <PageHeader
                 icon="media"
-                title="Add alt text"
-                description={`Describe each image in a short sentence for search engines and people who cannot see it. ${missing.toLocaleString()} ${missing === 1 ? 'image needs' : 'images need'} alt text.`}
+                title={t('Add alt text')}
+                description={t(
+                    'Describe each image in a short sentence for search engines and people who cannot see it. {count, plural, one {# image needs} other {# images need}} alt text.',
+                    { count: missing },
+                )}
                 actions={
                     <Button
                         asChild
                         variant="ghost"
                         className="min-h-10 md:min-h-9"
                     >
-                        <Link href={index.url()}>Back to the overview</Link>
+                        <Link href={index.url()}>
+                            {t('Back to the overview')}
+                        </Link>
                     </Button>
                 }
             />
@@ -166,10 +172,14 @@ export default function AltTextPage({
                 <NoticeBanner
                     className="mb-4"
                     tone="info"
-                    title={`${suggester.label} can suggest alt text`}
-                    description="Add an API key in its settings to get suggestions here."
+                    title={t('{name} can suggest alt text', {
+                        name: suggester.label,
+                    })}
+                    description={t(
+                        'Add an API key in its settings to get suggestions here.',
+                    )}
                     href={suggester.settingsUrl}
-                    action={suggester.settingsUrl ? 'Open settings' : null}
+                    action={suggester.settingsUrl ? t('Open settings') : null}
                 />
             )}
 
@@ -178,7 +188,7 @@ export default function AltTextPage({
                     tabs={[
                         {
                             key: 'missing',
-                            label: 'Without alt text',
+                            label: t('Without alt text'),
                             href: altTextIndex.url({
                                 query: {
                                     show: 'missing',
@@ -188,14 +198,14 @@ export default function AltTextPage({
                         },
                         {
                             key: 'all',
-                            label: 'All images',
+                            label: t('All images'),
                             href: altTextIndex.url({
                                 query: { show: 'all', search: filters.search },
                             }),
                         },
                     ]}
                     active={filters.show}
-                    label="Images to show"
+                    label={t('Images to show')}
                 />
                 <form
                     role="search"
@@ -205,14 +215,14 @@ export default function AltTextPage({
                         reload({ search });
                     }}
                 >
-                    <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                         type="search"
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Search images"
-                        aria-label="Search images"
-                        className="pl-9"
+                        placeholder={t('Search images')}
+                        aria-label={t('Search images')}
+                        className="ps-9"
                     />
                 </form>
             </div>
@@ -222,8 +232,8 @@ export default function AltTextPage({
                     icon="media"
                     title={
                         filters.show === 'missing'
-                            ? 'Every image has alt text. Well done.'
-                            : 'No images found.'
+                            ? t('Every image has alt text. Well done.')
+                            : t('No images found.')
                     }
                 />
             ) : (
@@ -249,7 +259,9 @@ export default function AltTextPage({
                                         className="truncate text-xs text-muted-foreground"
                                         title={image.filename}
                                     >
-                                        Alt text for {image.filename}
+                                        {t('Alt text for {filename}', {
+                                            filename: image.filename,
+                                        })}
                                     </Label>
                                     <Textarea
                                         id={fieldId}
@@ -257,7 +269,9 @@ export default function AltTextPage({
                                         maxLength={maxLength}
                                         value={values[image.id] ?? ''}
                                         disabled={!image.can.update}
-                                        placeholder="Two bakers shaping rye loaves at dawn"
+                                        placeholder={t(
+                                            'Two bakers shaping rye loaves at dawn',
+                                        )}
                                         onChange={(event) =>
                                             setValues((current) => ({
                                                 ...current,
@@ -274,7 +288,9 @@ export default function AltTextPage({
                                                 >
                                                     <p>
                                                         <span className="text-xs text-muted-foreground">
-                                                            Suggestion:{' '}
+                                                            {t(
+                                                                'Suggestion:',
+                                                            )}{' '}
                                                         </span>
                                                         {suggestion.alt}
                                                     </p>
@@ -302,7 +318,7 @@ export default function AltTextPage({
                                                                 );
                                                             }}
                                                         >
-                                                            Use it
+                                                            {t('Use it')}
                                                         </Button>
                                                         <Button
                                                             type="button"
@@ -316,7 +332,7 @@ export default function AltTextPage({
                                                                 )
                                                             }
                                                         >
-                                                            Discard
+                                                            {t('Discard')}
                                                         </Button>
                                                     </div>
                                                 </div>
@@ -336,8 +352,13 @@ export default function AltTextPage({
                                                 >
                                                     {suggestion?.state ===
                                                     'loading'
-                                                        ? 'Thinking…'
-                                                        : `Suggest with ${suggester.label}`}
+                                                        ? t('Thinking…')
+                                                        : t(
+                                                              'Suggest with {name}',
+                                                              {
+                                                                  name: suggester.label,
+                                                              },
+                                                          )}
                                                 </Button>
                                             )}
                                             {suggestion?.state === 'error' && (
@@ -366,8 +387,11 @@ export default function AltTextPage({
                         aria-live="polite"
                     >
                         {changed.length === 0
-                            ? 'No changes yet.'
-                            : `${changed.length} ${changed.length === 1 ? 'image' : 'images'} changed.`}
+                            ? t('No changes yet.')
+                            : t(
+                                  '{count, plural, one {# image} other {# images}} changed.',
+                                  { count: changed.length },
+                              )}
                     </span>
                     <Button
                         type="button"
@@ -375,7 +399,7 @@ export default function AltTextPage({
                         disabled={changed.length === 0 || saving}
                         onClick={save}
                     >
-                        Save alt text
+                        {t('Save alt text')}
                     </Button>
                 </div>
             )}
@@ -385,7 +409,7 @@ export default function AltTextPage({
 
 AltTextPage.layout = {
     breadcrumbs: [
-        { title: 'SEO overview', href: index() },
-        { title: 'Add alt text', href: altTextIndex() },
+        { title: msg('SEO overview'), href: index() },
+        { title: msg('Add alt text'), href: altTextIndex() },
     ],
 };

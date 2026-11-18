@@ -7,6 +7,7 @@ use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\NavNewBadges;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Core\Support\SiteTime;
+use App\Verso\I18n\I18nProps;
 use App\Verso\Plugins\Slots\AdminSlotRegistry;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -57,6 +58,7 @@ class HandleInertiaRequests extends Middleware
             'siteTimezone' => fn (): string => app(SiteTime::class)->timezone(),
             'versoNav' => fn (): array => app(NavNewBadges::class)->apply($request->user(), AdminNav::forUser($request->user()), $request->getPathInfo()),
             'versoSlots' => fn (): array => app(AdminSlotRegistry::class)->forRequest($request),
+            'i18n' => fn (): array => app(I18nProps::class)->forRequest($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

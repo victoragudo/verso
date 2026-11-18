@@ -22,12 +22,12 @@ class BankTransferGateway implements PaymentGateway
 
     public function label(): string
     {
-        return 'Bank transfer';
+        return __('shop::Bank transfer');
     }
 
     public function description(): string
     {
-        return 'Pay from your bank account. We ship once the money arrives.';
+        return __('shop::Pay from your bank account. We ship once the money arrives.');
     }
 
     public function isAvailable(): bool

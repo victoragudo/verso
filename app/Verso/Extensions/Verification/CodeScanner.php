@@ -52,7 +52,7 @@ class CodeScanner
             }
 
             if ($file->getSize() > $this->maxFileBytes) {
-                $scan->add('scan.file-too-large', Severity::Medium, 'The file is bigger than '.Number::fileSize($this->maxFileBytes).' and was not scanned.', $relative);
+                $scan->add('scan.file-too-large', Severity::Medium, message: 'The file is bigger than :size and was not scanned.', file: $relative, replace: ['size' => Number::fileSize($this->maxFileBytes)]);
 
                 continue;
             }

@@ -20,17 +20,17 @@ enum FieldType: string
     public function label(): string
     {
         return match ($this) {
-            self::Text => 'Text',
-            self::Email => 'Email',
-            self::Phone => 'Phone',
-            self::Textarea => 'Paragraph',
-            self::Select => 'Dropdown',
-            self::Checkboxes => 'Checkboxes',
-            self::Radio => 'Radio buttons',
-            self::Date => 'Date',
-            self::File => 'File upload',
-            self::Consent => 'Consent checkbox',
-            self::Hidden => 'Hidden value',
+            self::Text => __('forms::Text'),
+            self::Email => __('forms::Email'),
+            self::Phone => __('forms::Phone'),
+            self::Textarea => __('forms::Paragraph'),
+            self::Select => __('forms::Dropdown'),
+            self::Checkboxes => __('forms::Checkboxes'),
+            self::Radio => __('forms::Radio buttons'),
+            self::Date => __('forms::Date'),
+            self::File => __('forms::File upload'),
+            self::Consent => __('forms::Consent checkbox'),
+            self::Hidden => __('forms::Hidden value'),
         };
     }
 

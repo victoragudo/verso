@@ -31,7 +31,7 @@ class PluginVerifier
             $manifest = PluginManifest::fromFile($manifestFile, false);
         } catch (InvalidManifest $exception) {
             return VerificationReport::make(basename($path), '0.0.0', [
-                new Finding('manifest.invalid', Severity::High, 'The manifest is not valid: '.implode(' ', $exception->errors), basename($manifestFile)),
+                new Finding('manifest.invalid', Severity::High, message: 'The manifest is not valid: :errors', file: basename($manifestFile), replace: ['errors' => implode(' ', $exception->errors)]),
             ]);
         }
 
@@ -55,21 +55,21 @@ class PluginVerifier
     protected function addSandboxFindings(SandboxResult $sandbox, ScanResult $scan): void
     {
         match ($sandbox->status) {
-            SandboxResult::SKIPPED => $scan->add('sandbox.skipped', Severity::Info, 'The plugin was not booted in the sandbox.'),
-            SandboxResult::TIMEOUT => $scan->add('sandbox.timeout', Severity::High, 'Booting the plugin in the sandbox took too long and was stopped.'),
-            SandboxResult::CRASHED => $scan->add('sandbox.crashed', Severity::High, 'The sandbox process stopped without a result: '.$sandbox->firstOutputLine()),
+            SandboxResult::SKIPPED => $scan->add('sandbox.skipped', Severity::Info, message: 'The plugin was not booted in the sandbox.'),
+            SandboxResult::TIMEOUT => $scan->add('sandbox.timeout', Severity::High, message: 'Booting the plugin in the sandbox took too long and was stopped.'),
+            SandboxResult::CRASHED => $scan->add('sandbox.crashed', Severity::High, message: 'The sandbox process stopped without a result: :output', file: null, replace: ['output' => $sandbox->firstOutputLine()]),
             default => null,
         };
 
         foreach ($sandbox->errors as $error) {
-            [$rule, $severity, $prefix] = match ($error['stage']) {
-                'migrate' => ['sandbox.migration-failed', Severity::High, 'The plugin migrations failed: '],
-                'rollback' => ['sandbox.rollback-failed', Severity::Medium, 'The plugin migrations could not be rolled back: '],
-                'boot', 'manifest' => ['sandbox.boot-failed', Severity::High, 'The plugin could not boot: '],
-                default => ['sandbox.error', Severity::Medium, 'The sandbox could not be prepared: '],
+            ['rule' => $rule, 'severity' => $severity, 'message' => $message] = match ($error['stage']) {
+                'migrate' => ['rule' => 'sandbox.migration-failed', 'severity' => Severity::High, 'message' => 'The plugin migrations failed: :error'],
+                'rollback' => ['rule' => 'sandbox.rollback-failed', 'severity' => Severity::Medium, 'message' => 'The plugin migrations could not be rolled back: :error'],
+                'boot', 'manifest' => ['rule' => 'sandbox.boot-failed', 'severity' => Severity::High, 'message' => 'The plugin could not boot: :error'],
+                default => ['rule' => 'sandbox.error', 'severity' => Severity::Medium, 'message' => 'The sandbox could not be prepared: :error'],
             };
 
-            $scan->add($rule, $severity, $prefix.$error['message'], $error['file'], $error['line']);
+            $scan->add($rule, $severity, $message, $error['file'], $error['line'], ['error' => $error['message']]);
         }
     }
 

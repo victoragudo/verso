@@ -113,7 +113,7 @@ class TermImporter
             try {
                 $this->updateTerm->handle($term, ['parent_id' => $parentId]);
             } catch (InvalidArgumentException) {
-                $state->report->warn("The term \"{$term->name}\" cannot have that parent, so it was left at the top level.");
+                $state->report->warn(__('The term ":name" cannot have that parent, so it was left at the top level.', ['name' => $term->name]));
             }
         }
 

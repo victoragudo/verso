@@ -42,9 +42,9 @@ class SubmitCommentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'body.required' => 'Please write a comment.',
-            'author_name.required' => 'Please tell us your name.',
-            'author_email.required' => 'Please give your email. It will not be shown.',
+            'body.required' => __('Please write a comment.'),
+            'author_name.required' => __('Please tell us your name.'),
+            'author_email.required' => __('Please give your email. It will not be shown.'),
         ];
     }
 
@@ -57,9 +57,9 @@ class SubmitCommentRequest extends FormRequest
                 $token = $this->string(FormTimer::FIELD)->toString();
 
                 if ($timer->isExpired($token)) {
-                    $validator->errors()->add('form', 'This form has expired. Please reload the page and try again.');
+                    $validator->errors()->add('form', __('This form has expired. Please reload the page and try again.'));
                 } elseif ($timer->isTooFast($token)) {
-                    $validator->errors()->add('form', 'That was very fast. Please wait a moment and send your comment again.');
+                    $validator->errors()->add('form', __('That was very fast. Please wait a moment and send your comment again.'));
                 }
             },
         ];

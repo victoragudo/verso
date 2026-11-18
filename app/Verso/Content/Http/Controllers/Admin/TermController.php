@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Verso\Content\Actions\CreateTerm;
 use App\Verso\Content\Actions\DeleteTerm;
 use App\Verso\Content\Actions\UpdateTerm;
+use App\Verso\Content\Admin\ContentLabels;
 use App\Verso\Content\Http\Requests\TermRequest;
 use App\Verso\Content\Models\Term;
 use App\Verso\Content\Taxonomy;
@@ -20,6 +21,8 @@ use Inertia\Response;
 // Admin page to manage the terms of one taxonomy.
 class TermController extends Controller
 {
+    public function __construct(protected ContentLabels $labels) {}
+
     public function index(Request $request, Taxonomy $taxonomy): Response
     {
         Gate::authorize('viewAny', Term::class);
@@ -46,7 +49,7 @@ class TermController extends Controller
             ]);
 
         return Inertia::render('admin/content/terms/index', [
-            'taxonomy' => $taxonomy->toArray(),
+            'taxonomy' => $this->labels->taxonomyArray($taxonomy),
             'terms' => $terms,
             'parents' => $taxonomy->hierarchical
                 ? Term::query()->inTaxonomy($taxonomy->name)->orderBy('name')->get(['id', 'name', 'parent_id'])
@@ -61,7 +64,7 @@ class TermController extends Controller
     {
         $createTerm->handle($taxonomy->name, $request->termData());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$taxonomy->label} created."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':type created.', ['type' => $this->labels->taxonomyLabel($taxonomy)])]);
 
         return back();
     }
@@ -72,7 +75,7 @@ class TermController extends Controller
 
         $updateTerm->handle($term, $request->termData());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$taxonomy->label} saved."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':type saved.', ['type' => $this->labels->taxonomyLabel($taxonomy)])]);
 
         return back();
     }
@@ -84,7 +87,7 @@ class TermController extends Controller
 
         $deleteTerm->handle($term);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$taxonomy->label} deleted."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':type deleted.', ['type' => $this->labels->taxonomyLabel($taxonomy)])]);
 
         return back();
     }

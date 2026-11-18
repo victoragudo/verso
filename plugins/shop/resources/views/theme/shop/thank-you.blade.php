@@ -1,7 +1,7 @@
 {{-- The order page after the checkout: thank you, status, how to pay and the order lines. --}}
 @extends('theme::layouts.app')
 
-@section('title', 'Order '.$order->number())
+@section('title', __('shop::Order :number', ['number' => $order->number()]))
 
 @push('head')
     <meta name="robots" content="noindex">
@@ -9,42 +9,43 @@
 
 @section('content')
     <header class="page-header">
-        <p class="eyebrow">Order {{ $order->number() }}</p>
+        <p class="eyebrow">{{ __('shop::Order :number', ['number' => $order->number()]) }}</p>
         <h1 class="page-title">
             @if ($order->status->isPaid())
-                Thank you, your order is confirmed
+                {{ __('shop::Thank you, your order is confirmed') }}
             @elseif ($order->status === Verso\Plugins\Shop\Enums\OrderStatus::Pending)
-                Thank you for your order
+                {{ __('shop::Thank you for your order') }}
             @else
-                Your order is {{ strtolower($order->status->label()) }}
+                @php($statusTitle = \App\Verso\I18n\Translate::icu('shop::{status, select, cancelled {Your order is cancelled} refunded {Your order is refunded} other {Your order is {label}}}', ['status' => $order->status->value, 'label' => $order->status->label()]))
+                {{ $statusTitle }}
             @endif
         </h1>
-        <p class="page-intro">We sent the details to {{ $order->customer_email }}.</p>
+        <p class="page-intro">{{ __('shop::We sent the details to :email.', ['email' => $order->customer_email]) }}</p>
     </header>
 
     @include('theme::shop.partials.notices')
 
     <div class="shop-layout">
         <div>
-            <p class="shop-status">Status: <strong>{{ $order->status->label() }}</strong> · Payment: {{ $paymentLabel }}</p>
+            <p class="shop-status">{!! __('shop::Status: <strong>:status</strong> · Payment: :payment', ['status' => e($order->status->label()), 'payment' => e($paymentLabel)]) !!}</p>
 
             @if ($instructions !== '')
                 <section class="shop-instructions">
-                    <h2>How to pay</h2>
+                    <h2>{{ __('shop::How to pay') }}</h2>
                     <p>{!! nl2br(e($instructions)) !!}</p>
-                    <p>Please use <strong>{{ $order->number() }}</strong> as the payment reference.</p>
+                    <p>{!! __('shop::Please use <strong>:number</strong> as the payment reference.', ['number' => e($order->number())]) !!}</p>
                 </section>
             @endif
 
             @if ($canPay)
                 <form method="post" action="{{ route('theme.shop.order.pay', ['token' => $order->token]) }}">
                     @csrf
-                    <p>Your payment is not finished yet.</p>
-                    <button class="shop-button" type="submit">Pay now</button>
+                    <p>{{ __('shop::Your payment is not finished yet.') }}</p>
+                    <button class="shop-button" type="submit">{{ __('shop::Pay now') }}</button>
                 </form>
             @endif
 
-            <h2>Shipping to</h2>
+            <h2>{{ __('shop::Shipping to') }}</h2>
             <address class="shop-address">
                 @foreach ($order->addressLines() as $line)
                     {{ $line }}<br>
@@ -52,8 +53,8 @@
             </address>
         </div>
 
-        <aside class="shop-summary" aria-label="Order summary">
-            <h2>Your order</h2>
+        <aside class="shop-summary" aria-label="{{ __('shop::Order summary') }}">
+            <h2>{{ __('shop::Your order') }}</h2>
             <ul class="shop-summary__lines">
                 @foreach ($order->items as $item)
                     <li>

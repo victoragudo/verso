@@ -23,7 +23,7 @@ class WelcomeController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Verso is installed. Welcome to your new site!']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Verso is installed. Welcome to your new site!')]);
 
         if ((bool) config('verso.easy.guided_start_after_install') && ! $easy->hasStarter()) {
             return to_route('admin.easy.start');

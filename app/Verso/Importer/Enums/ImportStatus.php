@@ -18,6 +18,11 @@ enum ImportStatus: string
 
     public function label(): string
     {
-        return ucfirst($this->value);
+        return match ($this) {
+            self::Pending => __('Pending'),
+            self::Running => __('Running'),
+            self::Completed => __('Completed'),
+            self::Failed => __('Failed'),
+        };
     }
 }

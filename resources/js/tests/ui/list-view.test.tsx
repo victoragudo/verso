@@ -361,8 +361,8 @@ describe('ListCell', () => {
         ).toHaveAttribute('loading', 'lazy');
     });
 
-    it('lines numbers up on the right', () => {
-        expect(listCellClass('number')).toContain('text-right');
-        expect(listCellClass('money')).toContain('text-right');
+    it('lines numbers up on the end side', () => {
+        expect(listCellClass('number')).toContain('text-end');
+        expect(listCellClass('money')).toContain('text-end');
     });
 });

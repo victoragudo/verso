@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 // Data the SEO admin pages get from the server.
 
 export type SeoSeverity = 'critical' | 'warning' | 'notice';
@@ -77,10 +78,13 @@ export function affectedText(
     }
 
     if (check.affected === 0) {
-        return 'Nothing to fix.';
+        return t('Nothing to fix.');
     }
 
     return check.total > 1
-        ? `${check.affected.toLocaleString()} of ${check.total.toLocaleString()}`
-        : `${check.affected.toLocaleString()} found`;
+        ? t('{affected, number} of {total, number}', {
+              affected: check.affected,
+              total: check.total,
+          })
+        : t('{affected, number} found', { affected: check.affected });
 }

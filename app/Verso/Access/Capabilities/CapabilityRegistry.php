@@ -3,6 +3,8 @@
 namespace App\Verso\Access\Capabilities;
 
 use App\Verso\Access\Enums\EntryAction;
+use App\Verso\Content\Admin\ContentLabels;
+use App\Verso\Content\ContentType;
 use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Core\Enums\Capability;
 use InvalidArgumentException;
@@ -13,8 +15,12 @@ class CapabilityRegistry
     /** @var array<string, CapabilityDefinition> */
     protected array $definitions = [];
 
+    protected ContentLabels $labels;
+
     public function __construct(protected ContentTypeRegistry $types)
     {
+        $this->labels = new ContentLabels($types);
+
         foreach (CoreCapabilities::all() as $definition) {
             $this->definitions[$definition->key] = $definition;
         }
@@ -134,7 +140,7 @@ class CapabilityRegistry
 
         foreach ($this->types->all() as $type) {
             foreach (EntryAction::cases() as $action) {
-                $definitions[] = $this->entryDefinition($type->name, $type->pluralLabel, $action);
+                $definitions[] = $this->entryDefinition($type, $action);
             }
         }
 
@@ -149,18 +155,22 @@ class CapabilityRegistry
             return null;
         }
 
-        return $this->entryDefinition($parsed[0], $this->types->get($parsed[0])->pluralLabel, $parsed[1]);
+        return $this->entryDefinition($this->types->get($parsed[0]), $parsed[1]);
     }
 
-    protected function entryDefinition(string $type, string $plural, EntryAction $action): CapabilityDefinition
+    protected function entryDefinition(ContentType $type, EntryAction $action): CapabilityDefinition
     {
+        $plural = $this->labels->typePluralLabel($type);
+        $inline = $this->labels->inline($plural);
+        $plugin = $this->types->pluginOf($type->name);
+
         return new CapabilityDefinition(
-            key: $action->capabilityFor($type),
-            label: $action->label($plural),
-            description: "Only for {$plural}. The \"All content types\" capability of the same kind also gives it.",
+            key: $action->capabilityFor($type->name),
+            label: $action->label($inline),
+            description: __('Only for :items. The "All content types" capability of the same kind also gives it.', ['items' => $inline]),
             group: CapabilityGroup::CONTENT,
             risk: $action->risk(),
-            source: $this->types->pluginOf($type) === null ? 'core' : 'plugin:'.$this->types->pluginOf($type),
+            source: $plugin === null ? 'core' : 'plugin:'.$plugin,
             section: $plural,
         );
     }

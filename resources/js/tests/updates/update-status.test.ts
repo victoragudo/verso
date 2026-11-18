@@ -45,8 +45,8 @@ describe('update status helpers', () => {
 
     it('formats package sizes', () => {
         expect(formatBytes(18_350_112)).toBe('17.5 MB');
-        expect(formatBytes(512)).toBe('512 B');
-        expect(formatBytes(2048)).toBe('2.0 KB');
+        expect(formatBytes(512)).toBe('512 byte');
+        expect(formatBytes(2048)).toBe('2 kB');
         expect(formatBytes(null)).toBeNull();
         expect(formatBytes(-1)).toBeNull();
     });

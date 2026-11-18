@@ -75,7 +75,7 @@ class FieldValidator
 
         if (self::isEmpty($value)) {
             if ($field->required) {
-                $this->fail($path, "The {$field->label} field is required.");
+                $this->fail($path, __('The :label field is required.', ['label' => $field->label]));
             }
 
             return $field->defaultValue() === false ? false : (is_array($field->defaultValue()) ? [] : null);
@@ -114,7 +114,7 @@ class FieldValidator
         $flag = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
 
         if ($flag === null) {
-            $this->fail($path, "The {$field->label} field must be on or off.");
+            $this->fail($path, __('The :label field must be on or off.', ['label' => $field->label]));
 
             return false;
         }
@@ -125,14 +125,14 @@ class FieldValidator
     protected function text(Field $field, mixed $value, string $path): ?string
     {
         if (! is_string($value) && ! is_int($value) && ! is_float($value)) {
-            return $this->fail($path, "The {$field->label} field must be text.");
+            return $this->fail($path, __('The :label field must be text.', ['label' => $field->label]));
         }
 
         $text = (string) $value;
         $max = $this->maxLength($field);
 
         if (mb_strlen($text) > $max) {
-            return $this->fail($path, "The {$field->label} field must not be longer than {$max} characters.");
+            return $this->fail($path, __('The :label field must not be longer than :max characters.', ['label' => $field->label, 'max' => $max]));
         }
 
         return $text;
@@ -156,7 +156,7 @@ class FieldValidator
         $text = $this->text($field, $value, $path);
 
         if ($text !== null && filter_var($text, FILTER_VALIDATE_EMAIL) === false) {
-            return $this->fail($path, "The {$field->label} field must be a valid email address.");
+            return $this->fail($path, __('The :label field must be a valid email address.', ['label' => $field->label]));
         }
 
         return $text === null ? null : mb_strtolower($text);
@@ -168,7 +168,7 @@ class FieldValidator
         $scheme = $text === null ? null : strtolower((string) parse_url($text, PHP_URL_SCHEME));
 
         if ($text !== null && (filter_var($text, FILTER_VALIDATE_URL) === false || ! in_array($scheme, ['http', 'https'], true))) {
-            return $this->fail($path, "The {$field->label} field must be a link that starts with http:// or https://.");
+            return $this->fail($path, __('The :label field must be a link that starts with http:// or https://.', ['label' => $field->label]));
         }
 
         return $text;
@@ -177,17 +177,17 @@ class FieldValidator
     protected function number(Field $field, mixed $value, string $path): int|float|null
     {
         if (! is_numeric($value) || is_string($value) && preg_match('/^-?\d+(\.\d+)?$/', $value) !== 1) {
-            return $this->fail($path, "The {$field->label} field must be a number.");
+            return $this->fail($path, __('The :label field must be a number.', ['label' => $field->label]));
         }
 
         $number = is_string($value) && ! str_contains($value, '.') || is_int($value) ? (int) $value : (float) $value;
 
         if ($field->min !== null && $number < $field->min) {
-            return $this->fail($path, "The {$field->label} field must be at least {$field->min}.");
+            return $this->fail($path, __('The :label field must be at least :min.', ['label' => $field->label, 'min' => $field->min]));
         }
 
         if ($field->max !== null && $number > $field->max) {
-            return $this->fail($path, "The {$field->label} field must not be more than {$field->max}.");
+            return $this->fail($path, __('The :label field must not be more than :max.', ['label' => $field->label, 'max' => $field->max]));
         }
 
         return $number;
@@ -198,7 +198,7 @@ class FieldValidator
         $choice = is_scalar($value) ? (string) $value : null;
 
         if ($choice === null || ! in_array($choice, $field->optionValues(), true)) {
-            return $this->fail($path, "Pick one of the options for {$field->label}.");
+            return $this->fail($path, __('Pick one of the options for :label.', ['label' => $field->label]));
         }
 
         return $choice;
@@ -208,7 +208,7 @@ class FieldValidator
     protected function choices(Field $field, mixed $value, string $path): array
     {
         if (! is_array($value) || ! array_is_list($value)) {
-            $this->fail($path, "Pick options from the list for {$field->label}.");
+            $this->fail($path, __('Pick options from the list for :label.', ['label' => $field->label]));
 
             return [];
         }
@@ -216,7 +216,7 @@ class FieldValidator
         $picked = array_values(array_unique(array_map(fn (mixed $item): string => is_scalar($item) ? (string) $item : '', $value)));
 
         if (array_diff($picked, $field->optionValues()) !== []) {
-            $this->fail($path, "Pick options from the list for {$field->label}.");
+            $this->fail($path, __('Pick options from the list for :label.', ['label' => $field->label]));
 
             return [];
         }
@@ -230,7 +230,7 @@ class FieldValidator
         $date = DateTimeImmutable::createFromFormat('!Y-m-d', $text);
 
         if ($date === false || $date->format('Y-m-d') !== $text) {
-            return $this->fail($path, "The {$field->label} field must be a date like 2026-03-14.");
+            return $this->fail($path, __('The :label field must be a date like 2026-03-14.', ['label' => $field->label]));
         }
 
         return $text;
@@ -249,13 +249,13 @@ class FieldValidator
             }
         }
 
-        return $this->fail($path, "The {$field->label} field must be a date and time like 2026-03-14T09:30.");
+        return $this->fail($path, __('The :label field must be a date and time like 2026-03-14T09:30.', ['label' => $field->label]));
     }
 
     protected function color(Field $field, mixed $value, string $path): ?string
     {
         if (! is_string($value) || preg_match('/^#[0-9a-fA-F]{6}$/', $value) !== 1) {
-            return $this->fail($path, "The {$field->label} field must be a color like #1d4ed8.");
+            return $this->fail($path, __('The :label field must be a color like #1d4ed8.', ['label' => $field->label]));
         }
 
         return strtolower($value);
@@ -271,7 +271,7 @@ class FieldValidator
         }
 
         if ($id === null || ! $query->exists()) {
-            return $this->fail($path, $field->type === FieldType::Image ? "Pick an image from the library for {$field->label}." : "Pick a file from the library for {$field->label}.");
+            return $this->fail($path, $field->type === FieldType::Image ? __('Pick an image from the library for :label.', ['label' => $field->label]) : __('Pick a file from the library for :label.', ['label' => $field->label]));
         }
 
         return $id;
@@ -283,7 +283,7 @@ class FieldValidator
         $ids = $this->ids($value);
 
         if ($ids === null) {
-            $this->fail($path, "Pick images from the library for {$field->label}.");
+            $this->fail($path, __('Pick images from the library for :label.', ['label' => $field->label]));
 
             return [];
         }
@@ -295,7 +295,7 @@ class FieldValidator
         $found = Media::query()->whereKey($ids)->ofType(MediaType::Image)->count();
 
         if ($found !== count($ids)) {
-            $this->fail($path, "Pick images from the library for {$field->label}.");
+            $this->fail($path, __('Pick images from the library for :label.', ['label' => $field->label]));
 
             return [];
         }
@@ -310,7 +310,7 @@ class FieldValidator
 
         if ($ids === null || $field->multiple && ! $this->countFits($field, count($ids), $path, 'items')) {
             if ($ids === null) {
-                $this->fail($path, "Pick a valid item for {$field->label}.");
+                $this->fail($path, __('Pick a valid item for :label.', ['label' => $field->label]));
             }
 
             return $field->multiple ? [] : null;
@@ -323,7 +323,7 @@ class FieldValidator
         };
 
         if ($query->count() !== count($ids)) {
-            $this->fail($path, "Pick a valid item for {$field->label}.");
+            $this->fail($path, __('Pick a valid item for :label.', ['label' => $field->label]));
 
             return $field->multiple ? [] : null;
         }
@@ -335,7 +335,7 @@ class FieldValidator
     protected function repeater(Field $field, mixed $value, string $path): array
     {
         if (! is_array($value) || ! array_is_list($value)) {
-            $this->fail($path, "The {$field->label} field must be a list of rows.");
+            $this->fail($path, __('The :label field must be a list of rows.', ['label' => $field->label]));
 
             return [];
         }
@@ -348,7 +348,7 @@ class FieldValidator
 
         foreach ($value as $index => $row) {
             if (! is_array($row)) {
-                $this->fail("{$path}.{$index}", "Every row of {$field->label} must be an object.");
+                $this->fail("{$path}.{$index}", __('Every row of :label must be an object.', ['label' => $field->label]));
 
                 continue;
             }
@@ -363,7 +363,7 @@ class FieldValidator
     protected function group(Field $field, mixed $value, string $path): ?array
     {
         if (! is_array($value) || array_is_list($value)) {
-            return $this->fail($path, "The {$field->label} field must be an object.");
+            return $this->fail($path, __('The :label field must be an object.', ['label' => $field->label]));
         }
 
         return $this->level($field->fields, $value, $path);

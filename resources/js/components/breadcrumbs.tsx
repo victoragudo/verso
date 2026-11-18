@@ -8,7 +8,12 @@ import {
     BreadcrumbPage,
     BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
+import { hasTranslation, sourceText, t } from '@/lib/i18n';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
+
+function breadcrumbTitle(title: string): string {
+    return hasTranslation(title) ? t(title) : sourceText(title);
+}
 
 export function Breadcrumbs({
     breadcrumbs,
@@ -34,12 +39,14 @@ export function Breadcrumbs({
                                     >
                                         {isLast ? (
                                             <BreadcrumbPage className="truncate font-medium">
-                                                {item.title}
+                                                {breadcrumbTitle(item.title)}
                                             </BreadcrumbPage>
                                         ) : (
                                             <BreadcrumbLink asChild>
                                                 <Link href={item.href}>
-                                                    {item.title}
+                                                    {breadcrumbTitle(
+                                                        item.title,
+                                                    )}
                                                 </Link>
                                             </BreadcrumbLink>
                                         )}

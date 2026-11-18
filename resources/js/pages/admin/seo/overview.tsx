@@ -17,6 +17,7 @@ import {
     StatCard,
     StatusBadge,
 } from '@/components/verso/ui';
+import { formatNumber, msg, t, Trans } from '@/lib/i18n';
 import type { Rating } from '@/lib/seo-analysis';
 import { cn } from '@/lib/utils';
 import { index, refresh } from '@/routes/admin/seo';
@@ -41,12 +42,12 @@ type Props = {
 type Filter = 'issues' | SeoSeverity | 'passed' | 'all';
 
 const FILTERS: { key: Filter; label: string }[] = [
-    { key: 'issues', label: 'To fix' },
-    { key: 'critical', label: 'Important' },
-    { key: 'warning', label: 'Should fix' },
-    { key: 'notice', label: 'Good to fix' },
-    { key: 'passed', label: 'Passed' },
-    { key: 'all', label: 'All' },
+    { key: 'issues', label: msg('To fix') },
+    { key: 'critical', label: msg('Important') },
+    { key: 'warning', label: msg('Should fix') },
+    { key: 'notice', label: msg('Good to fix') },
+    { key: 'passed', label: msg('Passed') },
+    { key: 'all', label: msg('All') },
 ];
 
 const LIGHTS: { key: Rating; label: string; className: string }[] = [
@@ -91,11 +92,13 @@ export default function SeoOverview(props: Props) {
 
     return (
         <>
-            <Head title="SEO overview" />
+            <Head title={t('SEO overview')} />
             <PageHeader
                 icon="seo"
-                title="SEO overview"
-                description="How ready your site is for search engines, and what to fix first."
+                title={t('SEO overview')}
+                description={t(
+                    'How ready your site is for search engines, and what to fix first.',
+                )}
                 actions={
                     can.manage && (
                         <Button
@@ -110,7 +113,7 @@ export default function SeoOverview(props: Props) {
                                 )
                             }
                         >
-                            Count again
+                            {t('Count again')}
                         </Button>
                     )
                 }
@@ -122,18 +125,25 @@ export default function SeoOverview(props: Props) {
                         size="lg"
                         score={props.score}
                         rating={rating}
-                        label="SEO score of the site"
+                        label={t('SEO score of the site')}
                     />
                     <div>
                         <p className="text-base font-semibold text-foreground">
                             {rating === 'good'
-                                ? 'Your site is in good shape'
+                                ? t('Your site is in good shape')
                                 : rating === 'ok'
-                                  ? 'A few things to improve'
-                                  : 'Some important things to fix'}
+                                  ? t('A few things to improve')
+                                  : t('Some important things to fix')}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                            Counted <SiteDate iso={props.checkedAt} />
+                            <Trans
+                                text={t('Counted <date></date>')}
+                                components={{
+                                    date: () => (
+                                        <SiteDate iso={props.checkedAt} />
+                                    ),
+                                }}
+                            />
                         </p>
                     </div>
                 </SectionCard>
@@ -141,16 +151,25 @@ export default function SeoOverview(props: Props) {
                 <div className="grid min-w-0 content-start gap-4">
                     <div className="auto-fit-grid gap-4 [--grid-min:9rem]">
                         <StatCard
-                            label="Important"
+                            label={t('Important')}
                             value={count('critical')}
                             icon="warning"
                         />
-                        <StatCard label="Should fix" value={count('warning')} />
-                        <StatCard label="Good to fix" value={count('notice')} />
                         <StatCard
-                            label="Passed"
+                            label={t('Should fix')}
+                            value={count('warning')}
+                        />
+                        <StatCard
+                            label={t('Good to fix')}
+                            value={count('notice')}
+                        />
+                        <StatCard
+                            label={t('Passed')}
                             value={checks.length - open.length}
-                            hint={`of ${checks.length} checks`}
+                            hint={t(
+                                'of {count, plural, one {# check} other {# checks}}',
+                                { count: checks.length },
+                            )}
                         />
                     </div>
                     <ContentLights ratings={props.ratings} />
@@ -166,12 +185,12 @@ export default function SeoOverview(props: Props) {
                         id="seo-issues-heading"
                         className="text-base font-semibold text-foreground"
                     >
-                        Checks
+                        {t('Checks')}
                     </h2>
                     <div
                         className="flex flex-wrap gap-1"
                         role="group"
-                        aria-label="Show checks"
+                        aria-label={t('Show checks')}
                     >
                         {FILTERS.map((item) => (
                             <Button
@@ -185,7 +204,7 @@ export default function SeoOverview(props: Props) {
                                 onClick={() => setFilter(item.key)}
                                 className="min-h-10 md:min-h-8"
                             >
-                                {item.label}
+                                {t(item.label)}
                                 <span className="text-muted-foreground tabular-nums">
                                     {
                                         checks.filter((check) =>
@@ -203,8 +222,8 @@ export default function SeoOverview(props: Props) {
                         icon="seo"
                         title={
                             filter === 'issues'
-                                ? 'Nothing to fix. Well done.'
-                                : 'No checks here.'
+                                ? t('Nothing to fix. Well done.')
+                                : t('No checks here.')
                         }
                     />
                 ) : (
@@ -224,12 +243,18 @@ export default function SeoOverview(props: Props) {
             <div className="mt-6 auto-fit-grid gap-4 [--grid-min:24rem]">
                 <LinkCheckCard state={props.linkCheck} canManage={can.manage} />
                 <SectionCard
-                    title="Missing pages (404)"
+                    title={t('Missing pages (404)')}
                     icon="warning"
                     description={
                         props.notFound.enabled
-                            ? `${props.notFound.total.toLocaleString()} addresses, ${props.notFound.hits.toLocaleString()} visits.`
-                            : 'The 404 monitor is off in System settings.'
+                            ? t(
+                                  '{addresses, plural, one {# address} other {# addresses}}, {visits, plural, one {# visit} other {# visits}}.',
+                                  {
+                                      addresses: props.notFound.total,
+                                      visits: props.notFound.hits,
+                                  },
+                              )
+                            : t('The 404 monitor is off in System settings.')
                     }
                     actions={
                         <Button
@@ -239,14 +264,14 @@ export default function SeoOverview(props: Props) {
                             className="min-h-10 md:min-h-8"
                         >
                             <Link href={notFoundIndex.url()}>
-                                Open the 404 monitor
+                                {t('Open the 404 monitor')}
                             </Link>
                         </Button>
                     }
                 >
                     {props.notFound.top.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
-                            No missing pages so far.
+                            {t('No missing pages so far.')}
                         </p>
                     ) : (
                         <ul className="grid gap-1.5 text-sm" role="list">
@@ -259,8 +284,10 @@ export default function SeoOverview(props: Props) {
                                         {row.path}
                                     </span>
                                     <span className="shrink-0 text-muted-foreground tabular-nums">
-                                        {row.hits.toLocaleString()}{' '}
-                                        {row.hits === 1 ? 'visit' : 'visits'}
+                                        {t(
+                                            '{count, plural, one {# visit} other {# visits}}',
+                                            { count: row.hits },
+                                        )}
                                     </span>
                                 </li>
                             ))}
@@ -283,17 +310,19 @@ function CheckCard({ check }: { check: SeoCheckRow }) {
         >
             <div className="flex flex-wrap items-center gap-2">
                 {check.pending ? (
-                    <StatusBadge tone="neutral">Waiting for data</StatusBadge>
+                    <StatusBadge tone="neutral">
+                        {t('Waiting for data')}
+                    </StatusBadge>
                 ) : hasIssue ? (
                     <StatusBadge tone={SEVERITY_TONES[check.severity]}>
                         {check.severityLabel}
                     </StatusBadge>
                 ) : (
-                    <StatusBadge tone="success">Passed</StatusBadge>
+                    <StatusBadge tone="success">{t('Passed')}</StatusBadge>
                 )}
                 <span
                     className={cn(
-                        'ml-auto text-sm tabular-nums',
+                        'ms-auto text-sm tabular-nums',
                         hasIssue
                             ? 'font-semibold text-foreground'
                             : 'text-muted-foreground',
@@ -335,7 +364,7 @@ function CheckCard({ check }: { check: SeoCheckRow }) {
                             variant={check.fixUrl ? 'outline' : 'default'}
                             className="min-h-10 md:min-h-8"
                         >
-                            <Link href={check.href}>See the list</Link>
+                            <Link href={check.href}>{t('See the list')}</Link>
                         </Button>
                     )}
                     {check.fix?.kind === 'link' && check.fix.url && (
@@ -360,13 +389,15 @@ function ContentLights({ ratings }: { ratings: Props['ratings'] }) {
 
     return (
         <SectionCard
-            title="Content checks"
-            description="The light each published entry got in the editor SEO card."
+            title={t('Content checks')}
+            description={t(
+                'The light each published entry got in the editor SEO card.',
+            )}
             contentClassName="grid gap-3"
         >
             {total === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                    No published content yet.
+                    {t('No published content yet.')}
                 </p>
             ) : (
                 <>
@@ -402,9 +433,9 @@ function ContentLights({ ratings }: { ratings: Props['ratings'] }) {
                                     )}
                                     aria-hidden="true"
                                 />
-                                {light.label}
+                                {t(light.label)}
                                 <span className="font-semibold tabular-nums">
-                                    {ratings[light.key].toLocaleString()}
+                                    {formatNumber(ratings[light.key])}
                                 </span>
                             </li>
                         ))}
@@ -416,5 +447,5 @@ function ContentLights({ ratings }: { ratings: Props['ratings'] }) {
 }
 
 SeoOverview.layout = {
-    breadcrumbs: [{ title: 'SEO overview', href: index() }],
+    breadcrumbs: [{ title: msg('SEO overview'), href: index() }],
 };

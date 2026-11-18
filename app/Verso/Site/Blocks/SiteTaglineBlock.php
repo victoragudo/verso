@@ -20,12 +20,12 @@ class SiteTaglineBlock extends SiteBlock
 
     public function label(): string
     {
-        return 'Tagline';
+        return __('Tagline');
     }
 
     public function description(): string
     {
-        return 'The short description of your site, from the settings.';
+        return __('The short description of your site, from the settings.');
     }
 
     public function fields(): array

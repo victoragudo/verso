@@ -9,6 +9,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { t } from '@/lib/i18n';
 import { remove } from '@/routes/admin/extensions';
 
 export type RemovableExtension = {
@@ -20,12 +21,6 @@ export type RemovableExtension = {
 type Props = {
     extension: RemovableExtension | null;
     onClose: () => void;
-};
-
-// What "data" means for each kind, shown in the dialog.
-const DATA_TEXT: Record<RemovableExtension['kind'], string> = {
-    plugin: 'its database tables and saved settings',
-    theme: 'its saved customizer settings and its Site Editor changes',
 };
 
 // Asks how to remove a plugin or theme: keep its data for a later install, or delete it for good.
@@ -60,14 +55,17 @@ export function RemoveExtensionDialog({ extension, onClose }: Props) {
                 {extension && (
                     <>
                         <DialogHeader>
-                            <DialogTitle>Remove {extension.name}?</DialogTitle>
+                            <DialogTitle>
+                                {t('Remove {name}?', { name: extension.name })}
+                            </DialogTitle>
                             <DialogDescription>
                                 {extension.kind === 'plugin'
-                                    ? 'The plugin is disabled, then its files are deleted.'
-                                    : 'Its files are deleted.'}{' '}
-                                You can keep {DATA_TEXT[extension.kind]} for a
-                                later install, or delete them. Deleted data
-                                cannot be restored.
+                                    ? t(
+                                          'The plugin is disabled, then its files are deleted. You can keep its database tables and saved settings for a later install, or delete them. Deleted data cannot be restored.',
+                                      )
+                                    : t(
+                                          'Its files are deleted. You can keep its saved customizer settings and its Site Editor changes for a later install, or delete them. Deleted data cannot be restored.',
+                                      )}
                             </DialogDescription>
                         </DialogHeader>
                         <DialogFooter className="gap-2 sm:gap-2">
@@ -77,7 +75,7 @@ export function RemoveExtensionDialog({ extension, onClose }: Props) {
                                 onClick={() => submit(false)}
                                 className="min-h-10 md:min-h-9"
                             >
-                                Remove, keep data
+                                {t('Remove, keep data')}
                             </Button>
                             <Button
                                 variant="destructive"
@@ -85,7 +83,7 @@ export function RemoveExtensionDialog({ extension, onClose }: Props) {
                                 onClick={() => submit(true)}
                                 className="min-h-10 md:min-h-9"
                             >
-                                Remove and delete data
+                                {t('Remove and delete data')}
                             </Button>
                         </DialogFooter>
                     </>

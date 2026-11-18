@@ -123,7 +123,7 @@ class EnvWriter
 
         if (! is_dir($folder) || ! is_writable($folder)) {
             if ($this->files->put($path, $contents, true) === false) {
-                throw new RuntimeException("Could not write {$path}.");
+                throw new RuntimeException(__('Could not write :path.', ['path' => $path]));
             }
 
             return;
@@ -132,7 +132,7 @@ class EnvWriter
         $temporary = $folder.DIRECTORY_SEPARATOR.'.'.basename($path).'.'.bin2hex(random_bytes(6)).'.tmp';
 
         if (file_put_contents($temporary, $contents, LOCK_EX) === false) {
-            throw new RuntimeException("Could not write {$path}.");
+            throw new RuntimeException(__('Could not write :path.', ['path' => $path]));
         }
 
         @chmod($temporary, $this->permissions);
@@ -140,7 +140,7 @@ class EnvWriter
         if (! @rename($temporary, $path)) {
             @unlink($temporary);
 
-            throw new RuntimeException("Could not replace {$path}.");
+            throw new RuntimeException(__('Could not replace :path.', ['path' => $path]));
         }
     }
 }

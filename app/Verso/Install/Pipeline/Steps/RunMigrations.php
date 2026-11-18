@@ -19,7 +19,7 @@ class RunMigrations implements InstallStep
 
     public function label(): string
     {
-        return 'Create the tables';
+        return __('Create the tables');
     }
 
     public function shouldRun(InstallPlan $plan): bool
@@ -30,7 +30,7 @@ class RunMigrations implements InstallStep
     public function handle(InstallPlan $plan): void
     {
         if ($this->artisan->call('migrate', ['--force' => true]) !== 0) {
-            throw new RuntimeException('The migrations failed: '.trim($this->artisan->output()));
+            throw new RuntimeException(__('The migrations failed: :output', ['output' => trim($this->artisan->output())]));
         }
     }
 }

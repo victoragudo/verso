@@ -14,6 +14,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RoleSelect } from '@/components/verso/users/role-select';
+import { t } from '@/lib/i18n';
 import { invite, store } from '@/routes/admin/users';
 import type { RoleOption, UserRole } from '@/types';
 
@@ -74,17 +75,19 @@ export function AddUserDialog({
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>
-                        {inviting ? 'Invite a user' : 'Add a user'}
+                        {inviting ? t('Invite a user') : t('Add a user')}
                     </DialogTitle>
                     <DialogDescription>
                         {inviting
-                            ? 'We will email a link to choose a password.'
-                            : 'The user can sign in with this password right away.'}
+                            ? t('We will email a link to choose a password.')
+                            : t(
+                                  'The user can sign in with this password right away.',
+                              )}
                     </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={submit} className="grid gap-4">
                     <div className="grid gap-2">
-                        <Label htmlFor="user-name">Name</Label>
+                        <Label htmlFor="user-name">{t('Name')}</Label>
                         <Input
                             id="user-name"
                             value={data.name}
@@ -96,7 +99,7 @@ export function AddUserDialog({
                         <InputError message={errors.name} />
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="user-email">Email</Label>
+                        <Label htmlFor="user-email">{t('Email')}</Label>
                         <Input
                             id="user-email"
                             type="email"
@@ -109,7 +112,7 @@ export function AddUserDialog({
                         <InputError message={errors.email} />
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="user-role">Role</Label>
+                        <Label htmlFor="user-role">{t('Role')}</Label>
                         <RoleSelect
                             id="user-role"
                             roles={roles}
@@ -121,7 +124,9 @@ export function AddUserDialog({
                     {!inviting && (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="user-password">Password</Label>
+                                <Label htmlFor="user-password">
+                                    {t('Password')}
+                                </Label>
                                 <PasswordInput
                                     id="user-password"
                                     value={data.password}
@@ -135,7 +140,7 @@ export function AddUserDialog({
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="user-password-confirmation">
-                                    Confirm password
+                                    {t('Confirm password')}
                                 </Label>
                                 <PasswordInput
                                     id="user-password-confirmation"
@@ -154,7 +159,7 @@ export function AddUserDialog({
                     )}
                     <DialogFooter>
                         <Button type="submit" disabled={processing}>
-                            {inviting ? 'Send invitation' : 'Add user'}
+                            {inviting ? t('Send invitation') : t('Add user')}
                         </Button>
                     </DialogFooter>
                 </form>

@@ -7,6 +7,7 @@ use App\Verso\Core\Css\CssValueRule;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Theme\Customizer\ThemeCustomizer;
 use App\Verso\Theme\Customizer\ThemeSettingType;
+use App\Verso\Theme\Support\ThemeText;
 use App\Verso\Theme\Theme;
 use Illuminate\Support\Str;
 
@@ -39,6 +40,7 @@ class GlobalStyles
         protected Settings $settings,
         protected ThemeCustomizer $customizer,
         protected array $fontStacks,
+        protected ThemeText $text,
     ) {
         $this->parser = new CssValueParser;
     }
@@ -73,8 +75,8 @@ class GlobalStyles
                     'group' => $group,
                     'key' => $key,
                     'kind' => $kind,
-                    'label' => is_string($config['label'] ?? null) ? $config['label'] : Str::headline($key),
-                    'help' => is_string($config['help'] ?? null) ? $config['help'] : '',
+                    'label' => is_string($config['label'] ?? null) ? $this->text->text($theme, $config['label']) : Str::headline($key),
+                    'help' => is_string($config['help'] ?? null) ? $this->text->text($theme, $config['help']) : '',
                     'default' => $default,
                     'css' => $this->cssVar($config['css'] ?? null),
                     'use' => $this->cssVar($config['use'] ?? null),

@@ -18,13 +18,13 @@ import { Textarea } from '@/components/ui/textarea';
 import {
     deleteMedia,
     fetchMedia,
-    formatBytes,
     MediaRequestError,
     saveMedia,
 } from '@/components/verso/media/media-api';
 import { MediaThumb } from '@/components/verso/media/media-thumb';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { useSiteDates } from '@/hooks/use-site-dates';
+import { formatBytes, formatNumber, t } from '@/lib/i18n';
 import type { MediaDetail, MediaLibraryItem } from '@/types';
 
 type Props = {
@@ -88,11 +88,11 @@ function MediaDetails({
 
         try {
             await saveMedia(media.id, { alt, caption });
-            toast.success('File details saved.');
+            toast.success(t('File details saved.'));
             onChanged();
         } catch (error) {
             toast.error(
-                error instanceof Error ? error.message : 'Could not save.',
+                error instanceof Error ? error.message : t('Could not save.'),
             );
         } finally {
             setSaving(false);
@@ -102,8 +102,13 @@ function MediaDetails({
     const remove = async () => {
         const question =
             usage.length > 0
-                ? `This file is used in ${usage.length} ${usage.length === 1 ? 'entry' : 'entries'}. Those entries will show a broken file. Delete it anyway?`
-                : `Delete "${media.filename}"? This cannot be undone.`;
+                ? t(
+                      '{count, plural, one {This file is used in # entry.} other {This file is used in # entries.}} Those entries will show a broken file. Delete it anyway?',
+                      { count: usage.length },
+                  )
+                : t('Delete "{name}"? This cannot be undone.', {
+                      name: media.filename,
+                  });
 
         if (!window.confirm(question)) {
             return;
@@ -113,14 +118,14 @@ function MediaDetails({
 
         try {
             await deleteMedia(media.id, usage.length > 0);
-            toast.success('File deleted.');
+            toast.success(t('File deleted.'));
             onClose();
             onChanged();
         } catch (error) {
             toast.error(
                 error instanceof MediaRequestError
                     ? error.message
-                    : 'Could not delete the file.',
+                    : t('Could not delete the file.'),
             );
         } finally {
             setDeleting(false);
@@ -128,27 +133,30 @@ function MediaDetails({
     };
 
     const details: [string, string][] = [
-        ['Type', media.mime_type],
-        ['Size', formatBytes(media.size)],
+        [t('Type'), media.mime_type],
+        [t('Size'), formatBytes(media.size)],
         ...(media.width && media.height
             ? [
-                  ['Dimensions', `${media.width} x ${media.height} px`] as [
-                      string,
-                      string,
-                  ],
+                  [
+                      t('Dimensions'),
+                      t('{width} x {height} px', {
+                          width: formatNumber(media.width),
+                          height: formatNumber(media.height),
+                      }),
+                  ] as [string, string],
               ]
             : []),
-        ['Uploaded by', media.uploaded_by ?? 'Unknown'],
-        ['Uploaded on', formatDay(media.created_at)],
+        [t('Uploaded by'), media.uploaded_by ?? t('Unknown')],
+        [t('Uploaded on'), formatDay(media.created_at)],
     ];
 
     return (
         <>
             <DialogHeader>
-                <DialogTitle className="truncate pr-6">
+                <DialogTitle className="truncate pe-6">
                     {media.filename}
                 </DialogTitle>
-                <DialogDescription>File details</DialogDescription>
+                <DialogDescription>{t('File details')}</DialogDescription>
             </DialogHeader>
             <div className="grid gap-6 md:grid-cols-[1fr_18rem]">
                 <div className="flex flex-col gap-3">
@@ -187,18 +195,22 @@ function MediaDetails({
                 <div className="flex flex-col gap-5">
                     <form onSubmit={save} className="grid gap-4">
                         <div className="grid gap-2">
-                            <Label htmlFor="media-alt">Alt text</Label>
+                            <Label htmlFor="media-alt">{t('Alt text')}</Label>
                             <Input
                                 id="media-alt"
                                 value={alt}
                                 onChange={(event) => setAlt(event.target.value)}
                                 maxLength={255}
                                 disabled={!media.can.update}
-                                placeholder="Describe the image for people who cannot see it"
+                                placeholder={t(
+                                    'Describe the image for people who cannot see it',
+                                )}
                             />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="media-caption">Caption</Label>
+                            <Label htmlFor="media-caption">
+                                {t('Caption')}
+                            </Label>
                             <Textarea
                                 id="media-caption"
                                 value={caption}
@@ -212,13 +224,13 @@ function MediaDetails({
                         {media.can.update && (
                             <Button type="submit" disabled={saving}>
                                 {saving && <Spinner />}
-                                Save details
+                                {t('Save details')}
                             </Button>
                         )}
                     </form>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="media-url">File URL</Label>
+                        <Label htmlFor="media-url">{t('File URL')}</Label>
                         <div className="flex gap-2">
                             <Input
                                 id="media-url"
@@ -230,12 +242,12 @@ function MediaDetails({
                                 type="button"
                                 variant="outline"
                                 size="icon"
-                                aria-label="Copy URL"
+                                aria-label={t('Copy URL')}
                                 onClick={() =>
                                     copy(media.url).then(
                                         (copied) =>
                                             copied &&
-                                            toast.success('URL copied.'),
+                                            toast.success(t('URL copied.')),
                                     )
                                 }
                             >
@@ -245,7 +257,7 @@ function MediaDetails({
                                 variant="outline"
                                 size="icon"
                                 asChild
-                                aria-label="Open file"
+                                aria-label={t('Open file')}
                             >
                                 <a
                                     href={media.url}
@@ -259,14 +271,14 @@ function MediaDetails({
                     </div>
 
                     <div className="grid gap-2 text-sm">
-                        <span className="font-medium">Used in</span>
+                        <span className="font-medium">{t('Used in')}</span>
                         {detail === null ? (
                             <span className="text-muted-foreground">
-                                Checking...
+                                {t('Checking...')}
                             </span>
                         ) : usage.length === 0 ? (
                             <span className="text-muted-foreground">
-                                Not used in any entry.
+                                {t('Not used in any entry.')}
                             </span>
                         ) : (
                             <ul className="grid gap-1">
@@ -281,7 +293,7 @@ function MediaDetails({
                                         {entry.trashed && (
                                             <span className="text-muted-foreground">
                                                 {' '}
-                                                (in trash)
+                                                {t('(in trash)')}
                                             </span>
                                         )}
                                     </li>
@@ -299,7 +311,7 @@ function MediaDetails({
                             disabled={deleting || detail === null}
                         >
                             <Trash2 />
-                            Delete file
+                            {t('Delete file')}
                         </Button>
                     )}
                 </div>

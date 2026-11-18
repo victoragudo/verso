@@ -58,7 +58,7 @@ it('starts at the welcome step and picks the browser language', function () {
 
 it('validates the language', function () {
     $this->post('/install/welcome', ['language' => 'klingon'])->assertSessionHasErrors('language');
-    $this->post('/install/welcome', ['language' => 'pt'])->assertRedirect('/install/requirements');
+    $this->post('/install/welcome', ['language' => 'pt-BR'])->assertRedirect('/install/requirements');
 });
 
 it('does not let anyone skip steps', function () {
@@ -303,7 +303,9 @@ it('shows a masked review and starts the install', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->where('summary.Site.Name', 'Lisbon Food Notes')
             ->where('summary.Admin account.Password', '••••••••')
-            ->where('summary.Content.Plugins', 'reading-time'))
+            ->where('summary.Content.Plugins', 'reading-time')
+            ->where('editSteps.Admin account', 'site')
+            ->where('editSteps.Services', 'services'))
         ->assertDontSee('sardines-and-vinho-2026');
 
     $this->withSession($session)->post('/install/review')->assertRedirect('/install/install');

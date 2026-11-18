@@ -2,8 +2,11 @@ import { usePage } from '@inertiajs/react';
 import { Menu } from 'lucide-react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { VersoIcon } from '@/components/verso/icons';
+import { t } from '@/lib/i18n';
 import type { BreadcrumbItem } from '@/types';
 import { UserMenu } from './user-menu';
+
+const SEARCH_SHORTCUT = '⌘K';
 
 type Props = {
     breadcrumbs: BreadcrumbItem[];
@@ -27,7 +30,7 @@ export function TopBar({
             <button
                 type="button"
                 onClick={onOpenNav}
-                aria-label="Open navigation"
+                aria-label={t('Open navigation')}
                 className="flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground lg:hidden"
             >
                 <Menu className="size-5" />
@@ -40,15 +43,15 @@ export function TopBar({
             <button
                 type="button"
                 onClick={onOpenSearch}
-                aria-label="Search admin pages"
+                aria-label={t('Search admin pages')}
                 className="flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:h-9 md:w-64 md:justify-start md:gap-2 md:border md:bg-background md:px-3 md:text-sm pointer-coarse:min-h-11"
             >
                 <VersoIcon name="search" size={18} className="shrink-0" />
-                <span className="hidden flex-1 text-left md:inline">
-                    Search pages
+                <span className="hidden flex-1 text-start md:inline">
+                    {t('Search pages')}
                 </span>
                 <kbd className="hidden rounded border bg-card px-1.5 py-0.5 font-sans text-[11px] font-medium md:inline">
-                    ⌘K
+                    {SEARCH_SHORTCUT}
                 </kbd>
             </button>
 
@@ -60,7 +63,7 @@ export function TopBar({
                     className="flex size-10 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:h-9 md:w-auto md:px-2.5 pointer-coarse:min-h-11"
                 >
                     <VersoIcon name="help" size={18} className="shrink-0" />
-                    <span className="sr-only md:not-sr-only">Help</span>
+                    <span className="sr-only md:not-sr-only">{t('Help')}</span>
                 </button>
             )}
 

@@ -24,13 +24,16 @@ final readonly class InstallResult
     // A short sentence for the admin toast.
     public function message(): string
     {
-        $verb = $this->isUpdate() ? "updated to {$this->version}" : "{$this->version} installed";
-        $state = match (true) {
-            ! $this->activated => '',
-            $this->kind === ExtensionKind::Plugin => ' and enabled',
-            default => ' and active',
-        };
+        $replace = ['name' => $this->name, 'version' => $this->version];
+        $isPlugin = $this->kind === ExtensionKind::Plugin;
 
-        return "{$this->name} {$verb}{$state}.";
+        return match (true) {
+            $this->isUpdate() && ! $this->activated => __(':name updated to :version.', $replace),
+            $this->isUpdate() && $isPlugin => __(':name updated to :version and enabled.', $replace),
+            $this->isUpdate() => __(':name updated to :version and active.', $replace),
+            ! $this->activated => __(':name :version installed.', $replace),
+            $isPlugin => __(':name :version installed and enabled.', $replace),
+            default => __(':name :version installed and active.', $replace),
+        };
     }
 }

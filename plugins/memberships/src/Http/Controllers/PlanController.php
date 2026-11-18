@@ -46,7 +46,7 @@ class PlanController
     {
         $plan = Plan::query()->create($this->validated($request));
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Plan {$plan->name} created."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('memberships::Plan :name created.', ['name' => $plan->name])]);
 
         return back();
     }
@@ -55,7 +55,7 @@ class PlanController
     {
         $plan->update($this->validated($request, $plan));
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Plan {$plan->name} saved."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('memberships::Plan :name saved.', ['name' => $plan->name])]);
 
         return back();
     }
@@ -64,14 +64,14 @@ class PlanController
     public function destroy(Plan $plan): RedirectResponse
     {
         if (Membership::query()->active()->where('plan_id', $plan->id)->exists()) {
-            Inertia::flash('toast', ['type' => 'error', 'message' => "{$plan->name} still has active members. Move or cancel them first."]);
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('memberships:::name still has active members. Move or cancel them first.', ['name' => $plan->name])]);
 
             return back();
         }
 
         $plan->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Plan {$plan->name} deleted."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('memberships::Plan :name deleted.', ['name' => $plan->name])]);
 
         return back();
     }
@@ -86,7 +86,7 @@ class PlanController
         $this->settings->set('memberships.join_url', (string) ($data['join_url'] ?? ''));
         $this->settings->set('memberships.teaser_message', $data['teaser_message']);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Teaser saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('memberships::Teaser saved.')]);
 
         return back();
     }
@@ -103,7 +103,7 @@ class PlanController
             'slug' => ['required', 'string', 'max:120', Rule::notIn([MembershipAccess::EVERYONE, MembershipAccess::ANY_MEMBER]), Rule::unique(Plan::class, 'slug')->ignore($plan?->id)],
             'description' => ['nullable', 'string', 'max:500'],
             'level' => ['required', 'integer', 'min:1', 'max:1000'],
-        ], ['slug.not_in' => 'This name is reserved. Choose another one.']);
+        ], ['slug.not_in' => __('memberships::This name is reserved. Choose another one.')]);
 
         return [
             'name' => (string) $data['name'],

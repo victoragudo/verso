@@ -1,8 +1,12 @@
 // Helpers for the permalink settings page. They mirror the PHP PermalinkPattern rules,
 // so the live preview and the first checks match what the server will save.
 
+import { t } from '@/lib/i18n';
+
 export type PermalinkSample = Record<string, string>;
 
+const SLUG_TOKEN = '{slug}';
+const ID_TOKEN = '{id}';
 const TOKEN = /\{([^}]*)\}/g;
 
 // Keeps one leading slash, no trailing slash and no empty parts.
@@ -55,17 +59,19 @@ export function patternProblem(
     const used = patternTokens(normalized);
 
     if (!/^\/[a-z0-9_./{}-]*$/.test(normalized)) {
-        return 'Use lowercase letters, numbers, dashes, dots, slashes and tokens only.';
+        return t(
+            'Use lowercase letters, numbers, dashes, dots, slashes and tokens only.',
+        );
     }
 
     const unknown = used.find((token) => !tokens.includes(token));
 
     if (unknown !== undefined) {
-        return `Unknown token {${unknown}}.`;
+        return t('Unknown token {token}.', { token: `{${unknown}}` });
     }
 
     if (new Set(used).size !== used.length) {
-        return 'Use each token only once.';
+        return t('Use each token only once.');
     }
 
     if (
@@ -73,15 +79,20 @@ export function patternProblem(
             .split('/')
             .some((part) => (part.match(/\{/g) ?? []).length > 1)
     ) {
-        return 'Put a slash between two tokens.';
+        return t('Put a slash between two tokens.');
     }
 
     if (hierarchical && !used.includes('slug')) {
-        return 'Nested entries need the {slug} token.';
+        return t('Nested entries need the {token} token.', {
+            token: SLUG_TOKEN,
+        });
     }
 
     if (!used.includes('slug') && !used.includes('id')) {
-        return 'The structure needs {slug} or {id}.';
+        return t('The structure needs {slug} or {id}.', {
+            slug: SLUG_TOKEN,
+            id: ID_TOKEN,
+        });
     }
 
     return null;

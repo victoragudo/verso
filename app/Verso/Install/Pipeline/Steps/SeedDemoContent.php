@@ -23,7 +23,7 @@ class SeedDemoContent implements InstallStep
 
     public function label(): string
     {
-        return 'Add the demo content';
+        return __('Add the demo content');
     }
 
     public function shouldRun(InstallPlan $plan): bool

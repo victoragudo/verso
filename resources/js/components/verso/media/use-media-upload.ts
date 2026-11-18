@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { uploadMedia } from '@/components/verso/media/media-api';
+import { t } from '@/lib/i18n';
 import type { MediaLibraryItem } from '@/types';
 
 // Uploads files one by one and reports errors as toasts.
@@ -18,7 +19,13 @@ export function useMediaUpload() {
                 uploaded.push(await uploadMedia(file));
             } catch (error) {
                 toast.error(
-                    `${file.name}: ${error instanceof Error ? error.message : 'Upload failed.'}`,
+                    t('{file}: {error}', {
+                        file: file.name,
+                        error:
+                            error instanceof Error
+                                ? error.message
+                                : t('Upload failed.'),
+                    }),
                 );
             } finally {
                 setUploading((count) => Math.max(0, count - 1));
@@ -27,9 +34,10 @@ export function useMediaUpload() {
 
         if (uploaded.length > 0) {
             toast.success(
-                uploaded.length === 1
-                    ? 'File uploaded.'
-                    : `${uploaded.length} files uploaded.`,
+                t(
+                    '{count, plural, one {File uploaded.} other {# files uploaded.}}',
+                    { count: uploaded.length },
+                ),
             );
         }
 
