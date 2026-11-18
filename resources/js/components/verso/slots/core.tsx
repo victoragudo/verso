@@ -1,11 +1,22 @@
 import { Checkbox } from '@/components/ui/checkbox';
+import { slugOf } from '@/components/verso/seo/seo-text';
 import { SeoPanel, seoFromMeta } from '@/components/verso/site/seo-panel';
+import type { SeoAnalysisProps } from '@/components/verso/site/seo-panel';
 import type { EntrySeoFields } from '@/types';
 import { registerSlotComponent } from './registry';
 import type { EntryEditorContext, SlotComponentProps } from './types';
 
 // The SEO card of the entry editor. It edits meta.seo.
-export function SeoSlot({ context }: SlotComponentProps<EntryEditorContext>) {
+export function SeoSlot({
+    props,
+    context,
+}: SlotComponentProps<EntryEditorContext>) {
+    const featured = context.meta.featured_image as
+        | { src?: unknown }
+        | null
+        | undefined;
+    const analysis = props.config ? (props as SeoAnalysisProps) : null;
+
     return (
         <SeoPanel
             value={seoFromMeta(context.meta)}
@@ -13,6 +24,12 @@ export function SeoSlot({ context }: SlotComponentProps<EntryEditorContext>) {
             fallbackTitle={context.title}
             fallbackDescription={context.excerpt}
             url={context.entry?.url}
+            blocks={context.blocks}
+            slug={context.entry?.slug ?? slugOf(context.entry?.url)}
+            featuredImage={
+                typeof featured?.src === 'string' ? featured.src : null
+            }
+            analysis={analysis}
         />
     );
 }

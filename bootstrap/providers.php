@@ -13,6 +13,7 @@ use App\Verso\Fields\FieldsServiceProvider;
 use App\Verso\Importer\ImporterServiceProvider;
 use App\Verso\Media\MediaServiceProvider;
 use App\Verso\Plugins\PluginsServiceProvider;
+use App\Verso\Seo\SeoServiceProvider;
 use App\Verso\Shortcodes\ShortcodesServiceProvider;
 use App\Verso\Site\SiteServiceProvider;
 use App\Verso\System\SystemServiceProvider;
@@ -40,4 +41,5 @@ return [
     UpdatesServiceProvider::class,
     SystemServiceProvider::class,
     EasyServiceProvider::class,
+    SeoServiceProvider::class,
 ];

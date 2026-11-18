@@ -2,11 +2,14 @@
 
 namespace Verso\Plugins\AiAssistant;
 
+use App\Models\User;
 use App\Verso\Core\Enums\Capability;
+use App\Verso\Plugins\Filters\AltTextSuggesterFilter;
 use App\Verso\Plugins\PluginManager;
 use App\Verso\Plugins\PluginServiceProvider;
 use App\Verso\Plugins\Slots\AdminSlot;
 use App\Verso\Plugins\Slots\SlotItem;
+use App\Verso\Seo\AltText\AltTextSuggester;
 use App\Verso\System\Config\ConfigParameter;
 use App\Verso\System\Config\Unit;
 use Illuminate\Cache\RateLimiter;
@@ -114,6 +117,16 @@ class AiAssistantServiceProvider extends PluginServiceProvider
             capability: Capability::UseAi,
             props: fn (Request $request): ?array => $this->pageHelperProps($request),
         ));
+
+        // Alt text suggestions on the SEO "Add alt text" screen. They are only a preview until saved.
+        $this->addFilter(AltTextSuggesterFilter::class, fn (?AltTextSuggester $suggester, User $user): ?AltTextSuggester => $user->can(Capability::UseAi->value)
+            ? new AltTextSuggester(
+                label: 'AI Assistant',
+                endpoint: route('admin.ai-assistant.actions.alt-text'),
+                ready: $this->app->make(AiGuard::class)->available(),
+                settingsUrl: $user->can(Capability::ManageSettings->value) ? route('admin.ai-assistant.index') : null,
+            )
+            : $suggester);
     }
 
     /**

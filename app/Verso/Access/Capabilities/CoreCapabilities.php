@@ -53,6 +53,8 @@ final class CoreCapabilities
             self::make(Capability::ManageGeneralSettings, 'Change general settings', 'Site name, tagline, time zone, reading and comments settings.', $settings, RiskLevel::Medium),
             self::make(Capability::ManagePermalinks, 'Change permalinks, SEO and redirects', 'URL structure, sitemaps, search engines and redirects.', $settings, RiskLevel::High),
             self::make(Capability::ManageEditorSettings, 'Change editor settings', 'Which blocks and editor tools each role may use.', $settings, RiskLevel::High),
+            self::make(Capability::ViewSeo, 'See the SEO overview', 'See the site SEO score, the list of issues and the 404 monitor.', $settings, RiskLevel::Low, 'SEO'),
+            self::make(Capability::ManageSeo, 'Fix SEO issues', 'Run the link check, apply one click fixes, add alt text and turn 404 addresses into redirects.', $settings, RiskLevel::Medium, 'SEO', [Capability::ViewSeo]),
             self::make(Capability::ManageFields, 'Manage custom fields', 'Create, import and export field groups.', $settings, RiskLevel::Medium),
             self::make(Capability::ManageSettings, 'Manage all settings', 'Every settings page, also plugin settings and custom code.', $settings, RiskLevel::High, null, [Capability::ManageGeneralSettings, Capability::ManagePermalinks, Capability::ManageEditorSettings, Capability::ManageFields]),
             self::make(Capability::ViewAdminBar, 'See the admin bar on the site', 'Show the admin bar on public pages while signed in.', $settings, RiskLevel::Low, 'Profile'),

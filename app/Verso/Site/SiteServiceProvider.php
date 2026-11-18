@@ -20,9 +20,6 @@ use App\Verso\Editor\BlockRegistry;
 use App\Verso\Plugins\Blocks\PluginBlockAdapter;
 use App\Verso\Plugins\FilterRegistry;
 use App\Verso\Plugins\Filters\HeadTagsFilter;
-use App\Verso\Plugins\Slots\AdminSlot;
-use App\Verso\Plugins\Slots\AdminSlotRegistry;
-use App\Verso\Plugins\Slots\SlotItem;
 use App\Verso\Plugins\View\HeadTag;
 use App\Verso\Site\Actions\SyncMenuItems;
 use App\Verso\Site\Actions\UpdatePermalinks;
@@ -49,6 +46,7 @@ use App\Verso\Site\Parts\SitePartStore;
 use App\Verso\Site\Permalinks\PermalinkClashes;
 use App\Verso\Site\Permalinks\Permalinks;
 use App\Verso\Site\Permalinks\PermalinkSettings;
+use App\Verso\Site\Seo\FaqSchema;
 use App\Verso\Site\Sitemap\SitemapBuilder;
 use App\Verso\Site\Sitemap\SitemapCache;
 use App\Verso\Site\Sitemap\SitemapSettings;
@@ -103,6 +101,7 @@ class SiteServiceProvider extends ServiceProvider
             ttl: (int) config('verso.menus.cache_ttl'),
         ));
         $this->app->singleton(SiteBlockRegistry::class);
+        $this->app->bind(FaqSchema::class, fn (): FaqSchema => new FaqSchema((int) config('verso.seo.faq_max_questions')));
         $this->app->scoped(SitePartStore::class, fn (): SitePartStore => new SitePartStore(
             maxRevisions: (int) config('verso.site_parts.max_revisions'),
         ));
@@ -159,14 +158,6 @@ class SiteServiceProvider extends ServiceProvider
 
         $this->registerMenuCacheInvalidation();
         $this->registerAdminNav();
-
-        // The SEO card of the entry editor (component "site.seo"), after plugin panels.
-        $this->app->make(AdminSlotRegistry::class)->add(new SlotItem(
-            slot: AdminSlot::EntrySidebar,
-            key: 'seo',
-            component: 'site.seo',
-            order: 50,
-        ));
     }
 
     // Menus show entry and term titles and URLs, and the front page setting changes a URL.

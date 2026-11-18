@@ -2,6 +2,7 @@
 
 namespace App\Verso\Site\Seo;
 
+use App\Models\User;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Core\Support\SiteTime;
@@ -14,6 +15,9 @@ class SeoBuilder
 {
     public const SEARCH_TERM = 'search_term_string';
 
+    // Request attribute with the User shown on an author page.
+    public const AUTHOR_ATTRIBUTE = 'verso.author';
+
     // Google shows at most 110 characters of an Article headline.
     protected const HEADLINE_MAX_LENGTH = 110;
 
@@ -21,6 +25,7 @@ class SeoBuilder
         protected Settings $settings,
         protected SiteTime $time,
         protected SeoSettings $seo,
+        protected FaqSchema $faq,
     ) {}
 
     // SEO data for an entry page, or for a general page (home, archive) when $entry is null. Plugins can change it.
@@ -43,7 +48,9 @@ class SeoBuilder
         $image = $this->absolute($seo->ogImage) ?? $this->seo->defaultImageUrl();
         $isArticle = $this->isArticle($entry);
 
-        $openGraph = $this->openGraph($pageTitle, $pageDescription, $canonical, $image, $isArticle ? 'article' : 'website');
+        $shareTitle = $seo->ogTitle ?? $pageTitle;
+        $shareDescription = $seo->ogDescription ?? $pageDescription;
+        $openGraph = $this->openGraph($shareTitle, $shareDescription, $canonical, $image, $isArticle ? 'article' : 'website');
 
         if ($isArticle) {
             $openGraph += array_filter([
@@ -59,13 +66,19 @@ class SeoBuilder
             $schema[] = $this->breadcrumbs($entry);
         }
 
+        $faq = $this->faq->node(is_array($entry->blocks) ? $entry->blocks : [], $canonical);
+
+        if ($faq !== null) {
+            $schema[] = $faq;
+        }
+
         return new SeoPage(
             title: $pageTitle,
             description: $pageDescription,
             canonical: $canonical,
-            robots: $this->robots($seo->noindex),
+            robots: $this->seo->discourage() ? $this->robots(false) : $seo->robots(),
             openGraph: $openGraph,
-            twitter: $this->twitter($pageTitle, $pageDescription, $image),
+            twitter: $this->twitter($shareTitle, $shareDescription, $image),
             schema: $schema,
         );
     }
@@ -77,16 +90,66 @@ class SeoBuilder
         $pageDescription = $this->shorten($description) ?? $this->defaultDescription();
         $canonical = url()->current();
         $image = $this->seo->defaultImageUrl();
+        $author = request()->attributes->get(self::AUTHOR_ATTRIBUTE);
+        $schema = $this->siteNodes();
+
+        if ($author instanceof User) {
+            $schema[] = $this->profilePage($author, $canonical, $pageTitle);
+        }
 
         return new SeoPage(
             title: $pageTitle,
             description: $pageDescription,
             canonical: $canonical,
             robots: $this->robots(false),
-            openGraph: $this->openGraph($pageTitle, $pageDescription, $canonical, $image, 'website'),
+            openGraph: $this->openGraph($pageTitle, $pageDescription, $canonical, $image, $author instanceof User ? 'profile' : 'website'),
             twitter: $this->twitter($pageTitle, $pageDescription, $image),
-            schema: $this->siteNodes(),
+            schema: $schema,
         );
+    }
+
+    // The Person node of an author, linked to their public author page and social profiles.
+    /** @return array<string, mixed> */
+    public function person(User $author): array
+    {
+        $url = $author->authorUrl();
+        $sameAs = array_column($author->socialProfiles(), 'url');
+        $avatar = $author->relationLoaded('avatar') ? $author->avatar : null;
+        $bio = trim(strip_tags((string) $author->bio));
+
+        return array_filter([
+            '@type' => 'Person',
+            '@id' => $url.'#person',
+            'name' => $author->name,
+            'url' => $url,
+            'description' => $bio === '' ? null : Str::limit($bio, (int) config('verso.seo.description_max_length')),
+            'image' => $avatar === null ? null : url($avatar->url()),
+            'sameAs' => $sameAs === [] ? null : $sameAs,
+        ], fn (mixed $value): bool => $value !== null);
+    }
+
+    // An author page: a ProfilePage about the Person.
+    /** @return array<string, mixed> */
+    protected function profilePage(User $author, string $url, string $title): array
+    {
+        return [
+            '@type' => 'ProfilePage',
+            '@id' => $url.'#profilepage',
+            'url' => $url,
+            'name' => $title,
+            'inLanguage' => $this->locale(),
+            'isPartOf' => ['@id' => $this->siteUrl().'/#website'],
+            'mainEntity' => $this->person($author),
+        ];
+    }
+
+    // The schema.org type of an article entry, like BlogPosting for posts.
+    public function articleType(Entry $entry): string
+    {
+        $types = (array) config('verso.seo.schema_types');
+        $type = $types[$entry->type] ?? null;
+
+        return is_string($type) && $type !== '' ? $type : 'Article';
     }
 
     // The WebSite node, plus the Organization or Person behind the site when it is set.
@@ -176,12 +239,12 @@ class SeoBuilder
         }
 
         return array_filter([
-            '@type' => 'Article',
+            '@type' => $this->articleType($entry),
             '@id' => $canonical.'#article',
             'headline' => Str::limit($entry->title, self::HEADLINE_MAX_LENGTH, ''),
             ...$common,
             'mainEntityOfPage' => $canonical,
-            'author' => $entry->author === null ? null : ['@type' => 'Person', 'name' => $entry->author->name],
+            'author' => $entry->author === null ? null : $this->person($entry->author),
             'publisher' => $this->seo->publisher($this->siteUrl()) === null
                 ? ['@type' => 'Organization', 'name' => $this->siteName(), 'url' => $this->siteUrl().'/']
                 : ['@id' => $this->siteUrl().'/#'.$this->seo->schemaType()],

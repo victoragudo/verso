@@ -46,6 +46,11 @@ describe('core slot components', () => {
                 noindex: false,
                 og_image: null,
                 sitemap_exclude: false,
+                focus_keyphrase: null,
+                nofollow: false,
+                og_title: null,
+                og_description: null,
+                score: null,
             },
         });
         expect(comments).toEqual({ comments_open: true });
