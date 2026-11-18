@@ -61,3 +61,46 @@ Each fix is its own commit with tests where possible.
 - The checkout country field accepts any two letters (for example `ZZ`). A country list would be safer.
 - Not checked: screen readers (VoiceOver, NVDA), 200% text zoom, Windows forced colors, the Stripe payment path, the AI assistant against the real API, and the WordPress importer with a real WXR file.
 - Local setup note: a fresh worktree needs `php artisan storage:link` (already in the README), or uploaded images answer 403.
+
+# Easy mode journey (November 2026)
+
+`tests/e2e/easy-journey.spec.ts` (Playwright, `npm run test:e2e`) plays a bakery owner from a fresh install to a finished site using only Easy mode, at 1440x900 (mouse) and 390x844 (touch, phone). Each size gets its own throwaway install (`scripts/e2e/serve.mjs`). The steps: web install wizard (SQLite, "Harbor Lane Bakery", no demo content), guided start ("Restaurant or cafe"), "Make it yours" (logo upload, "Soft" palette from the logo, "Studio" fonts, "Elegant" style, the preview follows), launch checklist, "Edit page" from the admin bar, inline heading edit, picture swap through the media library, "Questions and answers" from the section gallery, move up, hide a section, undo a duplicate, save, public page check, "Your site details", "Create a privacy page", "Go live", checklist complete. Every Easy screen is checked for sideways scroll, and axe-core (WCAG 2.2 AA) runs on the guided start, "Make it yours", the dashboard, the page editor, the section gallery and "Your site details".
+
+## Timings
+
+Machine time of each step (Apple silicon, PHP built-in server with 4 workers), three runs in a row, both sizes in parallel:
+
+| Step | 1440 | 390 |
+| --- | --- | --- |
+| Install with the web wizard | 1.8s | 1.8s |
+| Guided start: build the restaurant site | 5.3s | 5.3s |
+| Make it yours | 1.6s | 1.6s |
+| Page editor: heading, picture, new section, move, hide, undo, save | 4.4s | 4.1s |
+| Your site details | 0.7s | 0.4s |
+| Privacy page and go live | 0.7s | 2.3s |
+| Whole journey | 16 to 20s | 17 to 21s |
+
+A person needs about 55 actions (clicks, taps, key presses and filled fields) for the whole journey, 13 of them in the install wizard and 25 in the page editor and the trips to and from it.
+
+## Usability notes
+
+Found and fixed while writing the journey (each with a Pest or Vitest test):
+
+- **Phones could not start editing a text with one tap.** Focusing a text showed the section toolbar above it, the text moved down before the finger was lifted and the tap landed on the section. The phone toolbar now shows for a tapped (selected) section or keyboard focus only.
+- **Phones lost the section toolbar after "Add section" or "Move up".** The new or moved section had focus but was not selected, so the first tap on its toolbar hid the toolbar. A section that gets focus after an action is now selected.
+- **Phones showed no save state.** "All changes saved" was hidden below 640px and "Save changes" lives in "More actions". The save state now shows under the top bar on phones.
+- **The page editor drew the page with the fallback theme's header and footer**, not the active theme, so the editor looked different from the real site. The frame now uses the active theme views.
+- **A picked font pair was replaced when a style was picked after it.** The page lists fonts above styles, so people who work top to bottom lost their font choice without a word. A style now only brings its fonts while the person has not picked fonts on the page.
+- **A section kept its old name after its heading was edited**, so screen readers announced the old title. Sections named after their heading now follow the new heading text.
+- **The privacy page was not linked from anywhere.** "Create a privacy page" now adds it to the footer menu (`verso.easy.privacy.menu_location`).
+- **The install server check scrolled sideways on phones** with long folder paths. Paths now wrap.
+
+Still open (ideas, not done):
+
+- Building a starter site is the slowest step (about 5 seconds, most of it painting the sample pictures). The button says "Building your site", but a short list of what is happening would make the wait feel shorter.
+- After "Create a privacy page" the page editor opens. Getting back to the checklist takes two steps ("Back to site", then "Dashboard" in the admin bar). A "Back to the checklist" link when the editor was opened from the checklist would save a step.
+- On phones a section's tools only show after tapping the section. Nothing tells people that; a one time hint ("Tap a section to move, hide or delete it") would help.
+- On phones the page editor says "Computer, full width" above the page, which reads as wrong on a phone. "Full width" alone would be clearer.
+- In the page editor frame on phones the theme menu does not fold into its "Menu" button (theme scripts do not run in the frame), so the last menu items run off the edge.
+- The starter home page shows the page title "Home" as a big heading above the welcome banner. Hiding the title of a front page made of sections would look more finished.
+- "Your site details" says social links "can show in the footer", but they only show where a social links section is added. The text, or a footer default, should match what happens.
