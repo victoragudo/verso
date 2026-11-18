@@ -672,6 +672,7 @@ export function BlockEditor({
         toolbarGroups.push({
             key: 'history',
             hideOrder: 1,
+            label: t('History'),
             node: (
                 <>
                     <Button
@@ -793,6 +794,7 @@ export function BlockEditor({
         toolbarGroups.push({
             key: 'marks',
             hideOrder: 3,
+            label: t('Text style'),
             node: (
                 <>
                     <ToolbarSeparator />
@@ -803,6 +805,7 @@ export function BlockEditor({
         toolbarGroups.push({
             key: 'insert',
             hideOrder: 4,
+            label: t('Blocks'),
             node: (
                 <>
                     <ToolbarSeparator />

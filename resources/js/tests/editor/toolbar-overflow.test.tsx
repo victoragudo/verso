@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event';
 import { render, screen } from '@testing-library/react';
 import { useRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -74,7 +75,13 @@ function Toolbar() {
             label="Editor"
             groups={['Undo', 'Bold', 'Insert image'].map((name) => ({
                 key: name,
-                node: <button type="button">{name}</button>,
+                label: name === 'Insert image' ? 'Blocks' : undefined,
+                node: (
+                    <>
+                        <span role="separator" />
+                        <button type="button">{name}</button>
+                    </>
+                ),
             }))}
         />
     );
@@ -133,5 +140,32 @@ describe('OverflowToolbar', () => {
         expect(
             screen.queryByRole('button', { name: 'More tools' }),
         ).not.toBeInTheDocument();
+    });
+
+    it('shows hidden groups as titled sections without bar separators', async () => {
+        vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(
+            250,
+        );
+        vi.spyOn(
+            HTMLElement.prototype,
+            'getBoundingClientRect',
+        ).mockReturnValue({
+            width: 100,
+            height: 32,
+        } as DOMRect);
+
+        render(<Toolbar />);
+        await userEvent.click(
+            screen.getByRole('button', { name: 'More tools' }),
+        );
+
+        const section = await screen.findByRole('region', { name: 'Blocks' });
+        expect(section).toHaveTextContent('Blocks');
+        expect(
+            screen.getByRole('button', { name: 'Insert image' }),
+        ).toBeInTheDocument();
+        expect(screen.getByRole('group', { name: 'More tools' })).toHaveClass(
+            '[&_[role=separator]]:hidden',
+        );
     });
 });

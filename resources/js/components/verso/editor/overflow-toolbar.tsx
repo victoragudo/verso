@@ -12,7 +12,13 @@ import { cn } from '@/lib/utils';
 import { visibleGroupKeys } from './toolbar-overflow';
 
 // hideOrder: groups with a higher number move to the More menu first. By default the last group goes first.
-export type ToolbarGroup = { key: string; node: ReactNode; hideOrder?: number };
+// label: a short title shown above the group inside the More menu.
+export type ToolbarGroup = {
+    key: string;
+    node: ReactNode;
+    hideOrder?: number;
+    label?: string;
+};
 
 type Props = {
     toolbarRef: RefObject<HTMLDivElement | null>;
@@ -142,20 +148,33 @@ export function OverflowToolbar({
                     </PopoverTrigger>
                     <PopoverContent
                         align="end"
-                        className="flex w-auto max-w-[min(28rem,calc(100vw-2rem))] flex-wrap items-center gap-1 p-1.5"
+                        sideOffset={6}
+                        className="w-auto max-w-[min(26rem,calc(100vw-2rem))] p-0"
                     >
+                        {/* Each hidden group is its own section; the bar separators are not needed here. */}
                         <div
+                            // Focus the menu itself on open, so the first button does not open its tooltip over the menu.
+                            data-autofocus
+                            tabIndex={-1}
                             role="group"
                             aria-label={t('More tools')}
-                            className="flex flex-wrap items-center gap-1"
+                            className="divide-y divide-zinc-100 outline-none dark:divide-zinc-800 [&_[role=separator]]:hidden"
                         >
                             {hidden.map((group) => (
-                                <div
+                                <section
                                     key={group.key}
-                                    className="flex flex-wrap items-center gap-1"
+                                    aria-label={group.label}
+                                    className="px-2 py-2"
                                 >
-                                    {group.node}
-                                </div>
+                                    {group.label && (
+                                        <p className="mb-1 px-1.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+                                            {group.label}
+                                        </p>
+                                    )}
+                                    <div className="flex flex-wrap items-center gap-0.5">
+                                        {group.node}
+                                    </div>
+                                </section>
                             ))}
                         </div>
                     </PopoverContent>
