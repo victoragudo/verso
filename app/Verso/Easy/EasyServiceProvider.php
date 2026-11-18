@@ -4,6 +4,7 @@ namespace App\Verso\Easy;
 
 use App\Models\User;
 use App\Verso\Content\ContentType;
+use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\Dashboard;
 use App\Verso\Core\Admin\DashboardNotice;
@@ -33,6 +34,7 @@ use App\Verso\Easy\Styles\FontPairRegistry;
 use App\Verso\Easy\Styles\StylePresetRegistry;
 use App\Verso\Easy\Support\EasyState;
 use App\Verso\Editor\BlockRegistry;
+use App\Verso\Editor\Builder\EditorManifest;
 use App\Verso\Plugins\Blocks\PluginBlockAdapter;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use App\Verso\Plugins\FilterRegistry;
@@ -120,6 +122,12 @@ class EasyServiceProvider extends ServiceProvider
 
         $this->bootSimpleMode();
         $this->bootAdminSlots();
+
+        // The ready sections (testimonials, prices, team, FAQ, call to action...) are also offered in the builder Add panel.
+        EditorManifest::extend(fn (?User $user): array => $user?->can('create', Entry::class) ? [
+            'sections' => array_map(fn (array $section): array => array_intersect_key($section, array_flip(['key', 'label', 'description', 'category', 'keywords'])), $this->app->make(SectionLibrary::class)->toArray()),
+            'sectionUrl' => route('admin.easy.sections.build', ['key' => 'section-key']),
+        ] : []);
 
         $this->app->booted(function (): void {
             AdminNav::add(new NavItem(

@@ -9,6 +9,9 @@ use App\Verso\Editor\Support\BlockData;
 // A grid of images. attrs.mediaIds lists the media, attrs.images keeps the data needed to show them.
 class GalleryBlock extends BaseBlock
 {
+    // Asset key of the lightbox: a dialog that shows the full pictures one by one.
+    public const LIGHTBOX = 'lightbox';
+
     public function __construct(protected ImageBlock $image) {}
 
     public function name(): string
@@ -31,18 +34,22 @@ class GalleryBlock extends BaseBlock
             'images.*.width' => ['nullable', 'integer', 'min:1'],
             'images.*.height' => ['nullable', 'integer', 'min:1'],
             'caption' => ['nullable', 'string', 'max:2000'],
+            'lightbox' => ['nullable', 'boolean'],
         ];
     }
 
     public function render(BlockData $block, BlockRenderer $renderer): string
     {
         $items = '';
+        $lightbox = $block->bool('lightbox');
 
         foreach ($block->list('images') as $image) {
             $tag = is_array($image) ? $this->image->image($image, $renderer, (string) config('verso.media.images.gallery_sizes')) : '';
 
             if (is_array($image) && $tag !== '') {
                 $caption = is_string($image['caption'] ?? null) ? $image['caption'] : '';
+                $full = $lightbox ? $renderer->urls()->clean($image['src'] ?? null) : null;
+                $tag = $full === null ? $tag : '<a class="verso-lightbox__open" href="'.e($full).'" data-verso-lightbox>'.$tag.'</a>';
                 $items .= '<figure class="verso-gallery__item">'.$tag.$this->caption($caption, $renderer).'</figure>';
             }
         }
@@ -53,7 +60,12 @@ class GalleryBlock extends BaseBlock
 
         $columns = max(1, min(6, $block->int('columns', 3) ?? 3));
 
-        return '<figure class="verso-gallery"'.$this->attribute('data-columns', $columns).'>'
+        // The lightbox script and styles come only with galleries that use them.
+        if ($lightbox) {
+            $renderer->needAssets(self::LIGHTBOX);
+        }
+
+        return '<figure class="verso-gallery"'.$this->attribute('data-columns', $columns).($lightbox ? ' data-verso-gallery-lightbox data-close="'.e(__('Close')).'" data-previous="'.e(__('Previous picture')).'" data-next="'.e(__('Next picture')).'" data-title="'.e(__('Pictures')).'"' : '').'>'
             .$items.$this->caption($block->string('caption'), $renderer).'</figure>';
     }
 }
