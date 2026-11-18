@@ -10,6 +10,7 @@ use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Routing\AdminRoutes;
 use App\Verso\Editor\Assets\BlockAssetRegistry;
 use App\Verso\Editor\Support\RenderContext;
+use App\Verso\Layouts\Blocks\PopupButtonBlock;
 use App\Verso\Layouts\Conditions\ConditionRegistry;
 use App\Verso\Layouts\Conditions\CoreConditions;
 use App\Verso\Plugins\FilterRegistry;
@@ -59,6 +60,7 @@ class LayoutsServiceProvider extends ServiceProvider
             BlocksServiceProvider::registerAsset($assets, $key, []);
         }
 
+        BlocksServiceProvider::add($this->app->make(PopupButtonBlock::class));
 
         Event::listen(LayoutPublished::class, fn () => $this->app->make(PageCache::class)->flush());
 
