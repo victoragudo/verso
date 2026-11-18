@@ -21,6 +21,10 @@ import { LengthInput } from '@/components/verso/ui/length-input';
 import { labelInSentence } from '@/components/verso/editor/blocks/shared';
 import { msg, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
+import { stylePresets } from '@/builder/presets';
+import { FocalControl, GradientControl, ImageControl } from './style-controls';
+import type { StyleControlProps } from './style-controls';
+import { StylePresetsBar } from './style-presets-bar';
 
 // Plain names of the style groups, in the order they are shown.
 export const STYLE_GROUP_LABELS: Record<string, string> = {
@@ -29,6 +33,7 @@ export const STYLE_GROUP_LABELS: Record<string, string> = {
     layout: msg('Layout'),
     typography: msg('Text'),
     color: msg('Colors'),
+    background: msg('Background picture'),
     border: msg('Border'),
     shadow: msg('Shadow'),
     position: msg('Position'),
@@ -44,6 +49,9 @@ const HINTS: Record<string, string> = {
     number: msg('Use a number from 0.1 to 4.'),
     weight: msg('Use 100, 200 ... 900.'),
     columns: msg('Use 1 to 12.'),
+    zIndex: msg(
+        'Use a whole number from -10 to 10000. Bigger numbers go on top.',
+    ),
     token: msg('Pick a value from the list.'),
 };
 
@@ -67,13 +75,7 @@ function humanize(word: string): string {
     return word.replace(/-/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 }
 
-type ControlProps = {
-    property: BuilderStyleProperty;
-    value: StyleValue | undefined;
-    inherited: boolean;
-    limits: InspectorPanelProps['limits'];
-    onChange: (value: StyleValue | undefined) => void;
-};
+type ControlProps = StyleControlProps;
 
 // A text field that only saves values the server accepts, and says why when it does not.
 function TextControl({
@@ -103,7 +105,9 @@ function TextControl({
                 id={id}
                 value={text}
                 inputMode={
-                    ['number', 'weight', 'columns'].includes(property.kind)
+                    ['number', 'weight', 'columns', 'zIndex'].includes(
+                        property.kind,
+                    )
                         ? 'decimal'
                         : undefined
                 }
@@ -340,7 +344,13 @@ const CONTROLS: Record<string, (props: ControlProps) => React.ReactNode> = {
     color: ColorControl,
     select: SelectControl,
     toggle: ToggleControl,
+    gradient: GradientControl,
+    image: ImageControl,
+    focal: FocalControl,
 };
+
+// Controls that need a whole row of the panel.
+const WIDE_CONTROLS = ['toggle', 'color', 'gradient', 'image', 'focal'];
 
 // The "Styles" panel of the Block tab: every style option of the registry, per screen size.
 export function StylesPanel({
@@ -360,9 +370,21 @@ export function StylesPanel({
     );
     const update = (path: string, value: StyleValue | undefined) =>
         onChange(withDesign(block, setStyleValue(design, path, device, value)));
+    const pictureValue = styleValue(
+        design,
+        'background.image',
+        device,
+        devices,
+    ).value;
+    const picture = typeof pictureValue === 'string' ? pictureValue : undefined;
 
     return (
         <div className="grid gap-3" data-test="styles-panel">
+            <StylePresetsBar
+                block={block}
+                onChange={onChange}
+                canEdit={stylePresets.editable()}
+            />
             <div className="flex flex-wrap gap-1.5">
                 <Button
                     type="button"
@@ -425,7 +447,7 @@ export function StylesPanel({
                                         <div
                                             key={`${property.path}:${device}`}
                                             className={cn(
-                                                ['toggle', 'color'].includes(
+                                                WIDE_CONTROLS.includes(
                                                     property.control,
                                                 ) && 'col-span-full',
                                             )}
@@ -437,6 +459,11 @@ export function StylesPanel({
                                                 limits={limits}
                                                 onChange={(next) =>
                                                     update(property.path, next)
+                                                }
+                                                picture={
+                                                    property.control === 'focal'
+                                                        ? picture
+                                                        : undefined
                                                 }
                                             />
                                         </div>

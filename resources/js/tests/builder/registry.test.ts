@@ -138,12 +138,14 @@ describe('core registration', () => {
 
         expect(sources.map((source) => source.name)).toEqual([
             'core/blocks',
+            'core/sections',
             'core/patterns',
+            'core/library',
         ]);
         expect(sources[0].items(context).map((item) => item.key)).not.toContain(
             'block:column',
         );
-        const [pattern] = sources[1].items(context);
+        const [pattern] = sources[2].items(context);
         expect(pattern.label).toBe('Harbor hero');
         expect(pattern.create()[0].content).toBe('Fresh fish every morning');
     });

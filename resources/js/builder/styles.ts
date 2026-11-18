@@ -1,9 +1,13 @@
 import { cssValueRule, isValidCssValue } from '@/lib/css-value';
 import type { CssValueRule } from '@/lib/css-value';
 import type { Block } from '@/types';
+import { focalCss, gradientCss, imageCss, zIndexCss } from './style-values';
 
 // Attr that holds the style options of a block (same as BlockStyleSchema::ATTR in PHP).
 export const DESIGN_ATTR = 'design';
+
+// Attr that names the style preset of a block (same as BlockStyleSchema::PRESET_ATTR in PHP).
+export const PRESET_ATTR = 'preset';
 
 export type StyleValue = string | number | boolean;
 export type Design = Record<string, unknown>;
@@ -19,6 +23,7 @@ const TOKEN_KINDS = [
     'overlay',
     'number',
     'token',
+    'gradient',
 ];
 
 // Kinds checked by a value rule: units, keywords and plain numbers (same as StyleProperty::VALUE_KINDS).
@@ -69,6 +74,14 @@ export const STYLE_KEYWORD_CSS: Record<string, Record<string, string>> = {
         dashed: 'dashed',
         dotted: 'dotted',
     },
+    bgSize: { cover: 'cover', contain: 'contain', auto: 'auto' },
+    bgRepeat: {
+        'no-repeat': 'no-repeat',
+        repeat: 'repeat',
+        'repeat-x': 'repeat-x',
+        'repeat-y': 'repeat-y',
+    },
+    bgAttachment: { scroll: 'scroll', fixed: 'fixed' },
 };
 
 // Fixed words of the keyword kinds.
@@ -118,6 +131,14 @@ export function isValidStyleValue(
         case 'sticky':
         case 'hidden':
             return typeof value === 'boolean';
+        case 'gradient':
+            return gradientCss(value) !== null;
+        case 'image':
+            return imageCss(value) !== null;
+        case 'focal':
+            return focalCss(value) !== null;
+        case 'zIndex':
+            return zIndexCss(value) !== null;
         case 'token':
             return false;
         default:
@@ -132,7 +153,10 @@ export function isValidStyleValue(
 export function parseStyleInput(kind: string, raw: string): StyleValue {
     const text = raw.trim();
 
-    if (['number', 'weight', 'columns'].includes(kind) && text !== '') {
+    if (
+        ['number', 'weight', 'columns', 'zIndex'].includes(kind) &&
+        text !== ''
+    ) {
         const number = Number(text);
 
         return Number.isNaN(number) || TOKEN.test(text) ? text : number;
@@ -287,3 +311,42 @@ export const styleClipboard = {
         return () => listeners.delete(listener);
     },
 };
+
+// The preset a block uses, or null.
+export function blockPreset(block: Block): string | null {
+    const preset = block.attrs?.[PRESET_ATTR];
+
+    return typeof preset === 'string' && preset !== '' ? preset : null;
+}
+
+// The block with a new preset. Null removes it.
+export function withPreset(block: Block, preset: string | null): Block {
+    const attrs = { ...block.attrs };
+
+    if (preset === null) {
+        delete attrs[PRESET_ATTR];
+    } else {
+        attrs[PRESET_ATTR] = preset;
+    }
+
+    return { ...block, attrs };
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+// The block styles on top of the styles of a preset, like array_replace_recursive() in PHP.
+export function mergeDesign(base: Design, over: Design): Design {
+    const result: Design = { ...base };
+
+    Object.entries(over).forEach(([key, value]) => {
+        const current = result[key];
+        result[key] =
+            isPlainObject(current) && isPlainObject(value)
+                ? mergeDesign(current, value)
+                : value;
+    });
+
+    return result;
+}

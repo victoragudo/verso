@@ -7,6 +7,7 @@ use App\Verso\Content\ContentType;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
 use App\Verso\Content\Taxonomy;
+use App\Verso\Editor\Support\RenderContext;
 use App\Verso\Media\ResponsiveImages;
 use App\Verso\Media\View\Components\FeaturedImage;
 use App\Verso\Plugins\ContentRenderer;
@@ -15,6 +16,7 @@ use App\Verso\Theme\AdminBar\AdminBarContext;
 use App\Verso\Theme\Templates\TemplateCandidates;
 use App\Verso\Theme\Templates\TemplateContext;
 use App\Verso\Theme\Templates\TemplateHierarchy;
+use App\Verso\Theme\Templates\TemplateOverrides;
 use App\Verso\Theme\Templates\TemplatePartChoices;
 use App\Verso\Theme\Templates\TemplateResolver;
 use Illuminate\Contracts\View\Factory as ViewFactory;
@@ -52,6 +54,14 @@ class ThemeResponse
      */
     public function render(TemplateCandidates $candidates, array $data = [], int $status = 200): Response
     {
+        // Dynamic blocks and layout conditions read what the page is about.
+        app(RenderContext::class)->setPage($candidates->context->value, $candidates->subject, $data);
+        $override = app(TemplateOverrides::class)->render($candidates, $data);
+
+        if ($override !== null) {
+            return new Response($override, $status);
+        }
+
         $chosen = $this->resolver->resolve($candidates)->chosen;
         $name = $this->resolver->viewName((string) $chosen);
 

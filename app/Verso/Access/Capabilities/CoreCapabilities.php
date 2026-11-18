@@ -30,7 +30,12 @@ final class CoreCapabilities
             self::make(Capability::ModerateComments, label: 'Moderate comments', description: 'Approve, mark as spam, trash and delete comments.', group: $content, risk: RiskLevel::Medium, section: 'Comments'),
             self::make(Capability::UseAi, label: 'Use the AI assistant', description: 'Ask the AI assistant for outlines, rewrites and alt text in the editor.', group: $content, risk: RiskLevel::Low, section: 'Editor tools'),
 
-            self::make(Capability::EditSite, label: 'Edit the site design', description: 'Change headers, footers and templates in the Site Editor.', group: $design, risk: RiskLevel::High),
+            self::make(Capability::EditSite, label: 'Edit the site design', description: 'Change headers, footers and templates in the Site Editor.', group: $design, risk: RiskLevel::High, implies: [Capability::EditTemplates, Capability::EditStyles, Capability::EditPopups, Capability::ManageLibrary]),
+            self::make(Capability::EditTemplates, label: 'Edit templates, headers and footers', description: 'Build page templates, headers and footers with blocks and choose where they show.', group: $design, risk: RiskLevel::High, section: 'Site Editor'),
+            self::make(Capability::EditStyles, label: 'Edit style presets', description: 'Save, change and delete style presets like "Card" that every block can use.', group: $design, risk: RiskLevel::Medium, section: 'Site Editor'),
+            self::make(Capability::EditPopups, label: 'Edit popups and banners', description: 'Build popups, slide-ins, top bars and the cookie notice, and choose when they show.', group: $design, risk: RiskLevel::Medium, section: 'Site Editor'),
+            self::make(Capability::ManageLibrary, label: 'Manage the design library', description: 'Save blocks as synced blocks or patterns, change them and import or export them.', group: $design, risk: RiskLevel::Medium, section: 'Site Editor'),
+            self::make(Capability::EditCustomCss, label: 'Add custom CSS to blocks', description: 'Write CSS for one block in the Styles panel. The CSS is cleaned before it is saved.', group: $design, risk: RiskLevel::High, section: 'Site Editor'),
             self::make(Capability::ManageThemes, label: 'Manage themes', description: 'Switch, customize and check themes, and clear the page cache.', group: $design, risk: RiskLevel::High, implies: [Capability::EditSite, Capability::ManageMenus]),
             self::make(Capability::ManageMenus, label: 'Manage menus', description: 'Create menus and change their links.', group: $design, risk: RiskLevel::Medium),
 
@@ -56,7 +61,7 @@ final class CoreCapabilities
             self::make(Capability::ViewSeo, label: 'See the SEO overview', description: 'See the site SEO score, the list of issues and the 404 monitor.', group: $settings, risk: RiskLevel::Low, section: 'SEO'),
             self::make(Capability::ManageSeo, label: 'Fix SEO issues', description: 'Run the link check, apply one click fixes, add alt text and turn 404 addresses into redirects.', group: $settings, risk: RiskLevel::Medium, section: 'SEO', implies: [Capability::ViewSeo]),
             self::make(Capability::ManageFields, label: 'Manage custom fields', description: 'Create, import and export field groups.', group: $settings, risk: RiskLevel::Medium),
-            self::make(Capability::ManageSettings, label: 'Manage all settings', description: 'Every settings page, also plugin settings and custom code.', group: $settings, risk: RiskLevel::High, implies: [Capability::ManageGeneralSettings, Capability::ManagePermalinks, Capability::ManageEditorSettings, Capability::ManageFields]),
+            self::make(Capability::ManageSettings, label: 'Manage all settings', description: 'Every settings page, also plugin settings and custom code.', group: $settings, risk: RiskLevel::High, implies: [Capability::ManageGeneralSettings, Capability::ManagePermalinks, Capability::ManageEditorSettings, Capability::ManageFields, Capability::EditCustomCss]),
             self::make(Capability::ViewAdminBar, label: 'See the admin bar on the site', description: 'Show the admin bar on public pages while signed in.', group: $settings, risk: RiskLevel::Low, section: 'Profile'),
         ];
     }

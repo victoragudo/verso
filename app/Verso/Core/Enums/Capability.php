@@ -27,6 +27,11 @@ enum Capability: string
     case EditOthersMedia = 'edit_others_media';
     case EditSite = 'edit_site';
     case ManageMenus = 'manage_menus';
+    case EditTemplates = 'edit_templates';
+    case EditStyles = 'edit_styles';
+    case EditCustomCss = 'edit_custom_css';
+    case EditPopups = 'edit_popups';
+    case ManageLibrary = 'manage_library';
     case ListUsers = 'list_users';
     case CreateUsers = 'create_users';
     case EditUsers = 'edit_users';

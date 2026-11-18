@@ -16,8 +16,13 @@ final class AccessAbilities
     // Install or remove plugins or themes.
     public const INSTALL_EXTENSIONS = 'verso.install-extensions';
 
+    // Theme builder layouts: templates, headers and footers, or popups.
+    public const LAYOUTS = 'verso.layouts';
+
     public static function define(): void
     {
+        Gate::define(self::LAYOUTS, fn (User $user): bool => $user->hasCapability(Capability::EditTemplates) || $user->hasCapability(Capability::EditPopups));
+
         Gate::define(self::CUSTOM_CODE, function (User $user): bool {
             $access = app(CustomCodeAccess::class);
 

@@ -8,7 +8,9 @@ use App\Verso\Editor\Support\BlockData;
 use App\Verso\Plugins\Contracts\EmbeddableBlock;
 use App\Verso\Plugins\Contracts\HasBlockFields;
 use App\Verso\Plugins\Contracts\HasChildBlocks;
+use App\Verso\Plugins\Contracts\HasParentBlocks;
 use App\Verso\Plugins\Contracts\PluginBlock;
+use App\Verso\Plugins\Contracts\RendersWithRenderer;
 
 // Lets the core block registry validate and render a plugin block.
 class PluginBlockAdapter extends BaseBlock
@@ -42,6 +44,17 @@ class PluginBlockAdapter extends BaseBlock
         return $this->block instanceof EmbeddableBlock ? $this->block->capability() : null;
     }
 
+    /** @return list<string>|null the block types this block may sit in, null for anywhere */
+    public function parents(): ?array
+    {
+        return $this->block instanceof HasParentBlocks ? $this->block->parents() : null;
+    }
+
+    public function plugin(): PluginBlock
+    {
+        return $this->block;
+    }
+
     // Only blocks that implement HasChildBlocks hold children.
     public function acceptsChild(string $type): bool
     {
@@ -50,6 +63,10 @@ class PluginBlockAdapter extends BaseBlock
 
     public function render(BlockData $block, BlockRenderer $renderer): string
     {
+        if ($this->block instanceof RendersWithRenderer) {
+            return $this->block->renderWith($block, $renderer);
+        }
+
         return $this->block->render([
             'id' => $block->id,
             'type' => $block->type,

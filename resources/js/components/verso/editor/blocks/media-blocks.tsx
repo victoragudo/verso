@@ -316,6 +316,20 @@ export function GalleryBlockFields({ block, onChange }: BlockFieldProps) {
                     }
                 />
             </div>
+            <div className="flex items-center gap-2">
+                <Checkbox
+                    id={`${block.id}-lightbox`}
+                    checked={boolAttr(block, 'lightbox')}
+                    onCheckedChange={(checked) =>
+                        onChange(
+                            withAttrs(block, { lightbox: checked === true }),
+                        )
+                    }
+                />
+                <Label htmlFor={`${block.id}-lightbox`}>
+                    {t('Open the pictures in a lightbox')}
+                </Label>
+            </div>
             <MediaPicker
                 open={picking}
                 onOpenChange={setPicking}

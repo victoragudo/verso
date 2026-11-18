@@ -14,6 +14,7 @@ type Fixture = {
     breakpoints: Record<string, number>;
     customCssMax: number;
     options: StyleOptions;
+    presets: Record<string, Record<string, unknown>>;
     cases: {
         name: string;
         attrs: Record<string, unknown>;
@@ -35,6 +36,7 @@ describe('blockDeclarations and siteRules', () => {
             attrs,
             fixture.options,
             fixture.customCssMax,
+            fixture.presets,
         );
         const rules = siteRules('vs-x', declarations, fixture.breakpoints);
 

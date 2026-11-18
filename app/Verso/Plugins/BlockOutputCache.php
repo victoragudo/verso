@@ -3,6 +3,7 @@
 namespace App\Verso\Plugins;
 
 use App\Verso\Content\Models\Entry;
+use App\Verso\Editor\Styles\StylePresets;
 use Closure;
 use Illuminate\Contracts\Cache\Repository as Cache;
 
@@ -57,14 +58,17 @@ class BlockOutputCache
     }
 
     // Shape of the cached HTML. It changes when the HTML gains something new, like block styles, so old copies are not used.
-    public const int FORMAT = 2;
+    public const int FORMAT = 3;
 
     // Image URLs are full URLs, so the site root is part of the key.
     public function key(Entry $entry): string
     {
         $blocks = json_encode($entry->blocks ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '';
 
-        return $this->prefix.'.f'.self::FORMAT.'.v'.$this->version().'.'.$entry->id.'.'.hash('xxh128', $blocks.'|'.url('/'));
+        // The styles of the presets a page uses are part of its HTML, so a changed preset gives a new key.
+        $presets = app(StylePresets::class)->fingerprint((array) ($entry->blocks ?? []));
+
+        return $this->prefix.'.f'.self::FORMAT.'.v'.$this->version().'.'.$entry->id.'.'.hash('xxh128', $blocks.'|'.$presets.'|'.url('/'));
     }
 
     protected function version(): int

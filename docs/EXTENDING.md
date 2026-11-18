@@ -463,6 +463,9 @@ Resolve them with `$this->app->make(...)` in your plugin service provider `boot(
 | `Builder\BlockCategoryRegistry` | `BlockCategory(key, label, order)` | Groups of the Add panel, sorted by `order` then label. Core: text 10, media 20, layout 30, site 40, advanced 50, plugins 60. |
 | `Builder\StylePropertyRegistry` | `StyleProperty(path, cssProperty, kind, label, group, control, value)` | Options of the Styles panel. `path` is where the value lives in `attrs.design` (one to three camelCase words). `kind` is a core value kind (`length`, `angle`, `time`, `color`, `overlay`, `number`, `weight`, `columns`, `sticky`, `hidden`, `token` or a keyword list like `justify`). Size kinds (`length`, `angle`, `time`) carry a value rule, `value` (see [CSS sizes and units](#css-sizes-and-units)); without one it comes from the CSS property. The style schema validates and the compiler renders new properties, responsive per screen size, so they work on the site at once. |
 | `Builder\DropRuleRegistry` | `register(key, DropRule)`; `DropRule::allows(parent, child): ?bool` | Which block may go inside which. The last rule with an answer wins; with no answer the parent block `acceptsChild()` decides. Used when saving (`ValidBlocks`) and rendering. |
+| `Layouts\Conditions\ConditionRegistry` | `LayoutCondition` (`key`, `label`, `weight`, `options`, `matches`) | Where theme builder layouts show. See "Layout conditions" below. |
+| `Editor\Assets\BlockAssetRegistry` | `register(key, css, js, blocks, json)` | CSS and JavaScript loaded only on pages that show the blocks. |
+| `Editor\Styles\StylePresets` | `StylePreset(key, label, design)` | Style presets every block can use. |
 | `Builder\EditorFeatureRegistry` | `EditorFeature(key, label, description, roles)` | Tools an admin turns on or off per role and content type on Settings, Editor settings. Core: `add_panel`, `list_view`, `styles_panel`, `element_block`, `code_editor`, `custom_css`, `custom_js`. |
 
 `Builder\EditorAccess` answers `enabled($feature, $user, $type)` and `allowedBlocks($type)` (the saved list per content type, limited by the theme). `Builder\EditorManifest::for($user, $type)` is sent as the `editor` prop of every editor page: categories, style properties, breakpoints, features, allowed blocks, theme limits, Add panel and undo settings, element tags and `modules` (folders whose client modules may run).
@@ -489,12 +492,12 @@ Every registry has `register(item)` (returns a function that removes that item),
 
 | Registry | Key | Item fields |
 | --- | --- | --- |
-| `blocks` | `type` | `label`, `description`, `icon`, `keywords`, `create()`, `category`, `order`, `primary` (toolbar button), `edit` (fields component), `textEdit` (rich text), `acceptsChildren`, `hidden`, `feature`. Server plugin blocks are added for you; a module may register a richer client block with the same type first. |
+| `blocks` | `type` | `label`, `description`, `icon`, `keywords`, `create()`, `category`, `order`, `primary` (toolbar button), `edit` (fields component), `textEdit` (rich text), `acceptsChildren`, `childTypes`, `parents`, `hidden`, `feature`. Server plugin blocks are added for you; a module may register a richer client block with the same type first. |
 | `categories` | `name` | `label`, `order`. The server list replaces the labels when the editor loads. |
 | `styleProperties` | `path` | `kind`, `label`, `group`, `control` (`length`, `color`, `number`, `select`, `toggle`, `token`), `options`, `value` (the value rule of size kinds). Filled from the server; register the PHP property to make it work. |
 | `inspectorPanels` | `name` | `title`, `order`, `feature`, `appliesTo(block)`, `component({ block, onChange, device, limits })`. Shown in the Block tab; `device` is the screen size picked there. Core: `core/styles` (order 20). |
 | `toolbarButtons` | `name` | `label`, `icon`, `order`, `feature`, `run({ blocks, selectedId, setBlocks })`. |
-| `insertSources` | `name` | `label`, `order`, `feature`, `items({ blocks, patterns })` returning `{ key, label, description, icon, category, keywords, create() }`. Each source is a tab of the Add panel. Core: `core/blocks`, `core/patterns`. |
+| `insertSources` | `name` | `label`, `order`, `feature`, `items({ blocks, patterns })` returning `{ key, label, description, icon, category, keywords, create(), load? }`. `load()` returns a promise of blocks built on the server. Each source is a tab of the Add panel. Core: `core/blocks`, `core/sections`, `core/library`, `core/patterns`. |
 | `dropRules` | `name` | `order`, `allows(parent, child)`: `true`, `false` or `null` for no answer. The page itself is the parent `root`. Rules with a higher order are asked first; with no answer the drop is refused. Keep them the same as the server rules. |
 | `codeSerializers` | `name` (block type) | `serialize(block)` gives the inner code; `parse(inner, attrs)` gives the block back. Blocks without one use their content as it is. Core: heading, list, quote, code. |
 | `shortcuts` | `name` | `keys` like `Mod+Shift+D` (`Mod` is Ctrl, or Cmd on a Mac), `label`, `feature`, `inFields`, `run({ blocks, selectedId, setBlocks, move, undo, redo })`. Core: undo and redo, Alt+Shift+arrows to move the selected block. |
@@ -579,6 +582,78 @@ import { LengthInput } from '@/components/verso/ui';
 ### Settings and custom code
 
 Default roles of each tool come from `config/verso.php` (`builder.features`, env `VERSO_BUILDER_*_ROLES`), until an admin saves the Editor settings page. Custom CSS and JavaScript (site wide on Settings, Custom code, and per page in the editor) need the `custom_css` or `custom_js` feature and a capability (`verso.editor.custom_css_capability`, `verso.builder.custom_code.js_capability`). CSS is cleaned by `CustomCode\StylesheetSanitizer`; JavaScript is served as its own file (`/verso-code/site.js`, `/verso-code/entry-{id}.js`) and never printed inline.
+
+## Builder blocks, theme builder and library (contract version 1)
+
+### A builder block
+
+Extend `App\Verso\Blocks\Support\ModuleBlock` (it implements the plugin block contracts) and add it with `BlocksServiceProvider::add($block)` in your provider `boot()`:
+
+```php
+use App\Verso\Blocks\Support\ModuleBlock;
+use App\Verso\Editor\BlockRenderer;
+use App\Verso\Editor\Support\BlockData;
+use App\Verso\Plugins\Blocks\BlockField;
+use App\Verso\Plugins\Contracts\CacheableBlock;
+use App\Verso\Plugins\Enums\BlockFieldType;
+
+// Opening hours of the bakery, with an icon.
+class OpeningHoursBlock extends ModuleBlock implements CacheableBlock
+{
+    public function name(): string { return 'harbor-hours'; }
+    public function label(): string { return __('harbor::Opening hours'); }
+    public function description(): string { return __('harbor::When the shop is open.'); }
+    public function assets(): array { return ['harbor-hours']; }
+
+    public function fields(): array
+    {
+        return [
+            new BlockField('icon', __('harbor::Icon'), BlockFieldType::Icon, 'clock'),
+            new BlockField('hours', __('harbor::Hours'), BlockFieldType::Textarea, ''),
+        ];
+    }
+
+    protected function html(BlockData $block, BlockRenderer $renderer): string
+    {
+        return '<div class="harbor-hours">'.$this->icon($this->text($block, 'icon', 'clock')).e($this->text($block, 'hours')).'</div>';
+    }
+}
+```
+
+- `assets()` names folders of `resources/blocks` (core) or, for plugins, call `app(BlockAssetRegistry::class)->register('harbor-hours', css: __DIR__.'/../assets/hours.css', js: null, blocks: ['harbor-hours'])`. The files load only on pages that show the block: stylesheets before it, `<script type="module">` after it. Never print `style` attributes; set values from classes or with `element.style.setProperty()` in the script.
+- Optional contracts (`App\Verso\Plugins\Contracts`): `HasChildBlocks` (takes children), `RestrictsChildBlocks` (only these child types, the editor offers only them), `HasParentBlocks` (may only sit inside these types, like a tab inside tabs), `HasStarterBlocks` (children it starts with), `RendersWithRenderer` (draws with the block renderer; `ModuleBlock` has it), `CacheableBlock` (its HTML depends only on its attrs and children, so pages keep it in the block cache). The server drop rule `core/parents` and the client drop rule of the same name read the same lists.
+- Field types: `text`, `textarea`, `number`, `length`, `url`, `toggle`, `select`, `media` (a picture, stored as `{id, url, alt, width, height}`), `icon` (a name of `IconLibrary`), `color` (hex or `var:color.*`) and `datetime` (`Y-m-d\TH:i` in the site time zone). The editor draws a field for each.
+- Dynamic blocks read the page from `App\Verso\Editor\Support\RenderContext` (`entry()`, `page()`, `subject()`, `data('entries')`); extend `Blocks\Dynamic\DynamicBlock` and implement `forEntry()`.
+- Icons: `app(IconLibrary::class)->register('harbor-boat', '<path d="..."/>')` (plain SVG shapes only).
+
+### Style presets
+
+`app(StylePresets::class)->register(new StylePreset(key: 'harbor-card', label: 'Harbor card', design: [...]))`. Blocks point to a preset with `attrs.preset`; their own styles go on top. A theme adds presets in theme.json (`editor.presets`, see THEMES.md). People with `edit_styles` save, change and delete presets from the Styles panel.
+
+### Layout conditions
+
+The theme builder asks `App\Verso\Layouts\Conditions\ConditionRegistry` where each layout shows. Add a rule:
+
+```php
+$conditions->register(CoreConditions::make(
+    key: 'harbor_member',
+    label: 'Members of the harbor club',
+    weight: 40,
+    options: null,
+    matches: fn (PageContext $page, string $value): bool => $page->viewer?->hasCapability('harbor.member') ?? false,
+));
+```
+
+`weight` says how exact the rule is (core: everywhere 0, visitor 5, kind of page 10, role 20, content type 30, author 50, term 60, one entry 100). `options` returns `[{value, label}]` for a select, or null for rules without a value.
+
+### Template overrides and the editor manifest
+
+- `app(TemplateOverrides::class)->page($key, fn (TemplateCandidates $candidates, array $data): ?string => ...)` draws a whole page instead of the theme view; `partOverride($key, fn (string $name, array $data, Closure $theme): ?string => ...)` draws a part (or wraps the theme part, `$theme()`). The theme builder uses both.
+- `EditorManifest::extend(fn (?User $user, ?string $type): array => [...])` adds keys to the `editor` prop of every editor (Easy mode adds `sections`, the library adds `library`).
+
+### Synced blocks
+
+The `synced` block (`attrs.ref` = library item id) draws a library item. It is an embeddable block with key attr `ref`, so the usage index knows where each item is used; `LibraryChanged` empties the cached pages that use it.
 
 ## Easy mode registries
 

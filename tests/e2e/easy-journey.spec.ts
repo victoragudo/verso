@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { StepClock, expectAccessible, expectNoSidewaysScroll } from './support/checks';
+import { installVerso } from './support/install';
 
 // From a fresh install to a finished small business site, using only Easy mode.
 // Every project (computer and phone) runs it against its own throwaway install.
@@ -56,37 +57,7 @@ test('a bakery owner builds and launches a site with Easy mode only', async ({ p
     const checklist = page.getByRole('list', { name: 'Steps' });
 
     await clock.step('Install Verso with the web wizard', async () => {
-        await page.goto('/');
-        await expect(page.getByRole('heading', { name: 'Welcome to Verso' })).toBeVisible();
-        await expectNoSidewaysScroll(page);
-        await page.getByRole('button', { name: 'Start' }).click();
-
-        await expect(page.getByRole('heading', { name: 'Server check' })).toBeVisible();
-        await expectNoSidewaysScroll(page);
-        await page.getByRole('button', { name: 'Continue', exact: true }).click();
-
-        await expect(page.getByRole('radio', { name: /^SQLite/ })).toBeChecked();
-        await page.getByRole('button', { name: 'Save and continue' }).click();
-
-        await expect(page.getByRole('heading', { name: 'Site and admin account' })).toBeVisible();
-        await page.getByRole('textbox', { name: 'Site name' }).fill(site.name);
-        await page.getByRole('textbox', { name: 'Your name' }).fill(owner.name);
-        await page.getByRole('textbox', { name: 'Email' }).fill(owner.email);
-        await page.getByRole('textbox', { name: 'Password', exact: true }).fill(owner.password);
-        await page.getByRole('textbox', { name: 'Confirm password' }).fill(owner.password);
-        await page.getByRole('button', { name: 'Continue', exact: true }).click();
-
-        await expect(page.getByRole('heading', { name: 'Services' })).toBeVisible();
-        await page.getByRole('button', { name: 'Skip, use defaults' }).click();
-
-        await expect(page.getByRole('heading', { name: 'Content' })).toBeVisible();
-        await expect(page.getByRole('radio', { name: /^Start empty/ })).toBeChecked();
-        await page.getByRole('button', { name: 'Continue', exact: true }).click();
-
-        await expect(page.getByRole('heading', { name: 'Review' })).toBeVisible();
-        await page.getByRole('button', { name: 'Install Verso' }).click();
-        await expect(page.getByRole('heading', { name: 'Verso is installed' })).toBeVisible({ timeout: 120_000 });
-        await page.getByRole('link', { name: 'Go to your dashboard' }).click();
+        await installVerso(page, { siteName: site.name, name: owner.name, email: owner.email, password: owner.password });
     });
 
     await clock.step('Guided start: build a restaurant or cafe site', async () => {

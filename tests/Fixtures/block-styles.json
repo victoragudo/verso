@@ -248,11 +248,31 @@
         ],
         "color.gradient": [
             "background-image",
-            "token"
+            "gradient"
         ],
         "color.overlay": [
             "box-shadow",
             "overlay"
+        ],
+        "background.image": [
+            "background-image",
+            "image"
+        ],
+        "background.position": [
+            "background-position",
+            "focal"
+        ],
+        "background.size": [
+            "background-size",
+            "bgSize"
+        ],
+        "background.repeat": [
+            "background-repeat",
+            "bgRepeat"
+        ],
+        "background.attachment": [
+            "background-attachment",
+            "bgAttachment"
         ],
         "border.width": [
             "border-width",
@@ -325,6 +345,10 @@
                     "auto"
                 ]
             }
+        ],
+        "position.zIndex": [
+            "z-index",
+            "zIndex"
         ],
         "visibility.hidden": [
             "display",
@@ -651,6 +675,177 @@
             "name": "no styles",
             "attrs": [],
             "css": null
+        },
+        {
+            "name": "gradient over a background picture with a focal point",
+            "attrs": {
+                "design": {
+                    "color": {
+                        "gradient": "linear-gradient(180deg, #00000000 40%, #000000B3 100%)"
+                    },
+                    "background": {
+                        "image": "/storage/media/2026/11/harbor-at-dawn.jpg",
+                        "position": "30% 70%",
+                        "size": "cover",
+                        "repeat": "no-repeat"
+                    }
+                }
+            },
+            "css": ".vs-x{background-image:linear-gradient(180deg, #00000000 40%, #000000b3 100%), url(\"/storage/media/2026/11/harbor-at-dawn.jpg\");background-position:30% 70%;background-size:cover;background-repeat:no-repeat}"
+        },
+        {
+            "name": "radial gradient with theme tokens",
+            "attrs": {
+                "design": {
+                    "color": {
+                        "gradient": "radial-gradient(circle, var:color.accent, var:color.surface 80%)"
+                    }
+                }
+            },
+            "css": ".vs-x{background-image:radial-gradient(circle, var(--verso-color-accent), var(--verso-color-surface) 80%)}"
+        },
+        {
+            "name": "full address picture that stays in place while scrolling",
+            "attrs": {
+                "design": {
+                    "background": {
+                        "image": "https://cdn.harborlane.example/img/bakery-counter.webp?w=1600&s=a1b2",
+                        "attachment": {
+                            "base": "fixed",
+                            "mobile": "scroll"
+                        }
+                    }
+                }
+            },
+            "css": ".vs-x{background-image:url(\"https://cdn.harborlane.example/img/bakery-counter.webp?w=1600&s=a1b2\");background-attachment:fixed}@media (max-width:640px){.vs-x{background-attachment:scroll}}"
+        },
+        {
+            "name": "sticky header with a stack order",
+            "attrs": {
+                "design": {
+                    "position": {
+                        "sticky": true,
+                        "top": "0",
+                        "zIndex": 50
+                    }
+                }
+            },
+            "css": ".vs-x{position:sticky;top:0;z-index:50}"
+        },
+        {
+            "name": "card preset under the block styles",
+            "attrs": {
+                "preset": "card",
+                "design": {
+                    "spacing": {
+                        "padding": {
+                            "top": "3rem"
+                        }
+                    },
+                    "color": {
+                        "text": "#1F2A24"
+                    }
+                }
+            },
+            "css": ".vs-x{padding-top:3rem;padding-bottom:1.5rem;color:#1f2a24;background-color:#f7f3ec;border-radius:12px}"
+        },
+        {
+            "name": "hero preset with responsive values merged by screen size",
+            "attrs": {
+                "preset": "hero",
+                "design": {
+                    "size": {
+                        "minHeight": {
+                            "mobile": "30vh"
+                        }
+                    }
+                }
+            },
+            "css": ".vs-x{min-height:60vh;background-position:50% 50%;background-size:cover}@media (max-width:640px){.vs-x{min-height:30vh}}"
+        },
+        {
+            "name": "unknown preset adds nothing",
+            "attrs": {
+                "preset": "lighthouse",
+                "design": {
+                    "border": {
+                        "radius": "4px"
+                    }
+                }
+            },
+            "css": ".vs-x{border-radius:4px}"
+        },
+        {
+            "name": "picture address that could close the url is refused",
+            "attrs": {
+                "design": {
+                    "background": {
+                        "image": "/storage/a.jpg\") ; color: red"
+                    }
+                }
+            },
+            "css": null
+        },
+        {
+            "name": "gradient with a word inside is refused",
+            "attrs": {
+                "design": {
+                    "color": {
+                        "gradient": "linear-gradient(90deg, red, #ffffff)"
+                    }
+                }
+            },
+            "css": null
+        },
+        {
+            "name": "focal point over 100 percent is refused",
+            "attrs": {
+                "design": {
+                    "background": {
+                        "position": "120% 40%"
+                    }
+                }
+            },
+            "css": null
+        },
+        {
+            "name": "stack order as text is refused",
+            "attrs": {
+                "design": {
+                    "position": {
+                        "zIndex": "50"
+                    }
+                }
+            },
+            "css": null
         }
-    ]
+    ],
+    "presets": {
+        "card": {
+            "spacing": {
+                "padding": {
+                    "top": "1.5rem",
+                    "bottom": "1.5rem"
+                }
+            },
+            "border": {
+                "radius": "12px"
+            },
+            "color": {
+                "background": "#F7F3EC"
+            }
+        },
+        "hero": {
+            "size": {
+                "minHeight": {
+                    "base": "60vh",
+                    "mobile": "40vh"
+                }
+            },
+            "background": {
+                "size": "cover",
+                "position": "50% 50%"
+            }
+        }
+    }
 }

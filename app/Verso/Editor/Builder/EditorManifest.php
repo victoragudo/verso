@@ -3,10 +3,14 @@
 namespace App\Verso\Editor\Builder;
 
 use App\Models\User;
+use App\Verso\Core\Enums\Capability;
+use App\Verso\Editor\Assets\BlockAssetRegistry;
+use App\Verso\Editor\Styles\StylePresets;
 use App\Verso\Editor\Support\ElementPolicy;
 use App\Verso\I18n\Translate;
 use App\Verso\Plugins\PluginManager;
 use App\Verso\Theme\ThemeManager;
+use Closure;
 
 // Everything the client editor needs to know about the builder, sent as the "editor" prop.
 class EditorManifest
@@ -27,7 +31,9 @@ class EditorManifest
     ) {}
 
     /**
-     * @return array{version: int, categories: list<array<string, mixed>>, styleProperties: list<array<string, mixed>>, breakpoints: list<array{key: string, maxWidth: int|null}>, features: list<string>, allowedBlocks: list<string>|null, recentLimit: int, undoSteps: int, undoMergeMs: int, customCssMax: int, elementTags: list<array{value: string, label: string}>, modules: list<string>, limits: array<string, list<string>|null>}
+     * Every key the editor reads; modules add more with extend().
+     *
+     * @return array<string, mixed>
      */
     public function for(?User $user, ?string $type = null): array
     {
@@ -54,7 +60,33 @@ class EditorManifest
             'elementTags' => app(ElementPolicy::class)->tagOptions(),
             'modules' => $this->modules(),
             'limits' => $limits,
+            'stylePresets' => app(StylePresets::class)->toArray(),
+            'canEditPresets' => $user?->can(Capability::EditStyles->value) ?? false,
+            'iconsUrl' => app(BlockAssetRegistry::class)->url('icon-set', 'json'),
+            ...$this->extensions($user, $type),
         ];
+    }
+
+    /** @var list<Closure(?User, ?string): array<string, mixed>> */
+    protected static array $extensions = [];
+
+    // Lets a module add keys to the manifest, like the ready sections of Easy mode.
+    /** @param Closure(?User, ?string): array<string, mixed> $extension */
+    public static function extend(Closure $extension): void
+    {
+        self::$extensions[] = $extension;
+    }
+
+    /** @return array<string, mixed> */
+    protected function extensions(?User $user, ?string $type): array
+    {
+        $extra = [];
+
+        foreach (self::$extensions as $extension) {
+            $extra = [...$extra, ...$extension($user, $type)];
+        }
+
+        return $extra;
     }
 
     /**

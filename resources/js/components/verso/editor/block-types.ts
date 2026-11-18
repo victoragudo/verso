@@ -21,8 +21,10 @@ import type {
     Block,
     CoreBlockType,
     PluginBlockDefinition,
+    BlockPattern,
     PluginBlockField,
 } from '@/types';
+import { patternToBlocks } from './patterns';
 
 // What the editor knows about one block type: its label, icon and default value.
 export type BlockTypeDefinition = {
@@ -35,6 +37,10 @@ export type BlockTypeDefinition = {
     fields?: PluginBlockField[];
     // True for plugin blocks that hold other blocks as children.
     acceptsChildren?: boolean;
+    // Only these block types may go inside, or null for any.
+    childTypes?: string[] | null;
+    // The block may only sit directly inside these block types.
+    parents?: string[] | null;
 };
 
 // Text blocks are edited with Tiptap and use the inline marks toolbar.
@@ -231,12 +237,18 @@ export function pluginBlockTypes(
         keywords: ['plugin', definition.name.replace(/-/g, ' ')],
         fields: definition.fields,
         acceptsChildren: definition.children,
+        childTypes: definition.childTypes ?? null,
+        parents: definition.parents ?? null,
         create: () => ({
             id: newBlockId(),
             type: definition.name,
             attrs: pluginDefaults(definition.fields),
             content: '',
-            children: [],
+            children: patternToBlocks({
+                name: definition.name,
+                title: definition.label,
+                blocks: definition.starter ?? [],
+            } as BlockPattern),
         }),
     }));
 }

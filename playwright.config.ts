@@ -1,19 +1,24 @@
 import { execFileSync } from 'node:child_process';
 import { defineConfig, devices } from '@playwright/test';
 
-// End to end tests: every project gets its own server with a fresh, throwaway install.
+// End to end tests: every project gets its own server with a fresh, throwaway install, and runs one journey.
+// The Easy mode journey runs at 1440 and 390 pixels, the builder journey at 1440, 1024 and 390.
+const computer = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } };
+const tablet = { ...devices['Desktop Chrome'], viewport: { width: 1024, height: 768 }, hasTouch: true };
+const phone = {
+    ...devices['Desktop Chrome'],
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 3,
+    isMobile: true,
+    hasTouch: true,
+};
+
 const projects = [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
-    {
-        name: 'phone',
-        use: {
-            ...devices['Desktop Chrome'],
-            viewport: { width: 390, height: 844 },
-            deviceScaleFactor: 3,
-            isMobile: true,
-            hasTouch: true,
-        },
-    },
+    { name: 'desktop', testMatch: /easy-journey/, use: computer },
+    { name: 'phone', testMatch: /easy-journey/, use: phone },
+    { name: 'builder-desktop', testMatch: /builder-landing/, use: computer },
+    { name: 'builder-tablet', testMatch: /builder-landing/, use: tablet },
+    { name: 'builder-phone', testMatch: /builder-landing/, use: phone },
 ] as const;
 
 const freePortScript =

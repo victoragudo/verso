@@ -86,6 +86,6 @@ class TemplateHierarchy
      */
     protected function build(TemplateContext $context, array $names, ?object $subject = null): TemplateCandidates
     {
-        return new TemplateCandidates($context, TemplateCandidatesFilter::apply($names, $context, $subject));
+        return new TemplateCandidates($context, TemplateCandidatesFilter::apply($names, $context, $subject), $subject);
     }
 }

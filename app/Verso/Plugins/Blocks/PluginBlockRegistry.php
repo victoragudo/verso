@@ -7,7 +7,10 @@ use App\Verso\Plugins\Contracts\EmbeddableBlock;
 use App\Verso\Plugins\Contracts\HasBlockCategory;
 use App\Verso\Plugins\Contracts\HasBlockFields;
 use App\Verso\Plugins\Contracts\HasChildBlocks;
+use App\Verso\Plugins\Contracts\HasParentBlocks;
+use App\Verso\Plugins\Contracts\HasStarterBlocks;
 use App\Verso\Plugins\Contracts\PluginBlock;
+use App\Verso\Plugins\Contracts\RestrictsChildBlocks;
 
 // Keeps the block types that plugins add.
 class PluginBlockRegistry
@@ -53,7 +56,7 @@ class PluginBlockRegistry
      *
      * The shortcode flag and attr aliases let the editor turn shortcodes into blocks and chips.
      *
-     * @return list<array{name: string, label: string, description: string, fields: list<array<string, mixed>>, children: bool, shortcode: bool, aliases: array<string, string>, category?: string}>
+     * @return list<array{name: string, label: string, description: string, fields: list<array<string, mixed>>, children: bool, childTypes: list<string>|null, parents: list<string>|null, starter: list<array<string, mixed>>, shortcode: bool, aliases: array<string, string>, category?: string}>
      */
     public function toArray(): array
     {
@@ -66,6 +69,9 @@ class PluginBlockRegistry
                     ? array_map(fn (BlockField $field): array => $field->toArray($this->pluginOf($block->name())), $block->fields())
                     : [],
                 'children' => $block instanceof HasChildBlocks,
+                'childTypes' => $block instanceof RestrictsChildBlocks ? $block->childTypes() : null,
+                'parents' => $block instanceof HasParentBlocks ? $block->parents() : null,
+                'starter' => $block instanceof HasStarterBlocks ? $block->starter() : [],
                 'shortcode' => $block instanceof HasBlockFields && (! $block instanceof EmbeddableBlock || $block->shortcode()),
                 'aliases' => $block instanceof EmbeddableBlock ? $block->attributeAliases() : [],
                 ...($block instanceof HasBlockCategory ? ['category' => $block->category()] : []),

@@ -17,6 +17,8 @@ final readonly class TemplateCandidates
     public function __construct(
         public TemplateContext $context,
         array $names,
+        // What the page shows: an entry, a term, a content type or an author.
+        public ?object $subject = null,
     ) {
         $this->names = self::clean($names);
     }

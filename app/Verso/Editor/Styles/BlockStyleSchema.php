@@ -18,6 +18,9 @@ class BlockStyleSchema
     // Attr that holds the admin only custom CSS of a block.
     public const CUSTOM_CSS_ATTR = 'customCss';
 
+    // Attr that names a saved style preset, like "card". The preset styles go under the block's own styles.
+    public const PRESET_ATTR = 'preset';
+
     // Option path that hides a block, like {"visibility": {"hidden": true}}.
     public const HIDDEN_PATH = 'visibility.hidden';
 
@@ -55,8 +58,13 @@ class BlockStyleSchema
         'typography.transform' => ['text-transform', 'transform'],
         'color.text' => ['color', 'color'],
         'color.background' => ['background-color', 'color'],
-        'color.gradient' => ['background-image', 'token'],
+        'color.gradient' => ['background-image', 'gradient'],
         'color.overlay' => ['box-shadow', 'overlay'],
+        'background.image' => ['background-image', 'image'],
+        'background.position' => ['background-position', 'focal'],
+        'background.size' => ['background-size', 'bgSize'],
+        'background.repeat' => ['background-repeat', 'bgRepeat'],
+        'background.attachment' => ['background-attachment', 'bgAttachment'],
         'border.width' => ['border-width', 'length'],
         'border.style' => ['border-style', 'borderStyle'],
         'border.radius' => ['border-radius', 'length'],
@@ -67,6 +75,7 @@ class BlockStyleSchema
         'position.right' => ['right', 'length'],
         'position.bottom' => ['bottom', 'length'],
         'position.left' => ['left', 'length'],
+        'position.zIndex' => ['z-index', 'zIndex'],
         'visibility.hidden' => ['display', 'hidden'],
     ];
 
@@ -79,13 +88,16 @@ class BlockStyleSchema
         'justify' => ['start' => 'start', 'center' => 'center', 'end' => 'end', 'between' => 'space-between', 'around' => 'space-around', 'evenly' => 'space-evenly'],
         'transform' => ['none' => 'none', 'uppercase' => 'uppercase', 'lowercase' => 'lowercase', 'capitalize' => 'capitalize'],
         'borderStyle' => ['none' => 'none', 'solid' => 'solid', 'dashed' => 'dashed', 'dotted' => 'dotted'],
+        'bgSize' => ['cover' => 'cover', 'contain' => 'contain', 'auto' => 'auto'],
+        'bgRepeat' => ['no-repeat' => 'no-repeat', 'repeat' => 'repeat', 'repeat-x' => 'repeat-x', 'repeat-y' => 'repeat-y'],
+        'bgAttachment' => ['scroll' => 'scroll', 'fixed' => 'fixed'],
     ];
 
     // A design token like "var:spacing.md" or "var:color.accent". It becomes var(--verso-spacing-md).
     protected const TOKEN = '/^var:([a-z][a-z0-9]*)\.([a-z0-9][a-z0-9-]{0,40})$/';
 
     // Value kinds that may use a design token.
-    protected const TOKEN_KINDS = ['length', 'angle', 'time', 'color', 'overlay', 'number', 'token'];
+    protected const TOKEN_KINDS = ['length', 'angle', 'time', 'color', 'overlay', 'number', 'token', 'gradient'];
 
     // A hex color like #1f6f5c or #1f6f5c80.
     protected const HEX = '/^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i';
@@ -189,6 +201,10 @@ class BlockStyleSchema
             'columns' => is_int($value) && $value >= 1 && $value <= 12 ? "repeat({$value}, minmax(0, 1fr))" : null,
             'sticky' => is_bool($value) ? ($value ? 'sticky' : 'static') : null,
             'hidden' => is_bool($value) ? ($value ? 'none' : '') : null,
+            'gradient' => StyleValues::gradient($value),
+            'image' => StyleValues::image($value),
+            'focal' => StyleValues::focal($value),
+            'zIndex' => StyleValues::zIndex($value),
             'token' => null,
             default => is_string($value) ? (self::KEYWORDS[$kind][$value] ?? null) : null,
         };

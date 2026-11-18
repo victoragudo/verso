@@ -16,7 +16,7 @@ return [
         'max_blocks' => (int) env('VERSO_EDITOR_MAX_BLOCKS', 2000),
 
         // How deep blocks can be nested (columns inside an entry count as one level).
-        'max_depth' => (int) env('VERSO_EDITOR_MAX_DEPTH', 4),
+        'max_depth' => (int) env('VERSO_EDITOR_MAX_DEPTH', 8),
 
         // Longest text a plugin block text field can hold, in characters.
         'plugin_text_max' => (int) env('VERSO_EDITOR_PLUGIN_TEXT_MAX', 1000),
@@ -28,16 +28,53 @@ return [
         ],
 
         // Capability a user needs to save custom CSS on a block.
-        'custom_css_capability' => env('VERSO_EDITOR_CUSTOM_CSS_CAPABILITY', 'manage_settings'),
+        'custom_css_capability' => env('VERSO_EDITOR_CUSTOM_CSS_CAPABILITY', 'edit_custom_css'),
 
         // Longest custom CSS one block can hold, in characters.
         'custom_css_max' => (int) env('VERSO_EDITOR_CUSTOM_CSS_MAX', 2000),
+
+        // Style presets ("Card", "Hero") people save from the Styles panel.
+        'presets' => [
+            // Most saved presets the site keeps.
+            'max_saved' => (int) env('VERSO_STYLE_PRESETS_MAX', 100),
+        ],
 
         // Privacy friendly players used by the embed block.
         'embed' => [
             'youtube_url' => env('VERSO_EMBED_YOUTUBE_URL', 'https://www.youtube-nocookie.com/embed/'),
             'vimeo_url' => env('VERSO_EMBED_VIMEO_URL', 'https://player.vimeo.com/video/'),
         ],
+    ],
+
+    // Theme builder layouts: templates, headers, footers and popups.
+    'layouts' => [
+        // Published versions kept per layout.
+        'max_revisions' => (int) env('VERSO_LAYOUTS_MAX_REVISIONS', 20),
+        // Most rules one layout can have.
+        'max_conditions' => (int) env('VERSO_LAYOUTS_MAX_CONDITIONS', 30),
+        // Words people read in a minute, for the reading time block.
+        'words_per_minute' => (int) env('VERSO_READING_WORDS_PER_MINUTE', 230),
+        // Most entries one query loop shows on a page.
+        'query_max' => (int) env('VERSO_QUERY_LOOP_MAX', 48),
+        // Most terms and authors offered as query loop filters.
+        'query_choices' => (int) env('VERSO_QUERY_LOOP_CHOICES', 300),
+    ],
+
+    // Design library: synced blocks and saved patterns.
+    'library' => [
+        // Most saved items sent to the editor Add panel.
+        'editor_items' => (int) env('VERSO_LIBRARY_EDITOR_ITEMS', 200),
+        // Most items one import file can add.
+        'import_max' => (int) env('VERSO_LIBRARY_IMPORT_MAX', 100),
+        // Biggest import file, in kilobytes.
+        'import_max_kb' => (int) env('VERSO_LIBRARY_IMPORT_MAX_KB', 2048),
+        // Pages listed under "Used in" for a synced block.
+        'used_in_limit' => (int) env('VERSO_LIBRARY_USED_IN_LIMIT', 50),
+    ],
+
+    'blocks' => [
+        // How long browsers may keep block CSS and JavaScript files. The URL changes when a file changes.
+        'asset_cache_seconds' => (int) env('VERSO_BLOCK_ASSET_CACHE_SECONDS', 31536000),
     ],
 
     'builder' => [

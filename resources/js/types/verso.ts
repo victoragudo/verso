@@ -155,7 +155,11 @@ export type PluginBlockFieldType =
     | 'length'
     | 'url'
     | 'toggle'
-    | 'select';
+    | 'select'
+    | 'media'
+    | 'icon'
+    | 'color'
+    | 'datetime';
 
 // One attr of a plugin block, described by the plugin on the server.
 export type PluginBlockField = {
@@ -180,6 +184,12 @@ export type PluginBlockDefinition = {
     description: string;
     fields: PluginBlockField[];
     children: boolean;
+    // Only these block types may go inside, or null for any.
+    childTypes?: string[] | null;
+    // The block may only sit directly inside these block types, or null for anywhere.
+    parents?: string[] | null;
+    // Children the block starts with when people add it (without ids).
+    starter?: PatternBlock[];
     // True when the block can also be written as a shortcode in text.
     shortcode?: boolean;
     // Shortcode attr names that mean a block attr, like { slug: 'form' }.

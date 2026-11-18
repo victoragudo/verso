@@ -43,6 +43,7 @@ use App\Verso\Theme\Support\ThemeText;
 use App\Verso\Theme\Templates\BlockPatterns;
 use App\Verso\Theme\Templates\PartVariants;
 use App\Verso\Theme\Templates\TemplateDebug;
+use App\Verso\Theme\Templates\TemplateOverrides;
 use App\Verso\Theme\Templates\TemplateParts;
 use App\Verso\Theme\View\Components\PartBlocks;
 use Illuminate\Cache\Events\ForgettingKey;
@@ -92,6 +93,7 @@ class ThemeServiceProvider extends ServiceProvider
 
         $this->app->scoped(AdminBarContext::class);
         $this->app->scoped(PartVariants::class);
+        $this->app->singleton(TemplateOverrides::class);
         $this->app->scoped(GlobalStyles::class, fn (Application $app): GlobalStyles => new GlobalStyles(
             settings: $app->make(Settings::class),
             customizer: $app->make(ThemeCustomizer::class),

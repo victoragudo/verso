@@ -2,6 +2,7 @@
 
 namespace App\Verso\Editor;
 
+use App\Verso\Editor\Assets\BlockAssetRegistry;
 use App\Verso\Editor\Builder\DropRuleRegistry;
 use App\Verso\Editor\Contracts\InlineExpander;
 use App\Verso\Editor\Styles\BlockStyleCompiler;
@@ -24,6 +25,9 @@ class BlockRenderer
     /** @var array<string, string> CSS of the styled blocks of the running render, by class */
     protected array $collected = [];
 
+    /** @var array<string, true> asset keys the blocks of the running render need */
+    protected array $assetKeys = [];
+
     // Edit mode: every block tells the visual editor its id and type, and hidden blocks stay on screen.
     protected bool $markers = false;
 
@@ -37,6 +41,7 @@ class BlockRenderer
         protected int $maxDepth,
         protected ?BlockStyleCompiler $styles = null,
         protected ?DropRuleRegistry $dropRules = null,
+        protected ?BlockAssetRegistry $assets = null,
     ) {}
 
     /**
@@ -53,6 +58,7 @@ class BlockRenderer
     {
         if ($this->rendering++ === 0) {
             $this->collected = [];
+            $this->assetKeys = [];
         }
 
         try {
@@ -61,14 +67,63 @@ class BlockRenderer
             $this->rendering--;
         }
 
-        if ($this->rendering > 0 || $this->collected === []) {
+        if ($this->rendering > 0) {
             return $html;
+        }
+
+        $assets = $this->assetTags();
+
+        if ($this->collected === []) {
+            return $assets['before'].$html.$assets['after'];
         }
 
         $css = implode('', $this->collected);
         $this->collected = [];
 
-        return '<style data-verso-block-styles>'.$css.'</style>'.$html;
+        return $assets['before'].'<style data-verso-block-styles>'.$css.'</style>'.$html.$assets['after'];
+    }
+
+    /**
+     * Link and script tags of the assets the drawn blocks need, each once per render.
+     *
+     * @return array{before: string, after: string}
+     */
+    protected function assetTags(): array
+    {
+        $keys = array_keys($this->assetKeys);
+        $this->assetKeys = [];
+
+        if ($this->assets === null || $keys === []) {
+            return ['before' => '', 'after' => ''];
+        }
+
+        // Each render prints its own tags, so cached HTML is complete. A second link to the same file
+        // costs nothing, and a module script runs once per page however often it is named.
+        return $this->assets->tags($keys);
+    }
+
+    /**
+     * Link and script tags of some assets, for HTML drawn outside blocks
+     * (like a theme builder header).
+     *
+     * @param  list<string>  $keys
+     * @return array{before: string, after: string}
+     */
+    public function assetsFor(array $keys): array
+    {
+        foreach ($keys as $key) {
+            $this->assetKeys[$key] = true;
+        }
+
+        return $this->assetTags();
+    }
+
+    // Keeps the assets a block type needs for the running render. Blocks drawn outside a render ask for them here too.
+    public function needAssets(string $type): void
+    {
+        foreach ($this->assets?->forBlock($type) ?? [] as $key) {
+            $this->assetKeys[$key] = true;
+        }
     }
 
     // Unknown block types render nothing.
@@ -122,6 +177,10 @@ class BlockRenderer
     {
         $attrs = $this->markers ? $this->withoutHidden($block->attrs) : $block->attrs;
         $html = $this->applyStyle($html, $attrs);
+
+        if ($html !== '') {
+            $this->needAssets($block->type);
+        }
 
         return $this->markers ? $this->mark($html, $block) : $html;
     }

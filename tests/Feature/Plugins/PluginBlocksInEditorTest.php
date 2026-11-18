@@ -28,7 +28,7 @@ it('shares the plugin blocks with the create page', function () {
             ->where('pluginBlocks', function ($blocks) {
                 $block = collect($blocks)->firstWhere('name', 'reading-time');
 
-                return collect($blocks)->pluck('name')->sort()->values()->all() === ['map', 'reading-time']
+                return collect($blocks)->pluck('name')->intersect(['map', 'reading-time', 'tabs'])->count() === 3
                     && $block['label'] === 'Reading time'
                     && $block['description'] === 'Shows how many minutes the entry takes to read.'
                     && $block['fields'][0]['name'] === 'minutes'

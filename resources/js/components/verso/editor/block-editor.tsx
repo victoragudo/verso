@@ -10,7 +10,9 @@ import {
     GripVertical,
     ListTree,
     type LucideIcon,
+    LibraryBig,
     MoreHorizontal,
+    ZoomOut,
     Plus,
     Redo2,
     Trash2,
@@ -63,6 +65,8 @@ import {
     styleOptionsFrom,
 } from '@/builder/canvas-styles';
 import { useEditorDevice } from '@/builder/device';
+import { library, libraryDialog, syncedBlockFor } from '@/builder/library';
+import { stylePresets } from '@/builder/presets';
 import {
     applyPick,
     cleanSelection,
@@ -94,6 +98,7 @@ import {
     findBlockType,
     insertBlockAfter,
     moveItem,
+    newBlockId,
     plainText,
     searchBlockTypes,
     TEXT_BLOCK_TYPES,
@@ -116,6 +121,8 @@ import {
 import { insertBlocksAfter, patternToBlocks } from './patterns';
 import { MarkToolbar } from './mark-toolbar';
 import { EditorSidePanel } from './editor-side-panel';
+import { BlockBreadcrumb } from './block-breadcrumb';
+import { SaveToLibraryDialog } from './save-to-library';
 import { SelectionBar } from './selection-bar';
 import type { SelectionActions } from './selection-bar';
 import { SlashMenu } from './slash-menu';
@@ -201,6 +208,8 @@ export function BlockEditor({
 }: BlockEditorProps) {
     const [activeEditor, setActiveEditor] = useState<Editor | null>(null);
     const [cursorBlockId, setCursorBlockId] = useState<string | null>(null);
+    // Zoomed out view: the whole page at half size, to see and move big parts.
+    const [zoomedOut, setZoomedOut] = useState(false);
     const [focusRequestId, setFocusRequestId] = useState<string | null>(null);
     const toolbarRef = useRef<HTMLDivElement>(null);
     useRovingToolbar(toolbarRef);
@@ -426,17 +435,23 @@ export function BlockEditor({
 
     const [device] = useEditorDevice();
     const styleProperties = builder.styleProperties.all();
+    const presetDesigns = useSyncExternalStore(
+        stylePresets.subscribe,
+        stylePresets.designs,
+        stylePresets.designs,
+    );
     const canvasCss = useMemo(
         () =>
             canvasStyleSheet(value, {
                 options: styleOptionsFrom(styleProperties),
                 device,
                 customCssMax: editor?.customCssMax ?? DEFAULT_CUSTOM_CSS_MAX,
+                presets: presetDesigns,
                 holdsChildren: (block) =>
                     Boolean(builder.blocks.get(block.type)?.acceptsChildren) ||
                     (block.children?.length ?? 0) > 0,
             }),
-        [value, device, editor?.customCssMax, styleProperties],
+        [value, device, editor?.customCssMax, styleProperties, presetDesigns],
     );
     const deviceWidth = builder.breakpoints.get(device)?.maxWidth ?? null;
 
@@ -453,7 +468,9 @@ export function BlockEditor({
             tree.announce(
                 t(
                     '{count, plural, one {# block selected.} other {# blocks selected.}}',
-                    { count: next.ids.length },
+                    {
+                        count: next.ids.length,
+                    },
                 ),
             );
         } else if (selection.ids.length > 1) {
@@ -503,6 +520,29 @@ export function BlockEditor({
         return {
             moveUp: moved('up'),
             moveDown: moved('down'),
+            save: library.canSave()
+                ? () =>
+                      libraryDialog.open(picked, (item) => {
+                          if (item.kind === 'synced') {
+                              const holder = syncedBlockFor(item, newBlockId());
+                              onChange(
+                                  groupSelection(value, ids, holder).map(
+                                      function strip(block: Block): Block {
+                                          return block.id === holder.id
+                                              ? { ...block, children: [] }
+                                              : {
+                                                    ...block,
+                                                    children: (
+                                                        block.children ?? []
+                                                    ).map(strip),
+                                                };
+                                      },
+                                  ),
+                              );
+                              setSelection(EMPTY_SELECTION);
+                          }
+                      })
+                : undefined,
             duplicate() {
                 const result = duplicateSelection(value, ids, cloneBlock);
                 onChange(result.blocks);
@@ -514,7 +554,9 @@ export function BlockEditor({
                 tree.announce(
                     t(
                         '{count, plural, one {# block duplicated.} other {# blocks duplicated.}}',
-                        { count: ids.length },
+                        {
+                            count: ids.length,
+                        },
                     ),
                 );
             },
@@ -525,7 +567,9 @@ export function BlockEditor({
                         tree.announce(
                             t(
                                 '{count, plural, one {# block copied.} other {# blocks copied.}}',
-                                { count: ids.length },
+                                {
+                                    count: ids.length,
+                                },
                             ),
                         ),
                     );
@@ -552,7 +596,9 @@ export function BlockEditor({
                 tree.announce(
                     t(
                         '{count, plural, one {# block deleted.} other {# blocks deleted.}}',
-                        { count: ids.length },
+                        {
+                            count: ids.length,
+                        },
                     ),
                 );
             },
@@ -717,6 +763,26 @@ export function BlockEditor({
                                                 }
                                             />
                                         )}
+                                    {!code && (
+                                        <Button
+                                            type="button"
+                                            variant={
+                                                zoomedOut
+                                                    ? 'secondary'
+                                                    : 'ghost'
+                                            }
+                                            size="sm"
+                                            aria-pressed={zoomedOut}
+                                            onClick={() =>
+                                                setZoomedOut(!zoomedOut)
+                                            }
+                                            className="h-8 shrink-0 px-2"
+                                            data-test="zoom-out"
+                                        >
+                                            <ZoomOut />
+                                            {t('Zoom out')}
+                                        </Button>
+                                    )}
                                     {!code &&
                                         featureEnabled(editor, 'list_view') && (
                                             <PanelToggle
@@ -796,6 +862,24 @@ export function BlockEditor({
                                         </>
                                     )}
                                 </div>
+                                <LibraryDialogHost />
+                                {!code && (
+                                    <BlockBreadcrumb
+                                        blocks={value}
+                                        selectedId={cursorBlockId}
+                                        onPick={(id) => {
+                                            setCursorBlockId(id);
+                                            onSelectBlock?.(id);
+                                            document
+                                                .querySelector(
+                                                    `[data-block-id="${CSS.escape(id)}"]`,
+                                                )
+                                                ?.scrollIntoView({
+                                                    block: 'nearest',
+                                                });
+                                        }}
+                                    />
+                                )}
                                 {many && (
                                     <SelectionBar
                                         count={selection.ids.length}
@@ -851,7 +935,11 @@ export function BlockEditor({
                                     {tree.message}
                                 </p>
                                 <div
-                                    className="mx-auto px-2 py-4 transition-[max-width] duration-200 motion-reduce:transition-none sm:px-4"
+                                    className={cn(
+                                        'mx-auto px-2 py-4 transition-[max-width] duration-200 motion-reduce:transition-none sm:px-4',
+                                        zoomedOut && 'verso-canvas-zoomed',
+                                    )}
+                                    data-zoomed={zoomedOut ? '' : undefined}
                                     data-device={device}
                                     style={
                                         deviceWidth
@@ -1324,6 +1412,27 @@ function BlockList({
                                 onDuplicate={() =>
                                     insertAt(index + 1, cloneBlock(block))
                                 }
+                                onSave={
+                                    library.canSave() && block.type !== 'synced'
+                                        ? () =>
+                                              libraryDialog.open(
+                                                  [block],
+                                                  (item) => {
+                                                      if (
+                                                          item.kind === 'synced'
+                                                      ) {
+                                                          replace(
+                                                              index,
+                                                              syncedBlockFor(
+                                                                  item,
+                                                                  block.id,
+                                                              ),
+                                                          );
+                                                      }
+                                                  },
+                                              )
+                                        : undefined
+                                }
                                 onRemove={() => remove(index)}
                             />
                         </div>
@@ -1470,9 +1579,11 @@ function BlockMenu({
     onCopy,
     onPaste,
     onDuplicate,
+    onSave,
     onRemove,
 }: {
     label: string;
+    onSave?: () => void;
     isFirst: boolean;
     isLast: boolean;
     onMoveUp: () => void;
@@ -1519,6 +1630,11 @@ function BlockMenu({
                 {onPaste && (
                     <DropdownMenuItem onSelect={onPaste}>
                         <ClipboardPaste /> {t('Paste after this block')}
+                    </DropdownMenuItem>
+                )}
+                {onSave && (
+                    <DropdownMenuItem onSelect={onSave}>
+                        <LibraryBig /> {t('Save to the library')}
                     </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
@@ -1657,3 +1773,20 @@ function ColumnsBlockFields({
 }
 
 export default BlockEditor;
+
+// The one "Save to the library" dialog of the editor, opened from block menus and the selection bar.
+function LibraryDialogHost() {
+    const request = useSyncExternalStore(
+        libraryDialog.subscribe,
+        libraryDialog.read,
+        libraryDialog.read,
+    );
+
+    return (
+        <SaveToLibraryDialog
+            blocks={request?.blocks ?? null}
+            onClose={libraryDialog.close}
+            onSaved={(item) => request?.onSaved(item)}
+        />
+    );
+}

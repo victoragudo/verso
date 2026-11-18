@@ -135,9 +135,23 @@ export function AddPanel({ types, patterns, editor, onInsert }: Props) {
             <li key={item.key}>
                 <button
                     type="button"
-                    draggable
+                    draggable={!item.load}
                     title={t(item.description)}
                     onClick={() => {
+                        if (item.load) {
+                            void item
+                                .load()
+                                .then((blocks) => {
+                                    if (blocks.length > 0) {
+                                        onInsert(blocks);
+                                        used(item);
+                                    }
+                                })
+                                .catch(() => undefined);
+
+                            return;
+                        }
+
                         onInsert(item.create());
                         used(item);
                     }}

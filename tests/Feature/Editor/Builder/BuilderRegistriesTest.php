@@ -55,7 +55,7 @@ function validationError(array $blocks, ValidBlocks $rule): ?string
 
 it('registers the core block categories in order', function () {
     expect(array_column(app(BlockCategoryRegistry::class)->toArray(), 'key'))
-        ->toBe(['text', 'media', 'layout', 'site', 'advanced', 'plugins']);
+        ->toBe(['text', 'media', 'interactive', 'layout', 'site', 'dynamic', 'advanced', 'plugins']);
 });
 
 it('lets a plugin add a category that sorts by order and label', function () {
@@ -64,7 +64,7 @@ it('lets a plugin add a category that sorts by order and label', function () {
     $categories->register(new BlockCategory('booking', 'Bookings', 25));
 
     expect(array_column($categories->toArray(), 'label'))
-        ->toBe(['Text', 'Media', 'Bookings', 'Shop', 'Layout', 'Site', 'Advanced', 'From plugins']);
+        ->toBe(['Text', 'Media', 'Bookings', 'Interactive', 'Shop', 'Layout', 'Site', 'Page data', 'Advanced', 'From plugins']);
 });
 
 it('registers every core style option with a control', function () {

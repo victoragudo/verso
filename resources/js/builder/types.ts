@@ -87,6 +87,8 @@ export type InsertItem = {
     category: string;
     keywords: string[];
     create: () => Block[];
+    // Items built on the server: the Add panel waits for these blocks instead of create().
+    load?: () => Promise<Block[]>;
 };
 
 export type InsertSourceContext = {
@@ -161,6 +163,21 @@ export type EditorManifest = {
     modules?: string[];
     // Tags the HTML element block may use, with plain names.
     elementTags?: { value: string; label: string }[];
+    // Style presets ("Card", "Hero") every block can use, and if this person may change them.
+    stylePresets?: StylePresetItem[];
+    canEditPresets?: boolean;
+    // Address of the bundled icon set (JSON).
+    iconsUrl?: string | null;
+    // Ready sections of Easy mode and the address that builds one ("section-key" is replaced).
+    sections?: ReadySection[];
+    sectionUrl?: string | null;
+    // Saved synced blocks and patterns, and if this person may save more.
+    library?: {
+        items: LibraryItem[];
+        canSave: boolean;
+        storeUrl: string;
+        editUrl: string;
+    };
     limits: {
         colors: string[] | null;
         fonts: string[] | null;
@@ -168,4 +185,33 @@ export type EditorManifest = {
         // Units the theme allows in the unit picker, null for every unit.
         units?: string[] | null;
     };
+};
+
+// A style preset: a named set of block styles. "saved" presets were made in the editor.
+export type StylePresetItem = {
+    key: string;
+    label: string;
+    design: Record<string, unknown>;
+    source: 'core' | 'theme' | 'saved';
+    changed: boolean;
+};
+
+// A ready section people can add from the Add panel.
+export type ReadySection = {
+    key: string;
+    label: string;
+    description: string;
+    category: string;
+    keywords: string[];
+};
+
+// One item of the design library.
+export type LibraryItem = {
+    id: number;
+    kind: 'synced' | 'pattern';
+    title: string;
+    category: string;
+    keywords: string[];
+    blocks: Block[];
+    updatedAt: string | null;
 };

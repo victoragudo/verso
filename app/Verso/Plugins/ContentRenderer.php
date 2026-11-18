@@ -5,7 +5,10 @@ namespace App\Verso\Plugins;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
+use App\Verso\Editor\Support\RenderContext;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
+use App\Verso\Plugins\Contracts\CacheableBlock;
+use App\Verso\Plugins\Contracts\RendersWithRenderer;
 use App\Verso\Plugins\Filters\BlockHtmlFilter;
 use App\Verso\Plugins\Filters\EntryContentFilter;
 use App\Verso\Shortcodes\Parsing\ShortcodeLimits;
@@ -25,7 +28,7 @@ class ContentRenderer
     public function render(Entry $entry): string
     {
         $blocks = $entry->blocks ?? [];
-        $render = fn (): string => $this->blocks->withStyles(function () use ($blocks, $entry): string {
+        $render = fn (): string => app(RenderContext::class)->withEntry($entry, fn (): string => $this->blocks->withStyles(function () use ($blocks, $entry): string {
             $html = '';
 
             foreach ($blocks as $block) {
@@ -33,7 +36,7 @@ class ContentRenderer
             }
 
             return $html;
-        });
+        }));
 
         $html = $this->cache !== null && ! $this->blocks->showsMarkers() && ! $this->hasPluginBlocks($blocks) && ! $this->hasShortcodes($blocks)
             ? $this->cache->remember($entry, $render)
@@ -58,7 +61,9 @@ class ContentRenderer
                 continue;
             }
 
-            if (is_string($block['type'] ?? null) && $this->pluginBlocks->has($block['type'])) {
+            $plugin = is_string($block['type'] ?? null) ? $this->pluginBlocks->find($block['type']) : null;
+
+            if ($plugin !== null && ! $plugin instanceof CacheableBlock) {
                 return true;
             }
 
@@ -131,7 +136,9 @@ class ContentRenderer
     {
         $plugin = is_string($block['type'] ?? null) ? $this->pluginBlocks->find($block['type']) : null;
 
-        if ($plugin !== null) {
+        if ($plugin instanceof RendersWithRenderer) {
+            $html = $this->blocks->renderBlock($block);
+        } elseif ($plugin !== null) {
             $data = BlockData::from($block);
             $html = $this->blocks->skips($data) ? '' : $this->blocks->safely($data, fn (): string => $this->blocks->decorate($plugin->render($block, $entry), $data));
         } else {

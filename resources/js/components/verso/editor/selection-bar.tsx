@@ -4,6 +4,7 @@ import {
     ClipboardCopy,
     Copy,
     Group,
+    LibraryBig,
     Trash2,
     X,
 } from 'lucide-react';
@@ -17,6 +18,7 @@ export type SelectionActions = {
     duplicate: () => void;
     copy: () => void;
     group?: () => void;
+    save?: () => void;
     remove: () => void;
     clear: () => void;
 };
@@ -67,6 +69,13 @@ export function SelectionBar({
                 label={t('Group in a section')}
                 onClick={actions.group}
             />
+            {actions.save && (
+                <BarButton
+                    icon={LibraryBig}
+                    label={t('Save to the library')}
+                    onClick={actions.save}
+                />
+            )}
             <BarButton
                 icon={Trash2}
                 label={t('Delete')}

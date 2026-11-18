@@ -4,7 +4,9 @@ namespace App\Verso\Plugins\Blocks;
 
 use App\Verso\Core\Css\CssValueParser;
 use App\Verso\Core\Css\CssValueRule;
+use App\Verso\Editor\Icons\IconLibrary;
 use App\Verso\Editor\Rules\SafeUrl;
+use App\Verso\Editor\Support\UrlSanitizer;
 use App\Verso\I18n\Translate;
 use App\Verso\Plugins\Enums\BlockFieldType;
 use Closure;
@@ -60,6 +62,18 @@ final readonly class BlockField
                 $this->min !== null ? 'min:'.$this->min : null,
                 $this->max !== null ? 'max:'.$this->max : null,
             ])),
+            BlockFieldType::Media => ['array', function (string $attribute, mixed $value, Closure $fail): void {
+                if (! is_array($value) || ! is_int($value['id'] ?? null) || ! is_string($value['url'] ?? null) || app(UrlSanitizer::class)->clean($value['url']) === null) {
+                    $fail(Translate::text(':field: pick a picture from the media library.', ['field' => $this->label]));
+                }
+            }],
+            BlockFieldType::Icon => ['string', function (string $attribute, mixed $value, Closure $fail): void {
+                if (! app(IconLibrary::class)->has((string) $value)) {
+                    $fail(Translate::text(':field: pick an icon from the list.', ['field' => $this->label]));
+                }
+            }],
+            BlockFieldType::Color => ['string', 'regex:/^(#[0-9a-fA-F]{3,8}|var:color\.[a-z0-9][a-z0-9-]{0,40})$/'],
+            BlockFieldType::DateTime => ['string', 'date_format:Y-m-d\TH:i'],
             BlockFieldType::Length => [function (string $attribute, mixed $value, Closure $fail): void {
                 if ($this->css($value) === null) {
                     $fail("{$this->label}: use a CSS size like 16px, 1.5rem, 50% or clamp(1rem, 2vw, 2rem).");

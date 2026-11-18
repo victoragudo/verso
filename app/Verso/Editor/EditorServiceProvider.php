@@ -10,6 +10,8 @@ use App\Verso\Core\Admin\NavGroup;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Routing\AdminRoutes;
+use App\Verso\Core\Settings\Settings;
+use App\Verso\Editor\Assets\BlockAssetRegistry;
 use App\Verso\Editor\Blocks\ButtonBlock;
 use App\Verso\Editor\Blocks\CodeBlock;
 use App\Verso\Editor\Blocks\ColumnBlock;
@@ -33,6 +35,7 @@ use App\Verso\Editor\Builder\DropRuleRegistry;
 use App\Verso\Editor\Builder\EditorAccess;
 use App\Verso\Editor\Builder\EditorFeatureRegistry;
 use App\Verso\Editor\Builder\EditorManifest;
+use App\Verso\Editor\Builder\ParentDropRule;
 use App\Verso\Editor\Builder\StylePropertyRegistry;
 use App\Verso\Editor\Builder\ThemeEditorLimits;
 use App\Verso\Editor\Contracts\Block;
@@ -42,15 +45,20 @@ use App\Verso\Editor\CustomCode\CustomCodeStore;
 use App\Verso\Editor\CustomCode\StylesheetSanitizer;
 use App\Verso\Editor\Styles\BlockStyleCompiler;
 use App\Verso\Editor\Styles\BlockStyleSchema;
+use App\Verso\Editor\Styles\StylePresetChanged;
+use App\Verso\Editor\Styles\StylePresetInvalidator;
+use App\Verso\Editor\Styles\StylePresets;
 use App\Verso\Editor\Support\ElementPolicy;
 use App\Verso\Editor\Support\EmbedResolver;
 use App\Verso\Editor\Support\HtmlSanitizer;
+use App\Verso\Editor\Support\RenderContext;
 use App\Verso\Editor\Support\UrlSanitizer;
 use App\Verso\Plugins\FilterRegistry;
 use App\Verso\Plugins\Filters\EntryContentFilter;
 use App\Verso\Plugins\Filters\HeadTagsFilter;
 use App\Verso\Plugins\Filters\ThemeFooterFilter;
 use App\Verso\Theme\Cache\PageCache;
+use App\Verso\Theme\ThemeManager;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
@@ -117,12 +125,26 @@ class EditorServiceProvider extends ServiceProvider
             maxDepth: (int) config('verso.editor.max_depth'),
             styles: $app->make(BlockStyleCompiler::class),
             dropRules: $app->make(DropRuleRegistry::class),
+            assets: $app->make(BlockAssetRegistry::class),
         ));
+        $this->app->singleton(BlockAssetRegistry::class);
+        $this->app->scoped(RenderContext::class);
         $this->app->singleton(BlockStyleCompiler::class, fn (Application $app): BlockStyleCompiler => new BlockStyleCompiler(
             schema: $app->make(BlockStyleSchema::class),
             breakpoints: array_map(intval(...), (array) config('verso.editor.breakpoints')),
             maxCustomCss: (int) config('verso.editor.custom_css_max'),
+            presets: $app->make(StylePresets::class),
         ));
+        $this->app->scoped(StylePresets::class, function (Application $app): StylePresets {
+            $presets = new StylePresets(
+                settings: $app->make(Settings::class),
+                themePresets: StylePresets::themeReader($app->make(ThemeManager::class)),
+                maxSaved: (int) config('verso.editor.presets.max_saved'),
+            );
+            (new CoreBuilderItems)->registerPresets($presets);
+
+            return $presets;
+        });
     }
 
     public function boot(): void
@@ -130,6 +152,9 @@ class EditorServiceProvider extends ServiceProvider
         // Copied roles get the editor tools of their source; deleted roles leave the lists.
         Event::listen(fn (RoleCreated $event) => $event->role->basedOn === null ? null : $this->app->make(EditorAccess::class)->copyRole($event->role->basedOn, $event->role->slug));
         Event::listen(fn (RoleDeleted $event) => $this->app->make(EditorAccess::class)->forgetRole($event->role->slug));
+
+        // A changed preset changes the HTML of every page that uses it.
+        Event::listen(StylePresetChanged::class, StylePresetInvalidator::class);
 
         AdminRoutes::load(base_path('routes/verso/editor.php'));
         Route::group([], base_path('routes/verso/editor-public.php'));
@@ -154,7 +179,12 @@ class EditorServiceProvider extends ServiceProvider
     {
         $core = new CoreBuilderItems;
 
-        $this->app->singleton(DropRuleRegistry::class);
+        $this->app->singleton(DropRuleRegistry::class, function (): DropRuleRegistry {
+            $rules = new DropRuleRegistry;
+            $rules->register('core/parents', new ParentDropRule(fn (): BlockRegistry => $this->app->make(BlockRegistry::class)));
+
+            return $rules;
+        });
         $this->app->singleton(BlockCategoryRegistry::class, function () use ($core): BlockCategoryRegistry {
             $registry = new BlockCategoryRegistry;
             $core->registerCategories($registry);

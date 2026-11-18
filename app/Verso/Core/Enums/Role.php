@@ -32,6 +32,7 @@ enum Role: string
                 Capability::EditOthersMedia,
                 Capability::ViewSeo,
                 Capability::ManageSeo,
+                Capability::ManageLibrary,
             ],
             self::Author => [
                 Capability::EditOwnEntries,

@@ -2,6 +2,7 @@
 
 use App\Verso\Content\Http\Controllers\Admin\EntryBulkController;
 use App\Verso\Content\Http\Controllers\Admin\EntryController;
+use App\Verso\Content\Http\Controllers\Admin\EntryRevisionCompareController;
 use App\Verso\Content\Http\Controllers\Admin\EntryRevisionController;
 use App\Verso\Content\Http\Controllers\Admin\TermController;
 use App\Verso\Content\Models\Entry;
@@ -18,6 +19,7 @@ Route::prefix('entries/{contentType}')->name('entries.')->middleware('can:viewAn
     Route::delete('{entry}', [EntryController::class, 'destroy'])->name('destroy');
     Route::post('{entry}/restore', [EntryController::class, 'restore'])->name('restore')->withTrashed();
     Route::post('{entry}/revisions/{revision}/restore', EntryRevisionController::class)->name('revisions.restore');
+    Route::get('{entry}/revisions/{revision}/compare', EntryRevisionCompareController::class)->name('revisions.compare');
 });
 
 Route::prefix('terms/{taxonomy}')->name('terms.')->middleware('can:'.Capability::ManageTerms->value)->group(function () {
