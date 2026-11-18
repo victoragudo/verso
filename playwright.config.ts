@@ -2,8 +2,14 @@ import { execFileSync } from 'node:child_process';
 import { defineConfig, devices } from '@playwright/test';
 
 // End to end tests: every project gets its own server with a fresh, throwaway install.
+// The builder journey also runs at 1024 pixels (tablet); the Easy mode journey is checked at 1440 and 390.
 const projects = [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    {
+        name: 'tablet',
+        testMatch: /builder-landing/,
+        use: { ...devices['Desktop Chrome'], viewport: { width: 1024, height: 768 }, hasTouch: true },
+    },
     {
         name: 'phone',
         use: {
@@ -49,6 +55,7 @@ export default defineConfig({
     },
     projects: projects.map((project) => ({
         ...project,
+        testMatch: 'testMatch' in project ? project.testMatch : undefined,
         use: { ...project.use, baseURL: `http://${host}:${portFor(project.name)}` },
     })),
     webServer: projects.map((project) => ({
