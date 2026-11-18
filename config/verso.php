@@ -46,6 +46,20 @@ return [
         ],
     ],
 
+    // Theme builder layouts: templates, headers, footers and popups.
+    'layouts' => [
+        // Published versions kept per layout.
+        'max_revisions' => (int) env('VERSO_LAYOUTS_MAX_REVISIONS', 20),
+        // Most rules one layout can have.
+        'max_conditions' => (int) env('VERSO_LAYOUTS_MAX_CONDITIONS', 30),
+        // Words people read in a minute, for the reading time block.
+        'words_per_minute' => (int) env('VERSO_READING_WORDS_PER_MINUTE', 230),
+        // Most entries one query loop shows on a page.
+        'query_max' => (int) env('VERSO_QUERY_LOOP_MAX', 48),
+        // Most terms and authors offered as query loop filters.
+        'query_choices' => (int) env('VERSO_QUERY_LOOP_CHOICES', 300),
+    ],
+
     'blocks' => [
         // How long browsers may keep block CSS and JavaScript files. The URL changes when a file changes.
         'asset_cache_seconds' => (int) env('VERSO_BLOCK_ASSET_CACHE_SECONDS', 31536000),

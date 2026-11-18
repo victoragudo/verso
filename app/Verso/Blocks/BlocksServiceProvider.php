@@ -2,6 +2,18 @@
 
 namespace App\Verso\Blocks;
 
+use App\Verso\Blocks\Dynamic\ArchiveTitleBlock;
+use App\Verso\Blocks\Dynamic\BreadcrumbsBlock;
+use App\Verso\Blocks\Dynamic\PostAuthorBlock;
+use App\Verso\Blocks\Dynamic\PostContentBlock;
+use App\Verso\Blocks\Dynamic\PostDateBlock;
+use App\Verso\Blocks\Dynamic\PostExcerptBlock;
+use App\Verso\Blocks\Dynamic\PostFeaturedImageBlock;
+use App\Verso\Blocks\Dynamic\PostFieldBlock;
+use App\Verso\Blocks\Dynamic\PostTermsBlock;
+use App\Verso\Blocks\Dynamic\PostTitleBlock;
+use App\Verso\Blocks\Dynamic\QueryLoopBlock;
+use App\Verso\Blocks\Dynamic\ReadingTimeBlock;
 use App\Verso\Blocks\Interactive\AccordionBlock;
 use App\Verso\Blocks\Interactive\AccordionItemBlock;
 use App\Verso\Blocks\Interactive\AlertBlock;
@@ -52,6 +64,9 @@ class BlocksServiceProvider extends ServiceProvider
         IconBlock::class, IconListBlock::class, IconListItemBlock::class, CounterBlock::class, ProgressBarBlock::class,
         TimelineBlock::class, TimelineItemBlock::class, AlertBlock::class, CountdownBlock::class,
         SocialShareBlock::class, TableOfContentsBlock::class, ModalBlock::class,
+        PostTitleBlock::class, PostFeaturedImageBlock::class, PostContentBlock::class, PostExcerptBlock::class,
+        PostDateBlock::class, PostAuthorBlock::class, PostTermsBlock::class, PostFieldBlock::class,
+        ReadingTimeBlock::class, BreadcrumbsBlock::class, ArchiveTitleBlock::class, QueryLoopBlock::class,
     ];
 
     // Folder of the block assets.
@@ -72,25 +87,30 @@ class BlocksServiceProvider extends ServiceProvider
         $assets = $this->app->make(BlockAssetRegistry::class);
 
         foreach (self::BLOCKS as $class) {
-            $block = $this->app->make($class);
-            $plugins->register($block);
-            $blocks->register(new PluginBlockAdapter($block));
-
-            foreach ([self::BASE, ...$block->assets()] as $key) {
-                $this->registerAsset($assets, $key, [$block->name()]);
-            }
+            self::add($this->app->make($class));
         }
 
-        $this->registerAsset($assets, self::BASE, [GalleryBlock::LIGHTBOX]);
-        $this->registerAsset($assets, GalleryBlock::LIGHTBOX, [GalleryBlock::LIGHTBOX]);
+        self::registerAsset($assets, self::BASE, [GalleryBlock::LIGHTBOX]);
+        self::registerAsset($assets, GalleryBlock::LIGHTBOX, [GalleryBlock::LIGHTBOX]);
         $assets->register('icon-set', json: base_path(self::ASSETS.'/icons/icons.json'));
 
         // A table of contents lists the headings of the whole entry, so it is filled after the content is drawn.
         $this->app->make(FilterRegistry::class)->add(EntryContentFilter::class, fn (string $html, Entry $entry): string => TableOfContentsBlock::fill($html));
     }
 
+    // Adds one module block to both editors and the renderer, with its CSS and JavaScript. Other modules use it too.
+    public static function add(ModuleBlock $block): void
+    {
+        app(PluginBlockRegistry::class)->register($block);
+        app(BlockRegistry::class)->register(new PluginBlockAdapter($block));
+
+        foreach ([self::BASE, ...$block->assets()] as $key) {
+            self::registerAsset(app(BlockAssetRegistry::class), $key, [$block->name()]);
+        }
+    }
+
     /** @param list<string> $blocks */
-    protected function registerAsset(BlockAssetRegistry $assets, string $key, array $blocks): void
+    public static function registerAsset(BlockAssetRegistry $assets, string $key, array $blocks): void
     {
         $folder = base_path(self::ASSETS.'/'.$key);
         $css = $folder.'/'.$key.'.css';

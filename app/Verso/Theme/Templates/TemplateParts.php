@@ -39,6 +39,18 @@ class TemplateParts
      */
     public function render(array $data, string $name, ?string $variant = null): string
     {
+        $override = app(TemplateOverrides::class)->part($name, $data, fn (): string => $this->renderTheme($data, $name, $variant));
+
+        return $override ?? $this->renderTheme($data, $name, $variant);
+    }
+
+    /**
+     * The part of the theme, or its Site Editor copy, without overrides.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    protected function renderTheme(array $data, string $name, ?string $variant = null): string
+    {
         $variant ??= app(PartVariants::class)->variantFor($name);
         $file = $this->view($name, $variant);
         $theme = $this->themes->active()->slug;

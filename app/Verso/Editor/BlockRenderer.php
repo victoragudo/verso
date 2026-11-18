@@ -107,6 +107,22 @@ class BlockRenderer
         return $this->assets->tags($new);
     }
 
+    /**
+     * Link and script tags of some assets that are not printed on this page yet, for HTML drawn outside blocks
+     * (like a theme builder header).
+     *
+     * @param  list<string>  $keys
+     * @return array{before: string, after: string}
+     */
+    public function assetsFor(array $keys): array
+    {
+        foreach ($keys as $key) {
+            $this->assetKeys[$key] = true;
+        }
+
+        return $this->assetTags();
+    }
+
     // Keeps the assets a block type needs for the running render. Blocks drawn outside a render ask for them here too.
     public function needAssets(string $type): void
     {
