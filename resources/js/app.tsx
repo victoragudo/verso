@@ -7,6 +7,7 @@ import { loadPluginModules, registerCoreSlots } from '@/components/verso/slots';
 import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
+import WorkspaceLayout from '@/layouts/workspace-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { bootI18n } from '@/lib/i18n/boot';
 import { pageTitle } from '@/lib/page-title';
@@ -17,7 +18,13 @@ import { installUserInvalidSync } from '@/lib/user-invalid';
 const FULL_SCREEN_PAGES = [
     'admin/content/entries/edit',
     'admin/easy/page-editor',
+];
+
+// Builder pages: inside the admin frame, filling the screen height, with a focus mode that hides the sidebar.
+const WORKSPACE_PAGES = [
     'admin/site-editor/edit',
+    'admin/site-editor/layouts/edit',
+    'admin/library/edit',
 ];
 
 // Admin slot components: core ones first, then plugins/*/resources/js/index.tsx.
@@ -36,6 +43,8 @@ void bootI18n().then(() => createInertiaApp({
                 return AuthLayout;
             case FULL_SCREEN_PAGES.includes(name):
                 return null;
+            case WORKSPACE_PAGES.includes(name):
+                return WorkspaceLayout;
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
             default:

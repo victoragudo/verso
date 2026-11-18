@@ -474,7 +474,8 @@ describe('Site Editor part editor', () => {
         );
 
         expect(frame).toHaveAttribute('src', '/admin/site-editor/preview?v=0');
-        expect(frame).toHaveStyle({ width: '100%' });
+        // The computer page is drawn at least 1280 pixels wide and shrunk to fit the pane.
+        expect(frame).toHaveStyle({ width: '1280px' });
 
         await userEvent.click(screen.getByRole('radio', { name: 'Phone' }));
         expect(frame).toHaveStyle({ width: '390px' });
@@ -496,9 +497,11 @@ describe('Site Editor part editor', () => {
             'src',
             '/admin/site-editor/preview?styles%5Bheader%5D=classic&v=0',
         );
-        expect(screen.getByRole('note')).toHaveTextContent(
-            'Visitors see the Centered style now. Pick Classic in Header and footer style to show this one.',
-        );
+        expect(
+            screen.getByText(
+                'Visitors see the Centered style now. Pick Classic in Header and footer style to show this one.',
+            ),
+        ).toHaveAttribute('role', 'note');
     });
 
     it('publishes the current blocks', async () => {

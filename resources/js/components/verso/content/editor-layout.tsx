@@ -1,31 +1,20 @@
-import { Link, usePage } from '@inertiajs/react';
-import { MoreVertical, PanelRight, X } from 'lucide-react';
+import { usePage } from '@inertiajs/react';
+import { X } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuLabel,
-    DropdownMenuRadioGroup,
-    DropdownMenuRadioItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import {
     Sheet,
     SheetContent,
     SheetDescription,
     SheetTitle,
 } from '@/components/ui/sheet';
-import { VersoLogo } from '@/components/verso/brand/verso-logo';
 import { EditorPanelSlotContext } from '@/components/verso/editor/editor-side-panel';
 import { useReturnFocus } from '@/hooks/use-return-focus';
-import { shortcutText } from './editor-shortcuts-dialog';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { CONTENT_WIDTHS, useContentWidth } from './content-width';
-import type { ContentWidth } from './content-width';
+import { useContentWidth } from './content-width';
+import { EDITOR_ICON_BUTTON, EditorTopBar } from './editor-top-bar';
 
 export const EDITOR_SETTINGS_ID = 'editor-settings';
 export const EDITOR_CANVAS_ID = 'editor-canvas';
@@ -42,9 +31,6 @@ type Props = {
     onSidebarOpenChange: (open: boolean) => void;
     children: ReactNode;
 };
-
-const ICON_BUTTON =
-    'size-10 shrink-0 text-muted-foreground hover:text-foreground aria-expanded:bg-accent aria-expanded:text-foreground';
 
 // Full screen editor frame: a slim top bar, a column for the Add blocks or Outline panel, the canvas and a settings sidebar (a sheet below 1024px).
 // The canvas uses the whole width; main gets data-content-width so pages can narrow it when people pick "Reading width".
@@ -64,7 +50,7 @@ export function EditorLayout({
     const i18n = usePage().props.i18n;
     const sheetFocus = useReturnFocus();
     const [panelSlot, setPanelSlot] = useState<HTMLDivElement | null>(null);
-    const [contentWidth, setContentWidth] = useContentWidth();
+    const [contentWidth] = useContentWidth();
     const toggleSidebar = () => {
         if (!wide && !sidebarOpen) {
             sheetFocus.remember();
@@ -78,80 +64,16 @@ export function EditorLayout({
             className="flex h-dvh flex-col bg-background"
             data-test="editor-layout"
         >
-            <header className="flex h-14 shrink-0 items-center gap-2 border-b bg-card px-2 sm:gap-3 sm:px-3">
-                <Link
-                    href={backHref}
-                    aria-label={backLabel}
-                    title={backLabel}
-                    className="flex size-10 shrink-0 items-center justify-center rounded-md bg-zinc-900 text-white transition-colors hover:bg-zinc-700 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
-                >
-                    <VersoLogo
-                        variant="mark"
-                        title=""
-                        aria-hidden="true"
-                        className="size-6"
-                    />
-                </Link>
-
-                <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-                    {status}
-                </div>
-
-                <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-                    {actions}
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className={ICON_BUTTON}
-                        aria-label={t('Settings')}
-                        title={t('Settings ({shortcut})', {
-                            shortcut: shortcutText(['Mod', 'Shift', ',']),
-                        })}
-                        aria-expanded={sidebarOpen}
-                        aria-controls={wide ? EDITOR_SETTINGS_ID : undefined}
-                        onClick={toggleSidebar}
-                    >
-                        <PanelRight aria-hidden="true" />
-                    </Button>
-                    <DropdownMenu modal={false}>
-                        <DropdownMenuTrigger asChild>
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className={ICON_BUTTON}
-                                aria-label={t('More actions')}
-                                title={t('More actions')}
-                            >
-                                <MoreVertical aria-hidden="true" />
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-60">
-                            {menu}
-                            <DropdownMenuSeparator />
-                            <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-                                {t('Content width')}
-                            </DropdownMenuLabel>
-                            <DropdownMenuRadioGroup
-                                value={contentWidth}
-                                onValueChange={(value) =>
-                                    setContentWidth(value as ContentWidth)
-                                }
-                            >
-                                {CONTENT_WIDTHS.map((width) => (
-                                    <DropdownMenuRadioItem
-                                        key={width.value}
-                                        value={width.value}
-                                    >
-                                        {t(width.label)}
-                                    </DropdownMenuRadioItem>
-                                ))}
-                            </DropdownMenuRadioGroup>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                </div>
-            </header>
+            <EditorTopBar
+                backHref={backHref}
+                backLabel={backLabel}
+                status={status}
+                actions={actions}
+                menu={menu}
+                settingsOpen={sidebarOpen}
+                settingsControls={wide ? EDITOR_SETTINGS_ID : undefined}
+                onToggleSettings={toggleSidebar}
+            />
 
             <div className="flex min-h-0 flex-1">
                 <div
@@ -214,14 +136,17 @@ export function EditorLayout({
 }
 
 // The close button that stays at the top of the settings while they scroll.
-function SidebarHeaderClose({ onClose }: { onClose: () => void }) {
+export function SidebarHeaderClose({ onClose }: { onClose: () => void }) {
     return (
         <div className="sticky top-0 z-10 flex justify-end">
             <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className={cn(ICON_BUTTON, 'absolute end-1 top-1 size-10')}
+                className={cn(
+                    EDITOR_ICON_BUTTON,
+                    'absolute end-1 top-1 size-10',
+                )}
                 aria-label={t('Close settings')}
                 title={t('Close settings')}
                 onClick={onClose}
