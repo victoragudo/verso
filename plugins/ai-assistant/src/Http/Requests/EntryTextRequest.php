@@ -28,7 +28,7 @@ class EntryTextRequest extends FormRequest
         return [
             function (Validator $validator): void {
                 if (trim((string) $this->input('title')) === '' && $this->input('blocks', []) === []) {
-                    $validator->errors()->add('blocks', 'Write a title or some content first.');
+                    $validator->errors()->add('blocks', __('ai-assistant::Write a title or some content first.'));
                 }
             },
         ];

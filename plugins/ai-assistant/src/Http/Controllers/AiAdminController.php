@@ -30,7 +30,7 @@ class AiAdminController extends Controller
             ->through(fn (AiUsage $row): array => [
                 'id' => $row->id,
                 'day' => $row->day->toDateString(),
-                'user' => $row->user === null ? 'Deleted user' : $row->user->name,
+                'user' => $row->user === null ? __('ai-assistant::Deleted user') : $row->user->name,
                 'email' => $row->user?->email,
                 'requests' => $row->requests,
                 'input_tokens' => $row->input_tokens,
@@ -76,7 +76,7 @@ class AiAdminController extends Controller
 
         $settings->save($values);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'AI assistant settings saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('ai-assistant::AI assistant settings saved.')]);
 
         return back();
     }
@@ -85,7 +85,7 @@ class AiAdminController extends Controller
     {
         $settings->forgetApiKey();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'The API key was removed.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('ai-assistant::The API key was removed.')]);
 
         return back();
     }

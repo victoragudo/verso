@@ -9,7 +9,7 @@ class AiRateLimited extends AiException
     {
         $minutes = max(1, (int) ceil($retryAfter / 60));
 
-        parent::__construct("You have used all your AI requests for now. Try again in {$minutes} min.");
+        parent::__construct(__('ai-assistant::You have used all your AI requests for now. Try again in :minutes min.', ['minutes' => $minutes]));
     }
 
     public function status(): int

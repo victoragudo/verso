@@ -23,12 +23,12 @@ class NoticeBlock implements HasBlockCategory, HasBlockFields, PluginBlock
 
     public function label(): string
     {
-        return 'Notice';
+        return __('builder-example::Notice');
     }
 
     public function description(): string
     {
-        return 'A colored box with a short message.';
+        return __('builder-example::A colored box with a short message.');
     }
 
     public function category(): string
@@ -39,15 +39,25 @@ class NoticeBlock implements HasBlockCategory, HasBlockFields, PluginBlock
     public function fields(): array
     {
         return [
-            new BlockField(name: 'message', label: 'Message', type: BlockFieldType::Text, required: true, max: 200),
+            new BlockField(name: 'message', label: __('builder-example::Message'), type: BlockFieldType::Text, required: true, max: 200),
             new BlockField(
                 name: 'tone',
-                label: 'Tone',
+                label: __('builder-example::Tone'),
                 type: BlockFieldType::Select,
-                options: array_combine($this->tones, array_map(ucfirst(...), $this->tones)),
+                options: array_combine($this->tones, array_map($this->toneLabel(...), $this->tones)),
                 default: $this->tones[0] ?? 'info',
             ),
         ];
+    }
+
+    protected function toneLabel(string $tone): string
+    {
+        return match ($tone) {
+            'info' => __('builder-example::Info'),
+            'success' => __('builder-example::Success'),
+            'warning' => __('builder-example::Warning'),
+            default => ucfirst($tone),
+        };
     }
 
     /** @param array<mixed> $block */

@@ -3,6 +3,7 @@
 namespace Verso\Plugins\ReadingTime;
 
 use App\Verso\Content\Models\Entry;
+use App\Verso\I18n\Translate;
 
 // Counts the words of an entry and turns them into minutes of reading.
 class ReadingTime
@@ -26,7 +27,17 @@ class ReadingTime
     // The small badge HTML, like <p class="reading-time">4 min read</p>.
     public function badge(int $minutes): string
     {
-        return '<p class="reading-time">'.e(str_replace(':minutes', (string) $minutes, $this->label)).'</p>';
+        return '<p class="reading-time">'.e($this->text($minutes)).'</p>';
+    }
+
+    // The reading time as text, like "4 min read", in the current language unless a label is configured.
+    public function text(int $minutes): string
+    {
+        if ($this->label !== '') {
+            return str_replace(':minutes', (string) $minutes, $this->label);
+        }
+
+        return Translate::icu('reading-time::{minutes, plural, one {# min read} other {# min read}}', ['minutes' => $minutes]);
     }
 
     /**

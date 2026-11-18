@@ -8,7 +8,7 @@ return [
     // Add the reading time on top of every entry that has no reading-time block.
     'auto_insert' => (bool) env('READING_TIME_AUTO_INSERT', false),
 
-    // Text shown in the badge. ":minutes" is replaced by the number.
-    'label' => env('READING_TIME_LABEL', ':minutes min read'),
+    // Text shown in the badge. ":minutes" is replaced by the number. Empty uses the translated "N min read".
+    'label' => env('READING_TIME_LABEL', ''),
 
 ];

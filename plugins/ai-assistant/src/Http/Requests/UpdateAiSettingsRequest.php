@@ -26,7 +26,7 @@ class UpdateAiSettingsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'model.regex' => 'Use a model id like claude-sonnet-5-5.',
+            'model.regex' => __('ai-assistant::Use a model id like :model.', ['model' => 'claude-sonnet-5-5']),
         ];
     }
 }
