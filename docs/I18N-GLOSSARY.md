@@ -147,6 +147,20 @@ Terms each translation uses everywhere, so the same English word always reads th
 | Enabled / Disabled | Activado / Desactivado | 已启用 / 已停用 | चालू / बंद | مفعّل / معطّل | Ativado / Desativado | চালু / বন্ধ | Включено / Выключено |
 | Required / Optional | Obligatorio / Opcional | 必填 / 可选 | ज़रूरी / वैकल्पिक | مطلوب / اختياري | Obrigatório / Opcional | আবশ্যক / ঐচ্ছিক | Обязательно / Необязательно |
 | Learn more | Más información | 了解更多 | और जानें | معرفة المزيد | Saiba mais | আরও জানুন | Подробнее |
+| Section (a ready part of a page in Easy mode, "Add section") | Sección | 版块 | सेक्शन | قسم | Seção | সেকশন | Раздел |
+| Starter site / Ready made site | Sitio de inicio / Sitio prediseñado | 现成站点 | स्टार्टर साइट / तैयार साइट | موقع جاهز | Site inicial / Site pronto | স্টার্টার সাইট / তৈরি সাইট | Готовый сайт |
+| Guided start | Inicio guiado | 引导建站 | गाइडेड शुरुआत | البداية الموجّهة | Início guiado | গাইডেড শুরু | Пошаговый старт |
+| Make it yours | Hazlo tuyo | 个性化 | इसे अपना बनाएँ | اجعله خاصًا بك | Deixe com a sua cara | নিজের মতো করুন | Ваш стиль |
+| Simple mode | Modo sencillo | 简易模式 | सिंपल मोड | الوضع المبسّط | Modo simples | সহজ মোড | Простой режим |
+| Launch checklist | Lista de lanzamiento | 上线清单 | लॉन्च चेकलिस्ट | قائمة الإطلاق | Checklist de lançamento | লঞ্চ চেকলিস্ট | Список перед запуском |
+| Go live | Poner en línea | 上线 | लाइव करें | إطلاق الموقع | Colocar no ar | লাইভ করুন | Запустить сайт |
+| Edit on the page (visual editor) | Editar en la página | 在页面上编辑 | पेज पर एडिट करें | التعديل على الصفحة | Editar na página | পেজেই সম্পাদনা করুন | Изменить на странице |
+| Advanced editor | Editor avanzado | 高级编辑器 | एडवांस्ड एडिटर | المحرر المتقدم | Editor avançado | অ্যাডভান্সড এডিটর | Расширенный редактор |
+| Style (Calm, Striking, Playful, Elegant) | Tranquilo / Llamativo / Divertido / Elegante | 沉静 / 醒目 / 活泼 / 优雅 | शांत / आकर्षक / चंचल / सुरुचिपूर्ण | هادئ / لافت / مرح / أنيق | Calmo / Marcante / Divertido / Elegante | শান্ত / নজরকাড়া / প্রাণবন্ত / মার্জিত | Спокойный / Яркий / Игривый / Элегантный |
+| Font pair | Combinación de fuentes | 字体组合 | फ़ॉन्ट जोड़ी | زوج الخطوط | Par de fontes | ফন্ট জোড়া | Пара шрифтов |
+| Accent / Quiet text / Panels (color roles) | Acento / Texto secundario / Paneles | 强调色 / 次要文本 / 面板 | एक्सेंट / फीका टेक्स्ट / पैनल | اللون المميز / النص الثانوي / اللوحات | Destaque / Texto secundário / Painéis | অ্যাকসেন্ট / হালকা লেখা / প্যানেল | Акцент / Приглушённый текст / Панели |
+| Site details | Datos del sitio | 站点信息 | साइट की जानकारी | تفاصيل الموقع | Dados do site | সাইটের তথ্য | Сведения о сайте |
+| AI helper | Ayudante de IA | AI 帮手 | AI हेल्पर | مساعد الذكاء الاصطناعي | Ajudante de IA | এআই সহায়ক | ИИ-помощник |
 
 ## Core terms (ja, fr, de, id, tr, ko, it)
 
@@ -274,6 +288,20 @@ Terms each translation uses everywhere, so the same English word always reads th
 | Enabled / Disabled | 有効 / 無効 | Activé / Désactivé | Aktiviert / Deaktiviert | Aktif / Nonaktif | Etkin / Devre dışı | 사용 중 / 사용 안 함 | Attivo / Disattivato |
 | Required / Optional | 必須 / 任意 | Obligatoire / Facultatif | Erforderlich / Optional | Wajib / Opsional | Zorunlu / İsteğe bağlı | 필수 / 선택 | Obbligatorio / Facoltativo |
 | Learn more | 詳細を見る | En savoir plus | Mehr erfahren | Pelajari lebih lanjut | Daha fazla bilgi | 자세히 알아보기 | Scopri di più |
+| Section (a ready part of a page in Easy mode, "Add section") | セクション | Section | Abschnitt | Bagian | Bölüm | 섹션 | Sezione |
+| Starter site / Ready made site | スターターサイト | Site prêt à l’emploi | Fertige Website | Situs siap pakai | Hazır site | 준비된 사이트 | Sito pronto |
+| Guided start | ガイド付きスタート | Démarrage guidé | Geführter Start | Mulai terpandu | Rehberli başlangıç | 시작 가이드 | Avvio guidato |
+| Make it yours | 自分好みに | À votre image | Persönlich gestalten | Jadikan milik Anda | Kişiselleştir | 내 사이트 꾸미기 | Rendilo tuo |
+| Simple mode | シンプルモード | Mode simple | Einfacher Modus | Mode sederhana | Basit mod | 간단 모드 | Modalità semplice |
+| Launch checklist | 公開前チェックリスト | Liste de lancement | Start-Checkliste | Daftar periksa peluncuran | Yayın kontrol listesi | 공개 준비 체크리스트 | Checklist di lancio |
+| Go live | サイトを公開 | Mettre en ligne | Online gehen | Luncurkan | Yayına al | 사이트 공개 | Metti online |
+| Edit on the page (visual editor) | ページ上で編集 | Modifier sur la page | Auf der Seite bearbeiten | Edit di halaman | Sayfada düzenle | 페이지에서 편집 | Modifica sulla pagina |
+| Advanced editor | 詳細エディター | Éditeur avancé | Erweiterter Editor | Editor lanjutan | Gelişmiş düzenleyici | 고급 편집기 | Editor avanzato |
+| Style (Calm, Striking, Playful, Elegant) | 落ち着き / インパクト / 遊び心 / エレガント | Calme / Audacieux / Ludique / Élégant | Ruhig / Markant / Verspielt / Elegant | Tenang / Mencolok / Ceria / Elegan | Sakin / Çarpıcı / Eğlenceli / Zarif | 차분함 / 강렬함 / 발랄함 / 우아함 | Calmo / Deciso / Giocoso / Elegante |
+| Font pair | フォントの組み合わせ | Duo de polices | Schriftpaar | Pasangan font | Yazı tipi çifti | 글꼴 조합 | Coppia di caratteri |
+| Accent / Quiet text / Panels (color roles) | アクセント / 控えめなテキスト / パネル | Accent / Texte discret / Panneaux | Akzent / Dezenter Text / Flächen | Aksen / Teks samar / Panel | Vurgu / Soluk metin / Paneller | 강조색 / 보조 텍스트 / 패널 | Accento / Testo secondario / Pannelli |
+| Site details | サイト情報 | Informations du site | Website-Angaben | Detail situs | Site bilgileri | 사이트 정보 | Dati del sito |
+| AI helper | AIヘルパー | Assistant IA | KI-Helfer | Pembantu AI | Yapay zekâ yardımcısı | AI 도우미 | Assistente IA |
 
 ## More terms: Español (`es`)
 

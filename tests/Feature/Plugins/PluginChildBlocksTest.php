@@ -53,8 +53,7 @@ it('tells the editor which plugin blocks hold children', function () {
     $this->actingAs(User::factory()->editor()->create())
         ->get(route('admin.entries.create', 'post'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('pluginBlocks.0.name', 'sidebar-box')
-            ->where('pluginBlocks.0.children', true)
+            ->where('pluginBlocks', fn ($blocks) => collect($blocks)->firstWhere('name', 'sidebar-box')['children'] === true)
         );
 });
 

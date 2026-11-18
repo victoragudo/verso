@@ -126,7 +126,7 @@ export function SidebarNav({ onNavigate, highlightKey = null }: Props) {
                     href={home().url}
                     target="_blank"
                     rel="noreferrer"
-                    className="group flex min-h-10 items-center gap-2.5 rounded-md px-2.5 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground lg:min-h-9"
+                    className="group flex min-h-10 items-center gap-2.5 rounded-md px-2.5 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground pointer-fine:lg:min-h-9"
                 >
                     <VersoIcon
                         name="site"
@@ -169,7 +169,7 @@ function SidebarSection({
                     aria-expanded={open}
                     aria-controls={listId}
                     onClick={() => state.setGroupOpen(section.group, !open)}
-                    className="mb-1 flex min-h-8 w-full items-center gap-1.5 rounded-md px-2.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                    className="mb-1 flex min-h-8 w-full items-center gap-1.5 rounded-md px-2.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none pointer-coarse:min-h-10"
                 >
                     <span className="flex-1 text-start">{section.label}</span>
                     {!open && showNew && <NewDot />}
@@ -254,7 +254,7 @@ function SidebarItem({
                     onClick={onNavigate}
                     aria-current={isActive ? 'page' : undefined}
                     className={cn(
-                        'flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-md text-sm focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none lg:min-h-9',
+                        'flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-md text-sm focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none pointer-fine:lg:min-h-9',
                         depth === 0 ? 'px-2.5' : 'ps-9 pe-2.5',
                         (isActive || containsActive) && 'font-medium',
                     )}
@@ -292,7 +292,7 @@ function SidebarItem({
                                   })
                         }
                         onClick={() => state.setItemOpen(node.key, !open)}
-                        className="me-0.5 flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                        className="me-0.5 flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none pointer-coarse:size-10"
                     >
                         <ChevronDown
                             aria-hidden="true"

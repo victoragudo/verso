@@ -3,6 +3,7 @@
 namespace Verso\Plugins\AiAssistant;
 
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Site\Seo\SeoSettings;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\Encryption\Encrypter;
 
@@ -16,6 +17,12 @@ class AiSettings
     public const MAX_TOKENS = 'ai-assistant.max_tokens';
 
     public const RATE_LIMIT = 'ai-assistant.rate_limit';
+
+    // A few lines about the business, used by the page editor helper.
+    public const BUSINESS_DESCRIPTION = 'ai-assistant.business_description';
+
+    // Site settings that prefill the business description until someone saves one.
+    protected const BUSINESS_FALLBACKS = [SeoSettings::DEFAULT_DESCRIPTION, 'site.tagline'];
 
     // Characters of the key shown at the end of the masked value.
     protected const VISIBLE_KEY_CHARS = 4;
@@ -96,6 +103,38 @@ class AiSettings
         }
 
         $this->settings->setMany($changes);
+    }
+
+    // The saved business description, or the site description or tagline when none is saved yet.
+    public function businessDescription(): string
+    {
+        foreach ([self::BUSINESS_DESCRIPTION, ...self::BUSINESS_FALLBACKS] as $key) {
+            $value = $this->settings->get($key);
+
+            if (is_string($value) && trim($value) !== '') {
+                return trim($value);
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * The site name and tagline, as context for the page editor helper.
+     *
+     * @return array{name: string, tagline: string}
+     */
+    public function site(): array
+    {
+        return [
+            'name' => trim((string) ($this->settings->get('site.name') ?? config('app.name'))),
+            'tagline' => trim((string) ($this->settings->get('site.tagline') ?? '')),
+        ];
+    }
+
+    public function saveBusinessDescription(string $description): void
+    {
+        $this->settings->setMany([self::BUSINESS_DESCRIPTION => trim($description)]);
     }
 
     public function forgetApiKey(): void

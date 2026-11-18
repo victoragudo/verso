@@ -61,7 +61,7 @@ export function NoticeBanner({
             {href && action && (
                 <Link
                     href={href}
-                    className="inline-flex min-h-10 shrink-0 items-center text-sm font-medium underline-offset-4 hover:underline md:min-h-9"
+                    className="inline-flex min-h-10 shrink-0 items-center text-sm font-medium underline-offset-4 hover:underline md:min-h-9 pointer-coarse:min-h-11"
                 >
                     {action}
                 </Link>

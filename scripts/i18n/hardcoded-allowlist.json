@@ -28,7 +28,8 @@
         "Tab",
         "Google Search Console",
         "Bing Webmaster Tools",
-        "IndexNow"
+        "IndexNow",
+        "Aa"
     ],
     "files": [
         "resources/js/components/verso/icons/index.tsx"

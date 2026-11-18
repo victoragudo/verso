@@ -18,6 +18,9 @@ class BlockStyleSchema
     // Attr that holds the admin only custom CSS of a block.
     public const CUSTOM_CSS_ATTR = 'customCss';
 
+    // Option path that hides a block, like {"visibility": {"hidden": true}}.
+    public const HIDDEN_PATH = 'visibility.hidden';
+
     // Screen sizes a responsive value can name. "base" is every screen.
     public const DEVICES = ['base', 'tablet', 'mobile'];
 

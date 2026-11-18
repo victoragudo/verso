@@ -17,10 +17,14 @@ enum AdminSlot: string
     case EntriesRowActions = 'entries-row-actions';
     // A card on the dashboard, under the stats.
     case DashboardWidgets = 'dashboard-widgets';
+    // A card at the top of the dashboard, above the stats, like the launch checklist.
+    case DashboardTop = 'dashboard-top';
     // A tab on the site settings page. The label is the tab name.
     case SettingsTabs = 'settings-tabs';
     // A section at the end of the user profile page.
     case ProfileSections = 'profile-sections';
+    // A component mounted in the Easy mode page editor, for dialogs and tools. It shows nothing by itself.
+    case PageEditor = 'page-editor';
 
     /**
      * The admin route names of the screen that shows this slot. Items are only shared there.
@@ -32,9 +36,10 @@ enum AdminSlot: string
         return match ($this) {
             self::EntrySidebar, self::EntryPublish, self::EntryToolbar => ['admin.entries.create', 'admin.entries.edit'],
             self::EntriesColumns, self::EntriesRowActions => ['admin.entries.index'],
-            self::DashboardWidgets => ['admin.dashboard'],
+            self::DashboardWidgets, self::DashboardTop => ['admin.dashboard'],
             self::SettingsTabs => ['admin.site.settings.edit'],
             self::ProfileSections => ['profile.edit'],
+            self::PageEditor => ['admin.easy.pages.edit'],
         };
     }
 }

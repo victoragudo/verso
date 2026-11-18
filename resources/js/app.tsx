@@ -2,6 +2,7 @@ import { createInertiaApp } from '@inertiajs/react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { I18nRoot } from '@/components/verso/i18n/i18n-root';
+import { registerEasySlots } from '@/components/verso/easy/slots';
 import { loadPluginModules, registerCoreSlots } from '@/components/verso/slots';
 import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
@@ -13,11 +14,13 @@ import { pageTitle } from '@/lib/page-title';
 // Pages that draw their own full screen frame instead of the admin shell.
 const FULL_SCREEN_PAGES = [
     'admin/content/entries/edit',
+    'admin/easy/page-editor',
     'admin/site-editor/edit',
 ];
 
 // Admin slot components: core ones first, then plugins/*/resources/js/index.tsx.
 registerCoreSlots();
+registerEasySlots();
 loadPluginModules();
 
 // The strings of the admin language load before the first render.

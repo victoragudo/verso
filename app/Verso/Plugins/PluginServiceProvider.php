@@ -10,6 +10,19 @@ use App\Verso\Content\TaxonomyRegistry;
 use App\Verso\Core\Admin\AdminNav;
 use App\Verso\Core\Admin\NavItem;
 use App\Verso\Core\Routing\AdminRoutes;
+use App\Verso\Easy\Help\HelpTopic;
+use App\Verso\Easy\Help\HelpTopics;
+use App\Verso\Easy\Launch\LaunchCheck;
+use App\Verso\Easy\Launch\LaunchChecklist;
+use App\Verso\Easy\Sections\SectionLibrary;
+use App\Verso\Easy\Sections\SectionTemplate;
+use App\Verso\Easy\Simple\SimpleModeNav;
+use App\Verso\Easy\Starters\StarterSite;
+use App\Verso\Easy\Starters\StarterSiteRegistry;
+use App\Verso\Easy\Styles\FontPair;
+use App\Verso\Easy\Styles\FontPairRegistry;
+use App\Verso\Easy\Styles\StylePreset;
+use App\Verso\Easy\Styles\StylePresetRegistry;
 use App\Verso\Editor\BlockRegistry;
 use App\Verso\Fields\Definitions\FieldGroup;
 use App\Verso\Fields\FieldGroupRegistry;
@@ -97,6 +110,48 @@ abstract class PluginServiceProvider extends ServiceProvider
     {
         $this->app->make(PluginBlockRegistry::class)->register($block, $this->plugin->slug ?? '');
         $this->app->make(BlockRegistry::class)->register(new PluginBlockAdapter($block));
+    }
+
+    // Adds a ready section to the Easy mode section gallery. Set its plugin, so it only shows while this plugin is on.
+    protected function registerSection(SectionTemplate $section): void
+    {
+        $this->app->make(SectionLibrary::class)->register($section, $this->slug());
+    }
+
+    // Adds a starter site to the guided start ("What is your site for?").
+    protected function registerStarterSite(StarterSite $site): void
+    {
+        $this->app->make(StarterSiteRegistry::class)->register($site, $this->slug());
+    }
+
+    // Adds a style preset to "Make it yours", like "Retro". Themes only get the tokens they declare.
+    protected function registerStylePreset(StylePreset $preset): void
+    {
+        $this->app->make(StylePresetRegistry::class)->register($preset, $this->slug());
+    }
+
+    // Adds a font pair to "Make it yours". It shows only on themes that accept both fonts.
+    protected function registerFontPair(FontPair $pair): void
+    {
+        $this->app->make(FontPairRegistry::class)->register($pair, $this->slug());
+    }
+
+    // Adds a step to the launch checklist on the dashboard.
+    protected function registerLaunchCheck(LaunchCheck $check): void
+    {
+        $this->app->make(LaunchChecklist::class)->register($check, $this->slug());
+    }
+
+    // Adds a topic to the help panel of the admin.
+    protected function registerHelpTopic(HelpTopic $topic): void
+    {
+        $this->app->make(HelpTopics::class)->register($topic, $this->slug());
+    }
+
+    // Keeps these sidebar items (full keys, like "forms.messages") in the simple admin mode.
+    protected function allowInSimpleMode(string ...$keys): void
+    {
+        $this->app->make(SimpleModeNav::class)->allow(...$keys);
     }
 
     // Adds a box to the entry editor side panel. Its values are saved in the entry meta.

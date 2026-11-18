@@ -62,6 +62,15 @@ return [
 
         // Most text pieces sent in one translation.
         'max_translation_segments' => (int) env('AI_ASSISTANT_MAX_TRANSLATION_SEGMENTS', 500),
+
+        // Most text pieces of one section written by the page editor helper.
+        'max_section_pieces' => (int) env('AI_ASSISTANT_MAX_SECTION_PIECES', 60),
+
+        // Longest business description (in characters) the helper keeps.
+        'max_business_chars' => (int) env('AI_ASSISTANT_MAX_BUSINESS_CHARS', 1000),
+
+        // Most pictures of one section described in one go by the page editor helper.
+        'max_section_images' => (int) env('AI_ASSISTANT_MAX_SECTION_IMAGES', 12),
     ],
 
     'targets' => [
@@ -74,6 +83,10 @@ return [
 
         // Characters the model aims for in image alt text.
         'alt_chars' => (int) env('AI_ASSISTANT_ALT_CHARS', 125),
+
+        // How many headlines the helper suggests, and their longest length in characters.
+        'headline_count' => (int) env('AI_ASSISTANT_HEADLINE_COUNT', 5),
+        'headline_chars' => (int) env('AI_ASSISTANT_HEADLINE_CHARS', 80),
     ],
 
     'translation' => [
@@ -82,6 +95,14 @@ return [
 
         // Block attributes that hold text to translate.
         'attrs' => ['alt', 'caption', 'label', 'citation'],
+    ],
+
+    'section_text' => [
+        // Block types whose content the page editor helper writes.
+        'content_types' => ['paragraph', 'heading', 'list', 'quote'],
+
+        // Block attributes it writes. Image descriptions have their own action.
+        'attrs' => ['label', 'caption', 'citation'],
     ],
 
     // Image types the vision API accepts.

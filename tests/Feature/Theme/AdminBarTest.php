@@ -8,6 +8,7 @@ use App\Verso\Core\Enums\Role;
 use App\Verso\Plugins\Filters;
 use App\Verso\Plugins\Filters\EntryCapabilityFilter;
 use App\Verso\Theme\Cache\PageCache;
+use App\Verso\Theme\Http\Middleware\InjectAdminBar;
 use Illuminate\Support\Carbon;
 
 const ADMIN_BAR_MARKER = 'aria-label="Site administration"';
@@ -51,6 +52,32 @@ it('shows the bar right after body to admins', function () {
         ->and($content)->toContain('href="'.route('admin.dashboard').'"')
         ->and($content)->toContain('Lucía Ferreira')
         ->and($content)->toContain('--verso-adminbar-height: 36px');
+});
+
+it('puts the bar after the real body tag, never inside the theme styles', function () {
+    $content = (string) $this->actingAs($this->admin)->get($this->page->path())->assertOk()->getContent();
+    $head = substr($content, 0, (int) strpos($content, '</head>'));
+
+    expect($head)->toContain('never the <body>')
+        ->and($head)->not->toContain('verso-adminbar')
+        ->and(strpos($content, '<style>'."\n:root {\n    --verso-adminbar-height"))->toBeGreaterThan(strpos($content, '</head>'));
+});
+
+it('finds the real body tag after comments, styles and scripts', function (string $html, string $after) {
+    $position = app(InjectAdminBar::class)->bodyEnd($html);
+
+    expect($position)->not->toBeNull()
+        ->and(substr($html, 0, (int) $position))->toEndWith($after);
+})->with([
+    'css comment' => ['<html><head><style>/* never the <body> */ body{margin:0}</style></head><body class="home">', '<body class="home">'],
+    'html comment' => ['<!-- <body> --><html><body data-page="about">', '<body data-page="about">'],
+    'script text' => ['<head><script>const tag = "<body>";</script></head><BODY>', '<BODY>'],
+    'noscript and template' => ['<head><noscript><body></noscript><template><body></template></head><body id="top">', '<body id="top">'],
+]);
+
+it('finds no body tag when there is only text that looks like one', function () {
+    expect(app(InjectAdminBar::class)->bodyEnd('<style>/* <body> */</style><p>Harbour notes</p>'))->toBeNull()
+        ->and(app(InjectAdminBar::class)->bodyEnd('<!-- <body> without an end'))->toBeNull();
 });
 
 it('hides the bar from guests', function () {

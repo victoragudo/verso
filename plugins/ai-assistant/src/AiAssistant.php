@@ -19,8 +19,8 @@ class AiAssistant
     public const REWRITE_MODES = ['improve', 'shorten'];
 
     /**
-     * @param  array{max_input_chars: int, max_image_bytes: int, max_translation_segments: int}  $limits
-     * @param  array{excerpt_words: int, seo_title_chars: int, seo_description_chars: int, alt_chars: int}  $targets
+     * @param  array{max_input_chars: int, max_image_bytes: int, max_translation_segments: int, max_section_pieces: int}  $limits
+     * @param  array{excerpt_words: int, seo_title_chars: int, seo_description_chars: int, alt_chars: int, headline_count: int, headline_chars: int}  $targets
      * @param  list<string>  $imageTypes
      * @param  array<string, string>  $locales
      */
@@ -30,6 +30,7 @@ class AiAssistant
         protected UsageLog $usage,
         protected BlockText $blockText,
         protected BlockTranslation $translation,
+        protected BlockTranslation $sectionPieces,
         protected array $limits,
         protected array $targets,
         protected array $imageTypes,
@@ -257,6 +258,108 @@ class AiAssistant
             'blocks' => $this->translation->apply($blocks, $translated),
             'locale' => $locale,
         ];
+    }
+
+    /**
+     * New texts for one section of a page, written for the business. The blocks keep their ids, types and order.
+     *
+     * @param  array<mixed>  $section  the top level block of the section
+     * @param  array{name: string, tagline: string}  $site
+     * @return array{section: array<mixed>}
+     */
+    public function sectionText(User $user, array $section, string $business, array $site): array
+    {
+        $children = is_array($section['children'] ?? null) ? $section['children'] : [];
+        $pieces = $this->sectionPieces->segments($children);
+
+        if ($pieces === []) {
+            throw new AiProviderError(__('ai-assistant::This section has no text to write yet.'), 422);
+        }
+
+        if (count($pieces) > $this->limits['max_section_pieces']) {
+            throw AiInputTooLong::sectionPieces($this->limits['max_section_pieces']);
+        }
+
+        $label = is_string($section['attrs']['label'] ?? null) ? trim($section['attrs']['label']) : '';
+        $payload = (string) json_encode([
+            'business' => $business,
+            'site' => $site,
+            'section' => $label,
+            'pieces' => $pieces,
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        $data = $this->ask($user, AiRequest::text(
+            'You write the texts of one section of a small business website. You get a JSON object with a short description of the business, '
+            .'the site name and tagline, the section name and the current text pieces of the section in reading order. '
+            .'Write a new text for every piece that fits the business and keeps the role of the piece: a heading stays a short heading, '
+            .'a button label stays two to four words, a paragraph stays about as long. Be warm, clear and specific, never invent prices, '
+            .'addresses, phone numbers or awards. Return exactly the same number of pieces in the same order. '
+            .'Pieces may hold inline HTML: keep the same tags (like <p>, <strong>, <ul>, <li>) and change only the text. '
+            .'Write in the language of the business description.',
+            $this->limited($payload),
+            [
+                'type' => 'object',
+                'properties' => [
+                    'pieces' => ['type' => 'array', 'items' => ['type' => 'string']],
+                ],
+                'required' => ['pieces'],
+                'additionalProperties' => false,
+            ],
+        ))->json();
+
+        $written = array_values(array_filter((array) ($data['pieces'] ?? []), is_string(...)));
+
+        if (count($written) !== count($pieces)) {
+            throw new AiProviderError(__('ai-assistant::The AI helper lost some text pieces. Try again.'));
+        }
+
+        $section['children'] = $this->sectionPieces->apply($children, array_map(trim(...), $written));
+
+        return ['section' => $section];
+    }
+
+    /**
+     * A few headline ideas for a heading, written for the business.
+     *
+     * @return array{headlines: list<string>}
+     */
+    public function headlines(User $user, string $headline, string $context, string $business): array
+    {
+        $count = max(1, $this->targets['headline_count']);
+        $text = 'Business: '.$business."\n\nCurrent headline: ".($headline !== '' ? $headline : '(none yet)')
+            .($context !== '' ? "\n\nText around it:\n".$context : '');
+
+        $data = $this->ask($user, AiRequest::text(
+            'You write headlines for a small business website. Suggest '.min(3, $count).' to '.$count.' different headlines '
+            .'for the place of the current one, each at most '.$this->targets['headline_chars'].' characters. '
+            .'Make them clear, friendly and specific to the business, no clickbait and no made up facts. '
+            .'Write in the language of the business description. Plain text only.',
+            $this->limited($text),
+            [
+                'type' => 'object',
+                'properties' => [
+                    'headlines' => ['type' => 'array', 'items' => ['type' => 'string']],
+                ],
+                'required' => ['headlines'],
+                'additionalProperties' => false,
+            ],
+        ))->json();
+
+        $headlines = [];
+
+        foreach ((array) ($data['headlines'] ?? []) as $item) {
+            $line = is_string($item) ? $this->clip($item, $this->targets['headline_chars']) : '';
+
+            if ($line !== '' && ! in_array($line, $headlines, true)) {
+                $headlines[] = $line;
+            }
+        }
+
+        if ($headlines === []) {
+            throw AiProviderError::badAnswer();
+        }
+
+        return ['headlines' => array_slice($headlines, 0, $count)];
     }
 
     // Run the checks, send the request and log the tokens.

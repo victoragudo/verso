@@ -25,14 +25,17 @@ it('shares the plugin blocks with the create page', function () {
         ->get(route('admin.entries.create', 'post'))
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/content/entries/edit')
-            ->has('pluginBlocks', 1)
-            ->where('pluginBlocks.0.name', 'reading-time')
-            ->where('pluginBlocks.0.label', 'Reading time')
-            ->where('pluginBlocks.0.description', 'Shows how many minutes the entry takes to read.')
-            ->where('pluginBlocks.0.fields.0.name', 'minutes')
-            ->where('pluginBlocks.0.fields.0.type', 'number')
-            ->where('pluginBlocks.0.fields.0.min', 1)
-            ->where('pluginBlocks.0.fields.0.max', 600)
+            ->where('pluginBlocks', function ($blocks) {
+                $block = collect($blocks)->firstWhere('name', 'reading-time');
+
+                return collect($blocks)->pluck('name')->sort()->values()->all() === ['map', 'reading-time']
+                    && $block['label'] === 'Reading time'
+                    && $block['description'] === 'Shows how many minutes the entry takes to read.'
+                    && $block['fields'][0]['name'] === 'minutes'
+                    && $block['fields'][0]['type'] === 'number'
+                    && $block['fields'][0]['min'] === 1
+                    && $block['fields'][0]['max'] === 600;
+            })
         );
 });
 
@@ -41,7 +44,7 @@ it('shares the plugin blocks with the edit page', function () {
 
     $this->actingAs($this->editor)
         ->get(route('admin.entries.edit', ['contentType' => 'post', 'entry' => $entry->id]))
-        ->assertInertia(fn (Assert $page) => $page->where('pluginBlocks.0.name', 'reading-time'));
+        ->assertInertia(fn (Assert $page) => $page->where('pluginBlocks', fn ($blocks) => collect($blocks)->contains('name', 'reading-time')));
 });
 
 it('sends an empty list when no plugin adds blocks', function () {

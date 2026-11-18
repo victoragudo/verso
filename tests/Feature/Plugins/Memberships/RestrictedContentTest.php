@@ -115,10 +115,13 @@ it('describes the block for the editor with its plans', function () {
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('admin.entries.create', 'post'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('pluginBlocks.0.name', 'members-only')
-            ->where('pluginBlocks.0.children', true)
-            ->where('pluginBlocks.0.fields.0.options.1.value', 'reader')
-            ->where('pluginBlocks.0.fields.0.options.2.value', 'patron')
+            ->where('pluginBlocks', function ($blocks) {
+                $block = collect($blocks)->firstWhere('name', 'members-only');
+
+                return $block['children'] === true
+                    && $block['fields'][0]['options'][1]['value'] === 'reader'
+                    && $block['fields'][0]['options'][2]['value'] === 'patron';
+            })
             ->where('pluginPanels.0.key', 'membership')
             ->where('pluginPanels.0.fields.0.options.0.value', 'everyone')
         );

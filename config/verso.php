@@ -1249,4 +1249,96 @@ return [
         'plugins' => array_values(array_filter(explode(',', (string) env('VERSO_DEMO_PLUGINS', 'reading-time,forms')))),
     ],
 
+    'easy' => [
+        // Send a new admin to the guided start ("What is your site for?") right after the install.
+        'guided_start_after_install' => (bool) env('VERSO_EASY_GUIDED_START_AFTER_INSTALL', true),
+
+        // Folder on the media disk for the sample pictures of starter sites.
+        'media_folder' => env('VERSO_EASY_MEDIA_FOLDER', 'easy'),
+
+        // Size and JPEG quality of the sample pictures. Portraits are square.
+        'image_width' => (int) env('VERSO_EASY_IMAGE_WIDTH', 1200),
+        'image_height' => (int) env('VERSO_EASY_IMAGE_HEIGHT', 800),
+        'image_quality' => (int) env('VERSO_EASY_IMAGE_QUALITY', 80),
+        'portrait_size' => (int) env('VERSO_EASY_PORTRAIT_SIZE', 480),
+
+        // Page templates that give starter pages the full width, first match of the active theme wins.
+        'wide_templates' => array_values(array_filter(explode(',', (string) env('VERSO_EASY_WIDE_TEMPLATES', 'full-width,wide')))),
+
+        // Slug of the form the contact section shows when the Forms plugin is on.
+        'contact_form' => env('VERSO_EASY_CONTACT_FORM', 'contact'),
+
+        'map' => [
+            // OpenStreetMap page that shows a map in a frame, and the page linked under it.
+            'embed_url' => env('VERSO_EASY_MAP_EMBED_URL', 'https://www.openstreetmap.org/export/embed.html'),
+            'link_url' => env('VERSO_EASY_MAP_LINK_URL', 'https://www.openstreetmap.org/'),
+
+            // Zoom of a new map (1 shows the world, 19 one street) and height of the map frame in pixels.
+            'default_zoom' => (int) env('VERSO_EASY_MAP_ZOOM', 15),
+            'height' => (int) env('VERSO_EASY_MAP_HEIGHT', 360),
+        ],
+
+        // "Make it yours": wait this long (milliseconds) after the last pick before the preview reloads.
+        'preview_delay' => (int) env('VERSO_EASY_PREVIEW_DELAY', 350),
+
+        // Logo colors: the logo is shrunk to this many pixels on its longest side before reading colors,
+        // and at most this many main colors are kept.
+        'palette' => [
+            'sample_size' => (int) env('VERSO_EASY_PALETTE_SAMPLE_SIZE', 96),
+            'max_colors' => (int) env('VERSO_EASY_PALETTE_MAX_COLORS', 6),
+        ],
+
+        // Visual page editor: wait this long (milliseconds) after a change before the page is drawn again,
+        // keep this many undo steps, and keep the "Undo" button of a removed section this many seconds.
+        'page_editor' => [
+            'render_delay' => (int) env('VERSO_EASY_PAGE_RENDER_DELAY', 250),
+            'undo_steps' => (int) env('VERSO_EASY_PAGE_UNDO_STEPS', 100),
+            'undo_seconds' => (int) env('VERSO_EASY_PAGE_UNDO_SECONDS', 8),
+
+            // Keep unsaved changes as a draft this long (milliseconds) after the last change,
+            // and list this many earlier versions in "Restore this page".
+            'autosave_delay' => (int) env('VERSO_EASY_PAGE_AUTOSAVE_DELAY', 2000),
+            'versions' => (int) env('VERSO_EASY_PAGE_VERSIONS', 20),
+        ],
+
+        // A new picture section ("Add section") gets up to this many of the latest pictures of the media library.
+        'section_pictures' => (int) env('VERSO_EASY_SECTION_PICTURES', 6),
+
+        // Simple admin mode (fewer menus, plain words). "default" applies on sites that never saved a default;
+        // "new_sites" is saved as the site default by the install and by the first starter site.
+        'simple_mode' => [
+            'default' => (bool) env('VERSO_EASY_SIMPLE_MODE_DEFAULT', false),
+            'new_sites' => (bool) env('VERSO_EASY_SIMPLE_MODE_NEW_SITES', true),
+        ],
+
+        // Launch checklist: the "pages" step is done after a starter site or this many published pages.
+        'launch' => [
+            'min_pages' => (int) env('VERSO_EASY_LAUNCH_MIN_PAGES', 3),
+        ],
+
+        // Address of the page made by "Create a privacy page". A published page with this address also counts.
+        'privacy' => [
+            'slug' => env('VERSO_EASY_PRIVACY_SLUG', 'privacy-policy'),
+
+            // Menu location that gets a link to a new privacy page, so visitors can find it. Empty for none.
+            'menu_location' => env('VERSO_EASY_PRIVACY_MENU_LOCATION', 'footer'),
+        ],
+
+        // Longest values of "Your site details", in characters.
+        'details' => [
+            'phone_max' => (int) env('VERSO_EASY_DETAILS_PHONE_MAX', 40),
+            'address_max' => (int) env('VERSO_EASY_DETAILS_ADDRESS_MAX', 500),
+            'hours_max' => (int) env('VERSO_EASY_DETAILS_HOURS_MAX', 255),
+        ],
+
+        // Help panel: short videos by topic key, like "go-live=https://videos.example.com/go-live.mp4,make-it-yours=...".
+        'help' => [
+            'videos' => collect(explode(',', (string) env('VERSO_EASY_HELP_VIDEOS', '')))
+                ->map(fn (string $pair): array => array_map(trim(...), explode('=', $pair, 2)))
+                ->filter(fn (array $pair): bool => count($pair) === 2 && $pair[0] !== '' && $pair[1] !== '')
+                ->mapWithKeys(fn (array $pair): array => [$pair[0] => $pair[1]])
+                ->all(),
+        ],
+    ],
+
 ];

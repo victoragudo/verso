@@ -163,10 +163,13 @@ export function RequirementsStep({
                                         />
                                     )}
                                     <div className="grid min-w-0 gap-0.5">
-                                        <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                                        <span
+                                            className="font-medium [overflow-wrap:anywhere] text-zinc-900 dark:text-zinc-100"
+                                            data-test="requirement-label"
+                                        >
                                             {item.label}
                                         </span>
-                                        <span className="text-muted-foreground">
+                                        <span className="[overflow-wrap:anywhere] text-muted-foreground">
                                             {item.detail}
                                         </span>
                                         {!item.passed && item.fix && (

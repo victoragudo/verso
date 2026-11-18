@@ -3,16 +3,18 @@
 namespace App\Verso\Install\Pipeline\Steps;
 
 use App\Verso\Core\Settings\Settings;
+use App\Verso\Easy\Simple\SimpleMode;
 use App\Verso\Install\Pipeline\Contracts\InstallStep;
 use App\Verso\Install\Plan\InstallPlan;
 use App\Verso\Theme\Actions\ActivateTheme;
 
-// Saves the site name, tagline, address, language, time zone and theme.
+// Saves the site name, tagline, address, language, time zone and theme. New sites start in the simple admin mode.
 class SaveSettings implements InstallStep
 {
     public function __construct(
         protected Settings $settings,
         protected ActivateTheme $activateTheme,
+        protected SimpleMode $simpleMode,
     ) {}
 
     public function key(): string
@@ -39,6 +41,7 @@ class SaveSettings implements InstallStep
             'site.locale' => $plan->site->locale,
             'site.timezone' => $plan->site->timezone,
         ]);
+        $this->simpleMode->rememberNewSiteDefault();
 
         $this->activateTheme->handle($plan->content->theme);
     }

@@ -260,6 +260,23 @@
     }
 }
 
+/* Touch screens get a taller bar and bigger buttons, so a finger hits the right one. */
+@media (pointer: coarse) {
+    :root {
+        --verso-adminbar-height: max({{ $height }}px, 2.75rem);
+    }
+
+    .verso-adminbar__item {
+        justify-content: center;
+        block-size: calc(var(--verso-adminbar-height) - 0.25rem);
+        min-inline-size: 2.75rem;
+    }
+
+    .verso-adminbar__menu-item {
+        min-block-size: 2.75rem;
+    }
+}
+
 /* Phones keep the mark, Dashboard, Edit and the user menu. */
 @media (width < 40rem) {
     .verso-adminbar__wide {
@@ -337,7 +354,17 @@
                 </ul>
             </li>
         @endif
-        @if ($editLink !== null)
+        @if ($editLink !== null && $visualEditUrl !== null)
+            <li><a class="verso-adminbar__item" href="{{ $visualEditUrl }}" data-verso-visual-edit><span class="verso-adminbar__phone-only" aria-hidden="true">{{ __('Edit') }}</span><span class="verso-adminbar__phone-hidden">{{ __('Edit :type', ['type' => $editLink->label]) }}</span></a></li>
+            <li class="verso-adminbar__wide">
+                <button class="verso-adminbar__item" type="button" popovertarget="verso-adminbar-edit" aria-controls="verso-adminbar-edit" aria-expanded="false" aria-label="{{ __('More ways to edit') }}" title="{{ __('More ways to edit') }}">
+                    <svg class="verso-adminbar__chevron" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2 3.75 5 6.75l3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <ul id="verso-adminbar-edit" class="verso-adminbar__menu" popover="auto" data-verso-adminbar-menu data-align="start">
+                    <li><a class="verso-adminbar__menu-item" href="{{ $editLink->url }}">{{ __('Advanced editor') }}</a></li>
+                </ul>
+            </li>
+        @elseif ($editLink !== null)
             <li><a class="verso-adminbar__item" href="{{ $editLink->url }}"><span class="verso-adminbar__phone-only" aria-hidden="true">{{ __('Edit') }}</span><span class="verso-adminbar__phone-hidden">{{ __('Edit :type', ['type' => $editLink->label]) }}</span></a></li>
         @endif
         @if ($customizeUrl !== null)

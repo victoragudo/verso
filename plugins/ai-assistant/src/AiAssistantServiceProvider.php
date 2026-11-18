@@ -72,16 +72,23 @@ class AiAssistantServiceProvider extends PluginServiceProvider
             usage: $app->make(UsageLog::class),
             blockText: $app->make(BlockText::class),
             translation: $app->make(BlockTranslation::class),
+            sectionPieces: new BlockTranslation(
+                contentTypes: array_values(array_map(strval(...), (array) config('ai-assistant.section_text.content_types'))),
+                attrs: array_values(array_map(strval(...), (array) config('ai-assistant.section_text.attrs'))),
+            ),
             limits: [
                 'max_input_chars' => (int) config('ai-assistant.limits.max_input_chars'),
                 'max_image_bytes' => (int) config('ai-assistant.limits.max_image_bytes'),
                 'max_translation_segments' => (int) config('ai-assistant.limits.max_translation_segments'),
+                'max_section_pieces' => (int) config('ai-assistant.limits.max_section_pieces'),
             ],
             targets: [
                 'excerpt_words' => (int) config('ai-assistant.targets.excerpt_words'),
                 'seo_title_chars' => (int) config('ai-assistant.targets.seo_title_chars'),
                 'seo_description_chars' => (int) config('ai-assistant.targets.seo_description_chars'),
                 'alt_chars' => (int) config('ai-assistant.targets.alt_chars'),
+                'headline_count' => (int) config('ai-assistant.targets.headline_count'),
+                'headline_chars' => (int) config('ai-assistant.targets.headline_chars'),
             ],
             imageTypes: array_values(array_map(strval(...), (array) config('ai-assistant.image_types'))),
             locales: self::locales(),
@@ -100,6 +107,15 @@ class AiAssistantServiceProvider extends PluginServiceProvider
             capability: Capability::UseAi,
             order: 10,
             props: fn (Request $request): ?array => $this->editorProps($request),
+        ));
+
+        // The AI helper of the Easy mode page editor: buttons, section actions and their dialogs.
+        $this->addAdminSlot(new SlotItem(
+            slot: AdminSlot::PageEditor,
+            key: 'ai-helper',
+            component: 'ai-assistant.page-helper',
+            capability: Capability::UseAi,
+            props: fn (Request $request): ?array => $this->pageHelperProps($request),
         ));
 
         // Alt text suggestions on the SEO "Add alt text" screen. They are only a preview until saved.
@@ -137,12 +153,54 @@ class AiAssistantServiceProvider extends PluginServiceProvider
                 'altText' => route('admin.ai-assistant.actions.alt-text'),
                 'translate' => route('admin.ai-assistant.actions.translate'),
             ],
-            'locales' => array_map(
-                fn (string $code, string $name): array => ['code' => $code, 'name' => $name],
-                array_keys(self::locales()),
-                array_values(self::locales()),
-            ),
+            'locales' => self::localeOptions(),
         ];
+    }
+
+    /**
+     * What the page editor needs for the AI helper, or null when the user may not use it.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function pageHelperProps(Request $request): ?array
+    {
+        $user = $request->user();
+
+        if ($user === null || ! $user->can(Capability::UseAi->value)) {
+            return null;
+        }
+
+        $settings = $this->app->make(AiSettings::class);
+
+        return [
+            'ready' => $this->app->make(AiGuard::class)->available(),
+            'settingsUrl' => $user->can(Capability::ManageSettings->value) ? route('admin.ai-assistant.index') : null,
+            'endpoints' => [
+                'sectionText' => route('admin.ai-assistant.actions.section-text'),
+                'headlines' => route('admin.ai-assistant.actions.headlines'),
+                'translate' => route('admin.ai-assistant.actions.translate'),
+                'altText' => route('admin.ai-assistant.actions.alt-text'),
+                'business' => route('admin.ai-assistant.business.update'),
+            ],
+            'locales' => self::localeOptions(),
+            'business' => $settings->businessDescription(),
+            'businessMax' => (int) config('ai-assistant.limits.max_business_chars'),
+            'maxImages' => (int) config('ai-assistant.limits.max_section_images'),
+        ];
+    }
+
+    /**
+     * Languages offered for translation, as options for a select.
+     *
+     * @return list<array{code: string, name: string}>
+     */
+    public static function localeOptions(): array
+    {
+        return array_map(
+            fn (string $code, string $name): array => ['code' => $code, 'name' => $name],
+            array_keys(self::locales()),
+            array_values(self::locales()),
+        );
     }
 
     /**

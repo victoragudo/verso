@@ -8,6 +8,7 @@ import {
     SheetTitle,
 } from '@/components/ui/sheet';
 import { ViewAsBanner } from '@/components/verso/access/view-as-banner';
+import { HelpPanel } from '@/components/verso/easy/help-panel';
 import { OPEN_NAV_EVENT } from '@/hooks/use-flash-toast';
 import { usePageChangeFocus } from '@/hooks/use-page-change-focus';
 import { useReturnFocus } from '@/hooks/use-return-focus';
@@ -31,13 +32,19 @@ type Props = {
 export function AdminShell({ breadcrumbs, children }: Props) {
     const [navOpen, setNavOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
+    const [helpOpen, setHelpOpen] = useState(false);
     const navFocus = useReturnFocus();
     const searchFocus = useReturnFocus();
+    const helpFocus = useReturnFocus();
     const rememberSearch = searchFocus.remember;
     const openSearch = useCallback(() => {
         rememberSearch();
         setSearchOpen(true);
     }, [rememberSearch]);
+    const openHelp = () => {
+        helpFocus.remember();
+        setHelpOpen(true);
+    };
     const openNav = () => {
         navFocus.remember();
         setNavOpen(true);
@@ -107,6 +114,7 @@ export function AdminShell({ breadcrumbs, children }: Props) {
                         breadcrumbs={breadcrumbs}
                         onOpenNav={openNav}
                         onOpenSearch={openSearch}
+                        onOpenHelp={openHelp}
                     />
                 </div>
                 {/* The page uses all the width; pages adapt with container queries. */}
@@ -123,6 +131,12 @@ export function AdminShell({ breadcrumbs, children }: Props) {
                 open={searchOpen}
                 onOpenChange={setSearchOpen}
                 onCloseAutoFocus={searchFocus.restore}
+            />
+
+            <HelpPanel
+                open={helpOpen}
+                onOpenChange={setHelpOpen}
+                onCloseAutoFocus={helpFocus.restore}
             />
         </div>
     );

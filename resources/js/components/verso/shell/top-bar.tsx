@@ -1,3 +1,4 @@
+import { usePage } from '@inertiajs/react';
 import { Menu } from 'lucide-react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { VersoIcon } from '@/components/verso/icons';
@@ -11,10 +12,19 @@ type Props = {
     breadcrumbs: BreadcrumbItem[];
     onOpenNav: () => void;
     onOpenSearch: () => void;
+    onOpenHelp: () => void;
 };
 
-// Top bar: menu button on small screens, breadcrumbs, search and account.
-export function TopBar({ breadcrumbs, onOpenNav, onOpenSearch }: Props) {
+// Top bar: menu button on small screens, breadcrumbs, search, help and account.
+export function TopBar({
+    breadcrumbs,
+    onOpenNav,
+    onOpenSearch,
+    onOpenHelp,
+}: Props) {
+    // The help panel is for people who write or build the site (they get the simple mode prop).
+    const showHelp = usePage().props.simpleMode != null;
+
     return (
         <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-card/90 px-2 backdrop-blur supports-[backdrop-filter]:bg-card/75 sm:px-4 lg:px-6">
             <button
@@ -34,7 +44,7 @@ export function TopBar({ breadcrumbs, onOpenNav, onOpenSearch }: Props) {
                 type="button"
                 onClick={onOpenSearch}
                 aria-label={t('Search admin pages')}
-                className="flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:h-9 md:w-64 md:justify-start md:gap-2 md:border md:bg-background md:px-3 md:text-sm"
+                className="flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:h-9 md:w-64 md:justify-start md:gap-2 md:border md:bg-background md:px-3 md:text-sm pointer-coarse:min-h-11"
             >
                 <VersoIcon name="search" size={18} className="shrink-0" />
                 <span className="hidden flex-1 text-start md:inline">
@@ -44,6 +54,18 @@ export function TopBar({ breadcrumbs, onOpenNav, onOpenSearch }: Props) {
                     {SEARCH_SHORTCUT}
                 </kbd>
             </button>
+
+            {showHelp && (
+                <button
+                    type="button"
+                    onClick={onOpenHelp}
+                    aria-haspopup="dialog"
+                    className="flex size-10 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:h-9 md:w-auto md:px-2.5 pointer-coarse:min-h-11"
+                >
+                    <VersoIcon name="help" size={18} className="shrink-0" />
+                    <span className="sr-only md:not-sr-only">{t('Help')}</span>
+                </button>
+            )}
 
             <UserMenu />
         </header>

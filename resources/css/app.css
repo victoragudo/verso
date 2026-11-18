@@ -409,3 +409,14 @@
         box-shadow: inset 0 0 0 2px transparent;
     }
 }
+
+/* Native modal dialogs (like the guided start confirmation): the page behind does not scroll. */
+dialog.verso-dialog:modal {
+    overscroll-behavior: contain;
+}
+
+dialog.verso-dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: rgb(9 9 11 / 0.45);
+}

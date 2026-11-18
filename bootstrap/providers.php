@@ -6,6 +6,7 @@ use App\Verso\Access\AccessServiceProvider;
 use App\Verso\Comments\CommentsServiceProvider;
 use App\Verso\Content\ContentServiceProvider;
 use App\Verso\Core\CoreServiceProvider;
+use App\Verso\Easy\EasyServiceProvider;
 use App\Verso\Editor\EditorServiceProvider;
 use App\Verso\Extensions\ExtensionsServiceProvider;
 use App\Verso\Fields\FieldsServiceProvider;
@@ -41,5 +42,6 @@ return [
     FieldsServiceProvider::class,
     UpdatesServiceProvider::class,
     SystemServiceProvider::class,
+    EasyServiceProvider::class,
     SeoServiceProvider::class,
 ];

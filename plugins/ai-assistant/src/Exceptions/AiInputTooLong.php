@@ -25,6 +25,11 @@ class AiInputTooLong extends AiException
         return new self(__('ai-assistant::The entry has too many text pieces to translate at once (more than :limit).', ['limit' => Number::format($limit, locale: app()->getLocale())]));
     }
 
+    public static function sectionPieces(int $limit): self
+    {
+        return new self(__('ai-assistant::This section has too many texts for the helper (more than :limit). Split it into smaller sections.', ['limit' => Number::format($limit, locale: app()->getLocale())]));
+    }
+
     public function status(): int
     {
         return 422;

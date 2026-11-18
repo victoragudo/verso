@@ -15,6 +15,7 @@ final readonly class Theme
      * @param  array<array-key, mixed>  $styles  design tokens from theme.json, with the ones of the parent themes
      * @param  array<array-key, mixed>  $parts  part styles (variants) from theme.json, with the ones of the parent themes
      * @param  array<array-key, mixed>  $editor  editor limits from theme.json (allowed blocks, colors, fonts, spacing)
+     * @param  array<array-key, mixed>  $easy  Easy mode extras from theme.json (style presets, font pairs, font files)
      */
     public function __construct(
         public string $slug,
@@ -30,6 +31,7 @@ final readonly class Theme
         public array $styles = [],
         public array $menus = [],
         public array $editor = [],
+        public array $easy = [],
     ) {}
 
     // Build a theme from its folder. Throws when theme.json is missing or broken.
@@ -87,6 +89,7 @@ final readonly class Theme
             styles: is_array($manifest['styles'] ?? null) ? $manifest['styles'] : [],
             menus: is_array($manifest['menus'] ?? null) ? $manifest['menus'] : [],
             editor: is_array($manifest['editor'] ?? null) ? $manifest['editor'] : [],
+            easy: is_array($manifest['easy'] ?? null) ? $manifest['easy'] : [],
         );
     }
 
@@ -107,6 +110,7 @@ final readonly class Theme
             styles: array_replace_recursive($parent->styles, $this->styles),
             menus: array_replace($parent->menus, $this->menus),
             editor: array_replace($parent->editor, $this->editor),
+            easy: array_replace_recursive($parent->easy, $this->easy),
         );
     }
 

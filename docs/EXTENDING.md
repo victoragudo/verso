@@ -187,8 +187,10 @@ A slot is a place in an admin screen. Items are shared as the `versoSlots` prop,
 | `EntriesColumns` | `entries-columns` | Entries table column (label = header) | `EntryRowContext` |
 | `EntriesRowActions` | `entries-row-actions` | Row "..." menu of the entries table | `EntryRowContext` |
 | `DashboardWidgets` | `dashboard-widgets` | Dashboard, under the stats | `{}` |
+| `DashboardTop` | `dashboard-top` | Dashboard, above the stats (Easy mode puts the launch checklist here) | `{}` |
 | `SettingsTabs` | `settings-tabs` | Tab on the site settings page (label = tab name, `?tab=key`) | `{}` |
 | `ProfileSections` | `profile-sections` | End of the user profile page | `{}` |
+| `PageEditor` | `page-editor` | Easy mode page editor; the component is mounted but shows nothing by itself (use it for dialogs and to pass server props to your builder module) | `{}` |
 
 Core cards of the entry side panel use these orders: Publish 0, Page attributes 20, taxonomies 30, plugin panels 40, Revisions 100. The AI assistant uses 10 and the SEO card 50.
 
@@ -497,6 +499,8 @@ Every registry has `register(item)` (returns a function that removes that item),
 | `codeSerializers` | `name` (block type) | `serialize(block)` gives the inner code; `parse(inner, attrs)` gives the block back. Blocks without one use their content as it is. Core: heading, list, quote, code. |
 | `shortcuts` | `name` | `keys` like `Mod+Shift+D` (`Mod` is Ctrl, or Cmd on a Mac), `label`, `feature`, `inFields`, `run({ blocks, selectedId, setBlocks, move, undo, redo })`. Core: undo and redo, Alt+Shift+arrows to move the selected block. |
 | `breakpoints` | `name` | `label`, `maxWidth`, `order`. Filled from `verso.editor.breakpoints`. |
+| `pageEditorButtons` | `name` | Top bar of the Easy mode page editor: `label`, `icon`, `order`, `run(context)`. |
+| `pageSectionActions` | `name` | Toolbar of every section in the page editor, after Move, Duplicate, Hide and Delete: `label`, `order`, `shows(section)` (false leaves it out), `run({ ...context, section })`. |
 
 ### Code view format
 
@@ -575,6 +579,200 @@ import { LengthInput } from '@/components/verso/ui';
 ### Settings and custom code
 
 Default roles of each tool come from `config/verso.php` (`builder.features`, env `VERSO_BUILDER_*_ROLES`), until an admin saves the Editor settings page. Custom CSS and JavaScript (site wide on Settings, Custom code, and per page in the editor) need the `custom_css` or `custom_js` feature and a capability (`verso.editor.custom_css_capability`, `verso.builder.custom_code.js_capability`). CSS is cleaned by `CustomCode\StylesheetSanitizer`; JavaScript is served as its own file (`/verso-code/site.js`, `/verso-code/entry-{id}.js`) and never printed inline.
+
+## Easy mode registries
+
+Easy mode (module `App\Verso\Easy`) helps people with no technical knowledge build a site. Everything it lists is a registry: core registers its own items with the same calls a plugin or theme uses, in its provider `boot()`.
+
+Labels, descriptions, help steps and keywords stay in English when you register them. Every registry takes an optional plugin slug (`register($item, 'harbor-tours')`, which `registerSection()`, `registerStarterSite()` and the other `PluginServiceProvider` helpers pass for you) and translates them with that prefix first when it sends them to the browser. Use named arguments (`label:`, `description:`, `title:`, `summary:`, `steps:`, `keywords:`) so `verso:lang-extract` finds them. Sample content of starter sites and sections is site content in the site language: it is not translated, and it sits between `// i18n-ignore-start` and `// i18n-ignore-end` lines so it stays out of the admin catalogs.
+
+### Ready sections (`Easy\Sections\SectionLibrary`)
+
+A section is a group of core blocks that looks good with any theme: a welcome banner, services, a gallery, prices, a contact area. Starter pages are made of sections, and the "Add section" gallery of the visual editor lists them.
+
+- `register(SectionTemplate)`, `has($key)`, `get($key)` (throws for unknown keys), `find($key)`, `all()`, `available()` (only sections whose plugin is on), `isAvailable($section)`, `build($key, $content, ?SectionKit)` and `toArray()` (the available sections for the gallery: `key`, `label`, `description`, `icon`, `category`, `keywords`, `plugin`, `defaults`).
+- `SectionTemplate(key, label, description, builder, icon, category, keywords, plugin, defaults)`. `key` is `a-z`, `0-9` and `-`. `builder` is `fn (SectionContent $content, SectionKit $kit): array` and returns a list of blocks. `plugin` is the slug of a plugin the section needs (null for none). `defaults` is a `SectionContent` used for every empty part.
+- `SectionContent(heading, text, items, images, button, extra)`: `text` is plain text (empty lines start a new paragraph), `items` are rows like `['title' => ..., 'text' => ..., 'meta' => ..., 'price' => ..., 'features' => [...], 'image' => [...], 'highlight' => true]`, `images` are image attrs (`mediaId`, `src`, `alt`, `width`, `height`; `src` is needed), `button` is `['label' => ..., 'url' => ...]`, `extra` holds values only one section reads (`address`, `phone`, `email`, `hours`, `latitude`, `longitude`, `zoom`, `label`). `SectionContent::from(array)` reads a plain array.
+- `SectionKit` makes blocks with fresh ids that never repeat inside one kit, so build every section of one page with the same kit: `section()`, `grid()`, `card()`, `heading()`, `paragraph()`, `paragraphs()`, `list()`, `button()`, `image()`, `gallery()`, `columns()` and `block($type, $attrs, $content, $children)`. `hasPlugin($slug)` and `accepts($type, $attrs)` (the block exists and the attrs pass its rules) let a section use plugin blocks only when they work. Style sections with the theme tokens in `SectionKit` (`var:spacing.x-large`, `var:spacing.large`, `var:spacing.medium`, `var:spacing.small`, `var:radius.base`, `var:color.accent`, `var:color.surface`, `var:color.background`), never with fixed colors, so they follow the site style. A theme should define these tokens in `theme.json` `styles`.
+- Core sections: `hero`, `about`, `services`, `gallery`, `testimonials`, `pricing`, `team`, `faq`, `contact` (adds the Forms `form` block when Forms is on and the form `verso.easy.contact_form` exists, otherwise only the details), `map` and `cta`. The Shop plugin adds `shop-products` and the Newsletter plugin adds `newsletter`.
+
+```php
+use App\Verso\Easy\Sections\SectionContent;
+use App\Verso\Easy\Sections\SectionKit;
+use App\Verso\Easy\Sections\SectionTemplate;
+
+// In a plugin provider boot(). PluginServiceProvider has the helper; themes call app(SectionLibrary::class)->register().
+$this->registerSection(new SectionTemplate(
+    key: 'opening-hours',
+    label: 'Opening hours',
+    description: 'The days and hours you are open.',
+    builder: fn (SectionContent $content, SectionKit $kit): array => [$kit->section([
+        $kit->heading($content->heading),
+        $kit->list(array_map(fn (array $row): string => (string) $row['title'], $content->items)),
+    ], label: $content->heading)],
+    icon: 'clock',
+    category: 'contact',
+    keywords: ['hours', 'horario'],
+    plugin: 'bookings',
+    defaults: new SectionContent(heading: 'Opening hours', items: [['title' => 'Monday to Friday, 8:00 to 18:00']]),
+));
+
+// Build a section from PHP: missing content takes the defaults.
+$blocks = app(SectionLibrary::class)->build('services', ['heading' => 'What we do', 'items' => [['title' => 'Repairs', 'text' => 'Same day.']]]);
+```
+
+The `map` block (`Easy\Blocks\MapBlock`, fields `latitude`, `longitude`, `zoom`, `label`) is registered like a plugin block, so the entry editor shows it. It prints an OpenStreetMap frame (`verso.easy.map.embed_url`, height `verso.easy.map.height`) and a plain link (`verso.easy.map.link_url`). It is not a shortcode.
+
+### Starter sites (`Easy\Starters\StarterSiteRegistry`)
+
+The guided start ("What is your site for?", `admin.easy.start`) lists the starter sites. Picking one runs `Easy\Actions\InstallStarterSite`.
+
+- `register(StarterSite)`, `has($key)`, `get($key)`, `find($key)`, `all()` (sorted by `order`, then label), `keys()` and `toArray()`.
+- `StarterSite(key, label, description, icon, pages, primaryMenu, footerMenu, settings, plugins, stylePreset, images, order)`. `pages` is a list of `StarterPage(title, slug, sections, front, type, excerpt)` with `StarterSection(key, content)` items (the content of `SectionContent::from()`; `images` and item `image` name a picture). One page with `front: true` becomes the home page; without one the latest posts stay there. `type: 'post'` makes a post. Menu items are `StarterMenuItem::page($slug, $label)`, `::archive($type, $label)`, `::route($name, $label)` (skipped when the route is missing) and `::link($label, $url)`. `settings` go through `UpdateSiteSettings` (known keys only, like `site.tagline`). `plugins` are turned on when they are installed and skipped otherwise. `stylePreset` names a style preset (`calm`, `bold`, `playful`, `elegant`). `images` are `StarterImage(name, alt, style, palette)` painted with `DemoImagePainter` and saved as media under `verso.easy.media_folder`.
+- Core starters: `blog`, `business`, `portfolio`, `restaurant`, `shop`, `event`, `personal`.
+- `InstallStarterSite::handle($user, $key)` returns a `StarterInstallReport` (`created`, `updated`, `skipped`, `pluginsEnabled`, `pluginsMissing`, `frontPageId`, `message()`). Pages are published with `CreateEntry`, marked with the `easy_starter` meta key and use the first wide page template of the theme (`verso.easy.wide_templates`). A page with the same slug that a starter made is updated with `UpdateEntry`; a page the site made itself is kept and reported as skipped. Menus are named "<label> main menu" and "<label> footer menu", reused on a second run, and take over the `primary` and `footer` locations. Plugins turned on now add their demo content (`SeedsDemoContent`), which gives Forms its contact form. The settings `easy.starter` and `easy.started_at` record the choice.
+
+```php
+use App\Verso\Easy\Starters\StarterMenuItem;
+use App\Verso\Easy\Starters\StarterPage;
+use App\Verso\Easy\Starters\StarterSection;
+use App\Verso\Easy\Starters\StarterSite;
+
+$this->registerStarterSite(new StarterSite(
+    key: 'yoga-studio',
+    label: 'Yoga studio',
+    description: 'Classes, teachers and a timetable.',
+    icon: 'calendar',
+    order: 45,
+    plugins: ['bookings'],
+    settings: ['site.tagline' => 'Slow classes in the old town'],
+    pages: [
+        new StarterPage('Home', 'home', [new StarterSection('hero', ['heading' => 'Breathe in, slow down'])], front: true),
+        new StarterPage('Timetable', 'timetable', [new StarterSection('opening-hours')]),
+    ],
+    primaryMenu: [StarterMenuItem::page('home'), StarterMenuItem::page('timetable')],
+));
+```
+
+### Style presets (`Easy\Styles\StylePresetRegistry`)
+
+"Make it yours" (`admin.easy.style`) lists style presets as cards. A preset is a set of global style tokens (see "styles" in docs/THEMES.md), like corners and spacing, plus the font pair picked with it. A theme only gets the tokens it declares and accepts (a token linked to a customizer field also has to pass that field, like the font options or the size range).
+
+- `register(StylePreset)`, `has($key)`, `get($key)` (throws for unknown keys), `find($key)`, `all()` (sorted by `order`, then label), `keys()` and the static `sorted($presets)`.
+- `StylePreset(key, label, description, tokens, fontPair, order)`. `tokens` is token id => value, like `['radius.base' => '12px', 'spacing.large' => '2rem']`. `fontPair` is the key of a font pair, or null.
+- Core presets: `calm`, `bold`, `playful`, `elegant` (tokens `radius.base`, `spacing.small`, `spacing.medium`, `spacing.large`, `spacing.x-large`). A starter site names one in `stylePreset`; the page picks it until the person saves another one (`easy.style_preset`).
+
+### Font pairs (`Easy\Styles\FontPairRegistry`)
+
+- `register(FontPair)`, `has($key)`, `get($key)`, `find($key)`, `all()`, `keys()` and `sorted($pairs)`.
+- `FontPair(key, label, heading, body, sample, order)`. `heading` and `body` are keys of the safe font list `config('verso.themes.fonts')`. `sample` is the sentence the card shows in the pair's fonts.
+- On a theme, the heading font goes to `font.heading` (or `font.ui` when the theme has no heading token) and the body font to `font.body`. A pair shows only when the theme accepts both fonts.
+- Core pairs: `classic`, `modern`, `friendly`, `editorial`, `studio`, `modern-serif`, `warm-contrast`.
+
+```php
+use App\Verso\Easy\Styles\FontPair;
+use App\Verso\Easy\Styles\StylePreset;
+
+// In a plugin provider boot(). Themes call app(StylePresetRegistry::class)->register() or use theme.json.
+$this->registerStylePreset(new StylePreset(
+    key: 'retro',
+    label: 'Retro',
+    description: 'Round corners and wide gaps, like an old diner menu.',
+    tokens: ['radius.base' => '20px', 'spacing.large' => '2.25rem'],
+    fontPair: 'diner',
+    order: 50,
+));
+$this->registerFontPair(new FontPair('diner', 'Diner', heading: 'humanist', body: 'georgia', sample: 'Pancakes all day, coffee refills on the house.'));
+```
+
+A theme can add or change presets and pairs in `theme.json` without PHP: `"easy": {"presets": {"calm": {"tokens": {"radius.base": "4px"}}, "harbor-night": {"label": "Harbor night", "tokens": {...}}}, "fontPairs": {"captain": {"label": "Captain", "heading": "system", "body": "georgia"}}, "fontFiles": {"newsreader": "fonts/newsreader-roman.woff2"}}`. A theme preset with a core key keeps the missing parts of the core one. `fontFiles` points font keys at files in `assets/`, so the font cards in the admin use the real fonts. `Easy\Styles\ThemeStyleOptions` merges all of this for one theme: `presets($theme)`, `fontPairs($theme)`, `fontPairTokens($theme, $pair)`, `colorRoles($theme)` (the palette roles `accent`, `background`, `text`, `muted`, `surface` the theme declares as `color.<role>`), `fontFaces($theme)` and `fits($theme, $tokens, $id, $value)`.
+
+### Visual page editor
+
+The page editor (`admin.easy.pages.edit`) shows the real page in a frame. Two client registries of the builder API let a plugin add tools to it from its builder module (`resources/js/builder.ts`), like an AI helper:
+
+- `api.pageEditorButtons.register({ name, label, icon, order, run(context) })`: a button in the top bar.
+- `api.pageSectionActions.register({ name, label, order, shows(section), run(context) })`: a button in the toolbar of each section; `context.section` is the top level block.
+
+Buttons and actions may be registered or removed while the editor is open; it shows the current list. A button `icon` is any SVG component (a Verso icon or a Lucide icon). `context` (`PageEditorContext` in `resources/js/lib/easy/page-editor-registry.ts`) holds `entry` (`id`, `title`, `type`), the current `blocks`, `change(blocks, message)` (one undo step, the message is read to screen reader users) and `announce(message)`. Keep block ids unique (`withFreshIds()` and `insertSections()` in `resources/js/lib/easy/page-blocks.ts` help) and only use blocks the server accepts: saving goes through `ValidBlocks`.
+
+```ts
+import { Sparkles } from 'lucide-react';
+import type { BuilderApi } from '@/builder';
+
+export default function (api: BuilderApi) {
+    api.pageSectionActions.register({
+        name: 'bakery/to-top',
+        label: 'Move to the top',
+        shows: (section) => section.type === 'section',
+        run: ({ blocks, section, change }) => change([section, ...blocks.filter((block) => block.id !== section.id)], 'Section moved to the top'),
+    });
+    api.pageEditorButtons.register({ name: 'bakery/tips', label: 'Writing tips', icon: Sparkles, run: ({ announce }) => announce('Short sentences work best.') });
+}
+```
+
+For dialogs and server data, add a `page-editor` admin slot item: its component is mounted in the page editor with the item props. The AI Assistant plugin works this way: the slot component stores the props and renders the open dialog, and its builder module adds the buttons only while the props say the helper is ready.
+
+Sections a plugin registers in `SectionLibrary` show in the "Add section" gallery when their plugin is on; `admin.easy.sections.build` builds them on the server with fresh ids.
+
+Everything `change()` does is one undo step, and the editor keeps it in the automatic draft, so a plugin tool never loses the person's work. If a plugin block throws while it renders, the page still draws: visitors see nothing in its place and the editor shows a short note the person can delete (the error is reported with `report()`). Use `resources/js/lib/easy/plain-errors.ts` (`messageForStatus()`, `plainVisitErrors()`) for the messages of plugin dialogs, so errors read the same everywhere.
+
+### Simple admin mode (`Easy\Simple\SimpleModeNav`)
+
+Simple mode shows a short sidebar with plain names (and the same short list in the Cmd+K search). Pages that are not in it still open by their address. It is on for a person when `users.admin_preferences.simple_mode` says so (`AdminPreferences::simpleMode()`, `setSimpleMode()`), otherwise the site default applies: the setting `easy.simple_mode_default` (saved as `verso.easy.simple_mode.new_sites` by the install and the first starter site), or `verso.easy.simple_mode.default` on sites that never saved one. `Easy\Simple\SimpleMode::isOn($user)` answers it; the admin UI reads the shared prop `simpleMode`.
+
+- `allow(...$keys)`, `rename($key, $label)` (also allows it; the old name stays a search keyword through `NavItem::renamed()`), `disallow($key)`, `allows($key)`, `label($key)`, `keys()` and `filter($items)`. Core runs it as an `AdminNavFilter` with priority 1000, so items plugins add with lower priorities are filtered too.
+- Core keys: `dashboard`, `entries.post` ("Blog posts"), `entries.page`, `media` ("Photos and files"), `comments`, `easy-start`, `easy-style`, `site.editor` ("Header and footer"), `site.menus`, `easy-details`, `site.settings` ("Site settings"). A child needs its own key; when its parent is hidden it moves up. The Forms plugin allows `plugin.forms` and `forms.messages`.
+- In simple mode the dashboard keeps only stats that open a page of the menu (and panels that do, or have no link), with plain names (`resources/js/lib/easy/simple-dashboard.ts`), and the page list gets an "Edit on the page" row action.
+
+```php
+// In a plugin provider boot(): keep the orders page in simple mode.
+$this->allowInSimpleMode('bakery.orders');
+```
+
+### Launch checklist (`Easy\Launch\LaunchChecklist`)
+
+A card at the top of the dashboard (slot `dashboard-top`) for people who manage the settings, in simple mode or after a starter site, until they hide it (only possible when every step is done; `AdminPreferences::dismiss('launch-checklist')`).
+
+- `register(LaunchCheck)`, `unregister($key)`, `has($key)`, `get($key)`, `find($key)`, `all()` (steps that apply, by `order`, then label), `toArray()` (`items`, `done`, `total`) and `isComplete()`.
+- `LaunchCheck(key, label, description, href, done, order, action, method, applies)`. `href` is a string or a closure (closures run late, so `route()` works). `done` is `fn (): bool`. `method` is `get` (a link) or `post` (a button that posts to `href`). `applies` (optional `fn (): bool`) leaves the step out, like the logo on a theme without a logo field. `action` is the button text (default "Do it").
+- Core steps (orders 10 to 80): `logo` (the theme customizer logo), `colors` (`easy.styled_at` or a color token that is not the default), `readable-colors` (order 25: the saved palette passes `ContrastChecker`, only on themes with text and background colors), `pages` (a starter site, or `verso.easy.launch.min_pages` published pages), `contact`, `social` and `search` (see "Your site details" below), `privacy` (a published page saved in `easy.privacy_page` or with the slug `verso.easy.privacy.slug`; "Create a privacy page" posts to `admin.easy.launch.privacy`, which runs `Actions\CreatePrivacyPage` and opens the new page in the page editor) and `go-live` (`easy.launched_at` is set and `reading.discourage_search` is off; "Go live" posts to `admin.easy.launch.go-live`, which runs `Actions\GoLive`).
+
+"Your site details" (`admin.easy.details`, menu Settings) saves the contact details in `site.contact.email`, `site.contact.phone`, `site.contact.address` and `site.contact.hours`, the social profiles in `seo.schema_same_as` and the search basics in `site.tagline` and `seo.default_description` (`Actions\SaveSiteDetails`, `Details\SiteDetails`). A new contact section from the "Add section" gallery starts with these contact details, and a `social-links` block without its own addresses shows the social profiles.
+
+```php
+$this->registerLaunchCheck(new LaunchCheck(
+    key: 'bread-menu',
+    label: 'Add your bread menu',
+    description: 'List what you bake each day.',
+    href: fn (): string => route('admin.bakery.menu'),
+    done: fn (): bool => Bread::query()->exists(),
+    order: 75,
+));
+```
+
+### Help panel (`Easy\Help\HelpTopics`)
+
+The "Help" button of the admin top bar opens a side panel with short illustrated steps, a search box and the simple mode switch. Topics load from `GET admin.easy.help` when the panel opens; topics whose `routes` hold the current route name (shared prop `routeName`) come first.
+
+- `register(HelpTopic)`, `unregister($key)`, `has($key)`, `get($key)`, `find($key)`, `all()` (by `order`, then title) and `forUser($user)`.
+- `HelpTopic(key, title, summary, steps, illustration, routes, keywords, order, video, capability)`. `steps` are short plain sentences. `illustration` is a drawing key of `resources/js/components/verso/easy/help-illustrations.tsx` (`starter`, `style`, `edit-page`, `add-section`, `menu`, `blog-post`, `photos`, `go-live`; unknown keys get a calm default). `video` is a link to a short video; `VERSO_EASY_HELP_VIDEOS` (`key=url,key=url`) sets or replaces videos by topic key. `capability` hides a topic from people who cannot act on it.
+- Core topics: `choose-starter`, `make-it-yours`, `edit-page`, `add-section`, `change-menu`, `write-post`, `upload-photos`, `go-live`.
+
+```php
+$this->registerHelpTopic(new HelpTopic(
+    key: 'bread-orders',
+    title: 'Take bread orders',
+    summary: 'Let people order bread for tomorrow morning.',
+    steps: ['Open "Orders".', 'Check the orders for tomorrow.', 'Press "Ready" when the bread is packed.'],
+    routes: ['admin.bakery.orders.index'],
+    order: 65,
+));
+```
+
+### Contrast checks (`Easy\Styles\ContrastChecker`)
+
+`ratio($a, $b)` (WCAG contrast ratio), `luminance($hex)`, `passes($fg, $bg, $minimum)`, `review($colors)` (warnings for a palette by role: text and quiet text on the background need 4.5, the accent needs 3, text on panels needs 4.5) and `fix($color, $other, $minimum)` (moves a color toward black or white until it passes). `resources/js/lib/easy/contrast.ts` does the same in the browser; `tests/Fixtures/contrast.json` holds the cases both test suites check, so add a case there when you change a rule.
 
 ## Translations
 
