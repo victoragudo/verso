@@ -9,6 +9,6 @@
         <time datetime="{{ $siteTime->iso($entry->published_at) }}">{{ $siteTime->format($entry->published_at, 'F j, Y') }}</time>
     @endif
     @if ($readingTime)
-        <span class="reading-minutes">{{ $readingTime->minutes($entry) }} min read</span>
+        <span class="reading-minutes">{{ $readingTime->text($readingTime->minutes($entry)) }}</span>
     @endif
 </p>

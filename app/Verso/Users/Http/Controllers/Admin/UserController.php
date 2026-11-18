@@ -71,7 +71,7 @@ class UserController extends Controller
             'listView' => AdminPreferences::of($user)->listViewProps('users'),
             // Main roles this user may give (never more than they have themselves).
             'roles' => array_values(array_map(
-                fn (Role $role): array => ['value' => $role->value, 'label' => $this->roles->find($role->value)->name ?? $role->label()],
+                fn (Role $role): array => ['value' => $role->value, 'label' => $this->roles->find($role->value)?->displayName() ?? $role->label()],
                 array_filter(app(OptionalRoles::class)->available(), fn (Role $role): bool => $this->guard->canAssignRole($user, $role->value)),
             )),
             'reassignOptions' => User::query()
@@ -177,7 +177,7 @@ class UserController extends Controller
         $counts = app(RolePresenter::class)->userCounts();
 
         return array_values(array_map(
-            fn (RoleDefinition $role): array => ['value' => $role->slug, 'label' => $role->name],
+            fn (RoleDefinition $role): array => ['value' => $role->slug, 'label' => $role->displayName()],
             array_filter($this->roles->all(), fn (RoleDefinition $role): bool => Role::tryFrom($role->slug) !== null || ($counts[$role->slug] ?? 0) > 0),
         ));
     }
