@@ -213,6 +213,8 @@ export default function MembersIndex({
                                     }
                                     placeholder="reader@example.com"
                                     required
+                                    autoComplete="off"
+                                    spellCheck={false}
                                 />
                                 <InputError message={errors.email} />
                             </div>

@@ -349,6 +349,8 @@ export function SeoPanel({
                         type="url"
                         value={value.canonical ?? ''}
                         placeholder={url ?? 'https://'}
+                        autoComplete="off"
+                        spellCheck={false}
                         onChange={(event) =>
                             set('canonical', text(event.target.value))
                         }

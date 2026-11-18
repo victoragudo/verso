@@ -53,6 +53,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                 name="password"
                                 autoComplete="new-password"
                                 required
+                                enterKeyHint="next"
                                 className="h-10"
                                 autoFocus
                                 passwordrules={passwordRules}
@@ -69,6 +70,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                 name="password_confirmation"
                                 autoComplete="new-password"
                                 required
+                                enterKeyHint="done"
                                 className="h-10"
                                 passwordrules={passwordRules}
                             />

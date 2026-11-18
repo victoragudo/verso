@@ -9,7 +9,18 @@ type Props = Omit<ComponentProps<'input'>, 'type'> & {
     ref?: Ref<HTMLInputElement>;
 };
 
+// A length limit from a passwordrules string like "minlength: 12; maxlength: 64;".
+export function passwordRuleLength(
+    rules: string | undefined,
+    name: 'minlength' | 'maxlength',
+): number | undefined {
+    const match = new RegExp(`(?:^|;)\\s*${name}:\\s*(\\d+)`).exec(rules ?? '');
+
+    return match ? Number(match[1]) : undefined;
+}
+
 // A password field with a show or hide button and a Caps Lock hint.
+// It checks the length limits of its passwordrules before the form is sent.
 export default function PasswordInput({
     className,
     ref,
@@ -17,6 +28,8 @@ export default function PasswordInput({
     onKeyDown,
     onKeyUp,
     onBlur,
+    minLength,
+    maxLength,
     ...props
 }: Props) {
     const generatedId = useId();
@@ -36,6 +49,14 @@ export default function PasswordInput({
                     type={showPassword ? 'text' : 'password'}
                     className={cn('pe-11', className)}
                     ref={ref}
+                    minLength={
+                        minLength ??
+                        passwordRuleLength(props.passwordrules, 'minlength')
+                    }
+                    maxLength={
+                        maxLength ??
+                        passwordRuleLength(props.passwordrules, 'maxlength')
+                    }
                     onKeyDown={(event) => {
                         readCapsLock(event);
                         onKeyDown?.(event);

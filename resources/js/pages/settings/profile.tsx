@@ -65,6 +65,7 @@ export default function Profile({
                                     defaultValue={auth.user.name}
                                     name="name"
                                     required
+                                    maxLength={255}
                                     autoComplete="name"
                                     placeholder={t('Full name')}
                                 />
@@ -87,6 +88,8 @@ export default function Profile({
                                     defaultValue={auth.user.email}
                                     name="email"
                                     required
+                                    maxLength={255}
+                                    spellCheck={false}
                                     autoComplete="username"
                                     placeholder={t('Email address')}
                                 />

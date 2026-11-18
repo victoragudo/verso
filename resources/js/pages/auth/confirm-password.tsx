@@ -4,6 +4,7 @@ import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { focusFirstError } from '@/lib/form-focus';
 import { store } from '@/routes/password/confirm';
 import {
     index as confirmOptions,
@@ -28,7 +29,11 @@ export default function ConfirmPassword() {
                 separator={t('Or confirm with password')}
             />
 
-            <Form {...store.form()} resetOnSuccess={['password']}>
+            <Form
+                {...store.form()}
+                resetOnSuccess={['password']}
+                onError={focusFirstError}
+            >
                 {({ processing, errors }) => (
                     <div className="space-y-6">
                         <div className="grid gap-2">
@@ -38,6 +43,7 @@ export default function ConfirmPassword() {
                                 name="password"
                                 required
                                 autoComplete="current-password"
+                                enterKeyHint="done"
                                 className="h-10"
                                 autoFocus
                             />

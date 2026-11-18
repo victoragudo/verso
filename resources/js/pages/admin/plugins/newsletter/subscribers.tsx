@@ -271,6 +271,8 @@ export default function SubscribersIndex({
                                     }
                                     placeholder="reader@example.com"
                                     required
+                                    autoComplete="off"
+                                    spellCheck={false}
                                 />
                                 <InputError message={add.errors.email} />
                             </div>

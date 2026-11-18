@@ -69,6 +69,8 @@ export default function Security(props: Props) {
                                     name="current_password"
                                     className="mt-1 block w-full"
                                     autoComplete="current-password"
+                                    required
+                                    enterKeyHint="next"
                                     placeholder={t('Current password')}
                                 />
 
@@ -86,6 +88,8 @@ export default function Security(props: Props) {
                                     name="password"
                                     className="mt-1 block w-full"
                                     autoComplete="new-password"
+                                    required
+                                    enterKeyHint="next"
                                     placeholder={t('New password')}
                                     passwordrules={props.passwordRules}
                                 />
@@ -103,6 +107,8 @@ export default function Security(props: Props) {
                                     name="password_confirmation"
                                     className="mt-1 block w-full"
                                     autoComplete="new-password"
+                                    required
+                                    enterKeyHint="done"
                                     placeholder={t('Confirm password')}
                                     passwordrules={props.passwordRules}
                                 />

@@ -81,6 +81,7 @@ export default function DeleteUser() {
                                             ref={passwordInput}
                                             placeholder={t('Password')}
                                             autoComplete="current-password"
+                                            required
                                         />
 
                                         <InputError message={errors.password} />

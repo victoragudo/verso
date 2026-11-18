@@ -284,6 +284,8 @@ function CampaignEditor({
                                                 )
                                             }
                                             placeholder="you@example.com"
+                                            autoComplete="email"
+                                            spellCheck={false}
                                         />
                                         <Button
                                             type="button"
