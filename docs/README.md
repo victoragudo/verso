@@ -24,3 +24,7 @@ Start with the [project README](../README.md) for the features, requirements and
 ## Contributing
 
 - [CONTRIBUTING.md](../CONTRIBUTING.md): how to set up, test and send changes.
+
+## Website
+
+- [site/README.md](../site/README.md): the landing page, how to preview it and how it is published.
