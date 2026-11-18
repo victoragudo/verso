@@ -1,6 +1,6 @@
 <?php
 
-// Translated from Laravel Lang (MIT, https://laravel-lang.com).
+// Translated from Laravel Lang (MIT, https://laravel-lang.com). Validation uses the inline messages, shown under each field.
 return [
     'reset' => 'আপনার পাসওয়ার্ড পুনরায় সেট করা হয়েছে!',
     'sent' => 'আমরা আপনার পাসওয়ার্ড পুনরায় সেট করার লিঙ্ক ই-মেইল করেছি!',

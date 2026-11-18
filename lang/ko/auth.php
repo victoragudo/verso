@@ -1,6 +1,6 @@
 <?php
 
-// Translated from Laravel Lang (MIT, https://laravel-lang.com).
+// Translated from Laravel Lang (MIT, https://laravel-lang.com). Validation uses the inline messages, shown under each field.
 return [
     'failed' => '아이디나 이메일 또는 비밀번호가 올바르지 않습니다. 입력한 정보를 다시 확인해 주세요.',
     'password' => '비밀번호가 잘못되었습니다.',

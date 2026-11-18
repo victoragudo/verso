@@ -1,6 +1,6 @@
 <?php
 
-// Translated from Laravel Lang (MIT, https://laravel-lang.com).
+// Translated from Laravel Lang (MIT, https://laravel-lang.com). Validation uses the inline messages, shown under each field.
 return [
     'failed' => 'As credenciais indicadas não coincidem com as registradas no sistema.',
     'password' => 'A senha está errada.',

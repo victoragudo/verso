@@ -1,6 +1,6 @@
 <?php
 
-// Translated from Laravel Lang (MIT, https://laravel-lang.com).
+// Translated from Laravel Lang (MIT, https://laravel-lang.com). Validation uses the inline messages, shown under each field.
 return [
     'reset' => '密码重置成功！',
     'sent' => '密码重置邮件已发送！',

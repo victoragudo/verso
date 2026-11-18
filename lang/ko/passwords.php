@@ -1,6 +1,6 @@
 <?php
 
-// Translated from Laravel Lang (MIT, https://laravel-lang.com).
+// Translated from Laravel Lang (MIT, https://laravel-lang.com). Validation uses the inline messages, shown under each field.
 return [
     'reset' => '비밀번호가 변경되었습니다!',
     'sent' => '비밀번호 재설정 링크를 이메일로 전송했습니다!',

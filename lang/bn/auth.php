@@ -1,6 +1,6 @@
 <?php
 
-// Translated from Laravel Lang (MIT, https://laravel-lang.com).
+// Translated from Laravel Lang (MIT, https://laravel-lang.com). Validation uses the inline messages, shown under each field.
 return [
     'failed' => 'এই পরিচয়পত্র আমাদের রেকর্ডের সাথে মেলে না।',
     'password' => 'পাসওয়ার্ড ভুল।',
