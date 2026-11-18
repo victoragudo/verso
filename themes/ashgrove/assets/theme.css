@@ -29,9 +29,9 @@
     --focus: var(--focus-light);
     --error: var(--error-light);
 
-    --font-heading: Newsreader, Charter, 'Bitstream Charter', Cambria, Georgia, serif;
-    --font-body: Newsreader, Charter, 'Bitstream Charter', Cambria, Georgia, serif;
-    --font-ui: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-heading: Newsreader, 'Newsreader Fallback', Charter, 'Bitstream Charter', Cambria, Georgia, serif;
+    --font-body: Newsreader, 'Newsreader Fallback', Charter, 'Bitstream Charter', Cambria, Georgia, serif;
+    --font-ui: 'Instrument Sans', 'Instrument Sans Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
     --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
     --wide: 76rem;
@@ -696,6 +696,16 @@ a.post-category:hover {
     margin: 0;
     padding: 0;
     list-style: none;
+}
+
+/* Cards and sections far down the page are laid out only when they come near the screen.
+   The clip margin keeps focus rings visible, since this also clips painting to the box. */
+.post-grid > li:nth-child(n + 7),
+.comments-wrap,
+.related {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 32rem;
+    overflow-clip-margin: 0.5rem;
 }
 
 /* Category strip */

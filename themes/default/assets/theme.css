@@ -405,6 +405,15 @@ h6 {
     color: var(--muted);
 }
 
+/* Cards and comments far down the page are laid out only when they come near the screen.
+   The clip margin keeps focus rings visible, since this also clips painting to the box. */
+.entry-card:nth-child(n + 4),
+.verso-comments {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 36rem;
+    overflow-clip-margin: 0.5rem;
+}
+
 /* Single entry: only the article, never the <body> */
 article.entry {
     max-width: var(--measure);
