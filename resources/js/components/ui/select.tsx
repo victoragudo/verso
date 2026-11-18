@@ -2,6 +2,11 @@ import * as SelectPrimitive from "@radix-ui/react-select"
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
 import * as React from "react"
 
+import {
+  mergeRefs,
+  promoteToTopLayer,
+  usePortalContainer,
+} from "@/components/ui/top-layer"
 import { cn } from "@/lib/utils"
 
 function Select({
@@ -48,6 +53,8 @@ function SelectTrigger({
   )
 }
 
+// The option list. It portals into the open dialog or popover around it and
+// shows in the top layer when the browser can.
 function SelectContent({
   className,
   children,
@@ -55,11 +62,15 @@ function SelectContent({
   side = "bottom",
   sideOffset = 4,
   align = "center",
+  ref,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
+  const container = usePortalContainer()
+
   return (
-    <SelectPrimitive.Portal>
+    <SelectPrimitive.Portal container={container}>
       <SelectPrimitive.Content
+        ref={mergeRefs(ref, promoteToTopLayer)}
         data-slot="select-content"
         className={cn(
           "bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 transition-none data-[state=open]:duration-100 data-[state=closed]:duration-75 motion-safe:data-[state=open]:data-[side=bottom]:slide-in-from-top-1 motion-safe:data-[state=open]:data-[side=top]:slide-in-from-bottom-1 motion-safe:data-[state=open]:data-[side=left]:slide-in-from-right-1 motion-safe:data-[state=open]:data-[side=right]:slide-in-from-left-1 relative z-50 max-h-(--radix-select-content-available-height) min-w-[8rem] origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-md border shadow-md",

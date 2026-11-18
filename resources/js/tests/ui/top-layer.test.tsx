@@ -14,6 +14,12 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from '@/components/ui/popover';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { promoteToTopLayer } from '@/components/ui/top-layer';
 
@@ -529,5 +535,35 @@ describe('Popover placement without anchor positioning', () => {
         expect(
             screen.getByRole('dialog', { name: 'Pick tags' }).style.left,
         ).toBe('650px');
+    });
+});
+
+describe('Radix menus inside a dialog', () => {
+    afterEach(removeStandIns);
+
+    it('portal into the dialog, so the modal does not make them inert', async () => {
+        const user = userEvent.setup();
+        installNativeDialog();
+        render(
+            <Dialog open>
+                <DialogContent>
+                    <DialogTitle>Edit menu</DialogTitle>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger>Link actions</DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                            <DropdownMenuItem>Move up</DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </DialogContent>
+            </Dialog>,
+        );
+
+        screen.getByRole('button', { name: 'Link actions' }).focus();
+        await user.keyboard('{Enter}');
+
+        const dialog = screen.getByRole('dialog', { name: 'Edit menu' });
+        expect(dialog).toContainElement(
+            screen.getByRole('menuitem', { name: 'Move up' }),
+        );
     });
 });
