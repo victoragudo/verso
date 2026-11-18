@@ -13,12 +13,8 @@ import type { MatrixDraft } from '@/components/verso/access/role-matrix';
 import { VersoIcon } from '@/components/verso/icons';
 import { EmptyState, PageHeader } from '@/components/verso/ui';
 import { useUnsavedChanges } from '@/hooks/use-unsaved-changes';
-import {
-    createCapabilityFilter,
-    orderedKeys,
-    plural,
-    sameKeys,
-} from '@/lib/access';
+import { createCapabilityFilter, orderedKeys, sameKeys } from '@/lib/access';
+import { formatList, t, Trans } from '@/lib/i18n';
 import { compare, index, matrix } from '@/routes/admin/roles';
 import { index as usersIndex } from '@/routes/admin/users';
 import type { AccessAuditEntry, AccessRole, Capability } from '@/types';
@@ -143,22 +139,24 @@ export default function RolesIndex({
 
     return (
         <>
-            <Head title="Roles" />
+            <Head title={t('Roles')} />
             <PageHeader
                 icon="users"
-                title="Roles"
-                description="What each role can do. Tick a box to give a capability to everyone with that role."
+                title={t('Roles')}
+                description={t(
+                    'What each role can do. Tick a box to give a capability to everyone with that role.',
+                )}
                 actions={
                     <>
                         <Button variant="outline" asChild>
                             <Link href={compare.url()}>
                                 <VersoIcon name="shield" size={16} />
-                                Compare roles
+                                {t('Compare roles')}
                             </Link>
                         </Button>
                         <Button onClick={() => setAdding(true)}>
                             <Plus />
-                            Add role
+                            {t('Add role')}
                         </Button>
                     </>
                 }
@@ -166,7 +164,7 @@ export default function RolesIndex({
 
             <div className="grid gap-6">
                 <section
-                    aria-label="Role capabilities"
+                    aria-label={t('Role capabilities')}
                     className="grid min-w-0 gap-4"
                 >
                     <CapabilityFilters
@@ -183,7 +181,9 @@ export default function RolesIndex({
                         <div className="rounded-lg border bg-card shadow-xs">
                             <EmptyState
                                 icon="search"
-                                title="No capability matches these filters."
+                                title={t(
+                                    'No capability matches these filters.',
+                                )}
                             />
                         </div>
                     ) : (
@@ -200,27 +200,36 @@ export default function RolesIndex({
                     {changed.length > 0 && (
                         <div className="sticky bottom-4 z-40 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 shadow-xs">
                             <p role="status" className="text-sm">
-                                {plural(
-                                    changed.length,
-                                    'role changed',
-                                    'roles changed',
-                                )}
-                                <span className="text-muted-foreground">
-                                    {': '}
-                                    {changed
-                                        .map((role) => role.name)
-                                        .join(', ')}
-                                </span>
+                                <Trans
+                                    text={t(
+                                        '{count, plural, one {# role changed} other {# roles changed}}: <roles>{names}</roles>',
+                                        {
+                                            count: changed.length,
+                                            names: formatList(
+                                                changed.map(
+                                                    (role) => role.name,
+                                                ),
+                                            ),
+                                        },
+                                    )}
+                                    components={{
+                                        roles: (text) => (
+                                            <span className="text-muted-foreground">
+                                                {text}
+                                            </span>
+                                        ),
+                                    }}
+                                />
                             </p>
                             <div className="flex flex-wrap gap-2">
                                 <Button
                                     variant="outline"
                                     onClick={() => setDraft(draftOf(roles))}
                                 >
-                                    Discard
+                                    {t('Discard')}
                                 </Button>
                                 <Button onClick={save} disabled={saving}>
-                                    Save
+                                    {t('Save')}
                                 </Button>
                             </div>
                         </div>
@@ -248,7 +257,7 @@ export default function RolesIndex({
 
 RolesIndex.layout = () => ({
     breadcrumbs: [
-        { title: 'Users', href: usersIndex() },
-        { title: 'Roles', href: index() },
+        { title: t('Users'), href: usersIndex() },
+        { title: t('Roles'), href: index() },
     ],
 });

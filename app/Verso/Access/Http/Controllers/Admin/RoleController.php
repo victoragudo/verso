@@ -15,6 +15,7 @@ use App\Verso\Access\Roles\RoleDefinition;
 use App\Verso\Access\Roles\Roles;
 use App\Verso\Access\Support\AccessAudit;
 use App\Verso\Core\Enums\Role;
+use App\Verso\I18n\Translate;
 use App\Verso\System\Models\ConfigChange;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
@@ -54,7 +55,7 @@ class RoleController extends Controller
             'based_on' => $source?->slug,
         ]);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "The role {$role->name} was created."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('The role :name was created.', ['name' => $role->displayName()])]);
 
         return to_route('admin.roles.show', $role->slug);
     }
@@ -74,7 +75,7 @@ class RoleController extends Controller
             $saved++;
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => $saved === 1 ? 'One role was saved.' : "{$saved} roles were saved."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => Translate::icu('{count, plural, one {One role was saved.} other {# roles were saved.}}', ['count' => $saved])]);
 
         return back();
     }
@@ -88,7 +89,7 @@ class RoleController extends Controller
             'defaults' => $defaults?->capabilities,
             'capabilities' => $this->presenter->capabilities(),
             'grantable' => $this->presenter->grantable($user),
-            'roles' => array_map(fn (RoleDefinition $other): array => ['slug' => $other->slug, 'name' => $other->name], array_values($this->roles->all())),
+            'roles' => array_map(fn (RoleDefinition $other): array => ['slug' => $other->slug, 'name' => $other->displayName()], array_values($this->roles->all())),
             'members' => $this->members($role),
             'audit' => $this->auditRows($role->slug),
             'canViewAs' => $user->isAdmin() && ! $role->locked,
@@ -103,7 +104,7 @@ class RoleController extends Controller
             'capabilities' => $request->has('capabilities') ? $request->capabilities() : $role->capabilities,
         ]);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$saved->name} was saved."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name was saved.', ['name' => $saved->displayName()])]);
 
         return back();
     }
@@ -112,7 +113,7 @@ class RoleController extends Controller
     {
         $copy = $cloneRole->handle($user, $role, $request->string('name')->toString());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$copy->name} was created from {$role->name}."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name was created from :source.', ['name' => $copy->displayName(), 'source' => $role->displayName()])]);
 
         return to_route('admin.roles.show', $copy->slug);
     }
@@ -121,7 +122,7 @@ class RoleController extends Controller
     {
         $resetRole->handle($user, $role);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$role->name} has its default capabilities again."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name has its default capabilities again.', ['name' => $role->displayName()])]);
 
         return back();
     }
@@ -130,7 +131,7 @@ class RoleController extends Controller
     {
         $users = $deleteRole->handle($user, $role);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => $users === 0 ? "{$role->name} was deleted." : "{$role->name} was deleted and taken away from {$users} ".($users === 1 ? 'user' : 'users').'.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => Translate::icu('{count, plural, =0 {{name} was deleted.} one {{name} was deleted and taken away from # user.} other {{name} was deleted and taken away from # users.}}', ['count' => $users, 'name' => $role->displayName()])]);
 
         return to_route('admin.roles.index');
     }

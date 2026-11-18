@@ -46,7 +46,7 @@ class EscalationGuard
         $missing = $this->missing($actor, $capabilities);
 
         if ($missing !== []) {
-            throw ValidationException::withMessages([$field => 'You cannot give capabilities you do not have yourself: '.implode(', ', $this->labels($missing)).'.']);
+            throw ValidationException::withMessages([$field => __('You cannot give capabilities you do not have yourself: :capabilities.', ['capabilities' => implode(', ', $this->labels($missing))])]);
         }
     }
 
@@ -65,7 +65,7 @@ class EscalationGuard
     public function ensureCanAssignRole(User $actor, string $role, string $field = 'roles'): void
     {
         if (! $this->canAssignRole($actor, $role)) {
-            throw ValidationException::withMessages([$field => 'You cannot give the role "'.($this->roles->find($role)->name ?? $role).'", because it has capabilities you do not have.']);
+            throw ValidationException::withMessages([$field => __('You cannot give the role ":name", because it has capabilities you do not have.', ['name' => $this->roles->find($role)?->displayName() ?? $role])]);
         }
     }
 
@@ -92,6 +92,6 @@ class EscalationGuard
      */
     protected function labels(array $keys): array
     {
-        return array_map(fn (string $key): string => $this->capabilities->get($key)->label ?? $key, $keys);
+        return array_map(fn (string $key): string => $this->capabilities->get($key)?->displayLabel() ?? $key, $keys);
     }
 }

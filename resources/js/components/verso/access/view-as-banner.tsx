@@ -1,6 +1,7 @@
 import { router, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { VersoIcon } from '@/components/verso/icons';
+import { t, Trans } from '@/lib/i18n';
 import { stop } from '@/routes/admin/view-as';
 import type { ViewAsState } from '@/types';
 
@@ -14,15 +15,25 @@ export function ViewAsBanner() {
 
     return (
         <section
-            aria-label="Role preview"
+            aria-label={t('Role preview')}
             className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-warning-text/20 bg-warning-soft px-4 py-2 text-sm text-warning-text lg:px-6"
         >
             <p role="status" className="flex min-w-0 items-start gap-2">
                 <VersoIcon name="shield" size={18} className="mt-px shrink-0" />
                 <span className="min-w-0">
-                    You are viewing the admin as{' '}
-                    <strong className="font-semibold">{viewAs.name}</strong>.
-                    This preview is read only.
+                    <Trans
+                        text={t(
+                            'You are viewing the admin as <strong>{role}</strong>. This preview is read only.',
+                            { role: viewAs.name },
+                        )}
+                        components={{
+                            strong: (text) => (
+                                <strong className="font-semibold">
+                                    {text}
+                                </strong>
+                            ),
+                        }}
+                    />
                 </span>
             </p>
             <Button
@@ -31,7 +42,7 @@ export function ViewAsBanner() {
                 className="min-h-10 md:min-h-8"
                 onClick={() => router.delete(stop.url())}
             >
-                Exit preview
+                {t('Exit preview')}
             </Button>
         </section>
     );

@@ -49,6 +49,6 @@ class SharedAccess
             return null;
         }
 
-        return ['role' => $role, 'name' => $this->roles->find($role)->name ?? $role];
+        return ['role' => $role, 'name' => $this->roles->find($role)?->displayName() ?? $role];
     }
 }

@@ -2,6 +2,7 @@ import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import type { CheckState } from '@/lib/access';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { Capability } from '@/types';
 import { RiskBadge } from './risk-badge';
@@ -99,7 +100,7 @@ export function CapabilityHeader({
             )}
             {includedIn && (
                 <span className="mt-0.5 block text-xs text-muted-foreground italic">
-                    Included in {includedIn}
+                    {t('Included in {roles}', { roles: includedIn })}
                 </span>
             )}
         </th>

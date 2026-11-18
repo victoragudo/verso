@@ -34,18 +34,16 @@ enum EntryAction: string
         };
     }
 
-    public function label(string $plural): string
+    public function label(string $items): string
     {
-        $plural = strtolower($plural);
-
         return match ($this) {
-            self::Create => "Create {$plural}",
-            self::EditOwn => "Edit own {$plural}",
-            self::EditOthers => "Edit others' {$plural}",
-            self::Publish => "Publish {$plural}",
-            self::DeleteOwn => "Delete own {$plural}",
-            self::DeleteOthers => "Delete others' {$plural}",
-            self::ReadPrivate => "See unpublished {$plural} of others",
+            self::Create => __('Create :items', ['items' => $items]),
+            self::EditOwn => __('Edit own :items', ['items' => $items]),
+            self::EditOthers => __("Edit others' :items", ['items' => $items]),
+            self::Publish => __('Publish :items', ['items' => $items]),
+            self::DeleteOwn => __('Delete own :items', ['items' => $items]),
+            self::DeleteOthers => __("Delete others' :items", ['items' => $items]),
+            self::ReadPrivate => __('See unpublished :items of others', ['items' => $items]),
         };
     }
 

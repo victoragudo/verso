@@ -207,7 +207,7 @@ describe('Roles matrix', () => {
         await user.click(box('Edit redirects for Editor'));
 
         expect(screen.getByRole('status')).toHaveTextContent(
-            '2 roles changed: Editor, Author',
+            '2 roles changed: Editor and Author',
         );
 
         await user.click(screen.getByRole('button', { name: 'Save' }));

@@ -21,6 +21,7 @@ import {
     expandCapabilities,
     groupCapabilities,
 } from '@/lib/access';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { compare, index } from '@/routes/admin/roles';
 import { index as usersIndex } from '@/routes/admin/users';
@@ -92,17 +93,22 @@ export default function RolesCompare({
 
     return (
         <>
-            <Head title="Compare roles" />
+            <Head title={t('Compare roles')} />
             <PageHeader
                 icon="users"
-                title="Compare roles"
-                description={`Pick up to ${limit} roles to see what each one can do, side by side.`}
+                title={t('Compare roles')}
+                description={t(
+                    'Pick up to {count, plural, one {# role} other {# roles}} to see what each one can do, side by side.',
+                    { count: limit },
+                )}
             />
 
             <div className="grid gap-4">
-                <SectionCard title="Roles to compare">
+                <SectionCard title={t('Roles to compare')}>
                     <fieldset>
-                        <legend className="sr-only">Roles to compare</legend>
+                        <legend className="sr-only">
+                            {t('Roles to compare')}
+                        </legend>
                         <div className="auto-grid gap-x-4 gap-y-1 [--grid-min:14rem]">
                             {roles.map((role) => {
                                 const checked = selected.includes(role.slug);
@@ -137,8 +143,10 @@ export default function RolesCompare({
                     </fieldset>
                     {selected.length >= limit && (
                         <p className="mt-2 text-xs text-muted-foreground">
-                            You can compare up to {limit} roles. Clear one to
-                            pick another.
+                            {t(
+                                'You can compare up to {count, plural, one {# role} other {# roles}}. Clear one to pick another.',
+                                { count: limit },
+                            )}
                         </p>
                     )}
                 </SectionCard>
@@ -156,9 +164,10 @@ export default function RolesCompare({
                         role="status"
                         className="text-sm text-muted-foreground tabular-nums"
                     >
-                        {differenceCount === 1
-                            ? '1 capability differs'
-                            : `${differenceCount} capabilities differ`}
+                        {t(
+                            '{count, plural, one {# capability differs} other {# capabilities differ}}',
+                            { count: differenceCount },
+                        )}
                     </p>
                 </div>
 
@@ -168,13 +177,15 @@ export default function RolesCompare({
                             icon="users"
                             title={
                                 columns.length === 0
-                                    ? 'Pick at least one role to compare.'
-                                    : 'No capability matches these filters.'
+                                    ? t('Pick at least one role to compare.')
+                                    : t('No capability matches these filters.')
                             }
                         />
                     </div>
                 ) : (
-                    <AccessTable caption="Capabilities of the roles you picked">
+                    <AccessTable
+                        caption={t('Capabilities of the roles you picked')}
+                    >
                         <thead>
                             <tr>
                                 <th
@@ -184,7 +195,7 @@ export default function RolesCompare({
                                         FIRST_COLUMN_WIDTH,
                                     )}
                                 >
-                                    Capability
+                                    {t('Capability')}
                                 </th>
                                 {columns.map((role) => (
                                     <th
@@ -280,7 +291,7 @@ function Mark({ has }: { has: boolean }) {
                 aria-hidden="true"
                 className="mx-auto size-4 text-success-text"
             />
-            <span className="sr-only">Yes</span>
+            <span className="sr-only">{t('Yes')}</span>
         </>
     ) : (
         <>
@@ -288,15 +299,15 @@ function Mark({ has }: { has: boolean }) {
                 aria-hidden="true"
                 className="mx-auto size-4 text-muted-foreground/60"
             />
-            <span className="sr-only">No</span>
+            <span className="sr-only">{t('No')}</span>
         </>
     );
 }
 
 RolesCompare.layout = () => ({
     breadcrumbs: [
-        { title: 'Users', href: usersIndex() },
-        { title: 'Roles', href: index() },
-        { title: 'Compare', href: compare() },
+        { title: t('Users'), href: usersIndex() },
+        { title: t('Roles'), href: index() },
+        { title: t('Compare'), href: compare() },
     ],
 });

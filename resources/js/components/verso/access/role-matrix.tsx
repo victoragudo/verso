@@ -8,6 +8,7 @@ import {
     impliedByMap,
 } from '@/lib/access';
 import type { CheckState } from '@/lib/access';
+import { formatList, msg, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { show } from '@/routes/admin/roles';
 import type { AccessRole, Capability } from '@/types';
@@ -23,7 +24,7 @@ import {
 } from './access-table';
 import { RoleBadges } from './role-badges';
 
-export const LOCKED_HINT = 'Administrators always have every capability';
+export const LOCKED_HINT = msg('Administrators always have every capability');
 
 export type MatrixDraft = Record<string, Set<string>>;
 
@@ -36,8 +37,9 @@ type Props = {
     onToggle: (slug: string, keys: string[], on: boolean) => void;
 };
 
-const NOT_GRANTABLE_HINT =
-    'You cannot give a capability that you do not have yourself';
+const NOT_GRANTABLE_HINT = msg(
+    'You cannot give a capability that you do not have yourself',
+);
 
 // The roles x capabilities table. Rows are grouped by group and section; columns are roles.
 export function RoleMatrix({
@@ -72,14 +74,14 @@ export function RoleMatrix({
     const columns = roles.length + 1;
 
     return (
-        <AccessTable caption="Capabilities of each role">
+        <AccessTable caption={t('Capabilities of each role')}>
             <thead>
                 <tr>
                     <th
                         scope="col"
                         className={cn(CORNER_CELL, FIRST_COLUMN_WIDTH)}
                     >
-                        Capability
+                        {t('Capability')}
                     </th>
                     {roles.map((role) => (
                         <RoleHeader key={role.slug} role={role} />
@@ -103,7 +105,13 @@ export function RoleMatrix({
                                     className={cn(BODY_CELL, 'bg-muted')}
                                 >
                                     <TouchCheckbox
-                                        label={`All ${group.group} capabilities for ${role.name}`}
+                                        label={t(
+                                            'All {group} capabilities for {role}',
+                                            {
+                                                group: group.group,
+                                                role: role.name,
+                                            },
+                                        )}
                                         checked={
                                             role.locked
                                                 ? true
@@ -117,7 +125,7 @@ export function RoleMatrix({
                                         }
                                         title={
                                             role.locked
-                                                ? LOCKED_HINT
+                                                ? t(LOCKED_HINT)
                                                 : undefined
                                         }
                                         onChange={() =>
@@ -166,14 +174,16 @@ function RoleHeader({ role }: { role: AccessRole }) {
                 {role.name}
             </Link>
             <span className="block text-xs font-normal text-muted-foreground tabular-nums">
-                {role.users === 1 ? '1 user' : `${role.users} users`}
+                {t('{count, plural, one {# user} other {# users}}', {
+                    count: role.users,
+                })}
             </span>
             <span className="mt-1 flex justify-center">
                 <RoleBadges role={role} />
             </span>
             {role.locked && (
                 <span className="mt-1 block text-xs font-normal text-muted-foreground">
-                    Always every capability
+                    {t('Always every capability')}
                 </span>
             )}
         </th>
@@ -224,9 +234,11 @@ function MatrixSection({
                         )
                         .join('')}
                     editable={grantable.has(capability.key)}
-                    includedIn={(impliedBy.get(capability.key) ?? [])
-                        .map((item) => item.label)
-                        .join(', ')}
+                    includedIn={formatList(
+                        (impliedBy.get(capability.key) ?? []).map(
+                            (item) => item.label,
+                        ),
+                    )}
                     onToggle={onToggle}
                 />
             ))}
@@ -265,15 +277,18 @@ const CapabilityRow = memo(function CapabilityRow({
                 return (
                     <td key={role.slug} className={BODY_CELL}>
                         <TouchCheckbox
-                            label={`${capability.label} for ${role.name}`}
+                            label={t('{capability} for {role}', {
+                                capability: capability.label,
+                                role: role.name,
+                            })}
                             checked={checked}
                             disabled={role.locked || !editable}
                             title={
                                 role.locked
-                                    ? LOCKED_HINT
+                                    ? t(LOCKED_HINT)
                                     : editable
                                       ? undefined
-                                      : NOT_GRANTABLE_HINT
+                                      : t(NOT_GRANTABLE_HINT)
                             }
                             onChange={(on) =>
                                 onToggle(role.slug, [capability.key], on)
@@ -281,7 +296,7 @@ const CapabilityRow = memo(function CapabilityRow({
                         />
                         {flag === 'i' && (
                             <span className="block text-[0.6875rem] leading-tight text-muted-foreground">
-                                Included
+                                {t('Included')}
                             </span>
                         )}
                     </td>

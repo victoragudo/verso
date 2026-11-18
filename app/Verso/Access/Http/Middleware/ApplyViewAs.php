@@ -58,7 +58,7 @@ class ApplyViewAs
 
     protected function refuse(Request $request): Response
     {
-        $message = 'This is a read only preview. Exit the preview to make changes.';
+        $message = __('This is a read only preview. Exit the preview to make changes.');
 
         if ($request->expectsJson() && ! $request->header('X-Inertia')) {
             return new JsonResponse(['message' => $message], 403);
