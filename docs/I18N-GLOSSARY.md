@@ -1,6 +1,6 @@
 # Admin translation glossary
 
-Terms each translation uses everywhere, so the same English word always reads the same in a language. Keep them when you add or change strings. The full list per language, with notes, is in the sections below the table.
+Terms each translation uses everywhere, so the same English word always reads the same in a language. Keep them when you add or change strings. Easy mode terms (from "Section" to "AI helper") still need their translation: fill the empty cells when you translate those strings. The full list per language, with notes, is in the sections below the table.
 
 ## Conventions
 
@@ -147,6 +147,20 @@ Terms each translation uses everywhere, so the same English word always reads th
 | Enabled / Disabled | Activado / Desactivado | 已启用 / 已停用 | चालू / बंद | مفعّل / معطّل | Ativado / Desativado | চালু / বন্ধ | Включено / Выключено |
 | Required / Optional | Obligatorio / Opcional | 必填 / 可选 | ज़रूरी / वैकल्पिक | مطلوب / اختياري | Obrigatório / Opcional | আবশ্যক / ঐচ্ছিক | Обязательно / Необязательно |
 | Learn more | Más información | 了解更多 | और जानें | معرفة المزيد | Saiba mais | আরও জানুন | Подробнее |
+| Section (a ready part of a page in Easy mode, "Add section") |  |  |  |  |  |  |  |
+| Starter site / Ready made site |  |  |  |  |  |  |  |
+| Guided start |  |  |  |  |  |  |  |
+| Make it yours |  |  |  |  |  |  |  |
+| Simple mode |  |  |  |  |  |  |  |
+| Launch checklist |  |  |  |  |  |  |  |
+| Go live |  |  |  |  |  |  |  |
+| Edit on the page (visual editor) |  |  |  |  |  |  |  |
+| Advanced editor |  |  |  |  |  |  |  |
+| Style (Calm, Bold, Playful, Elegant) |  |  |  |  |  |  |  |
+| Font pair |  |  |  |  |  |  |  |
+| Accent / Quiet text / Panels (color roles) |  |  |  |  |  |  |  |
+| Site details |  |  |  |  |  |  |  |
+| AI helper |  |  |  |  |  |  |  |
 
 ## Core terms (ja, fr, de, id, tr, ko, it)
 
@@ -274,6 +288,20 @@ Terms each translation uses everywhere, so the same English word always reads th
 | Enabled / Disabled | 有効 / 無効 | Activé / Désactivé | Aktiviert / Deaktiviert | Aktif / Nonaktif | Etkin / Devre dışı | 사용 중 / 사용 안 함 | Attivo / Disattivato |
 | Required / Optional | 必須 / 任意 | Obligatoire / Facultatif | Erforderlich / Optional | Wajib / Opsional | Zorunlu / İsteğe bağlı | 필수 / 선택 | Obbligatorio / Facoltativo |
 | Learn more | 詳細を見る | En savoir plus | Mehr erfahren | Pelajari lebih lanjut | Daha fazla bilgi | 자세히 알아보기 | Scopri di più |
+| Section (a ready part of a page in Easy mode, "Add section") |  |  |  |  |  |  |  |
+| Starter site / Ready made site |  |  |  |  |  |  |  |
+| Guided start |  |  |  |  |  |  |  |
+| Make it yours |  |  |  |  |  |  |  |
+| Simple mode |  |  |  |  |  |  |  |
+| Launch checklist |  |  |  |  |  |  |  |
+| Go live |  |  |  |  |  |  |  |
+| Edit on the page (visual editor) |  |  |  |  |  |  |  |
+| Advanced editor |  |  |  |  |  |  |  |
+| Style (Calm, Bold, Playful, Elegant) |  |  |  |  |  |  |  |
+| Font pair |  |  |  |  |  |  |  |
+| Accent / Quiet text / Panels (color roles) |  |  |  |  |  |  |  |
+| Site details |  |  |  |  |  |  |  |
+| AI helper |  |  |  |  |  |  |  |
 
 ## More terms: Español (`es`)
 
