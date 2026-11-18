@@ -83,7 +83,11 @@ import { useSiteDates } from '@/hooks/use-site-dates';
 import { useUnsavedChanges } from '@/hooks/use-unsaved-changes';
 import { msg, t, Trans } from '@/lib/i18n';
 import { destroy, index, store, update } from '@/routes/admin/entries';
-import { restore as restoreRevision } from '@/routes/admin/entries/revisions';
+import {
+    compare as compareRevision,
+    restore as restoreRevision,
+} from '@/routes/admin/entries/revisions';
+import { RevisionCompareDialog } from '@/components/verso/content/revision-compare';
 import type {
     Block,
     BlockPattern,
@@ -445,6 +449,8 @@ function EntryEditor({
     };
 
     // Opens the settings on the entry tab and scrolls to the revisions card.
+    const [comparing, setComparing] = useState<string | null>(null);
+
     const showRevisions = () => {
         setSettingsTab('document');
         sidebarState.setOpen(true);
@@ -807,6 +813,22 @@ function EntryEditor({
                                             </p>
                                         </div>
                                         <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() =>
+                                                setComparing(
+                                                    compareRevision({
+                                                        contentType: type,
+                                                        entry: entry.id,
+                                                        revision: revision.id,
+                                                    }).url,
+                                                )
+                                            }
+                                        >
+                                            {t('Compare')}
+                                        </Button>
+                                        <Button
                                             variant="outline"
                                             size="sm"
                                             asChild
@@ -827,6 +849,10 @@ function EntryEditor({
                                 ))}
                             </ul>
                         )}
+                        <RevisionCompareDialog
+                            url={comparing}
+                            onClose={() => setComparing(null)}
+                        />
                     </SectionCard>
                 </div>
             ),

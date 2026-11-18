@@ -753,3 +753,15 @@ dialog.verso-dialog::backdrop {
         border: 1px solid CanvasText;
     }
 }
+
+/* Zoomed out view of the block editor: the whole page at half size, to see and move big parts.
+   CSS zoom keeps the layout and the pointer in step; text fields stay usable. */
+.verso-canvas-zoomed {
+    zoom: 0.5;
+}
+@supports not (zoom: 0.5) {
+    .verso-canvas-zoomed {
+        transform: scale(0.5);
+        transform-origin: top center;
+    }
+}

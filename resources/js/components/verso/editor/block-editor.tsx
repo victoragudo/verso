@@ -12,6 +12,7 @@ import {
     type LucideIcon,
     LibraryBig,
     MoreHorizontal,
+    ZoomOut,
     Plus,
     Redo2,
     Trash2,
@@ -120,6 +121,7 @@ import {
 import { insertBlocksAfter, patternToBlocks } from './patterns';
 import { MarkToolbar } from './mark-toolbar';
 import { EditorSidePanel } from './editor-side-panel';
+import { BlockBreadcrumb } from './block-breadcrumb';
 import { SaveToLibraryDialog } from './save-to-library';
 import { SelectionBar } from './selection-bar';
 import type { SelectionActions } from './selection-bar';
@@ -206,6 +208,8 @@ export function BlockEditor({
 }: BlockEditorProps) {
     const [activeEditor, setActiveEditor] = useState<Editor | null>(null);
     const [cursorBlockId, setCursorBlockId] = useState<string | null>(null);
+    // Zoomed out view: the whole page at half size, to see and move big parts.
+    const [zoomedOut, setZoomedOut] = useState(false);
     const [focusRequestId, setFocusRequestId] = useState<string | null>(null);
     const toolbarRef = useRef<HTMLDivElement>(null);
     useRovingToolbar(toolbarRef);
@@ -759,6 +763,26 @@ export function BlockEditor({
                                                 }
                                             />
                                         )}
+                                    {!code && (
+                                        <Button
+                                            type="button"
+                                            variant={
+                                                zoomedOut
+                                                    ? 'secondary'
+                                                    : 'ghost'
+                                            }
+                                            size="sm"
+                                            aria-pressed={zoomedOut}
+                                            onClick={() =>
+                                                setZoomedOut(!zoomedOut)
+                                            }
+                                            className="h-8 shrink-0 px-2"
+                                            data-test="zoom-out"
+                                        >
+                                            <ZoomOut />
+                                            {t('Zoom out')}
+                                        </Button>
+                                    )}
                                     {!code &&
                                         featureEnabled(editor, 'list_view') && (
                                             <PanelToggle
@@ -839,6 +863,23 @@ export function BlockEditor({
                                     )}
                                 </div>
                                 <LibraryDialogHost />
+                                {!code && (
+                                    <BlockBreadcrumb
+                                        blocks={value}
+                                        selectedId={cursorBlockId}
+                                        onPick={(id) => {
+                                            setCursorBlockId(id);
+                                            onSelectBlock?.(id);
+                                            document
+                                                .querySelector(
+                                                    `[data-block-id="${CSS.escape(id)}"]`,
+                                                )
+                                                ?.scrollIntoView({
+                                                    block: 'nearest',
+                                                });
+                                        }}
+                                    />
+                                )}
                                 {many && (
                                     <SelectionBar
                                         count={selection.ids.length}
@@ -894,7 +935,11 @@ export function BlockEditor({
                                     {tree.message}
                                 </p>
                                 <div
-                                    className="mx-auto px-2 py-4 transition-[max-width] duration-200 motion-reduce:transition-none sm:px-4"
+                                    className={cn(
+                                        'mx-auto px-2 py-4 transition-[max-width] duration-200 motion-reduce:transition-none sm:px-4',
+                                        zoomedOut && 'verso-canvas-zoomed',
+                                    )}
+                                    data-zoomed={zoomedOut ? '' : undefined}
                                     data-device={device}
                                     style={
                                         deviceWidth
