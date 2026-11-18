@@ -8,7 +8,7 @@
     $instrumentSans = $themeFiles->assetUrl('fonts/instrument-sans.woff2');
 @endphp
 <!DOCTYPE html>
-<html lang="{{ $site['locale'] }}">
+<html lang="{{ $site['locale'] }}" dir="{{ $site['dir'] ?? 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

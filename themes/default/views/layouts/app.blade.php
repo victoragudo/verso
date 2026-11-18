@@ -1,6 +1,6 @@
 {{-- Main layout of the default theme. Every page extends it. --}}
 <!DOCTYPE html>
-<html lang="{{ $site['locale'] }}">
+<html lang="{{ $site['locale'] }}" dir="{{ $site['dir'] ?? 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
