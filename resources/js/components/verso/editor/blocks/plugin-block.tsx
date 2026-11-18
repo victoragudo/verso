@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { LengthInput, SearchableSelect } from '@/components/verso/ui';
+import { t } from '@/lib/i18n';
 import type { PluginBlockField } from '@/types';
 import type { BlockFieldProps } from './shared';
 import { boolAttr, stringAttr, withAttrs } from './shared';
@@ -31,7 +32,7 @@ export function PluginBlockFields({
     if (fields.length === 0) {
         return (
             <p className="text-sm text-muted-foreground">
-                This block has no settings. It is filled in on the site.
+                {t('This block has no settings. It is filled in on the site.')}
             </p>
         );
     }
@@ -130,8 +131,8 @@ function PluginField({
                 value={text}
                 onValueChange={(value) => onChange(value)}
                 options={field.options}
-                placeholder="Choose an option"
-                searchPlaceholder="Search options"
+                placeholder={t('Choose an option')}
+                searchPlaceholder={t('Search options')}
                 className="w-full"
             />
         );
@@ -142,7 +143,7 @@ function PluginField({
                 onValueChange={(value) => onChange(value)}
             >
                 <SelectTrigger id={id}>
-                    <SelectValue placeholder="Choose an option" />
+                    <SelectValue placeholder={t('Choose an option')} />
                 </SelectTrigger>
                 <SelectContent>
                     {field.options.map((option) => (

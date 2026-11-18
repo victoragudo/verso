@@ -20,17 +20,19 @@ import {
     addMonths,
     dayKey,
     endOfWeek,
+    formatCalendarDateTime,
     formatCalendarDay,
+    formatWallTime,
     monthGrid,
     nextMonday,
     parseDay,
     parseTime,
     sameDay,
     startOfWeek,
-    timeKey,
     toDateTimeValue,
 } from '@/lib/calendar';
 import type { CalendarDay, WallTime } from '@/lib/calendar';
+import { msg, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 const DEFAULT_STEP = 5;
@@ -38,6 +40,20 @@ const DEFAULT_TIME: WallTime = { hour: 9, minute: 0 };
 const WEEKDAY_SAMPLE: CalendarDay = { year: 2024, month: 1, day: 1 };
 const HOURS_IN_DAY = 24;
 const MINUTES_IN_HOUR = 60;
+const LABEL_FORMAT: Intl.DateTimeFormatOptions = {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+};
+const PRESET_LABELS = {
+    now: msg('Now'),
+    tomorrowAt: msg('Tomorrow {time}'),
+    nextMondayAt: msg('Next Monday {time}'),
+    today: msg('Today'),
+    tomorrow: msg('Tomorrow'),
+    nextMonday: msg('Next Monday'),
+};
 
 type PickerProps = {
     value: string;
@@ -114,16 +130,9 @@ function CalendarPicker({
             return '';
         }
 
-        const day = formatCalendarDay(selectedDay, {
-            weekday: 'short',
-            day: 'numeric',
-            month: 'short',
-            year: 'numeric',
-        });
-
         return withTime && selectedTime
-            ? `${day}, ${timeKey(selectedTime)}`
-            : day;
+            ? formatCalendarDateTime(selectedDay, selectedTime, LABEL_FORMAT)
+            : formatCalendarDay(selectedDay, LABEL_FORMAT);
     }, [selectedDay, selectedTime, withTime]);
 
     const apply = (next: string) => {
@@ -140,12 +149,12 @@ function CalendarPicker({
                     aria-invalid={ariaInvalid}
                     aria-describedby={ariaDescribedBy}
                     className={cn(
-                        'flex h-10 w-full min-w-0 items-center gap-2 rounded-md border border-input bg-card px-3 text-left text-base shadow-xs transition-[color,box-shadow] outline-none md:h-9 md:text-sm',
+                        'flex h-10 w-full min-w-0 items-center gap-2 rounded-md border border-input bg-card px-3 text-start text-base shadow-xs transition-[color,box-shadow] outline-none md:h-9 md:text-sm',
                         'focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
                         'aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40',
                         'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
                         'data-[state=open]:border-ring data-[state=open]:ring-[3px] data-[state=open]:ring-ring/20',
-                        selectedDay && !disabled && 'pr-9',
+                        selectedDay && !disabled && 'pe-9',
                     )}
                 >
                     <CalendarIcon
@@ -160,14 +169,16 @@ function CalendarPicker({
                     >
                         {label ||
                             placeholder ||
-                            (withTime ? 'Pick a date and time' : 'Pick a date')}
+                            (withTime
+                                ? t('Pick a date and time')
+                                : t('Pick a date'))}
                     </span>
                 </PopoverTrigger>
                 <PopoverContent
                     sheetOnMobile
                     align="end"
                     aria-label={
-                        withTime ? 'Choose date and time' : 'Choose date'
+                        withTime ? t('Choose date and time') : t('Choose date')
                     }
                     className="md:w-[21rem]"
                 >
@@ -188,8 +199,10 @@ function CalendarPicker({
                 <button
                     type="button"
                     onClick={() => onChange('')}
-                    aria-label={withTime ? 'Clear date and time' : 'Clear date'}
-                    className="absolute top-1/2 right-1 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:size-7"
+                    aria-label={
+                        withTime ? t('Clear date and time') : t('Clear date')
+                    }
+                    className="absolute end-1 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:size-7"
                 >
                     <X className="size-3.5" aria-hidden="true" />
                 </button>
@@ -267,29 +280,40 @@ function PickerPanel({
 
     const presets = useMemo<Preset[]>(() => {
         const nineAm = DEFAULT_TIME;
+        const nineAmText = formatWallTime(nineAm);
         const list: Preset[] = withTime
             ? [
-                  { label: 'Now', day: today.day, time: today.time },
                   {
-                      label: 'Tomorrow 9:00',
+                      label: t(PRESET_LABELS.now),
+                      day: today.day,
+                      time: today.time,
+                  },
+                  {
+                      label: t(PRESET_LABELS.tomorrowAt, { time: nineAmText }),
                       day: addDays(today.day, 1),
                       time: nineAm,
                   },
                   {
-                      label: 'Next Monday 9:00',
+                      label: t(PRESET_LABELS.nextMondayAt, {
+                          time: nineAmText,
+                      }),
                       day: nextMonday(today.day),
                       time: nineAm,
                   },
               ]
             : [
-                  { label: 'Today', day: today.day, time: nineAm },
                   {
-                      label: 'Tomorrow',
+                      label: t(PRESET_LABELS.today),
+                      day: today.day,
+                      time: nineAm,
+                  },
+                  {
+                      label: t(PRESET_LABELS.tomorrow),
                       day: addDays(today.day, 1),
                       time: nineAm,
                   },
                   {
-                      label: 'Next Monday',
+                      label: t(PRESET_LABELS.nextMonday),
                       day: nextMonday(today.day),
                       time: nineAm,
                   },
@@ -329,7 +353,7 @@ function PickerPanel({
                 <div className="flex items-center justify-between gap-3 border-t px-3 py-2.5">
                     <span className="flex items-center gap-2 text-sm text-muted-foreground">
                         <ClockIcon size={16} />
-                        Time
+                        {t('Time')}
                     </span>
                     <TimeFields
                         time={draft.time}
@@ -358,7 +382,7 @@ function PickerPanel({
             <div className="flex items-center justify-between gap-3 border-t px-3 py-2.5">
                 <span
                     className="min-w-0 truncate text-xs text-muted-foreground"
-                    title="Site time zone"
+                    title={t('Site time zone')}
                 >
                     {timeZone}
                 </span>
@@ -369,7 +393,7 @@ function PickerPanel({
                         size="sm"
                         onClick={onCancel}
                     >
-                        Cancel
+                        {t('Cancel')}
                     </Button>
                     {withTime && (
                         <Button
@@ -378,7 +402,7 @@ function PickerPanel({
                             disabled={!draft.day || isDisabled(draft.day)}
                             onClick={() => commit(draft)}
                         >
-                            Apply
+                            {t('Apply')}
                         </Button>
                     )}
                 </div>
@@ -421,10 +445,7 @@ function MonthCalendar({
                 const day = addDays(WEEKDAY_SAMPLE, index);
 
                 return {
-                    short: formatCalendarDay(day, { weekday: 'short' }).slice(
-                        0,
-                        2,
-                    ),
+                    short: formatCalendarDay(day, { weekday: 'short' }),
                     long: formatCalendarDay(day, { weekday: 'long' }),
                 };
             }),
@@ -491,12 +512,12 @@ function MonthCalendar({
             <div className="mb-2 flex items-center justify-between gap-1">
                 <div className="flex">
                     {navButton(
-                        'Previous year',
+                        t('Previous year'),
                         -12,
                         <ChevronsLeft aria-hidden="true" />,
                     )}
                     {navButton(
-                        'Previous month',
+                        t('Previous month'),
                         -1,
                         <ChevronLeft aria-hidden="true" />,
                     )}
@@ -509,12 +530,12 @@ function MonthCalendar({
                 </h2>
                 <div className="flex">
                     {navButton(
-                        'Next month',
+                        t('Next month'),
                         1,
                         <ChevronRight aria-hidden="true" />,
                     )}
                     {navButton(
-                        'Next year',
+                        t('Next year'),
                         12,
                         <ChevronsRight aria-hidden="true" />,
                     )}
@@ -634,9 +655,13 @@ type TimeFieldsProps = {
 // Hour and minute fields in 24 hour format.
 function TimeFields({ time, step, onChange }: TimeFieldsProps) {
     return (
-        <div className="flex items-center gap-1" role="group" aria-label="Time">
+        <div
+            className="flex items-center gap-1"
+            role="group"
+            aria-label={t('Time')}
+        >
             <TimeSegment
-                label="Hours"
+                label={t('Hours')}
                 value={time.hour}
                 size={HOURS_IN_DAY}
                 step={1}
@@ -649,7 +674,7 @@ function TimeFields({ time, step, onChange }: TimeFieldsProps) {
                 :
             </span>
             <TimeSegment
-                label="Minutes"
+                label={t('Minutes')}
                 value={time.minute}
                 size={MINUTES_IN_HOUR}
                 step={step}

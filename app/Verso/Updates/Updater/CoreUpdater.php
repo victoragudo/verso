@@ -4,6 +4,7 @@ namespace App\Verso\Updates\Updater;
 
 use App\Models\User;
 use App\Verso\Core\Support\Version;
+use App\Verso\I18n\Translate;
 use App\Verso\Updates\Enums\UpdateStatus;
 use App\Verso\Updates\Enums\UpdateStep;
 use App\Verso\Updates\Enums\UpdateTrigger;
@@ -43,17 +44,17 @@ class CoreUpdater
     public function start(Release $release, UpdateTrigger $trigger, ?User $user = null, bool $allowWithoutDatabaseBackup = false): CoreUpdate
     {
         if (CoreUpdate::query()->unfinished()->exists()) {
-            throw UpdateFailed::because('Another update is already waiting or running.');
+            throw UpdateFailed::because(__('Another update is already waiting or running.'));
         }
 
         if (! $release->semver()->isNewerThan(Version::parse($this->currentVersion))) {
-            throw UpdateFailed::because("Verso {$release->version} is not newer than the running version {$this->currentVersion}.");
+            throw UpdateFailed::because(__('Verso :version is not newer than the running version :current.', ['version' => $release->version, 'current' => $this->currentVersion]));
         }
 
         $problem = $this->database->unavailableReason();
 
         if ($problem !== null && ! $allowWithoutDatabaseBackup) {
-            throw UpdateFailed::because("{$problem} Confirm that you want to update without a database backup.");
+            throw UpdateFailed::because(__(':problem Confirm that you want to update without a database backup.', ['problem' => $problem]));
         }
 
         $update = new CoreUpdate([
@@ -82,13 +83,13 @@ class CoreUpdater
         try {
             $this->step($update, UpdateStep::Lock, function (): string {
                 if (! $this->lock->acquire()) {
-                    throw UpdateFailed::because('Another update is running right now.');
+                    throw UpdateFailed::because(__('Another update is running right now.'));
                 }
 
-                return 'Lock taken.';
+                return __('Lock taken.');
             });
 
-            $release = $update->releaseData() ?? throw UpdateFailed::because('The release data of this update is broken.');
+            $release = $update->releaseData() ?? throw UpdateFailed::because(__('The release data of this update is broken.'));
             $this->runSteps($update, $release, $state);
             $update->markCompleted();
         } catch (Throwable $exception) {
@@ -104,17 +105,17 @@ class CoreUpdater
     public function rollback(CoreUpdate $update): CoreUpdate
     {
         if ($update->status !== UpdateStatus::Completed) {
-            throw UpdateFailed::because('Only a completed update can be rolled back.');
+            throw UpdateFailed::because(__('Only a completed update can be rolled back.'));
         }
 
         $backup = $this->backupDirectory($update);
 
         if ($update->backup_path === null || ! $this->coreFiles->hasBackup($backup)) {
-            throw UpdateFailed::because('The backup of this update is gone, so it cannot be rolled back.');
+            throw UpdateFailed::because(__('The backup of this update is gone, so it cannot be rolled back.'));
         }
 
         if (! $this->lock->acquire()) {
-            throw UpdateFailed::because('Another update is running right now.');
+            throw UpdateFailed::because(__('Another update is running right now.'));
         }
 
         try {
@@ -126,7 +127,7 @@ class CoreUpdater
             $state->backupDirectory = $backup;
 
             $this->rollBackChanges($update, $state);
-            $update->markRolledBack("Rolled back to Verso {$update->from_version} by hand.");
+            $update->markRolledBack(__('Rolled back to Verso :version by hand.', ['version' => $update->from_version]));
         } finally {
             $this->lock->release();
         }
@@ -154,7 +155,7 @@ class CoreUpdater
         $this->step($update, UpdateStep::Download, function () use ($release, $work, &$zip): string {
             $zip = $this->downloader->download($release, $work.'/download');
 
-            return 'Downloaded '.basename($zip).' ('.number_format((int) filesize($zip)).' bytes).';
+            return Translate::icu('{count, plural, one {Downloaded {file} (# byte).} other {Downloaded {file} (# bytes).}}', ['file' => basename($zip), 'count' => (int) filesize($zip)]);
         });
 
         $this->step($update, UpdateStep::Verify, fn (): string => $this->verify($release, $zip));
@@ -162,14 +163,14 @@ class CoreUpdater
         $this->step($update, UpdateStep::Extract, function () use ($release, $zip, $work, &$source): string {
             $source = $this->unpacker->unpack($zip, $work.'/package', $release->version);
 
-            return "Package holds Verso {$release->version}.";
+            return __('Package holds Verso :version.', ['version' => $release->version]);
         });
 
         $this->step($update, UpdateStep::Maintenance, function () use ($state): string {
             $this->artisan->run('down', ['--retry='.$this->maintenanceRetry]);
             $state->maintenance = true;
 
-            return 'Visitors see the maintenance page.';
+            return __('Visitors see the maintenance page.');
         });
 
         $state->backupDirectory = $backup;
@@ -190,26 +191,26 @@ class CoreUpdater
         $this->step($update, UpdateStep::ReplaceFiles, function () use ($source, $paths): string {
             $this->coreFiles->install($source, $this->installPath, $paths);
 
-            return 'Copied '.count($paths).' core paths. Settings, uploads, plugins and themes were kept.';
+            return Translate::icu('{count, plural, one {Copied # core path. Settings, uploads, plugins and themes were kept.} other {Copied # core paths. Settings, uploads, plugins and themes were kept.}}', ['count' => count($paths)]);
         });
 
         $this->step($update, UpdateStep::Migrate, function () use ($state): string {
             $state->databaseChanged = true;
 
-            return $this->artisan->run('migrate', ['--force']) ?: 'Nothing to migrate.';
+            return $this->artisan->run('migrate', ['--force']) ?: __('Nothing to migrate.');
         });
 
         $this->step($update, UpdateStep::ClearCaches, function (): string {
             $this->artisan->run('optimize:clear');
 
-            return 'Config, route, view and data caches cleared.';
+            return __('Config, route, view and data caches cleared.');
         });
 
         $this->step($update, UpdateStep::Online, function () use ($state): string {
             $this->artisan->run('up');
             $state->maintenance = false;
 
-            return 'The site is live again.';
+            return __('The site is live again.');
         });
 
         $this->step($update, UpdateStep::HealthCheck, fn (): string => $this->health->check());
@@ -218,29 +219,29 @@ class CoreUpdater
             $this->files->deleteDirectory($work);
             $removed = $this->pruneBackups($update);
 
-            return $removed > 0 ? "Removed {$removed} old backups." : 'Temporary files removed.';
+            return $removed > 0 ? Translate::icu('{count, plural, one {Removed # old backup.} other {Removed # old backups.}}', ['count' => $removed]) : __('Temporary files removed.');
         });
     }
 
     protected function verify(Release $release, string $zip): string
     {
         if ($release->checksumUrl === null) {
-            throw UpdateFailed::because('This release has no sha256 file, so it cannot be checked.');
+            throw UpdateFailed::because(__('This release has no sha256 file, so it cannot be checked.'));
         }
 
-        $this->verifier->verifyChecksum($zip, $this->downloader->fetchText($release->checksumUrl, 'the sha256 file'));
+        $this->verifier->verifyChecksum($zip, $this->downloader->fetchText($release->checksumUrl, __('the sha256 file')));
 
         if (! $this->verifier->requiresSignature()) {
-            return 'The sha256 sum matches. No public key is set, so the signature was not checked.';
+            return __('The sha256 sum matches. No public key is set, so the signature was not checked.');
         }
 
         if ($release->signatureUrl === null) {
-            throw UpdateFailed::because('A public key is set, but this release has no signature.');
+            throw UpdateFailed::because(__('A public key is set, but this release has no signature.'));
         }
 
-        $this->verifier->verifySignature($zip, $this->downloader->fetchText($release->signatureUrl, 'the signature file'));
+        $this->verifier->verifySignature($zip, $this->downloader->fetchText($release->signatureUrl, __('the signature file')));
 
-        return 'The sha256 sum and the Ed25519 signature match.';
+        return __('The sha256 sum and the Ed25519 signature match.');
     }
 
     protected function backUpDatabase(CoreUpdate $update, UpdateRunState $state, string $backup): void
@@ -262,7 +263,7 @@ class CoreUpdater
         $this->step($update, UpdateStep::BackupDatabase, function () use ($backup, $state): string {
             $state->databaseBackup = $this->database->backup($backup);
 
-            return 'Saved '.basename($state->databaseBackup).'.';
+            return __('Saved :file.', ['file' => basename($state->databaseBackup)]);
         });
     }
 
@@ -320,7 +321,7 @@ class CoreUpdater
 
         if ($state->filesTouched && $state->backupDirectory !== null) {
             $this->coreFiles->restore($this->installPath, $state->backupDirectory);
-            $restored[] = 'core files';
+            $restored[] = 'files';
         }
 
         if ($state->databaseChanged && $state->databaseBackup !== null) {
@@ -332,8 +333,10 @@ class CoreUpdater
         $this->artisan->run('optimize:clear');
         $this->bringOnline($state);
 
-        $what = $restored === [] ? 'Nothing needed to be restored' : 'Restored the '.implode(' and the ', $restored);
-        $update->logStep(UpdateStep::Rollback, CoreUpdate::STEP_DONE, "{$what}. The site runs Verso {$update->from_version} again.");
+        $update->logStep(UpdateStep::Rollback, CoreUpdate::STEP_DONE, Translate::icu('{restored, select, files {Restored the core files.} database {Restored the database.} both {Restored the core files and the database.} other {Nothing needed to be restored.}} The site runs Verso {version} again.', [
+            'restored' => count($restored) === 2 ? 'both' : ($restored[0] ?? 'none'),
+            'version' => $update->from_version,
+        ]));
     }
 
     // Leave maintenance mode. A failure here is not fatal, the error is already logged.
@@ -391,6 +394,6 @@ class CoreUpdater
     {
         return $exception instanceof UpdateFailed
             ? $exception->getMessage()
-            : 'Unexpected error: '.mb_substr($exception->getMessage(), 0, 500);
+            : __('Unexpected error: :message', ['message' => mb_substr($exception->getMessage(), 0, 500)]);
     }
 }

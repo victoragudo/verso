@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef } from 'react';
 import { VersoLogo } from '@/components/verso/brand/verso-logo';
 import { VersoIcon } from '@/components/verso/icons';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { home } from '@/routes';
 import { dashboard } from '@/routes/admin';
@@ -97,7 +98,7 @@ export function SidebarNav({ onNavigate, highlightKey = null }: Props) {
                             {name}
                         </span>
                         <span className="block truncate text-xs text-muted-foreground">
-                            Site admin
+                            {t('Site admin')}
                         </span>
                     </span>
                 </Link>
@@ -105,7 +106,7 @@ export function SidebarNav({ onNavigate, highlightKey = null }: Props) {
 
             <nav
                 ref={navRef}
-                aria-label="Admin"
+                aria-label={t('Admin')}
                 className="flex-1 overflow-y-auto overscroll-contain px-3 py-4"
             >
                 {sections.map((section) => (
@@ -132,7 +133,7 @@ export function SidebarNav({ onNavigate, highlightKey = null }: Props) {
                         size={18}
                         className="shrink-0 text-muted-foreground group-hover:text-sidebar-accent-foreground"
                     />
-                    <span className="flex-1">View site</span>
+                    <span className="flex-1">{t('View site')}</span>
                     <ExternalLink className="size-3.5 text-muted-foreground" />
                 </a>
             </div>
@@ -176,7 +177,7 @@ function SidebarSection({
                         aria-hidden="true"
                         className={cn(
                             'size-3.5 transition-transform motion-reduce:transition-none',
-                            !open && '-rotate-90',
+                            !open && '-rotate-90 rtl:rotate-90',
                         )}
                     />
                 </button>
@@ -281,7 +282,15 @@ function SidebarItem({
                         type="button"
                         aria-expanded={open}
                         aria-controls={childrenId}
-                        aria-label={`${open ? 'Hide' : 'Show'} pages in ${node.label}`}
+                        aria-label={
+                            open
+                                ? t('Hide pages in {label}', {
+                                      label: node.label,
+                                  })
+                                : t('Show pages in {label}', {
+                                      label: node.label,
+                                  })
+                        }
                         onClick={() => state.setItemOpen(node.key, !open)}
                         className="me-0.5 flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
                     >
@@ -289,7 +298,7 @@ function SidebarItem({
                             aria-hidden="true"
                             className={cn(
                                 'size-4 transition-transform motion-reduce:transition-none',
-                                !open && '-rotate-90',
+                                !open && '-rotate-90 rtl:rotate-90',
                             )}
                         />
                     </button>
@@ -323,7 +332,7 @@ function SidebarItem({
 function NewBadge() {
     return (
         <span className="ms-auto shrink-0 rounded-full bg-brand-soft px-1.5 py-px text-[10px] font-semibold tracking-wide text-brand uppercase">
-            New
+            {t('New')}
         </span>
     );
 }
@@ -336,7 +345,7 @@ function NewDot() {
                 aria-hidden="true"
                 className="size-1.5 rounded-full bg-brand"
             />
-            New
+            {t('New')}
         </span>
     );
 }

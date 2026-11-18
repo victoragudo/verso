@@ -27,6 +27,7 @@ import {
     updateStatusTone,
 } from '@/components/verso/updates/update-status';
 import { useSiteDates } from '@/hooks/use-site-dates';
+import { msg, t } from '@/lib/i18n';
 import { check, index, settings, store } from '@/routes/admin/updates';
 import type { CoreRelease, CoreUpdateDetail, CoreUpdateSummary } from '@/types';
 
@@ -70,11 +71,13 @@ export default function UpdatesIndex(props: Props) {
 
     return (
         <>
-            <Head title="Updates" />
+            <Head title={t('Updates')} />
             <PageHeader
                 icon="updates"
-                title="Updates"
-                description="Keep Verso up to date. Your content, settings, uploads, plugins and themes stay as they are."
+                title={t('Updates')}
+                description={t(
+                    'Keep Verso up to date. Your content, settings, uploads, plugins and themes stay as they are.',
+                )}
                 actions={
                     props.check.configured && (
                         <Button
@@ -86,7 +89,7 @@ export default function UpdatesIndex(props: Props) {
                             <RefreshCw
                                 className={checking ? 'animate-spin' : ''}
                             />
-                            Check now
+                            {t('Check now')}
                         </Button>
                     )
                 }
@@ -101,12 +104,16 @@ export default function UpdatesIndex(props: Props) {
                     {props.activeUpdate && (
                         <SectionCard
                             title={
-                                running ? 'Update in progress' : 'Last update'
+                                running
+                                    ? t('Update in progress')
+                                    : t('Last update')
                             }
                             icon="updates"
                             description={
                                 running
-                                    ? 'This page refreshes on its own. Visitors see a maintenance page for a short time.'
+                                    ? t(
+                                          'This page refreshes on its own. Visitors see a maintenance page for a short time.',
+                                      )
                                     : undefined
                             }
                         >
@@ -163,55 +170,57 @@ function VersionCard({
     const latest = status.latest;
 
     return (
-        <SectionCard title="Your version" icon="site">
+        <SectionCard title={t('Your version')} icon="site">
             <div className="flex flex-col gap-4">
                 {!status.configured && (
                     <NoticeBanner
                         tone="neutral"
-                        title="Update checks are off"
-                        description="Set VERSO_UPDATES_FEED_URL to a release feed to turn them on."
+                        title={t('Update checks are off')}
+                        description={t(
+                            'Set VERSO_UPDATES_FEED_URL to a release feed to turn them on.',
+                        )}
                     />
                 )}
                 {status.error && (
                     <NoticeBanner
                         tone="danger"
-                        title="The last check failed"
+                        title={t('The last check failed')}
                         description={status.error}
                     />
                 )}
                 <dl className="grid gap-4 sm:grid-cols-3">
-                    <Detail label="Running">
+                    <Detail label={t('Running')}>
                         <span className="text-lg font-semibold text-foreground tabular-nums">
                             {status.currentVersion}
                         </span>
                     </Detail>
-                    <Detail label="Newest release">
+                    <Detail label={t('Newest release')}>
                         <span className="flex flex-wrap items-center gap-2">
                             <span className="text-lg font-semibold text-foreground tabular-nums">
-                                {latest?.version ?? 'Unknown'}
+                                {latest?.version ?? t('Unknown')}
                             </span>
                             {status.updateAvailable ? (
                                 <StatusBadge
                                     tone={latest?.security ? 'warning' : 'info'}
                                 >
                                     {latest?.security
-                                        ? 'Security update'
-                                        : 'Update available'}
+                                        ? t('Security update')
+                                        : t('Update available')}
                                 </StatusBadge>
                             ) : (
                                 latest && (
                                     <StatusBadge tone="success">
-                                        Up to date
+                                        {t('Up to date')}
                                     </StatusBadge>
                                 )
                             )}
                         </span>
                     </Detail>
-                    <Detail label="Last checked">
+                    <Detail label={t('Last checked')}>
                         <span className="text-sm text-foreground tabular-nums">
                             {status.checkedAt
                                 ? formatDate(status.checkedAt)
-                                : 'Not checked yet'}
+                                : t('Not checked yet')}
                         </span>
                     </Detail>
                 </dl>
@@ -267,14 +276,16 @@ function ReleaseCard({
 
     return (
         <SectionCard
-            title={`What is new in ${release.name}`}
+            title={t('What is new in {release}', { release: release.name })}
             icon="entries"
             description={[
                 release.published_at
-                    ? `Released ${formatDate(release.published_at)}`
+                    ? t('Released {date}', {
+                          date: formatDate(release.published_at),
+                      })
                     : null,
                 size,
-                release.pre_release ? 'Test version' : null,
+                release.pre_release ? t('Test version') : null,
             ]
                 .filter(Boolean)
                 .join(' · ')}
@@ -286,7 +297,7 @@ function ReleaseCard({
                         rel="noreferrer noopener"
                         className="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-brand hover:underline md:min-h-0"
                     >
-                        Release page
+                        {t('Release page')}
                         <ExternalLink className="size-3.5" aria-hidden="true" />
                     </a>
                 )
@@ -299,15 +310,21 @@ function ReleaseCard({
                     >
                         <p className="text-xs text-muted-foreground">
                             {signatureRequired
-                                ? 'The package is checked with its sha256 sum and signature before anything changes.'
-                                : 'The package is checked with its sha256 sum before anything changes.'}
+                                ? t(
+                                      'The package is checked with its sha256 sum and signature before anything changes.',
+                                  )
+                                : t(
+                                      'The package is checked with its sha256 sum before anything changes.',
+                                  )}
                         </p>
                         <Button
                             type="submit"
                             disabled={blocked}
                             className="min-h-10 shrink-0 md:min-h-9"
                         >
-                            Update to {release.version}
+                            {t('Update to {version}', {
+                                version: release.version,
+                            })}
                         </Button>
                     </form>
                 )
@@ -317,7 +334,7 @@ function ReleaseCard({
                 {available && needsConsent && (
                     <div className="rounded-md bg-warning-soft px-3 py-3 text-sm text-warning-text">
                         <p className="font-medium">
-                            The database cannot be backed up
+                            {t('The database cannot be backed up')}
                         </p>
                         <p className="mt-0.5">{databaseBackupProblem}</p>
                         <div className="mt-3 flex items-start gap-2">
@@ -337,8 +354,9 @@ function ReleaseCard({
                                 htmlFor="allow_without_database_backup"
                                 className="leading-snug font-normal"
                             >
-                                I have my own database backup. Update without
-                                one.
+                                {t(
+                                    'I have my own database backup. Update without one.',
+                                )}
                             </Label>
                         </div>
                     </div>
@@ -350,12 +368,12 @@ function ReleaseCard({
                 )}
                 {release.notes_html ? (
                     <div
-                        className="release-notes max-w-none text-sm leading-relaxed text-foreground [&_a]:text-brand [&_a]:underline [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_h1]:mt-4 [&_h1]:text-base [&_h1]:font-semibold [&_h2]:mt-4 [&_h2]:text-sm [&_h2]:font-semibold [&_h3]:mt-3 [&_h3]:font-semibold [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mt-2 [&_ul]:list-disc [&_ul]:pl-5 [&>*:first-child]:mt-0"
+                        className="release-notes max-w-none text-sm leading-relaxed text-foreground [&_a]:text-brand [&_a]:underline [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_h1]:mt-4 [&_h1]:text-base [&_h1]:font-semibold [&_h2]:mt-4 [&_h2]:text-sm [&_h2]:font-semibold [&_h3]:mt-3 [&_h3]:font-semibold [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:ps-5 [&_p]:mt-2 [&_ul]:list-disc [&_ul]:ps-5 [&>*:first-child]:mt-0"
                         dangerouslySetInnerHTML={{ __html: release.notes_html }}
                     />
                 ) : (
                     <p className="text-sm text-muted-foreground">
-                        This release has no notes.
+                        {t('This release has no notes.')}
                     </p>
                 )}
             </div>
@@ -388,7 +406,7 @@ function SettingsCard({
     return (
         <form onSubmit={submit}>
             <SectionCard
-                title="Settings"
+                title={t('Settings')}
                 icon="settings"
                 contentClassName="flex flex-col gap-5"
                 footer={
@@ -397,12 +415,12 @@ function SettingsCard({
                         disabled={form.processing || !form.isDirty}
                         className="min-h-10 md:min-h-9"
                     >
-                        Save settings
+                        {t('Save settings')}
                     </Button>
                 }
             >
                 <div className="flex flex-col gap-2">
-                    <Label htmlFor="channel">Update channel</Label>
+                    <Label htmlFor="channel">{t('Update channel')}</Label>
                     <Select
                         value={form.data.channel}
                         onValueChange={(value) =>
@@ -433,7 +451,7 @@ function SettingsCard({
                     )}
                 </div>
                 <div className="flex flex-col gap-2">
-                    <Label htmlFor="automatic">Automatic updates</Label>
+                    <Label htmlFor="automatic">{t('Automatic updates')}</Label>
                     <Select
                         value={form.data.automatic}
                         onValueChange={(value) =>
@@ -455,8 +473,8 @@ function SettingsCard({
                         </SelectContent>
                     </Select>
                     <p className="text-xs text-muted-foreground">
-                        {automatic?.description} New major versions always wait
-                        for you.
+                        {automatic?.description}{' '}
+                        {t('New major versions always wait for you.')}
                     </p>
                     {form.errors.automatic && (
                         <p className="text-sm text-danger-text">
@@ -479,17 +497,20 @@ function UpdateLog({
     const columns: DataTableColumn<CoreUpdateSummary>[] = [
         {
             key: 'version',
-            header: 'Version',
+            header: t('Version'),
             primary: true,
             cell: (row) => (
                 <span className="tabular-nums">
-                    {row.from_version} to {row.to_version}
+                    {t('{from} to {to}', {
+                        from: row.from_version,
+                        to: row.to_version,
+                    })}
                 </span>
             ),
         },
         {
             key: 'status',
-            header: 'Status',
+            header: t('Status'),
             cell: (row) => (
                 <StatusBadge tone={updateStatusTone(row.status)}>
                     {row.status_label}
@@ -498,18 +519,18 @@ function UpdateLog({
         },
         {
             key: 'by',
-            header: 'Started by',
+            header: t('Started by'),
             cell: (row) => row.user ?? row.trigger_label,
         },
         {
             key: 'date',
-            header: 'Date',
+            header: t('Date'),
             className: 'whitespace-nowrap tabular-nums',
             cell: (row) => formatDate(row.started_at ?? row.created_at),
         },
         {
             key: 'error',
-            header: 'Notes',
+            header: t('Notes'),
             wrap: true,
             hideOnMobile: true,
             className: 'text-muted-foreground',
@@ -518,17 +539,23 @@ function UpdateLog({
     ];
 
     return (
-        <SectionCard title="Update log" icon="clock" contentClassName="p-0">
+        <SectionCard
+            title={t('Update log')}
+            icon="clock"
+            contentClassName="p-0"
+        >
             <DataTable
                 rows={updates}
                 columns={columns}
                 rowKey={(row) => row.id}
-                caption="Core updates, newest first"
+                caption={t('Core updates, newest first')}
                 empty={
                     <EmptyState
                         icon="updates"
-                        title="No updates yet"
-                        description="Every update and its steps will be listed here."
+                        title={t('No updates yet')}
+                        description={t(
+                            'Every update and its steps will be listed here.',
+                        )}
                         className="py-10"
                     />
                 }
@@ -540,7 +567,7 @@ function UpdateLog({
 UpdatesIndex.layout = {
     breadcrumbs: [
         {
-            title: 'Updates',
+            title: msg('Updates'),
             href: index(),
         },
     ],

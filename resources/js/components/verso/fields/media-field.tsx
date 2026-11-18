@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { MediaPicker } from '@/components/verso/media/media-picker';
 import { MediaThumb } from '@/components/verso/media/media-thumb';
+import { t } from '@/lib/i18n';
 import type { MediaItem, MediaLibraryItem } from '@/types';
 import { mediaById, moveItem } from './index';
 
@@ -90,7 +91,7 @@ export function MediaField({ kind, value, onChange, label, maxItems }: Props) {
                             ? 'grid grid-cols-3 gap-2 sm:grid-cols-4'
                             : 'grid gap-2'
                     }
-                    aria-label={`${label} items`}
+                    aria-label={t('{label} items', { label })}
                 >
                     {ids.map((id, index) => {
                         const item = items.get(id);
@@ -104,7 +105,8 @@ export function MediaField({ kind, value, onChange, label, maxItems }: Props) {
                                     <div className="flex min-h-10 items-center gap-2 px-3 text-sm">
                                         <Paperclip className="size-4 text-muted-foreground" />
                                         <span className="truncate">
-                                            {item?.filename ?? `File #${id}`}
+                                            {item?.filename ??
+                                                t('File #{id}', { id })}
                                         </span>
                                     </div>
                                 ) : (
@@ -124,14 +126,19 @@ export function MediaField({ kind, value, onChange, label, maxItems }: Props) {
                                         )}
                                     </div>
                                 )}
-                                <div className="absolute top-1 right-1 flex gap-1">
+                                <div className="absolute end-1 top-1 flex gap-1">
                                     {kind === 'gallery' && index > 0 && (
                                         <Button
                                             type="button"
                                             size="icon"
                                             variant="secondary"
                                             className="size-7"
-                                            aria-label={`Move ${item?.filename ?? id} earlier`}
+                                            aria-label={t(
+                                                'Move {name} earlier',
+                                                {
+                                                    name: item?.filename ?? id,
+                                                },
+                                            )}
                                             onClick={() =>
                                                 onChange(
                                                     moveItem(
@@ -150,7 +157,9 @@ export function MediaField({ kind, value, onChange, label, maxItems }: Props) {
                                         size="icon"
                                         variant="secondary"
                                         className="size-7"
-                                        aria-label={`Remove ${item?.filename ?? id}`}
+                                        aria-label={t('Remove {name}', {
+                                            name: item?.filename ?? id,
+                                        })}
                                         onClick={() => remove(id)}
                                     >
                                         <X />
@@ -170,10 +179,10 @@ export function MediaField({ kind, value, onChange, label, maxItems }: Props) {
                 >
                     {kind === 'file' ? <Paperclip /> : <ImageIcon />}
                     {kind === 'gallery'
-                        ? 'Add images'
+                        ? t('Add images')
                         : kind === 'image'
-                          ? 'Choose image'
-                          : 'Choose file'}
+                          ? t('Choose image')
+                          : t('Choose file')}
                 </Button>
             )}
             <MediaPicker

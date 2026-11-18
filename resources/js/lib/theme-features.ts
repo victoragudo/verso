@@ -1,15 +1,25 @@
+import { t } from '@/lib/i18n';
 import type { ThemeInfo } from '@/types';
 
-// A short line like "2 templates · 3 patterns · 1 part", or an empty string.
-export function themeFeatures(theme: ThemeInfo): string {
-    const count = (value: number, word: string) =>
-        value === 0 ? null : `${value} ${word}${value === 1 ? '' : 's'}`;
+const FEATURE_SEPARATOR = ' · ';
 
-    return [
-        count(theme.templates, 'template'),
-        count(theme.patterns, 'pattern'),
-        count(theme.parts, 'part'),
-    ]
-        .filter((item) => item !== null)
-        .join(' · ');
+export function themeFeatures(theme: ThemeInfo): string {
+    const features = [
+        theme.templates > 0 &&
+            t('{count, plural, one {# template} other {# templates}}', {
+                count: theme.templates,
+            }),
+        theme.patterns > 0 &&
+            t('{count, plural, one {# pattern} other {# patterns}}', {
+                count: theme.patterns,
+            }),
+        theme.parts > 0 &&
+            t('{count, plural, one {# part} other {# parts}}', {
+                count: theme.parts,
+            }),
+    ];
+
+    return features
+        .filter((item): item is string => typeof item === 'string')
+        .join(FEATURE_SEPARATOR);
 }

@@ -27,6 +27,7 @@ class RecentEntriesPanel
         $types = array_values(array_filter($this->types->names(), fn (string $type): bool => $user->can('viewAny', [Entry::class, $type])));
         $everyone = array_values(array_filter($types, fn (string $type): bool => $this->permissions->allows($user, EntryAction::EditOthers, $type)));
 
+        $labels = new ContentLabels($this->types);
         $entries = Entry::query()
             ->whereIn('type', $types)
             ->where('status', '!=', EntryStatus::Trash)
@@ -38,8 +39,11 @@ class RecentEntriesPanel
 
         return array_values($entries->map(fn (Entry $entry): array => [
             'key' => 'entry-'.$entry->id,
-            'title' => $entry->title === '' ? 'Untitled' : $entry->title,
-            'meta' => $this->types->get($entry->type)->label.', edited '.$entry->updated_at?->diffForHumans(),
+            'title' => $entry->title === '' ? __('Untitled') : $entry->title,
+            'meta' => __(':type, edited :time', [
+                'type' => $labels->typeLabel($this->types->get($entry->type)),
+                'time' => $entry->updated_at?->diffForHumans(),
+            ]),
             'href' => route('admin.entries.edit', ['contentType' => $entry->type, 'entry' => $entry->id], false),
             'status' => $entry->status->value,
         ])->all());

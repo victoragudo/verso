@@ -9,36 +9,33 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { formatPercent, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { installRequest } from './install-api';
 import { StepFrame } from './step-frame';
 import { useStepForm } from './use-step-form';
 
-const EDIT_STEPS: Record<string, string> = {
-    Database: 'database',
-    Site: 'site',
-    'Admin account': 'site',
-    Services: 'services',
-    Content: 'content',
-};
-
 // Step 7: every choice in one place, secrets masked, then Install.
 export function ReviewStep({
     summary,
+    editSteps,
 }: {
     summary: Record<string, Record<string, string>>;
+    editSteps: Record<string, string>;
 }) {
     const { form, formRef, submit } = useStepForm('review', {});
 
     return (
         <StepFrame
-            title="Review"
-            description="Check your choices. Passwords are hidden. Nothing changes on the server until you press Install."
+            title={t('Review')}
+            description={t(
+                'Check your choices. Passwords are hidden. Nothing changes on the server until you press Install.',
+            )}
             back="content"
             formRef={formRef}
             onSubmit={submit}
             processing={form.processing}
-            submitLabel="Install Verso"
+            submitLabel={t('Install Verso')}
         >
             <div className="grid gap-4 sm:grid-cols-2">
                 {Object.entries(summary).map(([section, rows]) => (
@@ -50,13 +47,15 @@ export function ReviewStep({
                             <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                                 {section}
                             </h3>
-                            {EDIT_STEPS[section] && (
+                            {editSteps[section] && (
                                 <Link
-                                    href={`/install/${EDIT_STEPS[section]}`}
+                                    href={`/install/${editSteps[section]}`}
                                     className="rounded text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
                                 >
-                                    Edit
-                                    <span className="sr-only"> {section}</span>
+                                    <span aria-hidden="true">{t('Edit')}</span>
+                                    <span className="sr-only">
+                                        {t('Edit {section}', { section })}
+                                    </span>
                                 </Link>
                             )}
                         </div>
@@ -132,7 +131,9 @@ export function InstallStep({ status: initial }: { status: PipelineStatus }) {
                 }
 
                 setNotice(
-                    'The server is restarting with the new settings. Trying again...',
+                    t(
+                        'The server is restarting with the new settings. Trying again...',
+                    ),
                 );
                 await wait(RETRY_DELAY_MS);
                 await installRequest<PipelineStatus>('/install/status', 'GET')
@@ -158,28 +159,29 @@ export function InstallStep({ status: initial }: { status: PipelineStatus }) {
     if (status.finished && status.links) {
         return (
             <StepFrame
-                title="Verso is installed"
-                description="Your site is ready. Sign in to start writing."
+                title={t('Verso is installed')}
+                description={t('Your site is ready. Sign in to start writing.')}
             >
                 <div className="flex flex-col items-center gap-4 py-4 text-center">
                     <span className="flex size-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
                         <Check className="size-6" aria-hidden="true" />
                     </span>
                     <p className="max-w-md text-sm text-muted-foreground">
-                        The installer is now locked. The dashboard button signs
-                        you in once; after that, use your email and password.
+                        {t(
+                            'The installer is now locked. The dashboard button signs you in once; after that, use your email and password.',
+                        )}
                     </p>
                     <div className="flex flex-col gap-2 sm:flex-row">
                         <Button asChild>
                             <a href={status.links.admin}>
                                 <LayoutDashboard aria-hidden="true" />
-                                Go to your dashboard
+                                {t('Go to your dashboard')}
                             </a>
                         </Button>
                         <Button variant="outline" asChild>
                             <a href={status.links.site}>
                                 <ExternalLink aria-hidden="true" />
-                                View your site
+                                {t('View your site')}
                             </a>
                         </Button>
                     </div>
@@ -190,21 +192,26 @@ export function InstallStep({ status: initial }: { status: PipelineStatus }) {
 
     return (
         <StepFrame
-            title="Installing Verso"
-            description="Keep this page open. It takes a few seconds."
+            title={t('Installing Verso')}
+            description={t('Keep this page open. It takes a few seconds.')}
         >
             <div className="grid gap-2">
                 <div className="flex justify-between text-xs text-muted-foreground">
                     <span>
-                        {doneCount} of {visible.length} done
+                        {t('{done} of {total} done', {
+                            done: doneCount,
+                            total: visible.length,
+                        })}
                     </span>
-                    <span className="tabular-nums">{percent}%</span>
+                    <span className="tabular-nums">
+                        {formatPercent(percent / 100)}
+                    </span>
                 </div>
                 <progress
                     className="sr-only"
                     max={visible.length}
                     value={doneCount}
-                    aria-label="Install progress"
+                    aria-label={t('Install progress')}
                 />
                 <div
                     className="h-1.5 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800"
@@ -256,17 +263,18 @@ export function InstallStep({ status: initial }: { status: PipelineStatus }) {
                     className="grid gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-900 dark:border-red-900 dark:bg-red-950 dark:text-red-100"
                 >
                     <p className="font-medium">
-                        This step failed:{' '}
-                        {
-                            status.steps.find(
-                                (step) => step.key === status.error?.step,
-                            )?.label
-                        }
+                        {t('This step failed: {step}', {
+                            step:
+                                status.steps.find(
+                                    (step) => step.key === status.error?.step,
+                                )?.label ?? '',
+                        })}
                     </p>
                     <p className="break-words">{status.error.message}</p>
                     <p>
-                        Fix the problem, then retry. Steps that are done stay
-                        done and your answers are kept.
+                        {t(
+                            'Fix the problem, then retry. Steps that are done stay done and your answers are kept.',
+                        )}
                     </p>
                     <div className="flex flex-wrap gap-2">
                         <Button
@@ -279,11 +287,11 @@ export function InstallStep({ status: initial }: { status: PipelineStatus }) {
                             ) : (
                                 <RotateCcw aria-hidden="true" />
                             )}
-                            Retry this step
+                            {t('Retry this step')}
                         </Button>
                         <Button variant="outline" asChild>
                             <Link href="/install/review">
-                                Change my choices
+                                {t('Change my choices')}
                             </Link>
                         </Button>
                     </div>
@@ -301,23 +309,28 @@ function StepIcon({
     active: boolean;
 }) {
     if (status === 'done') {
-        return <Check className="size-4 text-emerald-600" aria-label="Done" />;
+        return (
+            <Check className="size-4 text-emerald-600" aria-label={t('Done')} />
+        );
     }
 
     if (status === 'failed') {
         return (
-            <CircleAlert className="size-4 text-red-600" aria-label="Failed" />
+            <CircleAlert
+                className="size-4 text-red-600"
+                aria-label={t('Failed')}
+            />
         );
     }
 
     if (status === 'running' || active) {
-        return <Spinner className="size-4" aria-label="Running" />;
+        return <Spinner className="size-4" aria-label={t('Running')} />;
     }
 
     return (
         <span
             className="mx-1 size-2 rounded-full bg-zinc-300 dark:bg-zinc-700"
-            aria-label="Waiting"
+            aria-label={t('Waiting')}
         />
     );
 }

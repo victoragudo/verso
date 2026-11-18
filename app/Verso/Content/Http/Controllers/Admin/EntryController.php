@@ -9,6 +9,7 @@ use App\Verso\Content\Actions\CreateEntry;
 use App\Verso\Content\Actions\RestoreEntry;
 use App\Verso\Content\Actions\TrashEntry;
 use App\Verso\Content\Actions\UpdateEntry;
+use App\Verso\Content\Admin\ContentLabels;
 use App\Verso\Content\Admin\EntryListColumns;
 use App\Verso\Content\ContentType;
 use App\Verso\Content\Enums\EntryStatus;
@@ -49,6 +50,7 @@ class EntryController extends Controller
         protected PluginBlockRegistry $pluginBlocks,
         protected EntryListColumns $listColumns,
         protected EntryPermissions $entryPermissions,
+        protected ContentLabels $labels,
     ) {}
 
     public function index(Request $request, #[CurrentUser] User $user, ContentType $contentType): Response
@@ -83,7 +85,7 @@ class EntryController extends Controller
         $this->listColumns->preload(array_values($entries->items()));
 
         return Inertia::render('admin/content/entries/index', [
-            'contentType' => $contentType->toArray(),
+            'contentType' => $this->labels->typeArray($contentType),
             'entries' => $entries->through(fn (Entry $entry): array => $this->presenter->row($entry, $user)),
             'filters' => ['status' => $status?->value, 'search' => $search],
             'counts' => $counts,
@@ -125,7 +127,7 @@ class EntryController extends Controller
     {
         $entry = $createEntry->handle($user, $contentType->name, $request->entryData());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$contentType->label} created."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':type created.', ['type' => $this->labels->typeLabel($contentType)])]);
 
         return to_route('admin.entries.edit', ['contentType' => $contentType->name, 'entry' => $entry->id]);
     }
@@ -152,7 +154,7 @@ class EntryController extends Controller
 
         $updateEntry->handle($entry, $request->entryData(), $user);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$contentType->label} saved."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':type saved.', ['type' => $this->labels->typeLabel($contentType)])]);
 
         return to_route('admin.entries.edit', ['contentType' => $contentType->name, 'entry' => $entry->id]);
     }
@@ -164,7 +166,7 @@ class EntryController extends Controller
 
         $trashEntry->handle($entry);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$contentType->label} moved to the trash."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':type moved to the trash.', ['type' => $this->labels->typeLabel($contentType)])]);
 
         return to_route('admin.entries.index', ['contentType' => $contentType->name]);
     }
@@ -176,7 +178,7 @@ class EntryController extends Controller
 
         $restoreEntry->handle($entry);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$contentType->label} restored as a draft."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':type restored as a draft.', ['type' => $this->labels->typeLabel($contentType)])]);
 
         return back();
     }
@@ -238,7 +240,7 @@ class EntryController extends Controller
         $canPublish = $entry === null ? $user->can('publish', [Entry::class, $contentType->name]) : $user->can('publish', $entry);
 
         return [
-            'contentType' => $contentType->toArray(),
+            'contentType' => $this->labels->typeArray($contentType),
             'taxonomies' => $this->taxonomyOptions($contentType),
             'parents' => $contentType->hierarchical ? $this->parentOptions($contentType, $entry) : [],
             'statuses' => array_map(
@@ -274,7 +276,7 @@ class EntryController extends Controller
 
         foreach ($this->taxonomies->forContentType($contentType->name) as $name => $taxonomy) {
             $options[] = [
-                ...$taxonomy->toArray(),
+                ...$this->labels->taxonomyArray($taxonomy),
                 'terms' => Term::query()->inTaxonomy($name)->orderBy('name')->get(['id', 'name', 'parent_id'])
                     ->map(fn (Term $term): array => ['id' => $term->id, 'name' => $term->name, 'parent_id' => $term->parent_id])
                     ->all(),

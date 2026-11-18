@@ -1,10 +1,14 @@
 import { Check, Copy } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { t } from '@/lib/i18n';
+
+const MESSAGE_MS = 2000;
 
 // A block of code or a shell command with a copy button. The result is read out in a status message.
 export function CodeSnippet({ code, label }: { code: string; label: string }) {
     const [message, setMessage] = useState('');
+    const [copied, setCopied] = useState(false);
     const timer = useRef<number | undefined>(undefined);
 
     useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -14,12 +18,17 @@ export function CodeSnippet({ code, label }: { code: string; label: string }) {
 
         try {
             await navigator.clipboard.writeText(code);
-            setMessage('Copied');
+            setMessage(t('Copied'));
+            setCopied(true);
         } catch {
-            setMessage('Copy blocked. Select the text and copy it by hand.');
+            setMessage(t('Copy blocked. Select the text and copy it by hand.'));
+            setCopied(false);
         }
 
-        timer.current = window.setTimeout(() => setMessage(''), 2000);
+        timer.current = window.setTimeout(() => {
+            setMessage('');
+            setCopied(false);
+        }, MESSAGE_MS);
     };
 
     return (
@@ -35,7 +44,7 @@ export function CodeSnippet({ code, label }: { code: string; label: string }) {
                 aria-label={label}
                 onClick={copy}
             >
-                {message === 'Copied' ? (
+                {copied ? (
                     <Check className="size-4" />
                 ) : (
                     <Copy className="size-4" />

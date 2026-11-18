@@ -1,4 +1,5 @@
 import { destroy, library, show, store, update } from '@/routes/admin/media';
+import { t } from '@/lib/i18n';
 import { xsrfToken } from '@/lib/json-request';
 import type { MediaDetail, MediaLibraryItem, MediaLibraryPage } from '@/types';
 
@@ -47,7 +48,7 @@ async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
             : undefined;
 
         throw new MediaRequestError(
-            firstError ?? body.message ?? 'Something went wrong.',
+            firstError ?? body.message ?? t('Something went wrong.'),
             response.status,
         );
     }
@@ -101,20 +102,6 @@ export function deleteMedia(id: number, force = false): Promise<void> {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ force }),
     });
-}
-
-// Turns a byte count into text like "1.4 MB".
-export function formatBytes(bytes: number): string {
-    const units = ['B', 'KB', 'MB', 'GB'];
-    let value = bytes;
-    let unit = 0;
-
-    while (value >= 1024 && unit < units.length - 1) {
-        value /= 1024;
-        unit++;
-    }
-
-    return `${value.toFixed(unit === 0 ? 0 : 1)} ${units[unit]}`;
 }
 
 // The file types an upload input should offer for a picker filter.

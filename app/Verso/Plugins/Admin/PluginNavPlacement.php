@@ -6,7 +6,9 @@ use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Core\Admin\AdminNavRegistry;
 use App\Verso\Core\Admin\NavGroup;
 use App\Verso\Core\Admin\NavItem;
+use App\Verso\I18n\Translate;
 use App\Verso\Plugins\Plugin;
+use App\Verso\Plugins\Support\PluginTranslations;
 
 // Puts the admin pages of a plugin in the sidebar. Core decides the place, so plugins
 // cannot add new groups or spread their pages over several groups.
@@ -21,6 +23,7 @@ class PluginNavPlacement
     public function __construct(
         protected AdminNavRegistry $nav,
         protected ContentTypeRegistry $types,
+        protected PluginTranslations $texts,
     ) {}
 
     // Key of the parent item that holds the links of a plugin.
@@ -83,16 +86,19 @@ class PluginNavPlacement
         $menu = $plugin->manifest?->admin;
 
         if ($menu !== null && $menu->items !== []) {
-            $name = $this->label($plugin, $menu);
+            $first = $this->texts->text($plugin, $menu->items[0]->label);
 
             return match (true) {
                 $menu->group === NavGroup::Dashboard => [
-                    'path' => [NavGroup::Dashboard->label(), $menu->items[0]->label],
+                    'path' => [$this->groupLabel(NavGroup::Dashboard), $first],
                     'key' => $plugin->slug.'.'.$menu->items[0]->key,
                 ],
-                $menu->hasParent() => ['path' => [$menu->group->label(), $name], 'key' => self::parentKey($plugin->slug)],
+                $menu->hasParent() => [
+                    'path' => [$this->groupLabel($menu->group), $this->texts->text($plugin, $this->label($plugin, $menu))],
+                    'key' => self::parentKey($plugin->slug),
+                ],
                 default => [
-                    'path' => [$menu->group->label(), $menu->items[0]->label],
+                    'path' => [$this->groupLabel($menu->group), $first],
                     'key' => $plugin->slug.'.'.$menu->items[0]->key,
                 ],
             };
@@ -100,11 +106,16 @@ class PluginNavPlacement
 
         foreach ($this->nav->all() as $item) {
             if ($item->plugin === $plugin->slug && $item->parent === null) {
-                return ['path' => [$item->group->label(), $item->label], 'key' => $item->key];
+                return ['path' => [$this->groupLabel($item->group), $this->texts->text($plugin, $item->label)], 'key' => $item->key];
             }
         }
 
         return null;
+    }
+
+    protected function groupLabel(NavGroup $group): string
+    {
+        return Translate::text($group->label());
     }
 
     // The parent item for the plugin links, added when needed. Null when the plugin has one link outside Tools.

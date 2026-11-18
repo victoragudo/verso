@@ -3,6 +3,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { SectionCard, StatusBadge } from '@/components/verso/ui';
 import { checkState } from '@/lib/access';
 import type { CapabilityGroup, CheckState } from '@/lib/access';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { Capability } from '@/types';
 import { RiskBadge } from './risk-badge';
@@ -38,7 +39,9 @@ export function CapabilityChecklist({
                         actions={
                             !readOnly && (
                                 <SelectAll
-                                    label={`All ${group.group} capabilities`}
+                                    label={t('All {group} capabilities', {
+                                        group: group.group,
+                                    })}
                                     keys={keys}
                                     selected={selected}
                                     grantable={grantable}
@@ -60,7 +63,12 @@ export function CapabilityChecklist({
                                         {!readOnly &&
                                             group.sections.length > 1 && (
                                                 <SelectAll
-                                                    label={`All ${section.title} capabilities`}
+                                                    label={t(
+                                                        'All {group} capabilities',
+                                                        {
+                                                            group: section.title,
+                                                        },
+                                                    )}
                                                     keys={section.capabilities.map(
                                                         (item) => item.key,
                                                     )}
@@ -183,7 +191,9 @@ const CapabilityItem = memo(function CapabilityItem({
                     }
                     title={
                         disabled
-                            ? 'You cannot give a capability that you do not have yourself'
+                            ? t(
+                                  'You cannot give a capability that you do not have yourself',
+                              )
                             : undefined
                     }
                     onCheckedChange={(value) =>
@@ -202,10 +212,10 @@ const CapabilityItem = memo(function CapabilityItem({
                     </label>
                     <RiskBadge risk={capability.risk} />
                     {diff === 'added' && (
-                        <StatusBadge tone="success">Added</StatusBadge>
+                        <StatusBadge tone="success">{t('Added')}</StatusBadge>
                     )}
                     {diff === 'removed' && (
-                        <StatusBadge tone="danger">Removed</StatusBadge>
+                        <StatusBadge tone="danger">{t('Removed')}</StatusBadge>
                     )}
                 </span>
                 {capability.description && (

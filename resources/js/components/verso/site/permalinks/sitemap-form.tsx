@@ -9,6 +9,7 @@ import {
     StatusBadge,
 } from '@/components/verso/ui';
 import type { SearchableOption } from '@/components/verso/ui';
+import { t } from '@/lib/i18n';
 import { sitemap as sitemapRoute } from '@/routes/admin/site/permalinks';
 import type { PermalinkTaxonomy, PermalinkType, SitemapOptions } from '@/types';
 import { focusFirstError, SaveBar } from './save-bar';
@@ -76,8 +77,10 @@ export function SitemapForm({
         >
             <SectionCard
                 icon="seo"
-                title="Sitemap"
-                description="A list of your public pages for search engines."
+                title={t('Sitemap')}
+                description={t(
+                    'A list of your public pages for search engines.',
+                )}
                 actions={
                     data.enabled && values.enabled ? (
                         <a
@@ -86,7 +89,7 @@ export function SitemapForm({
                             rel="noreferrer"
                             className="text-sm font-medium text-brand hover:underline"
                         >
-                            View sitemap
+                            {t('View sitemap')}
                         </a>
                     ) : null
                 }
@@ -95,17 +98,22 @@ export function SitemapForm({
                 <ToggleRow
                     checked={data.enabled}
                     onChange={(checked) => setData('enabled', checked)}
-                    label="Publish a sitemap"
-                    hint="Serves /sitemap.xml and adds it to robots.txt."
+                    label={t('Publish a sitemap')}
+                    hint={t('Serves /sitemap.xml and adds it to robots.txt.')}
                 />
                 <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                     <StatusBadge tone={values.enabled ? 'success' : 'neutral'}>
-                        {values.enabled ? 'Live' : 'Off'}
+                        {values.enabled ? t('Live') : t('Off')}
                     </StatusBadge>
                     {values.enabled && (
                         <span className="tabular-nums">
-                            {total} {total === 1 ? 'address' : 'addresses'} in{' '}
-                            {Object.keys(status).length} sitemaps
+                            {t(
+                                '{count, plural, one {# address} other {# addresses}} in {files, plural, one {# sitemap} other {# sitemaps}}',
+                                {
+                                    count: total,
+                                    files: Object.keys(status).length,
+                                },
+                            )}
                         </span>
                     )}
                 </p>
@@ -113,13 +121,15 @@ export function SitemapForm({
 
             <SectionCard
                 icon="entries"
-                title="What to include"
-                description="Entries hidden from search engines are never listed."
+                title={t('What to include')}
+                description={t(
+                    'Entries hidden from search engines are never listed.',
+                )}
                 contentClassName="grid gap-4 md:grid-cols-2"
             >
                 <fieldset className="grid content-start gap-2">
                     <legend className="mb-1 text-sm font-medium">
-                        Content types
+                        {t('Content types')}
                     </legend>
                     {types.map((type) => (
                         <ToggleRow
@@ -127,13 +137,15 @@ export function SitemapForm({
                             checked={data.types.includes(type.name)}
                             onChange={(on) => toggle('types', type.name, on)}
                             label={type.pluralLabel}
-                            hint={`${status[type.name] ?? 0} published and listed`}
+                            hint={t('{count, number} published and listed', {
+                                count: status[type.name] ?? 0,
+                            })}
                         />
                     ))}
                 </fieldset>
                 <fieldset className="grid content-start gap-2">
                     <legend className="mb-1 text-sm font-medium">
-                        Taxonomies
+                        {t('Taxonomies')}
                     </legend>
                     {taxonomies.map((taxonomy) => (
                         <ToggleRow
@@ -143,15 +155,19 @@ export function SitemapForm({
                                 toggle('taxonomies', taxonomy.name, on)
                             }
                             label={taxonomy.label}
-                            hint="Archive pages of terms with published entries"
+                            hint={t(
+                                'Archive pages of terms with published entries',
+                            )}
                         />
                     ))}
                 </fieldset>
                 <Field
-                    label="Leave out single entries"
+                    label={t('Leave out single entries')}
                     id="excluded-entry"
                     error={fieldErrors.excluded_entries}
-                    hint="Editors can also do this in the SEO panel of an entry."
+                    hint={t(
+                        'Editors can also do this in the SEO panel of an entry.',
+                    )}
                     className="md:col-span-2"
                 >
                     <SearchableSelect
@@ -165,22 +181,23 @@ export function SitemapForm({
                             ])
                         }
                         options={addable}
-                        placeholder="Pick an entry to leave out"
-                        searchPlaceholder="Search entries"
-                        emptyText="No entry matches."
+                        placeholder={t('Pick an entry to leave out')}
+                        searchPlaceholder={t('Search entries')}
+                        emptyText={t('No entry matches.')}
                         className="w-full"
                     />
                     {data.excluded_entries.length > 0 && (
                         <ul
                             className="flex flex-wrap gap-2"
-                            aria-label="Entries left out"
+                            aria-label={t('Entries left out')}
                         >
                             {data.excluded_entries.map((id) => (
                                 <li
                                     key={id}
-                                    className="flex items-center gap-1 rounded-md border bg-muted/40 py-0.5 pr-0.5 pl-2 text-sm"
+                                    className="flex items-center gap-1 rounded-md border bg-muted/40 py-0.5 ps-2 pe-0.5 text-sm"
                                 >
-                                    {labels.get(String(id)) ?? `Entry ${id}`}
+                                    {labels.get(String(id)) ??
+                                        t('Entry {id}', { id })}
                                     <button
                                         type="button"
                                         onClick={() =>
@@ -191,7 +208,11 @@ export function SitemapForm({
                                                 ),
                                             )
                                         }
-                                        aria-label={`Include ${labels.get(String(id)) ?? `entry ${id}`} again`}
+                                        aria-label={t('Include {entry} again', {
+                                            entry:
+                                                labels.get(String(id)) ??
+                                                t('entry {id}', { id }),
+                                        })}
                                         className="flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
                                     >
                                         <span aria-hidden="true">×</span>
@@ -205,21 +226,21 @@ export function SitemapForm({
 
             <SectionCard
                 icon="settings"
-                title="Details"
+                title={t('Details')}
                 contentClassName="grid gap-4 md:grid-cols-2"
             >
                 <ToggleRow
                     checked={data.include_images}
                     onChange={(checked) => setData('include_images', checked)}
-                    label="Include featured images"
-                    hint="Helps images show up in image search."
+                    label={t('Include featured images')}
+                    hint={t('Helps images show up in image search.')}
                 />
                 <div />
                 <Field
-                    label="Addresses per sitemap file"
+                    label={t('Addresses per sitemap file')}
                     id="max_urls"
                     error={fieldErrors.max_urls}
-                    hint="Bigger lists are split into more files."
+                    hint={t('Bigger lists are split into more files.')}
                 >
                     <Input
                         id="max_urls"
@@ -234,7 +255,7 @@ export function SitemapForm({
                     />
                 </Field>
                 <Field
-                    label="Last modified date"
+                    label={t('Last modified date')}
                     id="last_modified"
                     error={fieldErrors.last_modified}
                 >
@@ -248,8 +269,8 @@ export function SitemapForm({
                             )
                         }
                         options={[
-                            { value: 'updated', label: 'Last edit' },
-                            { value: 'published', label: 'Publish date' },
+                            { value: 'updated', label: t('Last edit') },
+                            { value: 'published', label: t('Publish date') },
                         ]}
                         className="w-full"
                     />
@@ -259,7 +280,7 @@ export function SitemapForm({
             <SaveBar
                 dirty={form.isDirty}
                 processing={processing}
-                label="Save sitemap settings"
+                label={t('Save sitemap settings')}
             />
         </form>
     );

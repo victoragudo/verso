@@ -2,6 +2,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { slugOf } from '@/components/verso/seo/seo-text';
 import { SeoPanel, seoFromMeta } from '@/components/verso/site/seo-panel';
 import type { SeoAnalysisProps } from '@/components/verso/site/seo-panel';
+import { t } from '@/lib/i18n';
 import type { EntrySeoFields } from '@/types';
 import { registerSlotComponent } from './registry';
 import type { EntryEditorContext, SlotComponentProps } from './types';
@@ -46,7 +47,7 @@ export function CommentsSwitchSlot({
                     context.setMeta('comments_open', checked === true)
                 }
             />
-            Allow comments
+            {t('Allow comments')}
         </label>
     );
 }

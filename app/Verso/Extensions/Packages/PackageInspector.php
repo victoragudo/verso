@@ -5,6 +5,7 @@ namespace App\Verso\Extensions\Packages;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Extensions\Enums\ExtensionKind;
 use App\Verso\Extensions\Exceptions\InvalidPackage;
+use App\Verso\I18n\Translate;
 use App\Verso\Plugins\Exceptions\InvalidManifest;
 use App\Verso\Plugins\PluginManifest;
 use App\Verso\Theme\Customizer\ThemeSettingsSchema;
@@ -39,17 +40,17 @@ class PackageInspector
     public function inspect(string $zipPath, ExtensionKind $kind): Package
     {
         if (! is_file($zipPath)) {
-            throw InvalidPackage::because('The package file was not found.');
+            throw InvalidPackage::because(__('The package file was not found.'));
         }
 
         if ((int) filesize($zipPath) > $this->rules->maxUploadBytes) {
-            throw InvalidPackage::because('The package is bigger than '.Number::fileSize($this->rules->maxUploadBytes).'.');
+            throw InvalidPackage::because(__('The package is bigger than :size.', ['size' => Number::fileSize($this->rules->maxUploadBytes)]));
         }
 
         $zip = new ZipArchive;
 
         if ($zip->open($zipPath, ZipArchive::RDONLY | ZipArchive::CHECKCONS) !== true) {
-            throw InvalidPackage::because('The file is not a valid zip archive.');
+            throw InvalidPackage::because(__('The file is not a valid zip archive.'));
         }
 
         try {
@@ -86,11 +87,11 @@ class PackageInspector
         $count = $zip->count();
 
         if ($count === 0) {
-            throw InvalidPackage::because('The zip archive is empty.');
+            throw InvalidPackage::because(__('The zip archive is empty.'));
         }
 
         if ($count > $this->rules->maxFiles) {
-            throw InvalidPackage::because("The package holds {$count} files. The limit is {$this->rules->maxFiles}.");
+            throw InvalidPackage::because(__('The package holds :count files. The limit is :limit.', ['count' => $count, 'limit' => $this->rules->maxFiles]));
         }
 
         $errors = [];
@@ -102,7 +103,7 @@ class PackageInspector
             $stat = $zip->statIndex($index, ZipArchive::FL_ENC_RAW);
 
             if ($stat === false) {
-                $errors[] = "Entry {$index} of the zip cannot be read.";
+                $errors[] = __('Entry :index of the zip cannot be read.', ['index' => $index]);
 
                 continue;
             }
@@ -110,20 +111,20 @@ class PackageInspector
             $name = (string) $stat['name'];
             $label = $this->label($name);
 
-            if (($problem = $this->nameProblem($name)) !== null) {
-                $errors[] = "\"{$label}\" {$problem}.";
+            if (($problem = $this->nameProblem($name, $label)) !== null) {
+                $errors[] = $problem;
 
                 continue;
             }
 
             if ($stat['encryption_method'] !== 0) {
-                $errors[] = "\"{$label}\" is encrypted.";
+                $errors[] = __('":name" is encrypted.', ['name' => $label]);
 
                 continue;
             }
 
-            if (($problem = $this->typeProblem($zip, $index)) !== null) {
-                $errors[] = "\"{$label}\" {$problem}.";
+            if (($problem = $this->typeProblem($zip, $index, $label)) !== null) {
+                $errors[] = $problem;
 
                 continue;
             }
@@ -132,7 +133,7 @@ class PackageInspector
             $key = mb_strtolower($path);
 
             if (isset($seen[$key])) {
-                $errors[] = "\"{$label}\" is in the zip more than once.";
+                $errors[] = __('":name" is in the zip more than once.', ['name' => $label]);
 
                 continue;
             }
@@ -146,7 +147,7 @@ class PackageInspector
         }
 
         if ($unpackedBytes > $this->rules->maxUnpackedBytes) {
-            $errors[] = 'The package unpacks to more than '.Number::fileSize($this->rules->maxUnpackedBytes).'.';
+            $errors[] = __('The package unpacks to more than :size.', ['size' => Number::fileSize($this->rules->maxUnpackedBytes)]);
         }
 
         if ($errors !== []) {
@@ -157,31 +158,31 @@ class PackageInspector
     }
 
     // Why an entry name is unsafe, or null when it is fine.
-    protected function nameProblem(string $name): ?string
+    protected function nameProblem(string $name, string $label): ?string
     {
         if ($name === '' || $name === '/') {
-            return 'has an empty name';
+            return __('":name" has an empty name.', ['name' => $label]);
         }
 
         if (! mb_check_encoding($name, 'UTF-8') || preg_match('/[\x00-\x1F\x7F]/', $name) === 1) {
-            return 'has a name with control or broken characters';
+            return __('":name" has a name with control or broken characters.', ['name' => $label]);
         }
 
         if (str_contains($name, '\\')) {
-            return 'uses backslashes in its path';
+            return __('":name" uses backslashes in its path.', ['name' => $label]);
         }
 
         if (str_starts_with($name, '/') || preg_match('/^[A-Za-z]:/', $name) === 1) {
-            return 'is an absolute path';
+            return __('":name" is an absolute path.', ['name' => $label]);
         }
 
         foreach (explode('/', rtrim($name, '/')) as $segment) {
             if ($segment === '..') {
-                return 'points outside the package folder';
+                return __('":name" points outside the package folder.', ['name' => $label]);
             }
 
             if ($segment === '' || $segment === '.') {
-                return 'has an empty or "." folder in its path';
+                return __('":name" has an empty or "." folder in its path.', ['name' => $label]);
             }
         }
 
@@ -189,7 +190,7 @@ class PackageInspector
     }
 
     // Refuse symbolic links and special files. Only plain files and folders are allowed.
-    protected function typeProblem(ZipArchive $zip, int $index): ?string
+    protected function typeProblem(ZipArchive $zip, int $index, string $label): ?string
     {
         $system = 0;
         $attributes = 0;
@@ -202,8 +203,8 @@ class PackageInspector
 
         return match ($type) {
             0, self::UNIX_FILE, self::UNIX_FOLDER => null,
-            self::UNIX_SYMLINK => 'is a symbolic link',
-            default => 'is not a regular file',
+            self::UNIX_SYMLINK => Translate::text('":name" is a symbolic link.', ['name' => $label]),
+            default => Translate::text('":name" is not a regular file.', ['name' => $label]),
         };
     }
 
@@ -231,7 +232,7 @@ class PackageInspector
         $roots = array_unique(array_map(fn (string $path): string => explode('/', $path, 2)[0], array_keys($entries)));
 
         if (count($roots) !== 1 || ! isset($entries[$roots[0].'/'.$manifest])) {
-            throw InvalidPackage::because("The package has no {$manifest} file at its top level.");
+            throw InvalidPackage::because(__('The package has no :manifest file at its top level.', ['manifest' => $manifest]));
         }
 
         $root = $roots[0];
@@ -252,17 +253,17 @@ class PackageInspector
         $stat = $zip->statIndex($index);
 
         if ($stat === false || (int) $stat['size'] > $this->rules->maxManifestBytes) {
-            throw InvalidPackage::because("The {$kind->manifestName()} file is missing or too big.");
+            throw InvalidPackage::because(__('The :manifest file is missing or too big.', ['manifest' => $kind->manifestName()]));
         }
 
         try {
             $data = json_decode((string) $zip->getFromIndex($index), true, 32, JSON_THROW_ON_ERROR);
         } catch (JsonException) {
-            throw InvalidPackage::because("The {$kind->manifestName()} file is not valid JSON.");
+            throw InvalidPackage::because(__('The :manifest file is not valid JSON.', ['manifest' => $kind->manifestName()]));
         }
 
         if (! is_array($data) || array_is_list($data)) {
-            throw InvalidPackage::because("The {$kind->manifestName()} file must be a JSON object.");
+            throw InvalidPackage::because(__('The :manifest file must be a JSON object.', ['manifest' => $kind->manifestName()]));
         }
 
         return $data;
@@ -277,7 +278,7 @@ class PackageInspector
         $slug = $data['slug'] ?? null;
 
         if (! is_string($slug) || preg_match(PluginManifest::SLUG_PATTERN, $slug) !== 1) {
-            throw InvalidPackage::because('The plugin slug is missing or not valid. Use lowercase words joined by dashes.');
+            throw InvalidPackage::because(__('The plugin slug is missing or not valid. Use lowercase words joined by dashes.'));
         }
 
         try {
@@ -373,7 +374,7 @@ class PackageInspector
 
         foreach (array_keys($package->files) as $path) {
             if (($problem = $this->fileProblem($path, $package->kind, $phpFolders)) !== null) {
-                $errors[] = "\"{$this->label($path)}\" {$problem}.";
+                $errors[] = $problem;
             }
         }
 
@@ -387,22 +388,24 @@ class PackageInspector
      */
     protected function fileProblem(string $path, ExtensionKind $kind, array $phpFolders): ?string
     {
+        $label = $this->label($path);
+
         foreach (explode('/', $path) as $segment) {
             if (str_starts_with($segment, '.')) {
-                return 'is a hidden file or folder';
+                return __('":name" is a hidden file or folder.', ['name' => $label]);
             }
         }
 
         $basename = basename($path);
 
         if (! str_contains($basename, '.')) {
-            return in_array($basename, $this->rules->allowedPlainFiles, true) ? null : 'has no file extension';
+            return in_array($basename, $this->rules->allowedPlainFiles, true) ? null : Translate::text('":name" has no file extension.', ['name' => $label]);
         }
 
         $extension = strtolower(pathinfo($basename, PATHINFO_EXTENSION));
 
         if (! in_array($extension, $this->rules->allowedExtensions, true)) {
-            return "has a file type that is not allowed (.{$extension})";
+            return __('":name" has a file type that is not allowed (.:extension).', ['name' => $label, 'extension' => $extension]);
         }
 
         if ($extension !== 'php') {
@@ -410,7 +413,7 @@ class PackageInspector
         }
 
         if ($kind === ExtensionKind::Theme && ! str_ends_with(strtolower($basename), self::BLADE_SUFFIX)) {
-            return 'is a PHP file, but themes may only hold Blade views';
+            return __('":name" is a PHP file, but themes may only hold Blade views.', ['name' => $label]);
         }
 
         foreach ($phpFolders as $folder) {
@@ -419,7 +422,7 @@ class PackageInspector
             }
         }
 
-        return 'is a PHP file outside the allowed folders ('.implode(', ', $phpFolders).')';
+        return __('":name" is a PHP file outside the allowed folders (:folders).', ['name' => $label, 'folders' => implode(', ', $phpFolders)]);
     }
 
     // A short, printable version of a zip entry name for error messages.

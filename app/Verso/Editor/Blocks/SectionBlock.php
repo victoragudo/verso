@@ -4,6 +4,7 @@ namespace App\Verso\Editor\Blocks;
 
 use App\Verso\Editor\BlockRenderer;
 use App\Verso\Editor\Support\BlockData;
+use App\Verso\I18n\Translate;
 use Illuminate\Validation\Rule;
 
 // A box that holds other blocks, sections too. With attrs.style it becomes a flex or grid layout.
@@ -15,8 +16,14 @@ class SectionBlock extends BaseBlock
 
     // Plain names of the elements for the editor.
     public const TAG_LABELS = [
-        'div' => 'Plain box', 'section' => 'Section', 'header' => 'Header area', 'footer' => 'Footer area',
-        'aside' => 'Side note', 'nav' => 'Navigation', 'main' => 'Main content', 'article' => 'Article',
+        'div' => ['label' => 'Plain box'],
+        'section' => ['label' => 'Section'],
+        'header' => ['label' => 'Header area'],
+        'footer' => ['label' => 'Footer area'],
+        'aside' => ['label' => 'Side note'],
+        'nav' => ['label' => 'Navigation'],
+        'main' => ['label' => 'Main content'],
+        'article' => ['label' => 'Article'],
     ];
 
     public function name(): string
@@ -55,12 +62,12 @@ class SectionBlock extends BaseBlock
     {
         return [
             'name' => 'section',
-            'label' => 'Section',
-            'description' => 'A box that groups blocks side by side or stacked.',
+            'label' => Translate::text('Section'),
+            'description' => Translate::text('A box that groups blocks side by side or stacked.'),
             'fields' => [[
-                'name' => 'tag', 'label' => 'Kind of area', 'type' => 'select', 'default' => 'div',
-                'options' => array_map(fn (string $tag): array => ['value' => $tag, 'label' => self::TAG_LABELS[$tag]], self::TAGS),
-                'help' => 'Helps screen readers. "Plain box" fits most cases.', 'required' => false, 'min' => null, 'max' => null,
+                'name' => 'tag', 'label' => Translate::text('Kind of area'), 'type' => 'select', 'default' => 'div',
+                'options' => array_map(fn (string $tag): array => ['value' => $tag, 'label' => Translate::text(self::TAG_LABELS[$tag]['label'])], self::TAGS),
+                'help' => Translate::text('Helps screen readers. ":box" fits most cases.', ['box' => Translate::text(self::TAG_LABELS['div']['label'])]), 'required' => false, 'min' => null, 'max' => null,
             ]],
             'children' => true,
             'shortcode' => false,

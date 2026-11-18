@@ -89,7 +89,7 @@ it('links to the editor of the post on a post page', function () {
     $this->actingAs($this->admin)->get($this->post->path())
         ->assertOk()
         ->assertSee('href="'.$edit.'"', false)
-        ->assertSee('<span>Edit<span class="verso-adminbar__phone-hidden"> post</span></span>', false);
+        ->assertSee('<span class="verso-adminbar__phone-only" aria-hidden="true">Edit</span><span class="verso-adminbar__phone-hidden">Edit post</span>', false);
 
     $this->get(route('admin.entries.edit', ['contentType' => 'post', 'entry' => $this->post->id]))->assertOk();
 });
@@ -100,7 +100,7 @@ it('links to the editor of the page on a page', function () {
     $this->actingAs($this->admin)->get('/about')
         ->assertOk()
         ->assertSee('href="'.$edit.'"', false)
-        ->assertSee('<span class="verso-adminbar__phone-hidden"> page</span>', false);
+        ->assertSee('<span class="verso-adminbar__phone-hidden">Edit page</span>', false);
 });
 
 it('shows no edit link on pages that are not one entry', function (string $path) {

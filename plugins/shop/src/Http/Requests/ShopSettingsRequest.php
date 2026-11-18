@@ -40,10 +40,10 @@ class ShopSettingsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'shipping_rate.regex' => 'Use a number with a dot, like 4.95.',
-            'free_shipping_over.regex' => 'Use a number with a dot, like 60.',
-            'stripe_secret_key.regex' => 'Stripe secret keys start with sk_test_ or sk_live_.',
-            'stripe_webhook_secret.regex' => 'Stripe webhook secrets start with whsec_.',
+            'shipping_rate.regex' => __('shop::Use a number with a dot, like 4.95.'),
+            'free_shipping_over.regex' => __('shop::Use a number with a dot, like 60.'),
+            'stripe_secret_key.regex' => __('shop::Stripe secret keys start with sk_test_ or sk_live_.'),
+            'stripe_webhook_secret.regex' => __('shop::Stripe webhook secrets start with whsec_.'),
         ];
     }
 
@@ -63,11 +63,11 @@ class ShopSettingsRequest extends FormRequest
             $removing = $this->boolean('remove_stripe_keys');
 
             if (! $this->filled('stripe_secret_key') && ($removing || $settings->stripeSecretKey() === null)) {
-                $validator->errors()->add('stripe_secret_key', 'Add the Stripe secret key to turn on card payments.');
+                $validator->errors()->add('stripe_secret_key', __('shop::Add the Stripe secret key to turn on card payments.'));
             }
 
             if (! $this->filled('stripe_webhook_secret') && ($removing || $settings->stripeWebhookSecret() === null)) {
-                $validator->errors()->add('stripe_webhook_secret', 'Add the webhook signing secret to turn on card payments.');
+                $validator->errors()->add('stripe_webhook_secret', __('shop::Add the webhook signing secret to turn on card payments.'));
             }
         }];
     }

@@ -4,6 +4,7 @@ namespace App\Verso\Seo\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Verso\Content\Admin\ContentLabels;
 use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Seo\Actions\StartLinkCheck;
@@ -61,7 +62,7 @@ class SeoOverviewController extends Controller
         ]);
     }
 
-    public function show(Request $request, ContentTypeRegistry $types, string $check): Response
+    public function show(Request $request, ContentTypeRegistry $types, ContentLabels $labels, string $check): Response
     {
         $found = $this->findCheck($check);
         $result = $this->audit->report()->result($found->key()) ?? CheckResult::passed();
@@ -70,13 +71,19 @@ class SeoOverviewController extends Controller
         $type = (string) $request->query('type', '');
         $search = trim((string) $request->query('search', ''));
 
-        $items = array_values(array_filter($result->items, fn (IssueItem $item): bool => ($type === '' || $item->type === $type)
-            && ($search === '' || Str::contains(Str::lower($item->title.' '.$item->detail), Str::lower($search)))));
+        $typeLabel = function (IssueItem $item) use ($types, $labels): ?string {
+            $contentType = $item->type === null ? null : $types->find($item->type);
+
+            return $contentType === null ? $item->typeLabel : $labels->typeLabel($contentType);
+        };
+        $rows = array_map(fn (IssueItem $item): array => $item->display($typeLabel($item)), $result->items);
+        $rows = array_values(array_filter($rows, fn (array $row): bool => ($type === '' || $row['type'] === $type)
+            && ($search === '' || Str::contains(Str::lower($row['title'].' '.$row['detail']), Str::lower($search)))));
         $perPage = max(1, (int) config('verso.seo.audit.per_page'));
         $page = max(1, (int) $request->query('page', '1'));
         $paginator = new LengthAwarePaginator(
-            array_map(fn (IssueItem $item): array => $item->toArray(), array_slice($items, ($page - 1) * $perPage, $perPage)),
-            count($items),
+            array_slice($rows, ($page - 1) * $perPage, $perPage),
+            count($rows),
             $perPage,
             $page,
             ['path' => $request->url(), 'query' => $request->query()],
@@ -93,7 +100,7 @@ class SeoOverviewController extends Controller
             'check' => $this->checkData($found, $result, $user),
             'items' => $paginator,
             'filters' => ['type' => $type, 'search' => $search],
-            'types' => array_map(fn (string $value, string $label): array => ['value' => $value, 'label' => $types->find($value)->pluralLabel ?? $label], array_keys($typeOptions), array_values($typeOptions)),
+            'types' => array_map(fn (string $value, string $label): array => ['value' => $value, 'label' => ($contentType = $types->find($value)) === null ? $label : $labels->typePluralLabel($contentType)], array_keys($typeOptions), array_values($typeOptions)),
             'shown' => count($result->items),
             'linkCheck' => [...$this->crawl->current(), 'running' => $this->crawl->isRunning()],
             'can' => ['manage' => $user->can(Capability::ManageSeo->value)],
@@ -121,7 +128,7 @@ class SeoOverviewController extends Controller
     {
         $this->audit->flush();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'The SEO overview is up to date.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('The SEO overview is up to date.')]);
 
         return back();
     }
@@ -131,8 +138,8 @@ class SeoOverviewController extends Controller
         $started = $start->handle();
 
         Inertia::flash('toast', $started
-            ? ['type' => 'success', 'message' => 'The link check has started. It runs in the background.']
-            : ['type' => 'info', 'message' => 'A link check is already running.']);
+            ? ['type' => 'success', 'message' => __('The link check has started. It runs in the background.')]
+            : ['type' => 'info', 'message' => __('A link check is already running.')]);
 
         return back();
     }
@@ -162,7 +169,7 @@ class SeoOverviewController extends Controller
             'affected' => $result->affected,
             'total' => $result->total,
             'pending' => $result->pending,
-            'summary' => $result->summary,
+            'summary' => $result->displaySummary(),
             'hasItems' => $result->items !== [],
             'fix' => $fix === null || ($fix['kind'] === 'action' && ! $canFix) ? null : $fix,
             'href' => route('admin.seo.issues.show', $check->key()),

@@ -88,3 +88,22 @@ it('sends the chosen group to the admin UI', function () {
         'plugin' => null,
     ]);
 });
+
+it('sends translated labels and keeps the English words for the search', function () {
+    app('translator')->addLines(['*.shop::Orders' => 'Pedidos', '*.shop::Shop' => 'Tienda', '*.Tools' => 'Herramientas', '*.Redirects' => 'Redirecciones', '*.forwarding' => 'reenvío'], 'es');
+    app()->setLocale('es');
+
+    $this->registry->add(new NavItem(key: 'plugin.shop', label: 'Shop', route: '', group: NavGroup::Tools, plugin: 'shop'));
+    $this->registry->add(new NavItem(key: 'shop.orders', label: 'Orders', route: 'admin.dashboard', group: NavGroup::Tools, parent: 'plugin.shop', plugin: 'shop'));
+    $redirects = new NavItem(key: 'redirects', label: 'Redirects', route: 'admin.dashboard', keywords: ['forwarding', '301']);
+
+    expect($this->registry->get('shop.orders')->toArray())->toMatchArray(['label' => 'Pedidos', 'keywords' => ['Orders']])
+        ->and($redirects->toArray())->toMatchArray(['label' => 'Redirecciones', 'keywords' => ['reenvío', '301', 'Redirects', 'forwarding']])
+        ->and($this->registry->path('shop.orders'))->toBe(['Herramientas', 'Tienda', 'Pedidos']);
+});
+
+it('keeps the keywords as they are in English', function () {
+    $item = new NavItem(key: 'shop.orders', label: 'Orders', route: 'admin.dashboard', keywords: ['sales', 'pedidos'], plugin: 'shop');
+
+    expect($item->toArray()['keywords'])->toBe(['sales', 'pedidos']);
+});

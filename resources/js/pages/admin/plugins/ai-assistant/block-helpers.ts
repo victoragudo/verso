@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import type { Block } from '@/types';
 
 // An image block that points to a media library file.
@@ -49,7 +50,10 @@ export function entryImages(blocks: Block[]): EntryImage[] {
 
                 images.set(mediaId, {
                     mediaId,
-                    label: alt || file || `Image ${mediaId}`,
+                    label:
+                        alt ||
+                        file ||
+                        t('ai-assistant::Image {id}', { id: mediaId }),
                 });
             }
 

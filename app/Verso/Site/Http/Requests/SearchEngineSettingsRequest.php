@@ -56,11 +56,11 @@ class SearchEngineSettingsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'title_format.regex' => 'The title format needs the {title} token.',
-            'verification_google.regex' => 'Paste only the code from the content="..." part.',
-            'verification_bing.regex' => 'Paste only the code from the content="..." part.',
-            'indexnow_key.regex' => 'Use letters, numbers and dashes only.',
-            'indexnow_key.required_if_accepted' => 'Create a key to turn IndexNow on.',
+            'title_format.regex' => __('The title format needs the {title} token.'),
+            'verification_google.regex' => __('Paste only the code from the content="..." part.'),
+            'verification_bing.regex' => __('Paste only the code from the content="..." part.'),
+            'indexnow_key.regex' => __('Use letters, numbers and dashes only.'),
+            'indexnow_key.required_if_accepted' => __('Create a key to turn IndexNow on.'),
         ];
     }
 

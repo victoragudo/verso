@@ -2,6 +2,7 @@
 
 namespace App\Verso\Shortcodes;
 
+use App\Verso\I18n\Translate;
 use App\Verso\Plugins\Blocks\BlockField;
 use App\Verso\Plugins\Contracts\EmbeddableBlock;
 use App\Verso\Plugins\Contracts\HasBlockFields;
@@ -93,7 +94,7 @@ final readonly class ShortcodeDefinition
         $unknown = array_diff(array_keys($attrs), array_keys($fields));
 
         if ($unknown !== []) {
-            return ['attrs' => [], 'errors' => array_map(fn (string $name): string => "Unknown attribute \"{$name}\".", array_values($unknown))];
+            return ['attrs' => [], 'errors' => array_map(fn (string $name): string => Translate::text('Unknown attribute ":name".', ['name' => $name]), array_values($unknown))];
         }
 
         $values = [];

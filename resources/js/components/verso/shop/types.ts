@@ -7,7 +7,7 @@ export type ShopProductRow = {
     title: string;
     status: string;
     updated_at?: string | null;
-    price: string | null;
+    price: { low: number; high: number } | null;
     sku: string | null;
     stock: number | null;
     tracksStock: boolean;
@@ -53,7 +53,8 @@ export type ShopOrderRow = {
     statusLabel: string;
     tone: StatusTone;
     items: number;
-    total: string;
+    total: number;
+    currency: string;
     payment: string;
     createdAt: string | null;
     url: string;
@@ -65,8 +66,8 @@ export type ShopOrderItem = {
     variant: string | null;
     sku: string | null;
     quantity: number;
-    unitPrice: string;
-    total: string;
+    unitPrice: number;
+    total: number;
 };
 
 export type ShopOrderChange = {
@@ -93,11 +94,11 @@ export type ShopOrder = {
     payment: { gateway: string; reference: string | null };
     items: ShopOrderItem[];
     totals: {
-        subtotal: string;
-        shipping: string;
-        tax: string;
-        taxRate: string;
-        total: string;
+        subtotal: number;
+        shipping: number;
+        tax: number;
+        taxRate: number;
+        total: number;
     };
     history: ShopOrderChange[];
     customerUrl: string;

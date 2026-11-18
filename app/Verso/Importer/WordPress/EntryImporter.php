@@ -77,7 +77,7 @@ class EntryImporter
 
         if ($existing?->trashed()) {
             $state->report->add('entries', ImportReport::SKIPPED);
-            $state->report->warn("\"{$item->title}\" is in the trash, so it was not imported again.");
+            $state->report->warn(__('":title" is in the trash, so it was not imported again.', ['title' => $item->title]));
 
             return null;
         }
@@ -120,7 +120,7 @@ class EntryImporter
 
         if ($unknown !== []) {
             $list = implode(', ', array_map(fn (string $name): string => '['.$name.']', $unknown));
-            $state->report->warn("\"{$item->title}\" uses unknown shortcodes {$list}. They were kept as text.");
+            $state->report->warn(__('":title" uses unknown shortcodes :shortcodes. They were kept as text.', ['title' => $item->title, 'shortcodes' => $list]));
         }
 
         return $blocks;
@@ -195,7 +195,7 @@ class EntryImporter
             if ($media !== null) {
                 $meta['featured_image'] = ['mediaId' => $media->mediaId, 'src' => $media->url, 'alt' => $media->alt];
             } else {
-                $state->report->warn("The featured image of \"{$item->title}\" (attachment {$thumbnailId}) was not imported.");
+                $state->report->warn(__('The featured image of ":title" (attachment :id) was not imported.', ['title' => $item->title, 'id' => $thumbnailId]));
             }
         }
 

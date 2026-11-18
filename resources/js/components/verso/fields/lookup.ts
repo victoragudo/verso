@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { lookup } from '@/routes/admin/fields';
 import type { MediaLibraryItem } from '@/types';
 import type { ChoiceOption } from './types';
@@ -26,7 +27,7 @@ async function request<T>(
     });
 
     if (!response.ok) {
-        throw new Error('Could not load this list.');
+        throw new Error(t('Could not load this list.'));
     }
 
     return ((await response.json()) as { items: T[] }).items;

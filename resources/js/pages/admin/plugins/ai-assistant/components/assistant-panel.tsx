@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { SectionCard } from '@/components/verso/ui';
+import { languageName, t } from '@/lib/i18n';
 import type { Block } from '@/types';
 import { AiRequestError, askAssistant } from '../ai-api';
 import {
@@ -71,7 +72,7 @@ type Preview =
     | { kind: 'excerpt'; result: ExcerptResult }
     | { kind: 'seo'; result: SeoResult }
     | { kind: 'alt'; result: AltTextResult; mediaId: number; label: string }
-    | { kind: 'translate'; result: TranslateResult; language: string };
+    | { kind: 'translate'; result: TranslateResult; locale: string };
 
 const NO_IMAGE = 'none';
 
@@ -124,7 +125,7 @@ export function AssistantPanel({
                     caught.name === 'AbortError'
                 )
             ) {
-                setError('Something went wrong.');
+                setError(t('Something went wrong.'));
             }
         } finally {
             if (abort.current === controller) {
@@ -135,7 +136,11 @@ export function AssistantPanel({
 
     const rewrite = (mode: 'improve' | 'shorten') => {
         if (!editor || editor.isDestroyed) {
-            setError('Click into a text block and select some text first.');
+            setError(
+                t(
+                    'ai-assistant::Click into a text block and select some text first.',
+                ),
+            );
 
             return;
         }
@@ -144,7 +149,7 @@ export function AssistantPanel({
         const text = editor.state.doc.textBetween(from, to, '\n').trim();
 
         if (text === '') {
-            setError('Select some text in the editor first.');
+            setError(t('ai-assistant::Select some text in the editor first.'));
 
             return;
         }
@@ -206,9 +211,14 @@ export function AssistantPanel({
 
     if (!config.ready) {
         return (
-            <SectionCard title="AI assistant" icon="sparkles">
+            <SectionCard
+                title={t('ai-assistant::AI assistant')}
+                icon="sparkles"
+            >
                 <p className="text-sm text-muted-foreground">
-                    The assistant needs an API key before it can help.
+                    {t(
+                        'ai-assistant::The assistant needs an API key before it can help.',
+                    )}
                 </p>
                 {config.settingsUrl && (
                     <Button
@@ -217,7 +227,9 @@ export function AssistantPanel({
                         className="mt-3"
                         asChild
                     >
-                        <a href={config.settingsUrl}>Open AI settings</a>
+                        <a href={config.settingsUrl}>
+                            {t('ai-assistant::Open AI settings')}
+                        </a>
                     </Button>
                 )}
             </SectionCard>
@@ -226,12 +238,14 @@ export function AssistantPanel({
 
     return (
         <SectionCard
-            title="AI assistant"
+            title={t('ai-assistant::AI assistant')}
             icon="sparkles"
-            description="Suggestions are previews. Nothing changes until you accept."
+            description={t(
+                'ai-assistant::Suggestions are previews. Nothing changes until you accept.',
+            )}
             contentClassName="grid gap-4"
         >
-            <ActionGroup label="Write">
+            <ActionGroup label={t('ai-assistant::Write')}>
                 <ActionButton
                     busy={busy === 'outline'}
                     disabled={busy !== null || title.trim() === ''}
@@ -244,7 +258,7 @@ export function AssistantPanel({
                         )
                     }
                 >
-                    Draft outline
+                    {t('ai-assistant::Draft outline')}
                 </ActionButton>
                 <ActionButton
                     busy={busy === 'excerpt'}
@@ -258,7 +272,7 @@ export function AssistantPanel({
                         )
                     }
                 >
-                    Write excerpt
+                    {t('ai-assistant::Write excerpt')}
                 </ActionButton>
                 <ActionButton
                     busy={busy === 'seo'}
@@ -272,41 +286,47 @@ export function AssistantPanel({
                         )
                     }
                 >
-                    Suggest SEO
+                    {t('ai-assistant::Suggest SEO')}
                 </ActionButton>
             </ActionGroup>
 
-            <ActionGroup label="Selected text">
+            <ActionGroup label={t('ai-assistant::Selected text')}>
                 <ActionButton
                     busy={busy === 'improve'}
                     disabled={busy !== null}
                     onClick={() => rewrite('improve')}
                 >
-                    Improve
+                    {t('ai-assistant::Improve')}
                 </ActionButton>
                 <ActionButton
                     busy={busy === 'shorten'}
                     disabled={busy !== null}
                     onClick={() => rewrite('shorten')}
                 >
-                    Shorten
+                    {t('ai-assistant::Shorten')}
                 </ActionButton>
             </ActionGroup>
 
             {images.length > 0 && (
                 <div className="grid gap-2">
-                    <Label htmlFor="ai-image">Alt text for an image</Label>
+                    <Label htmlFor="ai-image">
+                        {t('ai-assistant::Alt text for an image')}
+                    </Label>
                     <div className="flex gap-2">
                         <Select value={imageId} onValueChange={setImageId}>
                             <SelectTrigger
                                 id="ai-image"
                                 className="w-full min-w-0"
                             >
-                                <SelectValue placeholder="Choose an image" />
+                                <SelectValue
+                                    placeholder={t(
+                                        'ai-assistant::Choose an image',
+                                    )}
+                                />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value={NO_IMAGE}>
-                                    Choose an image
+                                    {t('ai-assistant::Choose an image')}
                                 </SelectItem>
                                 {images.map((image) => (
                                     <SelectItem
@@ -336,7 +356,7 @@ export function AssistantPanel({
                                 )
                             }
                         >
-                            Describe
+                            {t('ai-assistant::Describe')}
                         </ActionButton>
                     </div>
                 </div>
@@ -344,7 +364,9 @@ export function AssistantPanel({
 
             {config.locales.length > 0 && (
                 <div className="grid gap-2">
-                    <Label htmlFor="ai-locale">Translate the entry</Label>
+                    <Label htmlFor="ai-locale">
+                        {t('ai-assistant::Translate the entry')}
+                    </Label>
                     <div className="flex gap-2">
                         <Select value={locale} onValueChange={setLocale}>
                             <SelectTrigger
@@ -359,7 +381,7 @@ export function AssistantPanel({
                                         key={option.code}
                                         value={option.code}
                                     >
-                                        {option.name}
+                                        {languageName(option.code)}
                                     </SelectItem>
                                 ))}
                             </SelectContent>
@@ -375,16 +397,12 @@ export function AssistantPanel({
                                     (result) => ({
                                         kind: 'translate',
                                         result,
-                                        language:
-                                            config.locales.find(
-                                                (option) =>
-                                                    option.code === locale,
-                                            )?.name ?? locale,
+                                        locale,
                                     }),
                                 )
                             }
                         >
-                            Translate
+                            {t('ai-assistant::Translate')}
                         </ActionButton>
                     </div>
                 </div>
@@ -482,11 +500,11 @@ function PreviewBox({
                     onClick={onDiscard}
                 >
                     <X />
-                    Discard
+                    {t('Discard')}
                 </Button>
                 <Button type="button" size="sm" onClick={onAccept}>
                     <Check />
-                    Accept
+                    {t('Accept')}
                 </Button>
             </div>
         </div>
@@ -503,7 +521,9 @@ function PreviewBody({ preview }: { preview: Preview }) {
         case 'outline':
             return (
                 <div className="grid gap-3">
-                    <PreviewLabel>Outline to add to the content</PreviewLabel>
+                    <PreviewLabel>
+                        {t('ai-assistant::Outline to add to the content')}
+                    </PreviewLabel>
                     {preview.result.blocks.map((block) =>
                         block.type === 'heading' ? (
                             <p
@@ -515,7 +535,7 @@ function PreviewBody({ preview }: { preview: Preview }) {
                         ) : (
                             <ul
                                 key={block.id}
-                                className="-mt-2 list-disc pl-5 text-muted-foreground"
+                                className="-mt-2 list-disc ps-5 text-muted-foreground"
                             >
                                 {listItems(block.content).map((item, i) => (
                                     <li key={i}>{item}</li>
@@ -528,11 +548,11 @@ function PreviewBody({ preview }: { preview: Preview }) {
         case 'rewrite':
             return (
                 <div className="grid gap-2">
-                    <PreviewLabel>Before</PreviewLabel>
+                    <PreviewLabel>{t('ai-assistant::Before')}</PreviewLabel>
                     <p className="text-muted-foreground line-through decoration-zinc-300">
                         {preview.original}
                     </p>
-                    <PreviewLabel>After</PreviewLabel>
+                    <PreviewLabel>{t('ai-assistant::After')}</PreviewLabel>
                     <p className="whitespace-pre-line text-foreground">
                         {preview.result.text}
                     </p>
@@ -541,18 +561,18 @@ function PreviewBody({ preview }: { preview: Preview }) {
         case 'excerpt':
             return (
                 <div className="grid gap-2">
-                    <PreviewLabel>Excerpt</PreviewLabel>
+                    <PreviewLabel>{t('Excerpt')}</PreviewLabel>
                     <p className="text-foreground">{preview.result.excerpt}</p>
                 </div>
             );
         case 'seo':
             return (
                 <div className="grid gap-2">
-                    <PreviewLabel>SEO title</PreviewLabel>
+                    <PreviewLabel>{t('SEO title')}</PreviewLabel>
                     <p className="font-medium text-blue-700 dark:text-blue-400">
                         {preview.result.title}
                     </p>
-                    <PreviewLabel>Meta description</PreviewLabel>
+                    <PreviewLabel>{t('Meta description')}</PreviewLabel>
                     <p className="text-foreground">
                         {preview.result.description}
                     </p>
@@ -561,7 +581,11 @@ function PreviewBody({ preview }: { preview: Preview }) {
         case 'alt':
             return (
                 <div className="grid gap-2">
-                    <PreviewLabel>Alt text for {preview.label}</PreviewLabel>
+                    <PreviewLabel>
+                        {t('ai-assistant::Alt text for {image}', {
+                            image: preview.label,
+                        })}
+                    </PreviewLabel>
                     <p className="text-foreground">{preview.result.alt}</p>
                 </div>
             );
@@ -571,7 +595,9 @@ function PreviewBody({ preview }: { preview: Preview }) {
             return (
                 <div className="grid gap-2">
                     <PreviewLabel>
-                        {preview.language} title and content
+                        {t('ai-assistant::{language} title and content', {
+                            language: languageName(preview.locale),
+                        })}
                     </PreviewLabel>
                     <p className="font-medium text-foreground">
                         {preview.result.title}
@@ -585,8 +611,14 @@ function PreviewBody({ preview }: { preview: Preview }) {
                         ))}
                     {lines.length > TRANSLATION_PREVIEW_LINES && (
                         <PreviewLabel>
-                            And {lines.length - TRANSLATION_PREVIEW_LINES} more
-                            blocks.
+                            {t(
+                                'ai-assistant::{count, plural, one {And # more block.} other {And # more blocks.}}',
+                                {
+                                    count:
+                                        lines.length -
+                                        TRANSLATION_PREVIEW_LINES,
+                                },
+                            )}
                         </PreviewLabel>
                     )}
                 </div>

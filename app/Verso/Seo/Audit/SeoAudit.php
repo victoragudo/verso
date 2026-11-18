@@ -51,7 +51,7 @@ class SeoAudit
             } catch (Throwable $error) {
                 // A broken plugin check must not break the page.
                 report($error);
-                $results[$check->key()] = CheckResult::pending('This check could not run.');
+                $results[$check->key()] = CheckResult::pending(message: 'This check could not run.');
             }
         }
 

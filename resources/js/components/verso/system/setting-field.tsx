@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { StatusBadge } from '@/components/verso/ui';
+import { formatList, t, Trans } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { SettingValue, SystemSetting } from './types';
 import {
@@ -33,11 +34,11 @@ export function describeValue(
     value: SettingValue,
 ): string {
     if (typeof value === 'boolean') {
-        return value ? 'On' : 'Off';
+        return value ? t('On') : t('Off');
     }
 
     if (Array.isArray(value)) {
-        return value.join(', ');
+        return formatList(value);
     }
 
     if (typeof value === 'number') {
@@ -51,7 +52,7 @@ export function describeValue(
         );
     }
 
-    return value === null || value === '' ? 'Empty' : String(value);
+    return value === null || value === '' ? t('Empty') : String(value);
 }
 
 // One row of System settings: label and help on the start side, the control on the end side.
@@ -94,14 +95,16 @@ export function SettingField({
                         <StatusBadge tone="neutral">{groupLabel}</StatusBadge>
                     )}
                     {setting.changed && !dirty && (
-                        <StatusBadge tone="info">Changed</StatusBadge>
+                        <StatusBadge tone="info">{t('Changed')}</StatusBadge>
                     )}
                     {dirty && (
-                        <StatusBadge tone="warning">Not saved</StatusBadge>
+                        <StatusBadge tone="warning">
+                            {t('Not saved')}
+                        </StatusBadge>
                     )}
                     {locked && (
                         <StatusBadge tone="neutral">
-                            Set by the server environment
+                            {t('Set by the server environment')}
                         </StatusBadge>
                     )}
                 </div>
@@ -111,33 +114,45 @@ export function SettingField({
                 >
                     {setting.help}{' '}
                     <span>
-                        Default: {describeValue(setting, setting.default)}.
+                        {t('Default: {value}.', {
+                            value: describeValue(setting, setting.default),
+                        })}
                     </span>
                     {locked && setting.env && (
                         <>
                             {' '}
-                            Change{' '}
-                            <code className="font-mono text-xs">
-                                {setting.env}
-                            </code>{' '}
-                            in the server environment to change it.
+                            <Trans
+                                text={t(
+                                    'Change <code>{env}</code> in the server environment to change it.',
+                                    { env: setting.env },
+                                )}
+                                components={{
+                                    code: (text) => (
+                                        <code className="font-mono text-xs">
+                                            {text}
+                                        </code>
+                                    ),
+                                }}
+                            />
                         </>
                     )}
                     {setting.apply.length > 0 && (
                         <>
                             {' '}
-                            When saved:{' '}
-                            {setting.apply
-                                .map((action) => action.label.toLowerCase())
-                                .join(', ')}
-                            .
+                            {t('When saved: {actions}.', {
+                                actions: formatList(
+                                    setting.apply.map((action) => action.label),
+                                ),
+                            })}
                         </>
                     )}
                 </p>
                 {setting.problem && (
                     <p className="mt-2 text-sm text-warning-text">
-                        The saved value was ignored: {setting.problem} The
-                        default is used.
+                        {t(
+                            'The saved value was ignored: {problem} The default is used.',
+                            { problem: setting.problem },
+                        )}
                     </p>
                 )}
             </div>
@@ -164,7 +179,7 @@ export function SettingField({
                             className="-ms-2 text-muted-foreground"
                             onClick={onReset}
                         >
-                            Reset to default
+                            {t('Reset to default')}
                         </Button>
                     </div>
                 )}
@@ -206,7 +221,7 @@ function Control({
                     aria-describedby={helpId}
                     onCheckedChange={(checked) => onChange(checked === true)}
                 />
-                <span>{value === true ? 'On' : 'Off'}</span>
+                <span>{value === true ? t('On') : t('Off')}</span>
             </label>
         );
     }
@@ -374,7 +389,9 @@ function UnitInput({
                 {choices.length > 1 ? (
                     <select
                         id={unitId}
-                        aria-label={`Unit of ${setting.label}`}
+                        aria-label={t('Unit of {setting}', {
+                            setting: setting.label,
+                        })}
                         value={unit}
                         disabled={disabled}
                         onChange={(event) => changeUnit(event.target.value)}
@@ -432,17 +449,24 @@ function UploadNote({
                 role="status"
                 className="rounded-md border border-warning-text/20 bg-warning-soft px-3 py-2 text-sm text-warning-text"
             >
-                <p className="font-medium">Above the server limit</p>
+                <p className="font-medium">{t('Above the server limit')}</p>
                 <p className="mt-0.5">
-                    Uploads will stop at {formatBytes(server.bytes)} because of{' '}
-                    {label}. Raise it under{' '}
-                    <a
-                        href="#server-limits"
-                        className="underline underline-offset-4"
-                    >
-                        Server limits
-                    </a>
-                    .
+                    <Trans
+                        text={t(
+                            'Uploads will stop at {size} because of {limit}. Raise it under <link>Server limits</link>.',
+                            { size: formatBytes(server.bytes), limit: label },
+                        )}
+                        components={{
+                            link: (text) => (
+                                <a
+                                    href="#server-limits"
+                                    className="underline underline-offset-4"
+                                >
+                                    {text}
+                                </a>
+                            ),
+                        }}
+                    />
                 </p>
             </div>
         );
@@ -450,8 +474,9 @@ function UploadNote({
 
     return (
         <p className="text-xs text-muted-foreground">
-            Uploads up to {formatBytes(Math.min(bytes, server?.bytes ?? bytes))}{' '}
-            work on this server.
+            {t('Uploads up to {size} work on this server.', {
+                size: formatBytes(Math.min(bytes, server?.bytes ?? bytes)),
+            })}
         </p>
     );
 }

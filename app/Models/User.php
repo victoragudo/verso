@@ -7,10 +7,12 @@ use App\Verso\Access\Permissions\UserPermissions;
 use App\Verso\Access\Support\ViewAs;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Enums\Role;
+use App\Verso\I18n\AdminLocale;
 use App\Verso\Media\Models\Media;
 use App\Verso\Site\Blocks\SocialLinksBlock;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
@@ -30,6 +32,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $name
  * @property string $email
  * @property Role $role
+ * @property string|null $admin_locale
  * @property bool $show_admin_bar
  * @property array<string, mixed>|null $admin_preferences
  * @property string|null $bio
@@ -48,7 +51,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  */
 #[Fillable(['name', 'email', 'password', 'show_admin_bar', 'bio', 'avatar_media_id', 'social_links'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'admin_preferences'])]
-class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail, PasskeyUser
 {
     // Longest part of a slug taken from the name, so a number still fits in the column.
     public const SLUG_BASE_LENGTH = 180;
@@ -129,6 +132,12 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function authorUrl(): string
     {
         return route('theme.author', $this->slug ?? $this->uniqueSlug());
+    }
+
+    // Mail and notifications to this user use the admin language.
+    public function preferredLocale(): string
+    {
+        return app(AdminLocale::class)->forUser($this);
     }
 
     /** @var list<string>|null */

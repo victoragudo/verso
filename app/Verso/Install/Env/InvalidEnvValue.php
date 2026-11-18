@@ -9,11 +9,11 @@ class InvalidEnvValue extends InvalidArgumentException
 {
     public static function key(string $key): self
     {
-        return new self("\"{$key}\" is not a valid environment key.");
+        return new self(__('":key" is not a valid environment key.', ['key' => $key]));
     }
 
     public static function lineBreak(string $key): self
     {
-        return new self("The value of {$key} cannot contain a line break.");
+        return new self(__('The value of :key cannot contain a line break.', ['key' => $key]));
     }
 }

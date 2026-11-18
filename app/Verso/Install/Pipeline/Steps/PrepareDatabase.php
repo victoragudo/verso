@@ -18,7 +18,7 @@ class PrepareDatabase implements InstallStep
 
     public function label(): string
     {
-        return 'Prepare the database';
+        return __('Prepare the database');
     }
 
     public function shouldRun(InstallPlan $plan): bool

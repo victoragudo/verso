@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react';
+import { formatPercent, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 export type WizardStepItem = { key: string; label: string };
@@ -18,19 +19,24 @@ export function WizardStepper({ steps, current, done }: Props) {
     const percent = Math.round((index / Math.max(1, steps.length - 1)) * 100);
 
     return (
-        <nav aria-label="Install progress" className="grid gap-3">
+        <nav aria-label={t('Install progress')} className="grid gap-3">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>
-                    Step {index + 1} of {steps.length}
+                    {t('Step {step} of {total}', {
+                        step: index + 1,
+                        total: steps.length,
+                    })}
                     <span className="lg:hidden"> · {steps[index]?.label}</span>
                 </span>
-                <span className="tabular-nums">{percent}%</span>
+                <span className="tabular-nums">
+                    {formatPercent(percent / 100)}
+                </span>
             </div>
             <progress
                 className="sr-only"
                 max={steps.length}
                 value={index + 1}
-                aria-label="Install progress"
+                aria-label={t('Install progress')}
             />
             <div
                 className="h-1 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800"
@@ -83,7 +89,10 @@ export function WizardStepper({ steps, current, done }: Props) {
                             >
                                 {step.label}
                                 {isDone && (
-                                    <span className="sr-only"> (done)</span>
+                                    <span className="sr-only">
+                                        {' '}
+                                        {t('(done)')}
+                                    </span>
                                 )}
                             </span>
                         </li>

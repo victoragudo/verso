@@ -22,7 +22,7 @@ class FinishInstall implements InstallStep
 
     public function label(): string
     {
-        return 'Finish and warm the cache';
+        return __('Finish and warm the cache');
     }
 
     public function shouldRun(InstallPlan $plan): bool

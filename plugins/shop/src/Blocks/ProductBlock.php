@@ -24,12 +24,12 @@ class ProductBlock implements EmbeddableBlock, HasBlockFields, PluginBlock
 
     public function label(): string
     {
-        return 'Product';
+        return __('shop::Product');
     }
 
     public function description(): string
     {
-        return 'One product from the shop with its price and a buy button.';
+        return __('shop::One product from the shop with its price and a buy button.');
     }
 
     public function shortcode(): bool
@@ -57,14 +57,14 @@ class ProductBlock implements EmbeddableBlock, HasBlockFields, PluginBlock
         return [
             new BlockField(
                 name: 'product',
-                label: 'Product',
-                help: 'The slug of the product, like "linen-apron", or its id.',
+                label: __('shop::Product'),
+                help: __('shop::The slug of the product, like "linen-apron", or its id.'),
                 required: true,
                 max: 190,
             ),
             new BlockField(
                 name: 'showButton',
-                label: 'Show the "Add to cart" button',
+                label: __('shop::Show the "Add to cart" button'),
                 type: BlockFieldType::Toggle,
                 default: true,
             ),

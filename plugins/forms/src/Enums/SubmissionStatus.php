@@ -12,7 +12,12 @@ enum SubmissionStatus: string
 
     public function label(): string
     {
-        return ucfirst($this->value);
+        return match ($this) {
+            self::New => __('forms::New'),
+            self::Read => __('forms::Read'),
+            self::Spam => __('forms::Spam'),
+            self::Archived => __('forms::Archived'),
+        };
     }
 
     /**

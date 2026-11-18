@@ -376,7 +376,7 @@ describe('Server health page', () => {
 
         expect(screen.getByText('chmod 640 .env')).toBeInTheDocument();
         expect(
-            screen.getByText('1 required extensions are missing.'),
+            screen.getByText('1 required extension is missing.'),
         ).toBeInTheDocument();
 
         await user.click(screen.getByRole('button', { name: 'Fix 1 problem' }));

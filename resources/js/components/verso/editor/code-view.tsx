@@ -3,6 +3,7 @@ import { html } from '@codemirror/lang-html';
 import { javascript } from '@codemirror/lang-javascript';
 import { EditorView, basicSetup } from 'codemirror';
 import { useEffect, useRef } from 'react';
+import { t } from '@/lib/i18n';
 
 export type CodeLanguage = 'html' | 'css' | 'javascript';
 
@@ -23,7 +24,7 @@ export default function CodeView({
     onChange,
     focusLine = null,
     language = 'html',
-    label = 'Page code',
+    label,
 }: Props) {
     const host = useRef<HTMLDivElement>(null);
     const view = useRef<EditorView | null>(null);
@@ -42,7 +43,9 @@ export default function CodeView({
                 basicSetup,
                 LANGUAGES[language](),
                 EditorView.lineWrapping,
-                EditorView.contentAttributes.of({ 'aria-label': label }),
+                EditorView.contentAttributes.of({
+                    'aria-label': label ?? t('Page code'),
+                }),
                 EditorView.updateListener.of((update) => {
                     if (update.docChanged) {
                         change.current(update.state.doc.toString());

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { VersoIcon } from '@/components/verso/icons';
 import { MediaPicker } from '@/components/verso/media/media-picker';
+import { t } from '@/lib/i18n';
 import type { PickedMedia } from '@/types';
 
 // Picks one image from the media library, shows a small preview and can clear it.
@@ -46,7 +47,7 @@ export function MediaField({
                 className="min-h-10 md:min-h-8"
                 onClick={() => setOpen(true)}
             >
-                {value ? 'Change' : 'Choose image'}
+                {value ? t('Change') : t('Choose image')}
             </Button>
             {value && (
                 <Button
@@ -56,7 +57,7 @@ export function MediaField({
                     className="min-h-10 md:min-h-8"
                     onClick={() => onChange(null)}
                 >
-                    Remove
+                    {t('Remove')}
                 </Button>
             )}
             <MediaPicker

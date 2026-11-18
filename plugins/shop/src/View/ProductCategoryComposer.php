@@ -21,7 +21,7 @@ class ProductCategoryComposer
         }
 
         $sort = (string) $this->request->query('sort', 'newest');
-        $sort = array_key_exists($sort, Storefront::SORTS) ? $sort : 'newest';
+        $sort = in_array($sort, Storefront::SORTS, true) ? $sort : 'newest';
         $products = $this->storefront->paginate($sort, (int) config('shop.per_page'), $term);
 
         abort_if($products->currentPage() > 1 && $products->isEmpty(), 404);
@@ -30,7 +30,7 @@ class ProductCategoryComposer
             'products' => $products,
             'storefront' => $this->storefront,
             'sort' => $sort,
-            'sorts' => Storefront::SORTS,
+            'sorts' => $this->storefront->sortLabels(),
             'subcategories' => $term->children()->orderBy('name')->orderBy('id')->get(),
         ]);
     }

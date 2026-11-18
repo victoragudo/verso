@@ -24,7 +24,7 @@ class WxrReader
     public function __construct(protected string $path)
     {
         if (! is_file($path) || ! is_readable($path)) {
-            throw new InvalidWxrFile("The file {$path} cannot be read.");
+            throw new InvalidWxrFile(__('The file :path cannot be read.', ['path' => $path]));
         }
     }
 
@@ -46,7 +46,7 @@ class WxrReader
         });
 
         if (($fields['wp:wxr_version'] ?? '') === '') {
-            throw new InvalidWxrFile('This file is not a WordPress export (WXR) file.');
+            throw new InvalidWxrFile(__('This file is not a WordPress export (WXR) file.'));
         }
 
         return new WxrChannel(
@@ -144,7 +144,7 @@ class WxrReader
         $reader = XMLReader::open($this->path, null, self::READER_OPTIONS);
 
         if ($reader === false) {
-            throw new InvalidWxrFile("The file {$this->path} cannot be opened.");
+            throw new InvalidWxrFile(__('The file :path cannot be opened.', ['path' => $this->path]));
         }
 
         return $reader;
@@ -173,7 +173,7 @@ class WxrReader
             libxml_clear_errors();
             $reader->close();
 
-            throw new InvalidWxrFile(sprintf('The export file is broken near line %d: %s', $error->line, trim($error->message)));
+            throw new InvalidWxrFile(__('The export file is broken near line :line: :error', ['line' => $error->line, 'error' => trim($error->message)]));
         }
 
         return $moved;

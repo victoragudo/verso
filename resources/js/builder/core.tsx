@@ -33,6 +33,7 @@ import {
     QuoteBlockFields,
     type TextBlockProps,
 } from '@/components/verso/editor/text-blocks';
+import { msg } from '@/lib/i18n';
 import type { PluginBlockDefinition } from '@/types';
 import { registerCoreSerializers } from './code';
 import type { BuilderApi } from './index';
@@ -92,19 +93,19 @@ const FIELD_EDITORS: Record<string, ComponentType<BlockFieldProps>> = {
 
 // Default categories until the server sends its list.
 const CORE_CATEGORIES = [
-    { name: 'text', label: 'Text', order: 10 },
-    { name: 'media', label: 'Media', order: 20 },
-    { name: 'layout', label: 'Layout', order: 30 },
-    { name: 'site', label: 'Site', order: 40 },
-    { name: 'advanced', label: 'Advanced', order: 50 },
-    { name: 'plugins', label: 'From plugins', order: 60 },
+    { name: 'text', label: msg('Text'), order: 10 },
+    { name: 'media', label: msg('Media'), order: 20 },
+    { name: 'layout', label: msg('Layout'), order: 30 },
+    { name: 'site', label: msg('Site'), order: 40 },
+    { name: 'advanced', label: msg('Advanced'), order: 50 },
+    { name: 'plugins', label: msg('From plugins'), order: 60 },
 ];
 
 // Plain names of the screen sizes.
 export const BREAKPOINT_LABELS: Record<string, string> = {
-    base: 'Computer',
-    tablet: 'Tablet',
-    mobile: 'Phone',
+    base: msg('Computer'),
+    tablet: msg('Tablet'),
+    mobile: msg('Phone'),
 };
 
 // Same rules as the PHP blocks: columns only hold columns, a column holds anything but columns,
@@ -150,9 +151,10 @@ export function registerCore(api: BuilderApi): void {
 
     api.blocks.register({
         type: 'element',
-        label: 'HTML element',
-        description:
+        label: msg('HTML element'),
+        description: msg(
             'Any safe HTML element, like a nav, details or span, with its own attributes.',
+        ),
         icon: CodeXml,
         keywords: ['div', 'span', 'tag', 'html', 'nav', 'details', 'custom'],
         create: () => ({
@@ -172,8 +174,8 @@ export function registerCore(api: BuilderApi): void {
     // A single column only lives inside a columns block, so it is hidden from insert lists.
     api.blocks.register({
         type: 'column',
-        label: 'Column',
-        description: 'One column of a columns block.',
+        label: msg('Column'),
+        description: msg('One column of a columns block.'),
         icon: Columns2,
         keywords: [],
         create: createColumn,
@@ -190,7 +192,7 @@ export function registerCore(api: BuilderApi): void {
 
     api.insertSources.register({
         name: 'core/blocks',
-        label: 'Blocks',
+        label: msg('Blocks'),
         order: 10,
         items: ({ blocks }) =>
             blocks
@@ -208,7 +210,7 @@ export function registerCore(api: BuilderApi): void {
 
     api.insertSources.register({
         name: 'core/patterns',
-        label: 'Patterns',
+        label: msg('Patterns'),
         order: 20,
         items: ({ patterns }) =>
             patterns.map((pattern): InsertItem => ({
@@ -224,7 +226,7 @@ export function registerCore(api: BuilderApi): void {
 
     api.inspectorPanels.register({
         name: 'core/styles',
-        title: 'Styles',
+        title: msg('Styles'),
         order: 20,
         feature: 'styles_panel',
         appliesTo: () => true,
@@ -234,10 +236,10 @@ export function registerCore(api: BuilderApi): void {
     // Keyboard moves for the selected block, the same as the drag actions.
     (
         [
-            ['up', 'ArrowUp', 'Move the block up'],
-            ['down', 'ArrowDown', 'Move the block down'],
-            ['into', 'ArrowRight', 'Move the block into the block above'],
-            ['out', 'ArrowLeft', 'Move the block out of its group'],
+            ['up', 'ArrowUp', msg('Move the block up')],
+            ['down', 'ArrowDown', msg('Move the block down')],
+            ['into', 'ArrowRight', msg('Move the block into the block above')],
+            ['out', 'ArrowLeft', msg('Move the block out of its group')],
         ] as const
     ).forEach(([direction, key, label]) =>
         api.shortcuts.register({
@@ -255,19 +257,19 @@ export function registerCore(api: BuilderApi): void {
     api.shortcuts.register({
         name: 'core/undo',
         keys: 'Mod+z',
-        label: 'Undo',
+        label: msg('Undo'),
         run: ({ undo }) => undo(),
     });
     api.shortcuts.register({
         name: 'core/redo',
         keys: 'Mod+Shift+z',
-        label: 'Redo',
+        label: msg('Redo'),
         run: ({ redo }) => redo(),
     });
     api.shortcuts.register({
         name: 'core/redo-y',
         keys: 'Mod+y',
-        label: 'Redo',
+        label: msg('Redo'),
         run: ({ redo }) => redo(),
     });
 

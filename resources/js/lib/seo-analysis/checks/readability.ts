@@ -1,3 +1,4 @@
+import { msg, t } from '@/lib/i18n';
 import { languageData } from '../languages';
 import {
     EN_IRREGULAR_PARTICIPLES,
@@ -11,7 +12,7 @@ import type {
     AnalysisContext,
     AnalysisLanguage,
 } from '../types';
-import { good, ok, percent, plural, problem } from './helpers';
+import { good, ok, percent, problem } from './helpers';
 
 // How far over a limit is still only a small problem.
 const LONG_SENTENCES_EXTRA_PERCENT = 5;
@@ -98,7 +99,7 @@ export const READABILITY_CHECKS: AnalysisCheck[] = [
     {
         id: 'sentence-length',
         group: 'readability',
-        label: 'Sentence length',
+        label: msg('Sentence length'),
         run: (context) => {
             if (tooShort(context)) {
                 return null;
@@ -121,11 +122,14 @@ export const READABILITY_CHECKS: AnalysisCheck[] = [
 
             if (share <= limit) {
                 return good(
-                    'Your sentences are short and easy to read. Great.',
+                    t('Your sentences are short and easy to read. Great.'),
                 );
             }
 
-            const message = `${share}% of your sentences have more than ${config.sentenceMaxWords} words. Try to keep it under ${limit}%.`;
+            const message = t(
+                '{share, number}% of your sentences have more than {max, plural, one {# word} other {# words}}. Try to keep it under {limit, number}%.',
+                { share, max: config.sentenceMaxWords, limit },
+            );
 
             return share <= limit + LONG_SENTENCES_EXTRA_PERCENT
                 ? ok(message)
@@ -135,7 +139,7 @@ export const READABILITY_CHECKS: AnalysisCheck[] = [
     {
         id: 'paragraph-length',
         group: 'readability',
-        label: 'Paragraph length',
+        label: msg('Paragraph length'),
         run: (context) => {
             if (tooShort(context)) {
                 return null;
@@ -155,10 +159,13 @@ export const READABILITY_CHECKS: AnalysisCheck[] = [
             ).length;
 
             if (tooLong === 0) {
-                return good('Your paragraphs have a good length.');
+                return good(t('Your paragraphs have a good length.'));
             }
 
-            const message = `${plural(tooLong, 'paragraph')} ${tooLong === 1 ? 'is' : 'are'} longer than ${config.paragraphMaxWords} words. Split long paragraphs.`;
+            const message = t(
+                '{count, plural, one {# paragraph is} other {# paragraphs are}} longer than {max, plural, one {# word} other {# words}}. Split long paragraphs.',
+                { count: tooLong, max: config.paragraphMaxWords },
+            );
             const longest = Math.max(...lengths);
 
             return longest <= config.paragraphMaxWords * LONG_PARAGRAPH_FACTOR
@@ -169,7 +176,7 @@ export const READABILITY_CHECKS: AnalysisCheck[] = [
     {
         id: 'subheading-distribution',
         group: 'readability',
-        label: 'Subheadings',
+        label: msg('Subheadings'),
         run: ({ content, config }) => {
             const limit = config.subheadingMaxWords;
 
@@ -179,17 +186,20 @@ export const READABILITY_CHECKS: AnalysisCheck[] = [
 
             if (content.headings.length === 0) {
                 return problem(
-                    'Add subheadings to split your text into parts.',
+                    t('Add subheadings to split your text into parts.'),
                 );
             }
 
             const longest = Math.max(...content.wordsBetweenHeadings);
 
             if (longest <= limit) {
-                return good('Your text is split well with subheadings.');
+                return good(t('Your text is split well with subheadings.'));
             }
 
-            const message = `One part of your text has ${longest} words without a subheading. Add a subheading at least every ${limit} words.`;
+            const message = t(
+                'One part of your text has {count, plural, one {# word} other {# words}} without a subheading. Add a subheading at least every {limit, plural, one {# word} other {# words}}.',
+                { count: longest, limit },
+            );
 
             return longest <= limit * LONG_SECTION_FACTOR
                 ? ok(message)
@@ -199,7 +209,7 @@ export const READABILITY_CHECKS: AnalysisCheck[] = [
     {
         id: 'heading-structure',
         group: 'readability',
-        label: 'Heading order',
+        label: msg('Heading order'),
         run: ({ content }) => {
             if (content.headings.length === 0) {
                 return null;
@@ -210,20 +220,23 @@ export const READABILITY_CHECKS: AnalysisCheck[] = [
             for (const heading of content.headings) {
                 if (heading.level > previous + 1) {
                     return ok(
-                        `An H${heading.level} comes after an H${previous}. Do not skip heading levels.`,
+                        t(
+                            'An H{level} comes after an H{previous}. Do not skip heading levels.',
+                            { level: heading.level, previous },
+                        ),
                     );
                 }
 
                 previous = heading.level;
             }
 
-            return good('Your headings are in a good order.');
+            return good(t('Your headings are in a good order.'));
         },
     },
     {
         id: 'passive-voice',
         group: 'readability',
-        label: 'Passive voice',
+        label: msg('Passive voice'),
         languages: ['en'],
         run: (context) => {
             if (tooShort(context)) {
@@ -243,10 +256,13 @@ export const READABILITY_CHECKS: AnalysisCheck[] = [
             const limit = config.passiveMaxPercent;
 
             if (share <= limit) {
-                return good('You use the passive voice very little. Great.');
+                return good(t('You use the passive voice very little. Great.'));
             }
 
-            const message = `${share}% of your sentences use the passive voice. Try to keep it under ${limit}%.`;
+            const message = t(
+                '{share, number}% of your sentences use the passive voice. Try to keep it under {limit, number}%.',
+                { share, limit },
+            );
 
             return share <= limit * PASSIVE_OK_FACTOR
                 ? ok(message)
@@ -256,7 +272,7 @@ export const READABILITY_CHECKS: AnalysisCheck[] = [
     {
         id: 'transition-words',
         group: 'readability',
-        label: 'Transition words',
+        label: msg('Transition words'),
         languages: ['en', 'es'],
         run: ({ content, config, language }) => {
             const sentences = content.sentences;
@@ -273,11 +289,17 @@ export const READABILITY_CHECKS: AnalysisCheck[] = [
 
             if (share >= target) {
                 return good(
-                    `${share}% of your sentences use transition words. Well done.`,
+                    t(
+                        '{share, number}% of your sentences use transition words. Well done.',
+                        { share },
+                    ),
                 );
             }
 
-            const message = `Only ${share}% of your sentences use transition words like "however" or "for example". Aim for ${target}%.`;
+            const message = t(
+                'Only {share, number}% of your sentences use transition words like "however" or "for example". Aim for {target, number}%.',
+                { share, target },
+            );
 
             return share >= target * TRANSITION_OK_FACTOR
                 ? ok(message)
@@ -287,7 +309,7 @@ export const READABILITY_CHECKS: AnalysisCheck[] = [
     {
         id: 'consecutive-sentences',
         group: 'readability',
-        label: 'Sentence starts',
+        label: msg('Sentence starts'),
         run: (context) => {
             if (tooShort(context)) {
                 return null;
@@ -313,12 +335,15 @@ export const READABILITY_CHECKS: AnalysisCheck[] = [
 
                 if (run >= SAME_START_RUN) {
                     return ok(
-                        `${plural(run, 'sentence')} in a row start with "${starts[i]}". Mix up how your sentences start.`,
+                        t(
+                            '{count, plural, one {# sentence} other {# sentences}} in a row start with "{word}". Mix up how your sentences start.',
+                            { count: run, word: starts[i] },
+                        ),
                     );
                 }
             }
 
-            return good('Your sentences start in different ways. Nice.');
+            return good(t('Your sentences start in different ways. Nice.'));
         },
     },
 ];

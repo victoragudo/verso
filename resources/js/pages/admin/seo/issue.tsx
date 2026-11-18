@@ -25,6 +25,7 @@ import {
     StatusBadge,
 } from '@/components/verso/ui';
 import type { DataTableColumn } from '@/components/verso/ui';
+import { msg, t } from '@/lib/i18n';
 import { index } from '@/routes/admin/seo';
 import type { Paginated } from '@/types';
 
@@ -65,7 +66,7 @@ export default function SeoIssue({
     const columns: DataTableColumn<SeoIssueItem>[] = [
         {
             key: 'title',
-            header: 'Page or item',
+            header: t('Page or item'),
             primary: true,
             className: 'max-w-0 w-2/5',
             cell: (item) =>
@@ -84,14 +85,14 @@ export default function SeoIssue({
         },
         {
             key: 'type',
-            header: 'Type',
+            header: t('Type'),
             className: 'whitespace-nowrap text-muted-foreground',
             hideOnMobile: true,
             cell: (item) => item.typeLabel ?? '',
         },
         {
             key: 'detail',
-            header: 'What to fix',
+            header: t('What to fix'),
             wrap: true,
             className: 'text-muted-foreground',
             cell: (item) => item.detail,
@@ -138,7 +139,9 @@ export default function SeoIssue({
                             variant="ghost"
                             className="min-h-10 md:min-h-9"
                         >
-                            <Link href={index.url()}>Back to the overview</Link>
+                            <Link href={index.url()}>
+                                {t('Back to the overview')}
+                            </Link>
                         </Button>
                     </div>
                 }
@@ -152,14 +155,14 @@ export default function SeoIssue({
                             : 'success'
                     }
                 >
-                    {check.affected > 0 ? check.severityLabel : 'Passed'}
+                    {check.affected > 0 ? check.severityLabel : t('Passed')}
                 </StatusBadge>
                 <span className="text-sm text-muted-foreground">
                     {affectedText(check)}
                 </span>
                 {check.affected > shown && (
                     <span className="text-sm text-muted-foreground">
-                        Showing the first {shown.toLocaleString()}.
+                        {t('Showing the first {shown, number}.', { shown })}
                     </span>
                 )}
             </div>
@@ -179,14 +182,14 @@ export default function SeoIssue({
                         reload({ search });
                     }}
                 >
-                    <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                         type="search"
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Search this list"
-                        aria-label="Search this list"
-                        className="pl-9"
+                        placeholder={t('Search this list')}
+                        aria-label={t('Search this list')}
+                        className="ps-9"
                     />
                 </form>
                 {types.length > 1 && (
@@ -198,12 +201,14 @@ export default function SeoIssue({
                     >
                         <SelectTrigger
                             className="w-full sm:w-48"
-                            aria-label="Content type"
+                            aria-label={t('Content type')}
                         >
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value={ALL_TYPES}>All types</SelectItem>
+                            <SelectItem value={ALL_TYPES}>
+                                {t('All types')}
+                            </SelectItem>
                             {types.map((type) => (
                                 <SelectItem key={type.value} value={type.value}>
                                     {type.label}
@@ -224,7 +229,7 @@ export default function SeoIssue({
                     item.editUrl
                         ? [
                               {
-                                  label: 'Fix it',
+                                  label: t('Fix it'),
                                   onSelect: () =>
                                       router.visit(item.editUrl as string),
                               },
@@ -237,7 +242,7 @@ export default function SeoIssue({
                         title={
                             check.pending
                                 ? check.summary
-                                : 'Nothing to fix here.'
+                                : t('Nothing to fix here.')
                         }
                     />
                 }
@@ -248,5 +253,5 @@ export default function SeoIssue({
 }
 
 SeoIssue.layout = {
-    breadcrumbs: [{ title: 'SEO overview', href: index() }],
+    breadcrumbs: [{ title: msg('SEO overview'), href: index() }],
 };

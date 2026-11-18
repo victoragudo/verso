@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Verso\I18n\Http\Middleware\ApplyAdminLocale;
 use App\Verso\Install\Env\EnvironmentFile;
 use App\Verso\Site\Http\Middleware\ApplySiteLocale;
 use App\Verso\Theme\Http\Middleware\MarkPageCacheBypass;
@@ -27,6 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
             ApplySiteLocale::class,
+            ApplyAdminLocale::class,
             MarkPageCacheBypass::class,
         ]);
     })

@@ -24,7 +24,7 @@ class OrderStatusMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: "Order {$this->order->number()}: {$this->order->status->label()}");
+        return new Envelope(subject: __('shop::Order :number: :status', ['number' => $this->order->number(), 'status' => $this->order->status->label()]));
     }
 
     public function content(): Content
@@ -44,12 +44,12 @@ class OrderStatusMail extends Mailable
     public function message(): string
     {
         return match ($this->order->status) {
-            OrderStatus::Paid => 'We received your payment. We are getting your order ready.',
-            OrderStatus::Shipped => 'Good news: your order is on its way.',
-            OrderStatus::Completed => 'Your order is complete. Thank you for shopping with us.',
-            OrderStatus::Cancelled => 'Your order was cancelled. If you already paid, we will be in touch about your money.',
-            OrderStatus::Refunded => 'Your order was refunded. The money should reach your account in a few days.',
-            OrderStatus::Pending => 'Your order is waiting for payment.',
+            OrderStatus::Paid => __('shop::We received your payment. We are getting your order ready.'),
+            OrderStatus::Shipped => __('shop::Good news: your order is on its way.'),
+            OrderStatus::Completed => __('shop::Your order is complete. Thank you for shopping with us.'),
+            OrderStatus::Cancelled => __('shop::Your order was cancelled. If you already paid, we will be in touch about your money.'),
+            OrderStatus::Refunded => __('shop::Your order was refunded. The money should reach your account in a few days.'),
+            OrderStatus::Pending => __('shop::Your order is waiting for payment.'),
         };
     }
 }

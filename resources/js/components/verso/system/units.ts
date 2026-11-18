@@ -1,5 +1,8 @@
 // Unit helpers for System settings. Values are stored in a base unit (like KB)
 // and people can type them in a bigger one (like MB).
+import { formatNumber, msg, t } from '@/lib/i18n';
+
+export { formatBytes } from '@/lib/i18n';
 
 const FACTORS: Record<string, number> = {
     bytes: 1,
@@ -14,29 +17,49 @@ const FACTORS: Record<string, number> = {
 };
 
 const LABELS: Record<string, string> = {
-    bytes: 'bytes',
-    kb: 'KB',
-    mb: 'MB',
-    gb: 'GB',
-    ms: 'ms',
-    seconds: 'seconds',
-    minutes: 'minutes',
-    hours: 'hours',
-    days: 'days',
-    items: 'items',
-    characters: 'characters',
-    pixels: 'pixels',
+    bytes: msg('bytes'),
+    kb: msg('KB'),
+    mb: msg('MB'),
+    gb: msg('GB'),
+    ms: msg('ms'),
+    seconds: msg('seconds'),
+    minutes: msg('minutes'),
+    hours: msg('hours'),
+    days: msg('days'),
+    items: msg('items'),
+    characters: msg('characters'),
+    pixels: msg('pixels'),
     percent: '%',
-    requests: 'requests',
+    requests: msg('requests'),
     none: '',
 };
+
+const AMOUNTS: Record<string, string> = {
+    bytes: msg('{count, plural, one {# byte} other {# bytes}}'),
+    kb: msg('{count} KB'),
+    mb: msg('{count} MB'),
+    gb: msg('{count} GB'),
+    ms: msg('{count} ms'),
+    seconds: msg('{count, plural, one {# second} other {# seconds}}'),
+    minutes: msg('{count, plural, one {# minute} other {# minutes}}'),
+    hours: msg('{count, plural, one {# hour} other {# hours}}'),
+    days: msg('{count, plural, one {# day} other {# days}}'),
+    items: msg('{count, plural, one {# item} other {# items}}'),
+    characters: msg('{count, plural, one {# character} other {# characters}}'),
+    pixels: msg('{count, plural, one {# pixel} other {# pixels}}'),
+    requests: msg('{count, plural, one {# request} other {# requests}}'),
+};
+
+const PERCENT_SCALE = 100;
 
 const SIZE_UNITS = ['bytes', 'kb', 'mb', 'gb'];
 const TIME_UNITS = ['ms', 'seconds', 'minutes', 'hours', 'days'];
 
 // Short name of a unit, like "MB".
 export function unitLabel(unit: string): string {
-    return LABELS[unit] ?? unit;
+    const label = LABELS[unit];
+
+    return label === undefined ? unit : label === '' ? '' : t(label);
 }
 
 // Units a value can be typed in: the stored unit and the bigger ones of the same kind.
@@ -91,31 +114,25 @@ export function bestUnit(value: number, unit: string): string {
 // A value with its unit for people, like "10 MB" or "2 hours".
 export function formatValue(value: number, unit: string): string {
     const shown = bestUnit(value, unit);
+    const count = toDisplay(value, unit, shown);
+
+    if (shown === 'percent') {
+        return formatNumber(count / PERCENT_SCALE, {
+            style: 'percent',
+            maximumFractionDigits: 2,
+        });
+    }
+
+    const amount = AMOUNTS[shown];
+
+    if (amount !== undefined) {
+        return t(amount, { count });
+    }
+
     const label = unitLabel(shown);
-    const number = toDisplay(value, unit, shown).toLocaleString('en');
+    const number = formatNumber(count);
 
-    return label === ''
-        ? number
-        : label === '%'
-          ? `${number}%`
-          : `${number} ${label}`;
-}
-
-// Bytes for people, like "7.5 MB".
-export function formatBytes(bytes: number): string {
-    if (bytes >= 1024 ** 3) {
-        return `${Math.round((bytes / 1024 ** 3) * 10) / 10} GB`;
-    }
-
-    if (bytes >= 1024 ** 2) {
-        return `${Math.round((bytes / 1024 ** 2) * 10) / 10} MB`;
-    }
-
-    if (bytes >= 1024) {
-        return `${Math.floor(bytes / 1024)} KB`;
-    }
-
-    return `${bytes} bytes`;
+    return label === '' ? number : `${number} ${label}`;
 }
 
 // The lowest PHP or web server limit for an upload, or null when none is known.
@@ -145,15 +162,15 @@ export function rangeProblem(
     unit: string,
 ): string | null {
     if (Number.isNaN(value)) {
-        return 'Enter a number.';
+        return t('Enter a number.');
     }
 
     if (min !== null && value < min) {
-        return `Use ${formatValue(min, unit)} or more.`;
+        return t('Use {value} or more.', { value: formatValue(min, unit) });
     }
 
     if (max !== null && value > max) {
-        return `Use ${formatValue(max, unit)} or less.`;
+        return t('Use {value} or less.', { value: formatValue(max, unit) });
     }
 
     return null;

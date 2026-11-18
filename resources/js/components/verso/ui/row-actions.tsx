@@ -9,6 +9,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 export type RowAction = {
@@ -28,7 +29,7 @@ type Props = {
 };
 
 // The "..." button with the actions for one table row.
-export function RowActions({ actions, label = 'Row actions' }: Props) {
+export function RowActions({ actions, label = t('Row actions') }: Props) {
     const visible = actions.filter((action) => !action.hidden);
 
     if (visible.length === 0) {

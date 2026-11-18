@@ -17,12 +17,12 @@ class MissingImage extends BaseCheck
 
     public function label(): string
     {
-        return 'Posts without a featured or share image';
+        return __('Posts without a featured or share image');
     }
 
     public function description(): string
     {
-        return 'When someone shares a post, social networks show its image. Add a featured image, or set a default share image for the whole site.';
+        return __('When someone shares a post, social networks show its image. Add a featured image, or set a default share image for the whole site.');
     }
 
     public function severity(): Severity
@@ -32,7 +32,7 @@ class MissingImage extends BaseCheck
 
     public function fix(): ?IssueFix
     {
-        return IssueFix::link('Set a default share image', route('admin.site.permalinks.edit', ['tab' => 'search']));
+        return IssueFix::link(__('Set a default share image'), route('admin.site.permalinks.edit', ['tab' => 'search']));
     }
 
     public function run(AuditContext $context): CheckResult
@@ -48,7 +48,7 @@ class MissingImage extends BaseCheck
 
         foreach ($articles as $entry) {
             if (! $entry->hasImage) {
-                $items[] = $entry->item('No image to show when it is shared.');
+                $items[] = $entry->item(message: 'No image to show when it is shared.');
             }
         }
 

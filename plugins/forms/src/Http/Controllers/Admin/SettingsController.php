@@ -17,7 +17,7 @@ class SettingsController
         return Inertia::render('admin/plugins/forms/settings', [
             'settings' => $settings->toArray(),
             'providers' => [
-                ['value' => 'none', 'label' => 'None (only checks on this site)'],
+                ['value' => 'none', 'label' => __('forms::None (only checks on this site)')],
                 ['value' => 'turnstile', 'label' => 'Cloudflare Turnstile'],
                 ['value' => 'hcaptcha', 'label' => 'hCaptcha'],
             ],
@@ -39,15 +39,15 @@ class SettingsController
             'captcha_site_key' => ['nullable', 'string', 'max:200', 'required_unless:captcha_provider,none'],
             'captcha_secret' => ['nullable', 'string', 'max:200'],
             'forget_secret' => ['boolean'],
-        ], ['captcha_site_key.required_unless' => 'Add the site key of the captcha service.']);
+        ], ['captcha_site_key.required_unless' => __('forms::Add the site key of the captcha service.')]);
 
         if ($data['captcha_provider'] !== 'none' && trim((string) ($data['captcha_secret'] ?? '')) === '' && $settings->captchaSecret() === '') {
-            return back()->withErrors(['captcha_secret' => 'Add the secret key of the captcha service.']);
+            return back()->withErrors(['captcha_secret' => __('forms::Add the secret key of the captcha service.')]);
         }
 
         $settings->save($data);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Form settings saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('forms::Form settings saved.')]);
 
         return back();
     }

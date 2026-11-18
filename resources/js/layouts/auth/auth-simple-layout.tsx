@@ -1,5 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { VersoLogo } from '@/components/verso/brand/verso-logo';
+import { LanguageSelect } from '@/components/verso/i18n/language-select';
+import { t } from '@/lib/i18n';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
@@ -10,11 +12,13 @@ export default function AuthSimpleLayout({
     description,
 }: AuthLayoutProps) {
     const { siteName, versoVersion } = usePage().props;
-    const homeLabel = siteName ? `${siteName} home` : 'Home';
+    const homeLabel = siteName
+        ? t('{site} home', { site: siteName })
+        : t('Home');
 
     return (
         <div className="relative grid min-h-svh grid-rows-[auto_minmax(0,1fr)] bg-background lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-1">
-            <header className="z-10 flex justify-center px-4 pt-10 lg:absolute lg:top-10 lg:left-10 lg:p-0">
+            <header className="z-10 flex justify-center px-4 pt-10 lg:absolute lg:start-10 lg:top-10 lg:p-0">
                 <Link
                     href={home()}
                     className="-m-2 flex items-center rounded-md p-2 text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
@@ -29,8 +33,8 @@ export default function AuthSimpleLayout({
             </header>
 
             <aside
-                aria-label="About Verso"
-                className="relative hidden overflow-hidden border-r border-border bg-muted/60 lg:flex lg:flex-col lg:justify-between lg:p-10 dark:bg-card"
+                aria-label={t('About Verso')}
+                className="relative hidden overflow-hidden border-e border-border bg-muted/60 lg:flex lg:flex-col lg:justify-between lg:p-10 dark:bg-card"
             >
                 <div
                     aria-hidden="true"
@@ -38,17 +42,17 @@ export default function AuthSimpleLayout({
                 />
                 <VersoLogo
                     aria-hidden="true"
-                    className="pointer-events-none absolute -top-20 -right-20 size-[22rem] text-foreground/[0.03] dark:text-foreground/[0.02]"
+                    className="pointer-events-none absolute -end-20 -top-20 size-[22rem] text-foreground/[0.03] dark:text-foreground/[0.02]"
                 />
 
                 <span aria-hidden="true" className="h-7" />
 
                 <p className="relative max-w-[22ch] text-[1.75rem] leading-tight font-semibold tracking-[-0.015em] text-balance text-foreground">
-                    The back of the page, where your site is written.
+                    {t('The back of the page, where your site is written.')}
                 </p>
 
                 <footer className="relative flex items-center justify-between gap-4 text-sm text-muted-foreground">
-                    <span>Free and open source, MIT licensed</span>
+                    <span>{t('Free and open source, MIT licensed')}</span>
                     {versoVersion && (
                         <span className="tabular-nums">
                             Verso {versoVersion}
@@ -72,6 +76,7 @@ export default function AuthSimpleLayout({
                         </header>
                         {children}
                     </div>
+                    <LanguageSelect className="mt-4 justify-center" />
                 </div>
             </main>
         </div>

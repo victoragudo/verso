@@ -12,7 +12,12 @@ enum EntryStatus: string
 
     public function label(): string
     {
-        return ucfirst($this->value);
+        return match ($this) {
+            self::Draft => __('Draft'),
+            self::Scheduled => __('Scheduled'),
+            self::Published => __('Published'),
+            self::Trash => __('Trash'),
+        };
     }
 
     // True for states that need the publish capability.

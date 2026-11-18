@@ -65,7 +65,7 @@ class ProductController extends Controller
                     'title' => $entry->title,
                     'status' => $entry->status->value,
                     'updated_at' => $entry->updated_at?->toIso8601String(),
-                    'price' => $product === null ? null : $this->priceText($product, $currency),
+                    'price' => $product === null ? null : $this->priceRange($product, $currency),
                     'sku' => $product?->sku,
                     'stock' => $product?->availableStock(),
                     'tracksStock' => (bool) $product?->track_stock,
@@ -139,17 +139,18 @@ class ProductController extends Controller
 
         $save->handle($entry, $request->productData());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Product saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('shop::Product saved.')]);
 
         return to_route('admin.shop.products.edit', $entry);
     }
 
-    protected function priceText(Product $product, string $currency): string
+    /**
+     * @return array{low: float, high: float}
+     */
+    protected function priceRange(Product $product, string $currency): array
     {
         [$low, $high] = $product->priceRange();
 
-        return $low === $high
-            ? $this->money->format($low, $currency)
-            : $this->money->format($low, $currency).' to '.$this->money->format($high, $currency);
+        return ['low' => $this->money->toMajor($low, $currency), 'high' => $this->money->toMajor($high, $currency)];
     }
 }

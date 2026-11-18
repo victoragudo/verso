@@ -292,7 +292,7 @@ return [
 
     'site' => [
         // Lists the admin settings page offers. Free values are not allowed.
-        'locales' => ['en', 'es', 'fr', 'de', 'it', 'pt', 'nl', 'pl', 'ca', 'ja', 'zh'],
+        'locales' => ['en', 'es', 'fr', 'de', 'it', 'pt', 'pt-BR', 'nl', 'pl', 'ca', 'ja', 'zh', 'zh-Hans', 'hi', 'ar', 'bn', 'ru', 'id', 'tr', 'ko'],
 
         // Highest number of posts per page a user can pick.
         'max_posts_per_page' => (int) env('VERSO_MAX_POSTS_PER_PAGE', 100),
@@ -302,6 +302,23 @@ return [
 
         // Longest robots.txt allowed, in characters.
         'robots_txt_max_length' => (int) env('VERSO_ROBOTS_TXT_MAX_LENGTH', 5000),
+    ],
+
+    'i18n' => [
+        // Languages of the admin. Each one needs lang/<code>.json. English is the source language.
+        'admin_locales' => array_values(array_filter(array_map('trim', explode(',', (string) env('VERSO_ADMIN_LOCALES', 'en,es,zh-Hans,hi,ar,pt-BR,bn,ru,ja,fr,de,id,tr,ko,it'))))),
+
+        // Language used when a text has no translation.
+        'fallback_locale' => env('VERSO_ADMIN_FALLBACK_LOCALE', 'en'),
+
+        // Seconds browsers may keep a translation bundle. The URL changes when a file changes.
+        'bundle_max_age' => (int) env('VERSO_I18N_BUNDLE_MAX_AGE', 31536000),
+
+        // Seconds the server keeps a built bundle in the cache store.
+        'bundle_cache_ttl' => (int) env('VERSO_I18N_BUNDLE_CACHE_TTL', 86400),
+
+        // Folder inside a plugin or theme with its lang/<code>.json files.
+        'extension_lang_path' => env('VERSO_I18N_EXTENSION_LANG_PATH', 'lang'),
     ],
 
     'seo' => [
@@ -840,12 +857,6 @@ return [
 
         // Minutes the "go to your dashboard" sign-in link stays valid after install.
         'login_link_minutes' => (int) env('VERSO_INSTALL_LOGIN_LINK_MINUTES', 30),
-
-        // Language list for the welcome step (code => name).
-        'languages' => [
-            'en' => 'English', 'es' => 'Español', 'fr' => 'Français', 'de' => 'Deutsch', 'it' => 'Italiano', 'pt' => 'Português',
-            'nl' => 'Nederlands', 'pl' => 'Polski', 'ca' => 'Català', 'ja' => '日本語', 'zh' => '中文',
-        ],
 
         'database' => [
             // Drivers the installer offers, with the PHP extension each one needs.

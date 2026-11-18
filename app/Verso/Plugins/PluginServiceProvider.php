@@ -80,7 +80,15 @@ abstract class PluginServiceProvider extends ServiceProvider
     protected function registerSystemSettings(string $label, string $icon, ConfigParameter ...$parameters): void
     {
         $registry = $this->app->make(ConfigRegistry::class);
-        $registry->addGroup(new ConfigGroup($this->systemGroup(), $label, 'Settings of the '.$label.' plugin.', $icon, 200, $this->slug()));
+        $registry->addGroup(new ConfigGroup(
+            key: $this->systemGroup(),
+            label: $label,
+            description: 'Settings of the :plugin plugin.',
+            icon: $icon,
+            order: 200,
+            plugin: $this->slug(),
+            descriptionReplace: ['plugin' => $label],
+        ));
         $registry->add(...array_values(array_filter($parameters, fn (ConfigParameter $parameter): bool => $registry->find($parameter->key) === null)));
     }
 
@@ -100,7 +108,7 @@ abstract class PluginServiceProvider extends ServiceProvider
     // Adds a React component to an admin screen. The plugin registers the component in resources/js/index.tsx.
     protected function addAdminSlot(SlotItem $item): void
     {
-        $this->app->make(AdminSlotRegistry::class)->add($item);
+        $this->app->make(AdminSlotRegistry::class)->add($item->withPlugin($this->slug()));
     }
 
     /**

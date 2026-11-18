@@ -47,7 +47,7 @@ class SettingsController
             'track_clicks' => (bool) ($data['track_clicks'] ?? false),
         ]);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Newsletter settings saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('newsletter::Newsletter settings saved.')]);
 
         return back();
     }
@@ -61,7 +61,7 @@ class SettingsController
     {
         $shortcodes = app(ShortcodeRegistry::class);
         $lists = MailingList::query()->orderBy('name')->get(['name', 'slug']);
-        $rows = [['label' => 'All subscribers', 'attrs' => []]];
+        $rows = [['label' => __('newsletter::All subscribers'), 'attrs' => []]];
 
         foreach ($lists as $list) {
             $rows[] = ['label' => $list->name, 'attrs' => ['list' => $list->slug]];

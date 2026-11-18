@@ -4,6 +4,7 @@ namespace App\Verso\Seo\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Verso\I18n\Translate;
 use App\Verso\Media\Enums\MediaType;
 use App\Verso\Media\Http\Presenters\MediaPresenter;
 use App\Verso\Media\Models\Media;
@@ -76,8 +77,8 @@ class AltTextController extends Controller
         Inertia::flash('toast', [
             'type' => $skipped > 0 ? 'warning' : 'success',
             'message' => $skipped > 0
-                ? "Saved alt text for {$saved} images. {$skipped} images could not be changed with your role."
-                : "Saved alt text for {$saved} ".($saved === 1 ? 'image.' : 'images.'),
+                ? Translate::icu('Saved alt text for {saved, plural, one {# image} other {# images}}. {skipped, plural, one {# image} other {# images}} could not be changed with your role.', ['saved' => $saved, 'skipped' => $skipped])
+                : Translate::icu('Saved alt text for {saved, plural, one {# image} other {# images}}.', ['saved' => $saved]),
         ]);
 
         return back();

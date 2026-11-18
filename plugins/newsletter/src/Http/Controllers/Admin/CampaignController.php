@@ -4,6 +4,7 @@ namespace Verso\Plugins\Newsletter\Http\Controllers\Admin;
 
 use App\Models\User;
 use App\Verso\Editor\Rules\ValidBlocks;
+use App\Verso\I18n\Translate;
 use App\Verso\Plugins\Blocks\PluginBlockRegistry;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
@@ -57,7 +58,7 @@ class CampaignController
     {
         $campaign = Campaign::query()->create([...$this->validated($request, $user), 'created_by' => $user->id]);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Campaign saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('newsletter::Campaign saved.')]);
 
         return redirect()->route('admin.newsletter.campaigns.edit', $campaign);
     }
@@ -69,22 +70,22 @@ class CampaignController
 
     public function update(Request $request, #[CurrentUser] User $user, Campaign $campaign): RedirectResponse
     {
-        abort_unless($campaign->isDraft(), 409, 'This campaign was already sent.');
+        abort_unless($campaign->isDraft(), 409, __('newsletter::This campaign was already sent.'));
 
         $campaign->update($this->validated($request, $user));
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Campaign saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('newsletter::Campaign saved.')]);
 
         return back();
     }
 
     public function destroy(Campaign $campaign): RedirectResponse
     {
-        abort_if($campaign->status === CampaignStatus::Sending, 409, 'Wait until the campaign is sent.');
+        abort_if($campaign->status === CampaignStatus::Sending, 409, __('newsletter::Wait until the campaign is sent.'));
 
         $campaign->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Campaign deleted.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('newsletter::Campaign deleted.')]);
 
         return redirect()->route('admin.newsletter.campaigns.index');
     }
@@ -95,24 +96,24 @@ class CampaignController
 
         $send->handle($campaign, (string) $data['email']);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Test email sent to {$data['email']}."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('newsletter::Test email sent to :email.', ['email' => (string) $data['email']])]);
 
         return back();
     }
 
     public function send(Campaign $campaign, SendCampaign $send): RedirectResponse
     {
-        abort_unless($campaign->isDraft(), 409, 'This campaign was already sent.');
+        abort_unless($campaign->isDraft(), 409, __('newsletter::This campaign was already sent.'));
 
         if (! $campaign->recipients()->exists()) {
-            Inertia::flash('toast', ['type' => 'error', 'message' => 'Nobody would get this campaign. Pick a list with subscribed people.']);
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('newsletter::Nobody would get this campaign. Pick a list with subscribed people.')]);
 
             return back();
         }
 
         $send->handle($campaign);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Sending to {$campaign->recipients_count} subscribers."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => Translate::icu('newsletter::{count, plural, one {Sending to # subscriber.} other {Sending to # subscribers.}}', ['count' => $campaign->recipients_count])]);
 
         return redirect()->route('admin.newsletter.campaigns.show', $campaign);
     }

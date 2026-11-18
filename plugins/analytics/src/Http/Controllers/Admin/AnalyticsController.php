@@ -51,7 +51,7 @@ class AnalyticsController
 
         $settings->update((int) $data['retention_days'], array_values(array_map(strval(...), (array) $data['ignore_roles'])));
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Analytics settings saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('analytics::Analytics settings saved.')]);
 
         return back();
     }

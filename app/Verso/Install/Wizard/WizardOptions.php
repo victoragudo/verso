@@ -2,6 +2,8 @@
 
 namespace App\Verso\Install\Wizard;
 
+use App\Verso\I18n\Locales;
+use App\Verso\I18n\Translate;
 use App\Verso\Install\Database\DatabaseConnectionTester;
 use App\Verso\Install\Services\ServiceTester;
 use App\Verso\Plugins\Plugin;
@@ -27,7 +29,13 @@ class WizardOptions
      */
     public function languages(): array
     {
-        return array_map(strval(...), (array) $this->config->get('verso.install.languages', []));
+        $languages = [];
+
+        foreach (app(Locales::class)->all() as $code => $locale) {
+            $languages[$code] = $locale->name;
+        }
+
+        return $languages;
     }
 
     /**
@@ -87,7 +95,7 @@ class WizardOptions
         $themes = array_values(array_map(fn (Theme $theme): array => [
             'slug' => $theme->slug,
             'name' => $theme->name,
-            'description' => $theme->description,
+            'description' => Translate::text($theme->description, plugin: $theme->slug),
             'recommended' => $theme->slug === $recommended,
         ], $this->themes->all()));
 
@@ -116,7 +124,7 @@ class WizardOptions
         return array_values(array_map(fn (Plugin $plugin): array => [
             'slug' => $plugin->slug,
             'name' => (string) $plugin->manifest?->name,
-            'description' => (string) $plugin->manifest?->description,
+            'description' => Translate::text((string) $plugin->manifest?->description, plugin: $plugin->slug),
             'version' => (string) $plugin->manifest?->version,
         ], $plugins));
     }

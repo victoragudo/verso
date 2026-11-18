@@ -9,6 +9,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { VersoIcon } from '@/components/verso/icons';
+import { msg, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { edit as profile } from '@/routes/profile';
 import type { VersoNavItem } from '@/types';
@@ -32,17 +33,37 @@ export type Command = {
     icon: string;
 };
 
-const extraCommands: Command[] = [
-    {
-        key: 'account.profile',
-        label: 'Your profile',
-        section: 'Account',
-        path: ['Account', 'Your profile'],
-        keywords: ['account', 'password', 'profile', 'perfil', 'cuenta'],
-        href: profile().url,
-        icon: 'users',
-    },
-];
+const PROFILE_LABEL = msg('Your profile');
+const ACCOUNT_LABEL = msg('Account');
+const GENERAL_LABEL = msg('General');
+const PROFILE_KEYWORDS = [msg('Password'), msg('Profile')] as const;
+
+export function withSourceKeywords(
+    translated: readonly string[],
+    source: readonly string[],
+): string[] {
+    return [...new Set([...translated, ...source])];
+}
+
+export function extraCommands(): Command[] {
+    const label = t(PROFILE_LABEL);
+    const section = t(ACCOUNT_LABEL);
+
+    return [
+        {
+            key: 'account.profile',
+            label,
+            section,
+            path: [section, label],
+            keywords: withSourceKeywords(
+                PROFILE_KEYWORDS.map((keyword) => t(keyword)),
+                [...PROFILE_KEYWORDS, PROFILE_LABEL, ACCOUNT_LABEL],
+            ),
+            href: profile().url,
+            icon: 'users',
+        },
+    ];
+}
 
 // Every nav item and child, with the path that leads to it. Only items the server sent are here,
 // so hidden items never show up in the search.
@@ -53,7 +74,7 @@ export function toCommands(items: VersoNavItem[]): Command[] {
                 {
                     key: node.key,
                     label: node.label,
-                    section: section.label ?? 'General',
+                    section: section.label ?? t(GENERAL_LABEL),
                     path: navPath(items, node.key),
                     keywords: node.keywords ?? [],
                     href: node.href,
@@ -152,7 +173,7 @@ export function CommandMenu({ open, onOpenChange, onCloseAutoFocus }: Props) {
     const listRef = useRef<HTMLUListElement>(null);
 
     const commands = useMemo(
-        () => [...toCommands(versoNav), ...extraCommands],
+        () => [...toCommands(versoNav), ...extraCommands()],
         [versoNav],
     );
 
@@ -210,11 +231,12 @@ export function CommandMenu({ open, onOpenChange, onCloseAutoFocus }: Props) {
                 className="top-[12%] translate-y-0 gap-0 overflow-hidden p-0 text-[clamp(0.875rem,0.78rem+0.22vw,1.125rem)] sm:max-w-[clamp(32rem,40vw,60rem)] [&>button:last-child]:hidden"
             >
                 <DialogTitle className="sr-only">
-                    Search admin pages
+                    {t('Search admin pages')}
                 </DialogTitle>
                 <DialogDescription className="sr-only">
-                    Type to filter, use the arrow keys to move and Enter to
-                    open.
+                    {t(
+                        'Type to filter, use the arrow keys to move and Enter to open.',
+                    )}
                 </DialogDescription>
                 <div className="flex items-center gap-2 border-b px-4">
                     <VersoIcon
@@ -229,7 +251,7 @@ export function CommandMenu({ open, onOpenChange, onCloseAutoFocus }: Props) {
                             setActiveIndex(0);
                         }}
                         onKeyDown={onKeyDown}
-                        placeholder="Search pages and settings"
+                        placeholder={t('Search pages and settings')}
                         role="combobox"
                         aria-expanded="true"
                         aria-controls="verso-command-list"
@@ -252,7 +274,7 @@ export function CommandMenu({ open, onOpenChange, onCloseAutoFocus }: Props) {
                 >
                     {results.length === 0 && (
                         <li className="px-3 py-8 text-center text-sm text-muted-foreground">
-                            No pages match “{query}”.
+                            {t('No pages match “{query}”.', { query })}
                         </li>
                     )}
                     {results.map((command, index) => {

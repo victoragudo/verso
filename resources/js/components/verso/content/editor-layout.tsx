@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { MoreVertical, PanelRight, X } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
@@ -22,6 +22,7 @@ import { VersoLogo } from '@/components/verso/brand/verso-logo';
 import { EditorPanelSlotContext } from '@/components/verso/editor/editor-side-panel';
 import { useReturnFocus } from '@/hooks/use-return-focus';
 import { shortcutText } from './editor-shortcuts-dialog';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { CONTENT_WIDTHS, useContentWidth } from './content-width';
 import type { ContentWidth } from './content-width';
@@ -59,6 +60,8 @@ export function EditorLayout({
     onSidebarOpenChange,
     children,
 }: Props) {
+    // The canvas shows site content, so it uses the site language and direction.
+    const i18n = usePage().props.i18n;
     const sheetFocus = useReturnFocus();
     const [panelSlot, setPanelSlot] = useState<HTMLDivElement | null>(null);
     const [contentWidth, setContentWidth] = useContentWidth();
@@ -101,8 +104,10 @@ export function EditorLayout({
                         variant="ghost"
                         size="icon"
                         className={ICON_BUTTON}
-                        aria-label="Settings"
-                        title={`Settings (${shortcutText(['Mod', 'Shift', ','])})`}
+                        aria-label={t('Settings')}
+                        title={t('Settings ({shortcut})', {
+                            shortcut: shortcutText(['Mod', 'Shift', ',']),
+                        })}
                         aria-expanded={sidebarOpen}
                         aria-controls={wide ? EDITOR_SETTINGS_ID : undefined}
                         onClick={toggleSidebar}
@@ -116,8 +121,8 @@ export function EditorLayout({
                                 variant="ghost"
                                 size="icon"
                                 className={ICON_BUTTON}
-                                aria-label="More actions"
-                                title="More actions"
+                                aria-label={t('More actions')}
+                                title={t('More actions')}
                             >
                                 <MoreVertical aria-hidden="true" />
                             </Button>
@@ -126,7 +131,7 @@ export function EditorLayout({
                             {menu}
                             <DropdownMenuSeparator />
                             <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-                                Content width
+                                {t('Content width')}
                             </DropdownMenuLabel>
                             <DropdownMenuRadioGroup
                                 value={contentWidth}
@@ -139,7 +144,7 @@ export function EditorLayout({
                                         key={width.value}
                                         value={width.value}
                                     >
-                                        {width.label}
+                                        {t(width.label)}
                                     </DropdownMenuRadioItem>
                                 ))}
                             </DropdownMenuRadioGroup>
@@ -157,6 +162,8 @@ export function EditorLayout({
                 <main
                     id={EDITOR_CANVAS_ID}
                     data-content-width={contentWidth}
+                    lang={i18n?.contentLang}
+                    dir={i18n?.contentDir}
                     className="@container/canvas min-w-0 flex-1 overflow-y-auto overscroll-contain"
                 >
                     <EditorPanelSlotContext.Provider value={panelSlot}>
@@ -167,9 +174,9 @@ export function EditorLayout({
                 {wide ? (
                     <aside
                         id={EDITOR_SETTINGS_ID}
-                        aria-label="Settings"
+                        aria-label={t('Settings')}
                         hidden={!sidebarOpen}
-                        className="w-[clamp(20rem,18vw,26rem)] shrink-0 overflow-y-auto overscroll-contain border-l bg-card"
+                        className="w-[clamp(20rem,18vw,26rem)] shrink-0 overflow-y-auto overscroll-contain border-s bg-card"
                     >
                         <SidebarHeaderClose
                             onClose={() => onSidebarOpenChange(false)}
@@ -187,11 +194,12 @@ export function EditorLayout({
                             className="w-80 max-w-[90vw] gap-0 overflow-y-auto overscroll-contain p-0 sm:max-w-80 [&>button:last-child]:hidden"
                         >
                             <SheetTitle className="sr-only">
-                                Settings
+                                {t('Settings')}
                             </SheetTitle>
                             <SheetDescription className="sr-only">
-                                Status, link, terms and other settings of this
-                                entry.
+                                {t(
+                                    'Status, link, terms and other settings of this entry.',
+                                )}
                             </SheetDescription>
                             <SidebarHeaderClose
                                 onClose={() => onSidebarOpenChange(false)}
@@ -213,9 +221,9 @@ function SidebarHeaderClose({ onClose }: { onClose: () => void }) {
                 type="button"
                 variant="ghost"
                 size="icon"
-                className={cn(ICON_BUTTON, 'absolute top-1 right-1 size-10')}
-                aria-label="Close settings"
-                title="Close settings"
+                className={cn(ICON_BUTTON, 'absolute end-1 top-1 size-10')}
+                aria-label={t('Close settings')}
+                title={t('Close settings')}
                 onClick={onClose}
             >
                 <X aria-hidden="true" />

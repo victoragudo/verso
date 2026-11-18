@@ -3,6 +3,7 @@
 namespace App\Verso\Users\Notifications;
 
 use App\Verso\Core\Settings\Settings;
+use App\Verso\I18n\Translate;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -28,14 +29,14 @@ class UserInvitation extends Notification
     {
         $site = (string) app(Settings::class)->get('site.name');
         $intro = $this->invitedBy === null
-            ? "You have been invited to join {$site}."
-            : "{$this->invitedBy} has invited you to join {$site}.";
+            ? __('You have been invited to join :site.', ['site' => $site])
+            : __(':name has invited you to join :site.', ['name' => $this->invitedBy, 'site' => $site]);
 
         return (new MailMessage)
-            ->subject("Your invitation to {$site}")
+            ->subject(__('Your invitation to :site', ['site' => $site]))
             ->line($intro)
-            ->line('Choose a password to activate your account.')
-            ->action('Accept invitation', $this->url)
-            ->line("This link expires in {$this->expiresHours} hours.");
+            ->line(__('Choose a password to activate your account.'))
+            ->action(__('Accept invitation'), $this->url)
+            ->line(Translate::icu('{hours, plural, one {This link expires in # hour.} other {This link expires in # hours.}}', ['hours' => $this->expiresHours]));
     }
 }

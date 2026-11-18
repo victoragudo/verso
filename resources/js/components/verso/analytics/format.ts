@@ -1,41 +1,27 @@
-const fullNumber = new Intl.NumberFormat();
-const compactNumber = new Intl.NumberFormat(undefined, {
-    notation: 'compact',
-    maximumFractionDigits: 1,
-});
-const percent = new Intl.NumberFormat(undefined, {
-    style: 'percent',
-    maximumFractionDigits: 1,
-});
+import {
+    formatCompact,
+    formatDateTime,
+    formatNumber,
+    formatPercent,
+} from '@/lib/i18n';
+
+export { formatNumber, formatPercent };
 
 // Days arrive as "2026-11-17". They are read as UTC so the label never shifts by one day.
 function dayToDate(day: string): Date {
     return new Date(`${day}T00:00:00Z`);
 }
 
-export function formatNumber(value: number): string {
-    return fullNumber.format(value);
-}
-
 // Axis ticks: in full under 10,000, compact above (12K).
 export function formatTick(value: number, max: number): string {
-    return max >= 10000
-        ? compactNumber.format(value)
-        : fullNumber.format(value);
-}
-
-export function formatPercent(value: number): string {
-    return percent.format(value);
+    return max >= 10000 ? formatCompact(value) : formatNumber(value);
 }
 
 export function formatDay(
     day: string,
     options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' },
 ): string {
-    return new Intl.DateTimeFormat(undefined, {
-        ...options,
-        timeZone: 'UTC',
-    }).format(dayToDate(day));
+    return formatDateTime(dayToDate(day), { ...options, timeZone: 'UTC' });
 }
 
 // Clean round ticks from zero to a little above the largest value.

@@ -1,6 +1,7 @@
 import type { SharedSlots } from '@/components/verso/slots/types';
 import type { ViewAsState } from '@/types/access';
 import type { Auth } from '@/types/auth';
+import type { I18nProps } from '@/types/i18n';
 import type { VersoNavItem } from '@/types/verso';
 
 declare module 'react' {
@@ -22,6 +23,7 @@ declare module '@inertiajs/core' {
             versoSlots?: SharedSlots;
             can: Record<string, boolean>;
             viewAs: ViewAsState | null;
+            i18n?: I18nProps;
             [key: string]: unknown;
         };
     }

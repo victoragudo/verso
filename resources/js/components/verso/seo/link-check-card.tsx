@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react';
 import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { SectionCard, SiteDate } from '@/components/verso/ui';
+import { t, Trans } from '@/lib/i18n';
 import { linkCheck } from '@/routes/admin/seo';
 import type { LinkCheckState } from './types';
 
@@ -33,12 +34,15 @@ export function LinkCheckCard({
         state.total > 0
             ? Math.min(100, Math.round((state.checked / state.total) * 100))
             : 0;
+    const finishedAt = state.finished_at;
 
     return (
         <SectionCard
-            title="Link check"
+            title={t('Link check')}
             icon="redirects"
-            description="Reads your published pages to find broken links, pages with no links to them and slow pages."
+            description={t(
+                'Reads your published pages to find broken links, pages with no links to them and slow pages.',
+            )}
             contentClassName="grid gap-3"
         >
             {state.running ? (
@@ -47,8 +51,10 @@ export function LinkCheckCard({
                         className="text-sm"
                         htmlFor="seo-link-check-progress"
                     >
-                        Checking {state.checked.toLocaleString()} of{' '}
-                        {state.total.toLocaleString()} pages
+                        {t(
+                            'Checking {checked, number} of {total, plural, one {# page} other {# pages}}',
+                            { checked: state.checked, total: state.total },
+                        )}
                     </label>
                     <progress
                         id="seo-link-check-progress"
@@ -59,13 +65,20 @@ export function LinkCheckCard({
                 </div>
             ) : (
                 <p className="text-sm text-muted-foreground">
-                    {state.finished_at ? (
+                    {finishedAt ? (
                         <>
-                            Last check: <SiteDate iso={state.finished_at} />
-                            {` (${state.checked.toLocaleString()} pages)`}
+                            <Trans
+                                text={t(
+                                    'Last check: <date></date> ({count, plural, one {# page} other {# pages}})',
+                                    { count: state.checked },
+                                )}
+                                components={{
+                                    date: () => <SiteDate iso={finishedAt} />,
+                                }}
+                            />
                         </>
                     ) : (
-                        'Links were never checked.'
+                        t('Links were never checked.')
                     )}
                 </p>
             )}
@@ -84,7 +97,7 @@ export function LinkCheckCard({
                             )
                         }
                     >
-                        {state.running ? 'Checking…' : 'Check links now'}
+                        {state.running ? t('Checking…') : t('Check links now')}
                     </Button>
                 </div>
             )}

@@ -14,6 +14,11 @@ use Illuminate\Database\Eloquent\Builder;
 // Images without alt text: in the media library, and images in content that come from other sites.
 class ImagesWithoutAlt extends BaseCheck
 {
+    protected const MESSAGES = [
+        'library' => ['message' => '{count, plural, one {# image needs} other {# images need}} alt text.'],
+        'content' => ['message' => '{count, plural, one {# image from another site has} other {# images from other sites have}} no alt text.'],
+    ];
+
     public function key(): string
     {
         return 'images-without-alt';
@@ -21,12 +26,12 @@ class ImagesWithoutAlt extends BaseCheck
 
     public function label(): string
     {
-        return 'Images without alt text';
+        return __('Images without alt text');
     }
 
     public function description(): string
     {
-        return 'Alt text tells search engines and people who cannot see the image what it shows. Describe each image in a short sentence.';
+        return __('Alt text tells search engines and people who cannot see the image what it shows. Describe each image in a short sentence.');
     }
 
     public function severity(): Severity
@@ -36,7 +41,7 @@ class ImagesWithoutAlt extends BaseCheck
 
     public function fix(): ?IssueFix
     {
-        return IssueFix::link('Add alt text', route('admin.seo.alt-text.index'));
+        return IssueFix::link(__('Add alt text'), route('admin.seo.alt-text.index'));
     }
 
     // Library images that still need alt text.
@@ -57,8 +62,10 @@ class ImagesWithoutAlt extends BaseCheck
             $items[] = new IssueItem(
                 key: 'media',
                 title: 'Media library',
-                detail: $this->count($missing, 'image needs', 'images need').' alt text.',
+                detail: self::MESSAGES['library']['message'],
                 editUrl: route('admin.seo.alt-text.index'),
+                detailValues: ['count' => $missing],
+                translateTitle: true,
             );
         }
 
@@ -66,7 +73,7 @@ class ImagesWithoutAlt extends BaseCheck
         foreach ($context->entries() as $entry) {
             if ($entry->imagesWithoutAlt > 0) {
                 $inContent += $entry->imagesWithoutAlt;
-                $items[] = $entry->item($this->count($entry->imagesWithoutAlt, 'image from another site has', 'images from other sites have').' no alt text.');
+                $items[] = $entry->item(self::MESSAGES['content']['message'], ['count' => $entry->imagesWithoutAlt]);
             }
         }
 

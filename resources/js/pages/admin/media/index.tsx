@@ -6,11 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { Pagination } from '@/components/verso/content/pagination';
-import { formatBytes } from '@/components/verso/media/media-api';
 import { MediaDetailsDialog } from '@/components/verso/media/media-details-dialog';
 import { MediaThumb } from '@/components/verso/media/media-thumb';
 import { useMediaUpload } from '@/components/verso/media/use-media-upload';
 import { EmptyState, FilterTabs, PageHeader } from '@/components/verso/ui';
+import { formatBytes, formatNumber, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { index } from '@/routes/admin/media';
 import type { MediaKind, MediaLibraryItem, Paginated } from '@/types';
@@ -81,7 +81,7 @@ export default function MediaIndex({ media, filters, types, upload }: Props) {
         });
 
     const tabs = [
-        { key: ALL_TYPES, label: 'All types', href: typeHref(null) },
+        { key: ALL_TYPES, label: t('All types'), href: typeHref(null) },
         ...types.map((type) => ({
             key: type.value,
             label: type.label,
@@ -93,7 +93,7 @@ export default function MediaIndex({ media, filters, types, upload }: Props) {
 
     return (
         <>
-            <Head title="Media" />
+            <Head title={t('Media')} />
             <div
                 onDragOver={(event) => {
                     event.preventDefault();
@@ -104,8 +104,11 @@ export default function MediaIndex({ media, filters, types, upload }: Props) {
             >
                 <PageHeader
                     icon="media"
-                    title="Media"
-                    description={`Images, videos and files for your site. Up to ${formatBytes(upload.max_kb * 1024)} each.`}
+                    title={t('Media')}
+                    description={t(
+                        'Images, videos and files for your site. Up to {size} each.',
+                        { size: formatBytes(upload.max_kb * 1024) },
+                    )}
                     actions={
                         <Button
                             onClick={openPicker}
@@ -113,8 +116,10 @@ export default function MediaIndex({ media, filters, types, upload }: Props) {
                         >
                             {uploader.isUploading ? <Spinner /> : <Upload />}
                             {uploader.isUploading
-                                ? `Uploading ${uploader.uploading}...`
-                                : 'Upload files'}
+                                ? t('Uploading {count}...', {
+                                      count: uploader.uploading,
+                                  })
+                                : t('Upload files')}
                         </Button>
                     }
                 />
@@ -134,21 +139,23 @@ export default function MediaIndex({ media, filters, types, upload }: Props) {
                     <FilterTabs
                         tabs={tabs}
                         active={filters.type ?? ALL_TYPES}
-                        label="Filter by type"
+                        label={t('Filter by type')}
                     />
                     <form
                         onSubmit={submitSearch}
                         role="search"
                         className="relative w-full lg:w-72"
                     >
-                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             type="search"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Search by name, alt text or caption"
-                            aria-label="Search media"
-                            className="pl-9"
+                            placeholder={t(
+                                'Search by name, alt text or caption',
+                            )}
+                            aria-label={t('Search media')}
+                            className="ps-9"
                         />
                     </form>
                 </div>
@@ -166,8 +173,10 @@ export default function MediaIndex({ media, filters, types, upload }: Props) {
                                 icon="media"
                                 title={
                                     filters.search || filters.type
-                                        ? 'No files match your search.'
-                                        : 'No files yet. Drop files here or upload them.'
+                                        ? t('No files match your search.')
+                                        : t(
+                                              'No files yet. Drop files here or upload them.',
+                                          )
                                 }
                                 action={
                                     <Button
@@ -175,7 +184,7 @@ export default function MediaIndex({ media, filters, types, upload }: Props) {
                                         onClick={openPicker}
                                     >
                                         <Upload />
-                                        Upload files
+                                        {t('Upload files')}
                                     </Button>
                                 }
                             />
@@ -187,7 +196,7 @@ export default function MediaIndex({ media, filters, types, upload }: Props) {
                                     <button
                                         type="button"
                                         onClick={() => setSelected(item)}
-                                        className="group flex w-full flex-col overflow-hidden rounded-lg border bg-card text-left shadow-xs transition-colors outline-none hover:border-foreground/20 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                        className="group flex w-full flex-col overflow-hidden rounded-lg border bg-card text-start shadow-xs transition-colors outline-none hover:border-foreground/20 focus-visible:ring-[3px] focus-visible:ring-ring/50"
                                     >
                                         <span className="aspect-square w-full overflow-hidden border-b bg-muted">
                                             <MediaThumb media={item} />
@@ -199,7 +208,7 @@ export default function MediaIndex({ media, filters, types, upload }: Props) {
                                             <span className="truncate text-xs text-muted-foreground tabular-nums">
                                                 {formatBytes(item.size)}
                                                 {item.width && item.height
-                                                    ? ` · ${item.width} x ${item.height}`
+                                                    ? ` · ${t('{width} x {height}', { width: formatNumber(item.width), height: formatNumber(item.height) })}`
                                                     : ''}
                                             </span>
                                         </span>
@@ -224,11 +233,11 @@ export default function MediaIndex({ media, filters, types, upload }: Props) {
     );
 }
 
-MediaIndex.layout = {
+MediaIndex.layout = () => ({
     breadcrumbs: [
         {
-            title: 'Media',
+            title: t('Media'),
             href: index(),
         },
     ],
-};
+});

@@ -75,11 +75,11 @@ class StripeClient
             ->all());
 
         if ($order->shipping_total > 0) {
-            $items[] = $item('Shipping', $order->shipping_total, 1);
+            $items[] = $item(__('shop::Shipping'), $order->shipping_total, 1);
         }
 
         if ($order->tax_total > 0) {
-            $items[] = $item('Tax', $order->tax_total, 1);
+            $items[] = $item(__('shop::Tax'), $order->tax_total, 1);
         }
 
         return $items;

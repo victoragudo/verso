@@ -37,7 +37,7 @@ class CustomCodeController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $this->saveFrom($request, null);
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Custom code saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Custom code saved.')]);
 
         return to_route('admin.editor.code.edit');
     }

@@ -30,7 +30,7 @@ it('checks types, ranges and formats', function (array $options, mixed $value, ?
     expect($parameter->problem($value))->toBe($problem);
 })->with([
     'whole number in range' => [['unit' => Unit::Kilobytes, 'min' => 1, 'max' => 1024], '512', null],
-    'too big' => [['unit' => Unit::Kilobytes, 'min' => 1, 'max' => 1024], 2048, 'Use 1024 KB or less.'],
+    'too big' => [['unit' => Unit::Kilobytes, 'min' => 1, 'max' => 1024], 2048, 'Use 1,024 KB or less.'],
     'too small' => [['unit' => Unit::Items, 'min' => 5], 2, 'Use 5 items or more.'],
     'not a number' => [[], 'twelve', 'Enter a whole number.'],
     'decimal for integer' => [[], 1.5, 'Enter a whole number.'],

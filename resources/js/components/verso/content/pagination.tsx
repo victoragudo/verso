@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
+import { formatNumber, t } from '@/lib/i18n';
 import type { Paginated } from '@/types';
 
 // Previous and next links under a paginated list.
@@ -14,10 +15,14 @@ export function Pagination<T>({ page }: { page: Paginated<T> }) {
     return (
         <nav
             className="flex items-center justify-between gap-4 text-sm text-muted-foreground"
-            aria-label="Pagination"
+            aria-label={t('Pagination')}
         >
             <span>
-                {page.from}-{page.to} of {page.total}
+                {t('{from}-{to} of {total}', {
+                    from: formatNumber(page.from ?? 0),
+                    to: formatNumber(page.to ?? 0),
+                    total: formatNumber(page.total),
+                })}
             </span>
             <div className="flex gap-2">
                 <Button
@@ -28,10 +33,10 @@ export function Pagination<T>({ page }: { page: Paginated<T> }) {
                 >
                     {previous ? (
                         <Link href={previous} preserveScroll>
-                            Previous
+                            {t('Previous')}
                         </Link>
                     ) : (
-                        <span>Previous</span>
+                        <span>{t('Previous')}</span>
                     )}
                 </Button>
                 <Button
@@ -42,10 +47,10 @@ export function Pagination<T>({ page }: { page: Paginated<T> }) {
                 >
                     {next ? (
                         <Link href={next} preserveScroll>
-                            Next
+                            {t('Next')}
                         </Link>
                     ) : (
-                        <span>Next</span>
+                        <span>{t('Next')}</span>
                     )}
                 </Button>
             </div>

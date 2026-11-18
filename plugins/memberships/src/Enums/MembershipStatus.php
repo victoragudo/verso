@@ -11,6 +11,10 @@ enum MembershipStatus: string
 
     public function label(): string
     {
-        return ucfirst($this->value);
+        return match ($this) {
+            self::Active => __('memberships::Active'),
+            self::Expired => __('memberships::Expired'),
+            self::Cancelled => __('memberships::Cancelled'),
+        };
     }
 }

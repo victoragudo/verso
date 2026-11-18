@@ -15,18 +15,18 @@ class LinkColumnsBlock extends SiteBlock
 
     public function label(): string
     {
-        return 'Link columns';
+        return __('Link columns');
     }
 
     public function description(): string
     {
-        return 'Groups of links with a title, for the footer.';
+        return __('Groups of links with a title, for the footer.');
     }
 
     public function fields(): array
     {
         return [
-            new BlockField('columns', 'Links', BlockFieldType::Textarea, '', help: 'Start each group with a title that ends with ":", then one link per line, like "About us | /about".', max: 4000),
+            new BlockField('columns', __('Links'), BlockFieldType::Textarea, '', help: __('Start each group with a title that ends with ":", then one link per line, like "About us | /about".'), max: 4000),
         ];
     }
 

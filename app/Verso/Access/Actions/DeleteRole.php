@@ -23,7 +23,7 @@ class DeleteRole
     public function handle(User $actor, RoleDefinition $role): int
     {
         if ($role->builtIn) {
-            throw ValidationException::withMessages(['role' => "{$role->name} is a built-in role. You can clone it or reset it, but not delete it."]);
+            throw ValidationException::withMessages(['role' => __(':name is a built-in role. You can clone it or reset it, but not delete it.', ['name' => $role->displayName()])]);
         }
 
         $users = DB::transaction(function () use ($role): int {

@@ -65,8 +65,13 @@ class QueueHeartbeat
         }
 
         return [
-            'title' => 'Campaigns will not be sent: no queue worker is running',
-            'message' => 'The queue connection is "'.config('queue.default').'", so emails wait for a worker. Run "php artisan queue:work" and the scheduler ("php artisan schedule:run" every minute), or set QUEUE_CONNECTION=sync.',
+            'title' => __('newsletter::Campaigns will not be sent: no queue worker is running'),
+            'message' => __('newsletter::The queue connection is ":connection", so emails wait for a worker. Run ":worker" and the scheduler (":scheduler" every minute), or set :setting.', [
+                'connection' => (string) config('queue.default'),
+                'worker' => 'php artisan queue:work',
+                'scheduler' => 'php artisan schedule:run',
+                'setting' => 'QUEUE_CONNECTION=sync',
+            ]),
             'lastSeen' => $this->lastSeen()?->toIso8601String(),
         ];
     }

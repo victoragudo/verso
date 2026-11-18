@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { msg } from '@/lib/i18n';
 
 type Handlers = {
     onSave: () => void;
@@ -7,10 +8,10 @@ type Handlers = {
 
 // The editor keyboard shortcuts, shown in the shortcuts dialog.
 export const EDITOR_SHORTCUTS = [
-    { keys: ['Mod', 'S'], label: 'Save' },
-    { keys: ['Mod', 'Shift', ','], label: 'Show or hide the settings' },
-    { keys: ['/'], label: 'Choose a block in an empty paragraph' },
-    { keys: ['Esc'], label: 'Close a menu, dialog or the settings sheet' },
+    { keys: ['Mod', 'S'], label: msg('Save') },
+    { keys: ['Mod', 'Shift', ','], label: msg('Show or hide the settings') },
+    { keys: ['/'], label: msg('Choose a block in an empty paragraph') },
+    { keys: ['Esc'], label: msg('Close a menu, dialog or the settings sheet') },
 ] as const;
 
 // True when the key event is the editor shortcut with Cmd (Mac) or Ctrl (others).

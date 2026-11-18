@@ -4,6 +4,7 @@ namespace App\Verso\System\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Verso\Core\Enums\Capability;
+use App\Verso\I18n\Translate;
 use App\Verso\System\Health\HealthCheck;
 use App\Verso\System\Health\PermissionFixer;
 use App\Verso\System\Health\PermissionInspector;
@@ -47,7 +48,11 @@ class ServerHealthController extends Controller
             'ini' => $advisor->iniValues(),
             'checks' => array_map(fn (HealthCheck $check): array => $check->toArray(), $checks),
             'plan' => $fixer->run($inspector->plan(), dryRun: true),
-            'modes' => ['folders' => '0755 or 0775', 'files' => '0644 or 0664', 'env' => '0640'],
+            'modes' => [
+                'folders' => __(':first or :second', ['first' => '0755', 'second' => '0775']),
+                'files' => __(':first or :second', ['first' => '0644', 'second' => '0664']),
+                'env' => '0640',
+            ],
             'settingsUrl' => route('admin.system.settings.index'),
         ]);
     }
@@ -72,7 +77,11 @@ class ServerHealthController extends Controller
 
         Inertia::flash('toast', [
             'type' => $failed === 0 ? 'success' : 'error',
-            'message' => $results === [] ? 'There was nothing to fix.' : "{$done} fixed".($failed > 0 ? ", {$failed} could not be fixed. Use the shell commands." : '.'),
+            'message' => match (true) {
+                $results === [] => __('There was nothing to fix.'),
+                $failed > 0 => Translate::icu('{done} fixed, {failed} could not be fixed. Use the shell commands.', ['done' => $done, 'failed' => $failed]),
+                default => Translate::icu('{done} fixed.', ['done' => $done]),
+            },
         ]);
 
         return back();

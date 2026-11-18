@@ -1,4 +1,5 @@
 import { EmptyState } from '@/components/verso/ui';
+import { t } from '@/lib/i18n';
 import { formatNumber } from './format';
 import type { RankedItem } from './types';
 
@@ -25,21 +26,18 @@ export function RankedList({ items, nameLabel, emptyIcon, emptyText }: Props) {
                 <tr className="border-b text-xs text-muted-foreground">
                     <th
                         scope="col"
-                        className="px-4 py-2 text-left font-medium sm:px-5"
+                        className="px-4 py-2 text-start font-medium sm:px-5"
                     >
                         {nameLabel}
                     </th>
-                    <th
-                        scope="col"
-                        className="px-2 py-2 text-right font-medium"
-                    >
-                        Visitors
+                    <th scope="col" className="px-2 py-2 text-end font-medium">
+                        {t('analytics::Visitors')}
                     </th>
                     <th
                         scope="col"
-                        className="px-4 py-2 text-right font-medium sm:px-5"
+                        className="px-4 py-2 text-end font-medium sm:px-5"
                     >
-                        Views
+                        {t('analytics::Views')}
                     </th>
                 </tr>
             </thead>
@@ -48,11 +46,11 @@ export function RankedList({ items, nameLabel, emptyIcon, emptyText }: Props) {
                     <tr key={item.value} className="hover:bg-muted/40">
                         <th
                             scope="row"
-                            className="relative max-w-0 px-4 py-2.5 text-left font-normal sm:px-5"
+                            className="relative max-w-0 px-4 py-2.5 text-start font-normal sm:px-5"
                         >
                             <span
                                 aria-hidden="true"
-                                className="absolute inset-y-1.5 left-2 rounded bg-brand-soft sm:left-3"
+                                className="absolute inset-y-1.5 start-2 rounded bg-brand-soft sm:start-3"
                                 style={{
                                     width: `calc(${(item.views / max) * 100}% - 1rem)`,
                                 }}
@@ -64,10 +62,10 @@ export function RankedList({ items, nameLabel, emptyIcon, emptyText }: Props) {
                                 {item.value}
                             </span>
                         </th>
-                        <td className="w-20 px-2 py-2.5 text-right text-muted-foreground tabular-nums">
+                        <td className="w-20 px-2 py-2.5 text-end text-muted-foreground tabular-nums">
                             {formatNumber(item.visitors)}
                         </td>
-                        <td className="w-20 px-4 py-2.5 text-right font-medium text-foreground tabular-nums sm:px-5">
+                        <td className="w-20 px-4 py-2.5 text-end font-medium text-foreground tabular-nums sm:px-5">
                             {formatNumber(item.views)}
                         </td>
                     </tr>

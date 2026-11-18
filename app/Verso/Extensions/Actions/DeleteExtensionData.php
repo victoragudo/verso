@@ -68,7 +68,7 @@ class DeleteExtensionData
 
             return $this->migrator->rollback($plugin);
         } catch (Throwable $exception) {
-            throw ExtensionInstallFailed::because("The data of \"{$plugin->slug}\" could not be deleted: {$exception->getMessage()}");
+            throw ExtensionInstallFailed::because(__('The data of ":slug" could not be deleted: :error', ['slug' => $plugin->slug, 'error' => $exception->getMessage()]));
         }
     }
 }

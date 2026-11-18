@@ -129,10 +129,10 @@ class ThemeManager
     // Save a theme as the active one and use it right away.
     public function activate(string $slug): Theme
     {
-        $theme = $this->find($slug) ?? throw new InvalidArgumentException("Unknown theme [{$slug}].");
+        $theme = $this->find($slug) ?? throw new InvalidArgumentException(__('Unknown theme [:theme].', ['theme' => $slug]));
 
         if (($parent = $this->missingParent($theme)) !== null) {
-            throw new InvalidArgumentException("The parent theme [{$parent}] of [{$theme->slug}] is not installed.");
+            throw new InvalidArgumentException(__('The parent theme [:parent] of [:theme] is not installed.', ['parent' => $parent, 'theme' => $theme->slug]));
         }
 
         $this->settings->set('theme.active', $theme->slug);

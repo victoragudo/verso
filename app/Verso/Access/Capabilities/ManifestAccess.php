@@ -68,7 +68,7 @@ class ManifestAccess
             $key = is_array($capability) ? ($capability['key'] ?? null) : null;
 
             if (is_string($key) && ! str_starts_with($key, $slug.'.')) {
-                $problems[] = "The capability \"{$key}\" must start with \"{$slug}.\".";
+                $problems[] = __('The capability ":key" must start with ":slug.".', ['key' => $key, 'slug' => $slug]);
             }
         }
 
@@ -82,7 +82,7 @@ class ManifestAccess
             $capability = is_array($item) ? ($item['capability'] ?? null) : null;
 
             if (is_string($capability) && ! in_array($capability, $own, true) && Capability::tryFrom($capability) === null && ! ($registry?->has($capability) ?? false)) {
-                $problems[] = "The admin.items.{$index}.capability \"{$capability}\" is not a known capability.";
+                $problems[] = __('The admin.items.:index.capability ":capability" is not a known capability.', ['index' => $index, 'capability' => $capability]);
             }
         }
 

@@ -96,6 +96,7 @@ class AnalyticsServiceProvider extends PluginServiceProvider
             capability: $this->capability(),
             route: 'admin.analytics.index',
             icon: 'analytics',
+            plugin: 'analytics',
         )));
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {

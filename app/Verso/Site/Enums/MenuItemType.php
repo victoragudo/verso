@@ -12,9 +12,9 @@ enum MenuItemType: string
     public function label(): string
     {
         return match ($this) {
-            self::Entry => 'Entry',
-            self::Term => 'Term',
-            self::Custom => 'Custom link',
+            self::Entry => __('Entry'),
+            self::Term => __('Term'),
+            self::Custom => __('Custom link'),
         };
     }
 }

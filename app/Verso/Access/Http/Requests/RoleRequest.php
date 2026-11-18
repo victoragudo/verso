@@ -31,7 +31,7 @@ class RoleRequest extends FormRequest
             'name' => ['required', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:500'],
             'slug' => $creating ? ['nullable', 'string', 'max:64', 'regex:'.RoleDefinition::SLUG_PATTERN, $this->freeSlug(...)] : ['prohibited'],
-            'from' => $creating ? ['nullable', 'string', fn (string $attribute, mixed $value, Closure $fail) => app(Roles::class)->exists((string) $value) ? null : $fail('Pick a role to start from.')] : ['prohibited'],
+            'from' => $creating ? ['nullable', 'string', fn (string $attribute, mixed $value, Closure $fail) => app(Roles::class)->exists((string) $value) ? null : $fail(__('Pick a role to start from.'))] : ['prohibited'],
             'capabilities' => ['sometimes', 'array'],
             'capabilities.*' => ['string', 'distinct', $this->knownCapability(...)],
         ];
@@ -54,14 +54,14 @@ class RoleRequest extends FormRequest
     protected function freeSlug(string $attribute, mixed $value, Closure $fail): void
     {
         if (app(Roles::class)->exists((string) $value) || app(RoleRegistry::class)->isDeclared((string) $value)) {
-            $fail('Another role already uses this short name.');
+            $fail(__('Another role already uses this short name.'));
         }
     }
 
     protected function knownCapability(string $attribute, mixed $value, Closure $fail): void
     {
         if (! app(CapabilityRegistry::class)->has((string) $value)) {
-            $fail("The capability \"{$value}\" does not exist.");
+            $fail(__('The capability ":capability" does not exist.', ['capability' => (string) $value]));
         }
     }
 }

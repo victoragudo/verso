@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { focusFirstError } from '@/lib/form-focus';
+import { t, Trans } from '@/lib/i18n';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
@@ -24,7 +25,7 @@ const FIELD_CLASS = 'grid grid-rows-[auto_auto_minmax(1.25rem,auto)] gap-2';
 export default function Login({ status, canResetPassword }: Props) {
     return (
         <>
-            <Head title="Log in" />
+            <Head title={t('Log in')} />
 
             {status && (
                 <p
@@ -47,7 +48,9 @@ export default function Login({ status, canResetPassword }: Props) {
                     <>
                         <div className="grid gap-3">
                             <div className={FIELD_CLASS}>
-                                <Label htmlFor="email">Email address</Label>
+                                <Label htmlFor="email">
+                                    {t('Email address')}
+                                </Label>
                                 <Input
                                     id="email"
                                     type="email"
@@ -64,7 +67,9 @@ export default function Login({ status, canResetPassword }: Props) {
                             </div>
 
                             <div className={FIELD_CLASS}>
-                                <Label htmlFor="password">Password</Label>
+                                <Label htmlFor="password">
+                                    {t('Password')}
+                                </Label>
                                 <PasswordInput
                                     id="password"
                                     name="password"
@@ -83,7 +88,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                         htmlFor="remember"
                                         className="font-normal"
                                     >
-                                        Remember me
+                                        {t('Remember me')}
                                     </Label>
                                 </div>
                                 {canResetPassword && (
@@ -91,7 +96,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                         href={request()}
                                         className="inline-flex min-h-10 items-center text-sm"
                                     >
-                                        Forgot password?
+                                        {t('Forgot password?')}
                                     </TextLink>
                                 )}
                             </div>
@@ -105,12 +110,22 @@ export default function Login({ status, canResetPassword }: Props) {
                             data-test="login-button"
                         >
                             {processing && <Spinner aria-hidden="true" />}
-                            {processing ? 'Logging in…' : 'Log in'}
+                            {processing ? t('Logging in…') : t('Log in')}
                         </Button>
 
                         <p className="text-center text-sm text-muted-foreground">
-                            Don't have an account?{' '}
-                            <TextLink href={register()}>Sign up</TextLink>
+                            <Trans
+                                text={t(
+                                    "Don't have an account? <link>Sign up</link>",
+                                )}
+                                components={{
+                                    link: (text) => (
+                                        <TextLink href={register()}>
+                                            {text}
+                                        </TextLink>
+                                    ),
+                                }}
+                            />
                         </p>
                     </>
                 )}
@@ -119,7 +134,7 @@ export default function Login({ status, canResetPassword }: Props) {
     );
 }
 
-Login.layout = {
-    title: 'Log in to Verso',
-    description: 'Use your email and password, or a passkey.',
-};
+Login.layout = () => ({
+    title: t('Log in to Verso'),
+    description: t('Use your email and password, or a passkey.'),
+});

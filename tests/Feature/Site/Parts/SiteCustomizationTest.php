@@ -77,7 +77,7 @@ it('imports a customization on a fresh site and turns missing pages into links',
     $this->actingAs($this->admin)
         ->post(route('admin.site-editor.import'), ['file' => customizationFile($export)])
         ->assertRedirect(route('admin.site-editor'))
-        ->assertInertiaFlash('toast.message', 'Imported 2 parts and 1 menus.');
+        ->assertInertiaFlash('toast.message', 'Imported 2 parts and 1 menu.');
 
     app()->forgetScopedInstances();
     $header = app(SitePartStore::class)->find('ashgrove', 'header');

@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import AuthLayout from '@/layouts/auth-layout';
+import { t } from '@/lib/i18n';
 
 type Props = {
     name: string;
@@ -24,7 +25,7 @@ export default function AcceptInvitation({
 }: Props) {
     return (
         <>
-            <Head title="Accept invitation" />
+            <Head title={t('Accept invitation')} />
 
             <Form
                 action={submitUrl}
@@ -34,10 +35,10 @@ export default function AcceptInvitation({
                 {({ processing, errors }) => (
                     <div className="grid gap-6">
                         <p className="text-sm text-muted-foreground">
-                            Welcome, {name}.
+                            {t('Welcome, {name}.', { name })}
                         </p>
                         <div className="grid gap-2">
-                            <Label htmlFor="email">Email</Label>
+                            <Label htmlFor="email">{t('Email')}</Label>
                             <Input
                                 id="email"
                                 type="email"
@@ -47,7 +48,7 @@ export default function AcceptInvitation({
                             />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="password">Password</Label>
+                            <Label htmlFor="password">{t('Password')}</Label>
                             <PasswordInput
                                 id="password"
                                 name="password"
@@ -59,7 +60,7 @@ export default function AcceptInvitation({
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="password_confirmation">
-                                Confirm password
+                                {t('Confirm password')}
                             </Label>
                             <PasswordInput
                                 id="password_confirmation"
@@ -74,7 +75,7 @@ export default function AcceptInvitation({
                             disabled={processing}
                         >
                             {processing && <Spinner />}
-                            Activate account
+                            {t('Activate account')}
                         </Button>
                     </div>
                 )}
@@ -85,8 +86,8 @@ export default function AcceptInvitation({
 
 AcceptInvitation.layout = (page: ReactNode) => (
     <AuthLayout
-        title="Accept your invitation"
-        description="Choose a password to activate your account"
+        title={t('Accept your invitation')}
+        description={t('Choose a password to activate your account')}
     >
         {page}
     </AuthLayout>

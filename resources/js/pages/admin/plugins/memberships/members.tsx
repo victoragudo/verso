@@ -26,6 +26,7 @@ import {
     statusTone,
 } from '@/components/verso/ui';
 import type { DataTableColumn } from '@/components/verso/ui';
+import { msg, t } from '@/lib/i18n';
 import type { Paginated } from '@/types';
 
 type Status = 'all' | 'active' | 'expired' | 'cancelled';
@@ -51,11 +52,17 @@ type Props = {
 };
 
 const TABS: { key: Status; label: string }[] = [
-    { key: 'all', label: 'All' },
-    { key: 'active', label: 'Active' },
-    { key: 'expired', label: 'Expired' },
-    { key: 'cancelled', label: 'Cancelled' },
+    { key: 'all', label: msg('memberships::All') },
+    { key: 'active', label: msg('memberships::Active') },
+    { key: 'expired', label: msg('memberships::Expired') },
+    { key: 'cancelled', label: msg('memberships::Cancelled') },
 ];
+
+const STATUS_LABELS: Record<MemberRow['status'], string> = {
+    active: msg('memberships::Active'),
+    expired: msg('memberships::Expired'),
+    cancelled: msg('memberships::Cancelled'),
+};
 
 // Lists members of every plan, with a form to give a plan to a user by hand.
 export default function MembersIndex({
@@ -95,7 +102,10 @@ export default function MembersIndex({
     const remove = (member: MemberRow) => {
         if (
             window.confirm(
-                `Remove the ${member.plan.name} plan from ${member.user.name}?`,
+                t('memberships::Remove the {plan} plan from {name}?', {
+                    plan: member.plan.name,
+                    name: member.user.name,
+                }),
             )
         ) {
             router.delete(memberUrl(member.id), { preserveScroll: true });
@@ -105,7 +115,7 @@ export default function MembersIndex({
     const columns: DataTableColumn<MemberRow>[] = [
         {
             key: 'member',
-            header: 'Member',
+            header: t('memberships::Member'),
             primary: true,
             cell: (member) => (
                 <div className="min-w-0">
@@ -118,10 +128,14 @@ export default function MembersIndex({
                 </div>
             ),
         },
-        { key: 'plan', header: 'Plan', cell: (member) => member.plan.name },
+        {
+            key: 'plan',
+            header: t('memberships::Plan'),
+            cell: (member) => member.plan.name,
+        },
         {
             key: 'status',
-            header: 'Status',
+            header: t('Status'),
             cell: (member) => {
                 const status = member.active
                     ? 'active'
@@ -131,57 +145,65 @@ export default function MembersIndex({
 
                 return (
                     <StatusBadge tone={statusTone(status)}>
-                        {status.charAt(0).toUpperCase() + status.slice(1)}
+                        {t(STATUS_LABELS[status])}
                     </StatusBadge>
                 );
             },
         },
         {
             key: 'expires',
-            header: 'Ends',
+            header: t('memberships::Ends'),
             className: 'whitespace-nowrap text-muted-foreground',
             cell: (member) =>
                 member.expires_at ? (
                     <SiteDate iso={member.expires_at} dayOnly />
                 ) : (
-                    'Never'
+                    t('memberships::Never')
                 ),
         },
     ];
 
     return (
         <>
-            <Head title="Members" />
+            <Head title={t('memberships::Members')} />
             <PageHeader
                 icon="memberships"
-                title="Members"
-                description="People with a membership plan. Members can read restricted entries and members only blocks."
+                title={t('memberships::Members')}
+                description={t(
+                    'memberships::People with a membership plan. Members can read restricted entries and members only blocks.',
+                )}
                 actions={
                     <Button asChild variant="outline">
-                        <Link href={urls.plans}>Plans</Link>
+                        <Link href={urls.plans}>{t('memberships::Plans')}</Link>
                     </Button>
                 }
             />
 
             <div className="grid items-start gap-4 @3xl/page:grid-cols-[clamp(20rem,22cqi,28rem)_minmax(0,1fr)]">
                 <SectionCard
-                    title="Add a member"
-                    description="The user must already have an account."
+                    title={t('memberships::Add a member')}
+                    description={t(
+                        'memberships::The user must already have an account.',
+                    )}
                 >
                     {plans.length === 0 ? (
                         <EmptyState
                             icon="memberships"
-                            title="No plans yet."
+                            title={t('memberships::No plans yet.')}
                             action={
                                 <Button asChild size="sm">
-                                    <Link href={urls.plans}>Create a plan</Link>
+                                    <Link href={urls.plans}>
+                                        {t('memberships::Create a plan')}
+                                    </Link>
                                 </Button>
                             }
                         />
                     ) : (
                         <form onSubmit={submit} className="grid gap-4">
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email</Label>
+                                <Label htmlFor="email">
+                                    {t('memberships::Email')}
+                                </Label>
                                 <Input
                                     id="email"
                                     type="email"
@@ -195,7 +217,9 @@ export default function MembersIndex({
                                 <InputError message={errors.email} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="plan_id">Plan</Label>
+                                <Label htmlFor="plan_id">
+                                    {t('memberships::Plan')}
+                                </Label>
                                 <Select
                                     value={data.plan_id}
                                     onValueChange={(value) =>
@@ -222,11 +246,13 @@ export default function MembersIndex({
                                 <InputError message={errors.plan_id} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="expires_on">Ends on</Label>
+                                <Label htmlFor="expires_on">
+                                    {t('memberships::Ends on')}
+                                </Label>
                                 <DatePicker
                                     id="expires_on"
                                     value={data.expires_on}
-                                    placeholder="No end date"
+                                    placeholder={t('memberships::No end date')}
                                     onChange={(value) =>
                                         setData('expires_on', value)
                                     }
@@ -236,19 +262,25 @@ export default function MembersIndex({
                                     id="expires_on-hint"
                                     className="text-xs text-muted-foreground"
                                 >
-                                    Leave empty for a membership with no end.
+                                    {t(
+                                        'memberships::Leave empty for a membership with no end.',
+                                    )}
                                 </p>
                                 <InputError message={errors.expires_on} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="note">Note</Label>
+                                <Label htmlFor="note">
+                                    {t('memberships::Note')}
+                                </Label>
                                 <Input
                                     id="note"
                                     value={data.note}
                                     onChange={(event) =>
                                         setData('note', event.target.value)
                                     }
-                                    placeholder="Paid by bank transfer"
+                                    placeholder={t(
+                                        'memberships::Paid by bank transfer',
+                                    )}
                                 />
                                 <InputError message={errors.note} />
                             </div>
@@ -257,7 +289,7 @@ export default function MembersIndex({
                                 disabled={processing}
                                 className="min-h-10 md:min-h-9"
                             >
-                                Add member
+                                {t('memberships::Add member')}
                             </Button>
                         </form>
                     )}
@@ -269,6 +301,7 @@ export default function MembersIndex({
                             active={filters.status}
                             tabs={TABS.map((tab) => ({
                                 ...tab,
+                                label: t(tab.label),
                                 href: query(tab.key),
                                 count: counts[tab.key],
                             }))}
@@ -285,16 +318,18 @@ export default function MembersIndex({
                                 );
                             }}
                         >
-                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                            <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
                                 type="search"
                                 value={search}
                                 onChange={(event) =>
                                     setSearch(event.target.value)
                                 }
-                                placeholder="Search name or email"
-                                aria-label="Search members"
-                                className="pl-9"
+                                placeholder={t(
+                                    'memberships::Search name or email',
+                                )}
+                                aria-label={t('memberships::Search members')}
+                                className="ps-9"
                             />
                         </form>
                     </div>
@@ -303,22 +338,26 @@ export default function MembersIndex({
                         rows={members.data}
                         columns={columns}
                         rowKey={(member) => member.id}
-                        caption="Members"
+                        caption={t('memberships::Members')}
                         rowLabel={(member) => member.user.name}
                         rowActions={(member) => [
                             member.status === 'active'
                                 ? {
-                                      label: 'Cancel membership',
+                                      label: t(
+                                          'memberships::Cancel membership',
+                                      ),
                                       onSelect: () =>
                                           setStatus(member, 'cancelled'),
                                   }
                                 : {
-                                      label: 'Make active again',
+                                      label: t(
+                                          'memberships::Make active again',
+                                      ),
                                       onSelect: () =>
                                           setStatus(member, 'active'),
                                   },
                             {
-                                label: 'Remove',
+                                label: t('memberships::Remove'),
                                 destructive: true,
                                 onSelect: () => remove(member),
                             },
@@ -328,10 +367,15 @@ export default function MembersIndex({
                                 icon="memberships"
                                 title={
                                     filters.search
-                                        ? `No members match “${filters.search}”.`
-                                        : 'No members here yet.'
+                                        ? t(
+                                              'memberships::No members match “{search}”.',
+                                              { search: filters.search },
+                                          )
+                                        : t('memberships::No members here yet.')
                                 }
-                                description="Add a member with the form, or let a shop plugin add them after a payment."
+                                description={t(
+                                    'memberships::Add a member with the form, or let a shop plugin add them after a payment.',
+                                )}
                             />
                         }
                     />
@@ -344,6 +388,9 @@ export default function MembersIndex({
 
 MembersIndex.layout = {
     breadcrumbs: [
-        { title: 'Members', href: '/admin/plugins/memberships/members' },
+        {
+            title: msg('memberships::Members'),
+            href: '/admin/plugins/memberships/members',
+        },
     ],
 };

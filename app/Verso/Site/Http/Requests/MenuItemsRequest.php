@@ -5,6 +5,7 @@ namespace App\Verso\Site\Http\Requests;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
 use App\Verso\Core\Enums\Capability;
+use App\Verso\I18n\Translate;
 use App\Verso\Site\Actions\SyncMenuItems;
 use App\Verso\Site\Enums\MenuItemType;
 use App\Verso\Site\Enums\MenuItemVisibility;
@@ -51,8 +52,8 @@ class MenuItemsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            '*.children.max' => 'Menus can be at most '.(int) config('verso.menus.max_depth').' levels deep.',
-            '*.url.regex' => 'Use a path starting with /, a full http(s) URL, mailto:, tel: or #.',
+            '*.children.max' => Translate::icu('Menus can be at most {count, plural, one {# level} other {# levels}} deep.', ['count' => (int) config('verso.menus.max_depth')]),
+            '*.url.regex' => __('Use a path starting with /, a full http(s) URL, mailto:, tel: or #.'),
         ];
     }
 

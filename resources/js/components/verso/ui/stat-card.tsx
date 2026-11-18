@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { VersoIcon } from '@/components/verso/icons';
+import { formatNumber } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 type Props = {
@@ -10,8 +11,6 @@ type Props = {
     icon?: string | null;
     hint?: ReactNode;
 };
-
-const numberFormat = new Intl.NumberFormat();
 
 // One number with a label. Links to its list when it has an href.
 export function StatCard({ label, value, href, icon, hint }: Props) {
@@ -23,7 +22,7 @@ export function StatCard({ label, value, href, icon, hint }: Props) {
             )}
         >
             <div className="flex items-center justify-between gap-2">
-                <span className="truncate text-sm text-muted-foreground">
+                <span className="min-w-0 text-sm text-muted-foreground">
                     {label}
                 </span>
                 {icon && (
@@ -33,7 +32,7 @@ export function StatCard({ label, value, href, icon, hint }: Props) {
                 )}
             </div>
             <span className="text-2xl font-semibold text-foreground tabular-nums">
-                {typeof value === 'number' ? numberFormat.format(value) : value}
+                {typeof value === 'number' ? formatNumber(value) : value}
             </span>
             {hint && (
                 <span className="text-xs text-muted-foreground">{hint}</span>

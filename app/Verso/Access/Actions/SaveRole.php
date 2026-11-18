@@ -29,7 +29,7 @@ class SaveRole
     public function handle(User $actor, ?RoleDefinition $role, array $data): RoleDefinition
     {
         if ($role?->locked) {
-            throw ValidationException::withMessages(['capabilities' => 'The administrator role always has every capability and cannot be changed.']);
+            throw ValidationException::withMessages(['capabilities' => __('The administrator role always has every capability and cannot be changed.')]);
         }
 
         $capabilities = array_values(array_unique($data['capabilities']));
@@ -39,8 +39,8 @@ class SaveRole
         $this->guard->ensureCanGrant($actor, array_values(array_diff($capabilities, $before)));
 
         $slug = $role->slug ?? (string) ($data['slug'] ?? '');
-        $name = trim($data['name']);
-        $description = trim((string) ($data['description'] ?? ''));
+        $name = $this->storedText($role, trim($data['name']), $role?->name, $role?->displayName());
+        $description = $this->storedText($role, trim((string) ($data['description'] ?? '')), $role?->description, $role?->displayDescription());
 
         if ($role === null || ! $role->builtIn) {
             StoredRole::query()->updateOrCreate(['slug' => $slug], [
@@ -70,6 +70,11 @@ class SaveRole
         }
 
         return $saved;
+    }
+
+    protected function storedText(?RoleDefinition $role, string $text, ?string $stored, ?string $shown): string
+    {
+        return $role !== null && $role->builtIn && $stored !== null && $text === $shown ? $stored : $text;
     }
 
     // Built-in and plugin roles store only what differs from the code, so new defaults still arrive.

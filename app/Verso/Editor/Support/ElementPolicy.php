@@ -2,6 +2,8 @@
 
 namespace App\Verso\Editor\Support;
 
+use App\Verso\I18n\Translate;
+
 // One place that decides which HTML elements and attributes the element block may use.
 // Dangerous tags (script, iframe, style...), event handlers (on*) and unsafe URLs are never allowed here;
 // they stay limited to the raw HTML block and its capability.
@@ -9,14 +11,35 @@ class ElementPolicy
 {
     // Elements people can pick, with a plain name for the editor.
     public const array TAGS = [
-        'div' => 'Box (div)', 'section' => 'Section', 'article' => 'Article', 'aside' => 'Side note (aside)',
-        'header' => 'Header', 'footer' => 'Footer', 'nav' => 'Navigation (nav)', 'main' => 'Main content',
-        'span' => 'Inline text (span)', 'figure' => 'Figure', 'figcaption' => 'Figure caption',
-        'details' => 'Details (opens and closes)', 'summary' => 'Summary (title of details)',
-        'blockquote' => 'Quote (blockquote)', 'ul' => 'List (ul)', 'ol' => 'Numbered list (ol)', 'li' => 'List item (li)',
-        'p' => 'Paragraph (p)', 'h1' => 'Heading 1', 'h2' => 'Heading 2', 'h3' => 'Heading 3', 'h4' => 'Heading 4',
-        'h5' => 'Heading 5', 'h6' => 'Heading 6', 'a' => 'Link (a)', 'small' => 'Small text', 'mark' => 'Highlight (mark)',
-        'time' => 'Date or time', 'address' => 'Contact address',
+        'div' => ['label' => 'Box (div)'],
+        'section' => ['label' => 'Section'],
+        'article' => ['label' => 'Article'],
+        'aside' => ['label' => 'Side note (aside)'],
+        'header' => ['label' => 'Header'],
+        'footer' => ['label' => 'Footer'],
+        'nav' => ['label' => 'Navigation (nav)'],
+        'main' => ['label' => 'Main content'],
+        'span' => ['label' => 'Inline text (span)'],
+        'figure' => ['label' => 'Figure'],
+        'figcaption' => ['label' => 'Figure caption'],
+        'details' => ['label' => 'Details (opens and closes)'],
+        'summary' => ['label' => 'Summary (title of details)'],
+        'blockquote' => ['label' => 'Quote (blockquote)'],
+        'ul' => ['label' => 'List (ul)'],
+        'ol' => ['label' => 'Numbered list (ol)'],
+        'li' => ['label' => 'List item (li)'],
+        'p' => ['label' => 'Paragraph (p)'],
+        'h1' => ['label' => 'Heading 1'],
+        'h2' => ['label' => 'Heading 2'],
+        'h3' => ['label' => 'Heading 3'],
+        'h4' => ['label' => 'Heading 4'],
+        'h5' => ['label' => 'Heading 5'],
+        'h6' => ['label' => 'Heading 6'],
+        'a' => ['label' => 'Link (a)'],
+        'small' => ['label' => 'Small text'],
+        'mark' => ['label' => 'Highlight (mark)'],
+        'time' => ['label' => 'Date or time'],
+        'address' => ['label' => 'Contact address'],
     ];
 
     // Attributes every element may have. data-* and aria-* are checked by pattern.
@@ -83,30 +106,30 @@ class ElementPolicy
         }
 
         if (! is_array($attributes) || array_is_list($attributes)) {
-            return 'The attributes must be a list of names and values.';
+            return Translate::text('The attributes must be a list of names and values.');
         }
 
         if (count($attributes) > $this->maxAttributes) {
-            return "An element can have at most {$this->maxAttributes} attributes.";
+            return Translate::icu('{count, plural, one {An element can have at most # attribute.} other {An element can have at most # attributes.}}', ['count' => $this->maxAttributes]);
         }
 
         foreach ($attributes as $name => $value) {
             $name = (string) $name;
 
             if (! $this->allowsAttribute($tag, $name)) {
-                return "The attribute \"{$name}\" is not allowed on <{$tag}>. Use the HTML block for it.";
+                return Translate::text('The attribute ":name" is not allowed on <:tag>. Use the HTML block for it.', ['name' => $name, 'tag' => $tag]);
             }
 
             if (! is_string($value) || mb_strlen($value) > $this->maxValueLength || preg_match('/[\x00-\x1F\x7F]/', $value) === 1) {
-                return "The value of \"{$name}\" must be a short single line of text.";
+                return Translate::text('The value of ":name" must be a short single line of text.', ['name' => $name]);
             }
 
             if (in_array($name, self::URL_ATTRIBUTES, true) && $this->urls->clean($value) === null) {
-                return "The address in \"{$name}\" is not allowed.";
+                return Translate::text('The address in ":name" is not allowed.', ['name' => $name]);
             }
 
             if (isset(self::PATTERNS[$name]) && preg_match(self::PATTERNS[$name], $value) !== 1) {
-                return "The value of \"{$name}\" is not valid.";
+                return Translate::text('The value of ":name" is not valid.', ['name' => $name]);
             }
         }
 
@@ -153,7 +176,7 @@ class ElementPolicy
     public function tagOptions(): array
     {
         return array_map(
-            fn (string $tag, string $label): array => ['value' => $tag, 'label' => $label],
+            fn (string $tag, array $option): array => ['value' => $tag, 'label' => Translate::text($option['label'])],
             array_keys(self::TAGS),
             self::TAGS,
         );

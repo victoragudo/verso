@@ -1,11 +1,12 @@
 import { useSyncExternalStore } from 'react';
+import { msg } from '@/lib/i18n';
 
 // How wide the editor canvas shows the page: the whole canvas, or a narrower column that is easier to read.
 export type ContentWidth = 'full' | 'reading';
 
 export const CONTENT_WIDTHS: { value: ContentWidth; label: string }[] = [
-    { value: 'full', label: 'Full width' },
-    { value: 'reading', label: 'Reading width' },
+    { value: 'full', label: msg('Full width') },
+    { value: 'reading', label: msg('Reading width') },
 ];
 
 // Key in localStorage that keeps the choice of this person in this browser.

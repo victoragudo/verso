@@ -10,6 +10,7 @@ import {
     StatusBadge,
     statusTone,
 } from '@/components/verso/ui';
+import { t } from '@/lib/i18n';
 import { dashboard } from '@/routes/admin';
 import type { DashboardNotice, DashboardPanel, DashboardStat } from '@/types';
 
@@ -27,11 +28,17 @@ export default function Dashboard({ stats, panels, notices = [] }: Props) {
 
     return (
         <>
-            <Head title="Dashboard" />
+            <Head title={t('Dashboard')} />
             <PageHeader
                 icon="dashboard"
-                title={firstName ? `Welcome back, ${firstName}` : 'Dashboard'}
-                description={`Here is what is going on at ${siteName}.`}
+                title={
+                    firstName
+                        ? t('Welcome back, {name}', { name: firstName })
+                        : t('Dashboard')
+                }
+                description={t('Here is what is going on at {site}.', {
+                    site: siteName,
+                })}
             />
 
             <DashboardTabs />
@@ -68,7 +75,7 @@ export default function Dashboard({ stats, panels, notices = [] }: Props) {
             )}
 
             {panels.length > 0 && (
-                <div className="mt-6 masonry-grid">
+                <div className="masonry-grid mt-6">
                     {panels.map((panel) => (
                         <PanelCard key={panel.key} panel={panel} />
                     ))}
@@ -76,7 +83,7 @@ export default function Dashboard({ stats, panels, notices = [] }: Props) {
             )}
 
             {widgets.length > 0 && (
-                <div className="mt-6 masonry-grid">
+                <div className="masonry-grid mt-6">
                     <Slot name="dashboard-widgets" context={{}} />
                 </div>
             )}
@@ -87,8 +94,10 @@ export default function Dashboard({ stats, panels, notices = [] }: Props) {
                     <SectionCard>
                         <EmptyState
                             icon="dashboard"
-                            title="Nothing to show yet"
-                            description="Numbers and lists from your site will appear here."
+                            title={t('Nothing to show yet')}
+                            description={t(
+                                'Numbers and lists from your site will appear here.',
+                            )}
                         />
                     </SectionCard>
                 )}
@@ -109,7 +118,7 @@ function PanelCard({ panel }: { panel: DashboardPanel }) {
                         href={panel.href}
                         className="text-sm font-medium text-brand hover:underline"
                     >
-                        View all
+                        {t('View all')}
                     </Link>
                 )
             }
@@ -138,7 +147,7 @@ function PanelRow({ item }: { item: DashboardPanel['items'][number] }) {
         <>
             <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium text-foreground">
-                    {item.title}
+                    <bdi>{item.title}</bdi>
                 </span>
                 {item.meta && (
                     <span className="mt-0.5 block truncate text-xs text-muted-foreground">
@@ -151,7 +160,10 @@ function PanelRow({ item }: { item: DashboardPanel['items'][number] }) {
                     tone={statusTone(item.status)}
                     className="capitalize"
                 >
-                    {item.status}
+                    {t(
+                        '{status, select, draft {Draft} scheduled {Scheduled} published {Published} pending {Pending} approved {Approved} spam {Spam} trash {Trash} other {{status}}}',
+                        { status: item.status },
+                    )}
                 </StatusBadge>
             )}
         </>
@@ -170,11 +182,11 @@ function PanelRow({ item }: { item: DashboardPanel['items'][number] }) {
     );
 }
 
-Dashboard.layout = {
+Dashboard.layout = () => ({
     breadcrumbs: [
         {
-            title: 'Dashboard',
+            title: t('Dashboard'),
             href: dashboard(),
         },
     ],
-};
+});

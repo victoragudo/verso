@@ -6,6 +6,7 @@ use App\Verso\Core\Css\CssValueParser;
 use App\Verso\Core\Css\CssValueRule;
 use App\Verso\Editor\Builder\StyleProperty;
 use App\Verso\Editor\Builder\StylePropertyRegistry;
+use App\Verso\I18n\Translate;
 
 // The style options every block can carry in attrs.design ("style" is taken by the button look). Each option maps to one CSS property and one value kind.
 // A value is a plain value, or responsive: {"base": ..., "tablet": ..., "mobile": ...}.
@@ -115,13 +116,13 @@ class BlockStyleSchema
     public function errors(mixed $style): array
     {
         if (! is_array($style) || ($style !== [] && array_is_list($style))) {
-            return ['style: must be an object.'];
+            return [Translate::text('style: must be an object.')];
         }
 
         $errors = [];
 
         foreach ($this->unknownPaths($style) as $path) {
-            $errors[] = "{$path}: is not a style option.";
+            $errors[] = Translate::text(':path: is not a style option.', ['path' => $path]);
         }
 
         foreach ($this->options() as $path => [, $kind, $rule]) {
@@ -133,13 +134,13 @@ class BlockStyleSchema
 
             foreach ($this->byDevice($value) as $device => $single) {
                 if ($device === '') {
-                    $errors[] = "{$path}: screen sizes must be base, tablet or mobile.";
+                    $errors[] = Translate::text(':path: screen sizes must be base, tablet or mobile.', ['path' => $path]);
 
                     break;
                 }
 
                 if ($this->css($kind, $single, $rule) === null) {
-                    $errors[] = "{$path}: the value is not allowed.";
+                    $errors[] = Translate::text(':path: the value is not allowed.', ['path' => $path]);
 
                     break;
                 }

@@ -57,7 +57,7 @@ class UserAccessController extends Controller
     {
         $saveUserAccess->handle($viewer, $user, $request->role(), $request->list('extra_roles'), $request->list('grants'), $request->list('denies'));
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "The access of {$user->name} was saved."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('The access of :name was saved.', ['name' => $user->name])]);
 
         return back();
     }

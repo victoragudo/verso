@@ -36,19 +36,19 @@ class SiteLogoBlock extends SiteBlock
 
     public function label(): string
     {
-        return 'Logo';
+        return __('Logo');
     }
 
     public function description(): string
     {
-        return 'Your logo, linked to the home page.';
+        return __('Your logo, linked to the home page.');
     }
 
     public function fields(): array
     {
         return [
             $this->heightField(),
-            new BlockField('linkHome', 'Link to the home page', BlockFieldType::Toggle, true),
+            new BlockField('linkHome', __('Link to the home page'), BlockFieldType::Toggle, true),
         ];
     }
 
@@ -78,6 +78,6 @@ class SiteLogoBlock extends SiteBlock
     // The height field: any CSS size, plain old numbers count as pixels.
     protected function heightField(): BlockField
     {
-        return new BlockField('height', 'Height', BlockFieldType::Length, self::DEFAULT_HEIGHT.'px', help: 'Logo height, like 44px or 3rem.', value: new CssValueRule(negative: false));
+        return new BlockField('height', __('Height'), BlockFieldType::Length, self::DEFAULT_HEIGHT.'px', help: __('Logo height, like 44px or 3rem.'), value: new CssValueRule(negative: false));
     }
 }

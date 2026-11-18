@@ -71,7 +71,7 @@ class UserController extends Controller
             'listView' => AdminPreferences::of($user)->listViewProps('users'),
             // Main roles this user may give (never more than they have themselves).
             'roles' => array_values(array_map(
-                fn (Role $role): array => ['value' => $role->value, 'label' => $this->roles->find($role->value)->name ?? $role->label()],
+                fn (Role $role): array => ['value' => $role->value, 'label' => $this->roles->find($role->value)?->displayName() ?? $role->label()],
                 array_filter(app(OptionalRoles::class)->available(), fn (Role $role): bool => $this->guard->canAssignRole($user, $role->value)),
             )),
             'reassignOptions' => User::query()
@@ -87,7 +87,7 @@ class UserController extends Controller
     {
         $created = $createUser->handle($request->userData());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$created->name} was added."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name was added.', ['name' => $created->name])]);
 
         return back();
     }
@@ -96,7 +96,7 @@ class UserController extends Controller
     {
         $changeUserRole->handle($user, $request->role(), $request->user());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$user->name} is now {$user->role->label()}."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name is now :role.', ['name' => $user->name, 'role' => $user->role->label()])]);
 
         return back();
     }
@@ -105,7 +105,7 @@ class UserController extends Controller
     {
         $deleteUser->handle($user, $request->reassignTo());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$user->name} was deleted."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name was deleted.', ['name' => $user->name])]);
 
         return back();
     }
@@ -177,7 +177,7 @@ class UserController extends Controller
         $counts = app(RolePresenter::class)->userCounts();
 
         return array_values(array_map(
-            fn (RoleDefinition $role): array => ['value' => $role->slug, 'label' => $role->name],
+            fn (RoleDefinition $role): array => ['value' => $role->slug, 'label' => $role->displayName()],
             array_filter($this->roles->all(), fn (RoleDefinition $role): bool => Role::tryFrom($role->slug) !== null || ($counts[$role->slug] ?? 0) > 0),
         ));
     }

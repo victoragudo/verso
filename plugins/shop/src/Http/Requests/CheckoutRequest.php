@@ -39,8 +39,8 @@ class CheckoutRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'payment_gateway.in' => 'Please choose a payment method.',
-            'country.size' => 'Use the two letter country code, like ES or DE.',
+            'payment_gateway.in' => __('shop::Please choose a payment method.'),
+            'country.size' => __('shop::Use the two letter country code, like ES or DE.'),
         ];
     }
 

@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { cloneElement, useId } from 'react';
 import PasswordInput from '@/components/password-input';
 import { Label } from '@/components/ui/label';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 type FieldProps = {
@@ -38,7 +39,7 @@ export function Field({
                 {optional && (
                     <span className="font-normal text-muted-foreground">
                         {' '}
-                        (optional)
+                        {t('(optional)')}
                     </span>
                 )}
             </Label>
@@ -80,7 +81,9 @@ export function SecretInput({ saved, onChange, ...props }: SecretInputProps) {
     return (
         <PasswordInput
             {...props}
-            placeholder={saved ? 'Saved. Leave empty to keep it.' : undefined}
+            placeholder={
+                saved ? t('Saved. Leave empty to keep it.') : undefined
+            }
             onChange={(event) => onChange(event.target.value)}
             spellCheck={false}
             autoCapitalize="none"

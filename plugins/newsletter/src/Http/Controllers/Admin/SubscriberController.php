@@ -2,6 +2,7 @@
 
 namespace Verso\Plugins\Newsletter\Http\Controllers\Admin;
 
+use App\Verso\I18n\Translate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -82,8 +83,8 @@ class SubscriberController
         $subscriber = $subscribe->handle((string) $data['email'], $data['name'] ?? null, $list);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => $subscriber->isSubscribed()
-            ? "{$subscriber->email} is already subscribed."
-            : "We sent a confirmation email to {$subscriber->email}."]);
+            ? __('newsletter:::email is already subscribed.', ['email' => $subscriber->email])
+            : __('newsletter::We sent a confirmation email to :email.', ['email' => $subscriber->email])]);
 
         return back();
     }
@@ -94,12 +95,16 @@ class SubscriberController
             'file' => ['required', 'file', 'mimes:csv,txt', 'max:'.(int) config('newsletter.import_max_kb')],
             'list_id' => ['nullable', 'integer', Rule::exists(MailingList::class, 'id')],
             'consent' => ['accepted'],
-        ], ['consent.accepted' => 'Confirm that these people agreed to get the newsletter.']);
+        ], ['consent.accepted' => __('newsletter::Confirm that these people agreed to get the newsletter.')]);
 
         $list = isset($data['list_id']) ? MailingList::query()->find((int) $data['list_id']) : null;
         $result = $import->handle($request->file('file')->getRealPath(), $list);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$result['created']} added, {$result['updated']} updated, {$result['skipped']} skipped."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => Translate::icu('newsletter::{created} added, {updated} updated, {skipped} skipped.', [
+            'created' => $result['created'],
+            'updated' => $result['updated'],
+            'skipped' => $result['skipped'],
+        ])]);
 
         return back();
     }
@@ -120,7 +125,7 @@ class SubscriberController
     {
         $subscriber->unsubscribe();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$subscriber->email} is unsubscribed."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('newsletter:::email is unsubscribed.', ['email' => $subscriber->email])]);
 
         return back();
     }
@@ -130,7 +135,7 @@ class SubscriberController
     {
         $subscriber->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$subscriber->email} was deleted."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('newsletter:::email was deleted.', ['email' => $subscriber->email])]);
 
         return back();
     }
@@ -143,11 +148,11 @@ class SubscriberController
             'name' => ['required', 'string', 'max:120'],
             'slug' => ['required', Rule::unique(MailingList::class, 'slug')],
             'description' => ['nullable', 'string', 'max:500'],
-        ], ['slug.unique' => 'A list with this name already exists.']);
+        ], ['slug.unique' => __('newsletter::A list with this name already exists.')]);
 
         MailingList::query()->create($data);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "List {$data['name']} created."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('newsletter::List :name created.', ['name' => (string) $data['name']])]);
 
         return back();
     }
@@ -156,7 +161,7 @@ class SubscriberController
     {
         $list->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "List {$list->name} deleted. Its subscribers stay."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('newsletter::List :name deleted. Its subscribers stay.', ['name' => $list->name])]);
 
         return back();
     }

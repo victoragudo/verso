@@ -33,18 +33,18 @@ class CartController extends Controller
         $product = Product::query()->sellable()->with(['entry', 'variants'])->find($request->integer('product_id'));
 
         if ($product === null) {
-            return back()->withErrors(['product_id' => 'This product is not for sale.']);
+            return back()->withErrors(['product_id' => __('shop::This product is not for sale.')]);
         }
 
         $variantId = $request->filled('variant_id') ? $request->integer('variant_id') : null;
         $variant = $product->findVariant($variantId);
 
         if ($product->hasVariants() && $variant === null) {
-            return back()->withErrors(['variant_id' => 'Please choose an option.'])->withInput();
+            return back()->withErrors(['variant_id' => __('shop::Please choose an option.')])->withInput();
         }
 
         if (! $product->hasVariants() && $variantId !== null) {
-            return back()->withErrors(['variant_id' => 'This product has no options.']);
+            return back()->withErrors(['variant_id' => __('shop::This product has no options.')]);
         }
 
         try {
@@ -53,7 +53,7 @@ class CartController extends Controller
             return back()->withErrors(['quantity' => $exception->getMessage()])->withInput();
         }
 
-        return to_route('theme.shop.cart')->with('shop.notice', "\"{$line->name()}\" was added to your cart.");
+        return to_route('theme.shop.cart')->with('shop.notice', __('shop::":name" was added to your cart.', ['name' => $line->name()]));
     }
 
     public function update(UpdateCartRequest $request): RedirectResponse
@@ -66,13 +66,13 @@ class CartController extends Controller
             return to_route('theme.shop.cart')->withErrors(['quantities' => $exception->getMessage()]);
         }
 
-        return to_route('theme.shop.cart')->with('shop.notice', 'Your cart was updated.');
+        return to_route('theme.shop.cart')->with('shop.notice', __('shop::Your cart was updated.'));
     }
 
     public function destroy(string $line): RedirectResponse
     {
         $this->cart->remove($line);
 
-        return to_route('theme.shop.cart')->with('shop.notice', 'The product was removed from your cart.');
+        return to_route('theme.shop.cart')->with('shop.notice', __('shop::The product was removed from your cart.'));
     }
 }

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { codeToBlocks, serializeBlocks } from '@/builder/code';
 import type { CodeError } from '@/builder/code';
+import { t, Trans } from '@/lib/i18n';
 import { convert } from '@/routes/admin/editor';
 import type { Block } from '@/types';
 
@@ -67,10 +68,15 @@ export function CodeMode({ state, onChange }: Props) {
     return (
         <div className="grid gap-3">
             <p className="text-sm text-muted-foreground">
-                The page as HTML. Each block sits between{' '}
-                <code className="text-xs">&lt;!-- verso:name --&gt;</code>{' '}
-                markers. You can paste plain HTML or WordPress blocks; they turn
-                into blocks when you switch back to Visual.
+                <Trans
+                    text={t(
+                        'The page as HTML. Each block sits between <code>{marker}</code> markers. You can paste plain HTML or WordPress blocks; they turn into blocks when you switch back to Visual.',
+                        { marker: '<!-- verso:name -->' },
+                    )}
+                    components={{
+                        code: (text) => <code className="text-xs">{text}</code>,
+                    }}
+                />
             </p>
             {state.error && (
                 <div
@@ -78,22 +84,34 @@ export function CodeMode({ state, onChange }: Props) {
                     className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm"
                 >
                     <span>
-                        <strong>Line {state.error.line}:</strong>{' '}
-                        {state.error.message} Your code is kept.
+                        <Trans
+                            text={t(
+                                '<strong>Line {line}:</strong> {message} Your code is kept.',
+                                {
+                                    line: String(state.error.line),
+                                    message: state.error.message,
+                                },
+                            )}
+                            components={{
+                                strong: (text) => <strong>{text}</strong>,
+                            }}
+                        />
                     </span>
                     <button
                         type="button"
                         className="font-medium underline underline-offset-2"
                         onClick={() => setFocusLine(state.error?.line ?? null)}
                     >
-                        Go to line {state.error.line}
+                        {t('Go to line {line}', {
+                            line: String(state.error.line),
+                        })}
                     </button>
                 </div>
             )}
             <Suspense
                 fallback={
                     <p className="min-h-96 text-sm text-muted-foreground">
-                        Loading the code editor…
+                        {t('Loading the code editor…')}
                     </p>
                 }
             >

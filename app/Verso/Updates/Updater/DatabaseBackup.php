@@ -2,6 +2,7 @@
 
 namespace App\Verso\Updates\Updater;
 
+use App\Verso\I18n\Translate;
 use App\Verso\Updates\Exceptions\UpdateFailed;
 use Closure;
 use Illuminate\Database\DatabaseManager;
@@ -45,12 +46,12 @@ class DatabaseBackup
         $driver = (string) ($config['driver'] ?? '');
 
         return match ($driver) {
-            self::SQLITE => $this->sqlitePath() === null ? 'The SQLite database is not a file on disk.' : null,
+            self::SQLITE => $this->sqlitePath() === null ? Translate::text('The SQLite database is not a file on disk.') : null,
             self::MYSQL, self::MARIADB => $this->binary('mysqldump') === null || $this->binary('mysql') === null
-                ? 'mysqldump or mysql was not found on this server.' : null,
+                ? Translate::text('mysqldump or mysql was not found on this server.') : null,
             self::PGSQL => $this->binary('pg_dump') === null || $this->binary('psql') === null
-                ? 'pg_dump or psql was not found on this server.' : null,
-            default => "Backups of {$driver} databases are not supported.",
+                ? Translate::text('pg_dump or psql was not found on this server.') : null,
+            default => Translate::text('Backups of :driver databases are not supported.', ['driver' => $driver]),
         };
     }
 
@@ -82,7 +83,7 @@ class DatabaseBackup
     public function restore(string $file): void
     {
         if (! $this->files->exists($file)) {
-            throw UpdateFailed::because('The database backup file is missing.');
+            throw UpdateFailed::because(Translate::text('The database backup file is missing.'));
         }
 
         $config = $this->config();
@@ -113,7 +114,7 @@ class DatabaseBackup
         $this->files->delete([$path.'-wal', $path.'-shm']);
 
         if (! $this->files->copy($file, $path)) {
-            throw UpdateFailed::because('The SQLite database could not be restored.');
+            throw UpdateFailed::because(Translate::text('The SQLite database could not be restored.'));
         }
     }
 
@@ -223,7 +224,7 @@ class DatabaseBackup
         if ($result->failed()) {
             $output = trim($result->errorOutput()) ?: trim($result->output());
 
-            throw UpdateFailed::because("{$program} failed: ".mb_substr($output, 0, 500));
+            throw UpdateFailed::because(Translate::text(':program failed: :output', ['program' => $program, 'output' => mb_substr($output, 0, 500)]));
         }
     }
 

@@ -26,6 +26,7 @@ import {
     SectionCard,
     StatCard,
 } from '@/components/verso/ui';
+import { formatNumber, msg, t } from '@/lib/i18n';
 import { dashboard } from '@/routes/admin';
 
 type Props = {
@@ -39,6 +40,12 @@ type Props = {
 };
 
 const ANALYTICS_URL = '/admin/analytics';
+
+const DAY_WITH_YEAR: Intl.DateTimeFormatOptions = {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+};
 
 // Analytics plugin page: traffic for the chosen range and the privacy settings.
 export default function AnalyticsPage({
@@ -58,55 +65,56 @@ export default function AnalyticsPage({
 
     return (
         <>
-            <Head title="Analytics" />
+            <Head title={t('analytics::Analytics')} />
             <PageHeader
                 icon="analytics"
-                title="Analytics"
-                description="Visitors and page views, counted without cookies or personal data."
+                title={t('analytics::Analytics')}
+                description={t(
+                    'analytics::Visitors and page views, counted without cookies or personal data.',
+                )}
             />
 
             <DashboardTabs />
 
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <FilterTabs
-                    label="Date range"
+                    label={t('analytics::Date range')}
                     active={String(range)}
                     tabs={ranges.map((option) => ({
                         key: String(option.days),
-                        label: `Last ${option.days} days`,
+                        label: t(
+                            'analytics::{days, plural, one {Last # day} other {Last # days}}',
+                            { days: option.days },
+                        ),
                         href: option.href,
                     }))}
                 />
                 <p className="text-sm text-muted-foreground tabular-nums">
-                    {formatDay(report.from, {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
-                    })}{' '}
-                    to{' '}
-                    {formatDay(report.to, {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
+                    {t('analytics::{from} to {to}', {
+                        from: formatDay(report.from, DAY_WITH_YEAR),
+                        to: formatDay(report.to, DAY_WITH_YEAR),
                     })}
                 </p>
             </div>
 
             <div className="auto-fit-grid gap-3 [--grid-min:10.5rem] sm:gap-4">
                 <StatCard
-                    label="Visitors"
+                    label={t('analytics::Visitors')}
                     value={report.totals.visitors}
                     icon="users"
-                    hint="Unique per day, added up"
+                    hint={t('analytics::Unique per day, added up')}
                 />
                 <StatCard
-                    label="Page views"
+                    label={t('analytics::Page views')}
                     value={report.totals.views}
                     icon="pages"
                 />
                 <StatCard
-                    label="Views per visitor"
-                    value={viewsPerVisitor.toFixed(1)}
+                    label={t('analytics::Views per visitor')}
+                    value={formatNumber(viewsPerVisitor, {
+                        minimumFractionDigits: 1,
+                        maximumFractionDigits: 1,
+                    })}
                     icon="analytics"
                 />
             </div>
@@ -114,8 +122,8 @@ export default function AnalyticsPage({
             <SectionCard
                 className="mt-4"
                 icon="analytics"
-                title="Traffic"
-                description="Visitors and page views per day."
+                title={t('analytics::Traffic')}
+                description={t('analytics::Visitors and page views per day.')}
                 actions={
                     <Button
                         variant="outline"
@@ -124,7 +132,9 @@ export default function AnalyticsPage({
                         aria-pressed={showTable}
                         onClick={() => setShowTable((value) => !value)}
                     >
-                        {showTable ? 'Show chart' : 'Show table'}
+                        {showTable
+                            ? t('analytics::Show chart')
+                            : t('analytics::Show table')}
                     </Button>
                 }
             >
@@ -138,36 +148,42 @@ export default function AnalyticsPage({
                 )}
             </SectionCard>
 
-            <div className="mt-4 masonry-grid [--grid-min:26rem]">
+            <div className="masonry-grid mt-4 [--grid-min:26rem]">
                 <SectionCard
                     icon="pages"
-                    title="Top pages"
+                    title={t('analytics::Top pages')}
                     contentClassName="p-0"
                 >
                     <RankedList
                         items={report.pages}
-                        nameLabel="Page"
+                        nameLabel={t('analytics::Page')}
                         emptyIcon="pages"
-                        emptyText="No page views in this range yet."
+                        emptyText={t(
+                            'analytics::No page views in this range yet.',
+                        )}
                     />
                 </SectionCard>
                 <SectionCard
                     icon="referrers"
-                    title="Top referrers"
-                    description="Other sites that sent visitors here."
+                    title={t('analytics::Top referrers')}
+                    description={t(
+                        'analytics::Other sites that sent visitors here.',
+                    )}
                     contentClassName="p-0"
                 >
                     <RankedList
                         items={report.referrers}
-                        nameLabel="Site"
+                        nameLabel={t('analytics::Site')}
                         emptyIcon="referrers"
-                        emptyText="No visits from other sites in this range."
+                        emptyText={t(
+                            'analytics::No visits from other sites in this range.',
+                        )}
                     />
                 </SectionCard>
                 <SectionCard
                     icon="devices"
-                    title="Devices"
-                    description="Page views by screen size."
+                    title={t('analytics::Devices')}
+                    description={t('analytics::Page views by screen size.')}
                 >
                     <DeviceBreakdown devices={report.devices} />
                 </SectionCard>
@@ -212,8 +228,10 @@ function SettingsCard({
         <form onSubmit={submit}>
             <SectionCard
                 icon="settings"
-                title="Privacy settings"
-                description="No cookies are set. Do Not Track and Global Privacy Control are always respected."
+                title={t('analytics::Privacy settings')}
+                description={t(
+                    'analytics::No cookies are set. Do Not Track and Global Privacy Control are always respected.',
+                )}
                 contentClassName="grid gap-4"
                 footer={
                     <Button
@@ -221,13 +239,13 @@ function SettingsCard({
                         disabled={processing}
                         className="min-h-10 md:min-h-9"
                     >
-                        Save settings
+                        {t('Save settings')}
                     </Button>
                 }
             >
                 <div className="grid gap-2">
                     <Label htmlFor="retention_days">
-                        Keep raw page views for (days)
+                        {t('analytics::Keep raw page views for (days)')}
                     </Label>
                     <Input
                         id="retention_days"
@@ -245,17 +263,20 @@ function SettingsCard({
                         className="max-w-40 tabular-nums"
                     />
                     <p className="text-sm text-muted-foreground">
-                        Daily totals are kept after raw page views are deleted.
+                        {t(
+                            'analytics::Daily totals are kept after raw page views are deleted.',
+                        )}
                     </p>
                     <InputError message={errors.retention_days} />
                 </div>
                 <fieldset className="grid gap-2">
                     <legend className="text-sm font-medium text-foreground">
-                        Ignore signed-in visits
+                        {t('analytics::Ignore signed-in visits')}
                     </legend>
                     <p className="text-sm text-muted-foreground">
-                        Visits of people signed in with these roles are not
-                        counted.
+                        {t(
+                            'analytics::Visits of people signed in with these roles are not counted.',
+                        )}
                     </p>
                     <div className="grid gap-2 sm:grid-cols-2">
                         {roles.map((role) => (
@@ -270,7 +291,9 @@ function SettingsCard({
                                     onCheckedChange={(value) =>
                                         toggleRole(role.value, value === true)
                                     }
-                                    aria-label={`Ignore ${role.label}`}
+                                    aria-label={t('analytics::Ignore {role}', {
+                                        role: role.label,
+                                    })}
                                 />
                                 <span className="font-medium text-foreground">
                                     {role.label}
@@ -287,7 +310,7 @@ function SettingsCard({
 
 AnalyticsPage.layout = {
     breadcrumbs: [
-        { title: 'Dashboard', href: dashboard() },
-        { title: 'Analytics', href: ANALYTICS_URL },
+        { title: msg('Dashboard'), href: dashboard() },
+        { title: msg('analytics::Analytics'), href: ANALYTICS_URL },
     ],
 };

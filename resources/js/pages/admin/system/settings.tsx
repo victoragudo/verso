@@ -18,6 +18,7 @@ import type {
     SystemSetting,
 } from '@/components/verso/system';
 import { NoticeBanner, PageHeader, SectionCard } from '@/components/verso/ui';
+import { formatList, formatNumber, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { reset, update } from '@/routes/admin/system/settings';
 
@@ -177,16 +178,18 @@ export default function SystemSettingsPage({
 
     return (
         <>
-            <Head title="System settings" />
+            <Head title={t('System settings')} />
             <PageHeader
                 icon="customize"
-                title="System settings"
-                description="Limits, sizes and time outs of Verso and its plugins. Values set in the server environment stay locked."
+                title={t('System settings')}
+                description={t(
+                    'Limits, sizes and time outs of Verso and its plugins. Values set in the server environment stay locked.',
+                )}
                 actions={
                     <Button variant="outline" asChild>
                         <Link href={healthUrl}>
                             <VersoIcon name="shield" size={16} />
-                            Server health
+                            {t('Server health')}
                         </Link>
                     </Button>
                 }
@@ -197,19 +200,25 @@ export default function SystemSettingsPage({
                     className="mb-4"
                     tone="warning"
                     icon="warning"
-                    title={
-                        problems.length === 1
-                            ? '1 saved value is not valid any more'
-                            : `${problems.length} saved values are not valid any more`
-                    }
-                    description={`Verso uses the default instead: ${problems.map((setting) => setting.label).join(', ')}.`}
+                    title={t(
+                        '{count, plural, one {# saved value is not valid any more} other {# saved values are not valid any more}}',
+                        { count: problems.length },
+                    )}
+                    description={t(
+                        'Verso uses the default instead: {settings}.',
+                        {
+                            settings: formatList(
+                                problems.map((setting) => setting.label),
+                            ),
+                        },
+                    )}
                 />
             )}
 
             <div className="@container/system">
                 <div className="grid items-start gap-6 @5xl/system:grid-cols-[13rem_minmax(0,1fr)] @[120rem]/system:grid-cols-[14rem_minmax(0,1fr)_minmax(24rem,30rem)]">
                     <nav
-                        aria-label="Settings groups"
+                        aria-label={t('Settings groups')}
                         className="min-w-0 @5xl/system:sticky @5xl/system:top-20"
                     >
                         <ul className="-m-1 flex gap-1 overflow-x-auto p-1 @5xl/system:m-0 @5xl/system:grid @5xl/system:overflow-visible @5xl/system:p-0">
@@ -227,7 +236,7 @@ export default function SystemSettingsPage({
                                             }
                                             onClick={() => pickGroup(item.key)}
                                             className={cn(
-                                                'flex min-h-10 w-full items-center gap-2 rounded-md px-3 text-start text-sm whitespace-nowrap transition-colors md:min-h-9',
+                                                'flex min-h-10 w-full items-center gap-2 rounded-md px-3 text-start text-sm whitespace-nowrap transition-colors md:min-h-9 @5xl/system:py-2 @5xl/system:whitespace-normal',
                                                 active
                                                     ? 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border'
                                                     : 'text-muted-foreground hover:bg-accent hover:text-foreground',
@@ -238,18 +247,24 @@ export default function SystemSettingsPage({
                                                 size={16}
                                                 className="shrink-0"
                                             />
-                                            <span className="min-w-0 flex-1 truncate">
+                                            <span className="min-w-0 flex-1">
                                                 {item.label}
                                             </span>
                                             {count > 0 && (
                                                 <span
                                                     className="rounded bg-info-soft px-1.5 text-xs text-info-text tabular-nums"
-                                                    title={`${count} changed`}
+                                                    title={t(
+                                                        '{count} changed',
+                                                        { count },
+                                                    )}
                                                 >
-                                                    {count}
+                                                    <span aria-hidden="true">
+                                                        {formatNumber(count)}
+                                                    </span>
                                                     <span className="sr-only">
-                                                        {' '}
-                                                        changed
+                                                        {t('{count} changed', {
+                                                            count,
+                                                        })}
                                                     </span>
                                                 </span>
                                             )}
@@ -270,13 +285,13 @@ export default function SystemSettingsPage({
                                 htmlFor="settings-search"
                                 className="sr-only"
                             >
-                                Search all settings
+                                {t('Search all settings')}
                             </label>
                             <Input
                                 id="settings-search"
                                 type="search"
                                 value={query}
-                                placeholder="Search all settings"
+                                placeholder={t('Search all settings')}
                                 autoComplete="off"
                                 enterKeyHint="search"
                                 onChange={(event) =>
@@ -295,7 +310,7 @@ export default function SystemSettingsPage({
                                         setChangedOnly(checked === true)
                                     }
                                 />
-                                Show changed settings only
+                                {t('Show changed settings only')}
                             </label>
                         </search>
 
@@ -304,13 +319,18 @@ export default function SystemSettingsPage({
                             title={
                                 showingAll
                                     ? search !== ''
-                                        ? `Results for "${query.trim()}"`
-                                        : 'Changed settings'
+                                        ? t('Results for "{query}"', {
+                                              query: query.trim(),
+                                          })
+                                        : t('Changed settings')
                                     : current?.label
                             }
                             description={
                                 showingAll
-                                    ? `${visible.length} ${visible.length === 1 ? 'setting' : 'settings'} in every group.`
+                                    ? t(
+                                          '{count, plural, one {# setting in every group.} other {# settings in every group.}}',
+                                          { count: visible.length },
+                                      )
                                     : current?.description
                             }
                             contentClassName="@container/settings"
@@ -321,8 +341,10 @@ export default function SystemSettingsPage({
                                     className="text-sm text-muted-foreground"
                                 >
                                     {search !== ''
-                                        ? 'No setting matches your search.'
-                                        : 'No setting is changed yet. Every value is the default.'}
+                                        ? t('No setting matches your search.')
+                                        : t(
+                                              'No setting is changed yet. Every value is the default.',
+                                          )}
                                 </p>
                             ) : (
                                 <div className="grid divide-y @[110rem]/settings:grid-cols-2 @[110rem]/settings:gap-x-12 @[110rem]/settings:divide-y-0 @[110rem]/settings:[&>*]:border-b @[110rem]/settings:[&>*]:py-4">
@@ -356,9 +378,10 @@ export default function SystemSettingsPage({
                         {dirtyKeys.length > 0 && (
                             <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 shadow-xs">
                                 <p role="status" className="text-sm">
-                                    {dirtyKeys.length === 1
-                                        ? '1 unsaved change'
-                                        : `${dirtyKeys.length} unsaved changes`}
+                                    {t(
+                                        '{count, plural, one {# unsaved change} other {# unsaved changes}}',
+                                        { count: dirtyKeys.length },
+                                    )}
                                 </p>
                                 <div className="flex flex-wrap gap-2">
                                     <Button
@@ -366,13 +389,13 @@ export default function SystemSettingsPage({
                                         variant="outline"
                                         onClick={discard}
                                     >
-                                        Discard
+                                        {t('Discard')}
                                     </Button>
                                     <Button
                                         type="submit"
                                         disabled={form.processing}
                                     >
-                                        Save changes
+                                        {t('Save changes')}
                                     </Button>
                                 </div>
                             </div>

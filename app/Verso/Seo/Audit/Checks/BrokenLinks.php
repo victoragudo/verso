@@ -24,12 +24,12 @@ class BrokenLinks extends BaseCheck
 
     public function label(): string
     {
-        return 'Broken links';
+        return __('Broken links');
     }
 
     public function description(): string
     {
-        return 'These pages link to addresses on your site that do not exist. Fix the link, or add a redirect from the old address.';
+        return __('These pages link to addresses on your site that do not exist. Fix the link, or add a redirect from the old address.');
     }
 
     public function severity(): Severity
@@ -39,13 +39,13 @@ class BrokenLinks extends BaseCheck
 
     public function fix(): ?IssueFix
     {
-        return IssueFix::link('Add a redirect', route('admin.site.redirects.index'));
+        return IssueFix::link(__('Add a redirect'), route('admin.site.redirects.index'));
     }
 
     public function run(AuditContext $context): CheckResult
     {
         if (! $context->crawl->hasResults()) {
-            return CheckResult::pending('Run the link check to find broken links.');
+            return CheckResult::pending(message: 'Run the link check to find broken links.');
         }
 
         $entries = [];
@@ -69,8 +69,10 @@ class BrokenLinks extends BaseCheck
 
             $affected += $links->count();
             $paths = $links->pluck('path')->take(self::PATHS_SHOWN)->implode(', ');
-            $more = $links->count() > self::PATHS_SHOWN ? ' and '.($links->count() - self::PATHS_SHOWN).' more' : '';
-            $items[] = $entry->item('Links to '.$paths.$more.'.');
+            $more = max(0, $links->count() - self::PATHS_SHOWN);
+            $items[] = $more === 0
+                ? $entry->item(message: 'Links to {paths}.', values: ['paths' => $paths])
+                : $entry->item(message: 'Links to {paths} and {more, plural, one {# more} other {# more}}.', values: ['paths' => $paths, 'more' => $more]);
         }
 
         $total = max($affected, (int) PageReport::query()->sum('internal_links'));

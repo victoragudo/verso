@@ -18,6 +18,7 @@ import {
 } from '@/components/verso/extensions/add-extension';
 import type { VerificationOptions } from '@/components/verso/extensions/add-extension';
 import { RiskBadge } from '@/components/verso/extensions/verification-report';
+import { msg, t, Trans } from '@/lib/i18n';
 import { disable, enable, index, show } from '@/routes/admin/plugins';
 import { index as themesIndex, show as showTheme } from '@/routes/admin/themes';
 import type {
@@ -55,11 +56,18 @@ export const STATUS_TONES: Record<PluginStatus, StatusTone> = {
     incompatible: 'warning',
 };
 
+export const STATUS_LABELS: Record<PluginStatus, string> = {
+    enabled: msg('Enabled'),
+    disabled: msg('Disabled'),
+    invalid: msg('Invalid'),
+    incompatible: msg('Incompatible'),
+};
+
 const TAB_LABELS: Record<Tab, string> = {
-    plugins: 'Installed plugins',
-    themes: 'Installed themes',
-    add: 'Add new',
-    browse: 'Browse',
+    plugins: msg('Installed plugins'),
+    themes: msg('Installed themes'),
+    add: msg('Add new'),
+    browse: msg('Browse'),
 };
 
 // One page for everything you install: plugins, themes, uploads and the registry.
@@ -77,16 +85,19 @@ export default function PluginsIndex({
 
     return (
         <>
-            <Head title="Plugins and themes" />
+            <Head title={t('Plugins and themes')} />
             <PageHeader
                 icon="plugins"
-                title="Plugins and themes"
-                description={`Plugins add features and themes change the look of your site. This site runs Verso ${versoVersion}.`}
+                title={t('Plugins and themes')}
+                description={t(
+                    'Plugins add features and themes change the look of your site. This site runs Verso {version}.',
+                    { version: versoVersion },
+                )}
                 actions={
                     tab !== 'add' && (
                         <Button asChild className="min-h-10 md:min-h-9">
                             <Link href={index.url({ query: { tab: 'add' } })}>
-                                Add new
+                                {t('Add new')}
                             </Link>
                         </Button>
                     )
@@ -95,11 +106,11 @@ export default function PluginsIndex({
 
             <div className="mb-4">
                 <FilterTabs
-                    label="Plugins and themes"
+                    label={t('Plugins and themes')}
                     active={tab}
                     tabs={tabs.map((key) => ({
                         key,
-                        label: TAB_LABELS[key],
+                        label: t(TAB_LABELS[key]),
                         href: index.url({
                             query: { tab: key === 'plugins' ? undefined : key },
                         }),
@@ -174,15 +185,20 @@ function PluginList({
             <SectionCard>
                 <EmptyState
                     icon="plugins"
-                    title="No plugins found."
+                    title={t('No plugins found.')}
                     description={
-                        <>
-                            Create one with{' '}
-                            <code className="rounded bg-muted px-1 py-0.5 text-xs text-foreground">
-                                php artisan verso:make-plugin
-                            </code>
-                            .
-                        </>
+                        <Trans
+                            text={t('Create one with <code>{command}</code>.', {
+                                command: 'php artisan verso:make-plugin',
+                            })}
+                            components={{
+                                code: (command) => (
+                                    <code className="rounded bg-muted px-1 py-0.5 text-xs text-foreground">
+                                        {command}
+                                    </code>
+                                ),
+                            }}
+                        />
                     }
                 />
             </SectionCard>
@@ -215,7 +231,7 @@ function ThemeList({
     if (themes.length === 0) {
         return (
             <SectionCard>
-                <EmptyState icon="themes" title="No themes found." />
+                <EmptyState icon="themes" title={t('No themes found.')} />
             </SectionCard>
         );
     }
@@ -235,22 +251,26 @@ function ThemeList({
                             </span>
                         </span>
                     }
-                    description={theme.description || 'No description.'}
+                    description={theme.description || t('No description.')}
                     actions={
                         <span className="flex flex-wrap justify-end gap-1.5">
                             {theme.risk !== null && (
                                 <RiskBadge risk={theme.risk} />
                             )}
                             {theme.active && (
-                                <StatusBadge tone="success">Active</StatusBadge>
+                                <StatusBadge tone="success">
+                                    {t('Active')}
+                                </StatusBadge>
                             )}
                         </span>
                     }
                     footer={
                         <>
-                            <span className="mr-auto min-w-0 truncate text-xs text-muted-foreground">
+                            <span className="me-auto min-w-0 truncate text-xs text-muted-foreground">
                                 {theme.parentName
-                                    ? `Child of ${theme.parentName}`
+                                    ? t('Child of {name}', {
+                                          name: theme.parentName,
+                                      })
                                     : theme.slug}
                             </span>
                             {theme.removable && (
@@ -260,7 +280,7 @@ function ThemeList({
                                     className="min-h-10 md:min-h-8"
                                     onClick={() => onRemove(theme)}
                                 >
-                                    Remove
+                                    {t('Remove')}
                                 </Button>
                             )}
                             <Button
@@ -270,7 +290,9 @@ function ThemeList({
                                 className="min-h-10 md:min-h-8"
                             >
                                 <Link href={showTheme.url(theme.slug)}>
-                                    {theme.risk === null ? 'Check' : 'Details'}
+                                    {theme.risk === null
+                                        ? t('Check')
+                                        : t('Details')}
                                 </Link>
                             </Button>
                             <Button
@@ -280,14 +302,16 @@ function ThemeList({
                                 className="min-h-10 md:min-h-8"
                             >
                                 <Link href={themesIndex.url()}>
-                                    {theme.active ? 'Customize' : 'Activate'}
+                                    {theme.active
+                                        ? t('Customize')
+                                        : t('Activate')}
                                 </Link>
                             </Button>
                         </>
                     }
                 >
                     <p className="text-sm text-muted-foreground">
-                        Activate and customize themes in Design, Themes.
+                        {t('Activate and customize themes in Design, Themes.')}
                     </p>
                 </SectionCard>
             ))}
@@ -328,23 +352,22 @@ function PluginCard({
                     )}
                 </span>
             }
-            description={plugin.description || 'No description.'}
+            description={plugin.description || t('No description.')}
             actions={
                 <div className="flex flex-wrap items-center gap-1.5">
                     {plugin.risk && <RiskBadge risk={plugin.risk} />}
-                    <StatusBadge
-                        tone={STATUS_TONES[plugin.status]}
-                        className="capitalize"
-                    >
-                        {plugin.status}
+                    <StatusBadge tone={STATUS_TONES[plugin.status]}>
+                        {t(STATUS_LABELS[plugin.status])}
                     </StatusBadge>
                 </div>
             }
             footer={
                 <>
-                    <span className="mr-auto min-w-0 truncate text-xs text-muted-foreground">
+                    <span className="me-auto min-w-0 truncate text-xs text-muted-foreground">
                         {plugin.requires
-                            ? `Needs Verso ${plugin.requires}`
+                            ? t('Needs Verso {version}', {
+                                  version: plugin.requires,
+                              })
                             : plugin.slug}
                     </span>
                     {plugin.removable && (
@@ -354,7 +377,7 @@ function PluginCard({
                             className="min-h-10 md:min-h-8"
                             onClick={onRemove}
                         >
-                            Remove
+                            {t('Remove')}
                         </Button>
                     )}
                     {canToggle && (
@@ -364,7 +387,7 @@ function PluginCard({
                             variant={plugin.enabled ? 'outline' : 'default'}
                             onClick={onToggle}
                         >
-                            {plugin.enabled ? 'Disable' : 'Enable'}
+                            {plugin.enabled ? t('Disable') : t('Enable')}
                         </Button>
                     )}
                 </>
@@ -373,11 +396,11 @@ function PluginCard({
             <div className="grid gap-4">
                 <div className="grid gap-2 text-sm">
                     <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                        Permissions
+                        {t('Permissions')}
                     </span>
                     {plugin.permissions.length === 0 ? (
                         <span className="text-muted-foreground">
-                            This plugin asks for no permissions.
+                            {t('This plugin asks for no permissions.')}
                         </span>
                     ) : (
                         <div className="flex flex-wrap gap-1.5">
@@ -396,7 +419,7 @@ function PluginCard({
                 {plugin.location && (
                     <p className="text-sm">
                         <span className="text-muted-foreground">
-                            Where it is:{' '}
+                            {t('Where it is:')}{' '}
                         </span>
                         {plugin.location.href ? (
                             <Link
@@ -414,7 +437,7 @@ function PluginCard({
                 )}
 
                 {plugin.problems.length > 0 && (
-                    <ul className="list-disc rounded-md bg-danger-soft py-2 pr-3 pl-7 text-sm text-danger-text">
+                    <ul className="list-disc rounded-md bg-danger-soft py-2 ps-7 pe-3 text-sm text-danger-text">
                         {plugin.problems.map((problem) => (
                             <li key={problem}>{problem}</li>
                         ))}
@@ -428,7 +451,7 @@ function PluginCard({
 PluginsIndex.layout = {
     breadcrumbs: [
         {
-            title: 'Plugins and themes',
+            title: msg('Plugins and themes'),
             href: index(),
         },
     ],

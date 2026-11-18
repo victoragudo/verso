@@ -23,7 +23,7 @@ class InstallRunController extends Controller
     public function run(InstallProgress $progress): JsonResponse
     {
         if (! $this->store->isDone(WizardStep::Review)) {
-            return response()->json(['message' => 'Review your choices before you install.'], 409);
+            return response()->json(['message' => __('Review your choices before you install.')], 409);
         }
 
         $plan = $this->store->plan();

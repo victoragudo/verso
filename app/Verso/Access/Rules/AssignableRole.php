@@ -15,7 +15,7 @@ class AssignableRole implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! is_string($value) || ! $this->actor instanceof User || ! app(EscalationGuard::class)->canAssignRole($this->actor, $value)) {
-            $fail('You cannot give this role, because it has capabilities you do not have.');
+            $fail(__('You cannot give this role, because it has capabilities you do not have.'));
         }
     }
 }

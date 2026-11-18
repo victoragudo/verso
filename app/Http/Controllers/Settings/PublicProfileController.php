@@ -20,12 +20,12 @@ class PublicProfileController extends Controller
             'social_links' => ['present', 'array', 'max:'.(int) config('verso.users.profile.social_links_max')],
             'social_links.*' => ['nullable', 'string', 'max:2048', 'url:http,https'],
         ], [
-            'social_links.*.url' => 'Use a full address that starts with https://.',
-            'social_links.max' => 'Add at most :max links.',
+            'social_links.*.url' => __('Use a full address that starts with https://.'),
+            'social_links.max' => __('Add at most :max links.'),
         ]);
 
         $update->handle($request->user(), $data['bio'] ?? null, array_values($data['social_links']));
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Public profile saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Public profile saved.')]);
 
         return to_route('profile.edit');
     }
@@ -39,7 +39,7 @@ class PublicProfileController extends Controller
         ]);
 
         $avatar->upload($request->user(), $data['avatar']);
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Profile photo saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile photo saved.')]);
 
         return to_route('profile.edit');
     }
@@ -47,7 +47,7 @@ class PublicProfileController extends Controller
     public function removeAvatar(Request $request, ChangeAvatar $avatar): RedirectResponse
     {
         $avatar->remove($request->user());
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Profile photo removed.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile photo removed.')]);
 
         return to_route('profile.edit');
     }

@@ -93,3 +93,18 @@ it('registers, replaces and removes checks', function () {
     expect($registry->find('images'))->toBeNull();
     expect(fn () => $registry->add(fakeCheck('Bad Key', Severity::Notice)))->toThrow(InvalidArgumentException::class);
 });
+
+it('keeps the English messages in the cached report and fills them when shown', function () {
+    $item = new IssueItem('entry-9', '', 'Same title as {count, plural, one {# other page} other {# other pages}}.', '/admin/entries/post/9/edit', detailValues: ['count' => 3]);
+    $report = AuditReport::fromArray((new AuditReport([
+        'titles' => CheckResult::of([$item], 4, 10),
+        'links' => CheckResult::pending('Run the link check to find {what}.', ['what' => 'broken links']),
+    ], '2026-11-18T09:30:00+00:00'))->toArray());
+
+    $cached = $report->result('titles')->items[0];
+
+    expect($cached->detail)->toBe('Same title as {count, plural, one {# other page} other {# other pages}}.')
+        ->and($cached->display()['detail'])->toBe('Same title as 3 other pages.')
+        ->and($cached->display()['title'])->toBe('Untitled')
+        ->and($report->result('links')->displaySummary())->toBe('Run the link check to find broken links.');
+});

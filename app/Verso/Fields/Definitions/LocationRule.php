@@ -14,11 +14,11 @@ final readonly class LocationRule
         public string $value,
     ) {
         if (! in_array($operator, Condition::OPERATORS, true)) {
-            throw new InvalidFieldDefinition("The location operator \"{$operator}\" is not valid.");
+            throw new InvalidFieldDefinition(__('The location operator ":operator" is not valid.', ['operator' => $operator]));
         }
 
         if ($value === '') {
-            throw new InvalidFieldDefinition('Every location rule needs a value.');
+            throw new InvalidFieldDefinition(__('Every location rule needs a value.'));
         }
     }
 
@@ -28,7 +28,7 @@ final readonly class LocationRule
         $param = LocationParam::tryFrom(is_string($data['param'] ?? null) ? $data['param'] : '');
 
         if ($param === null) {
-            throw new InvalidFieldDefinition('A location rule has an unknown parameter.');
+            throw new InvalidFieldDefinition(__('A location rule has an unknown parameter.'));
         }
 
         return new self(

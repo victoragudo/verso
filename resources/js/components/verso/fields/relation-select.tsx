@@ -2,6 +2,7 @@ import { X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { SearchableSelect } from '@/components/verso/ui';
+import { t } from '@/lib/i18n';
 import { itemsById, searchItems } from './lookup';
 import type { LookupFilters, LookupItem, LookupKind } from './lookup';
 
@@ -67,7 +68,7 @@ export function RelationSelect({
 
         itemsById(kind, missing, filtersRef.current)
             .then(remember)
-            .catch(() => setError('Could not load the picked items.'));
+            .catch(() => setError(t('Could not load the picked items.')));
         // Only new ids need a lookup; known labels stay in the map.
     }, [kind, idsKey]);
 
@@ -86,7 +87,7 @@ export function RelationSelect({
                 })
                 .catch(() => {
                     if (!controller.signal.aborted) {
-                        setError('Could not search this list.');
+                        setError(t('Could not search this list.'));
                     }
                 });
         }, SEARCH_DELAY_MS);
@@ -127,7 +128,10 @@ export function RelationSelect({
     return (
         <div className="grid gap-2">
             {multiple && ids.length > 0 && (
-                <ul className="grid gap-1.5" aria-label={`Picked for ${label}`}>
+                <ul
+                    className="grid gap-1.5"
+                    aria-label={t('Picked for {label}', { label })}
+                >
                     {ids.map((itemId) => (
                         <li
                             key={itemId}
@@ -142,7 +146,11 @@ export function RelationSelect({
                                 variant="ghost"
                                 size="icon"
                                 className="size-8"
-                                aria-label={`Remove ${known.get(String(itemId))?.label ?? itemId}`}
+                                aria-label={t('Remove {name}', {
+                                    name:
+                                        known.get(String(itemId))?.label ??
+                                        itemId,
+                                })}
                                 onClick={() =>
                                     onChange(
                                         ids.filter((other) => other !== itemId),
@@ -169,9 +177,11 @@ export function RelationSelect({
                         }
                     }}
                     options={multiple ? options : singleOptions}
-                    placeholder={multiple ? 'Add an item' : 'Pick an item'}
-                    searchPlaceholder="Type to search"
-                    emptyText={error ?? 'No match yet. Keep typing.'}
+                    placeholder={
+                        multiple ? t('Add an item') : t('Pick an item')
+                    }
+                    searchPlaceholder={t('Type to search')}
+                    emptyText={error ?? t('No match yet. Keep typing.')}
                     onSearchChange={setQuery}
                     aria-invalid={invalid}
                     aria-label={label}
@@ -186,7 +196,7 @@ export function RelationSelect({
                     className="justify-self-start"
                     onClick={() => onChange(null)}
                 >
-                    Clear
+                    {t('Clear')}
                 </Button>
             )}
         </div>

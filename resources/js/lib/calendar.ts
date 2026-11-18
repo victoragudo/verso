@@ -1,11 +1,19 @@
 // Plain calendar math for the date pickers. A day has no time zone: it is
 // what the wall clock shows in the site time zone.
+import { currentLocale } from '@/lib/i18n';
 
 export type CalendarDay = { year: number; month: number; day: number };
 
 export type WallTime = { hour: number; minute: number };
 
 const DAYS_IN_GRID = 42;
+const MIDNIGHT: WallTime = { hour: 0, minute: 0 };
+const EPOCH_DAY: CalendarDay = { year: 1970, month: 1, day: 1 };
+const WALL_TIME_OPTIONS: Intl.DateTimeFormatOptions = {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+};
 
 const pad = (value: number): string => String(value).padStart(2, '0');
 
@@ -64,8 +72,10 @@ export function daysInMonth(year: number, month: number): number {
     return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
-function toUtc(day: CalendarDay): Date {
-    return new Date(Date.UTC(day.year, day.month - 1, day.day));
+function toUtc(day: CalendarDay, time: WallTime = MIDNIGHT): Date {
+    return new Date(
+        Date.UTC(day.year, day.month - 1, day.day, time.hour, time.minute),
+    );
 }
 
 function fromUtc(date: Date): CalendarDay {
@@ -138,10 +148,30 @@ export function nextMonday(day: CalendarDay): CalendarDay {
 export function formatCalendarDay(
     day: CalendarDay,
     options: Intl.DateTimeFormatOptions,
-    locale?: string,
+    locale: string = currentLocale(),
 ): string {
     return new Intl.DateTimeFormat(locale, {
         ...options,
         timeZone: 'UTC',
     }).format(toUtc(day));
+}
+
+export function formatCalendarDateTime(
+    day: CalendarDay,
+    time: WallTime,
+    options: Intl.DateTimeFormatOptions,
+    locale: string = currentLocale(),
+): string {
+    return new Intl.DateTimeFormat(locale, {
+        ...options,
+        ...WALL_TIME_OPTIONS,
+        timeZone: 'UTC',
+    }).format(toUtc(day, time));
+}
+
+export function formatWallTime(
+    time: WallTime,
+    locale: string = currentLocale(),
+): string {
+    return formatCalendarDateTime(EPOCH_DAY, time, {}, locale);
 }

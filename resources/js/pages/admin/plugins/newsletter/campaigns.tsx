@@ -10,6 +10,7 @@ import {
     statusTone,
 } from '@/components/verso/ui';
 import type { DataTableColumn } from '@/components/verso/ui';
+import { formatNumber, msg, t } from '@/lib/i18n';
 import type { Paginated } from '@/types';
 import { QueueNotice } from '@/components/verso/newsletter/queue-notice';
 import type { QueueNoticeData } from '@/components/verso/newsletter/queue-notice';
@@ -41,6 +42,12 @@ const STATUS_TONES: Record<CampaignRow['status'], string> = {
     sent: 'completed',
 };
 
+const STATUS_LABELS: Record<CampaignRow['status'], string> = {
+    draft: msg('Draft'),
+    sending: msg('newsletter::Sending'),
+    sent: msg('newsletter::Sent'),
+};
+
 // Lists newsletter campaigns: drafts, the ones being sent and the sent ones.
 export default function CampaignsIndex({
     campaigns,
@@ -56,7 +63,7 @@ export default function CampaignsIndex({
     const columns: DataTableColumn<CampaignRow>[] = [
         {
             key: 'subject',
-            header: 'Subject',
+            header: t('newsletter::Subject'),
             primary: true,
             className: 'max-w-0 w-full',
             cell: (row) => (
@@ -70,29 +77,29 @@ export default function CampaignsIndex({
         },
         {
             key: 'status',
-            header: 'Status',
+            header: t('Status'),
             cell: (row) => (
                 <StatusBadge tone={statusTone(STATUS_TONES[row.status])}>
-                    {row.status.charAt(0).toUpperCase() + row.status.slice(1)}
+                    {t(STATUS_LABELS[row.status])}
                 </StatusBadge>
             ),
         },
         {
             key: 'list',
-            header: 'List',
+            header: t('newsletter::List'),
             className: 'whitespace-nowrap text-muted-foreground',
-            cell: (row) => row.list ?? 'Everyone',
+            cell: (row) => row.list ?? t('newsletter::Everyone'),
         },
         {
             key: 'recipients',
-            header: 'Recipients',
-            className: 'tabular-nums md:text-right',
+            header: t('newsletter::Recipients'),
+            className: 'tabular-nums md:text-end',
             cell: (row) =>
-                row.status === 'draft' ? '-' : row.recipients.toLocaleString(),
+                row.status === 'draft' ? '-' : formatNumber(row.recipients),
         },
         {
             key: 'date',
-            header: 'Date',
+            header: t('Date'),
             className: 'whitespace-nowrap text-muted-foreground',
             cell: (row) => <SiteDate iso={row.sent_at ?? row.updated_at} />,
         },
@@ -100,21 +107,27 @@ export default function CampaignsIndex({
 
     return (
         <>
-            <Head title="Newsletter" />
+            <Head title={t('newsletter::Newsletter')} />
             <PageHeader
                 icon="newsletter"
-                title="Newsletter"
-                description="Write campaigns with blocks and send them to your subscribers."
+                title={t('newsletter::Newsletter')}
+                description={t(
+                    'newsletter::Write campaigns with blocks and send them to your subscribers.',
+                )}
                 actions={
                     <>
                         <Button asChild variant="outline">
-                            <Link href={urls.subscribers}>Subscribers</Link>
+                            <Link href={urls.subscribers}>
+                                {t('newsletter::Subscribers')}
+                            </Link>
                         </Button>
                         <Button asChild variant="outline">
-                            <Link href={urls.settings}>Settings</Link>
+                            <Link href={urls.settings}>{t('Settings')}</Link>
                         </Button>
                         <Button asChild>
-                            <Link href={urls.create}>New campaign</Link>
+                            <Link href={urls.create}>
+                                {t('newsletter::New campaign')}
+                            </Link>
                         </Button>
                     </>
                 }
@@ -124,22 +137,25 @@ export default function CampaignsIndex({
                 rows={campaigns.data}
                 columns={columns}
                 rowKey={(row) => row.id}
-                caption="Campaigns"
+                caption={t('newsletter::Campaigns')}
                 rowLabel={(row) => row.subject}
                 rowActions={(row) => [
                     {
-                        label: row.status === 'draft' ? 'Edit' : 'View stats',
+                        label:
+                            row.status === 'draft'
+                                ? t('Edit')
+                                : t('newsletter::View stats'),
                         onSelect: () => router.visit(campaignUrl(row)),
                     },
                 ]}
                 empty={
                     <EmptyState
                         icon="newsletter"
-                        title="No campaigns yet."
+                        title={t('newsletter::No campaigns yet.')}
                         action={
                             <Button asChild size="sm">
                                 <Link href={urls.create}>
-                                    Write the first one
+                                    {t('newsletter::Write the first one')}
                                 </Link>
                             </Button>
                         }
@@ -153,6 +169,9 @@ export default function CampaignsIndex({
 
 CampaignsIndex.layout = {
     breadcrumbs: [
-        { title: 'Newsletter', href: '/admin/plugins/newsletter/campaigns' },
+        {
+            title: msg('newsletter::Newsletter'),
+            href: '/admin/plugins/newsletter/campaigns',
+        },
     ],
 };

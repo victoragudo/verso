@@ -7,6 +7,7 @@ use App\Verso\Access\Support\AccessAudit;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Settings\Settings;
 use App\Verso\Core\Support\SiteTime;
+use App\Verso\I18n\Translate;
 use App\Verso\System\Actions\SaveSystemSettings;
 use App\Verso\System\Config\ConfigGroup;
 use App\Verso\System\Config\ConfigOverlay;
@@ -39,16 +40,18 @@ class SystemSettingsController extends Controller
         $problems = $overlay->problems();
         $recommended = $advisor->recommended();
         $target = $advisor->iniTarget();
+        $groups = $registry->groups();
+        $plugins = $this->groupPlugins($groups);
 
         return Inertia::render('admin/system/settings', [
-            'groups' => array_map(fn (ConfigGroup $group): array => $group->toArray(), $registry->groups()),
+            'groups' => array_map(fn (ConfigGroup $group): array => $group->toArray(), $groups),
             'parameters' => array_map(fn (ConfigParameter $parameter): array => [
-                ...$parameter->toArray(),
+                ...$parameter->toArray($plugins[$parameter->group] ?? null),
                 'value' => config($parameter->key),
                 'default' => $overlay->defaultValue($parameter),
                 'changed' => ! $overlay->isSetByEnvironment($parameter) && $settings->has($parameter->settingKey()) && ! isset($problems[$parameter->key]),
                 'envLocked' => $overlay->isSetByEnvironment($parameter),
-                'problem' => $problems[$parameter->key] ?? null,
+                'problem' => isset($problems[$parameter->key]) ? ($parameter->problem($settings->get($parameter->settingKey())) ?? $problems[$parameter->key]) : null,
                 'upload' => $parameter->isUploadLimit() ? $uploads->effective((int) config($parameter->key))->toArray() : null,
             ], $parameters),
             'server' => [
@@ -74,7 +77,7 @@ class SystemSettingsController extends Controller
                     'id' => $change->id,
                     'action' => $change->action,
                     'key' => $change->key,
-                    'label' => $change->key === null ? null : $registry->find($change->key)?->label,
+                    'label' => $change->key === null ? null : $this->settingLabel($registry, $plugins, $change->key),
                     'old' => $change->old_value,
                     'new' => $change->new_value,
                     'details' => $change->details,
@@ -88,8 +91,7 @@ class SystemSettingsController extends Controller
     public function update(SystemSettingsRequest $request, SaveSystemSettings $save): RedirectResponse
     {
         $result = $save->handle($request->user(), $request->values());
-        $count = count($result['changed']);
-        $message = $count === 0 ? 'Nothing changed.' : ($count === 1 ? '1 setting saved.' : "{$count} settings saved.");
+        $message = Translate::icu('{count, plural, =0 {Nothing changed.} one {# setting saved.} other {# settings saved.}}', ['count' => count($result['changed'])]);
 
         if ($result['applied'] !== []) {
             $message .= ' '.implode('. ', $result['applied']).'.';
@@ -107,10 +109,10 @@ class SystemSettingsController extends Controller
         $data = $request->validate(['key' => ['required', 'string', 'max:190']]);
         $parameter = $registry->find($data['key']);
 
-        abort_if($parameter === null || $overlay->isSetByEnvironment($parameter) || ! $request->user()?->can($parameter->capability->value), 422, 'This setting cannot be reset here.');
+        abort_if($parameter === null || $overlay->isSetByEnvironment($parameter) || ! $request->user()?->can($parameter->capability->value), 422, __('This setting cannot be reset here.'));
 
         $save->reset($request->user(), $parameter->key);
-        Inertia::flash('toast', ['type' => 'success', 'message' => "\"{$parameter->label}\" is back to its default."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('":label" is back to its default.', ['label' => $parameter->translatedLabel($this->groupPlugins($registry->groups())[$parameter->group] ?? null)])]);
 
         return back();
     }
@@ -128,7 +130,7 @@ class SystemSettingsController extends Controller
         $values = $advisor->recommended();
 
         if ($values === []) {
-            Inertia::flash('toast', ['type' => 'success', 'message' => 'PHP limits already fit your settings.']);
+            Inertia::flash('toast', ['type' => 'success', 'message' => __('PHP limits already fit your settings.')]);
 
             return back();
         }
@@ -149,9 +151,37 @@ class SystemSettingsController extends Controller
             'details' => ['file' => 'public/'.basename($written['path']), 'backup' => $written['backup'] === null ? null : basename($written['backup'])],
         ]);
 
-        $wait = $target === IniTarget::UserIni ? ' PHP reads it again within '.max(0, (int) $ini->get('user_ini.cache_ttl')).' seconds.' : '';
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'PHP limits written to public/'.basename($written['path']).'.'.$wait]);
+        $file = 'public/'.basename($written['path']);
+        $message = $target === IniTarget::UserIni
+            ? Translate::icu('PHP limits written to {file}. {seconds, plural, one {PHP reads it again within # second.} other {PHP reads it again within # seconds.}}', ['file' => $file, 'seconds' => max(0, (int) $ini->get('user_ini.cache_ttl'))])
+            : __('PHP limits written to :file.', ['file' => $file]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => $message]);
 
         return back();
+    }
+
+    /**
+     * @param  list<ConfigGroup>  $groups
+     * @return array<string, string|null>
+     */
+    protected function groupPlugins(array $groups): array
+    {
+        $plugins = [];
+
+        foreach ($groups as $group) {
+            $plugins[$group->key] = $group->plugin;
+        }
+
+        return $plugins;
+    }
+
+    /**
+     * @param  array<string, string|null>  $plugins
+     */
+    protected function settingLabel(ConfigRegistry $registry, array $plugins, string $key): ?string
+    {
+        $parameter = $registry->find($key);
+
+        return $parameter?->translatedLabel($plugins[$parameter->group] ?? null);
     }
 }

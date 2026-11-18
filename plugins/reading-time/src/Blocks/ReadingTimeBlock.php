@@ -22,12 +22,12 @@ class ReadingTimeBlock implements HasBlockFields, PluginBlock
 
     public function label(): string
     {
-        return 'Reading time';
+        return __('reading-time::Reading time');
     }
 
     public function description(): string
     {
-        return 'Shows how many minutes the entry takes to read.';
+        return __('reading-time::Shows how many minutes the entry takes to read.');
     }
 
     // Minutes are only used when the block is shown outside an entry.
@@ -36,9 +36,9 @@ class ReadingTimeBlock implements HasBlockFields, PluginBlock
         return [
             new BlockField(
                 name: 'minutes',
-                label: 'Minutes',
+                label: __('reading-time::Minutes'),
                 type: BlockFieldType::Number,
-                help: 'Only used when the block is shown outside an entry. Inside an entry the time is counted for you.',
+                help: __('reading-time::Only used when the block is shown outside an entry. Inside an entry the time is counted for you.'),
                 min: 1,
                 max: 600,
             ),

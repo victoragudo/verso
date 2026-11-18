@@ -26,6 +26,7 @@ import {
     statusTone,
 } from '@/components/verso/ui';
 import type { DataTableColumn } from '@/components/verso/ui';
+import { formatList, formatNumber, msg, t } from '@/lib/i18n';
 import type { Paginated } from '@/types';
 
 type Status = 'all' | 'pending' | 'subscribed' | 'unsubscribed';
@@ -64,11 +65,17 @@ type Props = {
 };
 
 const TABS: { key: Status; label: string }[] = [
-    { key: 'all', label: 'All' },
-    { key: 'subscribed', label: 'Subscribed' },
-    { key: 'pending', label: 'Pending' },
-    { key: 'unsubscribed', label: 'Unsubscribed' },
+    { key: 'all', label: msg('All') },
+    { key: 'subscribed', label: msg('newsletter::Subscribed') },
+    { key: 'pending', label: msg('Pending') },
+    { key: 'unsubscribed', label: msg('newsletter::Unsubscribed') },
 ];
+
+const STATUS_LABELS: Record<SubscriberRow['status'], string> = {
+    subscribed: msg('newsletter::Subscribed'),
+    pending: msg('Pending'),
+    unsubscribed: msg('newsletter::Unsubscribed'),
+};
 
 const NO_LIST = 'none';
 
@@ -164,7 +171,9 @@ export default function SubscribersIndex({
                 <SelectValue />
             </SelectTrigger>
             <SelectContent>
-                <SelectItem value={NO_LIST}>No list</SelectItem>
+                <SelectItem value={NO_LIST}>
+                    {t('newsletter::No list')}
+                </SelectItem>
                 {lists.map((item) => (
                     <SelectItem key={item.id} value={String(item.id)}>
                         {item.name}
@@ -177,7 +186,7 @@ export default function SubscribersIndex({
     const columns: DataTableColumn<SubscriberRow>[] = [
         {
             key: 'email',
-            header: 'Subscriber',
+            header: t('newsletter::Subscriber'),
             primary: true,
             className: 'max-w-0 w-1/2',
             cell: (row) => (
@@ -195,23 +204,23 @@ export default function SubscribersIndex({
         },
         {
             key: 'status',
-            header: 'Status',
+            header: t('Status'),
             cell: (row) => (
                 <StatusBadge tone={statusTone(STATUS_TONES[row.status])}>
-                    {row.status.charAt(0).toUpperCase() + row.status.slice(1)}
+                    {t(STATUS_LABELS[row.status])}
                 </StatusBadge>
             ),
         },
         {
             key: 'lists',
-            header: 'Lists',
+            header: t('newsletter::Lists'),
             hideOnMobile: true,
             className: 'text-muted-foreground',
-            cell: (row) => (row.lists.length ? row.lists.join(', ') : '-'),
+            cell: (row) => (row.lists.length ? formatList(row.lists) : '-'),
         },
         {
             key: 'created',
-            header: 'Joined',
+            header: t('newsletter::Joined'),
             className: 'whitespace-nowrap text-muted-foreground',
             cell: (row) => <SiteDate iso={row.created_at} dayOnly />,
         },
@@ -219,18 +228,24 @@ export default function SubscribersIndex({
 
     return (
         <>
-            <Head title="Subscribers" />
+            <Head title={t('newsletter::Subscribers')} />
             <PageHeader
                 icon="newsletter"
-                title="Subscribers"
-                description="People confirm their address by email before they get campaigns."
+                title={t('newsletter::Subscribers')}
+                description={t(
+                    'newsletter::People confirm their address by email before they get campaigns.',
+                )}
                 actions={
                     <>
                         <Button asChild variant="outline">
-                            <a href={urls.export}>Export CSV</a>
+                            <a href={urls.export}>
+                                {t('newsletter::Export CSV')}
+                            </a>
                         </Button>
                         <Button asChild variant="outline">
-                            <Link href={urls.campaigns}>Campaigns</Link>
+                            <Link href={urls.campaigns}>
+                                {t('newsletter::Campaigns')}
+                            </Link>
                         </Button>
                     </>
                 }
@@ -239,12 +254,14 @@ export default function SubscribersIndex({
             <div className="grid items-start gap-4 @3xl/page:grid-cols-[clamp(20rem,22cqi,28rem)_minmax(0,1fr)]">
                 <div className="grid gap-4">
                     <SectionCard
-                        title="Add subscriber"
-                        description="They get a confirmation email."
+                        title={t('newsletter::Add subscriber')}
+                        description={t(
+                            'newsletter::They get a confirmation email.',
+                        )}
                     >
                         <form onSubmit={submitAdd} className="grid gap-4">
                             <div className="grid gap-2">
-                                <Label htmlFor="add-email">Email</Label>
+                                <Label htmlFor="add-email">{t('Email')}</Label>
                                 <Input
                                     id="add-email"
                                     type="email"
@@ -258,7 +275,7 @@ export default function SubscribersIndex({
                                 <InputError message={add.errors.email} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="add-name">Name</Label>
+                                <Label htmlFor="add-name">{t('Name')}</Label>
                                 <Input
                                     id="add-name"
                                     value={add.data.name}
@@ -268,7 +285,9 @@ export default function SubscribersIndex({
                                 />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="add-list">List</Label>
+                                <Label htmlFor="add-list">
+                                    {t('newsletter::List')}
+                                </Label>
                                 {listSelect(
                                     'add-list',
                                     add.data.list_id,
@@ -276,18 +295,20 @@ export default function SubscribersIndex({
                                 )}
                             </div>
                             <Button type="submit" disabled={add.processing}>
-                                Add subscriber
+                                {t('newsletter::Add subscriber')}
                             </Button>
                         </form>
                     </SectionCard>
 
                     <SectionCard
-                        title="Import CSV"
-                        description="A column named email, and optionally name."
+                        title={t('newsletter::Import CSV')}
+                        description={t(
+                            'newsletter::A column named email, and optionally name.',
+                        )}
                     >
                         <form onSubmit={submitImport} className="grid gap-4">
                             <div className="grid gap-2">
-                                <Label htmlFor="import-file">File</Label>
+                                <Label htmlFor="import-file">{t('File')}</Label>
                                 <Input
                                     id="import-file"
                                     type="file"
@@ -303,7 +324,9 @@ export default function SubscribersIndex({
                                 <InputError message={upload.errors.file} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="import-list">Add to list</Label>
+                                <Label htmlFor="import-list">
+                                    {t('newsletter::Add to list')}
+                                </Label>
                                 {listSelect(
                                     'import-list',
                                     upload.data.list_id,
@@ -321,7 +344,9 @@ export default function SubscribersIndex({
                                         )
                                     }
                                 />
-                                These people agreed to get the newsletter.
+                                {t(
+                                    'newsletter::These people agreed to get the newsletter.',
+                                )}
                             </label>
                             <InputError message={upload.errors.consent} />
                             <Button
@@ -329,12 +354,15 @@ export default function SubscribersIndex({
                                 variant="outline"
                                 disabled={upload.processing}
                             >
-                                Import
+                                {t('Import')}
                             </Button>
                         </form>
                     </SectionCard>
 
-                    <SectionCard title="Lists" contentClassName="grid gap-3">
+                    <SectionCard
+                        title={t('newsletter::Lists')}
+                        contentClassName="grid gap-3"
+                    >
                         {lists.length > 0 && (
                             <ul className="grid gap-1 text-sm">
                                 {lists.map((item) => (
@@ -350,7 +378,9 @@ export default function SubscribersIndex({
                                         </Link>
                                         <span className="flex items-center gap-2">
                                             <span className="text-muted-foreground tabular-nums">
-                                                {item.subscribers_count.toLocaleString()}
+                                                {formatNumber(
+                                                    item.subscribers_count,
+                                                )}
                                             </span>
                                             <Button
                                                 type="button"
@@ -359,7 +389,12 @@ export default function SubscribersIndex({
                                                 onClick={() => {
                                                     if (
                                                         window.confirm(
-                                                            `Delete the list ${item.name}? Its subscribers stay.`,
+                                                            t(
+                                                                'newsletter::Delete the list {list}? Its subscribers stay.',
+                                                                {
+                                                                    list: item.name,
+                                                                },
+                                                            ),
                                                         )
                                                     ) {
                                                         router.delete(
@@ -373,7 +408,7 @@ export default function SubscribersIndex({
                                                     }
                                                 }}
                                             >
-                                                Delete
+                                                {t('Delete')}
                                             </Button>
                                         </span>
                                     </li>
@@ -386,8 +421,8 @@ export default function SubscribersIndex({
                                 onChange={(event) =>
                                     list.setData('name', event.target.value)
                                 }
-                                placeholder="Weekly digest"
-                                aria-label="New list name"
+                                placeholder={t('newsletter::Weekly digest')}
+                                aria-label={t('newsletter::New list name')}
                                 required
                             />
                             <Button
@@ -395,7 +430,7 @@ export default function SubscribersIndex({
                                 variant="outline"
                                 disabled={list.processing}
                             >
-                                Add
+                                {t('Add')}
                             </Button>
                         </form>
                         <InputError
@@ -412,7 +447,8 @@ export default function SubscribersIndex({
                         <FilterTabs
                             active={filters.status}
                             tabs={TABS.map((tab) => ({
-                                ...tab,
+                                key: tab.key,
+                                label: t(tab.label),
                                 href: query({ status: tab.key }),
                                 count: counts[tab.key],
                             }))}
@@ -429,16 +465,18 @@ export default function SubscribersIndex({
                                 );
                             }}
                         >
-                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                            <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
                                 type="search"
                                 value={search}
                                 onChange={(event) =>
                                     setSearch(event.target.value)
                                 }
-                                placeholder="Search email or name"
-                                aria-label="Search subscribers"
-                                className="pl-9"
+                                placeholder={t(
+                                    'newsletter::Search email or name',
+                                )}
+                                aria-label={t('newsletter::Search subscribers')}
+                                className="ps-9"
                             />
                         </form>
                     </div>
@@ -447,14 +485,14 @@ export default function SubscribersIndex({
                         rows={subscribers.data}
                         columns={columns}
                         rowKey={(row) => row.id}
-                        caption="Subscribers"
+                        caption={t('newsletter::Subscribers')}
                         rowLabel={(row) => row.email}
                         rowActions={(row) => [
                             ...(row.status === 'unsubscribed'
                                 ? []
                                 : [
                                       {
-                                          label: 'Unsubscribe',
+                                          label: t('newsletter::Unsubscribe'),
                                           onSelect: () =>
                                               router.put(
                                                   `${subscriberUrl(row.id)}/unsubscribe`,
@@ -464,12 +502,15 @@ export default function SubscribersIndex({
                                       },
                                   ]),
                             {
-                                label: 'Delete',
+                                label: t('Delete'),
                                 destructive: true,
                                 onSelect: () => {
                                     if (
                                         window.confirm(
-                                            `Delete ${row.email} and its history?`,
+                                            t(
+                                                'newsletter::Delete {email} and its history?',
+                                                { email: row.email },
+                                            ),
                                         )
                                     ) {
                                         router.delete(subscriberUrl(row.id), {
@@ -484,10 +525,17 @@ export default function SubscribersIndex({
                                 icon="newsletter"
                                 title={
                                     filters.search
-                                        ? `No subscribers match “${filters.search}”.`
-                                        : 'No subscribers here yet.'
+                                        ? t(
+                                              'newsletter::No subscribers match “{search}”.',
+                                              { search: filters.search },
+                                          )
+                                        : t(
+                                              'newsletter::No subscribers here yet.',
+                                          )
                                 }
-                                description="Add the Newsletter signup block to a page, or import a CSV."
+                                description={t(
+                                    'newsletter::Add the Newsletter signup block to a page, or import a CSV.',
+                                )}
                             />
                         }
                     />
@@ -500,6 +548,9 @@ export default function SubscribersIndex({
 
 SubscribersIndex.layout = {
     breadcrumbs: [
-        { title: 'Subscribers', href: '/admin/plugins/newsletter/subscribers' },
+        {
+            title: msg('newsletter::Subscribers'),
+            href: '/admin/plugins/newsletter/subscribers',
+        },
     ],
 };

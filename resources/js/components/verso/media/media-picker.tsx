@@ -18,6 +18,7 @@ import {
 } from '@/components/verso/media/media-api';
 import { MediaThumb } from '@/components/verso/media/media-thumb';
 import { useMediaUpload } from '@/components/verso/media/use-media-upload';
+import { msg, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { MediaItem, MediaLibraryItem } from '@/types';
 
@@ -30,9 +31,9 @@ export type MediaPickerProps = {
 };
 
 const DESCRIPTIONS = {
-    image: 'Choose an image or upload a new one.',
-    video: 'Choose a video or upload a new one.',
-    any: 'Choose a file or upload a new one.',
+    image: msg('Choose an image or upload a new one.'),
+    video: msg('Choose a video or upload a new one.'),
+    any: msg('Choose a file or upload a new one.'),
 };
 
 export function MediaPicker({
@@ -45,9 +46,9 @@ export function MediaPicker({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="flex max-h-[90vh] flex-col sm:max-w-4xl">
                 <DialogHeader>
-                    <DialogTitle>Media library</DialogTitle>
+                    <DialogTitle>{t('Media library')}</DialogTitle>
                     <DialogDescription>
-                        {DESCRIPTIONS[accept]}
+                        {t(DESCRIPTIONS[accept])}
                     </DialogDescription>
                 </DialogHeader>
                 {open && (
@@ -119,7 +120,7 @@ function PickerBody({
                 setError(
                     exception instanceof Error
                         ? exception.message
-                        : 'Could not load the media library.',
+                        : t('Could not load the media library.'),
                 );
             } finally {
                 if (!isStale()) {
@@ -163,12 +164,12 @@ function PickerBody({
                         type="search"
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Search media"
-                        aria-label="Search media"
+                        placeholder={t('Search media')}
+                        aria-label={t('Search media')}
                     />
                     <Button type="submit" variant="outline" size="icon">
                         <Search />
-                        <span className="sr-only">Search</span>
+                        <span className="sr-only">{t('Search')}</span>
                     </Button>
                 </form>
                 <Button
@@ -178,7 +179,7 @@ function PickerBody({
                     disabled={uploader.isUploading}
                 >
                     {uploader.isUploading ? <Spinner /> : <Upload />}
-                    Upload
+                    {t('Upload')}
                 </Button>
                 <input
                     ref={input}
@@ -203,8 +204,8 @@ function PickerBody({
                     <div className="flex flex-col items-center gap-2 py-12 text-center text-sm text-muted-foreground">
                         <ImageIcon className="size-8" />
                         {query
-                            ? 'No files match your search.'
-                            : 'No files yet. Upload one to get started.'}
+                            ? t('No files match your search.')
+                            : t('No files yet. Upload one to get started.')}
                     </div>
                 ) : (
                     <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
@@ -228,7 +229,7 @@ function PickerBody({
                                     >
                                         <MediaThumb media={item} />
                                         {isSelected && (
-                                            <span className="absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full bg-blue-600 text-white">
+                                            <span className="absolute end-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-blue-600 text-white">
                                                 <Check className="size-3.5" />
                                             </span>
                                         )}
@@ -251,7 +252,7 @@ function PickerBody({
                             size="sm"
                             onClick={() => void load(page + 1, true)}
                         >
-                            Load more
+                            {t('Load more')}
                         </Button>
                     </div>
                 )}
@@ -259,18 +260,18 @@ function PickerBody({
 
             <DialogFooter className="items-center gap-2 sm:justify-between">
                 <span className="truncate text-sm text-muted-foreground">
-                    {selected ? selected.filename : 'Nothing selected'}
+                    {selected ? selected.filename : t('Nothing selected')}
                 </span>
                 <div className="flex gap-2">
                     <Button type="button" variant="outline" onClick={onCancel}>
-                        Cancel
+                        {t('Cancel')}
                     </Button>
                     <Button
                         type="button"
                         disabled={selected === null}
                         onClick={() => selected && onSelect(selected)}
                     >
-                        Select
+                        {t('Select')}
                     </Button>
                 </div>
             </DialogFooter>

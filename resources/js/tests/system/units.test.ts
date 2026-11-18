@@ -33,7 +33,7 @@ describe('system setting units', () => {
         expect(bestUnit(10240, 'kb')).toBe('mb');
         expect(bestUnit(1000, 'kb')).toBe('kb');
         expect(bestUnit(86400, 'seconds')).toBe('days');
-        expect(formatValue(3600, 'seconds')).toBe('1 hours');
+        expect(formatValue(3600, 'seconds')).toBe('1 hour');
         expect(formatValue(80, 'percent')).toBe('80%');
         expect(formatValue(200, 'items')).toBe('200 items');
     });

@@ -9,6 +9,7 @@
         }
     }
     $formErrors = array_merge($errors->get('form'), $errors->get('captcha'));
+    $summary = \App\Verso\I18n\Translate::icu('forms::{count, plural, one {Please check the form: one answer needs your attention.} other {Please check the form: # answers need your attention.}}', ['count' => $errors->count()]);
 @endphp
 @if ($withAssets)
     @include('forms::assets')
@@ -26,7 +27,7 @@
     @else
         @if ($errors->isNotEmpty())
             <div class="verso-form__summary" role="alert">
-                <p>Please check the form: {{ $errors->count() === 1 ? 'one answer needs' : $errors->count().' answers need' }} your attention.</p>
+                <p>{{ $summary }}</p>
                 @if ($formErrors !== [])
                     <ul>
                         @foreach ($formErrors as $message)
@@ -37,13 +38,13 @@
             </div>
         @endif
 
-        <form class="verso-form__form" method="post" action="{{ route('forms.submit', $form) }}" @if ($form->hasFileFields()) enctype="multipart/form-data" @endif data-token-url="{{ $tokenUrl }}" data-timer-field="{{ $timerField }}" @if ($heading !== '') aria-labelledby="{{ $headingId }}" @else aria-label="{{ $form->title }}" @endif>
+        <form class="verso-form__form" method="post" action="{{ route('forms.submit', $form) }}" @if ($form->hasFileFields()) enctype="multipart/form-data" @endif data-token-url="{{ $tokenUrl }}" data-timer-field="{{ $timerField }}" data-choose-one="{{ __('forms::Please choose at least one option.') }}" data-too-large="{{ __('forms::This file is too large. The limit is :size KB.') }}" @if ($heading !== '') aria-labelledby="{{ $headingId }}" @else aria-label="{{ $form->title }}" @endif>
             @csrf
             <input type="hidden" name="{{ $timerField }}" value="{{ $timerToken }}">
             <input type="hidden" name="_page" value="{{ $pageUrl }}">
 
             <div class="verso-form__trap" aria-hidden="true">
-                <label for="{{ $form->anchor() }}-{{ $honeypotField }}">Leave this field empty</label>
+                <label for="{{ $form->anchor() }}-{{ $honeypotField }}">{{ __('forms::Leave this field empty') }}</label>
                 <input type="text" id="{{ $form->anchor() }}-{{ $honeypotField }}" name="{{ $honeypotField }}" value="" tabindex="-1" autocomplete="off">
             </div>
 
@@ -65,7 +66,7 @@
 
                     @if ($field->type->isGroup())
                         <fieldset class="verso-form__field verso-form__field--{{ $field->width }}" aria-describedby="{{ $describedBy }}" @if ($field->required) data-required-group @endif @if ($error) aria-invalid="true" @endif>
-                            <legend>{{ $field->label }}@if ($field->required)<span class="verso-form__required" aria-hidden="true"> *</span><span class="verso-form__sr"> (required)</span>@endif</legend>
+                            <legend>{{ $field->label }}@if ($field->required)<span class="verso-form__required" aria-hidden="true"> *</span><span class="verso-form__sr"> {{ __('forms::(required)') }}</span>@endif</legend>
                             @foreach ($field->options as $index => $option)
                                 @php
                                     $checked = is_array($value) ? in_array($option, $value, true) : $value === $option;
@@ -101,19 +102,25 @@
                         </div>
                     @else
                         <div class="verso-form__field verso-form__field--{{ $type === 'textarea' ? 'full' : $field->width }}">
-                            <label for="{{ $id }}">{{ $field->label }}@if ($field->required)<span class="verso-form__required" aria-hidden="true"> *</span><span class="verso-form__sr"> (required)</span>@endif</label>
+                            <label for="{{ $id }}">{{ $field->label }}@if ($field->required)<span class="verso-form__required" aria-hidden="true"> *</span><span class="verso-form__sr"> {{ __('forms::(required)') }}</span>@endif</label>
                             @if ($type === 'textarea')
                                 <textarea id="{{ $id }}" name="{{ $inputName }}" rows="6" @if ($field->placeholder !== '') placeholder="{{ $field->placeholder }}" @endif @if ($field->required) required @endif @if ($field->minLength) minlength="{{ $field->minLength }}" @endif maxlength="{{ $field->textMax() }}" aria-describedby="{{ $describedBy }}" @if ($error) aria-invalid="true" @endif @if ($focus) autofocus @endif>{{ is_string($value) ? $value : '' }}</textarea>
                             @elseif ($type === 'select')
                                 <select id="{{ $id }}" name="{{ $inputName }}" @if ($field->required) required @endif aria-describedby="{{ $describedBy }}" @if ($error) aria-invalid="true" @endif @if ($focus) autofocus @endif>
-                                    <option value="">{{ $field->placeholder !== '' ? $field->placeholder : 'Choose an option' }}</option>
+                                    <option value="">{{ $field->placeholder !== '' ? $field->placeholder : __('forms::Choose an option') }}</option>
                                     @foreach ($field->options as $option)
                                         <option value="{{ $option }}" @selected($value === $option)>{{ $option }}</option>
                                     @endforeach
                                 </select>
                             @elseif ($type === 'file')
+                                @php
+                                    $uploadTypes = strtoupper(implode(', ', $field->uploadTypes()));
+                                    $uploadSize = $field->uploadKb() >= 1024
+                                        ? \Illuminate\Support\Number::format($field->uploadKb() / 1024, maxPrecision: 1, locale: app()->getLocale()).' MB'
+                                        : \Illuminate\Support\Number::format($field->uploadKb(), locale: app()->getLocale()).' KB';
+                                @endphp
                                 <input type="file" id="{{ $id }}" name="{{ $inputName }}" accept="{{ $field->acceptAttribute() }}" data-max-kb="{{ $field->uploadKb() }}" @if ($field->required) required @endif aria-describedby="{{ $id }}-limits {{ $describedBy }}" @if ($error) aria-invalid="true" @endif @if ($focus) autofocus @endif>
-                                <p class="verso-form__help" id="{{ $id }}-limits">{{ strtoupper(implode(', ', $field->uploadTypes())) }}, up to {{ $field->uploadKb() >= 1024 ? round($field->uploadKb() / 1024, 1).' MB' : $field->uploadKb().' KB' }}.</p>
+                                <p class="verso-form__help" id="{{ $id }}-limits">{{ __('forms:::types, up to :size.', ['types' => $uploadTypes, 'size' => $uploadSize]) }}</p>
                             @else
                                 <input
                                     type="{{ match ($type) { 'email' => 'email', 'phone' => 'tel', 'date' => 'date', default => 'text' } }}"

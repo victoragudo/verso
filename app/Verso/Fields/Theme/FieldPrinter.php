@@ -94,7 +94,7 @@ class FieldPrinter
             $value instanceof User => e($value->name),
             $value instanceof Media => '<a href="'.e($value->url()).'">'.e($value->filename).'</a>',
             $value instanceof Collection => $value->map(fn (mixed $item): string => $this->html($field, $item))->implode(', '),
-            is_bool($value) => $value ? 'Yes' : 'No',
+            is_bool($value) => e($value ? __('Yes') : __('No')),
             $field->type->hasSubFields() => '',
             is_array($value) && $field->type === FieldType::Gallery => implode('', array_map(fn (mixed $item): string => $this->html($field, $item), $value)),
             is_array($value) => e(implode(', ', array_map(fn (mixed $item): string => $this->formatter->optionLabel($field, is_scalar($item) ? (string) $item : ''), $value))),

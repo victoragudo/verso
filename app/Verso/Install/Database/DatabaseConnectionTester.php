@@ -2,6 +2,7 @@
 
 namespace App\Verso\Install\Database;
 
+use App\Verso\I18n\Translate;
 use PDO;
 use PDOException;
 
@@ -41,7 +42,7 @@ class DatabaseConnectionTester
         $extension = $this->drivers[$settings->driver]['extension'] ?? null;
 
         if ($extension === null || ! extension_loaded($extension)) {
-            return ConnectionReport::failed(ConnectionProblem::DriverMissing, "The {$extension} PHP extension is not loaded.");
+            return ConnectionReport::failed(ConnectionProblem::DriverMissing, __('The :extension PHP extension is not loaded.', ['extension' => (string) $extension]));
         }
 
         return $settings->isSqlite() ? $this->testSqlite($settings) : $this->testServer($settings);
@@ -63,12 +64,12 @@ class DatabaseConnectionTester
             $folder = dirname($path);
 
             return is_dir($folder) && is_writable($folder)
-                ? new ConnectionReport(ok: true, message: 'The database file will be created at '.$settings->database.'.', serverKind: 'sqlite', fileMissing: true)
-                : ConnectionReport::failed(ConnectionProblem::SqliteNotWritable, "The folder {$folder} does not exist or is not writable.");
+                ? new ConnectionReport(ok: true, message: __('The database file will be created at :path.', ['path' => $settings->database]), serverKind: 'sqlite', fileMissing: true)
+                : ConnectionReport::failed(ConnectionProblem::SqliteNotWritable, __('The folder :folder does not exist or is not writable.', ['folder' => $folder]));
         }
 
         if (! is_writable($path)) {
-            return ConnectionReport::failed(ConnectionProblem::SqliteNotWritable, "The file {$settings->database} is not writable.");
+            return ConnectionReport::failed(ConnectionProblem::SqliteNotWritable, __('The file :path is not writable.', ['path' => $settings->database]));
         }
 
         try {
@@ -102,7 +103,7 @@ class DatabaseConnectionTester
             if (! $this->versionSupported($kind, $version)) {
                 return ConnectionReport::failed(
                     ConnectionProblem::VersionTooOld,
-                    $this->kindLabel($kind).' '.$version.' is too old. Verso needs '.$this->kindLabel($kind).' '.$this->minVersions[$kind].' or newer.',
+                    __(':server :version is too old. Verso needs :server :minimum or newer.', ['server' => $this->kindLabel($kind), 'version' => $version, 'minimum' => $this->minVersions[$kind]]),
                     serverVersion: $version,
                     serverKind: $kind,
                 );
@@ -119,7 +120,7 @@ class DatabaseConnectionTester
     // The server works but the database is missing: check if this user may create it.
     protected function unknownDatabase(DatabaseSettings $settings): ConnectionReport
     {
-        $message = "The database \"{$settings->database}\" does not exist.";
+        $message = __('The database ":name" does not exist.', ['name' => $settings->database]);
 
         try {
             $pdo = $this->connector->connect($this->connection($settings, ''));
@@ -197,9 +198,9 @@ class DatabaseConnectionTester
         ));
 
         $message = match (true) {
-            $found !== [] => 'Connected, but this database already holds Verso tables ('.implode(', ', $found).'). Use a table prefix or an empty database.',
-            $tables !== [] => 'Connected to '.$this->kindLabel($kind).' '.$version.'. The database holds '.count($tables).' other tables; Verso will add its own.',
-            default => 'Connected to '.$this->kindLabel($kind).' '.$version.'. The database is empty.',
+            $found !== [] => __('Connected, but this database already holds Verso tables (:tables). Use a table prefix or an empty database.', ['tables' => implode(', ', $found)]),
+            $tables !== [] => Translate::icu('Connected to {server} {version}. The database holds {count, plural, one {# other table} other {# other tables}}; Verso will add its own.', ['server' => $this->kindLabel($kind), 'version' => $version, 'count' => count($tables)]),
+            default => __('Connected to :server :version. The database is empty.', ['server' => $this->kindLabel($kind), 'version' => $version]),
         };
 
         return new ConnectionReport(

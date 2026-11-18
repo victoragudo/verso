@@ -11,6 +11,10 @@ enum CampaignStatus: string
 
     public function label(): string
     {
-        return ucfirst($this->value);
+        return match ($this) {
+            self::Draft => __('newsletter::Draft'),
+            self::Sending => __('newsletter::Sending'),
+            self::Sent => __('newsletter::Sent'),
+        };
     }
 }

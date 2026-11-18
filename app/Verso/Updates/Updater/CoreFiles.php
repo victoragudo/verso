@@ -82,7 +82,7 @@ class CoreFiles
                 : $this->files->copy($from, $to);
 
             if (! $copied) {
-                throw UpdateFailed::because("Could not copy {$path} into the site.");
+                throw UpdateFailed::because(__('Could not copy :path into the site.', ['path' => $path]));
             }
         }
     }
@@ -182,7 +182,7 @@ class CoreFiles
         $names = scandir($directory);
 
         if ($names === false) {
-            throw UpdateFailed::because("Could not read {$directory}.");
+            throw UpdateFailed::because(__('Could not read :path.', ['path' => $directory]));
         }
 
         return array_values(array_diff($names, ['.', '..']));
@@ -202,7 +202,7 @@ class CoreFiles
         }
 
         if ($this->exists($path)) {
-            throw UpdateFailed::because("Could not remove {$path}.");
+            throw UpdateFailed::because(__('Could not remove :path.', ['path' => $path]));
         }
     }
 
@@ -218,7 +218,7 @@ class CoreFiles
         $copied = is_dir($from) ? $this->files->copyDirectory($from, $to) : $this->files->copy($from, $to);
 
         if (! $copied) {
-            throw UpdateFailed::because("Could not move {$from} to {$to}.");
+            throw UpdateFailed::because(__('Could not move :from to :to.', ['from' => $from, 'to' => $to]));
         }
 
         $this->delete($from);
@@ -233,7 +233,7 @@ class CoreFiles
         $data = $this->files->exists($file) ? json_decode($this->files->get($file), true) : null;
 
         if (! is_array($data)) {
-            throw UpdateFailed::because('The file backup has no manifest, so it cannot be restored.');
+            throw UpdateFailed::because(__('The file backup has no manifest, so it cannot be restored.'));
         }
 
         return [

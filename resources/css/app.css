@@ -222,6 +222,25 @@
         @apply text-foreground;
     }
 
+    /* Icons that point a way (back, next, open a sub menu) are mirrored in right to left languages. */
+    :where([dir='rtl'])
+        :is(
+            .lucide-chevron-right,
+            .lucide-chevron-left,
+            .lucide-chevrons-right,
+            .lucide-chevrons-left,
+            .lucide-arrow-right,
+            .lucide-arrow-left,
+            .lucide-undo-2,
+            .lucide-redo-2,
+            .lucide-log-out,
+            .lucide-panel-right,
+            .lucide-panel-left,
+            [data-icon-direction]
+        ) {
+        scale: -1 1;
+    }
+
     /* Numbers line up in tables, stats and inputs. */
     table,
     input[type='number'],

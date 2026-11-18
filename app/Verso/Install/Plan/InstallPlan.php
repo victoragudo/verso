@@ -9,6 +9,14 @@ final readonly class InstallPlan
 {
     public const MASK = '••••••••';
 
+    public const SECTION_STEPS = [
+        'Database' => 'database',
+        'Site' => 'site',
+        'Admin account' => 'site',
+        'Services' => 'services',
+        'Content' => 'content',
+    ];
+
     public function __construct(
         public string $language,
         public DatabaseSettings $database,
@@ -76,42 +84,43 @@ final readonly class InstallPlan
     {
         $database = $this->database;
         $services = $this->services;
-        $mask = fn (string $secret): string => $secret === '' ? 'Not set' : self::MASK;
+        $none = __('None');
+        $mask = fn (string $secret): string => $secret === '' ? __('Not set') : self::MASK;
 
         return [
-            'Database' => $database->isSqlite()
-                ? ['Driver' => 'SQLite', 'File' => $database->database, 'Table prefix' => $database->prefix ?: 'None']
+            __('Database') => $database->isSqlite()
+                ? [__('Driver') => 'SQLite', __('File') => $database->database, __('Table prefix') => $database->prefix ?: $none]
                 : [
-                    'Driver' => (string) config("verso.install.database.drivers.{$database->driver}.label", $database->driver),
-                    'Server' => $database->host.':'.$database->port,
-                    'Database' => $database->database,
-                    'Username' => $database->username,
-                    'Password' => $mask($database->password),
-                    'Table prefix' => $database->prefix ?: 'None',
+                    __('Driver') => (string) config("verso.install.database.drivers.{$database->driver}.label", $database->driver),
+                    __('Server') => $database->host.':'.$database->port,
+                    __('Database') => $database->database,
+                    __('Username') => $database->username,
+                    __('Password') => $mask($database->password),
+                    __('Table prefix') => $database->prefix ?: $none,
                 ],
-            'Site' => [
-                'Name' => $this->site->name,
-                'Tagline' => $this->site->tagline ?: 'None',
-                'Address' => $this->site->url,
-                'Language' => $this->site->locale,
-                'Time zone' => $this->site->timezone,
+            __('Site') => [
+                __('Name') => $this->site->name,
+                __('Tagline') => $this->site->tagline ?: $none,
+                __('Address') => $this->site->url,
+                __('Language') => $this->site->locale,
+                __('Time zone') => $this->site->timezone,
             ],
-            'Admin account' => [
-                'Name' => $this->admin->name,
-                'Email' => $this->admin->email,
-                'Password' => $mask($this->admin->password),
+            __('Admin account') => [
+                __('Name') => $this->admin->name,
+                __('Email') => $this->admin->email,
+                __('Password') => $mask($this->admin->password),
             ],
-            'Services' => [
-                'Mail' => $services->mailer === 'smtp' ? 'SMTP ('.$services->mailHost.':'.$services->mailPort.')' : ucfirst($services->mailer),
-                'Cache' => $services->cacheDriver,
-                'Sessions' => $services->sessionDriver,
-                'Queue' => $services->queueDriver,
-                'File storage' => $services->storage === 's3' ? 'S3 ('.$services->s3Bucket.')' : 'Local public disk',
+            __('Services') => [
+                __('Mail') => $services->mailer === 'smtp' ? 'SMTP ('.$services->mailHost.':'.$services->mailPort.')' : ucfirst($services->mailer),
+                __('Cache') => $services->cacheDriver,
+                __('Sessions') => $services->sessionDriver,
+                __('Queue') => $services->queueDriver,
+                __('File storage') => $services->storage === 's3' ? 'S3 ('.$services->s3Bucket.')' : __('Local public disk'),
             ],
-            'Content' => [
-                'Demo content' => $this->content->demo ? 'Yes' : 'No, start empty',
-                'Theme' => $this->content->theme,
-                'Plugins' => $this->content->plugins === [] ? 'None' : implode(', ', $this->content->plugins),
+            __('Content') => [
+                __('Demo content') => $this->content->demo ? __('Yes') : __('No, start empty'),
+                __('Theme') => $this->content->theme,
+                __('Plugins') => $this->content->plugins === [] ? $none : implode(', ', $this->content->plugins),
             ],
         ];
     }

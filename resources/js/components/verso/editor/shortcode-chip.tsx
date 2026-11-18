@@ -11,6 +11,7 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from '@/components/ui/popover';
+import { t } from '@/lib/i18n';
 import type { Block, PluginBlockDefinition } from '@/types';
 import { PluginBlockFields } from './blocks/plugin-block';
 import {
@@ -80,7 +81,7 @@ function ShortcodeChip({
     const definition = definitions.find((item) => item.name === parsed?.name);
     const attrs =
         parsed && definition ? shortcodeToAttrs(parsed, definition) : null;
-    const label = definition?.label ?? parsed?.name ?? 'Shortcode';
+    const label = definition?.label ?? parsed?.name ?? t('Shortcode');
     const block: Block = {
         id: `chip-${parsed?.name ?? 'shortcode'}`,
         type: parsed?.name ?? '',
@@ -114,7 +115,9 @@ function ShortcodeChip({
                 >
                     <Puzzle aria-hidden="true" className="size-3 shrink-0" />
                     <span className="truncate">{label}</span>
-                    <span className="sr-only">shortcode, edit settings</span>
+                    <span className="sr-only">
+                        {t('shortcode, edit settings')}
+                    </span>
                 </PopoverTrigger>
                 <PopoverContent className="w-80 p-3" sheetOnMobile>
                     <p className="mb-2 text-sm font-medium">{label}</p>
@@ -127,8 +130,9 @@ function ShortcodeChip({
                         />
                     ) : (
                         <p className="text-sm text-muted-foreground">
-                            This shortcode is unknown or has a wrong attribute,
-                            so visitors see it as text.
+                            {t(
+                                'This shortcode is unknown or has a wrong attribute, so visitors see it as text.',
+                            )}
                         </p>
                     )}
                     <code className="mt-3 block rounded bg-muted px-2 py-1 font-mono text-xs break-all">

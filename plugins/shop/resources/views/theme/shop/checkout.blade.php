@@ -1,7 +1,7 @@
 {{-- The checkout: customer details, shipping address and payment method. --}}
 @extends('theme::layouts.app')
 
-@section('title', 'Checkout')
+@section('title', __('shop::Checkout'))
 
 @push('head')
     <meta name="robots" content="noindex">
@@ -9,21 +9,21 @@
 
 @php
     $fields = [
-        ['customer_name', 'Full name', 'text', true, 'name'],
-        ['customer_email', 'Email', 'email', true, 'email'],
-        ['customer_phone', 'Phone (optional)', 'tel', false, 'tel'],
-        ['address_line1', 'Address', 'text', true, 'address-line1'],
-        ['address_line2', 'Apartment, floor (optional)', 'text', false, 'address-line2'],
-        ['postal_code', 'Postal code', 'text', true, 'postal-code'],
-        ['city', 'City', 'text', true, 'address-level2'],
-        ['region', 'Region or state (optional)', 'text', false, 'address-level1'],
-        ['country', 'Country code', 'text', true, 'country'],
+        ['customer_name', __('shop::Full name'), 'text', true, 'name'],
+        ['customer_email', __('shop::Email'), 'email', true, 'email'],
+        ['customer_phone', __('shop::Phone (optional)'), 'tel', false, 'tel'],
+        ['address_line1', __('shop::Address'), 'text', true, 'address-line1'],
+        ['address_line2', __('shop::Apartment, floor (optional)'), 'text', false, 'address-line2'],
+        ['postal_code', __('shop::Postal code'), 'text', true, 'postal-code'],
+        ['city', __('shop::City'), 'text', true, 'address-level2'],
+        ['region', __('shop::Region or state (optional)'), 'text', false, 'address-level1'],
+        ['country', __('shop::Country code'), 'text', true, 'country'],
     ];
 @endphp
 
 @section('content')
     <header class="page-header shop-header">
-        <h1 class="page-title">Checkout</h1>
+        <h1 class="page-title">{{ __('shop::Checkout') }}</h1>
         @include('theme::shop.partials.nav')
     </header>
 
@@ -33,7 +33,7 @@
         <form class="shop-form" method="post" action="{{ route('theme.shop.checkout.store') }}">
             @csrf
             <fieldset>
-                <legend>Contact and shipping</legend>
+                <legend>{{ __('shop::Contact and shipping') }}</legend>
                 @foreach ($fields as [$name, $label, $type, $required, $autocomplete])
                     <div class="shop-field @if ($name === 'country' || $name === 'postal_code') shop-field--short @endif">
                         <label for="{{ $name }}">{{ $label }}</label>
@@ -44,13 +44,13 @@
                     </div>
                 @endforeach
                 <div class="shop-field">
-                    <label for="notes">Notes for your order (optional)</label>
+                    <label for="notes">{{ __('shop::Notes for your order (optional)') }}</label>
                     <textarea id="notes" name="notes" rows="3">{{ old('notes') }}</textarea>
                 </div>
             </fieldset>
 
             <fieldset>
-                <legend>Payment</legend>
+                <legend>{{ __('shop::Payment') }}</legend>
                 @forelse ($gateways as $gateway)
                     <label class="shop-choice">
                         <input type="radio" name="payment_gateway" value="{{ $gateway->key() }}" @checked(old('payment_gateway', $loop->first ? $gateway->key() : null) === $gateway->key()) required>
@@ -60,7 +60,7 @@
                         </span>
                     </label>
                 @empty
-                    <p class="shop-notice shop-notice--error">The shop cannot take payments right now. Please come back later.</p>
+                    <p class="shop-notice shop-notice--error">{{ __('shop::The shop cannot take payments right now. Please come back later.') }}</p>
                 @endforelse
                 @error('payment_gateway')
                     <p class="shop-error">{{ $message }}</p>
@@ -68,12 +68,12 @@
             </fieldset>
 
             @if ($gateways !== [])
-                <button class="shop-button" type="submit">Place order · {{ $storefront->format($totals->total()) }}</button>
+                <button class="shop-button" type="submit">{{ __('shop::Place order · :total', ['total' => $storefront->format($totals->total())]) }}</button>
             @endif
         </form>
 
-        <aside class="shop-summary" aria-label="Order summary">
-            <h2>Your order</h2>
+        <aside class="shop-summary" aria-label="{{ __('shop::Order summary') }}">
+            <h2>{{ __('shop::Your order') }}</h2>
             <ul class="shop-summary__lines">
                 @foreach ($lines as $line)
                     <li>
@@ -83,7 +83,7 @@
                 @endforeach
             </ul>
             @include('theme::shop.partials.totals', ['totals' => $totals, 'storefront' => $storefront])
-            <a href="{{ route('theme.shop.cart') }}">Change your cart</a>
+            <a href="{{ route('theme.shop.cart') }}">{{ __('shop::Change your cart') }}</a>
         </aside>
     </div>
 @endsection

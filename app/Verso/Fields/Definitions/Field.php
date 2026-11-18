@@ -41,31 +41,31 @@ final readonly class Field
         public array $fields = [],
     ) {
         if (preg_match(self::NAME_PATTERN, $name) !== 1 || strlen($name) > self::NAME_MAX_LENGTH) {
-            throw new InvalidFieldDefinition("The field name \"{$name}\" must start with a letter and use only a to z, 0 to 9 and _.");
+            throw new InvalidFieldDefinition(__('The field name ":name" must start with a letter and use only a to z, 0 to 9 and _.', ['name' => $name]));
         }
 
         if (trim($label) === '') {
-            throw new InvalidFieldDefinition("The field \"{$name}\" needs a label.");
+            throw new InvalidFieldDefinition(__('The field ":name" needs a label.', ['name' => $name]));
         }
 
         if ($type->hasOptions() && $options === []) {
-            throw new InvalidFieldDefinition("The field \"{$name}\" needs at least one option.");
+            throw new InvalidFieldDefinition(__('The field ":name" needs at least one option.', ['name' => $name]));
         }
 
         if ($type === FieldType::TermRelation && ($taxonomy === null || $taxonomy === '')) {
-            throw new InvalidFieldDefinition("The field \"{$name}\" needs a taxonomy.");
+            throw new InvalidFieldDefinition(__('The field ":name" needs a taxonomy.', ['name' => $name]));
         }
 
         if ($type->hasSubFields() && $fields === []) {
-            throw new InvalidFieldDefinition("The field \"{$name}\" needs at least one nested field.");
+            throw new InvalidFieldDefinition(__('The field ":name" needs at least one nested field.', ['name' => $name]));
         }
 
         if ($min !== null && $max !== null && $min > $max) {
-            throw new InvalidFieldDefinition("The field \"{$name}\" has a min bigger than its max.");
+            throw new InvalidFieldDefinition(__('The field ":name" has a min bigger than its max.', ['name' => $name]));
         }
 
         if ($minRows !== null && $maxRows !== null && $minRows > $maxRows) {
-            throw new InvalidFieldDefinition("The field \"{$name}\" has more min rows than max rows.");
+            throw new InvalidFieldDefinition(__('The field ":name" has more min rows than max rows.', ['name' => $name]));
         }
 
         self::ensureUniqueNames($fields, $name);
@@ -82,19 +82,19 @@ final readonly class Field
         $type = FieldType::tryFrom(self::string($data, 'type'));
 
         if ($type === null) {
-            throw new InvalidFieldDefinition("The field \"{$name}\" has an unknown type.");
+            throw new InvalidFieldDefinition(__('The field ":name" has an unknown type.', ['name' => $name]));
         }
 
         $fields = [];
 
         if ($type->hasSubFields()) {
             if ($depth >= $maxDepth) {
-                throw new InvalidFieldDefinition("The field \"{$name}\" is nested too deep.");
+                throw new InvalidFieldDefinition(__('The field ":name" is nested too deep.', ['name' => $name]));
             }
 
             foreach (is_array($data['fields'] ?? null) ? $data['fields'] : [] as $child) {
                 if (! is_array($child)) {
-                    throw new InvalidFieldDefinition("The field \"{$name}\" has a nested field that is not an object.");
+                    throw new InvalidFieldDefinition(__('The field ":name" has a nested field that is not an object.', ['name' => $name]));
                 }
 
                 $fields[] = self::fromArray($child, $depth + 1, $maxDepth);
@@ -206,7 +206,7 @@ final readonly class Field
 
         foreach ($fields as $field) {
             if (isset($seen[$field->name])) {
-                throw new InvalidFieldDefinition("The name \"{$field->name}\" is used twice in \"{$owner}\".");
+                throw new InvalidFieldDefinition(__('The name ":name" is used twice in ":owner".', ['name' => $field->name, 'owner' => $owner]));
             }
 
             $seen[$field->name] = true;
@@ -214,7 +214,7 @@ final readonly class Field
 
         foreach ($fields as $field) {
             if ($field->condition !== null && ($field->condition->field === $field->name || ! isset($seen[$field->condition->field]))) {
-                throw new InvalidFieldDefinition("The condition of \"{$field->name}\" must watch another field of the same level.");
+                throw new InvalidFieldDefinition(__('The condition of ":name" must watch another field of the same level.', ['name' => $field->name]));
             }
         }
     }

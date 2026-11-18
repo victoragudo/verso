@@ -20,3 +20,13 @@ it('registers new locations', function () {
         ['name' => 'social', 'label' => 'Social links'],
     ]);
 });
+
+it('translates location labels for the admin', function () {
+    app('translator')->addLines(['*.Footer menu' => 'Menú del pie'], 'es');
+    app()->setLocale('es');
+    $locations = new MenuLocations(['primary' => 'Primary menu', 'footer' => 'Footer menu']);
+
+    expect($locations->translated())->toBe(['primary' => 'Primary menu', 'footer' => 'Menú del pie'])
+        ->and($locations->toList()[1])->toBe(['name' => 'footer', 'label' => 'Menú del pie'])
+        ->and($locations->label('footer'))->toBe('Footer menu');
+});

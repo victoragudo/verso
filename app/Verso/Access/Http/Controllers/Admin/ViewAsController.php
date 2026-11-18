@@ -24,7 +24,7 @@ class ViewAsController extends Controller
         $request->session()->put(ViewAs::SESSION_KEY, $role->slug);
         $this->audit->log($user, AccessAudit::VIEW_AS, $role->slug, null, 'start', ['name' => $role->name]);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "You now see the admin as {$role->name}. Nothing can be changed until you exit."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('You now see the admin as :name. Nothing can be changed until you exit.', ['name' => $role->displayName()])]);
 
         return to_route('admin.dashboard');
     }
@@ -38,7 +38,7 @@ class ViewAsController extends Controller
         }
 
         $this->audit->log($user, AccessAudit::VIEW_AS, $role, 'start', 'stop');
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'The preview has ended.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('The preview has ended.')]);
 
         return to_route('admin.roles.show', $role);
     }

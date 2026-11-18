@@ -5,6 +5,7 @@ namespace App\Verso\Core\Admin;
 use App\Models\User;
 use App\Verso\Access\Support\Ability;
 use App\Verso\Core\Enums\Capability;
+use App\Verso\I18n\Translate;
 use Closure;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -99,16 +100,34 @@ final readonly class NavItem
      */
     public function toArray(?string $href = null): array
     {
+        $label = $this->translatedLabel();
+
         return [
             'key' => $this->key,
-            'label' => $this->label,
+            'label' => $label,
             'href' => $href ?? (string) $this->href(),
             'icon' => $this->icon,
             'group' => $this->group->value,
             'parent' => $this->parent,
-            'keywords' => $this->keywords,
+            'keywords' => $this->searchKeywords($label),
             'plugin' => $this->plugin,
         ];
+    }
+
+    public function translatedLabel(): string
+    {
+        return Translate::text($this->label, plugin: $this->plugin);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function searchKeywords(string $translatedLabel): array
+    {
+        $translated = array_map(fn (string $keyword): string => Translate::text($keyword, plugin: $this->plugin), $this->keywords);
+        $source = $translatedLabel === $this->label ? $this->keywords : [$this->label, ...$this->keywords];
+
+        return array_values(array_unique([...$translated, ...$source]));
     }
 
     /**

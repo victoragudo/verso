@@ -27,7 +27,7 @@ class SaveUserAccess
     public function handle(User $actor, User $user, Role $role, array $extraRoles, array $grants, array $denies): User
     {
         if (! $this->guard->canManage($actor, $user)) {
-            throw new AuthorizationException('You cannot change the access of this user.');
+            throw new AuthorizationException(__('You cannot change the access of this user.'));
         }
 
         $extraRoles = array_values(array_unique(array_diff($extraRoles, [$role->value])));

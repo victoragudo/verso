@@ -101,7 +101,7 @@ class PluginDiscovery
 
         try {
             if (! isset($manifest['data'])) {
-                throw new InvalidManifest($folder, $manifest['errors'] ?? ['The manifest could not be read.']);
+                throw new InvalidManifest($folder, $manifest['errors'] ?? [__('The manifest could not be read.')]);
             }
 
             $manifest = PluginManifest::fromArray($manifest['data'], $folder);

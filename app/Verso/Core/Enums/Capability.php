@@ -46,12 +46,12 @@ enum Capability: string
     public function label(): string
     {
         return match ($this) {
-            self::UseAi => 'Use the AI assistant',
-            self::ManageShop => 'Manage the shop',
-            self::ViewAdminBar => 'See the admin bar on the site',
-            self::ManageSystem => 'Manage system settings and server health',
-            self::ViewSeo => 'See the SEO overview and the 404 monitor',
-            self::ManageSeo => 'Fix SEO issues, check links and turn 404s into redirects',
+            self::UseAi => __('Use the AI assistant'),
+            self::ManageShop => __('Manage the shop'),
+            self::ViewAdminBar => __('See the admin bar on the site'),
+            self::ManageSystem => __('Manage system settings and server health'),
+            self::ViewSeo => __('See the SEO overview and the 404 monitor'),
+            self::ManageSeo => __('Fix SEO issues, check links and turn 404s into redirects'),
             default => ucfirst(str_replace('_', ' ', $this->value)),
         };
     }

@@ -67,8 +67,8 @@ class UpdateController extends Controller
 
         Inertia::flash('toast', match (true) {
             $check->error !== null => ['type' => 'error', 'message' => $check->error],
-            $check->updateAvailable() => ['type' => 'success', 'message' => "Verso {$check->latest?->version} is available."],
-            default => ['type' => 'success', 'message' => "Verso {$check->currentVersion} is up to date."],
+            $check->updateAvailable() => ['type' => 'success', 'message' => __('Verso :version is available.', ['version' => $check->latest?->version])],
+            default => ['type' => 'success', 'message' => __('Verso :version is up to date.', ['version' => $check->currentVersion])],
         });
 
         return to_route('admin.updates.index');
@@ -79,7 +79,7 @@ class UpdateController extends Controller
         $release = $checker->status()->availableRelease();
 
         if ($release === null || $release->version !== $request->string('version')->toString()) {
-            return $this->failed('This release is no longer the newest one. Check for updates again.');
+            return $this->failed(__('This release is no longer the newest one. Check for updates again.'));
         }
 
         try {
@@ -94,7 +94,7 @@ class UpdateController extends Controller
             RunCoreUpdate::dispatch($update->id)->onQueue(config('verso.updates.queue'));
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Updating to Verso {$release->version}. Keep this page open to follow it."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Updating to Verso :version. Keep this page open to follow it.', ['version' => $release->version])]);
 
         return to_route('admin.updates.index');
     }
@@ -106,7 +106,7 @@ class UpdateController extends Controller
             AutomaticUpdates::from($request->string('automatic')->toString()),
         );
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Update settings saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Update settings saved.')]);
 
         return to_route('admin.updates.index');
     }

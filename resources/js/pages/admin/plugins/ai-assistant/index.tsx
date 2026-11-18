@@ -14,6 +14,7 @@ import {
     StatusBadge,
 } from '@/components/verso/ui';
 import type { DataTableColumn } from '@/components/verso/ui';
+import { formatNumber, t } from '@/lib/i18n';
 import type { Paginated } from '@/types';
 import type { AiSettingsInfo, AiUsageRow } from './types';
 
@@ -32,62 +33,64 @@ type SettingsForm = {
     rate_limit: number;
 };
 
-const numberFormat = new Intl.NumberFormat();
+const API_KEY_PATTERN = 'sk-ant-...';
 
-const COLUMNS: DataTableColumn<AiUsageRow>[] = [
-    {
-        key: 'day',
-        header: 'Day',
-        cell: (row) => <span className="tabular-nums">{row.day}</span>,
-    },
-    {
-        key: 'user',
-        header: 'User',
-        primary: true,
-        cell: (row) => (
-            <div className="min-w-0">
-                <p className="truncate font-medium text-foreground">
-                    {row.user}
-                </p>
-                {row.email && (
-                    <p className="truncate text-xs text-muted-foreground">
-                        {row.email}
+function usageColumns(): DataTableColumn<AiUsageRow>[] {
+    return [
+        {
+            key: 'day',
+            header: t('ai-assistant::Day'),
+            cell: (row) => <span className="tabular-nums">{row.day}</span>,
+        },
+        {
+            key: 'user',
+            header: t('ai-assistant::User'),
+            primary: true,
+            cell: (row) => (
+                <div className="min-w-0">
+                    <p className="truncate font-medium text-foreground">
+                        {row.user}
                     </p>
-                )}
-            </div>
-        ),
-    },
-    {
-        key: 'requests',
-        header: 'Requests',
-        className: 'text-right',
-        cell: (row) => (
-            <span className="tabular-nums">
-                {numberFormat.format(row.requests)}
-            </span>
-        ),
-    },
-    {
-        key: 'input',
-        header: 'Tokens in',
-        className: 'text-right',
-        cell: (row) => (
-            <span className="tabular-nums">
-                {numberFormat.format(row.input_tokens)}
-            </span>
-        ),
-    },
-    {
-        key: 'output',
-        header: 'Tokens out',
-        className: 'text-right',
-        cell: (row) => (
-            <span className="tabular-nums">
-                {numberFormat.format(row.output_tokens)}
-            </span>
-        ),
-    },
-];
+                    {row.email && (
+                        <p className="truncate text-xs text-muted-foreground">
+                            {row.email}
+                        </p>
+                    )}
+                </div>
+            ),
+        },
+        {
+            key: 'requests',
+            header: t('ai-assistant::Requests'),
+            className: 'text-end',
+            cell: (row) => (
+                <span className="tabular-nums">
+                    {formatNumber(row.requests)}
+                </span>
+            ),
+        },
+        {
+            key: 'input',
+            header: t('ai-assistant::Tokens in'),
+            className: 'text-end',
+            cell: (row) => (
+                <span className="tabular-nums">
+                    {formatNumber(row.input_tokens)}
+                </span>
+            ),
+        },
+        {
+            key: 'output',
+            header: t('ai-assistant::Tokens out'),
+            className: 'text-end',
+            cell: (row) => (
+                <span className="tabular-nums">
+                    {formatNumber(row.output_tokens)}
+                </span>
+            ),
+        },
+    ];
+}
 
 // Settings of the AI assistant plugin and the tokens used per user and day.
 export default function AiAssistantIndex({
@@ -118,51 +121,63 @@ export default function AiAssistantIndex({
 
     return (
         <>
-            <Head title="AI Assistant" />
+            <Head title={t('ai-assistant::AI Assistant')} />
             <PageHeader
                 icon="sparkles"
-                title="AI Assistant"
-                description="Writing help in the entry editor. Every suggestion is a preview: nothing is saved until an editor accepts it and saves the entry."
+                title={t('ai-assistant::AI Assistant')}
+                description={t(
+                    'ai-assistant::Writing help in the entry editor. Every suggestion is a preview: nothing is saved until an editor accepts it and saves the entry.',
+                )}
             />
 
             <div className="grid gap-6">
                 <div className="auto-fit-grid gap-4 [--grid-min:12rem]">
                     <StatCard
-                        label={`Requests, last ${days} days`}
-                        value={numberFormat.format(totals.requests)}
+                        label={t(
+                            'ai-assistant::{days, plural, one {Requests, last # day} other {Requests, last # days}}',
+                            { days },
+                        )}
+                        value={formatNumber(totals.requests)}
                         icon="sparkles"
                     />
                     <StatCard
-                        label="Tokens in"
-                        value={numberFormat.format(totals.input_tokens)}
+                        label={t('ai-assistant::Tokens in')}
+                        value={formatNumber(totals.input_tokens)}
                     />
                     <StatCard
-                        label="Tokens out"
-                        value={numberFormat.format(totals.output_tokens)}
+                        label={t('ai-assistant::Tokens out')}
+                        value={formatNumber(totals.output_tokens)}
                     />
                 </div>
 
                 <form onSubmit={submit}>
                     <SectionCard
-                        title="Settings"
+                        title={t('Settings')}
                         icon="settings"
-                        description={`Provider: ${settings.provider}. The API key is stored encrypted.`}
+                        description={t(
+                            'ai-assistant::Provider: {provider}. The API key is stored encrypted.',
+                            { provider: settings.provider },
+                        )}
                         actions={
                             <StatusBadge
                                 tone={settings.hasKey ? 'success' : 'warning'}
                             >
-                                {settings.hasKey ? 'Ready' : 'No API key'}
+                                {settings.hasKey
+                                    ? t('ai-assistant::Ready')
+                                    : t('ai-assistant::No API key')}
                             </StatusBadge>
                         }
                         contentClassName="grid gap-5 md:grid-cols-2"
                         footer={
                             <Button type="submit" disabled={processing}>
-                                Save settings
+                                {t('Save settings')}
                             </Button>
                         }
                     >
                         <div className="grid gap-2 md:col-span-2">
-                            <Label htmlFor="api_key">API key</Label>
+                            <Label htmlFor="api_key">
+                                {t('ai-assistant::API key')}
+                            </Label>
                             <div className="flex flex-col gap-2 sm:flex-row">
                                 <Input
                                     id="api_key"
@@ -174,8 +189,11 @@ export default function AiAssistantIndex({
                                     }
                                     placeholder={
                                         settings.maskedKey
-                                            ? `Saved key ${settings.maskedKey}. Type a new one to replace it.`
-                                            : 'sk-ant-...'
+                                            ? t(
+                                                  'ai-assistant::Saved key {key}. Type a new one to replace it.',
+                                                  { key: settings.maskedKey },
+                                              )
+                                            : API_KEY_PATTERN
                                     }
                                 />
                                 {settings.hasKey && (
@@ -184,18 +202,22 @@ export default function AiAssistantIndex({
                                         variant="outline"
                                         onClick={forgetKey}
                                     >
-                                        Remove key
+                                        {t('ai-assistant::Remove key')}
                                     </Button>
                                 )}
                             </div>
                             <p className="text-xs text-muted-foreground">
-                                Without a key the assistant sends nothing.
+                                {t(
+                                    'ai-assistant::Without a key the assistant sends nothing.',
+                                )}
                             </p>
                             <InputError message={errors.api_key} />
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="model">Model</Label>
+                            <Label htmlFor="model">
+                                {t('ai-assistant::Model')}
+                            </Label>
                             <Input
                                 id="model"
                                 value={data.model}
@@ -205,13 +227,17 @@ export default function AiAssistantIndex({
                                 placeholder={settings.defaultModel}
                             />
                             <p className="text-xs text-muted-foreground">
-                                Default: {settings.defaultModel}
+                                {t('ai-assistant::Default: {model}', {
+                                    model: settings.defaultModel,
+                                })}
                             </p>
                             <InputError message={errors.model} />
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="max_tokens">Max tokens</Label>
+                            <Label htmlFor="max_tokens">
+                                {t('ai-assistant::Max tokens')}
+                            </Label>
                             <Input
                                 id="max_tokens"
                                 type="number"
@@ -226,14 +252,16 @@ export default function AiAssistantIndex({
                                 }
                             />
                             <p className="text-xs text-muted-foreground">
-                                Most tokens one answer can use.
+                                {t(
+                                    'ai-assistant::Most tokens one answer can use.',
+                                )}
                             </p>
                             <InputError message={errors.max_tokens} />
                         </div>
 
                         <div className="grid gap-2">
                             <Label htmlFor="rate_limit">
-                                Requests per user
+                                {t('ai-assistant::Requests per user')}
                             </Label>
                             <Input
                                 id="rate_limit"
@@ -248,7 +276,10 @@ export default function AiAssistantIndex({
                                 }
                             />
                             <p className="text-xs text-muted-foreground">
-                                Every {settings.rateLimitMinutes} minutes.
+                                {t(
+                                    'ai-assistant::{minutes, plural, one {Every minute.} other {Every # minutes.}}',
+                                    { minutes: settings.rateLimitMinutes },
+                                )}
                             </p>
                             <InputError message={errors.rate_limit} />
                         </div>
@@ -256,21 +287,26 @@ export default function AiAssistantIndex({
                 </form>
 
                 <SectionCard
-                    title="Usage"
+                    title={t('ai-assistant::Usage')}
                     icon="users"
-                    description={`Tokens per user and day (UTC), last ${days} days.`}
+                    description={t(
+                        'ai-assistant::{days, plural, one {Tokens per user and day (UTC), last # day.} other {Tokens per user and day (UTC), last # days.}}',
+                        { days },
+                    )}
                     contentClassName="grid gap-4 p-0 sm:p-0"
                 >
                     <DataTable
                         rows={usage.data}
-                        columns={COLUMNS}
+                        columns={usageColumns()}
                         rowKey={(row) => row.id}
-                        caption="AI usage per user and day"
+                        caption={t('ai-assistant::AI usage per user and day')}
                         empty={
                             <EmptyState
                                 icon="sparkles"
-                                title="No requests yet."
-                                description="Usage shows here once editors use the assistant."
+                                title={t('ai-assistant::No requests yet.')}
+                                description={t(
+                                    'ai-assistant::Usage shows here once editors use the assistant.',
+                                )}
                             />
                         }
                     />
@@ -286,5 +322,7 @@ export default function AiAssistantIndex({
 }
 
 AiAssistantIndex.layout = (props: Props) => ({
-    breadcrumbs: [{ title: 'AI Assistant', href: props.urls.index }],
+    breadcrumbs: [
+        { title: t('ai-assistant::AI Assistant'), href: props.urls.index },
+    ],
 });

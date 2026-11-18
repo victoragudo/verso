@@ -17,12 +17,12 @@ class NoSiteDescription extends BaseCheck
 
     public function label(): string
     {
-        return 'The site has no description';
+        return __('The site has no description');
     }
 
     public function description(): string
     {
-        return 'Your home page and lists use the default description or the tagline. Write one sentence that says what the site is about.';
+        return __('Your home page and lists use the default description or the tagline. Write one sentence that says what the site is about.');
     }
 
     public function severity(): Severity
@@ -32,13 +32,13 @@ class NoSiteDescription extends BaseCheck
 
     public function fix(): ?IssueFix
     {
-        return IssueFix::link('Write a description', route('admin.site.permalinks.edit', ['tab' => 'search']));
+        return IssueFix::link(__('Write a description'), route('admin.site.permalinks.edit', ['tab' => 'search']));
     }
 
     public function run(AuditContext $context): CheckResult
     {
         return $context->tagline() === '' && $context->seo->defaultDescription() === null
-            ? CheckResult::failed('No tagline and no default description.')
+            ? CheckResult::failed(message: 'No tagline and no default description.')
             : CheckResult::passed();
     }
 }

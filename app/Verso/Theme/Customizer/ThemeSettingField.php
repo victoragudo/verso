@@ -50,26 +50,26 @@ final readonly class ThemeSettingField
     public static function fromArray(string $key, array $data, array $fonts, int $textMax): self
     {
         if (preg_match(self::KEY_PATTERN, $key) !== 1) {
-            throw new InvalidArgumentException("The setting key \"{$key}\" must be lowercase letters, digits and underscores.");
+            throw new InvalidArgumentException(__('The setting key ":key" must be lowercase letters, digits and underscores.', ['key' => $key]));
         }
 
         $type = ThemeSettingType::tryFrom((string) ($data['type'] ?? ''))
-            ?? throw new InvalidArgumentException("The setting \"{$key}\" has an unknown type. Use color, font, length, media, size, text or toggle.");
+            ?? throw new InvalidArgumentException(__('The setting ":key" has an unknown type. Use color, font, length, media, size, text or toggle.', ['key' => $key]));
 
         $css = $data['css'] ?? null;
 
         if ($css !== null && (! is_string($css) || preg_match(self::CSS_PATTERN, $css) !== 1)) {
-            throw new InvalidArgumentException("The setting \"{$key}\" has a CSS variable name that is not valid, like \"--accent\".");
+            throw new InvalidArgumentException(__('The setting ":key" has a CSS variable name that is not valid, like "--accent".', ['key' => $key]));
         }
 
         if ($css !== null && in_array($type, [ThemeSettingType::Media, ThemeSettingType::Text, ThemeSettingType::Toggle], true)) {
-            throw new InvalidArgumentException("The setting \"{$key}\" cannot be a CSS variable.");
+            throw new InvalidArgumentException(__('The setting ":key" cannot be a CSS variable.', ['key' => $key]));
         }
 
         $options = $type === ThemeSettingType::Font ? array_values(array_map(strval(...), (array) ($data['options'] ?? $fonts))) : [];
 
         if (array_diff($options, $fonts) !== []) {
-            throw new InvalidArgumentException("The setting \"{$key}\" offers fonts that are not in the safe font list.");
+            throw new InvalidArgumentException(__('The setting ":key" offers fonts that are not in the safe font list.', ['key' => $key]));
         }
 
         $sized = in_array($type, [ThemeSettingType::Size, ThemeSettingType::Length], true);
@@ -78,19 +78,19 @@ final readonly class ThemeSettingField
         $keywords = array_map(strval(...), (array) ($data['keywords'] ?? []));
 
         if ($sized && ! in_array($unit, CssUnits::lengths(), true)) {
-            throw new InvalidArgumentException("The setting \"{$key}\" has an unknown unit. Use a CSS length unit like px, rem or %.");
+            throw new InvalidArgumentException(__('The setting ":key" has an unknown unit. Use a CSS length unit like px, rem or %.', ['key' => $key]));
         }
 
         if ($sized && array_diff($units, CssUnits::lengths()) !== []) {
-            throw new InvalidArgumentException("The setting \"{$key}\" lists units that are not CSS length units.");
+            throw new InvalidArgumentException(__('The setting ":key" lists units that are not CSS length units.', ['key' => $key]));
         }
 
         if ($sized && $units !== [] && ! in_array($unit, $units, true)) {
-            throw new InvalidArgumentException("The setting \"{$key}\" must list its own unit in \"units\".");
+            throw new InvalidArgumentException(__('The setting ":key" must list its own unit in "units".', ['key' => $key]));
         }
 
         if ($sized && array_diff($keywords, CssUnits::KEYWORDS) !== []) {
-            throw new InvalidArgumentException("The setting \"{$key}\" has keywords that are not allowed. Use ".implode(', ', CssUnits::KEYWORDS).'.');
+            throw new InvalidArgumentException(__('The setting ":key" has keywords that are not allowed. Use :keywords.', ['key' => $key, 'keywords' => implode(', ', CssUnits::KEYWORDS)]));
         }
 
         $field = new self(
@@ -110,11 +110,11 @@ final readonly class ThemeSettingField
         );
 
         if (($type === ThemeSettingType::Size || ($type === ThemeSettingType::Length && $field->max !== 0)) && $field->min >= $field->max) {
-            throw new InvalidArgumentException("The setting \"{$key}\" needs a min lower than its max.");
+            throw new InvalidArgumentException(__('The setting ":key" needs a min lower than its max.', ['key' => $key]));
         }
 
         if ($field->default !== null && ! $field->accepts($field->default)) {
-            throw new InvalidArgumentException("The default value of the setting \"{$key}\" is not valid.");
+            throw new InvalidArgumentException(__('The default value of the setting ":key" is not valid.', ['key' => $key]));
         }
 
         return $field;
@@ -134,8 +134,8 @@ final readonly class ThemeSettingField
             ThemeSettingType::Size, ThemeSettingType::Length => ['nullable', function (string $attribute, mixed $value, Closure $fail): void {
                 if (! $this->accepts($this->cast($value))) {
                     $fail($this->range() !== null
-                        ? "Use a size from {$this->min}{$this->unit} to {$this->max}{$this->unit}, or another CSS unit."
-                        : 'Use a CSS size like 16px, 1.5rem, 50% or clamp(1rem, 2vw, 2rem).');
+                        ? __('Use a size from :min to :max, or another CSS unit.', ['min' => $this->min.$this->unit, 'max' => $this->max.$this->unit])
+                        : __('Use a CSS size like 16px, 1.5rem, 50% or clamp(1rem, 2vw, 2rem).'));
                 }
             }],
             ThemeSettingType::Text => ['nullable', 'string', 'max:'.$this->maxLength],

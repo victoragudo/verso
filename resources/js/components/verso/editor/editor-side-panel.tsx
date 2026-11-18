@@ -10,6 +10,7 @@ import {
     SheetTitle,
 } from '@/components/ui/sheet';
 import { useMediaQuery } from '@/hooks/use-media-query';
+import { t } from '@/lib/i18n';
 
 // From this width the panel is a column next to the canvas. Below it, it opens as a sheet over the page.
 export const SIDE_PANEL_COLUMN_QUERY = '(min-width: 1024px)';
@@ -46,7 +47,7 @@ export function EditorSidePanel({
                       id={id}
                       aria-label={title}
                       data-test="editor-side-panel"
-                      className="flex w-[clamp(17rem,20vw,24rem)] shrink-0 flex-col gap-3 overflow-y-auto overscroll-contain border-r bg-card p-4"
+                      className="flex w-[clamp(17rem,20vw,24rem)] shrink-0 flex-col gap-3 overflow-y-auto overscroll-contain border-e bg-card p-4"
                       onKeyDown={(event) => {
                           if (event.key === 'Escape') {
                               onClose();
@@ -95,7 +96,7 @@ function PanelHeader({
             <Title className="text-sm font-semibold">{title}</Title>
             <Button type="button" variant="ghost" size="sm" onClick={onClose}>
                 <X />
-                Close
+                {t('Close')}
             </Button>
         </div>
     );

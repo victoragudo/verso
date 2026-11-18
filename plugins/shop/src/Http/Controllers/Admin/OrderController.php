@@ -55,14 +55,15 @@ class OrderController extends Controller
                 'statusLabel' => $order->status->label(),
                 'tone' => $order->status->tone(),
                 'items' => (int) ($order->getAttribute('items_sum_quantity') ?? 0),
-                'total' => $this->money->format($order->total, $order->currency),
+                'total' => $this->money->toMajor($order->total, $order->currency),
+                'currency' => $order->currency,
                 'payment' => $this->gateways->label($order->payment_gateway),
                 'createdAt' => $order->created_at?->toIso8601String(),
                 'url' => route('admin.shop.orders.show', $order),
             ]),
             'filters' => ['status' => $status->value ?? 'all', 'search' => $search],
             'tabs' => [
-                ['key' => 'all', 'label' => 'All', 'count' => (int) $counts->sum(), 'href' => route('admin.shop.orders.index', array_filter(['search' => $search]))],
+                ['key' => 'all', 'label' => __('All'), 'count' => (int) $counts->sum(), 'href' => route('admin.shop.orders.index', array_filter(['search' => $search]))],
                 ...array_map(fn (OrderStatus $case): array => [
                     'key' => $case->value,
                     'label' => $case->label(),
@@ -79,7 +80,7 @@ class OrderController extends Controller
         Gate::authorize(Capability::ManageShop->value);
 
         $order->load(['items', 'statusChanges.user']);
-        $format = fn (int $amount): string => $this->money->format($amount, $order->currency);
+        $format = fn (int $amount): float => $this->money->toMajor($amount, $order->currency);
 
         return Inertia::render('admin/plugins/shop/orders/show', [
             'order' => [
@@ -115,7 +116,7 @@ class OrderController extends Controller
                     'subtotal' => $format($order->subtotal),
                     'shipping' => $format($order->shipping_total),
                     'tax' => $format($order->tax_total),
-                    'taxRate' => rtrim(rtrim(number_format($order->tax_rate / 100, 2, '.', ''), '0'), '.').'%',
+                    'taxRate' => $order->tax_rate / 10000,
                     'total' => $format($order->total),
                 ],
                 'history' => $order->statusChanges->map(fn (OrderStatusChange $change): array => [
@@ -156,7 +157,7 @@ class OrderController extends Controller
             return back()->withErrors(['status' => $exception->getMessage()]);
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Order {$order->number()} is now {$order->status->label()}."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('shop::Order :number is now :status.', ['number' => $order->number(), 'status' => $order->status->label()])]);
 
         return to_route('admin.shop.orders.show', $order);
     }

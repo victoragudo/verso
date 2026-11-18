@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { BlockTypeDefinition } from './block-types';
 
@@ -17,8 +18,8 @@ export function SlashMenu({
 }: SlashMenuProps) {
     if (items.length === 0) {
         return (
-            <div className="absolute top-full left-0 z-30 mt-1 w-72 rounded-lg border border-zinc-200 bg-white p-3 text-sm text-muted-foreground shadow-xs dark:border-zinc-800 dark:bg-zinc-950">
-                No matching blocks
+            <div className="absolute start-0 top-full z-30 mt-1 w-72 rounded-lg border border-zinc-200 bg-white p-3 text-sm text-muted-foreground shadow-xs dark:border-zinc-800 dark:bg-zinc-950">
+                {t('No matching blocks')}
             </div>
         );
     }
@@ -26,8 +27,8 @@ export function SlashMenu({
     return (
         <div
             role="listbox"
-            aria-label="Insert a block"
-            className="absolute top-full left-0 z-30 mt-1 max-h-80 w-72 overflow-y-auto rounded-lg border border-zinc-200 bg-white p-1 shadow-xs dark:border-zinc-800 dark:bg-zinc-950"
+            aria-label={t('Insert a block')}
+            className="absolute start-0 top-full z-30 mt-1 max-h-80 w-72 overflow-y-auto rounded-lg border border-zinc-200 bg-white p-1 shadow-xs dark:border-zinc-800 dark:bg-zinc-950"
         >
             {items.map((item, index) => {
                 const Icon = item.icon;
@@ -42,7 +43,7 @@ export function SlashMenu({
                         onClick={() => onSelect(item)}
                         onMouseEnter={() => onHover(index)}
                         className={cn(
-                            'flex min-h-10 w-full items-center gap-3 rounded-md px-2 py-1.5 text-left',
+                            'flex min-h-10 w-full items-center gap-3 rounded-md px-2 py-1.5 text-start',
                             index === activeIndex
                                 ? 'bg-zinc-100 dark:bg-zinc-800'
                                 : 'hover:bg-zinc-50 dark:hover:bg-zinc-900',
@@ -53,10 +54,10 @@ export function SlashMenu({
                         </span>
                         <span className="min-w-0">
                             <span className="block text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                                {item.label}
+                                {t(item.label)}
                             </span>
                             <span className="block truncate text-xs text-muted-foreground">
-                                {item.description}
+                                {t(item.description)}
                             </span>
                         </span>
                     </button>

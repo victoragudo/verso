@@ -12,9 +12,9 @@ enum UpdateTrigger: string
     public function label(): string
     {
         return match ($this) {
-            self::Admin => 'Admin',
-            self::Cli => 'Command line',
-            self::Automatic => 'Automatic',
+            self::Admin => __('Admin'),
+            self::Cli => __('Command line'),
+            self::Automatic => __('Automatic'),
         };
     }
 }

@@ -17,12 +17,12 @@ class DuplicateDescriptions extends DuplicateTitles
 
     public function label(): string
     {
-        return 'Pages with the same description';
+        return __('Pages with the same description');
     }
 
     public function description(): string
     {
-        return 'A description that repeats on many pages says little about each one. Give every page its own short summary.';
+        return __('A description that repeats on many pages says little about each one. Give every page its own short summary.');
     }
 
     public function severity(): Severity
@@ -34,6 +34,6 @@ class DuplicateDescriptions extends DuplicateTitles
     {
         $entries = $context->indexableEntries();
 
-        return CheckResult::of($this->duplicates($entries, fn (EntrySnapshot $entry): ?string => $entry->description, 'description'), count($entries), $context->maxItems);
+        return CheckResult::of($this->duplicates($entries, fn (EntrySnapshot $entry): ?string => $entry->description, self::MESSAGES['description']['message']), count($entries), $context->maxItems);
     }
 }

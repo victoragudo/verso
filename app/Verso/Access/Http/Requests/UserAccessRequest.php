@@ -30,7 +30,7 @@ class UserAccessRequest extends FormRequest
         return [
             'role' => ['required', Rule::enum(Role::class)->only(app(OptionalRoles::class)->available())],
             'extra_roles' => ['present', 'array'],
-            'extra_roles.*' => ['string', 'distinct', fn (string $attribute, mixed $value, Closure $fail) => app(Roles::class)->exists((string) $value) ? null : $fail('This role does not exist.')],
+            'extra_roles.*' => ['string', 'distinct', fn (string $attribute, mixed $value, Closure $fail) => app(Roles::class)->exists((string) $value) ? null : $fail(__('This role does not exist.'))],
             'grants' => ['present', 'array'],
             'grants.*' => ['string', 'distinct', $this->knownCapability(...)],
             'denies' => ['present', 'array'],
@@ -43,7 +43,7 @@ class UserAccessRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['denies.*.not_in' => 'A capability cannot be given and taken away at the same time.'];
+        return ['denies.*.not_in' => __('A capability cannot be given and taken away at the same time.')];
     }
 
     public function role(): Role
@@ -60,7 +60,7 @@ class UserAccessRequest extends FormRequest
     protected function knownCapability(string $attribute, mixed $value, Closure $fail): void
     {
         if (! app(CapabilityRegistry::class)->has((string) $value)) {
-            $fail("The capability \"{$value}\" does not exist.");
+            $fail(__('The capability ":capability" does not exist.', ['capability' => (string) $value]));
         }
     }
 }

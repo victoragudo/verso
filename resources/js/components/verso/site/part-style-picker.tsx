@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { SectionCard } from '@/components/verso/ui';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { styles as saveStyles } from '@/routes/admin/site-editor';
 import type { SitePartStyle } from '@/types';
@@ -42,15 +43,17 @@ export function PartStylePicker({ styles, previewUrl }: Props) {
 
     return (
         <SectionCard
-            title="Header and footer style"
-            description="Pick a look. The preview shows it on your home page before you use it."
+            title={t('Header and footer style')}
+            description={t(
+                'Pick a look. The preview shows it on your home page before you use it.',
+            )}
             actions={
                 <Button
                     type="button"
                     disabled={changed.length === 0 || saving}
                     onClick={save}
                 >
-                    Use these styles
+                    {t('Use these styles')}
                 </Button>
             }
         >
@@ -90,9 +93,11 @@ export function PartStylePicker({ styles, previewUrl }: Props) {
                                         />
                                         <span className="grid gap-1">
                                             <span className="text-sm font-medium">
-                                                {variant.label}
-                                                {variant.key === style.chosen &&
-                                                    ' (in use)'}
+                                                {variant.key === style.chosen
+                                                    ? t('{style} (in use)', {
+                                                          style: variant.label,
+                                                      })
+                                                    : variant.label}
                                             </span>
                                             {variant.description && (
                                                 <span className="text-sm text-muted-foreground">
@@ -107,7 +112,7 @@ export function PartStylePicker({ styles, previewUrl }: Props) {
                     ))}
                 </div>
                 <iframe
-                    title="Preview of the picked styles on your home page"
+                    title={t('Preview of the picked styles on your home page')}
                     src={`${previewUrl}?${query}`}
                     className="h-[70vh] min-h-[28rem] w-full rounded-md border bg-white"
                     data-test="style-preview"

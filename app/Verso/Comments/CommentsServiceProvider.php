@@ -124,7 +124,7 @@ class CommentsServiceProvider extends ServiceProvider
         $filters = $this->app->make(FilterRegistry::class);
 
         $filters->add(AdminEntryColumnsFilter::class, function (array $columns): array {
-            $column = new ListColumn('comments', 'Comments', 'number', '2xl', withCount: ['comments']);
+            $column = new ListColumn('comments', __('Comments'), 'number', '2xl', withCount: ['comments']);
             $keys = array_values(array_map(fn (ListColumn $item): string => $item->key, $columns));
             $position = array_search('word_count', $keys, true);
 

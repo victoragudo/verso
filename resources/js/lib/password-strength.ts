@@ -7,7 +7,15 @@ export type PasswordStrength = {
     hints: string[];
 };
 
-const LABELS = ['Too weak', 'Weak', 'Fair', 'Good', 'Strong'] as const;
+import { msg, t } from '@/lib/i18n';
+
+const LABELS = [
+    msg('Too weak'),
+    msg('Weak'),
+    msg('Fair'),
+    msg('Good'),
+    msg('Strong'),
+] as const;
 
 const COMMON_WORDS = [
     'password',
@@ -80,15 +88,20 @@ export function passwordStrength(
     const meetsRules = password.length >= minLength && hasLetters && hasNumbers;
 
     if (password.length < minLength) {
-        hints.push(`Use at least ${minLength} characters.`);
+        hints.push(
+            t(
+                '{count, plural, one {Use at least # character.} other {Use at least # characters.}}',
+                { count: minLength },
+            ),
+        );
     }
 
     if (!hasLetters || !hasNumbers) {
-        hints.push('Mix letters and numbers.');
+        hints.push(t('Mix letters and numbers.'));
     }
 
     if (password === '') {
-        return { score: 0, label: LABELS[0], meetsRules: false, hints };
+        return { score: 0, label: t(LABELS[0]), meetsRules: false, hints };
     }
 
     const classes = [/\p{Ll}/u, /\p{Lu}/u, /\p{N}/u, /[^\p{L}\p{N}]/u].filter(
@@ -106,30 +119,30 @@ export function passwordStrength(
 
     if (COMMON_WORDS.some((word) => lower.includes(word))) {
         points -= 2;
-        hints.push('Avoid common words like "password" or "admin".');
+        hints.push(t('Avoid common words like "password" or "admin".'));
     }
 
     if (contextWords(context).some((word) => lower.includes(word))) {
         points -= 1;
-        hints.push('Do not use your name, email or site name.');
+        hints.push(t('Do not use your name, email or site name.'));
     }
 
     if (/(.)\1{2,}/u.test(password)) {
         points -= 1;
-        hints.push('Avoid repeated characters like "aaa".');
+        hints.push(t('Avoid repeated characters like "aaa".'));
     }
 
     if (hasSequence(password)) {
         points -= 1;
-        hints.push('Avoid runs like "abcd" or "1234".');
+        hints.push(t('Avoid runs like "abcd" or "1234".'));
     }
 
     if (classes < 3 && password.length < LONG_PASSWORD) {
-        hints.push('Add capitals or symbols, or make it longer.');
+        hints.push(t('Add capitals or symbols, or make it longer.'));
     }
 
     const capped = meetsRules ? Math.max(1, points) : 0;
     const score = Math.min(4, Math.max(0, capped)) as PasswordStrength['score'];
 
-    return { score, label: LABELS[score], meetsRules, hints };
+    return { score, label: t(LABELS[score]), meetsRules, hints };
 }
