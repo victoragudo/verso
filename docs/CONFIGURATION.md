@@ -465,6 +465,7 @@ These stay in `config/*.php` with an env override. Most are structural (cache ke
 | `verso.site_parts.preview_widths.desktop` |  | null | pixels | Preview widths in pixels of the Site Editor. Null fills the space. |
 | `verso.site_parts.preview_widths.tablet` | `VERSO_SITE_EDITOR_TABLET_WIDTH` | 768 | pixels |  |
 | `verso.site_parts.preview_widths.phone` | `VERSO_SITE_EDITOR_PHONE_WIDTH` | 390 | pixels |  |
+| `verso.site_parts.preview_desktop_min_width` | `VERSO_SITE_EDITOR_DESKTOP_MIN_WIDTH` | 1280 | pixels | The builders draw the computer preview at least this wide and shrink it to fit a narrower pane. |
 | `verso.plugins.migrate_on_enable` | `VERSO_PLUGINS_MIGRATE_ON_ENABLE` | true |  | Run the migrations of a plugin when it is enabled. |
 | `verso.extensions.max_manifest_kb` | `VERSO_EXTENSIONS_MAX_MANIFEST_KB` | 64 | KB | Biggest manifest file (verso.json or theme.json), in kilobytes. |
 | `verso.extensions.allowed_extensions` |  | php,json,md,txt,css,js,mjs,ts,tsx,map… |  | File extensions a package may contain. Anything else is refused. |

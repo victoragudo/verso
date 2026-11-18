@@ -76,6 +76,7 @@ class SiteEditorController extends Controller
             'previewUrl' => route('admin.site-editor.preview', ['styles' => $this->stylesShowing($theme, $key)]),
             'shownWith' => $this->shownWith($theme, $key),
             'previewWidths' => config('verso.site_parts.preview_widths'),
+            'previewDesktopMinWidth' => (int) config('verso.site_parts.preview_desktop_min_width'),
             'autosaveDelay' => (int) config('verso.site_parts.autosave_delay'),
             'undoSteps' => (int) config('verso.site_parts.undo_steps'),
         ]);
