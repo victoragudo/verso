@@ -58,5 +58,7 @@ export default defineConfig({
         timeout: 60_000,
         stdout: 'ignore' as const,
         stderr: 'pipe' as const,
+        // SIGTERM lets the serve script remove its throwaway folder.
+        gracefulShutdown: { signal: 'SIGTERM' as const, timeout: 5_000 },
     })),
 });
