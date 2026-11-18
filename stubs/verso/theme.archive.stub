@@ -1,7 +1,7 @@
 @extends('theme::layouts.app')
 
 @section('content')
-    <h1>{{ $title ?? 'Archive' }}</h1>
+    <h1>{{ $contentType->pluralLabel ?? 'Archive' }}</h1>
 
     @foreach ($entries ?? [] as $entry)
         <article>

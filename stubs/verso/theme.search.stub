@@ -3,7 +3,7 @@
 @section('title', 'Search')
 
 @section('content')
-    <h1>Search results for "{{ $query ?? '' }}"</h1>
+    <h1>Search results for "{{ $search ?? '' }}"</h1>
 
     @forelse ($entries ?? [] as $entry)
         <article>

@@ -2,6 +2,8 @@
 
 A theme is a folder in `themes/<slug>/` with a `theme.json` file and Blade views. This guide covers child themes, the template hierarchy, page templates, template parts, block patterns and the template debug panel.
 
+This is the reference. For a step by step guide (no code, a child theme by hand, or a theme from scratch), a complete example theme, the block classes to style, the verification findings and packaging, read [THEME-GUIDE.md](THEME-GUIDE.md).
+
 ## Folder layout
 
 ```
@@ -45,9 +47,16 @@ Every view is loaded through the `theme::` namespace, like `@extends('theme::lay
 
 | Key | Meaning |
 | --- | --- |
+| `name`, `version` | Required. `version` looks like `1.0.0`. |
+| `slug` | Optional. Verso uses the folder name; a different `slug` is reported by the checks. |
+| `description`, `author` | Recommended. The checks report them when missing. |
+| `requires`, `php` | Verso and PHP version constraints, like `^0.1` and `^8.4`. Recommended. |
+| `screenshot` | Path of the screenshot inside the theme. Optional; `screenshot.png`, `.webp`, `.jpg` or `.jpeg` at the top is found without it. |
+| `network` | Outside hosts the theme loads scripts, styles or files from, like `["cdn.example.org"]`. Optional. |
 | `parent` | Slug of the parent theme. Optional. |
 | `templates` | Page templates, keyed by name (see below). Optional. |
 | `settings` | Customizer fields (see the theme customizer section in `ARCHITECTURE.md`). Size and length fields take any CSS unit. Optional. |
+| `parts`, `styles`, `menus`, `easy` | Part styles, design tokens, extra menu locations and Easy mode extras (see Site Editor below). Optional. |
 | `editor` | Limits of the block editor: `blocks`, `colors`, `fonts`, `spacing` (size suggestions) and `units` (the units every length input offers, like `["px", "rem", "%"]`). See `EXTENDING.md`. Optional. |
 
 ## Child themes

@@ -66,6 +66,8 @@ Rules:
 | `SitemapEntriesFilter` | `fn (array $urls, string $sitemap, int $page): array` | Rows (`SitemapUrl`) of one sitemap file, like `post` or `taxonomy-category` |
 | `FeedItemsFilter` | `fn (array $items, string $feedUrl): array` | Items (`FeedItem`) of the RSS feed |
 | `PublicRoutesFilter` | `fn (Router $router): Router` | Adds public routes before the theme routes, with the public middleware |
+| `TemplateCandidatesFilter` | `fn (array $candidates, TemplateContext $context, ?object $subject): array` | Theme views tried for a page, in order (see the template hierarchy in THEMES.md) |
+| `PrivatePathsFilter` | `fn (array $patterns): array` | Public paths that belong to one visitor, like `/checkout` or `/orders/*`. The Analytics plugin never counts them |
 
 `ArchiveContext` has `kind` (`ArchiveKind::Home`, `Archive`, `Taxonomy` or `Search`), `contentType`, `taxonomy`, `term` and `search`.
 
@@ -872,6 +874,7 @@ How it loads:
 
 - The files of enabled plugins and of the active theme (with its parents) are merged into the per language bundle the admin downloads (`/i18n/<code>/<version>.json`). The version changes when a file changes, so browsers always get fresh strings. A disabled plugin adds nothing, except its name and description on the Plugins page, which are read from its own lang file.
 - A missing translation falls back to your `en.json`, then to the text without the prefix.
+- Public theme views use the same keys (`__('<slug>::Text')`). On public pages the site language applies (`ApplySiteLocale`), not the admin language of the visitor. See docs/I18N.md, "Themes".
 - Messages use the ICU format (`{name}`, `plural`, `select`) in React and `:name` placeholders or ICU (`Translate::icu`) in PHP. Keep the same placeholders in every language; `tests/Feature/I18n/LangFilesTest.php` shows how the core checks them.
 - Use logical CSS (`margin-inline-start`, Tailwind `ms-`, `ps-`, `start-`, `text-start`) so your screens work in Arabic, which is shown right to left.
 
