@@ -115,37 +115,37 @@ abstract class PluginServiceProvider extends ServiceProvider
     // Adds a ready section to the Easy mode section gallery. Set its plugin, so it only shows while this plugin is on.
     protected function registerSection(SectionTemplate $section): void
     {
-        $this->app->make(SectionLibrary::class)->register($section);
+        $this->app->make(SectionLibrary::class)->register($section, $this->slug());
     }
 
     // Adds a starter site to the guided start ("What is your site for?").
     protected function registerStarterSite(StarterSite $site): void
     {
-        $this->app->make(StarterSiteRegistry::class)->register($site);
+        $this->app->make(StarterSiteRegistry::class)->register($site, $this->slug());
     }
 
     // Adds a style preset to "Make it yours", like "Retro". Themes only get the tokens they declare.
     protected function registerStylePreset(StylePreset $preset): void
     {
-        $this->app->make(StylePresetRegistry::class)->register($preset);
+        $this->app->make(StylePresetRegistry::class)->register($preset, $this->slug());
     }
 
     // Adds a font pair to "Make it yours". It shows only on themes that accept both fonts.
     protected function registerFontPair(FontPair $pair): void
     {
-        $this->app->make(FontPairRegistry::class)->register($pair);
+        $this->app->make(FontPairRegistry::class)->register($pair, $this->slug());
     }
 
     // Adds a step to the launch checklist on the dashboard.
     protected function registerLaunchCheck(LaunchCheck $check): void
     {
-        $this->app->make(LaunchChecklist::class)->register($check);
+        $this->app->make(LaunchChecklist::class)->register($check, $this->slug());
     }
 
     // Adds a topic to the help panel of the admin.
     protected function registerHelpTopic(HelpTopic $topic): void
     {
-        $this->app->make(HelpTopics::class)->register($topic);
+        $this->app->make(HelpTopics::class)->register($topic, $this->slug());
     }
 
     // Keeps these sidebar items (full keys, like "forms.messages") in the simple admin mode.

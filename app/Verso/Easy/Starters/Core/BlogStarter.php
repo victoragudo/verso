@@ -27,6 +27,7 @@ class BlogStarter implements CoreStarter
                 new StarterImage('blog-lisbon-tram', 'A yellow tram climbing a narrow street in Lisbon.', 'fields', ['sky' => '#a9c4d9', 'horizon' => '#e9dfc9', 'sun' => '#f5c542', 'hills' => ['#8c7b6b', '#b59f84', '#5e5045']]),
                 new StarterImage('blog-market-breakfast', 'Fresh bread, figs and coffee on a market table.', 'still-life', ['sky' => '#efe2cc', 'horizon' => '#d9b98b', 'sun' => '#fff4e0', 'hills' => ['#8a5528', '#b5793f', '#5b3618']]),
             ],
+            // i18n-ignore-start
             pages: [
                 new StarterPage('About', 'about', [
                     new StarterSection('about', [
@@ -68,6 +69,7 @@ class BlogStarter implements CoreStarter
                 StarterMenuItem::link('RSS feed', '/feed'),
                 StarterMenuItem::page('contact'),
             ],
+            // i18n-ignore-end
         );
     }
 }

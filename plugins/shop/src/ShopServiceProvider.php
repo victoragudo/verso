@@ -151,7 +151,7 @@ class ShopServiceProvider extends PluginServiceProvider
             ], label: $content->heading)],
             icon: 'shop',
             category: 'sales',
-            keywords: ['products', 'shop', 'store', 'productos', 'tienda'],
+            keywords: ['products', 'shop', 'store'],
             plugin: 'shop',
             defaults: new SectionContent(heading: 'Our products'),
         ));

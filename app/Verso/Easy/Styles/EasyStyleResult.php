@@ -17,7 +17,7 @@ final readonly class EasyStyleResult
     public function message(): string
     {
         return $this->warnings === []
-            ? 'Your new look is saved. Visitors see it now.'
-            : 'Your new look is saved, but some colors are hard to read: '.$this->warnings[0]['message'];
+            ? __('Your new look is saved. Visitors see it now.')
+            : __('Your new look is saved, but some colors are hard to read: :warning', ['warning' => $this->warnings[0]['message']]);
     }
 }

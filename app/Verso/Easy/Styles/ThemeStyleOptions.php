@@ -5,6 +5,7 @@ namespace App\Verso\Easy\Styles;
 use App\Verso\Theme\Customizer\ThemeCustomizer;
 use App\Verso\Theme\Customizer\ThemeSettingType;
 use App\Verso\Theme\Styles\GlobalStyles;
+use App\Verso\Theme\Support\ThemeText;
 use App\Verso\Theme\Theme;
 use App\Verso\Theme\ThemeManager;
 
@@ -25,7 +26,32 @@ class ThemeStyleOptions
         protected GlobalStyles $globalStyles,
         protected ThemeCustomizer $customizer,
         protected ThemeManager $themes,
+        protected ThemeText $themeText,
     ) {}
+
+    /**
+     * A preset in the admin language. Theme presets use the theme's translations, the others the registry ones.
+     *
+     * @return array{key: string, label: string, description: string, tokens: array<string, string>, fontPair: string|null}
+     */
+    public function presetForBrowser(Theme $theme, StylePreset $preset): array
+    {
+        $fromTheme = isset($this->themeList($theme, 'presets')[$preset->key]);
+
+        return [
+            ...$preset->toArray(),
+            'label' => $fromTheme ? $this->themeText->text($theme, $preset->label) : $this->presets->text($preset->key, $preset->label),
+            'description' => $fromTheme ? $this->themeText->text($theme, $preset->description) : $this->presets->text($preset->key, $preset->description),
+        ];
+    }
+
+    // The name of a font pair in the admin language.
+    public function fontPairLabel(Theme $theme, FontPair $pair): string
+    {
+        return isset($this->themeList($theme, 'fontPairs')[$pair->key])
+            ? $this->themeText->text($theme, $pair->label)
+            : $this->fontPairs->text($pair->key, $pair->label);
+    }
 
     /**
      * Presets for this theme: the registry ones plus the theme.json ones (easy.presets), with only the tokens the theme accepts.

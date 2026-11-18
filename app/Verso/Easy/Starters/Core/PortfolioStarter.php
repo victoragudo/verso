@@ -30,6 +30,7 @@ class PortfolioStarter implements CoreStarter
                 new StarterImage('portfolio-still-life', 'Wedding rings on an open book with dried flowers.', 'still-life', ['sky' => '#d8cfe0', 'horizon' => '#b8a9c9', 'sun' => '#ffe9c7', 'hills' => ['#6b5b7b', '#f4efe6', '#3d3149']]),
                 new StarterImage('portfolio-marta', 'Portrait of Marta Ruiz holding her camera.', 'portrait', ['sky' => '#e9d8c4', 'horizon' => '#d7b99a', 'sun' => '#fff3e2', 'hills' => ['#c08a68', '#2e5e4e', '#3b2618']]),
             ],
+            // i18n-ignore-start
             pages: [
                 new StarterPage('Home', 'home', [
                     new StarterSection('hero', [
@@ -104,6 +105,7 @@ class PortfolioStarter implements CoreStarter
                 StarterMenuItem::page('prices'),
                 StarterMenuItem::page('contact'),
             ],
+            // i18n-ignore-end
         );
     }
 }

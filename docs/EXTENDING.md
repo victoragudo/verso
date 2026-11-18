@@ -584,6 +584,8 @@ Default roles of each tool come from `config/verso.php` (`builder.features`, env
 
 Easy mode (module `App\Verso\Easy`) helps people with no technical knowledge build a site. Everything it lists is a registry: core registers its own items with the same calls a plugin or theme uses, in its provider `boot()`.
 
+Labels, descriptions, help steps and keywords stay in English when you register them. Every registry takes an optional plugin slug (`register($item, 'harbor-tours')`, which `registerSection()`, `registerStarterSite()` and the other `PluginServiceProvider` helpers pass for you) and translates them with that prefix first when it sends them to the browser. Use named arguments (`label:`, `description:`, `title:`, `summary:`, `steps:`, `keywords:`) so `verso:lang-extract` finds them. Sample content of starter sites and sections is site content in the site language: it is not translated, and it sits between `// i18n-ignore-start` and `// i18n-ignore-end` lines so it stays out of the admin catalogs.
+
 ### Ready sections (`Easy\Sections\SectionLibrary`)
 
 A section is a group of core blocks that looks good with any theme: a welcome banner, services, a gallery, prices, a contact area. Starter pages are made of sections, and the "Add section" gallery of the visual editor lists them.

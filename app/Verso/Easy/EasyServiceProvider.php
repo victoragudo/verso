@@ -130,7 +130,7 @@ class EasyServiceProvider extends ServiceProvider
                 order: 5,
                 capability: Capability::ManageSettings,
                 group: NavGroup::Settings,
-                keywords: ['contact', 'email', 'phone', 'address', 'social', 'instagram', 'description', 'contacto', 'redes sociales'],
+                keywords: ['contact', 'email', 'phone', 'address', 'social', 'instagram', 'description'],
             ));
             AdminNav::add(new NavItem(
                 key: 'easy-start',
@@ -140,7 +140,7 @@ class EasyServiceProvider extends ServiceProvider
                 order: 5,
                 capability: Capability::ManageSettings,
                 group: NavGroup::Design,
-                keywords: ['starter site', 'ready made site', 'template', 'wizard', 'setup', 'plantilla', 'asistente'],
+                keywords: ['starter site', 'ready made site', 'template', 'wizard', 'setup'],
             ));
             AdminNav::add(new NavItem(
                 key: 'easy-style',
@@ -150,7 +150,7 @@ class EasyServiceProvider extends ServiceProvider
                 order: 6,
                 capability: Capability::ManageThemes,
                 group: NavGroup::Design,
-                keywords: ['logo', 'colors', 'colours', 'palette', 'fonts', 'style', 'brand', 'look', 'colores', 'fuentes', 'estilo'],
+                keywords: ['logo', 'colors', 'colours', 'palette', 'fonts', 'style', 'brand', 'look'],
             ));
 
             $this->app->make(Dashboard::class)->addNotice(new DashboardNotice(
@@ -244,19 +244,19 @@ class EasyServiceProvider extends ServiceProvider
 
         if ($this->app->make(EasyState::class)->hasStarter()) {
             return [
-                'title' => 'Want to try another ready made site?',
-                'description' => 'Pick a different kind of site any time. Your own pages stay.',
+                'title' => __('Want to try another ready made site?'),
+                'description' => __('Pick a different kind of site any time. Your own pages stay.'),
                 'href' => $href,
-                'action' => 'Open the guided start',
+                'action' => __('Open the guided start'),
                 'tone' => 'neutral',
             ];
         }
 
         return [
-            'title' => 'Start with a ready made site',
-            'description' => 'Tell us what your site is for and get pages, menus and sample text in one click.',
+            'title' => __('Start with a ready made site'),
+            'description' => __('Tell us what your site is for and get pages, menus and sample text in one click.'),
             'href' => $href,
-            'action' => 'Choose a site',
+            'action' => __('Choose a site'),
             'tone' => 'info',
         ];
     }
@@ -275,10 +275,10 @@ class EasyServiceProvider extends ServiceProvider
         }
 
         return [
-            'title' => 'Make it yours',
-            'description' => 'Add your logo, take colors from it and pick fonts. You see the site change as you go.',
+            'title' => __('Make it yours'),
+            'description' => __('Add your logo, take colors from it and pick fonts. You see the site change as you go.'),
             'href' => route('admin.easy.style', absolute: false),
-            'action' => 'Choose colors and fonts',
+            'action' => __('Choose colors and fonts'),
             'tone' => 'info',
         ];
     }

@@ -22,7 +22,7 @@ class LaunchController extends Controller
         Gate::authorize('create', Entry::class);
 
         $page = $create->handle($user);
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Your privacy page is ready. Read it and change what does not fit your site.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Your privacy page is ready. Read it and change what does not fit your site.')]);
 
         return to_route('admin.easy.pages.edit', $page);
     }
@@ -30,7 +30,7 @@ class LaunchController extends Controller
     public function goLive(GoLive $goLive): RedirectResponse
     {
         $goLive->handle();
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Your site is live. Search engines may now find it.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Your site is live. Search engines may now find it.')]);
 
         return back();
     }
@@ -38,12 +38,12 @@ class LaunchController extends Controller
     public function dismiss(#[CurrentUser] User $user, LaunchChecklistCard $card): RedirectResponse
     {
         if (! $card->dismiss($user)) {
-            Inertia::flash('toast', ['type' => 'error', 'message' => 'Finish every step first. Then you can hide the checklist.']);
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('Finish every step first. Then you can hide the checklist.')]);
 
             return back();
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'The launch checklist is hidden. Well done!']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('The launch checklist is hidden. Well done!')]);
 
         return back();
     }

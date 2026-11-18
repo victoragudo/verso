@@ -36,12 +36,12 @@ class MapBlock implements EmbeddableBlock, HasBlockCategory, HasBlockFields, Plu
 
     public function label(): string
     {
-        return 'Map';
+        return __('Map');
     }
 
     public function description(): string
     {
-        return 'A map with a pin, from OpenStreetMap, without tracking.';
+        return __('A map with a pin, from OpenStreetMap, without tracking.');
     }
 
     public function category(): string
@@ -73,10 +73,10 @@ class MapBlock implements EmbeddableBlock, HasBlockCategory, HasBlockFields, Plu
     public function fields(): array
     {
         return [
-            new BlockField('latitude', 'Latitude', BlockFieldType::Number, null, help: 'Like 40.4168. Find it on openstreetmap.org: right click the place and pick "Show address".', required: true, min: -90, max: 90),
-            new BlockField('longitude', 'Longitude', BlockFieldType::Number, null, help: 'Like -3.7038.', required: true, min: -180, max: 180),
-            new BlockField('zoom', 'Zoom', BlockFieldType::Number, (int) config('verso.easy.map.default_zoom'), help: '1 shows the world, 19 one street.', min: self::MIN_ZOOM, max: self::MAX_ZOOM),
-            new BlockField('label', 'Place name', BlockFieldType::Text, '', help: 'Shown in the link under the map, like "Harbor Lane Bakery".', max: 120),
+            new BlockField('latitude', __('Latitude'), BlockFieldType::Number, null, help: __('Like :example. Find it on openstreetmap.org: right click the place and pick "Show address".', ['example' => '40.4168']), required: true, min: -90, max: 90),
+            new BlockField('longitude', __('Longitude'), BlockFieldType::Number, null, help: __('Like :example.', ['example' => '-3.7038']), required: true, min: -180, max: 180),
+            new BlockField('zoom', __('Zoom'), BlockFieldType::Number, (int) config('verso.easy.map.default_zoom'), help: __('1 shows the world, 19 one street.'), min: self::MIN_ZOOM, max: self::MAX_ZOOM),
+            new BlockField('label', __('Place name'), BlockFieldType::Text, '', help: __('Shown in the link under the map, like ":example".', ['example' => 'Harbor Lane Bakery']), max: 120),
         ];
     }
 
@@ -92,14 +92,16 @@ class MapBlock implements EmbeddableBlock, HasBlockCategory, HasBlockFields, Plu
 
         $zoom = is_numeric($attrs['zoom'] ?? null) ? (int) $attrs['zoom'] : (int) config('verso.easy.map.default_zoom');
         $zoom = max(self::MIN_ZOOM, min(self::MAX_ZOOM, $zoom));
-        $label = is_string($attrs['label'] ?? null) && trim($attrs['label']) !== '' ? trim($attrs['label']) : 'the place';
+        $label = is_string($attrs['label'] ?? null) ? trim($attrs['label']) : '';
+        $title = $label === '' ? __('Map of the place') : __('Map of :place', ['place' => $label]);
+        $link = $label === '' ? __('Open a larger map') : __('Open a larger map of :place', ['place' => $label]);
         $height = max(120, (int) config('verso.easy.map.height'));
 
         return '<figure class="verso-map">'
-            .'<iframe src="'.e($this->embedUrl($latitude, $longitude, $zoom)).'" title="'.e('Map of '.$label).'"'
+            .'<iframe src="'.e($this->embedUrl($latitude, $longitude, $zoom)).'" title="'.e($title).'"'
             .' style="display:block;width:100%;height:'.$height.'px;border:0" loading="lazy" referrerpolicy="no-referrer"'
             .' sandbox="'.self::SANDBOX.'"></iframe>'
-            .'<figcaption><a href="'.e($this->linkUrl($latitude, $longitude, $zoom)).'" rel="noopener">'.e('Open a larger map of '.$label).'</a></figcaption>'
+            .'<figcaption><a href="'.e($this->linkUrl($latitude, $longitude, $zoom)).'" rel="noopener">'.e($link).'</a></figcaption>'
             .'</figure>';
     }
 

@@ -2,18 +2,28 @@
 
 namespace App\Verso\Easy\Styles;
 
+use App\Verso\Easy\Support\PluginLabels;
 use InvalidArgumentException;
 
 // Keeps the style presets of "Make it yours". Core registers its own, plugins and themes can add more.
 class StylePresetRegistry
 {
+    use PluginLabels;
+
     /** @var array<string, StylePreset> */
     protected array $presets = [];
 
     // Adds a style preset. One with the same key is replaced.
-    public function register(StylePreset $item): void
+    public function register(StylePreset $item, ?string $plugin = null): void
     {
         $this->presets[$item->key] = $item;
+        $this->rememberOwner($item->key, $plugin);
+    }
+
+    // A label of a registered item in the admin language.
+    public function text(string $key, string $text): string
+    {
+        return $this->translated($key, $text);
     }
 
     public function has(string $key): bool

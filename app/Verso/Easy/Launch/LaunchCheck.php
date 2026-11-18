@@ -15,6 +15,7 @@ final readonly class LaunchCheck
     /**
      * @param  string|Closure(): string  $href  the page that fixes it, or the address the button posts to
      * @param  Closure(): bool  $done  true when the step is done
+     * @param  string|null  $action  the button text, null for "Do it"
      * @param  (Closure(): bool)|null  $applies  false leaves the row out, like a logo on a theme without one
      */
     public function __construct(
@@ -24,7 +25,7 @@ final readonly class LaunchCheck
         public string|Closure $href,
         public Closure $done,
         public int $order = 100,
-        public string $action = 'Do it',
+        public ?string $action = null,
         public string $method = 'get',
         public ?Closure $applies = null,
     ) {
@@ -50,7 +51,7 @@ final readonly class LaunchCheck
     /**
      * The row for the dashboard card.
      *
-     * @return array{key: string, label: string, description: string, href: string, action: string, method: string, done: bool}
+     * @return array{key: string, label: string, description: string, href: string, action: string|null, method: string, done: bool}
      */
     public function toArray(): array
     {

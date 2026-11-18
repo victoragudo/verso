@@ -2,6 +2,8 @@
 
 namespace App\Verso\Easy\Styles;
 
+use App\Verso\I18n\Translate;
+
 // WCAG contrast checks for a site palette. resources/js/lib/easy/contrast.ts does the same, tests/Fixtures/contrast.json keeps both in line.
 class ContrastChecker
 {
@@ -15,26 +17,26 @@ class ContrastChecker
 
     /**
      * Color pairs to check: which role is read on which, the minimum ratio, the role a fix changes, and the plain warning.
-     * ":direction" becomes "darker" or "lighter".
+     * The warning is an ICU message with "darker" or "lighter" as its direction, shared with contrast.ts.
      *
      * @var array<string, array{foreground: string, background: string, minimum: float, fix: string, message: string}>
      */
     public const CHECKS = [
         'text-background' => [
             'foreground' => 'text', 'background' => 'background', 'minimum' => self::BODY_TEXT, 'fix' => 'text',
-            'message' => 'The text is hard to read on this background. Try a :direction text color.',
+            'message' => '{direction, select, darker {The text is hard to read on this background. Try a darker text color.} other {The text is hard to read on this background. Try a lighter text color.}}',
         ],
         'muted-background' => [
             'foreground' => 'muted', 'background' => 'background', 'minimum' => self::BODY_TEXT, 'fix' => 'muted',
-            'message' => 'Quiet text, like dates and captions, is hard to read on this background. Try a :direction quiet text color.',
+            'message' => '{direction, select, darker {Quiet text, like dates and captions, is hard to read on this background. Try a darker quiet text color.} other {Quiet text, like dates and captions, is hard to read on this background. Try a lighter quiet text color.}}',
         ],
         'accent-background' => [
             'foreground' => 'accent', 'background' => 'background', 'minimum' => self::LARGE_TEXT, 'fix' => 'accent',
-            'message' => 'Links and buttons are hard to see on this background. Try a :direction accent color.',
+            'message' => '{direction, select, darker {Links and buttons are hard to see on this background. Try a darker accent color.} other {Links and buttons are hard to see on this background. Try a lighter accent color.}}',
         ],
         'text-surface' => [
             'foreground' => 'text', 'background' => 'surface', 'minimum' => self::BODY_TEXT, 'fix' => 'surface',
-            'message' => 'Text on panels is hard to read. Try a :direction panel color.',
+            'message' => '{direction, select, darker {Text on panels is hard to read. Try a darker panel color.} other {Text on panels is hard to read. Try a lighter panel color.}}',
         ],
     ];
 
@@ -107,7 +109,7 @@ class ContrastChecker
                 'minimum' => $check['minimum'],
                 'fix' => $check['fix'],
                 'direction' => $direction,
-                'message' => str_replace(':direction', $direction, $check['message']),
+                'message' => Translate::icu($check['message'], ['direction' => $direction]),
             ];
         }
 

@@ -29,6 +29,7 @@ class RestaurantStarter implements CoreStarter
                 new StarterImage('restaurant-counter', 'The bakery counter with cakes under glass domes.', 'arches', ['sky' => '#f6d77a', 'horizon' => '#f0c75a', 'sun' => '#fff6d4', 'hills' => ['#5a6b4a', '#e7b84a', '#355a46']]),
                 new StarterImage('restaurant-baker', 'Portrait of Nuno Ferreira, head baker.', 'portrait', ['sky' => '#c9d8e2', 'horizon' => '#a9bfcd', 'sun' => '#f3f7fa', 'hills' => ['#a8735a', '#34495e', '#1d1d1f']]),
             ],
+            // i18n-ignore-start
             pages: [
                 new StarterPage('Home', 'home', [
                     new StarterSection('hero', [
@@ -117,6 +118,7 @@ class RestaurantStarter implements CoreStarter
                 StarterMenuItem::page('menu'),
                 StarterMenuItem::page('visit-us', 'Opening hours'),
             ],
+            // i18n-ignore-end
         );
     }
 }

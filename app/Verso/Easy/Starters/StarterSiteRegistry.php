@@ -2,18 +2,28 @@
 
 namespace App\Verso\Easy\Starters;
 
+use App\Verso\Easy\Support\PluginLabels;
 use InvalidArgumentException;
 
 // Keeps the starter sites of the guided start. Core registers seven, plugins and themes can add more.
 class StarterSiteRegistry
 {
+    use PluginLabels;
+
     /** @var array<string, StarterSite> */
     protected array $sites = [];
 
-    // Adds a starter site. One with the same key is replaced.
-    public function register(StarterSite $site): void
+    // Adds a starter site. One with the same key is replaced. Plugins pass their slug to translate the labels.
+    public function register(StarterSite $site, ?string $plugin = null): void
     {
         $this->sites[$site->key] = $site;
+        $this->rememberOwner($site->key, $plugin);
+    }
+
+    // The name of a starter site in the admin language.
+    public function label(StarterSite $site): string
+    {
+        return $this->translated($site->key, $site->label);
     }
 
     public function has(string $key): bool
@@ -57,6 +67,10 @@ class StarterSiteRegistry
      */
     public function toArray(): array
     {
-        return array_values(array_map(fn (StarterSite $site): array => $site->toArray(), $this->all()));
+        return array_values(array_map(fn (StarterSite $site): array => [
+            ...$site->toArray(),
+            'label' => $this->label($site),
+            'description' => $this->translated($site->key, $site->description),
+        ], $this->all()));
     }
 }

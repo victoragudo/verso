@@ -28,6 +28,7 @@ class EventStarter implements CoreStarter
                 new StarterImage('event-speaker-kofi', 'Portrait of Kofi Mensah, speaker.', 'portrait', ['sky' => '#c9d8e2', 'horizon' => '#a9bfcd', 'sun' => '#f3f7fa', 'hills' => ['#a8735a', '#34495e', '#1d1d1f']]),
                 new StarterImage('event-speaker-hanna', 'Portrait of Hanna Lindqvist, speaker.', 'portrait', ['sky' => '#e9d8c4', 'horizon' => '#d7b99a', 'sun' => '#fff3e2', 'hills' => ['#c08a68', '#2e5e4e', '#3b2618']]),
             ],
+            // i18n-ignore-start
             pages: [
                 new StarterPage('Home', 'home', [
                     new StarterSection('hero', [
@@ -115,6 +116,7 @@ class EventStarter implements CoreStarter
                 StarterMenuItem::page('tickets'),
                 StarterMenuItem::page('venue', 'Contact'),
             ],
+            // i18n-ignore-end
         );
     }
 }

@@ -35,8 +35,8 @@ class EasyPageRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'blocks.present' => 'The page has no content to save.',
-            'blocks.array' => 'The page could not be read. Undo your last change, then try again.',
+            'blocks.present' => __('The page has no content to save.'),
+            'blocks.array' => __('The page could not be read. Undo your last change, then try again.'),
         ];
     }
 

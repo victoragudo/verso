@@ -25,8 +25,8 @@ class InstallStarterRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'starter.required' => 'Pick the kind of site you want to build.',
-            'starter.in' => 'Pick one of the sites on this page.',
+            'starter.required' => __('Pick the kind of site you want to build.'),
+            'starter.in' => __('Pick one of the sites on this page.'),
         ];
     }
 }

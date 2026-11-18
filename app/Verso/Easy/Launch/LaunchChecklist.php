@@ -2,23 +2,27 @@
 
 namespace App\Verso\Easy\Launch;
 
+use App\Verso\Easy\Support\PluginLabels;
 use InvalidArgumentException;
 
 // Keeps the steps of the launch checklist on the dashboard. Core registers its own, plugins can add more.
 class LaunchChecklist
 {
+    use PluginLabels;
+
     /** @var array<string, LaunchCheck> */
     protected array $checks = [];
 
     // Adds a step. One with the same key is replaced.
-    public function register(LaunchCheck $check): void
+    public function register(LaunchCheck $check, ?string $plugin = null): void
     {
         $this->checks[$check->key] = $check;
+        $this->rememberOwner($check->key, $plugin);
     }
 
     public function unregister(string $key): void
     {
-        unset($this->checks[$key]);
+        unset($this->checks[$key], $this->owners[$key]);
     }
 
     public function has(string $key): bool
@@ -57,7 +61,12 @@ class LaunchChecklist
      */
     public function toArray(): array
     {
-        $items = array_map(fn (LaunchCheck $check): array => $check->toArray(), $this->all());
+        $items = array_map(fn (LaunchCheck $check): array => [
+            ...$check->toArray(),
+            'label' => $this->translated($check->key, $check->label),
+            'description' => $this->translated($check->key, $check->description),
+            'action' => $check->action === null ? __('Do it') : $this->translated($check->key, $check->action),
+        ], $this->all());
 
         return [
             'items' => $items,

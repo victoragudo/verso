@@ -49,8 +49,8 @@ class SiteDetailsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.email' => 'This does not look like an email address. Check it for typos.',
-            'social.*.url' => 'Each line needs a full address that starts with https://, like https://instagram.com/yourname.',
+            'email.email' => __('This does not look like an email address. Check it for typos.'),
+            'social.*.url' => __('Each line needs a full address that starts with https://, like https://instagram.com/yourname.'),
         ];
     }
 

@@ -24,6 +24,7 @@ class PersonalStarter implements CoreStarter
             images: [
                 new StarterImage('personal-portrait', 'Portrait of Daniel Okafor in a bright room.', 'portrait', ['sky' => '#dfe5d3', 'horizon' => '#c5cfb2', 'sun' => '#fbfcf2', 'hills' => ['#8d5e45', '#2e5e4e', '#2a1a12']]),
             ],
+            // i18n-ignore-start
             pages: [
                 new StarterPage('Home', 'home', [
                     new StarterSection('hero', [
@@ -64,6 +65,7 @@ class PersonalStarter implements CoreStarter
             footerMenu: [
                 StarterMenuItem::page('contact'),
             ],
+            // i18n-ignore-end
         );
     }
 }

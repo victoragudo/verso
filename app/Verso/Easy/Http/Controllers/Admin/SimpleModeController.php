@@ -19,8 +19,8 @@ class SimpleModeController extends Controller
 
         $simpleMode->set($user, $enabled);
         Inertia::flash('toast', ['type' => 'success', 'message' => $enabled
-            ? 'Simple mode is on. You see the tools most people need.'
-            : 'All tools are shown. You can go back to simple mode any time.']);
+            ? __('Simple mode is on. You see the tools most people need.')
+            : __('All tools are shown. You can go back to simple mode any time.')]);
 
         return back();
     }

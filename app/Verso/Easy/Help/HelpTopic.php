@@ -14,7 +14,7 @@ final readonly class HelpTopic
     /**
      * @param  list<string>  $steps  short steps in plain words, in order
      * @param  list<string>  $routes  admin route names where this topic comes first, like "admin.site.menus.index"
-     * @param  list<string>  $keywords  extra words the search finds, like synonyms or other languages
+     * @param  list<string>  $keywords  extra words the search finds, like synonyms
      */
     public function __construct(
         public string $key,

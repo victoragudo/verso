@@ -3,6 +3,7 @@
 namespace App\Verso\Easy\Pages;
 
 use App\Verso\Content\Models\Entry;
+use App\Verso\I18n\Translate;
 
 // The earlier versions of a page for "Restore this page": when, who and a short summary, newest first.
 class PageVersions
@@ -36,12 +37,6 @@ class PageVersions
      */
     public function summary(array $blocks): string
     {
-        $count = count($blocks);
-
-        return match ($count) {
-            0 => 'Empty page',
-            1 => '1 section',
-            default => "{$count} sections",
-        };
+        return Translate::icu('{count, plural, =0 {Empty page} one {# section} other {# sections}}', ['count' => count($blocks)]);
     }
 }

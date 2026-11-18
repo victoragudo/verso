@@ -27,6 +27,7 @@ class BusinessStarter implements CoreStarter
                 new StarterImage('business-owner', 'Portrait of Sam Whitfield, owner of Northwind.', 'portrait', ['sky' => '#c9d8e2', 'horizon' => '#a9bfcd', 'sun' => '#f3f7fa', 'hills' => ['#a8735a', '#34495e', '#1d1d1f']]),
                 new StarterImage('business-engineer', 'Portrait of Priya Shah, heating engineer.', 'portrait', ['sky' => '#dfe5d3', 'horizon' => '#c5cfb2', 'sun' => '#fbfcf2', 'hills' => ['#8d5e45', '#7a4b6b', '#2a1a12']]),
             ],
+            // i18n-ignore-start
             pages: [
                 new StarterPage('Home', 'home', [
                     new StarterSection('hero', [
@@ -112,6 +113,7 @@ class BusinessStarter implements CoreStarter
                 StarterMenuItem::page('services'),
                 StarterMenuItem::page('contact'),
             ],
+            // i18n-ignore-end
         );
     }
 }

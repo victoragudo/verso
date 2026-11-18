@@ -23,79 +23,193 @@ class CoreSections
      */
     public function sections(): array
     {
+        $samples = $this->samples();
+
         return [
-            new SectionTemplate('hero', 'Welcome banner', 'A big title, a short line and a button at the top of a page.', $this->hero(...), 'site', 'intro',
-                ['hero', 'banner', 'header', 'title', 'portada'], defaults: new SectionContent(
-                    heading: 'Welcome to our place',
-                    text: 'Tell visitors in one or two short lines what you do and why they will like it.',
-                    button: ['label' => 'Get in touch', 'url' => '/contact'],
-                )),
-            new SectionTemplate('about', 'Text and picture', 'A title with a few paragraphs about you, with a picture on the side.', $this->about(...), 'pages', 'content',
-                ['about', 'text', 'story', 'intro', 'sobre nosotros'], defaults: new SectionContent(
-                    heading: 'About us',
-                    text: "Share your story: how you started, what you care about and what makes you different.\n\nKeep it short and friendly. People read the first lines most.",
-                )),
-            new SectionTemplate('services', 'Services', 'Cards that list what you offer, each with a title and a short text.', $this->services(...), 'entries', 'content',
-                ['services', 'features', 'offer', 'cards', 'servicios'], defaults: new SectionContent(
-                    heading: 'What we offer',
-                    items: [
-                        ['title' => 'First service', 'text' => 'One or two lines about this service.'],
-                        ['title' => 'Second service', 'text' => 'One or two lines about this service.'],
-                        ['title' => 'Third service', 'text' => 'One or two lines about this service.'],
-                    ],
-                )),
-            new SectionTemplate('gallery', 'Picture gallery', 'A grid of pictures, like your work, your place or your products.', $this->gallery(...), 'media', 'media',
-                ['gallery', 'photos', 'pictures', 'portfolio', 'galeria'], defaults: new SectionContent(heading: 'Gallery')),
-            new SectionTemplate('testimonials', 'Testimonials', 'Short quotes from happy customers, with their names.', $this->testimonials(...), 'comments', 'trust',
-                ['testimonials', 'reviews', 'quotes', 'opiniones'], defaults: new SectionContent(
-                    heading: 'What people say',
-                    items: [
-                        ['text' => 'Friendly, quick and exactly what we needed.', 'title' => 'Laura Gómez', 'meta' => 'Customer since 2021'],
-                        ['text' => 'We have recommended them to all our friends.', 'title' => 'Tom Becker', 'meta' => 'Regular customer'],
-                    ],
-                )),
-            new SectionTemplate('pricing', 'Prices', 'Price cards with what each choice includes and a button.', $this->pricing(...), 'shop', 'sales',
-                ['pricing', 'prices', 'plans', 'tickets', 'precios'], defaults: new SectionContent(
-                    heading: 'Prices',
-                    items: [
-                        ['title' => 'Basic', 'price' => '€29', 'text' => 'For a first try.', 'features' => ['One visit', 'Email support']],
-                        ['title' => 'Plus', 'price' => '€59', 'text' => 'Our most chosen option.', 'features' => ['Three visits', 'Phone support'], 'highlight' => true],
-                    ],
-                    button: ['label' => 'Ask us', 'url' => '/contact'],
-                )),
-            new SectionTemplate('team', 'Team', 'The people behind your work, with a photo, a role and a short line.', $this->team(...), 'users', 'people',
-                ['team', 'people', 'staff', 'about us', 'equipo'], defaults: new SectionContent(
-                    heading: 'Meet the team',
-                    items: [
-                        ['title' => 'Ana Ribeiro', 'meta' => 'Founder', 'text' => 'Started it all in 2015.'],
-                        ['title' => 'Pablo Ortega', 'meta' => 'Customer care', 'text' => 'Answers every message within a day.'],
-                    ],
-                )),
-            new SectionTemplate('faq', 'Questions and answers', 'Common questions with short answers, so visitors find help fast.', $this->faq(...), 'search', 'help',
-                ['faq', 'questions', 'help', 'answers', 'preguntas'], defaults: new SectionContent(
-                    heading: 'Questions and answers',
-                    items: [
-                        ['title' => 'How can I contact you?', 'text' => 'Write to us with the contact form or call us during opening hours.'],
-                        ['title' => 'Where are you?', 'text' => 'You find our address and a map on the contact page.'],
-                    ],
-                )),
-            new SectionTemplate('contact', 'Contact', 'Your address, phone and email, with a contact form when the Forms plugin is on.', $this->contact(...), 'forms', 'contact',
-                ['contact', 'form', 'email', 'phone', 'address', 'contacto'], defaults: new SectionContent(
-                    heading: 'Get in touch',
-                    text: 'We are happy to hear from you. We answer within one working day.',
-                )),
-            new SectionTemplate('map', 'Map', 'A map with a pin where you are, from OpenStreetMap, without tracking.', $this->map(...), 'site', 'contact',
-                ['map', 'location', 'address', 'directions', 'mapa'], defaults: new SectionContent(
-                    heading: 'Find us',
-                    extra: ['latitude' => 40.4168, 'longitude' => -3.7038, 'label' => 'Our place'],
-                )),
-            new SectionTemplate('cta', 'Call to action', 'A short closing line with one clear button, like "Book a table".', $this->cta(...), 'sparkles', 'action',
-                ['call to action', 'cta', 'button', 'banner', 'llamada'], defaults: new SectionContent(
-                    heading: 'Ready to start?',
-                    text: 'Send us a message and we will get back to you soon.',
-                    button: ['label' => 'Contact us', 'url' => '/contact'],
-                )),
+            new SectionTemplate(
+                key: 'hero',
+                label: 'Welcome banner',
+                description: 'A big title, a short line and a button at the top of a page.',
+                builder: $this->hero(...),
+                icon: 'site',
+                category: 'intro',
+                keywords: ['hero', 'banner', 'header', 'title'],
+                defaults: $samples['hero'],
+            ),
+            new SectionTemplate(
+                key: 'about',
+                label: 'Text and picture',
+                description: 'A title with a few paragraphs about you, with a picture on the side.',
+                builder: $this->about(...),
+                icon: 'pages',
+                category: 'content',
+                keywords: ['about', 'text', 'story', 'intro'],
+                defaults: $samples['about'],
+            ),
+            new SectionTemplate(
+                key: 'services',
+                label: 'Services',
+                description: 'Cards that list what you offer, each with a title and a short text.',
+                builder: $this->services(...),
+                icon: 'entries',
+                category: 'content',
+                keywords: ['services', 'features', 'offer', 'cards'],
+                defaults: $samples['services'],
+            ),
+            new SectionTemplate(
+                key: 'gallery',
+                label: 'Picture gallery',
+                description: 'A grid of pictures, like your work, your place or your products.',
+                builder: $this->gallery(...),
+                icon: 'media',
+                category: 'media',
+                keywords: ['gallery', 'photos', 'pictures', 'portfolio'],
+                defaults: $samples['gallery'],
+            ),
+            new SectionTemplate(
+                key: 'testimonials',
+                label: 'Testimonials',
+                description: 'Short quotes from happy customers, with their names.',
+                builder: $this->testimonials(...),
+                icon: 'comments',
+                category: 'trust',
+                keywords: ['testimonials', 'reviews', 'quotes'],
+                defaults: $samples['testimonials'],
+            ),
+            new SectionTemplate(
+                key: 'pricing',
+                label: 'Prices',
+                description: 'Price cards with what each choice includes and a button.',
+                builder: $this->pricing(...),
+                icon: 'shop',
+                category: 'sales',
+                keywords: ['pricing', 'prices', 'plans', 'tickets'],
+                defaults: $samples['pricing'],
+            ),
+            new SectionTemplate(
+                key: 'team',
+                label: 'Team',
+                description: 'The people behind your work, with a photo, a role and a short line.',
+                builder: $this->team(...),
+                icon: 'users',
+                category: 'people',
+                keywords: ['team', 'people', 'staff', 'about us'],
+                defaults: $samples['team'],
+            ),
+            new SectionTemplate(
+                key: 'faq',
+                label: 'Questions and answers',
+                description: 'Common questions with short answers, so visitors find help fast.',
+                builder: $this->faq(...),
+                icon: 'search',
+                category: 'help',
+                keywords: ['faq', 'questions', 'help', 'answers'],
+                defaults: $samples['faq'],
+            ),
+            new SectionTemplate(
+                key: 'contact',
+                label: 'Contact',
+                description: 'Your address, phone and email, with a contact form when the Forms plugin is on.',
+                builder: $this->contact(...),
+                icon: 'forms',
+                category: 'contact',
+                keywords: ['contact', 'form', 'email', 'phone', 'address'],
+                defaults: $samples['contact'],
+            ),
+            new SectionTemplate(
+                key: 'map',
+                label: 'Map',
+                description: 'A map with a pin where you are, from OpenStreetMap, without tracking.',
+                builder: $this->map(...),
+                icon: 'site',
+                category: 'contact',
+                keywords: ['map', 'location', 'address', 'directions'],
+                defaults: $samples['map'],
+            ),
+            new SectionTemplate(
+                key: 'cta',
+                label: 'Call to action',
+                description: 'A short closing line with one clear button, like "Book a table".',
+                builder: $this->cta(...),
+                icon: 'sparkles',
+                category: 'action',
+                keywords: ['call to action', 'cta', 'button', 'banner'],
+                defaults: $samples['cta'],
+            ),
         ];
+    }
+
+    /**
+     * Sample content of each section. It is site content, so it stays in English like the starter sites.
+     *
+     * @return array<string, SectionContent>
+     */
+    protected function samples(): array
+    {
+        // i18n-ignore-start
+        return [
+            'hero' => new SectionContent(
+                heading: 'Welcome to our place',
+                text: 'Tell visitors in one or two short lines what you do and why they will like it.',
+                button: ['label' => 'Get in touch', 'url' => '/contact'],
+            ),
+            'about' => new SectionContent(
+                heading: 'About us',
+                text: "Share your story: how you started, what you care about and what makes you different.\n\nKeep it short and friendly. People read the first lines most.",
+            ),
+            'services' => new SectionContent(
+                heading: 'What we offer',
+                items: [
+                    ['title' => 'First service', 'text' => 'One or two lines about this service.'],
+                    ['title' => 'Second service', 'text' => 'One or two lines about this service.'],
+                    ['title' => 'Third service', 'text' => 'One or two lines about this service.'],
+                ],
+            ),
+            'gallery' => new SectionContent(heading: 'Gallery'),
+            'testimonials' => new SectionContent(
+                heading: 'What people say',
+                items: [
+                    ['text' => 'Friendly, quick and exactly what we needed.', 'title' => 'Laura Gómez', 'meta' => 'Customer since 2021'],
+                    ['text' => 'We have recommended them to all our friends.', 'title' => 'Tom Becker', 'meta' => 'Regular customer'],
+                ],
+            ),
+            'pricing' => new SectionContent(
+                heading: 'Prices',
+                items: [
+                    ['title' => 'Basic', 'price' => '€29', 'text' => 'For a first try.', 'features' => ['One visit', 'Email support']],
+                    ['title' => 'Plus', 'price' => '€59', 'text' => 'Our most chosen option.', 'features' => ['Three visits', 'Phone support'], 'highlight' => true],
+                ],
+                button: ['label' => 'Ask us', 'url' => '/contact'],
+            ),
+            'team' => new SectionContent(
+                heading: 'Meet the team',
+                items: [
+                    ['title' => 'Ana Ribeiro', 'meta' => 'Founder', 'text' => 'Started it all in 2015.'],
+                    ['title' => 'Pablo Ortega', 'meta' => 'Customer care', 'text' => 'Answers every message within a day.'],
+                ],
+            ),
+            'faq' => new SectionContent(
+                heading: 'Questions and answers',
+                items: [
+                    ['title' => 'How can I contact you?', 'text' => 'Write to us with the contact form or call us during opening hours.'],
+                    ['title' => 'Where are you?', 'text' => 'You find our address and a map on the contact page.'],
+                ],
+            ),
+            'contact' => new SectionContent(
+                heading: 'Get in touch',
+                text: 'We are happy to hear from you. We answer within one working day.',
+            ),
+            'map' => new SectionContent(
+                heading: 'Find us',
+                extra: ['latitude' => 40.4168, 'longitude' => -3.7038, 'label' => 'Our place'],
+            ),
+            'cta' => new SectionContent(
+                heading: 'Ready to start?',
+                text: 'Send us a message and we will get back to you soon.',
+                button: ['label' => 'Contact us', 'url' => '/contact'],
+            ),
+        ];
+        // i18n-ignore-end
     }
 
     /**

@@ -26,6 +26,7 @@ class ShopStarter implements CoreStarter
                 new StarterImage('shop-studio', 'Stacks of glazed bowls on shelves in a pottery studio.', 'arches', ['sky' => '#e8eef6', 'horizon' => '#cfdcec', 'sun' => '#ffffff', 'hills' => ['#2a4f8f', '#e8eef6', '#1b3566']]),
                 new StarterImage('shop-mugs', 'Three speckled mugs with coffee on a linen cloth.', 'still-life', ['sky' => '#e9e4dc', 'horizon' => '#c9b8a2', 'sun' => '#f1c27d', 'hills' => ['#a99a88', '#d9a441', '#2f211a']]),
             ],
+            // i18n-ignore-start
             pages: [
                 new StarterPage('Home', 'home', [
                     new StarterSection('hero', [
@@ -84,6 +85,7 @@ class ShopStarter implements CoreStarter
                 StarterMenuItem::page('shipping-and-returns'),
                 StarterMenuItem::page('contact'),
             ],
+            // i18n-ignore-end
         );
     }
 }

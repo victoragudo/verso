@@ -2,21 +2,25 @@
 
 namespace App\Verso\Easy\Sections;
 
+use App\Verso\Easy\Support\PluginLabels;
 use App\Verso\Plugins\PluginManager;
 use InvalidArgumentException;
 
 // Keeps the ready sections. Core registers its own, plugins and themes add theirs in their provider boot().
 class SectionLibrary
 {
+    use PluginLabels;
+
     /** @var array<string, SectionTemplate> */
     protected array $sections = [];
 
     public function __construct(protected ?PluginManager $plugins = null) {}
 
     // Adds a section. A section with the same key is replaced.
-    public function register(SectionTemplate $section): void
+    public function register(SectionTemplate $section, ?string $plugin = null): void
     {
         $this->sections[$section->key] = $section;
+        $this->rememberOwner($section->key, $plugin);
     }
 
     public function has(string $key): bool
@@ -75,6 +79,11 @@ class SectionLibrary
      */
     public function toArray(): array
     {
-        return array_values(array_map(fn (SectionTemplate $section): array => $section->toArray(), $this->available()));
+        return array_values(array_map(fn (SectionTemplate $section): array => [
+            ...$section->toArray(),
+            'label' => $this->translated($section->key, $section->label, $section->plugin),
+            'description' => $this->translated($section->key, $section->description, $section->plugin),
+            'keywords' => $this->translatedKeywords($section->key, $section->keywords, $section->plugin),
+        ], $this->available()));
     }
 }

@@ -30,12 +30,12 @@ class SaveEasyPage
     public function handle(Entry $entry, User $editor, array $blocks, bool $publish = false, bool $confirmEmpty = false): Entry
     {
         if ($publish && ! $editor->can('publish', $entry)) {
-            throw new AuthorizationException('You cannot publish this page.');
+            throw new AuthorizationException(__('You cannot publish this page.'));
         }
 
         if ($publish && $blocks === [] && ! $confirmEmpty) {
             throw ValidationException::withMessages([
-                'blocks' => 'This page is empty. Add a section first, or say yes to publish an empty page.',
+                'blocks' => __('This page is empty. Add a section first, or say yes to publish an empty page.'),
             ]);
         }
 

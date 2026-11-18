@@ -34,12 +34,14 @@ class CreatePrivacyPage
             return $existing;
         }
 
+        // i18n-ignore-start
         $entry = $this->createEntry->handle($user, 'page', [
             'title' => 'Privacy policy',
             'slug' => $this->privacyPage->slug(),
             'status' => 'published',
             'blocks' => $this->blocks(),
         ]);
+        // i18n-ignore-end
         $this->state->rememberPrivacyPage((int) $entry->id);
 
         return $entry;

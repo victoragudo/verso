@@ -4,6 +4,7 @@ namespace App\Verso\Easy\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Verso\Content\Admin\ContentLabels;
 use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Easy\Actions\SaveEasyPage;
@@ -26,7 +27,7 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 // The visual page editor: the real page in a frame, with click to edit text, pictures and ready sections.
 class PageEditorController extends Controller
 {
-    public function edit(Request $request, Entry $entry, ContentTypeRegistry $types, SectionLibrary $sections, EditorManifest $manifest, PageDrafts $drafts, ThemeStyleOptions $styles, ThemeManager $themes): Response
+    public function edit(Request $request, Entry $entry, ContentTypeRegistry $types, SectionLibrary $sections, EditorManifest $manifest, PageDrafts $drafts, ThemeStyleOptions $styles, ThemeManager $themes, ContentLabels $labels): Response
     {
         Gate::authorize('update', $entry);
 
@@ -40,7 +41,7 @@ class PageEditorController extends Controller
                 'id' => $entry->id,
                 'title' => $entry->title,
                 'type' => $entry->type,
-                'typeLabel' => $type === null ? 'Page' : $type->label,
+                'typeLabel' => $type === null ? __('Page') : $labels->typeLabel($type),
                 'status' => $entry->status->value,
                 'url' => $entry->isPublished() ? $entry->url() : null,
                 'backUrl' => $entry->isPublished() ? $entry->url() : route('admin.entries.index', ['contentType' => $entry->type]),
@@ -106,9 +107,9 @@ class PageEditorController extends Controller
         $entry = $save->handle($entry, $user, $request->blocks(), $publish, $request->boolean('confirmEmpty'));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => match (true) {
-            $publish => 'Published. Visitors see your page now.',
-            $entry->isPublished() => 'Saved. Visitors see your changes now.',
-            default => 'Draft saved. Only you can see it.',
+            $publish => __('Published. Visitors see your page now.'),
+            $entry->isPublished() => __('Saved. Visitors see your changes now.'),
+            default => __('Draft saved. Only you can see it.'),
         }]);
 
         return back();

@@ -30,7 +30,7 @@ class SaveEasyStyleRequest extends FormRequest
             'fontPair' => ['nullable', 'string', Rule::in(array_keys($options->fontPairs($theme)))],
             'logo' => ['bail', 'nullable', 'integer', function (string $attribute, mixed $value, Closure $fail): void {
                 if (! is_numeric($value) || Media::query()->whereKey((int) $value)->first()?->isImage() !== true) {
-                    $fail('Pick a picture file, like a PNG or JPG, for your logo.');
+                    $fail(__('Pick a picture file, like a PNG or JPG, for your logo.'));
                 }
             }],
         ];
@@ -42,11 +42,11 @@ class SaveEasyStyleRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'colors.*.required' => 'Pick a color.',
-            'colors.*.regex' => 'Use a color code like #2e5e4e.',
-            'colors.array' => 'Pick colors for the accent, background, text, quiet text and panels only.',
-            'preset.in' => 'Pick one of the styles on this page.',
-            'fontPair.in' => 'Pick one of the font pairs on this page.',
+            'colors.*.required' => __('Pick a color.'),
+            'colors.*.regex' => __('Use a color code like :example.', ['example' => '#2e5e4e']),
+            'colors.array' => __('Pick colors for the accent, background, text, quiet text and panels only.'),
+            'preset.in' => __('Pick one of the styles on this page.'),
+            'fontPair.in' => __('Pick one of the font pairs on this page.'),
         ];
     }
 

@@ -64,7 +64,7 @@ class NewsletterServiceProvider extends PluginServiceProvider
             ]]], $content->heading)],
             icon: 'newsletter',
             category: 'action',
-            keywords: ['newsletter', 'email', 'subscribe', 'signup', 'boletín'],
+            keywords: ['newsletter', 'email', 'subscribe', 'signup'],
             plugin: 'newsletter',
             defaults: new SectionContent(heading: 'Get the newsletter', text: 'News and offers once a month. Leave any time.'),
         ));

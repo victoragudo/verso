@@ -48,7 +48,7 @@ class EasyStyleController extends Controller
                 $this->options->colorRoles($theme),
             ),
             'colors' => array_map(fn (array $color): string => $values[$color['token']], $this->options->colorRoles($theme)),
-            'presets' => array_values(array_map(fn (StylePreset $item): array => $item->toArray(), $presets)),
+            'presets' => array_values(array_map(fn (StylePreset $item): array => $this->options->presetForBrowser($theme, $item), $presets)),
             'fontPairs' => array_values(array_map(fn (FontPair $pair): array => $this->fontPair($theme, $pair), $pairs)),
             'fontFaces' => $this->options->fontFaces($theme),
             'preset' => $preset,
@@ -74,7 +74,7 @@ class EasyStyleController extends Controller
         $result = $apply->handle($this->themes->active(), $request->choice());
 
         if ($result->rejected !== []) {
-            return back()->withErrors(['style' => 'This theme does not accept some of these values. Pick another style or font pair.']);
+            return back()->withErrors(['style' => __('This theme does not accept some of these values. Pick another style or font pair.')]);
         }
 
         Inertia::flash('toast', ['type' => $result->warnings === [] ? 'success' : 'warning', 'message' => $result->message()]);
@@ -113,6 +113,7 @@ class EasyStyleController extends Controller
 
         return [
             ...$pair->toArray(),
+            'label' => $this->options->fontPairLabel($theme, $pair),
             'headingLabel' => $labels[$pair->heading] ?? $pair->heading,
             'bodyLabel' => $labels[$pair->body] ?? $pair->body,
             'headingStack' => $stacks[$pair->heading] ?? '',

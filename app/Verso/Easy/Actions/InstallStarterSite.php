@@ -92,7 +92,7 @@ class InstallStarterSite
             $this->state->rememberStarter($site->key);
             $this->simpleMode->rememberNewSiteDefault();
 
-            return new StarterInstallReport($site->key, $site->label, $created, $updated, $skipped, $enabled, $missing, $frontPageId);
+            return new StarterInstallReport($site->key, $this->starters->label($site), $created, $updated, $skipped, $enabled, $missing, $frontPageId);
         });
     }
 
