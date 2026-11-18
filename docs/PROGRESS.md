@@ -214,7 +214,7 @@ Upgrade checklist: run `php artisan migrate` for `2026_11_17_500000_create_site_
 
 Done later on feat/pending: the dark mode switch block, "Create child theme from these changes" and the per template choice of parts (see "Pending items (feat/pending)" below).
 
-Still open: full templates and dynamic blocks, synced blocks, a per block Styles panel in the editor UI for `attrs.design`, icons on menu items, and the Easy mode spec.
+Still open: icons on menu items. Full templates, dynamic blocks, synced blocks and the Styles panel are done (see Site Editor phase 2).
 
 ### Easy mode: anyone can build a simple site without technical knowledge
 
@@ -270,6 +270,41 @@ Goal: nobody needs a page builder, header/footer builder, mega menu or popup plu
 8. Editor experience: undo/redo across the whole document, list view (outline tree with drag and drop), breadcrumb of the selected block, keyboard shortcuts, multi select, copy/paste blocks between pages, device preview with per-device editing, zoomed out view, revisions with visual diff.
 9. Performance and safety: generated CSS per page cached and invalidated with the usage index, no layout shift, no inline style injection, sanitized custom CSS for admins only, capabilities for who can edit templates, styles and custom CSS.
 10. Many tests (Pest, Vitest) and a Playwright review building a real landing page from scratch at 1440, 1024 and 390 px.
+
+Status (feat/site-editor-2): done, except the items under Still open. One or more commits per step.
+
+Done:
+
+1. Universal block styles, leftovers: style presets (`attrs.preset`; core Card, Hero and Pill, theme presets in `editor.presets`, saved presets in the Styles panel for people with `edit_styles`), gradients (linear or radial, 2 to 5 stops with tokens), background pictures with a focal point (picker and percents) and repeat, size and scrolling, overlay over pictures, `position.zIndex`. Sticky and visibility per screen size were already there. One fixture (`tests/Fixtures/block-styles.json`) keeps PHP and the canvas equal, presets included.
+2. Layout blocks: `grid` (fits columns by a smallest width), `stack`, `spacer`, `shape-divider` (wave, curve, slope, triangle, zigzag, arrow, clouds). Section and columns were there. Builder blocks are self contained modules (`App\Verso\Blocks`, one class each, assets in `resources/blocks/<asset>` loaded only where used).
+3. Interactive blocks: tabs, accordion (one at a time option), toggle, slider (scroll snap, dots, autoplay with pause), image comparison, lightbox for galleries, video background (pause, reduced motion), icon (bundled Lucide set) and icon list, counter, progress bar, timeline, alert, countdown (site time zone), share links (no tracking), table of contents, modal. Testimonials, pricing, team, FAQ, call to action and map come from the Easy mode ready sections, now a "Sections" tab of the Add panel, and the existing map block. New field types: picture, icon, color, date and time; blocks can name parents, child types and starter children.
+4. Theme builder (Design, Theme builder): templates with dynamic blocks (title, featured image, content, excerpt, date, author, terms, custom field, reading time, breadcrumbs, list title) and a query loop (page entries or its own filters by type, term and author, order, offset, count, page links, grid or list). Conditions are a registry (everywhere, kind of page, content type, one entry, term, author, visitor, role), with priority and "except" rules. Drafts, publish, revisions, turn off, preview on a chosen page.
+5. Header and footer builder: header and footer layouts by condition, sticky, see through, on scroll solid, smaller or hidden; mega menu block (popover panel with any blocks, hover on wide screens); mobile menu block (drawer dialog designed with blocks, per screen size).
+6. Popups and banners: modal, slide-in, top bar (above the header, hidden before paint when closed) and cookie notice (decline as easy as accept, `verso:consent` event), triggers (right away, delay, scroll, leaving the page, click), frequency (every page, once per visit, every few days, until closed), screens, conditions by page and role; popup button block. Nothing is sent anywhere.
+7. Synced blocks and design library: "Save to the library" in every block menu and the selection bar (synced block or pattern), Library tab in the Add panel, Library page (search, theme and plugin patterns too, edit, delete, used in, JSON import and export).
+8. Editor: breadcrumb of the selected block, zoomed out view, revision comparison side by side with added, removed, changed and moved blocks.
+9. Performance and safety: static builder blocks stay in the block cache, with the preset styles in the cache key; the usage index records presets and synced blocks, so changes empty only the pages that use them; block files carry a hash and are cached for a year; no block prints a `style` attribute; capabilities `edit_templates`, `edit_styles`, `edit_popups`, `manage_library` (implied by `edit_site`; editors get `manage_library`) and `edit_custom_css` (implied by `manage_settings`, now the default custom CSS capability).
+10. Tests: Pest (style presets and values, caching, builder blocks, dynamic blocks, theme builder, headers and popups, library, revision comparison), Vitest (presets, style controls, library, layouts, breadcrumb, comparison) and `tests/e2e/builder-landing.spec.ts`, which builds a landing page from scratch at 1440, 1024 and 390 px (each journey now has its own install).
+
+Upgrade checklist:
+
+1. Run `php artisan migrate` for `2026_11_23_100000_create_site_layouts_table` and `2026_11_23_100100_create_library_items_table`.
+2. Run `npm run build`. Block assets are served from `resources/blocks` by `/verso-blocks/...`; nothing to copy.
+3. `VERSO_EDITOR_MAX_DEPTH` now defaults to 8 (was 4) for nested builder layouts. Sites that set it keep their value.
+4. Custom CSS on blocks now needs `edit_custom_css` (`VERSO_EDITOR_CUSTOM_CSS_CAPABILITY`); `manage_settings` gives it, so admins keep it. Custom roles that should edit templates, styles, popups or the library need the new capabilities (or `edit_site`).
+5. Cached entry HTML from before is not reused (`BlockOutputCache::FORMAT` 3). New env keys are in `.env.example` (`VERSO_STYLE_PRESETS_MAX`, `VERSO_BLOCK_ASSET_CACHE_SECONDS`, `VERSO_LAYOUTS_*`, `VERSO_READING_WORDS_PER_MINUTE`, `VERSO_QUERY_LOOP_*`, `VERSO_LIBRARY_*`).
+6. Plugins with a block named like a new core block (`grid`, `tabs`, `slider`, `counter`, `breadcrumbs`...) replace the core block when they load; rename the plugin block to keep both.
+
+Still open:
+
+- The editor canvas stays a list of block cards; the zoomed out view scales it, it does not show the real page. The preview frames of the Site Editor and the theme builder show the real page.
+- Revision comparison works for entries; layout and library revisions can be restored but not compared yet.
+- The tablet and phone sizes of the mobile menu, the header and the popups use fixed widths (641 and 1025 px) in their CSS, matching the default breakpoints; changed `VERSO_BREAKPOINT_*` values do not move them.
+- The countdown shows days to seconds with plain numbers, without Temporal or `Intl.DurationFormat`; the mega menu has no fallback for anchor positioning beyond a fixed place under the header.
+- Translations were written with the glossary by language models; new terms (style preset, synced block, theme builder) are not in the glossary yet.
+- Not tried with a real screen reader; checked with axe-core in the browser journey and in unit tests.
+
+Checks: 5249 Pest tests (parallel), pint, phpstan, types:check, 1854 Vitest tests, build, legacy-scan and 5 Playwright journeys pass.
 
 ### Theme verification before install
 
