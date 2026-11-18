@@ -11,14 +11,19 @@ const css = readFileSync(
 
 type Rgb = [number, number, number];
 
-// Reads the token values from the first block that starts with the selector.
-function tokensFor(selector: string): Record<string, string> {
-    const start = css.indexOf(`${selector} {`);
-    const body = css.slice(start, css.indexOf('}', start));
+// Reads the raw light or dark value of every token from the first :root block
+// (--name-light and --name-dark); tokens with one value are the same in both.
+function tokensFor(scheme: 'light' | 'dark'): Record<string, string> {
+    const start = css.indexOf(':root {');
+    const body = css.slice(start, css.indexOf('\n}', start));
     const tokens: Record<string, string> = {};
 
-    for (const match of body.matchAll(/--([\w-]+):\s*(oklch\([^)]+\))/g)) {
-        tokens[match[1]] = match[2];
+    for (const match of body.matchAll(/--([\w-]+?)(-light|-dark)?:\s*(oklch\([^)]+\))/g)) {
+        const [, name, suffix, value] = match;
+
+        if (!suffix || suffix === `-${scheme}`) {
+            tokens[name] = value;
+        }
     }
 
     return tokens;
@@ -71,11 +76,8 @@ const pairs: Array<[string, string]> = [
     ['foreground', 'background'],
 ];
 
-describe.each([
-    ['light', ':root'],
-    ['dark', '.dark'],
-])('%s theme tokens', (_theme, selector) => {
-    const tokens = tokensFor(selector);
+describe.each(['light', 'dark'] as const)('%s theme tokens', (scheme) => {
+    const tokens = tokensFor(scheme);
 
     it.each(pairs)('%s on %s reaches 4.5:1', (foreground, background) => {
         expect(tokens[foreground]).toBeDefined();
