@@ -136,7 +136,7 @@ Smoke test in a browser on a fresh `migrate:fresh --seed` (screenshots `phase4-*
 
 ## Install wizard (feat/wizard)
 
-Status: done, ready to merge.
+Status: done, merged into main.
 
 - Works with no .env and no database: .env is created from .env.example with a new APP_KEY, every request goes to /install with file sessions, file cache and the sync queue until the lock file exists.
 - Web wizard (Inertia, admin design system, Verso logo, stepper, dark mode, 390px): welcome and language, server checks with fixes, database cards (SQLite, MySQL, MariaDB, PostgreSQL) with test connection and create database, site and admin (strength meter), optional services (mail with test email, cache, sessions, queue, Redis test, S3 test write), content (demo, theme, plugins), masked review, live install with retry and a one-time dashboard link.
@@ -145,7 +145,7 @@ Status: done, ready to merge.
 
 ## Permalinks and SEO (feat/permalinks)
 
-Status: done, ready to merge.
+Status: done, merged into main.
 
 - One catch-all route (`PublicPathController`) resolves archives, terms and entries from the permalink settings, so structures change without touching route files or the route cache. `Entry::path()` and `Term::path()` read the same settings.
 - URL structure per content type (also plugin types) with presets and custom patterns (`{slug}`, `{id}`, `{year}`, `{month}`, `{day}`, `{category}`), archive and taxonomy bases, trailing slash and lowercase redirects. A wrong date or category in a URL gets a 301 to the right one.
@@ -159,7 +159,7 @@ Status: done, ready to merge.
 
 ## Contact forms plugin (feat/forms)
 
-Status: done, ready to merge.
+Status: done, merged into main.
 
 - `plugins/forms`: form builder (11 field types, multi column layout, rules, success message or redirect), `form` block and `<x-forms-form>` component, inbox with status, search, date and form filters, bulk actions, CSV export, privacy delete and retention, queued notification and confirmation emails with placeholders, spam protection on the site (honeypot, time trap, rate limit per IP hash, links, blocked words) and optional Turnstile or hCaptcha.
 - Works with the page cache (fresh token from `/forms/token`) and without JavaScript; accessible markup and focus on the first error. Plugin verification: low risk (score 4: one inline script, one network call for the optional captcha).
@@ -169,7 +169,7 @@ Status: done, ready to merge.
 
 ## Shortcodes (feat/shortcodes)
 
-Status: done, ready to merge.
+Status: done, merged into main.
 
 - `app/Verso/Shortcodes`: a tokenizer (`ShortcodeParser`, no regex on the text) with quoted values, flags, `[name /]`, enclosing tags, `[[name]]` escapes and limits from `verso.shortcodes`. `ShortcodeRegistry` reads the plugin block registry, so every plugin block with fields is also a shortcode and `<x-verso-embed>` (opt-out and aliases with `EmbeddableBlock`). `ShortcodeExpander` is the one place that renders them, after the text is sanitized, through `ContentRenderer::renderBlock()`.
 - Paragraphs split around block output. Broken shortcodes stay as text for visitors and show a small warning to users with `warning_capability`. Entries with shortcodes skip the block cache. Shortcodes in text need the block capability on save (`ValidBlocks`).
@@ -181,22 +181,62 @@ Status: done, ready to merge.
 
 ## What remains
 
-- The GitHub Actions workflows (CI and release) have not run: GitHub refused the first CI run because of the account billing or spending limit, so the CI badge shows failing. No release or tag exists yet, so a real end-to-end core update was never tried; all feed and download calls are faked in tests.
-- The AI Assistant has not been tried against the real Anthropic API (needs a key), and the Stripe path was not tried in a browser.
-- Plugin admin components come in through a Vite glob at build time: a plugin installed from a zip shows its React slot components only after `npm run build`.
-- The sandbox route clash check only works when the sandbox runs. When updating an enabled plugin, content type and taxonomy clashes are skipped.
+Open items across all modules, checked against the code on 2026-11-18. Each module section below keeps its own "Still open" list with more detail; usability ideas and audit leftovers are in docs/QA.md.
+
+Release and infrastructure:
+
+- The GitHub Actions workflows (CI and release) still stop after a few seconds: GitHub refuses the runs because of the account billing or spending limit, so the CI badge shows failing. No release or tag exists yet, so a real end-to-end core update was never tried; all feed and download calls are faked in tests.
 - A core update runs inside the old PHP process after the response; bundled plugins in `plugins/` are kept and so never updated by a core update. mysqldump and pg_dump backups were only tested with faked processes.
-- With "delete data", a plugin's settings are found by the `<slug>.` key prefix only. Editors lost access to shop inventory (it now needs `shop.manage`).
-- The manifest cache can miss an in-place edit within the same second that keeps the file size, until the entry expires. The new indexes were not run on MySQL or PostgreSQL yet (CI covers them once it runs).
-- Not checked in a real browser: phone width on the custom fields, templates, plugin detail and Updates pages, the Patterns popover and the template debug panel. Real screen readers, 200% zoom and forced colors were not checked. QA leftovers are listed in docs/QA.md "What remains"; plugin removal on the plugin detail page, focus after Inertia page changes and the newsletter signup heading level are fixed on feat/pending.
+- The new indexes and migrations were not run on MySQL or PostgreSQL outside the test suite (CI covers them once it runs).
 - `npm run check` (vp check) fails on the intentionally broken fixture `tests/Fixtures/plugins/broken-json/verso.json`; it is not one of the required checks.
 - Some intermediate commits on the merged branches do not pass tests on their own (noted by each module); every merge tip does.
 
-- Install wizard: the UI text is English only (the chosen language sets the site locale); S3 storage and Redis need optional packages (`league/flysystem-aws-s3-v3`, phpredis or `predis/predis`) and were not tested against real services; the live progress screen was only seen briefly because a SQLite install takes under a second.
+Not tried with real services:
 
-## Next up (requested, not started)
+- The AI Assistant against the real Anthropic API (needs a key), and the Stripe payment path in a browser.
+- S3 storage and Redis (optional packages `league/flysystem-aws-s3-v3`, phpredis or `predis/predis`), and the WordPress importer with a real WXR file.
 
-Phase 4 is merged. Theme verification builds on the plugin verification engine (`app/Verso/Extensions`).
+Plugins and themes:
+
+- Plugin admin components come in through a Vite glob at build time: a plugin installed from a zip shows its React slot components only after `npm run build`.
+- The sandbox route clash check only works when the sandbox runs. When updating an enabled plugin, content type and taxonomy clashes are skipped.
+- With "delete data", a plugin's settings are found by the `<slug>.` key prefix only.
+- The manifest cache can miss an in-place edit within the same second that keeps the file size, until the entry expires.
+- Theme checks: the preview is an iframe of the rendered HTML, not a real screenshot, and theme fonts and images do not load in it. A Blade error points to the view file but not the line. The sandbox renders home, entry and archive only.
+- The Themes pages do not show the theme screenshot image; the check report only names the file.
+- There is no download or export of a theme folder as a zip in the admin (for example after "Create child theme"); it has to be zipped on the server (see docs/THEME-GUIDE.md).
+- The text in the views of the default and Ashgrove themes (like "Skip to content" or "Recent posts") is English only; their `lang/` files translate only the admin labels from `theme.json`. Themes can translate views with `__('<slug>::Text')`.
+- The default theme has no styles for the `button`, `columns` and `gallery` content blocks (Ashgrove has them).
+- A child theme made from the Site Editor keeps the part style choices as saved settings, not in its `theme.json`; menus and the logo are not copied.
+- Ashgrove post cards print the author name without a link.
+
+Editor and builder:
+
+- The editor canvas is a list of block cards; the zoomed out view scales it and does not show the real page. Layout and library revisions can be restored but not compared.
+- The mobile menu, header and popup CSS use fixed widths (641 and 1025 px); changed `VERSO_BREAKPOINT_*` values do not move them.
+- The countdown has no `Intl.DurationFormat`; the mega menu has no fallback for anchor positioning beyond a fixed place under the header.
+- `editor.units` only limits the pickers. The column `width` and image width and height stay plain numbers. Custom CSS values are not checked for type mixing (like `calc(1px * 1px)`).
+- Icons on menu items are not supported.
+
+SEO:
+
+- "Slow pages" measures server time only. There is no FAQ block (FAQ schema reads `details` blocks and blocks named `faq`). The link check does not read site parts, term descriptions or widgets. The 404 path column is not case sensitive on MySQL. The snippet preview cuts by characters, not pixel width.
+
+Translations:
+
+- Translations were written by language models with a glossary and automatic checks; a native review per language is still worth doing. New builder terms (style preset, synced block, theme builder) are not in the glossary yet.
+- Log entries, console output, shop order history notes and content people typed stay in the language they were written in. The Builder Example block category and the AI Assistant alt text suggester name are not translated. The date picker week always starts on Monday. Mixed direction sentences built on the server do not isolate inserted names.
+
+Accessibility and browsers:
+
+- Not checked with real screen readers (VoiceOver, NVDA), at 200% text zoom, in Windows forced colors mode, or in Firefox and Safari; Chromium with axe-core, Vitest and Pest cover the paths. Phone width was not checked on the custom fields, templates, plugin detail and Updates pages, the Patterns popover and the template debug panel.
+- Radix still drives the keyboard of menus, tooltips and the fallback select. Browser validation errors show no text under the field until submit. Paths in Arabic tables show the slash on the wrong end.
+- QA leftovers (docs/QA.md): a busy state is missing on some buttons, some removals run at once instead of offering undo, a few search fields have no focus ring of their own, block drag handles do nothing on Enter or Space, the product inventory page puts the status badge inside the `h1`, the checkout country field accepts any two letters, and the extension upload keeps "Check package" disabled until a file is chosen.
+- Roles: the audit lines show old and new roles as data, and role page members link to access pages the viewer may not manage. The public REST API is read only, with no authenticated API yet.
+
+## Later phases
+
+Everything below is merged into main. Each part lists what it did and what is still open.
 
 ### Site Editor (feat/site-editor)
 
@@ -217,6 +257,8 @@ Done later on feat/pending: the dark mode switch block, "Create child theme from
 Still open: icons on menu items. Full templates, dynamic blocks, synced blocks and the Styles panel are done (see Site Editor phase 2).
 
 ### Easy mode: anyone can build a simple site without technical knowledge
+
+Status (feat/easy-mode): done and merged. The journey test, timings and usability ideas are in docs/QA.md "Easy mode journey".
 
 Goal: a person with no technical knowledge builds a simple site to their taste in under 30 minutes, without reading documentation.
 
@@ -475,7 +517,7 @@ Still open:
 
 ## Basic SEO (feat/seo-basics)
 
-Status: done, ready to merge.
+Status: done, merged into main.
 
 Done:
 
