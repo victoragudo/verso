@@ -11,6 +11,7 @@ use App\Verso\Editor\Support\HtmlSanitizer;
 use App\Verso\Editor\Support\UrlSanitizer;
 use Closure;
 use Illuminate\Support\Arr;
+use Throwable;
 
 // Turns entry blocks into safe HTML using the renderers in the block registry.
 class BlockRenderer
@@ -81,7 +82,28 @@ class BlockRenderer
             return '';
         }
 
-        return $this->decorate($type->render($data, $this), $data);
+        return $this->safely($data, fn (): string => $this->decorate($type->render($data, $this), $data));
+    }
+
+    // Runs the render of one block. When it fails, the error is logged and the page goes on without it:
+    // visitors see nothing there, the visual editor sees a short note it can delete.
+    public function safely(BlockData $block, Closure $render): string
+    {
+        try {
+            return $render();
+        } catch (Throwable $error) {
+            report($error);
+
+            return $this->markers ? $this->brokenNote($block) : '';
+        }
+    }
+
+    // The note the visual editor shows in place of a block that could not be drawn.
+    protected function brokenNote(BlockData $block): string
+    {
+        return '<div data-verso-block="'.e($block->id).'" data-verso-type="'.e($block->type).'" data-verso-broken role="note"'
+            .' style="margin:1rem 0;padding:1rem;border:2px dashed #d97706;border-radius:8px;background:#fffbeb;color:#78350f;font:500 15px/1.4 system-ui,sans-serif">'
+            .'This part could not be shown. Delete it, or undo your last change. Visitors do not see it.</div>';
     }
 
     // Turns edit mode on or off for the next renders of this request.

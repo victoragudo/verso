@@ -39,6 +39,10 @@ class ContentRenderer
             ? $this->cache->remember($entry, $render)
             : $render();
 
+        if ($blocks === [] && $this->blocks->showsMarkers()) {
+            $html = '<div data-verso-empty></div>';
+        }
+
         return EntryContentFilter::apply($html, $entry);
     }
 
@@ -129,7 +133,7 @@ class ContentRenderer
 
         if ($plugin !== null) {
             $data = BlockData::from($block);
-            $html = $this->blocks->skips($data) ? '' : $this->blocks->decorate($plugin->render($block, $entry), $data);
+            $html = $this->blocks->skips($data) ? '' : $this->blocks->safely($data, fn (): string => $this->blocks->decorate($plugin->render($block, $entry), $data));
         } else {
             $html = $this->blocks->renderBlock($block);
         }
