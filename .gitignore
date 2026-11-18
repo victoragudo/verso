@@ -53,3 +53,7 @@ yarn-error.log
 *.code-workspace
 /.playwright-mcp
 /dist
+/test-results
+/playwright-report
+/blob-report
+/playwright/.cache

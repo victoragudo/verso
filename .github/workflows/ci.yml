@@ -138,3 +138,53 @@ jobs:
           else
             echo "package.json has no test script."
           fi
+
+  e2e:
+    name: Browser journey (Playwright)
+    # Only the main Verso repository runs this workflow.
+    if: github.repository == 'victoragudo/verso'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # New job: it does not block a merge until it has run green for a while.
+    continue-on-error: true
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_sqlite, gd, intl
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      # The journey runs the real install wizard, so it only needs a .env to boot. It never writes to it.
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+
+      - name: Build assets
+        run: npm run build
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run the Easy mode journey at 1440 and 390 px
+        run: npm run test:e2e

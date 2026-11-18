@@ -129,6 +129,8 @@ All six must pass before a change is merged. Code that queries the database must
 
 `npm test` runs the admin JavaScript tests with Vitest and jsdom. They live in `resources/js/tests`, next to the code they cover by folder. Use `npm run test:coverage` for a coverage report in `coverage/`.
 
+`npm run test:e2e` runs the browser journeys with Playwright (`tests/e2e`): a fresh install through the web wizard to a finished site built with Easy mode only, at 1440x900 and at 390x844 (touch). Run `npm run build` first, and `npx playwright install chromium` once. Each screen size gets its own server (`scripts/e2e/serve.mjs`, PHP built-in server on a free port) with a throwaway SQLite database, storage folder, `.env` and install lock in the system temp folder, so your `.env` and `database/database.sqlite` are never touched. `E2E_KEEP=1` keeps the temp folder for debugging; traces and screenshots of failures go to `test-results/`.
+
 ## Roadmap
 
 - Theme verification before install.
