@@ -1,13 +1,41 @@
 import { xsrfToken } from '@/lib/json-request';
 import type { Block } from '@/types';
+import {
+    errorKind,
+    firstValidationMessage,
+    plainMessage,
+} from './plain-errors';
+import type { ErrorAction, ErrorKind } from './plain-errors';
 
-// Requests of the visual page editor: draw the page from blocks and build a ready section.
+// Requests of the visual page editor: draw the page from blocks, build a ready section,
+// keep the automatic draft and list earlier versions.
 
-export class PageEditorError extends Error {}
+export class PageEditorError extends Error {
+    constructor(
+        message: string,
+        public readonly kind: ErrorKind = 'unknown',
+    ) {
+        super(message);
+    }
+}
 
-const DRAW_FAILED =
-    'The page could not be drawn. Check your connection and try again.';
-const BUILD_FAILED = 'This section could not be added. Try again in a moment.';
+const DRAW: ErrorAction = { retry: 'Undo' };
+const BUILD: ErrorAction = { retry: 'Add section' };
+const VERSIONS: ErrorAction = { retry: 'Restore this page' };
+const DRAFT: ErrorAction = { retry: 'Save' };
+
+// One earlier version of the page, from the revisions.
+export type PageVersion = {
+    id: number;
+    savedAt: string | null;
+    author: string | null;
+    title: string;
+    summary: string;
+    blocks: Block[];
+};
+
+// The automatic draft the server keeps.
+export type ServerDraft = { blocks: Block[]; savedAt: string | null };
 
 const headers = (json: boolean): HeadersInit => ({
     Accept: 'application/json',
@@ -16,28 +44,30 @@ const headers = (json: boolean): HeadersInit => ({
     'X-XSRF-TOKEN': xsrfToken(),
 });
 
-// The first plain message of a Laravel error answer, or the fallback.
-async function errorMessage(
+// The plain message of a failed answer: the first validation message for 422, a sentence for the status otherwise.
+async function errorFor(
     response: Response,
-    fallback: string,
-): Promise<string> {
-    const body = (await response.json().catch(() => ({}))) as {
-        message?: string;
-        errors?: Record<string, string[]>;
-    };
-    const first = body.errors ? Object.values(body.errors)[0]?.[0] : undefined;
+    action: ErrorAction,
+): Promise<PageEditorError> {
+    const kind = errorKind(response.status);
+    const body =
+        kind === 'invalid'
+            ? ((await response.json().catch(() => ({}))) as {
+                  errors?: Record<string, string[]>;
+              })
+            : {};
 
-    return (
-        first ??
-        (response.status === 422 && body.message ? body.message : fallback)
+    return new PageEditorError(
+        plainMessage(kind, action, firstValidationMessage(body.errors)),
+        kind,
     );
 }
 
-// fetch() that turns a lost connection into a plain message. A cancelled request still throws AbortError.
+// fetch() that turns a lost connection and error answers into plain messages. A cancelled request still throws AbortError.
 async function send(
     url: string,
     init: RequestInit,
-    fallback: string,
+    action: ErrorAction,
 ): Promise<Response> {
     let response: Response;
 
@@ -48,11 +78,11 @@ async function send(
             throw error;
         }
 
-        throw new PageEditorError(fallback);
+        throw new PageEditorError(plainMessage('offline', action), 'offline');
     }
 
     if (!response.ok) {
-        throw new PageEditorError(await errorMessage(response, fallback));
+        throw await errorFor(response, action);
     }
 
     return response;
@@ -72,7 +102,7 @@ export async function drawPage(
             body: JSON.stringify({ blocks }),
             signal,
         },
-        DRAW_FAILED,
+        DRAW,
     );
 
     return response.text();
@@ -86,9 +116,49 @@ export async function buildSection(
     const response = await send(
         url,
         { headers: headers(false), signal },
-        BUILD_FAILED,
+        BUILD,
     );
     const body = (await response.json()) as { blocks?: Block[] };
 
     return Array.isArray(body.blocks) ? body.blocks : [];
+}
+
+// Keeps the blocks as the automatic draft on the server.
+export async function saveDraft(
+    url: string,
+    blocks: Block[],
+    signal?: AbortSignal,
+): Promise<ServerDraft> {
+    const response = await send(
+        url,
+        {
+            method: 'PUT',
+            headers: headers(true),
+            body: JSON.stringify({ blocks }),
+            signal,
+        },
+        DRAFT,
+    );
+
+    return (await response.json()) as ServerDraft;
+}
+
+// Throws the automatic draft away on the server.
+export async function discardDraft(url: string): Promise<void> {
+    await send(url, { method: 'DELETE', headers: headers(false) }, DRAFT);
+}
+
+// The earlier versions of the page, newest first.
+export async function loadVersions(
+    url: string,
+    signal?: AbortSignal,
+): Promise<PageVersion[]> {
+    const response = await send(
+        url,
+        { headers: headers(false), signal },
+        VERSIONS,
+    );
+    const body = (await response.json()) as { versions?: PageVersion[] };
+
+    return Array.isArray(body.versions) ? body.versions : [];
 }

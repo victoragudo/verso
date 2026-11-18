@@ -166,4 +166,25 @@ describe('Guided start page', () => {
             screen.getByRole('group', { name: 'Kind of site' }),
         ).toHaveAccessibleDescription('Pick one of the sites on this page.');
     });
+
+    it('shows a plain message when the internet is gone', async () => {
+        router.post.mockImplementationOnce((_url, _data, options) => {
+            options?.onNetworkError?.(new Error('Failed to fetch'));
+            options?.onFinish?.({});
+        });
+        render(
+            <GuidedStart starters={starters} current={null} hasPages={false} />,
+        );
+
+        await userEvent.click(
+            screen.getByRole('radio', { name: 'Restaurant or cafe' }),
+        );
+        await userEvent.click(
+            screen.getByRole('button', { name: 'Build my site' }),
+        );
+
+        expect(screen.getByRole('alert')).toHaveTextContent(
+            'You seem to be offline. Check your internet connection, then press Build my site.',
+        );
+    });
 });

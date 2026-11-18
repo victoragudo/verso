@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { ConfirmStarterDialog } from '@/components/verso/easy/confirm-starter-dialog';
 import { StarterCard } from '@/components/verso/easy/starter-card';
 import { PageHeader } from '@/components/verso/ui';
+import { plainVisitErrors } from '@/lib/easy/plain-errors';
 import type { StarterSummary } from '@/lib/easy/starters';
 import { store } from '@/routes/admin/easy/start';
 
@@ -20,15 +21,20 @@ export default function GuidedStart({ starters, current, hasPages }: Props) {
     const [selected, setSelected] = useState<string>(current ?? '');
     const [confirming, setConfirming] = useState(false);
     const [processing, setProcessing] = useState(false);
+    const [requestError, setRequestError] = useState<string | null>(null);
     const chosen = starters.find((starter) => starter.key === selected);
-    const error = errors?.starter;
+    const error = requestError ?? errors?.starter;
 
     const install = () => {
         setConfirming(false);
+        setRequestError(null);
         router.post(
             store.url(),
             { starter: selected },
             {
+                ...plainVisitErrors(setRequestError, {
+                    retry: 'Build my site',
+                }),
                 onStart: () => setProcessing(true),
                 onFinish: () => setProcessing(false),
             },
