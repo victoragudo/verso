@@ -664,6 +664,8 @@ For dialogs and server data, add a `page-editor` admin slot item: its component 
 
 Sections a plugin registers in `SectionLibrary` show in the "Add section" gallery when their plugin is on; `admin.easy.sections.build` builds them on the server with fresh ids.
 
+Everything `change()` does is one undo step, and the editor keeps it in the automatic draft, so a plugin tool never loses the person's work. If a plugin block throws while it renders, the page still draws: visitors see nothing in its place and the editor shows a short note the person can delete (the error is reported with `report()`). Use `resources/js/lib/easy/plain-errors.ts` (`messageForStatus()`, `plainVisitErrors()`) for the messages of plugin dialogs, so errors read the same everywhere.
+
 ### Simple admin mode (`Easy\Simple\SimpleModeNav`)
 
 Simple mode shows a short sidebar with plain names (and the same short list in the Cmd+K search). Pages that are not in it still open by their address. It is on for a person when `users.admin_preferences.simple_mode` says so (`AdminPreferences::simpleMode()`, `setSimpleMode()`), otherwise the site default applies: the setting `easy.simple_mode_default` (saved as `verso.easy.simple_mode.new_sites` by the install and the first starter site), or `verso.easy.simple_mode.default` on sites that never saved one. `Easy\Simple\SimpleMode::isOn($user)` answers it; the admin UI reads the shared prop `simpleMode`.
