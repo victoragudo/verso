@@ -25,8 +25,15 @@ type Props = {
 
 // Lists the installed themes, lets admins activate one and clear the page cache.
 export default function ThemesIndex({ themes, pageCache }: Props) {
+    const [busy, setBusy] = useState(false);
+    const busyWhileSending = {
+        preserveScroll: true,
+        onStart: () => setBusy(true),
+        onFinish: () => setBusy(false),
+    };
+
     const activateTheme = (theme: ThemeInfo) =>
-        router.post(activate.url(theme.slug), {}, { preserveScroll: true });
+        router.post(activate.url(theme.slug), {}, busyWhileSending);
 
     const [removing, setRemoving] = useState<RemovableExtension | null>(null);
 
@@ -34,7 +41,7 @@ export default function ThemesIndex({ themes, pageCache }: Props) {
         setRemoving({ kind: 'theme', slug: theme.slug, name: theme.name });
 
     const clearCache = () =>
-        router.post(clear.url(), {}, { preserveScroll: true });
+        router.post(clear.url(), {}, busyWhileSending);
 
     return (
         <>
@@ -50,6 +57,7 @@ export default function ThemesIndex({ themes, pageCache }: Props) {
                         <Button
                             variant="outline"
                             onClick={clearCache}
+                            disabled={busy}
                             className="min-h-10 md:min-h-9"
                         >
                             {t('Clear page cache')}
@@ -97,6 +105,7 @@ export default function ThemesIndex({ themes, pageCache }: Props) {
                             key={theme.slug}
                             theme={theme}
                             onActivate={() => activateTheme(theme)}
+                            busy={busy}
                             onRemove={() => removeTheme(theme)}
                         />
                     ))}
@@ -116,8 +125,10 @@ function ThemeCard({
     theme,
     onActivate,
     onRemove,
+    busy,
 }: {
     theme: ThemeInfo;
+    busy: boolean;
     onActivate: () => void;
     onRemove: () => void;
 }) {
@@ -193,7 +204,7 @@ function ThemeCard({
                 ) : (
                     <Button
                         onClick={onActivate}
-                        disabled={theme.missingParent !== null}
+                        disabled={busy || theme.missingParent !== null}
                         className="min-h-10 md:min-h-9"
                     >
                         {t('Activate')}

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import ThemesIndex from '@/pages/admin/theme/index';
@@ -61,6 +61,42 @@ function card(name: string): HTMLElement {
 }
 
 describe('Themes page', () => {
+    it('locks the activate and cache buttons while a request runs', async () => {
+        const user = userEvent.setup();
+        vi.mocked(router.post).mockClear();
+        render(
+            <ThemesIndex
+                themes={themes}
+                pageCache={{ enabled: true, ttl: 3600 }}
+            />,
+        );
+
+        await user.click(
+            within(card('Harbor Dusk')).getByRole('button', {
+                name: 'Activate',
+            }),
+        );
+        const options = vi.mocked(router.post).mock.calls[0][2] as {
+            onStart: () => void;
+            onFinish: () => void;
+        };
+
+        act(() => options.onStart());
+        expect(
+            within(card('Harbor Dusk')).getByRole('button', {
+                name: 'Activate',
+            }),
+        ).toBeDisabled();
+        expect(
+            screen.getByRole('button', { name: 'Clear page cache' }),
+        ).toBeDisabled();
+
+        act(() => options.onFinish());
+        expect(
+            screen.getByRole('button', { name: 'Clear page cache' }),
+        ).toBeEnabled();
+    });
+
     it('shows the parent of a child theme', () => {
         render(
             <ThemesIndex
@@ -124,7 +160,7 @@ describe('Themes page', () => {
         expect(router.post).toHaveBeenCalledWith(
             '/admin/themes/harbor-dusk/activate',
             {},
-            { preserveScroll: true },
+            expect.objectContaining({ preserveScroll: true }),
         );
     });
 

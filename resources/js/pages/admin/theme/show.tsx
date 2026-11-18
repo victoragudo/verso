@@ -38,8 +38,18 @@ export default function ThemeShow({
             },
         );
 
+    const [activating, setActivating] = useState(false);
+
     const activateTheme = () =>
-        router.post(activate.url(theme.slug), {}, { preserveScroll: true });
+        router.post(
+            activate.url(theme.slug),
+            {},
+            {
+                preserveScroll: true,
+                onStart: () => setActivating(true),
+                onFinish: () => setActivating(false),
+            },
+        );
 
     const checkButton = (
         <Button
@@ -75,6 +85,7 @@ export default function ThemeShow({
                         {canActivate && (
                             <Button
                                 onClick={activateTheme}
+                                disabled={activating}
                                 className="min-h-10 md:min-h-9"
                             >
                                 {t('Activate')}
