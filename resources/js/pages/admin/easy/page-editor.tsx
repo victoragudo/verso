@@ -39,7 +39,10 @@ import { SectionGallery } from '@/components/verso/easy/section-gallery';
 import { MediaPicker } from '@/components/verso/media/media-picker';
 import { Slot } from '@/components/verso/slots';
 import { StatusBadge } from '@/components/verso/ui';
-import { CORE_SECTION_ACTIONS } from '@/lib/easy/frame-bridge';
+import {
+    CORE_SECTION_ACTIONS,
+    FIX_COLORS_ACTION,
+} from '@/lib/easy/frame-bridge';
 import type { FrameFocus, FrameSection } from '@/lib/easy/frame-bridge';
 import {
     duplicateSection,
@@ -81,6 +84,11 @@ import {
     plainMessage,
     plainVisitErrors,
 } from '@/lib/easy/plain-errors';
+import {
+    fixSectionColors,
+    reviewSectionColors,
+} from '@/lib/easy/section-colors';
+import type { SiteColors } from '@/lib/easy/section-colors';
 import type { SectionInfo } from '@/lib/easy/sections';
 import { markFocus, returnFocus } from '@/lib/easy/return-focus';
 import type { FocusMark } from '@/lib/easy/return-focus';
@@ -120,6 +128,8 @@ type Props = {
     undoSteps: number;
     undoSeconds: number;
     autosaveDelay?: number;
+    // Color tokens of the current style, for the "Colors hard to read" warnings.
+    colors?: SiteColors;
 };
 
 // A question the editor asks before an action that is hard to see coming.
@@ -141,6 +151,8 @@ const ICON_BUTTON = 'size-11 shrink-0 md:size-11';
 
 // Buttons of the top bar keep 44px on every screen, for fingers on tablets.
 const BAR_BUTTON = 'h-11 md:h-11';
+
+const NO_COLORS: SiteColors = {};
 
 // The items of a builder registry, read again when a plugin adds or removes one.
 function useRegistryItems<T>(registry: {
@@ -165,6 +177,7 @@ export default function PageEditor({
     undoSteps,
     undoSeconds,
     autosaveDelay = DEFAULT_AUTOSAVE_DELAY,
+    colors = NO_COLORS,
 }: Props) {
     const reducer = useMemo(() => pageEditorReducer(undoSteps), [undoSteps]);
     const [state, dispatch] = useReducer(
@@ -476,6 +489,21 @@ export default function PageEditor({
             const current = blocksRef.current;
 
             switch (action) {
+                case FIX_COLORS_ACTION: {
+                    const warning = reviewSectionColors(current, colors).find(
+                        (item) => item.sectionId === id,
+                    );
+
+                    if (warning) {
+                        change(
+                            fixSectionColors(current, warning, colors),
+                            'Colors fixed. The text in this section is easy to read now.',
+                            { kind: 'section', sectionId: id },
+                        );
+                    }
+
+                    break;
+                }
                 case 'move-up':
                 case 'move-down': {
                     const direction = action === 'move-up' ? 'up' : 'down';
@@ -524,7 +552,7 @@ export default function PageEditor({
                 }
             }
         },
-        [change, context, deleteSection, entry.isFrontPage],
+        [change, colors, context, deleteSection, entry.isFrontPage],
     );
 
     const onText = useCallback(
@@ -580,16 +608,21 @@ export default function PageEditor({
     };
 
     const extraActions = useRegistryItems(builder.pageSectionActions);
-    const frameSections: FrameSection[] = (drawn?.blocks ?? []).map(
-        (block) => ({
-            id: block.id,
-            name: sectionName(drawn?.blocks ?? [], block.id),
-            hidden: isHidden(block),
-            skip: extraActions
-                .filter((action) => action.shows && !action.shows(block))
-                .map((action) => action.name),
-        }),
+    const drawnBlocks = drawn?.blocks;
+    const colorWarnings = useMemo(
+        () => reviewSectionColors(drawnBlocks ?? [], colors),
+        [drawnBlocks, colors],
     );
+    const frameSections: FrameSection[] = (drawnBlocks ?? []).map((block) => ({
+        id: block.id,
+        name: sectionName(drawnBlocks ?? [], block.id),
+        hidden: isHidden(block),
+        warning: colorWarnings.find((item) => item.sectionId === block.id)
+            ?.message,
+        skip: extraActions
+            .filter((action) => action.shows && !action.shows(block))
+            .map((action) => action.name),
+    }));
     const actions = [
         ...CORE_SECTION_ACTIONS,
         ...extraActions.map(({ name, label }) => ({ name, label })),

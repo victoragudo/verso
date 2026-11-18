@@ -91,7 +91,9 @@ function drawnHtml(blocks: Block[]) {
     return `<main>${blocks.map((block) => block.id).join(',')}</main>`;
 }
 
-async function renderEditor(overrides: Partial<typeof props> = {}) {
+async function renderEditor(
+    overrides: Partial<Parameters<typeof PageEditor>[0]> = {},
+) {
     render(<PageEditor {...props} {...overrides} />);
     await waitFor(() => expect(frame.html).not.toBeNull());
 }
@@ -206,6 +208,56 @@ describe('PageEditor', () => {
 
         await user.click(screen.getByRole('button', { name: 'Redo' }));
         await waitFor(() => expect(lastDrawnIds()[0]).toBe('b_serv0001'));
+    });
+
+    it('warns about hard to read colors in a section and fixes them in one step', async () => {
+        const colors = {
+            'color.accent': '#2e5e4e',
+            'color.background': '#f6f7f3',
+            'color.text': '#1b2420',
+        };
+        const [hero, ...rest] = bakeryBlocks();
+        const darkHero = {
+            ...hero,
+            attrs: {
+                ...hero.attrs,
+                design: { color: { background: 'var:color.accent' } },
+            },
+        };
+        await renderEditor({ blocks: [darkHero, ...rest], colors });
+
+        const drawnHero = () =>
+            frame.bridge.sections.find(
+                (section) => section.id === 'b_hero0001',
+            );
+        expect(drawnHero()?.warning).toBe(
+            'Some text in this section is hard to read on its background.',
+        );
+        expect(
+            frame.bridge.sections.filter((section) => section.warning),
+        ).toHaveLength(1);
+
+        act(() => frame.bridge.onSectionAction('b_hero0001', 'fix-colors'));
+        await waitFor(() => expect(drawnHero()?.warning).toBeUndefined());
+        await waitFor(() =>
+            expect(announcer()).toHaveTextContent(
+                'Colors fixed. The text in this section is easy to read now.',
+            ),
+        );
+        expect(frame.takeFocus()).toEqual({
+            kind: 'section',
+            sectionId: 'b_hero0001',
+        });
+
+        const sent = JSON.parse(
+            String(fetchMock.mock.calls.at(-1)?.[1]?.body),
+        ) as { blocks: Block[] };
+        expect(sent.blocks[0].attrs.design).toEqual({
+            color: {
+                background: 'var:color.accent',
+                text: 'var:color.background',
+            },
+        });
     });
 
     it('undoes with the keyboard', async () => {

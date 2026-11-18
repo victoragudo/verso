@@ -12,7 +12,9 @@ use App\Verso\Easy\Http\Requests\EasyPageRequest;
 use App\Verso\Easy\Pages\PageFrame;
 use App\Verso\Easy\Pages\PageVersions;
 use App\Verso\Easy\Sections\SectionLibrary;
+use App\Verso\Easy\Styles\ThemeStyleOptions;
 use App\Verso\Editor\Builder\EditorManifest;
+use App\Verso\Theme\ThemeManager;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,7 +26,7 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 // The visual page editor: the real page in a frame, with click to edit text, pictures and ready sections.
 class PageEditorController extends Controller
 {
-    public function edit(Request $request, Entry $entry, ContentTypeRegistry $types, SectionLibrary $sections, EditorManifest $manifest, PageDrafts $drafts): Response
+    public function edit(Request $request, Entry $entry, ContentTypeRegistry $types, SectionLibrary $sections, EditorManifest $manifest, PageDrafts $drafts, ThemeStyleOptions $styles, ThemeManager $themes): Response
     {
         Gate::authorize('update', $entry);
 
@@ -56,6 +58,7 @@ class PageEditorController extends Controller
             'undoSteps' => (int) config('verso.easy.page_editor.undo_steps'),
             'undoSeconds' => (int) config('verso.easy.page_editor.undo_seconds'),
             'autosaveDelay' => (int) config('verso.easy.page_editor.autosave_delay'),
+            'colors' => $styles->colorValues($themes->active()),
         ]);
     }
 

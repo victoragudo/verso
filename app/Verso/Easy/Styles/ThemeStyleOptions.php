@@ -116,6 +116,37 @@ class ThemeStyleOptions
     }
 
     /**
+     * Saved values of every color token of the theme, like color.text => #1b2420.
+     *
+     * @return array<string, string>
+     */
+    public function colorValues(Theme $theme): array
+    {
+        $values = $this->globalStyles->values($theme);
+        $colors = [];
+
+        foreach ($this->globalStyles->tokens($theme) as $id => $token) {
+            if ($token['group'] === 'color') {
+                $colors[$id] = $values[$id] ?? $token['default'];
+            }
+        }
+
+        return $colors;
+    }
+
+    /**
+     * The saved palette of the theme by color role, like text => #1b2420.
+     *
+     * @return array<string, string>
+     */
+    public function palette(Theme $theme): array
+    {
+        $values = $this->colorValues($theme);
+
+        return array_filter(array_map(fn (array $role): ?string => $values[$role['token']] ?? null, $this->colorRoles($theme)));
+    }
+
+    /**
      * The font stack of every safe font, for samples.
      *
      * @return array<string, string>

@@ -147,6 +147,24 @@
                     "message": "The text is hard to read on this background. Try a lighter text color."
                 }
             ]
+        },
+        {
+            "name": "Pale captions on white",
+            "colors": {
+                "accent": "#1d4ed8",
+                "background": "#ffffff",
+                "text": "#18181b",
+                "muted": "#a3a3a3",
+                "surface": "#f4f4f5"
+            },
+            "warnings": [
+                {
+                    "key": "muted-background",
+                    "fix": "muted",
+                    "direction": "darker",
+                    "message": "Quiet text, like dates and captions, is hard to read on this background. Try a darker quiet text color."
+                }
+            ]
         }
     ],
     "fixes": [
@@ -186,5 +204,228 @@
             "minimum": 4.5,
             "expected": "#171717"
         }
-    ]
+    ],
+    "sections": {
+        "colors": {
+            "color.accent": "#2e5e4e",
+            "color.background": "#f6f7f3",
+            "color.text": "#1b2420",
+            "color.muted": "#545f59",
+            "color.surface": "#eceee8"
+        },
+        "cases": [
+            {
+                "name": "Default text on an accent background",
+                "blocks": [
+                    {
+                        "id": "b_hero0001",
+                        "type": "section",
+                        "attrs": {
+                            "tag": "section",
+                            "design": {
+                                "color": {
+                                    "background": "var:color.accent"
+                                }
+                            }
+                        },
+                        "content": "",
+                        "children": [
+                            {
+                                "id": "b_title001",
+                                "type": "heading",
+                                "attrs": {
+                                    "level": 2
+                                },
+                                "content": "Fresh bread on Harbor Lane",
+                                "children": []
+                            },
+                            {
+                                "id": "b_text0001",
+                                "type": "paragraph",
+                                "attrs": {},
+                                "content": "<p>Baked at five, gone by noon.</p>",
+                                "children": []
+                            }
+                        ]
+                    }
+                ],
+                "warnings": [
+                    {
+                        "sectionId": "b_hero0001",
+                        "groups": [
+                            {
+                                "originId": "b_hero0001",
+                                "foreground": "#1b2420",
+                                "background": "#2e5e4e",
+                                "minimum": 4.5
+                            }
+                        ]
+                    }
+                ],
+                "fixed": {
+                    "b_hero0001": "var:color.background"
+                }
+            },
+            {
+                "name": "Pale hex heading on the page background",
+                "blocks": [
+                    {
+                        "id": "b_serv0001",
+                        "type": "section",
+                        "attrs": {
+                            "tag": "section"
+                        },
+                        "content": "",
+                        "children": [
+                            {
+                                "id": "b_title002",
+                                "type": "heading",
+                                "attrs": {
+                                    "level": 2,
+                                    "design": {
+                                        "color": {
+                                            "text": {
+                                                "base": "#e2dfd2",
+                                                "mobile": "#1b2420"
+                                            }
+                                        }
+                                    }
+                                },
+                                "content": "What we bake",
+                                "children": []
+                            }
+                        ]
+                    }
+                ],
+                "warnings": [
+                    {
+                        "sectionId": "b_serv0001",
+                        "groups": [
+                            {
+                                "originId": "b_title002",
+                                "foreground": "#e2dfd2",
+                                "background": "#f6f7f3",
+                                "minimum": 3.0
+                            }
+                        ]
+                    }
+                ],
+                "fixed": {
+                    "b_title002": "var:color.text"
+                }
+            },
+            {
+                "name": "Button text close to the accent",
+                "blocks": [
+                    {
+                        "id": "b_book0001",
+                        "type": "section",
+                        "attrs": {
+                            "tag": "section"
+                        },
+                        "content": "",
+                        "children": [
+                            {
+                                "id": "b_button01",
+                                "type": "button",
+                                "attrs": {
+                                    "label": "Book a table",
+                                    "url": "/visit-us",
+                                    "style": "primary",
+                                    "design": {
+                                        "color": {
+                                            "text": "#3b6b5b"
+                                        }
+                                    }
+                                },
+                                "content": "",
+                                "children": []
+                            }
+                        ]
+                    }
+                ],
+                "warnings": [
+                    {
+                        "sectionId": "b_book0001",
+                        "groups": [
+                            {
+                                "originId": "b_button01",
+                                "foreground": "#3b6b5b",
+                                "background": "#2e5e4e",
+                                "minimum": 4.5
+                            }
+                        ]
+                    }
+                ],
+                "fixed": {
+                    "b_button01": "var:color.background"
+                }
+            },
+            {
+                "name": "Readable text on a panel",
+                "blocks": [
+                    {
+                        "id": "b_hours001",
+                        "type": "section",
+                        "attrs": {
+                            "tag": "section",
+                            "design": {
+                                "color": {
+                                    "background": "var:color.surface"
+                                }
+                            }
+                        },
+                        "content": "",
+                        "children": [
+                            {
+                                "id": "b_text0002",
+                                "type": "paragraph",
+                                "attrs": {},
+                                "content": "<p>Open Monday to Saturday, 7:00 to 15:00.</p>",
+                                "children": []
+                            }
+                        ]
+                    }
+                ],
+                "warnings": [],
+                "fixed": {}
+            },
+            {
+                "name": "Colors the editor cannot read are skipped",
+                "blocks": [
+                    {
+                        "id": "b_wash0001",
+                        "type": "section",
+                        "attrs": {
+                            "tag": "section",
+                            "design": {
+                                "color": {
+                                    "background": "var:color.brand-wash"
+                                }
+                            }
+                        },
+                        "content": "",
+                        "children": [
+                            {
+                                "id": "b_title003",
+                                "type": "heading",
+                                "attrs": {
+                                    "level": 2,
+                                    "design": {
+                                        "color": {
+                                            "text": "#e2dfd2"
+                                        }
+                                    }
+                                },
+                                "content": "Our story",
+                                "children": []
+                            }
+                        ]
+                    }
+                ],
+                "warnings": [],
+                "fixed": {}
+            }
+        ]
+    }
 }

@@ -366,6 +366,8 @@ export default function MakeItYours(props: Props) {
 
                     {props.roles.length > 0 && (
                         <SectionCard
+                            id="colors"
+                            className="scroll-mt-20"
                             title="Colors"
                             icon="palette"
                             description="Pick a palette, then change any color if you like."

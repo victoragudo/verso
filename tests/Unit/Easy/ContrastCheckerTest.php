@@ -48,3 +48,19 @@ it('knows black on white passes and pale grey on white fails', function () {
         ->and($checker->direction('#1b2420'))->toBe('lighter')
         ->and($checker->review(['text' => 'tomato', 'background' => '#ffffff']))->toBe([]);
 });
+
+it('agrees with the page editor on hard to read sections and their fixes', function (array $colors, array $blocks, array $warnings, array $fixed) {
+    $checker = new ContrastChecker;
+    $resolve = fn (string $value): string => str_starts_with($value, 'var:') ? $colors[substr($value, 4)] : $value;
+
+    foreach (array_merge(...array_column($warnings, 'groups')) as $group) {
+        expect($checker->passes($group['foreground'], $group['background'], (float) $group['minimum']))->toBeFalse();
+        expect($checker->passes($resolve($fixed[$group['originId']]), $group['background'], (float) $group['minimum']))->toBeTrue();
+    }
+
+    expect(array_keys($fixed))->toBe(array_column(array_merge(...array_column($warnings, 'groups')), 'originId'))
+        ->and($blocks)->not->toBeEmpty();
+})->with(fn (): array => array_combine(
+    array_column(contrastFixture()['sections']['cases'], 'name'),
+    array_map(fn (array $case): array => [contrastFixture()['sections']['colors'], $case['blocks'], $case['warnings'], $case['fixed']], contrastFixture()['sections']['cases']),
+));

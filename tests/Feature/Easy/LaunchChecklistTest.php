@@ -55,6 +55,24 @@ describe('core steps', function () {
         expect(($this->check)('colors'))->toBeTrue();
     });
 
+    it('checks that the saved colors are easy to read', function () {
+        $readable = app(LaunchChecklist::class)->get('readable-colors');
+
+        expect($readable->applies())->toBeTrue()
+            ->and($readable->isDone())->toBeTrue()
+            ->and($readable->toArray()['href'])->toBe('/admin/easy/style#colors');
+
+        app(GlobalStyles::class)->save(($this->theme)(), ['color.text' => '#d6d2c8']);
+        expect(($this->check)('readable-colors'))->toBeFalse()
+            ->and(($this->check)('colors'))->toBeTrue();
+
+        app(GlobalStyles::class)->save(($this->theme)(), ['color.text' => '#23211d', 'color.accent' => '#fde68a']);
+        expect(($this->check)('readable-colors'))->toBeFalse();
+
+        app(GlobalStyles::class)->save(($this->theme)(), ['color.accent' => '#9a3412']);
+        expect(($this->check)('readable-colors'))->toBeTrue();
+    });
+
     it('checks the pages: a starter site or enough published pages', function () {
         config(['verso.easy.launch.min_pages' => 2]);
         $pages = app(LaunchChecklist::class)->get('pages');
@@ -157,11 +175,11 @@ describe('the dashboard card', function () {
         $item = $card($this);
 
         expect($item['component'])->toBe('easy.launch-checklist')
-            ->and($item['props']['total'])->toBe(8)
-            ->and($item['props']['done'])->toBe(1)
+            ->and($item['props']['total'])->toBe(9)
+            ->and($item['props']['done'])->toBe(2)
             ->and($item['props']['dismissUrl'])->toBe('/admin/easy/launch/dismiss')
-            ->and($item['props']['items'][3])->toMatchArray(['key' => 'contact', 'label' => 'Add your contact details', 'done' => true, 'method' => 'get'])
-            ->and($item['props']['items'][6])->toMatchArray(['key' => 'privacy', 'action' => 'Create a privacy page', 'method' => 'post', 'href' => '/admin/easy/launch/privacy']);
+            ->and($item['props']['items'][4])->toMatchArray(['key' => 'contact', 'label' => 'Add your contact details', 'done' => true, 'method' => 'get'])
+            ->and($item['props']['items'][7])->toMatchArray(['key' => 'privacy', 'action' => 'Create a privacy page', 'method' => 'post', 'href' => '/admin/easy/launch/privacy']);
     });
 
     it('shows after a starter site even without simple mode', function () use ($card) {
@@ -183,7 +201,7 @@ describe('the dashboard card', function () {
 
         $items = $card($this)['props']['items'];
 
-        expect(array_column($items, 'key'))->toBe(['logo', 'colors', 'pages', 'contact', 'social', 'search', 'privacy', 'bread-menu', 'go-live']);
+        expect(array_column($items, 'key'))->toBe(['logo', 'colors', 'readable-colors', 'pages', 'contact', 'social', 'search', 'privacy', 'bread-menu', 'go-live']);
     });
 
     it('can only be hidden once every step is done', function () use ($card) {

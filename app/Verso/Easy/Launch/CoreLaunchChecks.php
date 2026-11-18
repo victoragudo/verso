@@ -4,13 +4,15 @@ namespace App\Verso\Easy\Launch;
 
 use App\Verso\Content\Models\Entry;
 use App\Verso\Easy\Details\SiteDetails;
+use App\Verso\Easy\Styles\ContrastChecker;
+use App\Verso\Easy\Styles\ThemeStyleOptions;
 use App\Verso\Easy\Support\EasyState;
 use App\Verso\Site\Seo\SeoSettings;
 use App\Verso\Theme\Customizer\ThemeCustomizer;
 use App\Verso\Theme\Styles\GlobalStyles;
 use App\Verso\Theme\ThemeManager;
 
-// The core steps of the launch checklist: logo, colors, pages, contact details, social links, search basics, privacy page and go live.
+// The core steps of the launch checklist: logo, colors, readable colors, pages, contact details, social links, search basics, privacy page and go live.
 class CoreLaunchChecks
 {
     public function __construct(
@@ -21,6 +23,8 @@ class CoreLaunchChecks
         protected ThemeManager $themes,
         protected ThemeCustomizer $customizer,
         protected GlobalStyles $globalStyles,
+        protected ThemeStyleOptions $styleOptions,
+        protected ContrastChecker $contrast,
     ) {}
 
     public function register(LaunchChecklist $checklist): void
@@ -43,6 +47,15 @@ class CoreLaunchChecks
             href: fn (): string => route('admin.easy.style', absolute: false),
             done: fn (): bool => $this->state->hasStyled() || $this->hasOwnColors(),
             order: 20,
+        ));
+        $checklist->register(new LaunchCheck(
+            key: 'readable-colors',
+            label: 'Make your colors easy to read',
+            description: 'Text, links and buttons need to stand out from the background, so everyone can read them.',
+            href: fn (): string => route('admin.easy.style', absolute: false).'#colors',
+            done: fn (): bool => $this->contrast->review($this->styleOptions->palette($this->themes->active())) === [],
+            order: 25,
+            applies: fn (): bool => $this->hasTextColors(),
         ));
         $checklist->register(new LaunchCheck(
             key: 'pages',
@@ -113,6 +126,14 @@ class CoreLaunchChecks
         }
 
         return false;
+    }
+
+    // True when the theme lets people pick both a text and a background color, so there is something to check.
+    protected function hasTextColors(): bool
+    {
+        $roles = $this->styleOptions->colorRoles($this->themes->active());
+
+        return isset($roles['text'], $roles['background']);
     }
 
     protected function publishedPages(): int

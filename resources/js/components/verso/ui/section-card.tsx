@@ -11,6 +11,7 @@ type Props = {
     children: ReactNode;
     className?: string;
     contentClassName?: string;
+    id?: string;
 };
 
 // White card with an optional header row (title, description, actions).
@@ -23,11 +24,13 @@ export function SectionCard({
     children,
     className,
     contentClassName,
+    id,
 }: Props) {
     const hasHeader = title || description || actions;
 
     return (
         <section
+            id={id}
             className={cn(
                 'min-w-0 rounded-lg border bg-card text-card-foreground shadow-xs',
                 className,

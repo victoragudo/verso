@@ -16,9 +16,9 @@ function bakeryCheck(string $key, int $order, bool $done = false, ?Closure $appl
     );
 }
 
-it('registers the eight core steps in order', function () {
+it('registers the nine core steps in order', function () {
     expect(array_map(fn (LaunchCheck $check): string => $check->key, app(LaunchChecklist::class)->all()))
-        ->toBe(['logo', 'colors', 'pages', 'contact', 'social', 'search', 'privacy', 'go-live']);
+        ->toBe(['logo', 'colors', 'readable-colors', 'pages', 'contact', 'social', 'search', 'privacy', 'go-live']);
 });
 
 it('sorts steps, replaces a step with the same key and leaves out steps that do not apply', function () {
