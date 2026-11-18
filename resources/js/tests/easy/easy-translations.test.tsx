@@ -46,7 +46,7 @@ describe('Easy mode in another admin language', () => {
     it('builds contrast warnings with the translated sentence for the direction', () => {
         setMessages('es', {
             '{direction, select, darker {The text is hard to read on this background. Try a darker text color.} other {The text is hard to read on this background. Try a lighter text color.}}':
-                '{direction, select, darker {El texto se lee mal sobre este fondo. Prueba un color de texto más oscuro.} other {El texto se lee mal sobre este fondo. Prueba un color de texto más claro.}}',
+                '{direction, select, darker {El texto es difícil de leer sobre este fondo. Prueba un color de texto más oscuro.} other {El texto es difícil de leer sobre este fondo. Prueba un color de texto más claro.}}',
             'Fix it': 'Arreglar',
         });
 
@@ -59,7 +59,7 @@ describe('Easy mode in another admin language', () => {
 
         expect(
             screen.getByText(
-                'El texto se lee mal sobre este fondo. Prueba un color de texto más oscuro.',
+                'El texto es difícil de leer sobre este fondo. Prueba un color de texto más oscuro.',
             ),
         ).toBeInTheDocument();
         expect(

@@ -22,7 +22,7 @@ function spanishEasyLines(): void
         'Your menu, opening hours, a map and a way to book a table.' => 'Tu carta, tu horario, un mapa y una forma de reservar mesa.',
         'Do it' => 'Hacerlo',
         '{count, plural, =0 {Empty page} one {# section} other {# sections}}' => '{count, plural, =0 {Página vacía} one {# sección} other {# secciones}}',
-        '{direction, select, darker {The text is hard to read on this background. Try a darker text color.} other {The text is hard to read on this background. Try a lighter text color.}}' => '{direction, select, darker {El texto se lee mal sobre este fondo. Prueba un color de texto más oscuro.} other {El texto se lee mal sobre este fondo. Prueba un color de texto más claro.}}',
+        '{direction, select, darker {The text is hard to read on this background. Try a darker text color.} other {The text is hard to read on this background. Try a lighter text color.}}' => '{direction, select, darker {El texto es difícil de leer sobre este fondo. Prueba un color de texto más oscuro.} other {El texto es difícil de leer sobre este fondo. Prueba un color de texto más claro.}}',
         '{count, plural, one {Your site is ready: # page from the "{starter}" starter.} other {Your site is ready: # pages from the "{starter}" starter.}}' => '{count, plural, one {Tu sitio está listo: # página del sitio "{starter}".} other {Tu sitio está listo: # páginas del sitio "{starter}".}}',
         'harbor-tours::Boat tours' => 'Paseos en barco',
         'harbor-tours::Times and prices of the boat trips.' => 'Horarios y precios de los paseos.',
@@ -92,8 +92,8 @@ it('writes contrast warnings, version summaries and the install message in the a
     $warnings = app(ContrastChecker::class)->review(['background' => '#ffffff', 'text' => '#dddddd']);
     $report = new StarterInstallReport('restaurant', 'Restaurante o cafetería', created: ['Inicio', 'Carta', 'Visítanos']);
 
-    expect($warnings[0]['message'])->toBe('El texto se lee mal sobre este fondo. Prueba un color de texto más oscuro.')
+    expect($warnings[0]['message'])->toBe('El texto es difícil de leer sobre este fondo. Prueba un color de texto más oscuro.')
         ->and(app(PageVersions::class)->summary([]))->toBe('Página vacía')
         ->and(app(PageVersions::class)->summary([['type' => 'section'], ['type' => 'section']]))->toBe('2 secciones')
-        ->and($report->message())->toBe('Tu sitio está listo: 3 páginas del sitio "Restaurante o cafetería".');
+        ->and($report->message())->toBe('Tu sitio está listo: 3 páginas del sitio de inicio "Restaurante o cafetería".');
 });
