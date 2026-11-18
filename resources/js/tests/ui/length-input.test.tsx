@@ -43,7 +43,7 @@ function field() {
 }
 
 function unitButton() {
-    return screen.getByRole('button', { name: 'Card gap unit' });
+    return screen.getByRole('combobox', { name: 'Card gap unit' });
 }
 
 async function pickUnit(search: string) {

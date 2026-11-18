@@ -92,7 +92,7 @@ describe('ThemeCustomize sizes', () => {
 
         expect(screen.getByLabelText('Layout width')).toHaveValue('70');
         expect(
-            screen.getByRole('button', { name: 'Layout width unit' }),
+            screen.getByRole('combobox', { name: 'Layout width unit' }),
         ).toHaveTextContent('rem');
         expect(screen.getByLabelText('Layout width in rem')).toHaveValue('70');
     });
@@ -114,7 +114,7 @@ describe('ThemeCustomize sizes', () => {
         renderPage({ layout_width: 70, card_gap: '2rem' });
 
         await userEvent.click(
-            screen.getByRole('button', { name: 'Card gap unit' }),
+            screen.getByRole('combobox', { name: 'Card gap unit' }),
         );
 
         expect(

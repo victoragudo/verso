@@ -181,7 +181,7 @@ describe('FieldBuilderList', () => {
         await user.click(
             screen.getByRole('button', { name: /Steps/, expanded: false }),
         );
-        const nestedType = screen.getAllByRole('button', {
+        const nestedType = screen.getAllByRole('combobox', {
             name: 'Type of the new field',
         })[0];
         await user.click(nestedType);

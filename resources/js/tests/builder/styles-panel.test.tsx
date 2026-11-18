@@ -169,7 +169,7 @@ describe('BlockInspector', () => {
             />,
         );
         await userEvent.click(
-            screen.getByRole('button', { name: 'Padding top unit' }),
+            screen.getByRole('combobox', { name: 'Padding top unit' }),
         );
         await userEvent.type(
             screen.getByRole('combobox', { name: 'Search units' }),
@@ -198,7 +198,7 @@ describe('BlockInspector', () => {
         );
         open('Spacing');
         await userEvent.click(
-            screen.getByRole('button', { name: 'Padding top unit' }),
+            screen.getByRole('combobox', { name: 'Padding top unit' }),
         );
         const units = within(screen.getByRole('listbox'))
             .getAllByRole('option')

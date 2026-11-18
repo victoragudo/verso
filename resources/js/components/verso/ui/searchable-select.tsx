@@ -39,6 +39,8 @@ type OptionGroup = { name: string; options: SearchableOption[] };
 
 const MAX_VISIBLE_OPTIONS = 200;
 const MIN_PANEL_WIDTH = 256;
+// Page Up and Page Down move the active option by this many rows.
+const PAGE_ROWS = 10;
 
 // Puts options with the same group together, keeping their first order.
 function groupOptions(options: SearchableOption[]): OptionGroup[] {
@@ -196,13 +198,15 @@ export function SearchableSelect({
     };
 
     // Moves the active option, picks it, or lets Escape close the panel.
+    // Home and End move the text cursor once there is search text.
     const onInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
         const last = visible.length - 1;
         const moves: Record<string, number> = {
             ArrowDown: Math.min(activeIndex + 1, last),
             ArrowUp: Math.max(activeIndex - 1, 0),
-            Home: 0,
-            End: last,
+            PageDown: Math.min(activeIndex + PAGE_ROWS, last),
+            PageUp: Math.max(activeIndex - PAGE_ROWS, 0),
+            ...(query === '' ? { Home: 0, End: last } : {}),
         };
 
         if (event.key in moves) {
@@ -235,8 +239,8 @@ export function SearchableSelect({
             <Popover open={open} onOpenChange={onOpenChange}>
                 <PopoverTrigger
                     id={id}
+                    role="combobox"
                     disabled={disabled}
-                    aria-haspopup="listbox"
                     aria-invalid={ariaInvalid}
                     aria-label={ariaLabel}
                     aria-describedby={ariaDescribedBy}
@@ -292,6 +296,8 @@ export function SearchableSelect({
                                     : undefined
                             }
                             autoComplete="off"
+                            autoCapitalize="off"
+                            enterKeyHint="done"
                             spellCheck={false}
                             placeholder={searchPlaceholder}
                             value={query}
@@ -305,16 +311,21 @@ export function SearchableSelect({
                         />
                     </div>
                     <div
+                        role="status"
+                        className={
+                            visible.length === 0
+                                ? 'px-2 py-6 text-center text-sm text-muted-foreground'
+                                : 'sr-only'
+                        }
+                    >
+                        {visible.length === 0 ? emptyText : ''}
+                    </div>
+                    <div
                         id={listboxId}
                         role="listbox"
                         aria-label={searchPlaceholder}
-                        className="max-h-[60dvh] overflow-y-auto overscroll-contain p-1 md:max-h-72"
+                        className="max-h-[60dvh] overflow-y-auto overscroll-contain p-1 empty:hidden md:max-h-72"
                     >
-                        {visible.length === 0 && (
-                            <div className="px-2 py-6 text-center text-sm text-muted-foreground">
-                                {emptyText}
-                            </div>
-                        )}
                         {groups.map((group) => {
                             const headerId = `${baseId}-group-${group.name}`;
 

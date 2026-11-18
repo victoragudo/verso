@@ -314,7 +314,7 @@ describe('PluginBlockFields', () => {
             }),
         ]);
 
-        await userEvent.click(screen.getByRole('button', { name: 'Form' }));
+        await userEvent.click(screen.getByRole('combobox', { name: 'Form' }));
 
         expect(
             await screen.findByPlaceholderText('Search options'),
@@ -338,11 +338,11 @@ describe('PluginBlockFields', () => {
 
         expect(screen.getByLabelText('Height')).toHaveValue('60');
         expect(
-            screen.getByRole('button', { name: 'Height unit' }),
+            screen.getByRole('combobox', { name: 'Height unit' }),
         ).toHaveTextContent('px');
 
         await userEvent.click(
-            screen.getByRole('button', { name: 'Height unit' }),
+            screen.getByRole('combobox', { name: 'Height unit' }),
         );
         await userEvent.type(
             screen.getByRole('combobox', { name: 'Search units' }),

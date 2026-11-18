@@ -383,7 +383,7 @@ describe('Colors and fonts', () => {
 
         expect(screen.getByLabelText('Corners')).toHaveValue('3');
         expect(
-            screen.getByRole('button', { name: 'Corners unit' }),
+            screen.getByRole('combobox', { name: 'Corners unit' }),
         ).toHaveTextContent('px');
     });
 
@@ -391,7 +391,7 @@ describe('Colors and fonts', () => {
         renderTokens();
         await userEvent.click(screen.getByRole('button', { name: 'Advanced' }));
         await userEvent.click(
-            screen.getByRole('button', { name: 'Corners unit' }),
+            screen.getByRole('combobox', { name: 'Corners unit' }),
         );
         await userEvent.type(
             screen.getByRole('combobox', { name: 'Search units' }),
