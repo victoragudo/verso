@@ -16,7 +16,7 @@ class I18nProps
     ) {}
 
     /**
-     * @return array{locale: string, dir: string, bundle: string|null, fallback: string, siteLocale: string, userLocale: string|null, locales: list<array{code: string, name: string, englishName: string, dir: string}>}
+     * @return array{locale: string, dir: string, bundle: string|null, fallback: string, siteLocale: string, contentLang: string, contentDir: string, userLocale: string|null, locales: list<array{code: string, name: string, englishName: string, dir: string}>}
      */
     public function forRequest(Request $request): array
     {
@@ -29,6 +29,8 @@ class I18nProps
             'bundle' => $this->bundleUrl($locale),
             'fallback' => $this->locales->fallback(),
             'siteLocale' => $this->adminLocale->siteDefault(),
+            'contentLang' => $content = $this->adminLocale->contentLanguage(),
+            'contentDir' => $this->locales->directionOf($content),
             'userLocale' => $user instanceof User ? $this->locales->normalize($user->admin_locale) : null,
             'locales' => $this->locales->toArray(),
         ];

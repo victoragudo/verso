@@ -151,14 +151,14 @@ export default function EntriesIndex({
                         className="block truncate font-medium text-foreground hover:text-brand"
                         title={entryTitle(entry)}
                     >
-                        {entryTitle(entry)}
+                        <bdi>{entryTitle(entry)}</bdi>
                     </Link>
                 ) : (
                     <span
                         className="block truncate font-medium text-foreground"
                         title={entryTitle(entry)}
                     >
-                        {entryTitle(entry)}
+                        <bdi>{entryTitle(entry)}</bdi>
                     </span>
                 ),
         },

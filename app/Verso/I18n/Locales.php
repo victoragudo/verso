@@ -35,6 +35,9 @@ class Locales
         'in' => 'id',
     ];
 
+    // Languages written right to left, also for site languages the admin has no translation for.
+    protected const RTL_LANGUAGES = ['ar', 'he', 'fa', 'ur', 'ps', 'yi', 'dv', 'ckb'];
+
     /** @var array<string, Locale>|null */
     protected ?array $enabled = null;
 
@@ -93,6 +96,14 @@ class Locales
     public function dir(string $code): string
     {
         return $this->get($code)->dir;
+    }
+
+    // The text direction of any language code, like "he" or "fa-IR".
+    public function directionOf(string $code): string
+    {
+        $base = strtolower(explode('-', str_replace('_', '-', $code))[0]);
+
+        return in_array($base, self::RTL_LANGUAGES, true) ? 'rtl' : 'ltr';
     }
 
     // An enabled admin language for a code like "pt", "zh_CN" or "de-AT", or null when none fits.

@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { MoreVertical, PanelRight, X } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
@@ -60,6 +60,8 @@ export function EditorLayout({
     onSidebarOpenChange,
     children,
 }: Props) {
+    // The canvas shows site content, so it uses the site language and direction.
+    const i18n = usePage().props.i18n;
     const sheetFocus = useReturnFocus();
     const [panelSlot, setPanelSlot] = useState<HTMLDivElement | null>(null);
     const [contentWidth, setContentWidth] = useContentWidth();
@@ -160,6 +162,8 @@ export function EditorLayout({
                 <main
                     id={EDITOR_CANVAS_ID}
                     data-content-width={contentWidth}
+                    lang={i18n?.contentLang}
+                    dir={i18n?.contentDir}
                     className="@container/canvas min-w-0 flex-1 overflow-y-auto overscroll-contain"
                 >
                     <EditorPanelSlotContext.Provider value={panelSlot}>

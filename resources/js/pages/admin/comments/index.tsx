@@ -147,7 +147,7 @@ export default function CommentsIndex({
             className: 'w-full align-top md:whitespace-normal',
             cell: (comment) => (
                 <span className="line-clamp-3 text-body">
-                    {comment.excerpt}
+                    <bdi>{comment.excerpt}</bdi>
                 </span>
             ),
         },

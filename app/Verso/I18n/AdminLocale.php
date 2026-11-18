@@ -44,6 +44,18 @@ class AdminLocale
             ?? $this->siteDefault();
     }
 
+    // The language of the site content as set in settings, like "nl" or "pt-BR".
+    public function contentLanguage(): string
+    {
+        try {
+            $site = $this->settings->get('site.locale');
+        } catch (Throwable) {
+            $site = null;
+        }
+
+        return is_string($site) && $site !== '' ? str_replace('_', '-', $site) : $this->locales->fallback();
+    }
+
     // The site language when the admin has a translation for it, else the fallback language.
     public function siteDefault(): string
     {

@@ -14,6 +14,9 @@ export type I18nProps = {
     bundle: string | null;
     fallback: string;
     siteLocale: string;
+    // Language and direction of the site content, used by the editor canvas.
+    contentLang: string;
+    contentDir: TextDirection;
     userLocale: string | null;
     locales: AdminLocale[];
 };

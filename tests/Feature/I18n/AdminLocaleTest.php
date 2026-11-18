@@ -138,3 +138,15 @@ it('gives users without a choice the site language for mail', function () {
     expect($this->admin->preferredLocale())->toBe('es')
         ->and(app(AdminLocale::class)->forUser($this->admin))->toBe('es');
 });
+
+it('shares the site content language and direction for the editor canvas', function () {
+    app(Settings::class)->set('site.locale', 'ar');
+    $this->admin->forceFill(['admin_locale' => 'de'])->save();
+
+    $this->actingAs($this->admin)->get(route('admin.dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('i18n.locale', 'de')
+            ->where('i18n.dir', 'ltr')
+            ->where('i18n.contentLang', 'ar')
+            ->where('i18n.contentDir', 'rtl'));
+});

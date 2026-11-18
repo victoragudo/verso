@@ -147,7 +147,7 @@ function PanelRow({ item }: { item: DashboardPanel['items'][number] }) {
         <>
             <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium text-foreground">
-                    {item.title}
+                    <bdi>{item.title}</bdi>
                 </span>
                 {item.meta && (
                     <span className="mt-0.5 block truncate text-xs text-muted-foreground">
