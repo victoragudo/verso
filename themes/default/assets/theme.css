@@ -796,6 +796,56 @@ article.entry--wide {
     }
 }
 
+/* Page changes: a short cross fade between pages in browsers that support it, with the header kept in place. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+}
+
+.site-header,
+.site-part-header {
+    view-transition-name: site-header;
+}
+
+/* Menu popovers fade in and out. They also slide a little unless the visitor asks for less motion. */
+.verso-nav__list[popover],
+.verso-nav__submenu[popover] {
+    opacity: 0;
+    transition-property: opacity, translate, display, overlay;
+    transition-duration: 160ms;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+
+    @media (prefers-reduced-motion: no-preference) {
+        translate: 0 -0.375rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition-duration: 80ms;
+    }
+}
+
+.verso-nav__list[popover]:is(:popover-open, .\:popover-open),
+.verso-nav__submenu[popover]:is(:popover-open, .\:popover-open) {
+    opacity: 1;
+    translate: 0 0;
+
+    @starting-style {
+        opacity: 0;
+
+        @media (prefers-reduced-motion: no-preference) {
+            translate: 0 -0.375rem;
+        }
+    }
+}
+
 @media print {
     .site-header nav,
     .site-footer,

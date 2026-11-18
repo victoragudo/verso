@@ -5,6 +5,11 @@
     <x-verso-seo :entry="$entry" />
 @endsection
 
+@push('head')
+    {{-- Waits for the title before the first paint, so the page change can move it from the list. --}}
+    <link rel="expect" href="#verso-entry-title" blocking="render">
+@endpush
+
 @section('content')
     @inject('blog', 'App\Verso\Theme\Support\BlogQueries')
     @inject('images', 'App\Verso\Media\ResponsiveImages')
@@ -26,7 +31,7 @@
             @if ($category)
                 <a class="post-category" href="{{ $category->url() }}">{{ $category->name }}</a>
             @endif
-            <h1 class="post-title">{{ $entry->title }}</h1>
+            <h1 class="post-title" id="verso-entry-title" style="view-transition-name: entry-title-{{ $entry->id }}">{{ $entry->title }}</h1>
             @if ($entry->excerpt)
                 <p class="post-dek">{{ $entry->excerpt }}</p>
             @endif

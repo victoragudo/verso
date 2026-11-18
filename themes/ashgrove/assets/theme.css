@@ -379,7 +379,9 @@ mark {
 }
 
 .submenu-button svg {
-    transition: rotate 150ms ease;
+    @media (prefers-reduced-motion: no-preference) {
+        transition: rotate 150ms ease;
+    }
 }
 
 .submenu-button[aria-expanded='true'] svg {
@@ -1596,6 +1598,60 @@ a.post-category:hover {
     .site-menu a[aria-current='page'],
     .category-strip a[aria-current='page'] {
         text-decoration-color: CanvasText;
+    }
+}
+
+/* Page changes: a short cross fade between pages in browsers that support it, with the header kept in place. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+}
+
+.site-header,
+.site-part-header {
+    view-transition-name: site-header;
+}
+
+/* Menu popovers fade in and out. They also slide a little unless the visitor asks for less motion. */
+.site-menu[popover],
+.submenu[popover],
+.verso-nav__list[popover],
+.verso-nav__submenu[popover] {
+    opacity: 0;
+    transition-property: opacity, translate, display, overlay;
+    transition-duration: 160ms;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+
+    @media (prefers-reduced-motion: no-preference) {
+        translate: 0 -0.375rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition-duration: 80ms;
+    }
+}
+
+.site-menu[popover]:is(:popover-open, .\:popover-open),
+.submenu[popover]:is(:popover-open, .\:popover-open),
+.verso-nav__list[popover]:is(:popover-open, .\:popover-open),
+.verso-nav__submenu[popover]:is(:popover-open, .\:popover-open) {
+    opacity: 1;
+    translate: 0 0;
+
+    @starting-style {
+        opacity: 0;
+
+        @media (prefers-reduced-motion: no-preference) {
+            translate: 0 -0.375rem;
+        }
     }
 }
 

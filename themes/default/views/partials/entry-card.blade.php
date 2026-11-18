@@ -2,7 +2,7 @@
 <li class="entry-card">
     <article>
         <x-verso-featured-image :entry="$entry" :eager="$eager ?? false" />
-        <h2><a href="{{ $entry->url() }}">{{ $entry->title }}</a></h2>
+        <h2 style="view-transition-name: entry-title-{{ $entry->id }}"><a href="{{ $entry->url() }}">{{ $entry->title }}</a></h2>
         @include('theme::partials.entry-meta', ['entry' => $entry])
         @if ($entry->excerpt)
             <p>@shortcodes($entry->excerpt, 'excerpt', $entry)</p>
