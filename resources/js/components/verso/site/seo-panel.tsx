@@ -467,9 +467,9 @@ function Disclosure({
             open={defaultOpen || undefined}
         >
             <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm font-medium md:min-h-9 [&::-webkit-details-marker]:hidden">
-                <span className="min-w-0 flex-1 truncate">{title}</span>
+                <span className="shrink-0">{title}</span>
                 {summary && (
-                    <span className="shrink-0 text-xs font-normal text-muted-foreground">
+                    <span className="min-w-0 flex-1 truncate text-right text-xs font-normal text-muted-foreground">
                         {summary}
                     </span>
                 )}

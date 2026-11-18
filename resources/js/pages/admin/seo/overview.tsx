@@ -139,7 +139,7 @@ export default function SeoOverview(props: Props) {
                 </SectionCard>
 
                 <div className="grid min-w-0 content-start gap-4">
-                    <div className="auto-fit-grid gap-4 [--grid-min:11rem]">
+                    <div className="auto-fit-grid gap-4 [--grid-min:9rem]">
                         <StatCard
                             label="Important"
                             value={count('critical')}
