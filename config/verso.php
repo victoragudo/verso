@@ -1194,6 +1194,11 @@ return [
             'render_delay' => (int) env('VERSO_EASY_PAGE_RENDER_DELAY', 250),
             'undo_steps' => (int) env('VERSO_EASY_PAGE_UNDO_STEPS', 100),
             'undo_seconds' => (int) env('VERSO_EASY_PAGE_UNDO_SECONDS', 8),
+
+            // Keep unsaved changes as a draft this long (milliseconds) after the last change,
+            // and list this many earlier versions in "Restore this page".
+            'autosave_delay' => (int) env('VERSO_EASY_PAGE_AUTOSAVE_DELAY', 2000),
+            'versions' => (int) env('VERSO_EASY_PAGE_VERSIONS', 20),
         ],
 
         // A new picture section ("Add section") gets up to this many of the latest pictures of the media library.

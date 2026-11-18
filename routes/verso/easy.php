@@ -42,6 +42,9 @@ Route::prefix('easy')->name('easy.')->group(function () {
         Route::get('pages/{entry}', [PageEditorController::class, 'edit'])->name('pages.edit');
         Route::post('pages/{entry}/frame', [PageEditorController::class, 'frame'])->name('pages.frame');
         Route::put('pages/{entry}', [PageEditorController::class, 'update'])->name('pages.update');
+        Route::put('pages/{entry}/draft', [PageEditorController::class, 'saveDraft'])->name('pages.draft');
+        Route::delete('pages/{entry}/draft', [PageEditorController::class, 'discardDraft'])->name('pages.draft.discard');
+        Route::get('pages/{entry}/versions', [PageEditorController::class, 'versions'])->name('pages.versions');
     });
 
     Route::get('sections/{key}', [SectionController::class, 'build'])

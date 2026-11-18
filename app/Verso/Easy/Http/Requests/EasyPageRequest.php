@@ -25,6 +25,7 @@ class EasyPageRequest extends FormRequest
         return [
             'blocks' => ['present', 'array', new ValidBlocks($this->user(), stored: $entry->blocks ?? [], allowedBlocks: app(EditorAccess::class)->allowedBlocks($entry->type))],
             'publish' => ['sometimes', 'boolean'],
+            'confirmEmpty' => ['sometimes', 'boolean'],
         ];
     }
 
@@ -33,7 +34,10 @@ class EasyPageRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['blocks.present' => 'The page has no content to save.'];
+        return [
+            'blocks.present' => 'The page has no content to save.',
+            'blocks.array' => 'The page could not be read. Undo your last change, then try again.',
+        ];
     }
 
     /**
