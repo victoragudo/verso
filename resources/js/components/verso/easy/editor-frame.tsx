@@ -16,7 +16,34 @@ type Props = {
     takeFocus: () => FrameFocus | null;
     onUndo: () => void;
     onRedo: () => void;
+    onSave?: () => void;
 };
+
+// Undo, redo and save keys pressed inside the frame. Typing in a text keeps the browser's own undo.
+export function frameShortcut(
+    event: Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'shiftKey'>,
+    editing: boolean,
+): 'undo' | 'redo' | 'save' | null {
+    if (!(event.metaKey || event.ctrlKey)) {
+        return null;
+    }
+
+    const key = event.key.toLowerCase();
+
+    if (key === 's') {
+        return 'save';
+    }
+
+    if (editing) {
+        return null;
+    }
+
+    if (key === 'z') {
+        return event.shiftKey ? 'redo' : 'undo';
+    }
+
+    return key === 'y' ? 'redo' : null;
+}
 
 // The page in a same origin frame (srcdoc). Keeps the scroll position when the page is drawn again,
 // and waits while a text is being edited so typing is never lost.
@@ -28,15 +55,16 @@ export function EditorFrame({
     takeFocus,
     onUndo,
     onRedo,
+    onSave,
 }: Props) {
     const frameRef = useRef<HTMLIFrameElement>(null);
     const bridgeRef = useRef<FrameBridge | null>(null);
-    const optionsRef = useRef({ bridge, takeFocus, onUndo, onRedo });
+    const optionsRef = useRef({ bridge, takeFocus, onUndo, onRedo, onSave });
     const scrollRef = useRef(0);
     const pendingRef = useRef<string | null>(null);
 
     useEffect(() => {
-        optionsRef.current = { bridge, takeFocus, onUndo, onRedo };
+        optionsRef.current = { bridge, takeFocus, onUndo, onRedo, onSave };
     });
 
     // Swaps the page and remembers where the person had scrolled.
@@ -82,18 +110,33 @@ export function EditorFrame({
             behavior: 'instant',
         });
         doc.addEventListener('keydown', (event) => {
-            if (
-                !(event.metaKey || event.ctrlKey) ||
-                event.key.toLowerCase() !== 'z' ||
-                bridgeRef.current?.isEditing()
-            ) {
+            const shortcut = frameShortcut(
+                event,
+                bridgeRef.current?.isEditing() ?? false,
+            );
+
+            if (!shortcut) {
                 return;
             }
 
             event.preventDefault();
-            (event.shiftKey
-                ? optionsRef.current.onRedo
-                : optionsRef.current.onUndo)();
+            const {
+                onUndo: undo,
+                onRedo: redo,
+                onSave: save,
+            } = optionsRef.current;
+
+            if (shortcut === 'save') {
+                if (bridgeRef.current?.isEditing()) {
+                    (doc.activeElement as HTMLElement | null)?.blur();
+                }
+
+                save?.();
+            } else if (shortcut === 'redo') {
+                redo();
+            } else {
+                undo();
+            }
         });
 
         const latest = () => optionsRef.current.bridge;

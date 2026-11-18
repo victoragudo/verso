@@ -82,6 +82,7 @@ const props = {
     renderDelay: 0,
     undoSteps: 50,
     undoSeconds: 8,
+    autosaveDelay: 60_000,
 };
 
 const fetchMock = vi.fn();
@@ -99,6 +100,7 @@ const lastDrawnIds = () => frame.bridge.sections.map((section) => section.id);
 const announcer = () => document.querySelector('[data-test="announcer"]')!;
 
 beforeEach(() => {
+    window.localStorage.clear();
     toast.mockClear();
     vi.mocked(router.put).mockReset();
     vi.mocked(router.put).mockImplementation((_url, _data, options) =>
@@ -350,14 +352,14 @@ describe('PageEditor', () => {
         await user.click(screen.getByRole('button', { name: 'Save draft' }));
         expect(router.put).toHaveBeenCalledWith(
             '/admin/easy/pages/12',
-            { blocks: bakeryBlocks(), publish: false },
+            { blocks: bakeryBlocks(), publish: false, confirmEmpty: false },
             expect.objectContaining({ preserveState: true }),
         );
 
         await user.click(screen.getByRole('button', { name: 'Publish' }));
         expect(router.put).toHaveBeenLastCalledWith(
             '/admin/easy/pages/12',
-            { blocks: bakeryBlocks(), publish: true },
+            { blocks: bakeryBlocks(), publish: true, confirmEmpty: false },
             expect.anything(),
         );
     });
@@ -466,11 +468,7 @@ describe('PageEditor', () => {
         expect(context.section.id).toBe('b_hero0001');
 
         act(() => context.change([], 'Page cleared'));
-        await waitFor(() =>
-            expect(
-                screen.getByRole('button', { name: 'Add your first section' }),
-            ).toBeInTheDocument(),
-        );
+        await waitFor(() => expect(frame.bridge.sections).toEqual([]));
     });
     it('shows buttons and section actions that a plugin adds after the editor opened', async () => {
         await renderEditor();

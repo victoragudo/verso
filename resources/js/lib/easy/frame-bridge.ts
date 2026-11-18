@@ -265,6 +265,13 @@ export const EDIT_STYLES = `
   position: absolute; inset-block-start: -14px; inset-inline-start: 8px; z-index: 2147482500;
   padding: 6px 10px; border-radius: 999px; background: #fef3c7; color: #78350f; font-size: 13px;
 }
+@media (max-width: 640px) {
+  .${BAR_CLASS} { position: static; display: none; max-inline-size: none; margin: 0 0 8px; opacity: 1; pointer-events: auto; }
+  [${SECTION_ATTR}]:focus-within > .${BAR_CLASS}, [${SECTION_ATTR}].${ACTIVE_CLASS} > .${BAR_CLASS} { display: flex; }
+}
+@media (max-width: 640px) and (hover: hover) { [${SECTION_ATTR}]:hover > .${BAR_CLASS} { display: flex; } }
+.${ADD_CLASS}[data-first] { margin: 32px 16px; }
+.${ADD_CLASS}[data-first] button { min-block-size: 56px; padding: 0 24px; font-size: 17px; }
 @media (forced-colors: active) {
   .${BAR_CLASS}, .${BAR_CLASS} button, .${ADD_CLASS} button, .${IMAGE_BUTTON_CLASS} { border-color: ButtonText; }
   [${SECTION_ATTR}]:focus-visible, .${EDITING_CLASS} { outline-color: Highlight; }
@@ -324,6 +331,14 @@ export function attachBridge(
             host.after(addButton(doc, index + 1, options.onAddSection));
         }
     });
+
+    if (options.sections.length === 0) {
+        const place =
+            doc.querySelector<HTMLElement>('[data-verso-empty]') ??
+            doc.querySelector<HTMLElement>('main') ??
+            doc.body;
+        place.append(firstSectionButton(doc, options.onAddSection));
+    }
 
     for (const el of marked) {
         for (const part of textParts(el)) {
@@ -642,6 +657,23 @@ function addButton(
             : `Add a section after section ${index}`,
     );
     row.append(add);
+
+    return row;
+}
+
+// The big "Add your first section" button of an empty page, where the content would be.
+function firstSectionButton(
+    doc: Document,
+    onAdd: (index: number) => void,
+): HTMLElement {
+    const row = addButton(doc, 0, onAdd);
+    row.dataset.first = '';
+    const add = row.querySelector('button');
+
+    if (add) {
+        add.textContent = '+ Add your first section';
+        add.removeAttribute('aria-label');
+    }
 
     return row;
 }

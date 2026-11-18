@@ -2,12 +2,10 @@ import type { RequestPayload } from '@inertiajs/core';
 import { Head, router } from '@inertiajs/react';
 import {
     ArrowLeft,
-    Monitor,
+    History,
     MoreVertical,
-    Plus,
     Redo2,
-    Smartphone,
-    Tablet,
+    RotateCcw,
     Undo2,
 } from 'lucide-react';
 import {
@@ -31,7 +29,12 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { ConfirmDialog } from '@/components/verso/easy/confirm-dialog';
+import { DraftBanner } from '@/components/verso/easy/draft-banner';
 import { EditorFrame } from '@/components/verso/easy/editor-frame';
+import { DEVICES, DeviceLabel } from '@/components/verso/easy/preview-devices';
+import type { Device } from '@/components/verso/easy/preview-devices';
+import { RestoreDialog } from '@/components/verso/easy/restore-dialog';
 import { SectionGallery } from '@/components/verso/easy/section-gallery';
 import { MediaPicker } from '@/components/verso/media/media-picker';
 import { Slot } from '@/components/verso/slots';
@@ -50,6 +53,13 @@ import {
     toggleHidden,
 } from '@/lib/easy/page-blocks';
 import type { ImageTarget, TextField } from '@/lib/easy/page-blocks';
+import {
+    clearDeviceDraft,
+    draftTime,
+    pickDraft,
+    readDeviceDraft,
+    writeDeviceDraft,
+} from '@/lib/easy/page-drafts';
 import type { PageEditorContext } from '@/lib/easy/page-editor-registry';
 import {
     canRedo,
@@ -60,12 +70,27 @@ import {
 } from '@/lib/easy/page-history';
 import {
     buildSection,
+    discardDraft,
     drawPage,
     PageEditorError,
+    saveDraft,
 } from '@/lib/easy/page-requests';
+import type { PageVersion, ServerDraft } from '@/lib/easy/page-requests';
+import {
+    firstValidationMessage,
+    plainMessage,
+    plainVisitErrors,
+} from '@/lib/easy/plain-errors';
 import type { SectionInfo } from '@/lib/easy/sections';
+import { useAutosave } from '@/lib/easy/use-autosave';
+import {
+    draft as draftRoute,
+    frame as frameRoute,
+    update,
+    versions as versionsRoute,
+} from '@/routes/admin/easy/pages';
+import { discard as discardRoute } from '@/routes/admin/easy/pages/draft';
 import { build as buildRoute } from '@/routes/admin/easy/sections';
-import { frame as frameRoute, update } from '@/routes/admin/easy/pages';
 import type { Block, MediaItem, SitePreviewWidths } from '@/types';
 
 export type PageEditorEntry = {
@@ -78,26 +103,31 @@ export type PageEditorEntry = {
     backUrl: string;
     advancedUrl: string;
     canPublish: boolean;
+    isFrontPage?: boolean;
+    updatedAt?: string | null;
 };
 
 type Props = {
     entry: PageEditorEntry;
     blocks: Block[];
+    draft?: ServerDraft | null;
     sections: SectionInfo[];
     editor?: EditorManifest;
     previewWidths: SitePreviewWidths;
     renderDelay: number;
     undoSteps: number;
     undoSeconds: number;
+    autosaveDelay?: number;
 };
 
-type Device = keyof SitePreviewWidths;
+// A question the editor asks before an action that is hard to see coming.
+type Ask =
+    | { kind: 'publish-empty' }
+    | { kind: 'start-over' }
+    | { kind: 'delete-front'; sectionId: string }
+    | null;
 
-const DEVICES: { value: Device; label: string; Icon: typeof Monitor }[] = [
-    { value: 'desktop', label: 'Computer', Icon: Monitor },
-    { value: 'tablet', label: 'Tablet', Icon: Tablet },
-    { value: 'phone', label: 'Phone', Icon: Smartphone },
-];
+const DEFAULT_AUTOSAVE_DELAY = 2000;
 
 const STATUS_LABELS: Record<string, string> = {
     published: 'Published',
@@ -122,12 +152,14 @@ type Drawn = { html: string; blocks: Block[] };
 export default function PageEditor({
     entry,
     blocks: initialBlocks,
+    draft = null,
     sections,
     editor,
     previewWidths,
     renderDelay,
     undoSteps,
     undoSeconds,
+    autosaveDelay = DEFAULT_AUTOSAVE_DELAY,
 }: Props) {
     const reducer = useMemo(() => pageEditorReducer(undoSteps), [undoSteps]);
     const [state, dispatch] = useReducer(
@@ -147,6 +179,14 @@ export default function PageEditor({
     const [busyKey, setBusyKey] = useState<string | null>(null);
     const [galleryError, setGalleryError] = useState<string | null>(null);
     const [imageTarget, setImageTarget] = useState<ImageTarget | null>(null);
+    const [ask, setAsk] = useState<Ask>(null);
+    const [restoring, setRestoring] = useState(false);
+    const [found, setFound] = useState(() =>
+        pickDraft(draft, readDeviceDraft(entry.id), {
+            blocks: initialBlocks,
+            updatedAt: entry.updatedAt ?? null,
+        }),
+    );
     const blocksRef = useRef(blocks);
     const focusRef = useRef<FrameFocus | null>(null);
     const firstDraw = useRef(true);
@@ -205,6 +245,35 @@ export default function PageEditor({
         };
     }, [blocks, entry.id, renderDelay]);
 
+    const autosave = useAutosave({
+        entryId: entry.id,
+        blocks,
+        dirty,
+        delay: autosaveDelay,
+        enabled: found === null,
+        save: (next, signal) =>
+            saveDraft(draftRoute(entry.id).url, next, signal),
+        discard: () => discardDraft(discardRoute(entry.id).url),
+    });
+
+    const keepDraft = () => {
+        if (found) {
+            change(
+                found.blocks,
+                'Your unsaved changes are back. Press Undo to go back to the saved page.',
+            );
+        }
+
+        setFound(null);
+    };
+
+    const throwDraftAway = () => {
+        clearDeviceDraft(entry.id);
+        discardDraft(discardRoute(entry.id).url).catch(() => undefined);
+        setFound(null);
+        announce('Unsaved changes thrown away');
+    };
+
     const undoChange = useCallback(() => {
         if (canUndo(state)) {
             dispatch({ type: 'undo' });
@@ -220,35 +289,72 @@ export default function PageEditor({
     }, [state, announce]);
 
     const save = useCallback(
-        (publish: boolean) => {
+        (publish: boolean, confirmEmpty = false) => {
+            const sent = blocksRef.current;
+
+            if (publish && sent.length === 0 && !confirmEmpty) {
+                setAsk({ kind: 'publish-empty' });
+
+                return;
+            }
+
             setSaving(publish ? 'publish' : 'save');
             setSaveError(null);
-            const sent = blocksRef.current;
+            const action = { retry: publish ? 'Publish' : 'Save' };
+            const failed = (message: string) => {
+                writeDeviceDraft(entry.id, sent);
+                setSaveError(message);
+                announce(message);
+            };
 
             router.put(
                 update(entry.id).url,
-                { blocks: sent, publish } as unknown as RequestPayload,
+                {
+                    blocks: sent,
+                    publish,
+                    confirmEmpty,
+                } as unknown as RequestPayload,
                 {
                     preserveState: true,
                     preserveScroll: true,
                     onSuccess: () => {
                         dispatch({ type: 'saved', blocks: sent });
+                        clearDeviceDraft(entry.id);
                         announce(publish ? 'Page published' : 'Page saved');
                     },
-                    onError: (errors) => {
-                        const message =
-                            errors.blocks ??
-                            Object.values(errors)[0] ??
-                            'The page could not be saved. Try again.';
-                        setSaveError(message);
-                        announce(message);
-                    },
+                    onError: (errors) =>
+                        failed(
+                            plainMessage(
+                                'invalid',
+                                action,
+                                firstValidationMessage(errors, 'blocks'),
+                            ),
+                        ),
+                    ...plainVisitErrors(failed, action),
                     onFinish: () => setSaving(null),
                 },
             );
         },
         [entry.id, announce],
     );
+
+    const startOver = () => {
+        change(
+            state.saved,
+            'Back to the last saved version. Press Undo to get your changes back.',
+        );
+    };
+
+    const restoreVersion = (version: PageVersion) => {
+        const when = version.savedAt ? draftTime(version.savedAt) : 'earlier';
+        change(
+            version.blocks,
+            `The version from ${when} is back in the editor. Press Save to keep it, or Undo to go back.`,
+        );
+        toast(
+            `The version from ${when} is in the editor. Press Save to keep it.`,
+        );
+    };
 
     // Undo, redo and save from the keyboard.
     useEffect(() => {
@@ -322,6 +428,31 @@ export default function PageEditor({
         [change],
     );
 
+    // Deletes a section with an Undo button in a toast.
+    const deleteSection = useCallback(
+        (id: string) => {
+            const {
+                blocks: next,
+                removed,
+                index,
+            } = removeSection(blocksRef.current, id);
+
+            if (!removed) {
+                return;
+            }
+
+            change(next, 'Section deleted', { kind: 'add', index });
+            toast('Section deleted.', {
+                duration: undoSeconds * 1000,
+                action: {
+                    label: 'Undo',
+                    onClick: () => restore(removed, index),
+                },
+            });
+        },
+        [change, restore, undoSeconds],
+    );
+
     const onSectionAction = useCallback(
         (id: string, action: string) => {
             const current = blocksRef.current;
@@ -357,27 +488,14 @@ export default function PageEditor({
                     );
                     break;
                 }
-                case 'delete': {
-                    const {
-                        blocks: next,
-                        removed,
-                        index,
-                    } = removeSection(current, id);
-
-                    if (!removed) {
-                        break;
+                case 'delete':
+                    if (entry.isFrontPage && current.length === 1) {
+                        setAsk({ kind: 'delete-front', sectionId: id });
+                    } else {
+                        deleteSection(id);
                     }
 
-                    change(next, 'Section deleted', { kind: 'add', index });
-                    toast('Section deleted.', {
-                        duration: undoSeconds * 1000,
-                        action: {
-                            label: 'Undo',
-                            onClick: () => restore(removed, index),
-                        },
-                    });
                     break;
-                }
                 default: {
                     const extra = builder.pageSectionActions.get(action);
                     const section = current.find((block) => block.id === id);
@@ -388,7 +506,7 @@ export default function PageEditor({
                 }
             }
         },
-        [change, context, restore, undoSeconds],
+        [change, context, deleteSection, entry.isFrontPage],
     );
 
     const onText = useCallback(
@@ -467,8 +585,11 @@ export default function PageEditor({
             ? 'Publishing…'
             : 'Saving…'
         : dirty
-          ? 'Unsaved changes'
+          ? autosave.label || 'Unsaved changes'
           : 'All changes saved';
+    const spokenState =
+        !saving && dirty && autosave.status !== 'saving' ? autosave.label : '';
+    const width = previewWidths[device];
 
     return (
         <>
@@ -502,10 +623,18 @@ export default function PageEditor({
                             {STATUS_LABELS[entry.status] ?? entry.status}
                         </StatusBadge>
                         <span
-                            className="hidden truncate text-xs text-muted-foreground lg:inline"
+                            className="hidden truncate text-xs text-muted-foreground sm:inline"
                             data-test="save-state"
+                            aria-hidden="true"
                         >
                             {saveState}
+                        </span>
+                        <span
+                            role="status"
+                            className="sr-only"
+                            data-test="autosave-status"
+                        >
+                            {spokenState}
                         </span>
                     </div>
 
@@ -638,6 +767,25 @@ export default function PageEditor({
                                         Show on {label.toLowerCase()}
                                     </DropdownMenuItem>
                                 ))}
+                                <DropdownMenuItem
+                                    className="min-h-11"
+                                    onSelect={() => setRestoring(true)}
+                                    data-test="open-restore"
+                                >
+                                    <History aria-hidden="true" />
+                                    Restore this page
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                    className="min-h-11"
+                                    disabled={!dirty}
+                                    onSelect={() =>
+                                        setAsk({ kind: 'start-over' })
+                                    }
+                                    data-test="start-over"
+                                >
+                                    <RotateCcw aria-hidden="true" />
+                                    Start over
+                                </DropdownMenuItem>
                                 <DropdownMenuItem asChild className="min-h-11">
                                     <a href={entry.advancedUrl}>
                                         Advanced editor
@@ -648,35 +796,29 @@ export default function PageEditor({
                     </div>
                 </header>
 
-                {(saveError || drawError) && (
+                {found && (
+                    <DraftBanner
+                        savedAt={found.savedAt}
+                        onKeep={keepDraft}
+                        onDiscard={throwDraftAway}
+                    />
+                )}
+
+                {(saveError || drawError || autosave.error) && (
                     <div
                         role="alert"
                         className="shrink-0 border-b bg-danger-soft px-4 py-2 text-sm text-danger-text"
+                        data-test="editor-error"
                     >
-                        {saveError ?? drawError}
+                        {saveError ?? drawError ?? autosave.error}
                     </div>
                 )}
 
-                <main className="flex min-h-0 flex-1 flex-col items-center gap-4 overflow-hidden bg-muted/40 p-0 md:p-4">
-                    {blocks.length === 0 && (
-                        <div className="flex flex-col items-center gap-3 p-6 text-center">
-                            <p className="text-sm text-muted-foreground">
-                                This {typeLabel} is empty. Start with a ready
-                                section.
-                            </p>
-                            <Button
-                                type="button"
-                                className="h-11"
-                                onClick={() => setGalleryIndex(0)}
-                            >
-                                <Plus aria-hidden="true" />
-                                Add your first section
-                            </Button>
-                        </div>
-                    )}
+                <main className="flex min-h-0 flex-1 flex-col items-center gap-2 overflow-hidden bg-muted/40 p-0 pt-2 md:p-4 md:pt-3">
+                    <DeviceLabel device={device} width={width} />
                     <EditorFrame
                         html={drawn?.html ?? null}
-                        width={previewWidths[device]}
+                        width={width}
                         title={`Your ${typeLabel} "${entry.title}", click a text or a picture to change it`}
                         takeFocus={() => {
                             const focus = focusRef.current;
@@ -697,6 +839,7 @@ export default function PageEditor({
                         }}
                         onUndo={undoChange}
                         onRedo={redoChange}
+                        onSave={() => save(false)}
                     />
                 </main>
 
@@ -721,6 +864,48 @@ export default function PageEditor({
                 onSelect={pickImage}
                 accept="image"
             />
+            <RestoreDialog
+                open={restoring}
+                versionsUrl={versionsRoute(entry.id).url}
+                frameUrl={frameRoute(entry.id).url}
+                onRestore={restoreVersion}
+                onClose={() => setRestoring(false)}
+            />
+            <ConfirmDialog
+                open={ask?.kind === 'publish-empty'}
+                title={`Publish an empty ${typeLabel}?`}
+                confirmLabel="Publish anyway"
+                onConfirm={() => save(true, true)}
+                onClose={() => setAsk(null)}
+            >
+                This {typeLabel} has no sections yet, so visitors will see an
+                empty page. You can add a section first.
+            </ConfirmDialog>
+            <ConfirmDialog
+                open={ask?.kind === 'start-over'}
+                title="Start over?"
+                confirmLabel="Start over"
+                danger
+                onConfirm={startOver}
+                onClose={() => setAsk(null)}
+            >
+                This puts back the last saved version of the {typeLabel}. You
+                can still press Undo to get your changes back.
+            </ConfirmDialog>
+            <ConfirmDialog
+                open={ask?.kind === 'delete-front'}
+                title="Empty your home page?"
+                confirmLabel="Delete the section"
+                danger
+                onConfirm={() =>
+                    ask?.kind === 'delete-front' && deleteSection(ask.sectionId)
+                }
+                onClose={() => setAsk(null)}
+            >
+                This is the last section of your home page. Visitors see your
+                home page first, so it would look empty until you add a new
+                section. You can press Undo.
+            </ConfirmDialog>
             <Slot name="page-editor" context={{}} />
         </>
     );

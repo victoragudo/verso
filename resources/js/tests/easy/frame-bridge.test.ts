@@ -451,4 +451,49 @@ describe('frame bridge', () => {
     it('cleans what browsers leave behind', () => {
         expect(cleanHtml('&nbsp; Rye bread<br><br> ')).toBe('Rye bread');
     });
+
+    it('puts "Add your first section" where the content of an empty page goes', () => {
+        document.body.innerHTML =
+            '<header>Harbor Lane Bakery</header><main><h1>Opening soon</h1><div data-verso-empty></div></main><footer>Harbour Lane 4</footer>';
+        const options = attach({ sections: [] });
+        const first = document.querySelector<HTMLButtonElement>(
+            `[data-verso-empty] .${ADD_CLASS}[data-first] button`,
+        )!;
+
+        expect(first).toHaveTextContent('+ Add your first section');
+        first.click();
+        expect(options.onAddSection).toHaveBeenCalledWith(0);
+    });
+
+    it('falls back to the main area when the theme marks no content area', () => {
+        document.body.innerHTML = '<main><h1>Opening soon</h1></main>';
+        attach({ sections: [] });
+
+        expect(
+            document.querySelector(`main > .${ADD_CLASS}[data-first]`),
+        ).not.toBeNull();
+    });
+
+    it('keeps the toolbar in the flow on phones so it never covers "Add section"', () => {
+        attach();
+        const css = document.getElementById(STYLE_ID)!.textContent ?? '';
+
+        expect(css).toMatch(
+            /@media \(max-width: 640px\) \{\s*\.verso-easy-bar \{ position: static; display: none;/,
+        );
+    });
+
+    it('gives a broken block a toolbar so it can be deleted', () => {
+        document.body.innerHTML =
+            '<main><div data-verso-block="b_weather1" data-verso-type="harbour-weather" data-verso-broken role="note">This part could not be shown.</div></main>';
+        const options = attach({
+            sections: [{ id: 'b_weather1', name: 'Section 1', hidden: false }],
+        });
+
+        action('b_weather1', 'delete').click();
+        expect(options.onSectionAction).toHaveBeenCalledWith(
+            'b_weather1',
+            'delete',
+        );
+    });
 });
