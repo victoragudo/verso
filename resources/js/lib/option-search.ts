@@ -4,6 +4,8 @@ export type SearchableOption = {
     description?: string;
     group?: string;
     keywords?: string[];
+    // The language of the label, for labels like language names.
+    lang?: string;
 };
 
 const ACCENT_MARKS = /[̀-ͯ]/g;
