@@ -167,6 +167,21 @@ describe('BuilderWorkspace', () => {
         );
     });
 
+    it('shows a back arrow, and the Verso logo only in focus mode', async () => {
+        renderWorkspace();
+        const back = () =>
+            screen.getByRole('link', { name: 'Back to the theme builder' });
+
+        expect(back().querySelector('svg.lucide-arrow-left')).not.toBeNull();
+
+        await userEvent.click(
+            screen.getByRole('button', { name: 'Focus mode' }),
+        );
+
+        expect(back().querySelector('svg.lucide-arrow-left')).toBeNull();
+        expect(back()).toHaveClass('bg-zinc-900');
+    });
+
     it('offers Edit and Preview tabs for small screens', async () => {
         renderWorkspace();
         const preview = screen.getByRole('tab', { name: 'Preview' });

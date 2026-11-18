@@ -160,6 +160,7 @@ export function BuilderWorkspace({
         >
             <EditorTopBar
                 {...topBar}
+                back={focusMode ? 'logo' : 'arrow'}
                 tools={
                     <Button
                         type="button"

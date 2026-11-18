@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { MoreVertical, PanelRight } from 'lucide-react';
+import { ArrowLeft, MoreVertical, PanelRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -23,6 +23,8 @@ export const EDITOR_ICON_BUTTON =
 type Props = {
     backHref: string;
     backLabel: string;
+    // "logo" for full screen editors, "arrow" inside the admin frame, where the sidebar already shows the logo.
+    back?: 'logo' | 'arrow';
     status: ReactNode;
     actions: ReactNode;
     menu: ReactNode;
@@ -38,6 +40,7 @@ type Props = {
 export function EditorTopBar({
     backHref,
     backLabel,
+    back = 'logo',
     status,
     actions,
     menu,
@@ -50,19 +53,39 @@ export function EditorTopBar({
 
     return (
         <header className="flex h-14 shrink-0 items-center gap-2 border-b bg-card px-2 sm:gap-3 sm:px-3">
-            <Link
-                href={backHref}
-                aria-label={backLabel}
-                title={backLabel}
-                className="flex size-10 shrink-0 items-center justify-center rounded-md bg-zinc-900 text-white transition-colors hover:bg-zinc-700 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
-            >
-                <VersoLogo
-                    variant="mark"
-                    title=""
-                    aria-hidden="true"
-                    className="size-6"
-                />
-            </Link>
+            {back === 'arrow' ? (
+                <Button
+                    asChild
+                    variant="ghost"
+                    size="icon"
+                    className={EDITOR_ICON_BUTTON}
+                >
+                    <Link
+                        href={backHref}
+                        aria-label={backLabel}
+                        title={backLabel}
+                    >
+                        <ArrowLeft
+                            aria-hidden="true"
+                            className="rtl:-scale-x-100"
+                        />
+                    </Link>
+                </Button>
+            ) : (
+                <Link
+                    href={backHref}
+                    aria-label={backLabel}
+                    title={backLabel}
+                    className="flex size-10 shrink-0 items-center justify-center rounded-md bg-zinc-900 text-white transition-colors hover:bg-zinc-700 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+                >
+                    <VersoLogo
+                        variant="mark"
+                        title=""
+                        aria-hidden="true"
+                        className="size-6"
+                    />
+                </Link>
+            )}
 
             <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden sm:gap-3 [&>h1]:min-w-16">
                 {status}
