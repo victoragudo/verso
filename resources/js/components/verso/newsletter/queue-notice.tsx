@@ -1,5 +1,6 @@
 import { WarningIcon } from '@/components/verso/icons';
 import { SiteDate } from '@/components/verso/ui';
+import { t, Trans } from '@/lib/i18n';
 
 export type QueueNoticeData = {
     title: string;
@@ -23,11 +24,17 @@ export function QueueNotice({ notice }: { notice: QueueNoticeData | null }) {
                 <p className="font-medium">{notice.title}</p>
                 <p>{notice.message}</p>
                 <p className="text-xs">
-                    Last worker heartbeat:{' '}
                     {notice.lastSeen ? (
-                        <SiteDate iso={notice.lastSeen} />
+                        <Trans
+                            text={t(
+                                'newsletter::Last worker heartbeat: <date></date>',
+                            )}
+                            components={{
+                                date: () => <SiteDate iso={notice.lastSeen} />,
+                            }}
+                        />
                     ) : (
-                        'never'
+                        t('newsletter::Last worker heartbeat: never')
                     )}
                 </p>
             </div>

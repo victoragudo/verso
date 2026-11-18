@@ -11,6 +11,10 @@ enum SubscriberStatus: string
 
     public function label(): string
     {
-        return ucfirst($this->value);
+        return match ($this) {
+            self::Pending => __('newsletter::Pending'),
+            self::Subscribed => __('newsletter::Subscribed'),
+            self::Unsubscribed => __('newsletter::Unsubscribed'),
+        };
     }
 }

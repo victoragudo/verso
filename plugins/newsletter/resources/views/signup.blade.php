@@ -14,13 +14,13 @@
         <input type="hidden" name="list" value="{{ $list }}">
     @endif
     <p class="verso-newsletter__trap" aria-hidden="true" style="position:absolute;left:-9999px">
-        <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        <label>{{ __('newsletter::Leave this empty') }} <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
     </p>
     <p class="verso-newsletter__fields">
         @if ($askName)
-            <label>Name <input type="text" name="name" autocomplete="name" maxlength="120"></label>
+            <label>{{ __('newsletter::Name') }} <input type="text" name="name" autocomplete="name" maxlength="120"></label>
         @endif
-        <label>Email <input type="email" name="email" autocomplete="email" required maxlength="190"></label>
+        <label>{{ __('newsletter::Email') }} <input type="email" name="email" autocomplete="email" required maxlength="190"></label>
         <button type="submit">{{ $button }}</button>
     </p>
 </form>

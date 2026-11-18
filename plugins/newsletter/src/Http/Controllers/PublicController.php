@@ -31,21 +31,21 @@ class PublicController
         $subscribe->handle((string) $data['email'], isset($data['name']) ? (string) $data['name'] : null, $list);
 
         // The same answer for new and known addresses, so nobody can test who is subscribed.
-        return back()->with('newsletter', 'Almost done. Please check your inbox and click the link to confirm.');
+        return back()->with('newsletter', __('newsletter::Almost done. Please check your inbox and click the link to confirm.'));
     }
 
     public function confirm(Subscriber $subscriber): Response
     {
         $subscriber->confirm();
 
-        return $this->message('Subscription confirmed', 'Thank you. You will get the next issue in your inbox.');
+        return $this->message(__('newsletter::Subscription confirmed'), __('newsletter::Thank you. You will get the next issue in your inbox.'));
     }
 
     public function unsubscribe(Subscriber $subscriber): Response
     {
         $subscriber->unsubscribe();
 
-        return $this->message('You are unsubscribed', 'You will not get more newsletters from us. You can sign up again at any time.');
+        return $this->message(__('newsletter::You are unsubscribed'), __('newsletter::You will not get more newsletters from us. You can sign up again at any time.'));
     }
 
     public function open(string $token): Response

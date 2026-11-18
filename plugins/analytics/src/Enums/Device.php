@@ -21,6 +21,10 @@ enum Device: string
 
     public function label(): string
     {
-        return ucfirst($this->value);
+        return match ($this) {
+            self::Mobile => __('analytics::Mobile'),
+            self::Tablet => __('analytics::Tablet'),
+            self::Desktop => __('analytics::Desktop'),
+        };
     }
 }

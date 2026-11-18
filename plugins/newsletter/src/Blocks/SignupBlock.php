@@ -18,7 +18,7 @@ class SignupBlock implements EmbeddableBlock, HasBlockFields, PluginBlock
     public const NO_LIST = 'none';
 
     // Heading levels the title may use. Entry titles are h1, so the default is h2.
-    public const HEADING_LEVELS = ['h2' => 'Heading 2', 'h3' => 'Heading 3', 'h4' => 'Heading 4'];
+    public const HEADING_LEVELS = ['h2', 'h3', 'h4'];
 
     public const DEFAULT_HEADING_LEVEL = 'h2';
 
@@ -29,12 +29,12 @@ class SignupBlock implements EmbeddableBlock, HasBlockFields, PluginBlock
 
     public function label(): string
     {
-        return 'Newsletter signup';
+        return __('newsletter::Newsletter signup');
     }
 
     public function description(): string
     {
-        return 'A form where visitors join the newsletter. They confirm by email.';
+        return __('newsletter::A form where visitors join the newsletter. They confirm by email.');
     }
 
     public function shortcode(): bool
@@ -60,24 +60,24 @@ class SignupBlock implements EmbeddableBlock, HasBlockFields, PluginBlock
     public function fields(): array
     {
         return [
-            new BlockField(name: 'title', label: 'Title', default: 'Get the newsletter', max: 120),
-            new BlockField(name: 'text', label: 'Text', type: BlockFieldType::Textarea, max: 500),
-            new BlockField(name: 'button', label: 'Button label', default: 'Subscribe', max: 40),
+            new BlockField(name: 'title', label: __('newsletter::Title'), default: 'Get the newsletter', max: 120),
+            new BlockField(name: 'text', label: __('newsletter::Text'), type: BlockFieldType::Textarea, max: 500),
+            new BlockField(name: 'button', label: __('newsletter::Button label'), default: 'Subscribe', max: 40),
             new BlockField(
                 name: 'list',
-                label: 'List',
+                label: __('newsletter::List'),
                 type: BlockFieldType::Select,
                 default: self::NO_LIST,
-                options: [self::NO_LIST => 'No list', ...MailingList::query()->orderBy('name')->pluck('name', 'slug')->all()],
+                options: [self::NO_LIST => __('newsletter::No list'), ...MailingList::query()->orderBy('name')->pluck('name', 'slug')->all()],
             ),
-            new BlockField(name: 'askName', label: 'Ask for a name', type: BlockFieldType::Toggle, default: false),
+            new BlockField(name: 'askName', label: __('newsletter::Ask for a name'), type: BlockFieldType::Toggle, default: false),
             new BlockField(
                 name: 'headingLevel',
-                label: 'Title level',
+                label: __('newsletter::Title level'),
                 type: BlockFieldType::Select,
                 default: self::DEFAULT_HEADING_LEVEL,
-                options: self::HEADING_LEVELS,
-                help: 'Pick the level that fits the headings around the form, so the page outline does not skip a level.',
+                options: $this->headingLevelOptions(),
+                help: __('newsletter::Pick the level that fits the headings around the form, so the page outline does not skip a level.'),
             ),
         ];
     }
@@ -90,7 +90,7 @@ class SignupBlock implements EmbeddableBlock, HasBlockFields, PluginBlock
         return view('newsletter::signup', [
             'title' => $text('title'),
             'text' => $text('text'),
-            'button' => $text('button', 'Subscribe'),
+            'button' => $text('button', __('newsletter::Subscribe')),
             'list' => $text('list') === self::NO_LIST ? '' : $text('list'),
             'askName' => (bool) ($attrs['askName'] ?? false),
             'headingTag' => $this->headingLevel($attrs['headingLevel'] ?? null),
@@ -98,9 +98,23 @@ class SignupBlock implements EmbeddableBlock, HasBlockFields, PluginBlock
         ])->render();
     }
 
+    /**
+     * Heading levels with labels in the current language.
+     *
+     * @return array<string, string>
+     */
+    protected function headingLevelOptions(): array
+    {
+        return [
+            'h2' => __('newsletter::Heading 2'),
+            'h3' => __('newsletter::Heading 3'),
+            'h4' => __('newsletter::Heading 4'),
+        ];
+    }
+
     // A known heading tag from the attrs, else the default.
     protected function headingLevel(mixed $level): string
     {
-        return is_string($level) && isset(self::HEADING_LEVELS[$level]) ? $level : self::DEFAULT_HEADING_LEVEL;
+        return is_string($level) && in_array($level, self::HEADING_LEVELS, true) ? $level : self::DEFAULT_HEADING_LEVEL;
     }
 }

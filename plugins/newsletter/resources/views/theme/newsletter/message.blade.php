@@ -14,6 +14,6 @@
             <h1 class="page-title">{{ $title }}</h1>
         </header>
         <p>{{ $message }}</p>
-        <p><a href="{{ url('/') }}">Back to {{ $site['name'] ?? config('app.name') }}</a></p>
+        <p><a href="{{ url('/') }}">{{ __('newsletter::Back to :site', ['site' => $site['name'] ?? config('app.name')]) }}</a></p>
     </article>
 @endsection

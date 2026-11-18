@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { CopyShortcode, PageHeader, SectionCard } from '@/components/verso/ui';
 import { QueueNotice } from '@/components/verso/newsletter/queue-notice';
 import type { QueueNoticeData } from '@/components/verso/newsletter/queue-notice';
+import { msg, t } from '@/lib/i18n';
 
 type Settings = {
     batch_size: number;
@@ -44,26 +45,34 @@ export default function NewsletterSettings({
 
     return (
         <>
-            <Head title="Newsletter settings" />
+            <Head title={t('newsletter::Newsletter settings')} />
             <PageHeader
                 icon="settings"
-                title="Newsletter settings"
-                description="How campaigns are sent and what is measured."
+                title={t('newsletter::Newsletter settings')}
+                description={t(
+                    'newsletter::How campaigns are sent and what is measured.',
+                )}
                 actions={
                     <Button asChild variant="outline">
-                        <Link href={urls.campaigns}>Campaigns</Link>
+                        <Link href={urls.campaigns}>
+                            {t('newsletter::Campaigns')}
+                        </Link>
                     </Button>
                 }
             />
             <QueueNotice notice={queueNotice} />
             <form onSubmit={submit} className="section-grid">
                 <SectionCard
-                    title="Sending"
-                    description="Batches keep you under the hourly limit of your mail provider."
+                    title={t('newsletter::Sending')}
+                    description={t(
+                        'newsletter::Batches keep you under the hourly limit of your mail provider.',
+                    )}
                 >
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="grid gap-2">
-                            <Label htmlFor="batch_size">Emails per batch</Label>
+                            <Label htmlFor="batch_size">
+                                {t('newsletter::Emails per batch')}
+                            </Label>
                             <Input
                                 id="batch_size"
                                 type="number"
@@ -82,7 +91,7 @@ export default function NewsletterSettings({
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="batch_delay">
-                                Seconds between batches
+                                {t('newsletter::Seconds between batches')}
                             </Label>
                             <Input
                                 id="batch_delay"
@@ -101,7 +110,9 @@ export default function NewsletterSettings({
                             <InputError message={errors.batch_delay} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="from_name">Sender name</Label>
+                            <Label htmlFor="from_name">
+                                {t('newsletter::Sender name')}
+                            </Label>
                             <Input
                                 id="from_name"
                                 value={data.from_name}
@@ -113,7 +124,9 @@ export default function NewsletterSettings({
                             <InputError message={errors.from_name} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="from_address">Sender email</Label>
+                            <Label htmlFor="from_address">
+                                {t('newsletter::Sender email')}
+                            </Label>
                             <Input
                                 id="from_address"
                                 type="email"
@@ -130,8 +143,10 @@ export default function NewsletterSettings({
 
                 {signups.length > 0 && (
                     <SectionCard
-                        title="Signup form"
-                        description="Paste a shortcode in any text to show the signup form for a list."
+                        title={t('newsletter::Signup form')}
+                        description={t(
+                            'newsletter::Paste a shortcode in any text to show the signup form for a list.',
+                        )}
                     >
                         <div className="grid gap-3">
                             {signups.map((signup) => (
@@ -145,7 +160,10 @@ export default function NewsletterSettings({
                                     <CopyShortcode
                                         value={signup.shortcode}
                                         blade={signup.blade}
-                                        label={`Copy the signup shortcode for ${signup.label}`}
+                                        label={t(
+                                            'newsletter::Copy the signup shortcode for {list}',
+                                            { list: signup.label },
+                                        )}
                                     />
                                 </div>
                             ))}
@@ -154,8 +172,10 @@ export default function NewsletterSettings({
                 )}
 
                 <SectionCard
-                    title="Tracking"
-                    description="Off by default to respect the privacy of your readers. These are the defaults for new campaigns."
+                    title={t('newsletter::Tracking')}
+                    description={t(
+                        'newsletter::Off by default to respect the privacy of your readers. These are the defaults for new campaigns.',
+                    )}
                 >
                     <div className="grid gap-3">
                         <label className="flex min-h-10 items-center gap-2.5 text-sm">
@@ -165,7 +185,7 @@ export default function NewsletterSettings({
                                     setData('track_opens', value === true)
                                 }
                             />
-                            Count opens with a tiny image
+                            {t('newsletter::Count opens with a tiny image')}
                         </label>
                         <label className="flex min-h-10 items-center gap-2.5 text-sm">
                             <Checkbox
@@ -174,14 +194,14 @@ export default function NewsletterSettings({
                                     setData('track_clicks', value === true)
                                 }
                             />
-                            Count clicks on links
+                            {t('newsletter::Count clicks on links')}
                         </label>
                     </div>
                 </SectionCard>
 
                 <div>
                     <Button type="submit" disabled={processing}>
-                        Save settings
+                        {t('Save settings')}
                     </Button>
                 </div>
             </form>
@@ -192,7 +212,7 @@ export default function NewsletterSettings({
 NewsletterSettings.layout = {
     breadcrumbs: [
         {
-            title: 'Newsletter settings',
+            title: msg('newsletter::Newsletter settings'),
             href: '/admin/plugins/newsletter/settings',
         },
     ],

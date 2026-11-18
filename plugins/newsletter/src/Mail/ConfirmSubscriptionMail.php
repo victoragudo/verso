@@ -15,7 +15,7 @@ class ConfirmSubscriptionMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Please confirm your subscription to '.app(Settings::class)->get('site.name', config('app.name')));
+        return new Envelope(subject: __('newsletter::Please confirm your subscription to :site', ['site' => (string) app(Settings::class)->get('site.name', config('app.name'))]));
     }
 
     public function content(): Content

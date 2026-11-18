@@ -1,4 +1,5 @@
 import { EmptyState } from '@/components/verso/ui';
+import { t } from '@/lib/i18n';
 import { formatNumber } from './format';
 import type { RankedItem } from './types';
 
@@ -29,17 +30,14 @@ export function RankedList({ items, nameLabel, emptyIcon, emptyText }: Props) {
                     >
                         {nameLabel}
                     </th>
-                    <th
-                        scope="col"
-                        className="px-2 py-2 text-end font-medium"
-                    >
-                        Visitors
+                    <th scope="col" className="px-2 py-2 text-end font-medium">
+                        {t('analytics::Visitors')}
                     </th>
                     <th
                         scope="col"
                         className="px-4 py-2 text-end font-medium sm:px-5"
                     >
-                        Views
+                        {t('analytics::Views')}
                     </th>
                 </tr>
             </thead>
