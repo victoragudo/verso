@@ -1,6 +1,6 @@
 import { router, usePage } from '@inertiajs/react';
 import { useCallback, useEffect, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import {
     Sheet,
     SheetContent,
@@ -9,12 +9,14 @@ import {
 } from '@/components/ui/sheet';
 import { ViewAsBanner } from '@/components/verso/access/view-as-banner';
 import { HelpPanel } from '@/components/verso/easy/help-panel';
+import { useAdminNavWidth } from '@/hooks/use-admin-nav-width';
 import { OPEN_NAV_EVENT } from '@/hooks/use-flash-toast';
 import { usePageChangeFocus } from '@/hooks/use-page-change-focus';
 import { useReturnFocus } from '@/hooks/use-return-focus';
 import { t } from '@/lib/i18n';
 import type { BreadcrumbItem } from '@/types';
 import { CommandMenu, useCommandShortcut } from './command-menu';
+import { NavResizer } from './nav-resizer';
 import { SidebarNav } from './sidebar-nav';
 import { TopBar } from './top-bar';
 
@@ -56,6 +58,7 @@ export function AdminShell({ breadcrumbs, children }: Props) {
     usePageChangeFocus(ADMIN_CONTENT_ID);
 
     const highlightKey = useNavHighlight();
+    const navWidth = useAdminNavWidth();
     const { versoNav } = usePage().props;
 
     // The "Open" button of a toast opens a sidebar item by its key.
@@ -75,7 +78,14 @@ export function AdminShell({ breadcrumbs, children }: Props) {
     }, [versoNav]);
 
     return (
-        <div className="min-h-svh bg-background">
+        <div
+            className="min-h-svh bg-background"
+            style={
+                {
+                    '--admin-nav-width': `${navWidth.width}px`,
+                } as CSSProperties
+            }
+        >
             <a
                 href={`#${ADMIN_CONTENT_ID}`}
                 className="sr-only rounded-md bg-card px-4 py-2 text-sm font-medium text-foreground shadow-xs focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:ring-[3px] focus:ring-ring/50"
@@ -85,9 +95,14 @@ export function AdminShell({ breadcrumbs, children }: Props) {
 
             <aside
                 data-slot="admin-sidebar"
-                className="fixed inset-y-0 start-0 z-40 hidden w-60 border-e border-sidebar-border bg-sidebar lg:block"
+                className="fixed inset-y-0 start-0 z-40 hidden w-(--admin-nav-width) border-e border-sidebar-border bg-sidebar lg:block"
             >
                 <SidebarNav highlightKey={highlightKey} />
+                <NavResizer
+                    width={navWidth.width}
+                    onResize={navWidth.setWidth}
+                    onReset={navWidth.reset}
+                />
             </aside>
 
             <Sheet open={navOpen} onOpenChange={setNavOpen}>
@@ -109,7 +124,7 @@ export function AdminShell({ breadcrumbs, children }: Props) {
                 </SheetContent>
             </Sheet>
 
-            <div className="flex min-h-svh min-w-0 flex-col lg:ps-60">
+            <div className="flex min-h-svh min-w-0 flex-col lg:ps-(--admin-nav-width)">
                 {/* The preview banner and the top bar stay on top together. */}
                 <div className="sticky top-0 z-30">
                     <ViewAsBanner />

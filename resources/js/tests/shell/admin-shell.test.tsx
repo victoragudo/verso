@@ -132,3 +132,49 @@ describe('AdminShell content area', () => {
         expect(main?.className).not.toMatch(/max-w-/);
     });
 });
+
+describe('AdminShell sidebar width', () => {
+    afterEach(() => window.localStorage.clear());
+
+    function rootWidth(): string {
+        return (
+            document
+                .querySelector<HTMLElement>('[data-slot="admin-sidebar"]')
+                ?.parentElement?.style.getPropertyValue('--admin-nav-width') ??
+            ''
+        );
+    }
+
+    it('starts wider than before and grows with the arrow keys', async () => {
+        renderShell();
+        const user = userEvent.setup();
+        const handle = screen.getByRole('separator', {
+            name: /Resize the menu/,
+        });
+
+        expect(rootWidth()).toBe('288px');
+        expect(handle).toHaveAttribute('aria-valuenow', '288');
+
+        handle.focus();
+        await user.keyboard('{ArrowRight}');
+
+        expect(rootWidth()).toBe('304px');
+        expect(window.localStorage.getItem('verso.admin.nav-width')).toBe(
+            '304',
+        );
+    });
+
+    it('remembers the saved width and resets it on double click', async () => {
+        window.localStorage.setItem('verso.admin.nav-width', '400');
+        renderShell();
+        const user = userEvent.setup();
+
+        expect(rootWidth()).toBe('400px');
+
+        await user.dblClick(
+            screen.getByRole('separator', { name: /Resize the menu/ }),
+        );
+
+        expect(rootWidth()).toBe('288px');
+    });
+});

@@ -84,7 +84,7 @@ export function SidebarNav({ onNavigate, highlightKey = null }: Props) {
 
     return (
         <div className="flex h-full flex-col">
-            <div className="flex h-14 shrink-0 items-center border-b border-sidebar-border px-3">
+            <div className="flex h-14 shrink-0 items-center border-b border-sidebar-border px-4">
                 <Link
                     href={dashboard()}
                     onClick={onNavigate}
@@ -107,7 +107,7 @@ export function SidebarNav({ onNavigate, highlightKey = null }: Props) {
             <nav
                 ref={navRef}
                 aria-label={t('Admin')}
-                className="flex-1 overflow-y-auto overscroll-contain px-3 py-4"
+                className="flex-1 overflow-y-auto overscroll-contain px-4 py-5"
             >
                 {sections.map((section) => (
                     <SidebarSection
@@ -121,7 +121,7 @@ export function SidebarNav({ onNavigate, highlightKey = null }: Props) {
                 ))}
             </nav>
 
-            <div className="shrink-0 border-t border-sidebar-border p-3">
+            <div className="shrink-0 border-t border-sidebar-border p-4">
                 <a
                     href={home().url}
                     target="_blank"
@@ -162,7 +162,7 @@ function SidebarSection({
     const showNew = section.items.some(hasNewItem);
 
     return (
-        <div className="mb-4 last:mb-0" data-nav-group={section.group}>
+        <div className="mb-5 last:mb-0" data-nav-group={section.group}>
             {section.label && (
                 <button
                     type="button"
