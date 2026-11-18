@@ -50,25 +50,25 @@
                 @else
                     <p class="verso-comments__field">
                         <label for="verso-comment-name">{{ __('Name') }}</label>
-                        <input type="text" id="verso-comment-name" name="author_name" value="{{ old('author_name') }}" required maxlength="255" autocomplete="name">
-                        @if ($formErrors->has('author_name'))<span class="verso-comments__error">{{ $formErrors->first('author_name') }}</span>@endif
+                        <input type="text" id="verso-comment-name" name="author_name" value="{{ old('author_name') }}" required maxlength="255" autocomplete="name" @if ($formErrors->has('author_name')) aria-invalid="true" aria-describedby="verso-comment-name-error" @endif>
+                        @if ($formErrors->has('author_name'))<span class="verso-comments__error" id="verso-comment-name-error">{{ $formErrors->first('author_name') }}</span>@endif
                     </p>
                     <p class="verso-comments__field">
                         <label for="verso-comment-email">{{ __('Email') }} <small>{{ __('(not shown)') }}</small></label>
-                        <input type="email" id="verso-comment-email" name="author_email" value="{{ old('author_email') }}" required maxlength="255" autocomplete="email">
-                        @if ($formErrors->has('author_email'))<span class="verso-comments__error">{{ $formErrors->first('author_email') }}</span>@endif
+                        <input type="email" id="verso-comment-email" name="author_email" value="{{ old('author_email') }}" required maxlength="255" autocomplete="email" @if ($formErrors->has('author_email')) aria-invalid="true" aria-describedby="verso-comment-email-error" @endif>
+                        @if ($formErrors->has('author_email'))<span class="verso-comments__error" id="verso-comment-email-error">{{ $formErrors->first('author_email') }}</span>@endif
                     </p>
                     <p class="verso-comments__field">
                         <label for="verso-comment-url">{{ __('Website') }} <small>{{ __('(optional)') }}</small></label>
-                        <input type="url" id="verso-comment-url" name="author_url" value="{{ old('author_url') }}" maxlength="255" autocomplete="url">
-                        @if ($formErrors->has('author_url'))<span class="verso-comments__error">{{ $formErrors->first('author_url') }}</span>@endif
+                        <input type="url" id="verso-comment-url" name="author_url" value="{{ old('author_url') }}" maxlength="255" autocomplete="url" @if ($formErrors->has('author_url')) aria-invalid="true" aria-describedby="verso-comment-url-error" @endif>
+                        @if ($formErrors->has('author_url'))<span class="verso-comments__error" id="verso-comment-url-error">{{ $formErrors->first('author_url') }}</span>@endif
                     </p>
                 @endif
 
                 <p class="verso-comments__field">
                     <label for="verso-comment-body">{{ __('Comment') }}</label>
-                    <textarea id="verso-comment-body" name="body" rows="6" required maxlength="{{ $maxLength }}">{{ old('body') }}</textarea>
-                    @if ($formErrors->has('body'))<span class="verso-comments__error">{{ $formErrors->first('body') }}</span>@endif
+                    <textarea id="verso-comment-body" name="body" rows="6" required maxlength="{{ $maxLength }}" @if ($formErrors->has('body')) aria-invalid="true" aria-describedby="verso-comment-body-error" @endif>{{ old('body') }}</textarea>
+                    @if ($formErrors->has('body'))<span class="verso-comments__error" id="verso-comment-body-error">{{ $formErrors->first('body') }}</span>@endif
                 </p>
 
                 <p class="verso-comments__submit">

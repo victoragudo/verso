@@ -32,7 +32,7 @@
     cursor: pointer;
     touch-action: manipulation;
 }
-.verso-slider__button:disabled { opacity: 0.4; cursor: default; }
+.verso-slider__button:disabled { opacity: 0.4; cursor: not-allowed; }
 .verso-slider__button:focus-visible { outline: 2px solid var(--verso-color-accent, currentColor); outline-offset: 2px; }
 .verso-slider__previous { transform: scaleX(-1); }
 .verso-slider__button[data-direction] .verso-icon:dir(rtl) { transform: scaleX(-1); }
@@ -60,3 +60,5 @@
 @media (prefers-reduced-motion: no-preference) {
     .verso-slider__track { scroll-behavior: smooth; }
 }
+.verso-slider__button:not(:disabled):hover { border-color: currentColor; }
+.verso-slider__dots button:hover::before { background: color-mix(in srgb, currentColor 60%, transparent); }

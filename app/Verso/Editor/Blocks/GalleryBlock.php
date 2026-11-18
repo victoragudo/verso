@@ -43,13 +43,18 @@ class GalleryBlock extends BaseBlock
         $items = '';
         $lightbox = $block->bool('lightbox');
 
+        $number = 0;
+
         foreach ($block->list('images') as $image) {
             $tag = is_array($image) ? $this->image->image($image, $renderer, (string) config('verso.media.images.gallery_sizes')) : '';
 
             if (is_array($image) && $tag !== '') {
                 $caption = is_string($image['caption'] ?? null) ? $image['caption'] : '';
                 $full = $lightbox ? $renderer->urls()->clean($image['src'] ?? null) : null;
-                $tag = $full === null ? $tag : '<a class="verso-lightbox__open" href="'.e($full).'" data-verso-lightbox>'.$tag.'</a>';
+                $number++;
+                // A picture without alt text still gives its link a name.
+                $name = ! preg_match('/\salt="[^"]+"/', $tag) ? ' aria-label="'.e(__('Open picture :number', ['number' => $number])).'"' : '';
+                $tag = $full === null ? $tag : '<a class="verso-lightbox__open" href="'.e($full).'"'.$name.' data-verso-lightbox>'.$tag.'</a>';
                 $items .= '<figure class="verso-gallery__item">'.$tag.$this->caption($caption, $renderer).'</figure>';
             }
         }

@@ -154,7 +154,7 @@ export default function SubmissionsIndex({
             primary: true,
             className: 'max-w-0 w-1/3',
             cell: (row) => (
-                <Link href={row.url} className="block min-w-0">
+                <Link href={row.url} className="block min-w-0 hover:underline">
                     <span
                         className={
                             row.status === 'new'

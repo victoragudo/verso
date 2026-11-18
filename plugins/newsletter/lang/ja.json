@@ -133,6 +133,7 @@
     "Title level": "タイトルのレベル",
     "Tracking": "計測",
     "Unsubscribe": "登録解除",
+    "Unsubscribe {email}? They stop getting your emails.": "{email} の登録を解除しますか？メールが届かなくなります。",
     "Unsubscribed": "登録解除済み",
     "View stats": "統計を表示",
     "Wait until the campaign is sent.": "キャンペーンの送信が終わるまでお待ちください。",

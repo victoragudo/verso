@@ -72,6 +72,7 @@
     "Rate limit window": "Zeitfenster für Anfragelimit",
     "Ready": "Bereit",
     "Remove key": "Schlüssel entfernen",
+    "Remove the saved API key? The assistant stops working until you add a key again.": "Gespeicherten API-Schlüssel entfernen? Der Assistent funktioniert erst wieder, wenn du einen Schlüssel hinzufügst.",
     "Requests": "Anfragen",
     "Requests per user": "Anfragen pro Benutzer",
     "Retries": "Wiederholungen",

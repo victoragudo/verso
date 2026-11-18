@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
 import {
     Select,
     SelectContent,
@@ -93,8 +94,11 @@ function CampaignEditor({
         }
     };
 
+    const [sending, setSending] = useState(false);
+
     const send = () => {
         if (
+            !sending &&
             urls.send &&
             window.confirm(
                 t(
@@ -103,7 +107,14 @@ function CampaignEditor({
                 ),
             )
         ) {
-            router.post(urls.send);
+            router.post(
+                urls.send,
+                {},
+                {
+                    onStart: () => setSending(true),
+                    onFinish: () => setSending(false),
+                },
+            );
         }
     };
 
@@ -306,7 +317,12 @@ function CampaignEditor({
                                     </div>
                                     <InputError message={test.errors.email} />
                                 </div>
-                                <Button type="button" onClick={send}>
+                                <Button
+                                    type="button"
+                                    onClick={send}
+                                    disabled={sending}
+                                >
+                                    {sending && <Spinner aria-hidden="true" />}
                                     {t('newsletter::Send campaign')}
                                 </Button>
                                 {urls.destroy && (

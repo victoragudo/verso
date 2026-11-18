@@ -133,6 +133,7 @@
     "Title level": "Başlık düzeyi",
     "Tracking": "İzleme",
     "Unsubscribe": "Abonelikten çık",
+    "Unsubscribe {email}? They stop getting your emails.": "{email} aboneliği iptal edilsin mi? Artık e-postalarınızı almaz.",
     "Unsubscribed": "Abonelikten çıktı",
     "View stats": "İstatistikleri görüntüle",
     "Wait until the campaign is sent.": "Kampanya gönderilene kadar bekleyin.",

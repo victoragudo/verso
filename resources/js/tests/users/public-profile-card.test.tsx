@@ -118,6 +118,15 @@ describe('PublicProfileCard', () => {
         );
         expect(screen.getByText(/ask an admin to add a photo/)).toBeInTheDocument();
 
+        const confirm = vi
+            .spyOn(window, 'confirm')
+            .mockReturnValueOnce(false)
+            .mockReturnValueOnce(true);
+
+        await userEvent.click(screen.getByRole('button', { name: 'Remove photo' }));
+        expect(confirm).toHaveBeenCalledWith('Remove your profile photo?');
+        expect(router.delete).not.toHaveBeenCalled();
+
         await userEvent.click(screen.getByRole('button', { name: 'Remove photo' }));
 
         expect(router.delete).toHaveBeenCalledWith(destroy.url(), {

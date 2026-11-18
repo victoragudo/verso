@@ -35,8 +35,8 @@ export function ImportProgress({ percent }: { percent: number | null }) {
         >
             <div
                 className={cn(
-                    'h-full rounded-full bg-brand transition-[width] duration-500',
-                    percent === null && 'animate-pulse',
+                    'h-full rounded-full bg-brand transition-[width] duration-500 motion-reduce:transition-none',
+                    percent === null && 'motion-safe:animate-pulse',
                 )}
                 style={{ width: `${percent === null ? 100 : value}%` }}
             />

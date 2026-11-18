@@ -45,3 +45,4 @@
     .verso-mega__panel--full { position-area: block-end; justify-self: center; }
 }
 .verso-mega:not([data-ready]) .verso-mega__panel { display: block; position: static; box-shadow: none; inline-size: auto; }
+.verso-mega__button:hover { background: color-mix(in srgb, currentColor 8%, transparent); }

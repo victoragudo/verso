@@ -72,6 +72,7 @@
     "Rate limit window": "রেট লিমিটের সময়সীমা",
     "Ready": "প্রস্তুত",
     "Remove key": "কি সরান",
+    "Remove the saved API key? The assistant stops working until you add a key again.": "সংরক্ষিত API কি সরাবেন? আবার কি যোগ না করা পর্যন্ত সহকারী কাজ করবে না।",
     "Requests": "অনুরোধ",
     "Requests per user": "প্রতি ব্যবহারকারীর অনুরোধ",
     "Retries": "পুনরায় চেষ্টা",

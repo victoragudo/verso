@@ -72,6 +72,7 @@
     "Rate limit window": "レート制限の集計期間",
     "Ready": "準備完了",
     "Remove key": "キーを削除",
+    "Remove the saved API key? The assistant stops working until you add a key again.": "保存したAPIキーを削除しますか？キーを再度追加するまでアシスタントは動作しません。",
     "Requests": "リクエスト",
     "Requests per user": "ユーザーあたりのリクエスト数",
     "Retries": "再試行回数",

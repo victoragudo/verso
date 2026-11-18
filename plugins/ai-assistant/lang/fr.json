@@ -72,6 +72,7 @@
     "Rate limit window": "Fenêtre de limitation",
     "Ready": "Prêt",
     "Remove key": "Retirer la clé",
+    "Remove the saved API key? The assistant stops working until you add a key again.": "Retirer la clé API enregistrée ? L’assistant ne fonctionnera plus tant que vous n’aurez pas ajouté de clé.",
     "Requests": "Requêtes",
     "Requests per user": "Requêtes par utilisateur",
     "Retries": "Nouvelles tentatives",

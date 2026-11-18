@@ -116,7 +116,14 @@ describe('ThemeComposer', function () {
             'name' => 'Serrano Notes',
             'tagline' => 'Words from the north',
             'locale' => 'pt-BR',
+            'dir' => 'ltr',
         ]);
+    });
+
+    it('gives right to left site languages the rtl direction', function () {
+        app(Settings::class)->setMany(['site.name' => 'Bayt al-Qahwa', 'site.locale' => 'ar']);
+
+        expect(app(ThemeComposer::class)->site())->toMatchArray(['locale' => 'ar', 'dir' => 'rtl']);
     });
 
     it('lists top level published pages in menu order', function () {

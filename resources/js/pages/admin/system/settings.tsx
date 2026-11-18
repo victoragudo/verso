@@ -159,6 +159,7 @@ export default function SystemSettingsPage({
     };
 
     const resetSetting = (key: string) =>
+        window.confirm(t('Go back to the default value of this setting?')) &&
         router.post(
             reset.url(),
             { key },

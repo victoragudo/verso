@@ -72,6 +72,7 @@
     "Rate limit window": "रेट लिमिट विंडो",
     "Ready": "तैयार",
     "Remove key": "की हटाएँ",
+    "Remove the saved API key? The assistant stops working until you add a key again.": "सहेजी गई API की हटाएँ? जब तक आप फिर से की नहीं जोड़ते, असिस्टेंट काम नहीं करेगा।",
     "Requests": "रिक्वेस्ट",
     "Requests per user": "हर यूज़र की रिक्वेस्ट",
     "Retries": "दोबारा कोशिशें",

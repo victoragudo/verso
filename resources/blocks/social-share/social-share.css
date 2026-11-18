@@ -24,6 +24,7 @@
     inset-block-end: calc(100% + 0.4rem);
     inset-inline-start: 50%;
     translate: -50% 0;
+    &:dir(rtl) { translate: 50% 0; }
     padding: 0.2rem 0.5rem;
     border-radius: 4px;
     background: #111;

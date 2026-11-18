@@ -72,6 +72,7 @@
     "Rate limit window": "Finestra del limite di richieste",
     "Ready": "Pronto",
     "Remove key": "Rimuovi la chiave",
+    "Remove the saved API key? The assistant stops working until you add a key again.": "Rimuovere la chiave API salvata? L’assistente smette di funzionare finché non aggiungi di nuovo una chiave.",
     "Requests": "Richieste",
     "Requests per user": "Richieste per utente",
     "Retries": "Tentativi",

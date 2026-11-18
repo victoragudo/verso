@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { AccessAuditCard } from '@/components/verso/access/access-audit-card';
 import { CapabilityChecklist } from '@/components/verso/access/capability-checklist';
@@ -87,6 +88,7 @@ export default function RoleShow({
     const [search, setSearch] = useState('');
     const [confirming, setConfirming] = useState<Confirming>(null);
     const [cloning, setCloning] = useState(false);
+    const [saving, setSaving] = useState(false);
     const allowVisit = useRef(false);
 
     if (source !== role) {
@@ -126,7 +128,13 @@ export default function RoleShow({
         allowVisit.current = true;
         action();
     };
-    const finish = { onFinish: () => (allowVisit.current = false) };
+    const finish = {
+        onStart: () => setSaving(true),
+        onFinish: () => {
+            allowVisit.current = false;
+            setSaving(false);
+        },
+    };
 
     const save = (event?: FormEvent) => {
         event?.preventDefault();
@@ -345,7 +353,10 @@ export default function RoleShow({
                                 >
                                     {t('Discard')}
                                 </Button>
-                                <Button type="submit">{t('Save')}</Button>
+                                <Button type="submit" disabled={saving}>
+                                    {saving && <Spinner aria-hidden="true" />}
+                                    {t('Save')}
+                                </Button>
                             </div>
                         </div>
                     )}
@@ -480,9 +491,19 @@ function CloneDialog({
         t('{role} copy', { role: role.name }),
     );
 
+    const [cloningRole, setCloningRole] = useState(false);
+
     const submit = (event: FormEvent) => {
         event.preventDefault();
-        router.post(clone.url(role.slug), { name }, { onSuccess: onClose });
+        router.post(
+            clone.url(role.slug),
+            { name },
+            {
+                onSuccess: onClose,
+                onStart: () => setCloningRole(true),
+                onFinish: () => setCloningRole(false),
+            },
+        );
     };
 
     return (
@@ -520,7 +541,11 @@ function CloneDialog({
                         >
                             {t('Cancel')}
                         </Button>
-                        <Button type="submit" disabled={!name.trim()}>
+                        <Button
+                            type="submit"
+                            disabled={!name.trim() || cloningRole}
+                        >
+                            {cloningRole && <Spinner aria-hidden="true" />}
                             {t('Clone role')}
                         </Button>
                     </DialogFooter>

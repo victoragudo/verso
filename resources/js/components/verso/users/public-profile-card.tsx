@@ -208,6 +208,9 @@ export function PublicProfileCard({ profile }: { profile: PublicProfile }) {
                                 variant="outline"
                                 className="min-h-10 md:min-h-9"
                                 onClick={() =>
+                                    window.confirm(
+                                        t('Remove your profile photo?'),
+                                    ) &&
                                     router.delete(removeAvatar.url(), {
                                         preserveScroll: true,
                                     })

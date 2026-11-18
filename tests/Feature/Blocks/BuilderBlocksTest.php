@@ -198,6 +198,23 @@ it('opens gallery pictures in a lightbox only when asked', function () {
         ->and($gallery(false))->not->toContain('lightbox');
 });
 
+it('names lightbox links of pictures without alt text', function () {
+    $html = drawBlocks([['id' => 'b_g', 'type' => 'gallery', 'attrs' => ['lightbox' => true, 'images' => [
+        ['src' => '/storage/media/rye.jpg', 'alt' => 'Rye loaf'],
+        ['src' => '/storage/media/sourdough.jpg'],
+    ]]]]);
+
+    expect($html)->toContain('<a class="verso-lightbox__open" href="/storage/media/rye.jpg" data-verso-lightbox>')
+        ->toContain('<a class="verso-lightbox__open" href="/storage/media/sourdough.jpg" aria-label="Open picture 2" data-verso-lightbox>');
+});
+
+it('names icon links by their label or else by the site they open', function () {
+    expect(drawBlocks([['id' => 'b_i', 'type' => 'icon', 'attrs' => ['icon' => 'croissant', 'label' => 'Our bakery', 'url' => 'https://example.org/bakery']]]))
+        ->toContain('href="https://example.org/bakery" aria-label="Our bakery"')
+        ->and(drawBlocks([['id' => 'b_i', 'type' => 'icon', 'attrs' => ['icon' => 'croissant', 'url' => 'https://www.instagram.com/harborbakery']]]))
+        ->toContain('aria-label="instagram.com"');
+});
+
 it('draws a modal with a native dialog and a video background that can pause', function () {
     $html = drawBlocks([
         ['id' => 'b_m', 'type' => 'modal', 'attrs' => ['button' => 'See the menu', 'title' => 'Our menu'], 'children' => [['id' => 'b_mp', 'type' => 'paragraph', 'content' => 'Croissant, 2 euros.']]],

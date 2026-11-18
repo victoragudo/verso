@@ -158,7 +158,7 @@ export function OutlineView({
                             }
                             onDrop={drop}
                             className={cn(
-                                'group flex items-center gap-0.5 rounded-md pe-1',
+                                'group flex items-center gap-0.5 rounded-md pe-1 transition-colors hover:bg-accent/60',
                                 isSelected(block.id) && 'bg-accent',
                                 spot === 'inside' && 'ring-2 ring-primary',
                                 spot === 'before' &&

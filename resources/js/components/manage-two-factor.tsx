@@ -63,7 +63,16 @@ export default function ManageTwoFactor(props: Props) {
                     </p>
 
                     <div className="relative inline">
-                        <Form {...disable.form()}>
+                        <Form
+                            {...disable.form()}
+                            onBefore={() =>
+                                window.confirm(
+                                    t(
+                                        'Turn off 2FA? Signing in will only need your password.',
+                                    ),
+                                )
+                            }
+                        >
                             {({ processing }) => (
                                 <Button
                                     variant="destructive"

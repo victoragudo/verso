@@ -118,3 +118,13 @@ it('shows form errors from the comment bag', function () {
     expect(renderComments($this->entry))->toContain('Please write a comment.')
         ->toContain('This form has expired.');
 });
+
+it('links field errors to their fields', function () {
+    view()->share('errors', (new ViewErrorBag)->put('comment', new MessageBag(['body' => 'Write a comment first.'])));
+
+    $html = renderComments($this->entry);
+
+    expect($html)->toContain('aria-invalid="true" aria-describedby="verso-comment-body-error"')
+        ->toContain('<span class="verso-comments__error" id="verso-comment-body-error">Write a comment first.</span>')
+        ->not->toContain('aria-describedby="verso-comment-name-error"');
+});

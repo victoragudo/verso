@@ -99,7 +99,7 @@ export function CodeMode({ state, onChange }: Props) {
                     </span>
                     <button
                         type="button"
-                        className="font-medium underline underline-offset-2"
+                        className="font-medium underline underline-offset-2 hover:decoration-2"
                         onClick={() => setFocusLine(state.error?.line ?? null)}
                     >
                         {t('Go to line {line}', {

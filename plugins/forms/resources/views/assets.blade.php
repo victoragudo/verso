@@ -17,20 +17,22 @@
     :where(.verso-form__choice) { display: flex; gap: 0.625rem; align-items: flex-start; }
     :where(.verso-form__choice label) { padding-block: 0.25rem; margin-block: -0.25rem; }
     :where(.verso-form :focus-visible) { outline: 3px solid var(--focus, #1d4ed8); outline-offset: 2px; }
-    :where(.verso-form__field :user-invalid, .verso-form__field [aria-invalid='true']) { border-color: var(--accent, #b91c1c); }
+    :where(.verso-form__field :user-invalid, .verso-form__field [aria-invalid='true']) { border-color: var(--error, var(--accent, #b91c1c)); }
     :where(.verso-form__help) { margin: 0; color: var(--muted, #52525b); font-size: 0.875rem; }
-    :where(.verso-form__error) { margin: 0; color: var(--accent, #b91c1c); font-size: 0.875rem; font-weight: 600; }
+    :where(.verso-form__error) { margin: 0; color: var(--error, var(--accent, #b91c1c)); font-size: 0.875rem; font-weight: 600; }
     :where(.verso-form__error:empty) { display: none; }
-    :where(.verso-form__required) { color: var(--accent, #b91c1c); }
+    :where(.verso-form__required) { color: var(--error, var(--accent, #b91c1c)); }
     :where(.verso-form__sr, .verso-form__trap) { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
     :where(.verso-form__summary, .verso-form__success) { margin: 0; padding: 0.75rem 1rem; border-radius: var(--radius, 6px); background: var(--surface, #f4f4f5); }
-    :where(.verso-form__summary) { border-inline-start: 4px solid var(--accent, #b91c1c); }
+    :where(.verso-form__summary) { border-inline-start: 4px solid var(--error, var(--accent, #b91c1c)); }
     :where(.verso-form__summary p, .verso-form__summary ul) { margin: 0; }
     :where(.verso-form__submit) { margin: 0; }
     :where(.verso-form__submit button) {
         min-block-size: 2.75rem; padding: 0.5rem 1.25rem; font: inherit; font-weight: 600; cursor: pointer;
         color: var(--bg, #fff); background: var(--text, #18181b); border: 0; border-radius: var(--radius, 6px);
     }
+    :where(.verso-form__submit button:hover) { background: var(--accent, #3f3f46); }
+    :where(.verso-form__choice label) { cursor: pointer; }
     :where(.verso-form__submit button[aria-disabled='true']) { opacity: 0.7; cursor: progress; }
 </style>
 <script>

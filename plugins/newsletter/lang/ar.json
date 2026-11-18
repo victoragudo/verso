@@ -133,6 +133,7 @@
     "Title level": "مستوى العنوان",
     "Tracking": "التتبع",
     "Unsubscribe": "إلغاء الاشتراك",
+    "Unsubscribe {email}? They stop getting your emails.": "هل تريد إلغاء اشتراك {email}؟ لن تصله رسائلك بعد ذلك.",
     "Unsubscribed": "ألغى الاشتراك",
     "View stats": "عرض الإحصاءات",
     "Wait until the campaign is sent.": "انتظر حتى تُرسل الحملة.",

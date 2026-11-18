@@ -209,7 +209,7 @@ function Control({
         return (
             <label
                 className={cn(
-                    'flex min-h-10 cursor-pointer items-center gap-3 rounded-md border bg-card px-3 text-sm',
+                    'flex min-h-10 cursor-pointer items-center gap-3 rounded-md border bg-card px-3 text-sm transition-colors hover:bg-accent/50',
                     disabled && 'cursor-not-allowed opacity-60',
                 )}
             >

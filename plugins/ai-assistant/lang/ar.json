@@ -72,6 +72,7 @@
     "Rate limit window": "فترة حد المعدل",
     "Ready": "جاهز",
     "Remove key": "إزالة المفتاح",
+    "Remove the saved API key? The assistant stops working until you add a key again.": "هل تريد إزالة مفتاح API المحفوظ؟ سيتوقف المساعد عن العمل حتى تضيف مفتاحًا من جديد.",
     "Requests": "الطلبات",
     "Requests per user": "الطلبات لكل مستخدم",
     "Retries": "محاولات الإعادة",

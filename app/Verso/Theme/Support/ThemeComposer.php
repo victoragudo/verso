@@ -4,6 +4,7 @@ namespace App\Verso\Theme\Support;
 
 use App\Verso\Content\Models\Entry;
 use App\Verso\Core\Settings\Settings;
+use App\Verso\I18n\Locales;
 use App\Verso\Site\Menus\MenuRenderer;
 use App\Verso\Theme\Customizer\ThemeCustomizer;
 use App\Verso\Theme\Styles\GlobalStyles;
@@ -23,6 +24,7 @@ class ThemeComposer
         protected ThemeCustomizer $customizer,
         protected MenuRenderer $menus,
         protected BodyClasses $bodyClasses,
+        protected Locales $locales,
     ) {}
 
     public function compose(View $view): void
@@ -46,14 +48,17 @@ class ThemeComposer
     }
 
     /**
-     * @return array{name: string, tagline: string, locale: string}
+     * @return array{name: string, tagline: string, locale: string, dir: string}
      */
     public function site(): array
     {
+        $locale = str_replace('_', '-', $this->text('site.locale') ?: 'en');
+
         return [
             'name' => $this->text('site.name'),
             'tagline' => $this->text('site.tagline'),
-            'locale' => str_replace('_', '-', $this->text('site.locale') ?: 'en'),
+            'locale' => $locale,
+            'dir' => $this->locales->directionOf($locale),
         ];
     }
 

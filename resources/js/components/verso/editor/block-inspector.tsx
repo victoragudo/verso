@@ -67,7 +67,7 @@ export function BlockInspector({ block, onChange, editor }: Props) {
                                 key={breakpoint.name}
                                 title={t(breakpoint.label)}
                                 className={cn(
-                                    'flex size-7 cursor-pointer items-center justify-center rounded text-muted-foreground has-[:checked]:bg-accent has-[:checked]:text-foreground has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring',
+                                    'flex size-7 cursor-pointer items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground has-[:checked]:bg-accent has-[:checked]:text-foreground has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring',
                                 )}
                             >
                                 <input

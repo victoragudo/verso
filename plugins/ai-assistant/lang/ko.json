@@ -72,6 +72,7 @@
     "Rate limit window": "요청 제한 시간 범위",
     "Ready": "준비됨",
     "Remove key": "키 삭제",
+    "Remove the saved API key? The assistant stops working until you add a key again.": "저장된 API 키를 제거할까요? 키를 다시 추가할 때까지 도우미가 작동하지 않습니다.",
     "Requests": "요청",
     "Requests per user": "사용자별 요청 수",
     "Retries": "재시도 횟수",

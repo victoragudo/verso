@@ -27,7 +27,7 @@
 .verso-dialog:modal { overscroll-behavior: contain; }
 .verso-dialog::backdrop { background: rgb(0 0 0 / 0.5); overflow: hidden; overscroll-behavior: contain; }
 .verso-dialog[open] { display: flex; flex-direction: column; }
-.verso-dialog__head { display: flex; align-items: center; gap: 1rem; justify-content: space-between; padding: 1rem 1rem 0 1.25rem; }
+.verso-dialog__head { display: flex; align-items: center; gap: 1rem; justify-content: space-between; padding-block: 1rem 0; padding-inline: 1.25rem 1rem; }
 .verso-dialog__title { margin: 0; font-size: 1.25rem; }
 .verso-dialog__close {
     display: grid;
@@ -46,3 +46,5 @@
     .verso-dialog[open] { animation: verso-dialog-in 0.2s ease-out; }
     @keyframes verso-dialog-in { from { opacity: 0; translate: 0 0.75rem; } }
 }
+.verso-modal__open:hover { filter: brightness(0.92); }
+.verso-dialog__close:hover { background: color-mix(in srgb, currentColor 8%, transparent); }

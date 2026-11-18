@@ -230,12 +230,15 @@
     color: var(--text);
 }
 
-.shop-button--quiet:hover {
+.shop-button--quiet:hover,
+.shop-sort button:hover {
     color: var(--text);
+    opacity: 0.85;
 }
 
 .shop-link-button {
     display: block;
+    min-block-size: 1.5rem;
     padding: 0;
     background: none;
     border: 0;
@@ -244,6 +247,10 @@
     font-size: 0.875rem;
     text-decoration: underline;
     cursor: pointer;
+}
+
+.shop-link-button:hover {
+    text-decoration-thickness: 2px;
 }
 
 .shop-sort {
@@ -284,7 +291,7 @@
 .shop-table td {
     padding: 0.75rem 0.5rem;
     border-bottom: 1px solid var(--border);
-    text-align: left;
+    text-align: start;
     vertical-align: top;
 }
 
@@ -295,7 +302,7 @@
 }
 
 .shop-table__amount {
-    text-align: right !important;
+    text-align: end !important;
 }
 
 @media (max-width: 40rem) {
@@ -463,7 +470,7 @@
 .shop-instructions {
     margin-block: 1.5rem;
     padding: 1rem 1.25rem;
-    border-left: 3px solid var(--accent);
+    border-inline-start: 3px solid var(--accent);
     background: var(--surface);
 }
 

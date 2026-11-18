@@ -228,7 +228,7 @@ function PickerBody({
                                         aria-label={item.alt || item.filename}
                                         title={item.filename}
                                         className={cn(
-                                            'relative block aspect-square w-full overflow-hidden rounded-md border bg-muted focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none',
+                                            'relative block aspect-square w-full overflow-hidden rounded-md border bg-muted transition-colors hover:border-ring/60 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none',
                                             isSelected &&
                                                 'ring-2 ring-blue-600 ring-offset-2 ring-offset-background',
                                         )}
