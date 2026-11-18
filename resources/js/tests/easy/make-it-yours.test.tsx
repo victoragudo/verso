@@ -99,6 +99,24 @@ describe('Make it yours page', () => {
         expect(frameParams().has('logo')).toBe(false);
     });
 
+    it('keeps the font pair the person picked when a style is picked after it', async () => {
+        render(<MakeItYours {...props} />);
+
+        await userEvent.click(
+            screen.getByRole('radio', { name: 'Clean and modern' }),
+        );
+        await userEvent.click(screen.getByRole('radio', { name: 'Bold' }));
+        await userEvent.click(screen.getByRole('radio', { name: 'Calm' }));
+
+        expect(
+            screen.getByRole('radio', { name: 'Clean and modern' }),
+        ).toBeChecked();
+        await waitFor(() =>
+            expect(frameParams().get('tokens[font.body]')).toBe('system'),
+        );
+        expect(frameParams().get('tokens[radius.base]')).toBe('6px');
+    });
+
     it('updates the preview when a preset, font pair or palette is picked', async () => {
         render(<MakeItYours {...props} />);
 

@@ -52,6 +52,25 @@ export function choiceTokens(
     return tokens;
 }
 
+// The font pair a style preset suggests, unless the person already chose fonts on this visit.
+export function suggestedFontPair(
+    preset: StylePresetInfo | undefined,
+    fontPairs: FontPairInfo[],
+    fontPairChosen: boolean,
+): string | null {
+    const suggested = preset?.fontPair ?? null;
+
+    if (
+        fontPairChosen ||
+        suggested === null ||
+        !fontPairs.some((pair) => pair.key === suggested)
+    ) {
+        return null;
+    }
+
+    return suggested;
+}
+
 // The preview frame address with ?tokens[...] values and, when the logo changed, ?logo=<id> (0 for none).
 export function previewSrc(
     base: string,

@@ -37,7 +37,11 @@ import {
     firstValidationMessage,
     plainVisitErrors,
 } from '@/lib/easy/plain-errors';
-import { choiceTokens, previewSrc } from '@/lib/easy/style-choice';
+import {
+    choiceTokens,
+    previewSrc,
+    suggestedFontPair,
+} from '@/lib/easy/style-choice';
 import type {
     ColorRoleInfo,
     FontPairInfo,
@@ -74,6 +78,7 @@ type Picks = {
     paletteKey: string | null;
     presetKey: string | null;
     fontPairKey: string | null;
+    fontPairChosen: boolean;
     logo: LogoInfo | null;
     logoChanged: boolean;
 };
@@ -99,6 +104,7 @@ export default function MakeItYours(props: Props) {
         paletteKey: CURRENT,
         presetKey: props.preset,
         fontPairKey: props.fontPair,
+        fontPairChosen: false,
         logo: props.logo,
         logoChanged: false,
     };
@@ -296,20 +302,23 @@ export default function MakeItYours(props: Props) {
             paletteKey: null,
         }));
 
-    const pickFontPair = (key: string) => change(() => ({ fontPairKey: key }));
+    const pickFontPair = (key: string) =>
+        change(() => ({ fontPairKey: key, fontPairChosen: true }));
 
-    const pickPreset = (key: string) => {
-        const suggested = props.presets.find(
-            (item) => item.key === key,
-        )?.fontPair;
-        const keepsPair =
-            suggested && props.fontPairs.some((pair) => pair.key === suggested);
+    // A style brings its own fonts, but never undoes a font pair the person picked.
+    const pickPreset = (key: string) =>
+        change((current) => {
+            const suggested = suggestedFontPair(
+                props.presets.find((item) => item.key === key),
+                props.fontPairs,
+                current.fontPairChosen,
+            );
 
-        change(() => ({
-            presetKey: key,
-            ...(keepsPair ? { fontPairKey: suggested } : {}),
-        }));
-    };
+            return {
+                presetKey: key,
+                ...(suggested === null ? {} : { fontPairKey: suggested }),
+            };
+        });
 
     const save = (event: FormEvent) => {
         event.preventDefault();

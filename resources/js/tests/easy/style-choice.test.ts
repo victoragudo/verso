@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { choiceTokens, previewSrc } from '@/lib/easy/style-choice';
-import { classicPair, calmPreset, roles } from './style-fixtures';
+import {
+    choiceTokens,
+    previewSrc,
+    suggestedFontPair,
+} from '@/lib/easy/style-choice';
+import {
+    boldPreset,
+    classicPair,
+    calmPreset,
+    modernPair,
+    roles,
+} from './style-fixtures';
 
 describe('choiceTokens', () => {
     it('joins preset, font pair and color tokens, colors last', () => {
@@ -55,5 +65,22 @@ describe('previewSrc', () => {
         expect(previewSrc(`${base}?styles%5Bheader%5D=centered`, {}, 7)).toBe(
             `${base}?styles%5Bheader%5D=centered&logo=7`,
         );
+    });
+});
+
+describe('suggestedFontPair', () => {
+    const pairs = [classicPair, modernPair];
+
+    it('takes the font pair of the style while the person has not picked fonts', () => {
+        expect(suggestedFontPair(boldPreset, pairs, false)).toBe('modern');
+    });
+
+    it('keeps the font pair the person picked', () => {
+        expect(suggestedFontPair(boldPreset, pairs, true)).toBeNull();
+    });
+
+    it('ignores a font pair the theme does not offer', () => {
+        expect(suggestedFontPair(boldPreset, [classicPair], false)).toBeNull();
+        expect(suggestedFontPair(undefined, pairs, false)).toBeNull();
     });
 });
