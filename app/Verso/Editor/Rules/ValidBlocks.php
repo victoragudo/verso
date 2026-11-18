@@ -12,6 +12,7 @@ use App\Verso\Editor\Contracts\RequiresFeature;
 use App\Verso\Editor\Styles\BlockStyleSchema;
 use App\Verso\Editor\Styles\StylePreset;
 use App\Verso\I18n\Translate;
+use App\Verso\Plugins\Blocks\PluginBlockAdapter;
 use Closure;
 use Illuminate\Contracts\Auth\Access\Authorizable;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -129,6 +130,10 @@ class ValidBlocks implements ValidationRule
 
         if ($parent !== null && ! app(DropRuleRegistry::class)->accepts($parent, $type->name())) {
             return Translate::text('a ":type" block cannot be placed inside a ":parent" block.', ['type' => $type->name(), 'parent' => $parent->name()]);
+        }
+
+        if ($parent === null && $type instanceof PluginBlockAdapter && $type->parents() !== null) {
+            return Translate::text('a ":type" block must be placed inside a ":parent" block.', ['type' => $type->name(), 'parent' => implode('", "', $type->parents())]);
         }
 
         if (! $this->mayUse($type) && ! $this->isUnchanged($block)) {

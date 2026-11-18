@@ -36,7 +36,9 @@ import {
 import { msg } from '@/lib/i18n';
 import type { PluginBlockDefinition } from '@/types';
 import { registerCoreSerializers } from './code';
+import { setIconsUrl } from '@/components/verso/editor/blocks/field-inputs';
 import { stylePresets } from './presets';
+import { readySections, sectionBlocks, setSections } from './sections';
 import type { BuilderApi } from './index';
 import type { BuilderBlock, EditorManifest, InsertItem } from './types';
 
@@ -96,8 +98,10 @@ const FIELD_EDITORS: Record<string, ComponentType<BlockFieldProps>> = {
 const CORE_CATEGORIES = [
     { name: 'text', label: msg('Text'), order: 10 },
     { name: 'media', label: msg('Media'), order: 20 },
+    { name: 'interactive', label: msg('Interactive'), order: 25 },
     { name: 'layout', label: msg('Layout'), order: 30 },
     { name: 'site', label: msg('Site'), order: 40 },
+    { name: 'dynamic', label: msg('Page data'), order: 45 },
     { name: 'advanced', label: msg('Advanced'), order: 50 },
     { name: 'plugins', label: msg('From plugins'), order: 60 },
 ];
@@ -191,13 +195,32 @@ export function registerCore(api: BuilderApi): void {
         allows: coreDropRule(api),
     });
 
+    // Blocks that name their parents or their children (tabs only take tabs, a tab only sits in tabs).
+    // The same rule as App\Verso\Editor\Builder\ParentDropRule and the block childTypes on the server.
+    api.dropRules.register({
+        name: 'core/parents',
+        order: 10,
+        allows: (parent, child) => {
+            const parents = api.blocks.get(child)?.parents;
+
+            if (parents) {
+                return parents.includes(parent);
+            }
+
+            const childTypes = api.blocks.get(parent)?.childTypes;
+
+            return childTypes ? childTypes.includes(child) : null;
+        },
+    });
+
     api.insertSources.register({
         name: 'core/blocks',
         label: msg('Blocks'),
         order: 10,
         items: ({ blocks }) =>
             blocks
-                .filter((block) => !block.hidden)
+                // Blocks that only live inside one parent (a tab) are added from that parent.
+                .filter((block) => !block.hidden && !block.parents)
                 .map((block): InsertItem => ({
                     key: `block:${block.type}`,
                     label: block.label,
@@ -222,6 +245,24 @@ export function registerCore(api: BuilderApi): void {
                 category: pattern.category,
                 keywords: pattern.keywords,
                 create: () => patternToBlocks(pattern),
+            })),
+    });
+
+    // Ready sections of Easy mode (testimonials, prices, team, FAQ...), built on the server with fresh ids.
+    api.insertSources.register({
+        name: 'core/sections',
+        label: msg('Sections'),
+        order: 15,
+        items: () =>
+            readySections().map((section): InsertItem => ({
+                key: `section:${section.key}`,
+                label: section.label,
+                description: section.description,
+                icon: LayoutTemplate,
+                category: section.category,
+                keywords: section.keywords,
+                create: () => [],
+                load: () => sectionBlocks(section.key),
             })),
     });
 
@@ -306,6 +347,8 @@ export function applyManifest(api: BuilderApi, manifest: EditorManifest): void {
     setElementTags(manifest.elementTags ?? []);
     stylePresets.set(manifest.stylePresets ?? []);
     stylePresets.setEditable(manifest.canEditPresets === true);
+    setIconsUrl(manifest.iconsUrl);
+    setSections(manifest.sections ?? [], manifest.sectionUrl ?? null);
     manifest.categories.forEach((category) =>
         api.categories.register({
             name: category.key,

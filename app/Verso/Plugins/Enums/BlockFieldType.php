@@ -13,4 +13,12 @@ enum BlockFieldType: string
     case Url = 'url';
     case Toggle = 'toggle';
     case Select = 'select';
+    // A picture from the media library, stored as {"id": 12, "url": "...", "alt": "..."}.
+    case Media = 'media';
+    // An icon name from the bundled icon set (App\Verso\Editor\Icons\IconLibrary).
+    case Icon = 'icon';
+    // A hex color like #1f6f5c or a theme color token like var:color.accent.
+    case Color = 'color';
+    // A date and time in the site time zone, like 2026-12-24T18:00.
+    case DateTime = 'datetime';
 }

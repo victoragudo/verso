@@ -46,7 +46,7 @@ it('replaces a block with the same name', function () {
     $registry->register(weatherBlock());
     $registry->register(weatherBlock('Forecast'));
 
-    expect($registry->toArray())->toBe([['name' => 'weather', 'label' => 'Forecast', 'description' => '', 'fields' => [], 'children' => false, 'shortcode' => false, 'aliases' => []]]);
+    expect($registry->toArray())->toBe([['name' => 'weather', 'label' => 'Forecast', 'description' => '', 'fields' => [], 'children' => false, 'childTypes' => null, 'parents' => null, 'starter' => [], 'shortcode' => false, 'aliases' => []]]);
 });
 
 it('shares the description and fields of blocks that describe them', function () {

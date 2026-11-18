@@ -12,6 +12,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { LengthInput, SearchableSelect } from '@/components/verso/ui';
 import { t } from '@/lib/i18n';
 import type { PluginBlockField } from '@/types';
+import { DateTimePicker } from '@/components/verso/ui/date-time-picker';
+import { ColorField, IconField, MediaField } from './field-inputs';
 import type { BlockFieldProps } from './shared';
 import { boolAttr, stringAttr, withAttrs } from './shared';
 
@@ -57,6 +59,7 @@ export function PluginBlockFields({
                     id={`${block.id}-${field.name}`}
                     field={field}
                     text={stringAttr(block, field.name)}
+                    raw={block.attrs?.[field.name]}
                     checked={boolAttr(
                         block,
                         field.name,
@@ -74,10 +77,12 @@ function PluginField({
     id,
     field,
     text,
+    raw,
     checked,
     onChange,
 }: {
     id: string;
+    raw?: unknown;
     field: PluginBlockField;
     text: string;
     checked: boolean;
@@ -105,7 +110,35 @@ function PluginField({
 
     let input: React.ReactNode;
 
-    if (field.type === 'length') {
+    if (field.type === 'media') {
+        input = (
+            <MediaField
+                id={id}
+                label={field.label}
+                value={raw}
+                onChange={(value) => onChange(value)}
+            />
+        );
+    } else if (field.type === 'icon') {
+        input = (
+            <IconField
+                id={id}
+                label={field.label}
+                value={text}
+                onChange={(value) => onChange(value)}
+            />
+        );
+    } else if (field.type === 'color') {
+        input = <ColorField id={id} value={text} onChange={onChange} />;
+    } else if (field.type === 'datetime') {
+        input = (
+            <DateTimePicker
+                id={id}
+                value={text}
+                onChange={(value) => onChange(value === '' ? null : value)}
+            />
+        );
+    } else if (field.type === 'length') {
         input = (
             <LengthInput
                 id={id}
@@ -216,7 +249,7 @@ function PluginField({
     return (
         <div
             className={
-                field.type === 'textarea'
+                ['textarea', 'icon', 'media'].includes(field.type)
                     ? 'grid gap-1 sm:col-span-2'
                     : 'grid gap-1'
             }

@@ -13,8 +13,10 @@ class CoreBuilderItems
     public const array CATEGORIES = [
         'text' => ['label' => 'Text', 'order' => 10],
         'media' => ['label' => 'Media', 'order' => 20],
+        'interactive' => ['label' => 'Interactive', 'order' => 25],
         'layout' => ['label' => 'Layout', 'order' => 30],
         'site' => ['label' => 'Site', 'order' => 40],
+        'dynamic' => ['label' => 'Page data', 'order' => 45],
         'advanced' => ['label' => 'Advanced', 'order' => 50],
         'plugins' => ['label' => 'From plugins', 'order' => 60],
     ];

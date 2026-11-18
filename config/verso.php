@@ -46,6 +46,11 @@ return [
         ],
     ],
 
+    'blocks' => [
+        // How long browsers may keep block CSS and JavaScript files. The URL changes when a file changes.
+        'asset_cache_seconds' => (int) env('VERSO_BLOCK_ASSET_CACHE_SECONDS', 31536000),
+    ],
+
     'builder' => [
         // How many items the "Recently used" list of the Add panel keeps.
         'recent_limit' => (int) env('VERSO_BUILDER_RECENT_LIMIT', 6),

@@ -3,6 +3,7 @@
 use App\Providers\AppServiceProvider;
 use App\Providers\FortifyServiceProvider;
 use App\Verso\Access\AccessServiceProvider;
+use App\Verso\Blocks\BlocksServiceProvider;
 use App\Verso\Comments\CommentsServiceProvider;
 use App\Verso\Content\ContentServiceProvider;
 use App\Verso\Core\CoreServiceProvider;
@@ -43,5 +44,6 @@ return [
     UpdatesServiceProvider::class,
     SystemServiceProvider::class,
     EasyServiceProvider::class,
+    BlocksServiceProvider::class,
     SeoServiceProvider::class,
 ];

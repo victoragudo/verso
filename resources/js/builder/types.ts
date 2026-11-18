@@ -87,6 +87,8 @@ export type InsertItem = {
     category: string;
     keywords: string[];
     create: () => Block[];
+    // Items built on the server: the Add panel waits for these blocks instead of create().
+    load?: () => Promise<Block[]>;
 };
 
 export type InsertSourceContext = {
@@ -164,6 +166,11 @@ export type EditorManifest = {
     // Style presets ("Card", "Hero") every block can use, and if this person may change them.
     stylePresets?: StylePresetItem[];
     canEditPresets?: boolean;
+    // Address of the bundled icon set (JSON).
+    iconsUrl?: string | null;
+    // Ready sections of Easy mode and the address that builds one ("section-key" is replaced).
+    sections?: ReadySection[];
+    sectionUrl?: string | null;
     limits: {
         colors: string[] | null;
         fonts: string[] | null;
@@ -180,4 +187,13 @@ export type StylePresetItem = {
     design: Record<string, unknown>;
     source: 'core' | 'theme' | 'saved';
     changed: boolean;
+};
+
+// A ready section people can add from the Add panel.
+export type ReadySection = {
+    key: string;
+    label: string;
+    description: string;
+    category: string;
+    keywords: string[];
 };
