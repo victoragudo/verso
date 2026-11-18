@@ -48,6 +48,7 @@ type Props = {
 export function StatusBadge({ tone, children, className }: Props) {
     return (
         <span
+            data-slot="status-badge"
             className={cn(
                 'inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap',
                 TONES[tone],

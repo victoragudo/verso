@@ -46,7 +46,7 @@ function SheetContent({
         side === "bottom" && "inset-x-0 bottom-0 top-auto h-auto w-auto border-t",
         className
       )}
-      closeButtonClassName="ring-offset-background focus:ring-ring absolute top-4 end-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:size-4"
+      closeButtonClassName="ring-offset-background focus-visible:ring-ring absolute top-3 end-3 inline-grid size-6 place-items-center rounded-xs opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none [&_svg]:size-4"
       {...props}
     >
       {children}

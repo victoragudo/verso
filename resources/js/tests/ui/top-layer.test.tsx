@@ -567,3 +567,23 @@ describe('Radix menus inside a dialog', () => {
         );
     });
 });
+
+describe('dialog close button', () => {
+    afterEach(removeStandIns);
+
+    it('is at least 24px and shows its ring only for keyboard focus', () => {
+        installNativeDialog();
+        render(
+            <Dialog open>
+                <DialogContent>
+                    <DialogTitle>Rename menu</DialogTitle>
+                </DialogContent>
+            </Dialog>,
+        );
+
+        const close = screen.getByRole('button', { name: 'Close' });
+        expect(close).toHaveClass('size-6');
+        expect(close.className).toContain('focus-visible:ring-2');
+        expect(close.className).not.toMatch(/(^|\s)focus:ring/);
+    });
+});
