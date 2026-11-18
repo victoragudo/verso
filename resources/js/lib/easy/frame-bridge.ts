@@ -257,6 +257,8 @@ export function textParts(block: HTMLElement): TextPart[] {
 }
 
 // Styles of the edit mode, scoped to the editor classes so the theme looks the same.
+// On phones the toolbar takes room in the flow, so a tap that only focuses a text must not show it:
+// the text would move away between the press and the release and the tap would miss it.
 export const EDIT_STYLES = `
 [${SECTION_ATTR}] { position: relative; }
 [${SECTION_ATTR}]:focus { outline: none; }
@@ -311,7 +313,7 @@ export const EDIT_STYLES = `
 .${BADGE_CLASS}[data-kind="contrast"] { background: #fee2e2; color: #7f1d1d; }
 @media (max-width: 640px) {
   .${BAR_CLASS} { position: static; display: none; max-inline-size: none; margin: 0 0 8px; opacity: 1; pointer-events: auto; }
-  [${SECTION_ATTR}]:focus-within > .${BAR_CLASS}, [${SECTION_ATTR}].${ACTIVE_CLASS} > .${BAR_CLASS} { display: flex; }
+  [${SECTION_ATTR}]:focus-visible > .${BAR_CLASS}, [${SECTION_ATTR}]:has(:focus-visible) > .${BAR_CLASS}, [${SECTION_ATTR}].${ACTIVE_CLASS} > .${BAR_CLASS} { display: flex; }
 }
 @media (max-width: 640px) and (hover: hover) { [${SECTION_ATTR}]:hover > .${BAR_CLASS} { display: flex; } }
 .${ADD_CLASS}[data-first] { margin: 32px 16px; }
@@ -565,7 +567,16 @@ export function attachBridge(
         activate(doc, sectionEls.get(options.selected) ?? null);
     }
 
-    focusRequested(doc, options.focus ?? null, sectionEls);
+    const focusedSection = focusRequested(
+        doc,
+        options.focus ?? null,
+        sectionEls,
+    );
+
+    // A section that gets focus after an action keeps its toolbar, so the next tap on it lands.
+    if (focusedSection) {
+        activate(doc, focusedSection);
+    }
 
     return {
         detach() {
@@ -893,9 +904,9 @@ function focusRequested(
     doc: Document,
     focus: FrameFocus | null,
     sections: Map<string, HTMLElement>,
-): void {
+): HTMLElement | null {
     if (!focus) {
-        return;
+        return null;
     }
 
     let target: HTMLElement | null = null;
@@ -920,7 +931,12 @@ function focusRequested(
                       `:scope > .${BAR_CLASS} button[data-action="${focus.action}"]`,
                   ) ?? section)
                 : section;
+        target?.focus();
+
+        return section;
     }
 
     target?.focus();
+
+    return null;
 }

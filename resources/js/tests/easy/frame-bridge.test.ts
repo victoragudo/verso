@@ -5,6 +5,7 @@ import {
     BAR_CLASS,
     cleanHtml,
     CORE_SECTION_ACTIONS,
+    EDIT_STYLES,
     FIX_COLORS_ACTION,
     IMAGE_BUTTON_CLASS,
     STYLE_ID,
@@ -86,6 +87,17 @@ afterEach(() => {
 });
 
 describe('frame bridge', () => {
+    it('keeps the phone toolbar hidden while a tap only focuses a text', () => {
+        const phone = EDIT_STYLES.slice(
+            EDIT_STYLES.indexOf('@media (max-width: 640px) {'),
+        );
+        const shown = phone.slice(0, phone.indexOf('}\n}'));
+
+        expect(shown).toContain('display: flex');
+        expect(shown).not.toContain(':focus-within');
+        expect(shown).toContain(':has(:focus-visible)');
+    });
+
     it('adds the edit styles once', () => {
         attach();
         bridge?.detach();
@@ -416,6 +428,7 @@ describe('frame bridge', () => {
             },
         });
         expect(document.activeElement).toBe(action('b_serv0001', 'move-down'));
+        expect(section('b_serv0001')).toHaveClass('verso-easy-active');
 
         bridge?.detach();
         document.body.innerHTML = PAGE;
@@ -423,11 +436,13 @@ describe('frame bridge', () => {
         expect(document.activeElement).toBe(
             document.querySelector(`.${ADD_CLASS}[data-index="1"] button`),
         );
+        expect(document.querySelector('.verso-easy-active')).toBeNull();
 
         bridge?.detach();
         document.body.innerHTML = PAGE;
         attach({ focus: { kind: 'section', sectionId: 'b_hero0001' } });
         expect(document.activeElement).toBe(section('b_hero0001'));
+        expect(section('b_hero0001')).toHaveClass('verso-easy-active');
     });
 
     it('stops listening after detach and saves an open edit', () => {
