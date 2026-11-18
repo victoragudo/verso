@@ -4,6 +4,7 @@ use App\Models\User;
 use App\Verso\Content\Models\Entry;
 use App\Verso\Content\Models\Term;
 use App\Verso\Core\Enums\Capability;
+use App\Verso\Core\Settings\Settings;
 use App\Verso\Layouts\Conditions\ConditionRegistry;
 use App\Verso\Layouts\Conditions\PageContext;
 use App\Verso\Layouts\LayoutKind;
@@ -206,6 +207,24 @@ it('previews the working copy on a chosen page without publishing', function () 
     app()->forgetScopedInstances();
 
     expect($this->get($post->url())->getContent())->not->toContain('DRAFT ONLY');
+});
+
+it('draws the preview with the views of the active theme, like the public page', function () {
+    app(Settings::class)->set('theme.active', 'ashgrove');
+    $post = Entry::factory()->published()->create(['type' => 'post', 'title' => 'Rye and caraway loaf']);
+    $layout = SiteLayout::query()->create([
+        'kind' => LayoutKind::Template, 'name' => 'Ashgrove template', 'status' => SiteLayout::DRAFT, 'settings' => [],
+        'blocks' => [['id' => 'b_t', 'type' => 'post-title']],
+        'conditions' => [rule('everywhere')],
+    ]);
+
+    $html = (string) $this->actingAs($this->admin)
+        ->get(route('admin.theme-builder.preview', ['layout' => $layout, 'target' => 'entry:'.$post->id]))
+        ->assertOk()
+        ->getContent();
+
+    expect($html)->toContain('<a class="brand"')
+        ->and($html)->toContain('Rye and caraway loaf');
 });
 
 it('puts an older version back into the working copy', function () {

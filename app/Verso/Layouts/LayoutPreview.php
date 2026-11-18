@@ -12,6 +12,7 @@ use App\Verso\Theme\Http\Controllers\HomeController;
 use App\Verso\Theme\Http\Controllers\SearchController;
 use App\Verso\Theme\Http\Controllers\TermController;
 use App\Verso\Theme\Support\ThemeResponse;
+use App\Verso\Theme\ThemeManager;
 use Symfony\Component\HttpFoundation\Response;
 
 // The pages a layout can be previewed on, and the drawing of one of them.
@@ -20,7 +21,11 @@ class LayoutPreview
     // Sample entries listed per content type.
     public const int SAMPLES = 3;
 
-    public function __construct(protected ContentTypeRegistry $types, protected TaxonomyRegistry $taxonomies) {}
+    public function __construct(
+        protected ContentTypeRegistry $types,
+        protected TaxonomyRegistry $taxonomies,
+        protected ThemeManager $themes,
+    ) {}
 
     /** @return list<array{value: string, label: string}> */
     public function targets(LayoutKind $kind): array
@@ -53,6 +58,9 @@ class LayoutPreview
     public function render(string $target): Response
     {
         [$kind, $value] = array_pad(explode(':', $target, 2), 2, '');
+
+        // Admin requests only know the fallback theme views, so point "theme::" at the active theme.
+        $this->themes->registerViews();
 
         return match ($kind) {
             'entry' => app(ThemeResponse::class)->entry(Entry::query()->findOrFail((int) $value)),
