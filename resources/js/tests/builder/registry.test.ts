@@ -140,6 +140,7 @@ describe('core registration', () => {
             'core/blocks',
             'core/sections',
             'core/patterns',
+            'core/library',
         ]);
         expect(sources[0].items(context).map((item) => item.key)).not.toContain(
             'block:column',
