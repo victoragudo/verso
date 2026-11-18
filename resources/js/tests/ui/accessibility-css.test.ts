@@ -23,3 +23,11 @@ describe('admin accessibility CSS', () => {
         expect(scale).toBeGreaterThan(noPreference);
     });
 });
+
+describe('native select picker', () => {
+    it('opens below the field first, like the Radix select', () => {
+        const selectCss = readFileSync('resources/css/select.css', 'utf8');
+
+        expect(selectCss).toContain('position-try-order: normal');
+    });
+});

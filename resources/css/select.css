@@ -28,6 +28,8 @@
         box-shadow: var(--shadow-md);
         max-block-size: min(24rem, 60dvh);
         overscroll-behavior: contain;
+        /* Open below the field like the Radix select; flip up only when it does not fit. */
+        position-try-order: normal;
     }
 
     select[data-slot='select-trigger'] option::checkmark {
