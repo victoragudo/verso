@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { TOUCH_TARGET } from './touch';
 
 type Props = {
     open: boolean;
@@ -68,7 +69,7 @@ export function ConfirmDialog({
                     variant="outline"
                     autoFocus
                     onClick={() => dialog.current?.close()}
-                    className="min-h-11 md:min-h-9"
+                    className={TOUCH_TARGET}
                 >
                     {cancelLabel}
                 </Button>
@@ -79,7 +80,7 @@ export function ConfirmDialog({
                         dialog.current?.close();
                         onConfirm();
                     }}
-                    className="min-h-11 md:min-h-9"
+                    className={TOUCH_TARGET}
                     data-test="confirm-dialog-yes"
                 >
                     {confirmLabel}

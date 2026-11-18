@@ -114,7 +114,7 @@ export function HelpPanel({ open, onOpenChange, onCloseAutoFocus }: Props) {
                             </p>
                             <Button
                                 variant="outline"
-                                className="min-h-10 w-fit md:min-h-9"
+                                className="min-h-11 w-fit pointer-fine:md:min-h-9"
                                 onClick={() => {
                                     setState({ status: 'loading' });
                                     setAttempt((value) => value + 1);
@@ -232,7 +232,7 @@ export function HelpTopicItem({
                         href={topic.video}
                         target="_blank"
                         rel="noreferrer noopener"
-                        className="mt-3 inline-flex min-h-10 items-center text-sm font-medium text-brand hover:underline md:min-h-8"
+                        className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-brand hover:underline pointer-fine:md:min-h-8"
                     >
                         Watch a short video (opens in a new tab)
                     </a>

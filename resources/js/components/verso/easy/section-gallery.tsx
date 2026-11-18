@@ -22,6 +22,8 @@ type Props = {
     busyKey: string | null;
     error: string | null;
     onPick: (key: string) => void;
+    // Where focus goes on close. Call event.preventDefault() to move it yourself.
+    onCloseAutoFocus?: (event: Event) => void;
 };
 
 const ALL = 'all';
@@ -34,6 +36,7 @@ export function SectionGallery({
     busyKey,
     error,
     onPick,
+    onCloseAutoFocus,
 }: Props) {
     const [query, setQuery] = useState('');
     const [category, setCategory] = useState(ALL);
@@ -47,7 +50,10 @@ export function SectionGallery({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="flex max-h-[90dvh] w-[calc(100vw-2rem)] flex-col gap-4 sm:max-w-[min(90vw,72rem)]">
+            <DialogContent
+                className="flex max-h-[90dvh] w-[calc(100vw-2rem)] flex-col gap-4 sm:max-w-[min(90vw,72rem)]"
+                onCloseAutoFocus={onCloseAutoFocus}
+            >
                 <DialogHeader>
                     <DialogTitle>Add a section</DialogTitle>
                     <DialogDescription>

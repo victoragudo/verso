@@ -48,6 +48,11 @@ export function HelperDialog({
             <DialogContent
                 className="flex max-h-[90dvh] w-[calc(100vw-2rem)] flex-col gap-4 overscroll-contain sm:max-w-2xl"
                 data-test="ai-helper-dialog"
+                onCloseAutoFocus={(event) => {
+                    if (pageHelper.returnFocus()) {
+                        event.preventDefault();
+                    }
+                }}
             >
                 <DialogHeader>
                     <DialogTitle>{title}</DialogTitle>

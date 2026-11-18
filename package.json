@@ -66,6 +66,7 @@
         "@testing-library/user-event": "^14.6.12",
         "@types/node": "^22.13.5",
         "@vitest/coverage-v8": "^5.0.5",
+        "axe-core": "4.13.0",
         "babel-plugin-react-compiler": "^1.0.0",
         "jsdom": "^31.0.1",
         "vite-plus": "1.4.0",

@@ -256,6 +256,23 @@
     }
 }
 
+/* Touch screens get a taller bar and bigger buttons, so a finger hits the right one. */
+@media (pointer: coarse) {
+    :root {
+        --verso-adminbar-height: max({{ $height }}px, 2.75rem);
+    }
+
+    .verso-adminbar__item {
+        justify-content: center;
+        block-size: calc(var(--verso-adminbar-height) - 0.25rem);
+        min-inline-size: 2.75rem;
+    }
+
+    .verso-adminbar__menu-item {
+        min-block-size: 2.75rem;
+    }
+}
+
 /* Phones keep the mark, Dashboard, Edit and the user menu. */
 @media (width < 40rem) {
     .verso-adminbar__wide {

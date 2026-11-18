@@ -7,6 +7,7 @@ import { Field } from '@/components/verso/site/settings-fields';
 import { PageHeader, SectionCard, StatusBadge } from '@/components/verso/ui';
 import { details } from '@/routes/admin/easy';
 import { update } from '@/routes/admin/easy/details';
+import { TOUCH_TARGET } from '@/components/verso/easy/touch';
 
 type SiteDetailsValues = {
     email: string;
@@ -87,6 +88,7 @@ export default function SiteDetailsPage({ details: values, limits }: Props) {
                         >
                             <Input
                                 id="email"
+                                className="pointer-coarse:min-h-11"
                                 type="email"
                                 autoComplete="email"
                                 value={data.email}
@@ -103,6 +105,7 @@ export default function SiteDetailsPage({ details: values, limits }: Props) {
                         >
                             <Input
                                 id="phone"
+                                className="pointer-coarse:min-h-11"
                                 type="tel"
                                 autoComplete="tel"
                                 maxLength={limits.phone}
@@ -120,6 +123,7 @@ export default function SiteDetailsPage({ details: values, limits }: Props) {
                         >
                             <Textarea
                                 id="address"
+                                aria-describedby="address-hint"
                                 autoComplete="street-address"
                                 rows={3}
                                 maxLength={limits.address}
@@ -137,6 +141,8 @@ export default function SiteDetailsPage({ details: values, limits }: Props) {
                         >
                             <Input
                                 id="hours"
+                                className="pointer-coarse:min-h-11"
+                                aria-describedby="hours-hint"
                                 maxLength={limits.hours}
                                 value={data.hours}
                                 onChange={(event) =>
@@ -161,6 +167,7 @@ export default function SiteDetailsPage({ details: values, limits }: Props) {
                         >
                             <Textarea
                                 id="social-links"
+                                aria-describedby="social-links-hint"
                                 rows={4}
                                 value={data.social}
                                 onChange={(event) =>
@@ -187,6 +194,8 @@ export default function SiteDetailsPage({ details: values, limits }: Props) {
                         >
                             <Input
                                 id="tagline"
+                                className="pointer-coarse:min-h-11"
+                                aria-describedby="tagline-hint"
                                 value={data.tagline}
                                 onChange={(event) =>
                                     setData('tagline', event.target.value)
@@ -201,6 +210,7 @@ export default function SiteDetailsPage({ details: values, limits }: Props) {
                         >
                             <Textarea
                                 id="description"
+                                aria-describedby="description-hint"
                                 rows={3}
                                 maxLength={limits.description}
                                 value={data.description}
@@ -221,7 +231,7 @@ export default function SiteDetailsPage({ details: values, limits }: Props) {
                     <Button
                         type="submit"
                         disabled={processing}
-                        className="min-h-10 md:min-h-9"
+                        className={TOUCH_TARGET}
                     >
                         Save details
                     </Button>

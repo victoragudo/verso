@@ -82,6 +82,8 @@ import {
     plainVisitErrors,
 } from '@/lib/easy/plain-errors';
 import type { SectionInfo } from '@/lib/easy/sections';
+import { markFocus, returnFocus } from '@/lib/easy/return-focus';
+import type { FocusMark } from '@/lib/easy/return-focus';
 import { useAutosave } from '@/lib/easy/use-autosave';
 import {
     draft as draftRoute,
@@ -135,7 +137,10 @@ const STATUS_LABELS: Record<string, string> = {
     scheduled: 'Scheduled',
 };
 
-const ICON_BUTTON = 'size-11 shrink-0';
+const ICON_BUTTON = 'size-11 shrink-0 md:size-11';
+
+// Buttons of the top bar keep 44px on every screen, for fingers on tablets.
+const BAR_BUTTON = 'h-11 md:h-11';
 
 // The items of a builder registry, read again when a plugin adds or removes one.
 function useRegistryItems<T>(registry: {
@@ -190,6 +195,7 @@ export default function PageEditor({
     const blocksRef = useRef(blocks);
     const focusRef = useRef<FrameFocus | null>(null);
     const firstDraw = useRef(true);
+    const dialogFocus = useRef<FocusMark | null>(null);
 
     useState(() => setupBuilder(undefined, editor?.modules ?? []));
 
@@ -414,6 +420,18 @@ export default function PageEditor({
         [entry.id, entry.title, entry.type, change, announce],
     );
 
+    // Dialogs opened from a button in the frame give focus back to that button when they close.
+    const openFromFrame = () => {
+        dialogFocus.current = markFocus();
+    };
+    const focusBack = (event: Event) => {
+        if (returnFocus(dialogFocus.current)) {
+            event.preventDefault();
+        }
+
+        dialogFocus.current = null;
+    };
+
     const restore = useCallback(
         (removed: Block, index: number) => {
             change(
@@ -554,6 +572,7 @@ export default function PageEditor({
             change(
                 setImage(blocksRef.current, imageTarget, media),
                 'Picture replaced',
+                { kind: 'image', ...imageTarget },
             );
         }
 
@@ -602,7 +621,7 @@ export default function PageEditor({
                     <Button
                         asChild
                         variant="ghost"
-                        className="h-11 shrink-0 px-3"
+                        className={`${BAR_BUTTON} shrink-0 px-3`}
                     >
                         <a href={entry.backUrl} aria-label={backLabel}>
                             <ArrowLeft aria-hidden="true" />
@@ -646,7 +665,7 @@ export default function PageEditor({
                             value && setDevice(value as Device)
                         }
                         aria-label="Screen size"
-                        className="hidden md:flex"
+                        className="hidden lg:flex"
                     >
                         {DEVICES.map(({ value, label, Icon }) => (
                             <ToggleGroupItem
@@ -697,7 +716,7 @@ export default function PageEditor({
                                     key={item.name}
                                     type="button"
                                     variant="outline"
-                                    className="h-11"
+                                    className={BAR_BUTTON}
                                     onClick={() => item.run(context())}
                                     aria-label={item.label}
                                     title={item.label}
@@ -720,7 +739,7 @@ export default function PageEditor({
                         <Button
                             type="button"
                             variant="outline"
-                            className="hidden h-11 sm:inline-flex"
+                            className={`${BAR_BUTTON} hidden sm:inline-flex`}
                             disabled={saving !== null}
                             onClick={() => save(false)}
                         >
@@ -729,7 +748,7 @@ export default function PageEditor({
                         {entry.canPublish && !published && (
                             <Button
                                 type="button"
-                                className="h-11"
+                                className={BAR_BUTTON}
                                 disabled={saving !== null}
                                 onClick={() => save(true)}
                                 data-test="publish-page"
@@ -760,7 +779,7 @@ export default function PageEditor({
                                 {DEVICES.map(({ value, label, Icon }) => (
                                     <DropdownMenuItem
                                         key={value}
-                                        className="min-h-11 md:hidden"
+                                        className="min-h-11 lg:hidden"
                                         onSelect={() => setDevice(value)}
                                     >
                                         <Icon aria-hidden="true" />
@@ -830,9 +849,13 @@ export default function PageEditor({
                             sections: frameSections,
                             actions,
                             onText,
-                            onImage: setImageTarget,
+                            onImage: (target) => {
+                                openFromFrame();
+                                setImageTarget(target);
+                            },
                             onSectionAction,
                             onAddSection: (index) => {
+                                openFromFrame();
                                 setGalleryError(null);
                                 setGalleryIndex(index);
                             },
@@ -857,11 +880,13 @@ export default function PageEditor({
                 busyKey={busyKey}
                 error={galleryError}
                 onPick={pickSection}
+                onCloseAutoFocus={focusBack}
             />
             <MediaPicker
                 open={imageTarget !== null}
                 onOpenChange={(open) => !open && setImageTarget(null)}
                 onSelect={pickImage}
+                onCloseAutoFocus={focusBack}
                 accept="image"
             />
             <RestoreDialog

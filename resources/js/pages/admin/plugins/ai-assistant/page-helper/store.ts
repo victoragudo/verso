@@ -1,3 +1,5 @@
+import { markFocus, returnFocus } from '@/lib/easy/return-focus';
+import type { FocusMark } from '@/lib/easy/return-focus';
 import type { PageHelperProps, PageHelperRequest } from './types';
 
 // Shared state of the page editor helper: the server props (set by the slot component)
@@ -10,6 +12,8 @@ export type PageHelperState = {
 const empty: PageHelperState = { config: null, request: null };
 
 let state: PageHelperState = empty;
+// What had focus before the first helper dialog opened, given back when the last one closes.
+let opener: FocusMark | null = null;
 const listeners = new Set<() => void>();
 
 function update(next: Partial<PageHelperState>): void {
@@ -32,7 +36,27 @@ export const pageHelper = {
             update({ config: { ...state.config, business } });
         }
     },
-    open: (request: PageHelperRequest) => update({ request }),
+    open(request: PageHelperRequest): void {
+        if (!state.request) {
+            opener = markFocus();
+        }
+
+        update({ request });
+    },
     close: () => update({ request: null }),
-    reset: () => update(empty),
+    // Focuses the button that opened the helper again, once no helper dialog is open. False when it is gone.
+    returnFocus(): boolean {
+        if (state.request) {
+            return false;
+        }
+
+        const done = returnFocus(opener);
+        opener = null;
+
+        return done;
+    },
+    reset(): void {
+        opener = null;
+        update(empty);
+    },
 };

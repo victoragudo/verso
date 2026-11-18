@@ -12,6 +12,7 @@ import type {
     LaunchChecklistData,
 } from '@/lib/easy/launch-checklist';
 import { cn } from '@/lib/utils';
+import { TOUCH_TARGET } from './touch';
 
 // The launch checklist on the dashboard: a progress bar and one row per step, each with a "Do it" link.
 export function LaunchChecklistCard({ data }: { data: LaunchChecklistData }) {
@@ -46,7 +47,7 @@ export function LaunchChecklistCard({ data }: { data: LaunchChecklistData }) {
                 complete && (
                     <Button
                         variant="outline"
-                        className="min-h-10 md:min-h-9"
+                        className={TOUCH_TARGET}
                         disabled={busy !== null}
                         onClick={() => post('dismiss', data.dismissUrl)}
                     >
@@ -132,7 +133,7 @@ function CheckRow({
                     {item.method === 'post' ? (
                         <Button
                             variant={variant}
-                            className="min-h-10 md:min-h-9"
+                            className={TOUCH_TARGET}
                             disabled={disabled}
                             aria-busy={busy}
                             onClick={onPost}
@@ -143,7 +144,7 @@ function CheckRow({
                         <Button
                             asChild
                             variant={item.done ? 'ghost' : variant}
-                            className="min-h-10 md:min-h-9"
+                            className={TOUCH_TARGET}
                         >
                             <Link href={item.href}>
                                 {actionLabel}

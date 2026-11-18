@@ -79,7 +79,7 @@ export default function Dashboard({
             )}
 
             {panels.length > 0 && (
-                <div className="mt-6 masonry-grid">
+                <div className="masonry-grid mt-6">
                     {panels.map((panel) => (
                         <PanelCard key={panel.key} panel={panel} />
                     ))}
@@ -87,7 +87,7 @@ export default function Dashboard({
             )}
 
             {widgets.length > 0 && (
-                <div className="mt-6 masonry-grid">
+                <div className="masonry-grid mt-6">
                     <Slot name="dashboard-widgets" context={{}} />
                 </div>
             )}
@@ -119,7 +119,7 @@ function PanelCard({ panel }: { panel: DashboardPanel }) {
                 panel.href && (
                     <Link
                         href={panel.href}
-                        className="text-sm font-medium text-brand hover:underline"
+                        className="inline-flex min-h-6 items-center text-sm font-medium text-brand hover:underline pointer-coarse:min-h-11"
                     >
                         View all
                     </Link>

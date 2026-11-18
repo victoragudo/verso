@@ -4,6 +4,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
+import { TOUCH_TARGET } from './touch';
 
 export type LogoInfo = { id: number | null; url: string; filename: string };
 
@@ -41,7 +42,7 @@ export function LogoDrop({
     };
 
     return (
-        <div className="grid gap-3">
+        <div className="@container grid gap-3">
             <div
                 onDragOver={(event) => {
                     event.preventDefault();
@@ -51,7 +52,7 @@ export function LogoDrop({
                 onDrop={drop}
                 data-test="logo-drop"
                 className={cn(
-                    'flex flex-col items-center gap-3 rounded-lg border border-dashed p-4 text-center transition-colors sm:flex-row sm:text-start',
+                    'flex flex-col items-center gap-3 rounded-lg border border-dashed p-4 text-center transition-colors @md:flex-row @md:text-start',
                     dragging && 'border-brand bg-brand-soft',
                 )}
             >
@@ -68,7 +69,7 @@ export function LogoDrop({
                         </span>
                     )}
                 </span>
-                <span className="grid min-w-0 flex-1 gap-1">
+                <span className="grid w-full min-w-0 flex-1 gap-1 @md:w-auto">
                     <label htmlFor={id} className="text-sm font-medium">
                         {logo ? 'Change your logo' : 'Add your logo'}
                     </label>
@@ -79,14 +80,14 @@ export function LogoDrop({
                         Drop a picture here, or choose one. PNG or JPG work
                         best. We take colors from it.
                     </span>
-                    <span className="mt-1 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                    <span className="mt-1 flex flex-wrap items-center justify-center gap-2 @md:justify-start">
                         <input
                             id={id}
                             type="file"
                             accept={accept}
                             disabled={busy}
                             aria-describedby={`${id}-hint ${id}-status`}
-                            className="max-w-full text-sm text-muted-foreground file:me-3 file:min-h-10 file:cursor-pointer file:rounded-md file:border file:border-input file:bg-background file:px-3 file:text-sm file:font-medium file:text-foreground hover:file:bg-accent md:file:min-h-9"
+                            className="w-full min-w-0 text-sm text-muted-foreground file:me-3 file:min-h-11 file:cursor-pointer file:rounded-md file:border file:border-input file:bg-background file:px-3 file:text-sm file:font-medium file:text-foreground hover:file:bg-accent pointer-fine:md:file:min-h-9"
                             onChange={(event) => {
                                 const file = event.target.files?.[0];
                                 event.target.value = '';
@@ -102,7 +103,7 @@ export function LogoDrop({
                                 type="button"
                                 variant="ghost"
                                 disabled={busy}
-                                className="min-h-10 md:min-h-9"
+                                className={TOUCH_TARGET}
                                 onClick={onRemove}
                             >
                                 Remove logo

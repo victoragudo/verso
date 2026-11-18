@@ -5,6 +5,7 @@ import {
     BAR_CLASS,
     cleanHtml,
     CORE_SECTION_ACTIONS,
+    FIX_COLORS_ACTION,
     IMAGE_BUTTON_CLASS,
     STYLE_ID,
 } from '@/lib/easy/frame-bridge';
@@ -494,6 +495,155 @@ describe('frame bridge', () => {
         expect(options.onSectionAction).toHaveBeenCalledWith(
             'b_weather1',
             'delete',
+        );
+    });
+
+    describe('on touch screens', () => {
+        const tap = (target: Element) =>
+            target.dispatchEvent(
+                new MouseEvent('click', {
+                    bubbles: true,
+                    cancelable: true,
+                    clientX: 12,
+                    clientY: 12,
+                }),
+            );
+
+        it('selects a tapped section, which shows its toolbar, and tells the editor', () => {
+            const options = attach({ onSelect: vi.fn() });
+            const list = document.querySelector('ul')!;
+
+            tap(list);
+            expect(section('b_serv0001')).toHaveClass('verso-easy-active');
+            expect(options.onSelect).toHaveBeenLastCalledWith('b_serv0001');
+
+            tap(document.querySelector('header')!);
+            expect(document.querySelector('.verso-easy-active')).toBeNull();
+            expect(options.onSelect).toHaveBeenLastCalledWith(null);
+        });
+
+        it('keeps the toolbar open while its buttons are tapped', () => {
+            const options = attach({ onSelect: vi.fn() });
+
+            tap(document.querySelector('ul')!);
+            tap(action('b_serv0001', 'duplicate'));
+
+            expect(section('b_serv0001')).toHaveClass('verso-easy-active');
+            expect(options.onSectionAction).toHaveBeenCalledWith(
+                'b_serv0001',
+                'duplicate',
+            );
+            expect(options.onSelect).toHaveBeenCalledTimes(1);
+        });
+
+        it('selects the section again after the page is drawn again', () => {
+            attach({ selected: 'b_hero0001' });
+
+            expect(section('b_hero0001')).toHaveClass('verso-easy-active');
+            expect(
+                document.querySelectorAll('.verso-easy-active'),
+            ).toHaveLength(1);
+        });
+
+        it('starts editing a tapped text and replaces a picture with one tap', () => {
+            const options = attach();
+            const heading = document.querySelector('h2')!;
+
+            tap(heading);
+            expect(heading).toHaveAttribute('contenteditable', 'true');
+            expect(section('b_hero0001')).toHaveClass('verso-easy-active');
+
+            tap(document.querySelector(`.${IMAGE_BUTTON_CLASS}`)!);
+            expect(options.onImage).toHaveBeenCalledWith({
+                blockId: 'b_image001',
+            });
+        });
+
+        it('shows the toolbar of the selected section without hover', () => {
+            attach();
+            const css = document.getElementById(STYLE_ID)!.textContent ?? '';
+
+            expect(css).toContain(
+                '[data-verso-section].verso-easy-active > .verso-easy-bar { opacity: 1; pointer-events: auto; }',
+            );
+            expect(css).toMatch(
+                /@media \(hover: hover\) \{ \[data-verso-section\]:hover > \.verso-easy-bar/,
+            );
+        });
+    });
+
+    describe('color warnings', () => {
+        const warning =
+            'Some text in this section is hard to read on its background.';
+
+        it('labels the section in words and puts "Fix colors" first in its toolbar', () => {
+            const options = attach({
+                sections: [
+                    {
+                        id: 'b_hero0001',
+                        name: 'Section 1: Fresh bread',
+                        hidden: false,
+                        warning,
+                    },
+                    {
+                        id: 'b_serv0001',
+                        name: 'Section 2: What we bake',
+                        hidden: true,
+                        warning,
+                    },
+                ],
+            });
+
+            expect(section('b_hero0001')).toHaveAttribute(
+                'aria-description',
+                warning,
+            );
+            expect(section('b_hero0001').textContent).toContain(
+                'Colors hard to read',
+            );
+            expect(section('b_serv0001').textContent).toContain(
+                'Hidden on your site',
+            );
+            expect(bar('b_hero0001').querySelector('button')).toBe(
+                action('b_hero0001', FIX_COLORS_ACTION),
+            );
+            expect(action('b_hero0001', FIX_COLORS_ACTION)).toHaveTextContent(
+                'Fix colors',
+            );
+
+            action('b_hero0001', FIX_COLORS_ACTION).click();
+            expect(options.onSectionAction).toHaveBeenCalledWith(
+                'b_hero0001',
+                FIX_COLORS_ACTION,
+            );
+        });
+
+        it('adds no warning to readable sections', () => {
+            attach();
+
+            expect(section('b_hero0001')).not.toHaveAttribute(
+                'aria-description',
+            );
+            expect(action('b_hero0001', FIX_COLORS_ACTION)).toBeNull();
+            expect(section('b_hero0001').textContent).not.toContain(
+                'Colors hard to read',
+            );
+        });
+    });
+
+    it('gives labelled section boxes a group role, unless their tag has a role', () => {
+        attach();
+
+        expect(section('b_hero0001')).not.toHaveAttribute('role');
+        expect(section('b_line0001')).toHaveAttribute('role', 'group');
+    });
+
+    it('focuses the replace button of a picture after it was replaced', () => {
+        attach({ focus: { kind: 'image', blockId: 'b_gallery1', index: 1 } });
+
+        expect(document.activeElement).toHaveAttribute(
+            'aria-label',
+            'Replace picture 2',
         );
     });
 });

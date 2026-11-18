@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/verso/ui';
 import { plainVisitErrors } from '@/lib/easy/plain-errors';
 import type { StarterSummary } from '@/lib/easy/starters';
 import { store } from '@/routes/admin/easy/start';
+import { TOUCH_TARGET } from '@/components/verso/easy/touch';
 
 type Props = {
     starters: StarterSummary[];
@@ -109,7 +110,7 @@ export default function GuidedStart({ starters, current, hasPages }: Props) {
                     <Button
                         type="submit"
                         disabled={!chosen || processing}
-                        className="min-h-10 md:min-h-9"
+                        className={TOUCH_TARGET}
                     >
                         {processing ? 'Building your site' : 'Build my site'}
                     </Button>

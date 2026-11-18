@@ -10,6 +10,8 @@ export type FrameSection = {
     hidden: boolean;
     // Names of actions this section does not offer.
     skip?: string[];
+    // A plain warning about the section, like colors that are hard to read. It adds a "Fix colors" button.
+    warning?: string;
 };
 
 export type FrameSectionAction = {
@@ -25,12 +27,16 @@ export type FrameSectionAction = {
 export type FrameFocus =
     | { kind: 'action'; sectionId: string; action: string }
     | { kind: 'section'; sectionId: string }
-    | { kind: 'add'; index: number };
+    | { kind: 'add'; index: number }
+    | { kind: 'image'; blockId: string; index?: number };
 
 export type FrameBridgeOptions = {
     sections: FrameSection[];
     actions: FrameSectionAction[];
     focus?: FrameFocus | null;
+    // The section picked by a tap or click, kept when the frame is drawn again.
+    selected?: string | null;
+    onSelect?: (sectionId: string | null) => void;
     onText: (blockId: string, field: TextField, value: string) => void;
     onImage: (target: ImageTarget) => void;
     onSectionAction: (sectionId: string, action: string) => void;
@@ -52,6 +58,9 @@ export const CORE_SECTION_ACTIONS: FrameSectionAction[] = [
     { name: 'delete', label: 'Delete' },
 ];
 
+// The toolbar action of a section with a color warning.
+export const FIX_COLORS_ACTION = 'fix-colors';
+
 export const STYLE_ID = 'verso-easy-edit-style';
 export const BAR_CLASS = 'verso-easy-bar';
 export const ADD_CLASS = 'verso-easy-add';
@@ -59,9 +68,23 @@ export const IMAGE_BUTTON_CLASS = 'verso-easy-image';
 const EDITING_CLASS = 'verso-easy-editing';
 const ACTIVE_CLASS = 'verso-easy-active';
 const BADGE_CLASS = 'verso-easy-badge';
+const BADGES_CLASS = 'verso-easy-badges';
 const WRAP_ATTR = 'data-verso-wrap';
 const SECTION_ATTR = 'data-verso-section';
 const TEXT_ATTR = 'data-verso-text';
+
+// Tags that already have a role of their own, so a labelled section host needs no "group" role.
+const LANDMARK_TAGS = new Set([
+    'SECTION',
+    'ARTICLE',
+    'ASIDE',
+    'NAV',
+    'FORM',
+    'FIGURE',
+    'HEADER',
+    'FOOTER',
+    'MAIN',
+]);
 
 // Elements that cannot hold the toolbar inside them, so the editor wraps them in a box.
 const NO_CHILDREN = new Set([
@@ -221,12 +244,12 @@ export const EDIT_STYLES = `
 [${SECTION_ATTR}]:focus { outline: none; }
 [${SECTION_ATTR}]:focus-visible, [${SECTION_ATTR}].${ACTIVE_CLASS} { outline: 2px solid #2563eb; outline-offset: 2px; }
 @media (hover: hover) { [${SECTION_ATTR}]:hover { outline: 2px dashed #93c5fd; outline-offset: 2px; } }
-[data-verso-hidden] > :not(.${BAR_CLASS}):not(.${BADGE_CLASS}) { opacity: 0.45; }
+[data-verso-hidden] > :not(.${BAR_CLASS}):not(.${BADGES_CLASS}) { opacity: 0.45; }
 [${TEXT_ATTR}] { cursor: text; border-radius: 2px; }
 @media (hover: hover) { [${TEXT_ATTR}]:hover { box-shadow: 0 0 0 2px #bfdbfe; } }
 [${TEXT_ATTR}]:focus-visible, .${EDITING_CLASS} { outline: 2px solid #2563eb !important; outline-offset: 3px; }
 [data-verso-type="image"], .verso-gallery__item { position: relative; }
-.${BAR_CLASS}, .${ADD_CLASS}, .${IMAGE_BUTTON_CLASS}, .${BADGE_CLASS} {
+.${BAR_CLASS}, .${ADD_CLASS}, .${IMAGE_BUTTON_CLASS}, .${BADGES_CLASS} {
   font: 500 15px/1.2 Figtree, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   letter-spacing: normal; text-transform: none; text-align: start; color-scheme: light;
 }
@@ -250,6 +273,7 @@ export const EDIT_STYLES = `
 .${BAR_CLASS} button { background: transparent; color: inherit; }
 .${BAR_CLASS} button[aria-disabled="true"] { opacity: 0.4; cursor: default; }
 .${BAR_CLASS} button[data-action="delete"] { color: #fca5a5; }
+.${BAR_CLASS} button[data-action="${FIX_COLORS_ACTION}"] { background: #fef3c7; color: #78350f; }
 @media (hover: hover) { .${BAR_CLASS} button:not([aria-disabled="true"]):hover { background: #3f3f46; } }
 .${BAR_CLASS} button:focus-visible, .${ADD_CLASS} button:focus-visible, .${IMAGE_BUTTON_CLASS}:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
 .${ADD_CLASS} { display: flex; align-items: center; gap: 12px; margin: 8px 0; padding: 0; clear: both; }
@@ -261,10 +285,12 @@ export const EDIT_STYLES = `
   background: #ffffff; color: #18181b; border-color: #d4d4d8; box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
 }
 @media (hover: hover) { .${IMAGE_BUTTON_CLASS}:hover { background: #f4f4f5; } }
-.${BADGE_CLASS} {
+.${BADGES_CLASS} {
   position: absolute; inset-block-start: -14px; inset-inline-start: 8px; z-index: 2147482500;
-  padding: 6px 10px; border-radius: 999px; background: #fef3c7; color: #78350f; font-size: 13px;
+  display: flex; flex-wrap: wrap; gap: 4px; max-inline-size: calc(100% - 16px); pointer-events: none;
 }
+.${BADGE_CLASS} { padding: 6px 10px; border-radius: 999px; background: #fef3c7; color: #78350f; font-size: 13px; }
+.${BADGE_CLASS}[data-kind="contrast"] { background: #fee2e2; color: #7f1d1d; }
 @media (max-width: 640px) {
   .${BAR_CLASS} { position: static; display: none; max-inline-size: none; margin: 0 0 8px; opacity: 1; pointer-events: auto; }
   [${SECTION_ATTR}]:focus-within > .${BAR_CLASS}, [${SECTION_ATTR}].${ACTIVE_CLASS} > .${BAR_CLASS} { display: flex; }
@@ -273,7 +299,7 @@ export const EDIT_STYLES = `
 .${ADD_CLASS}[data-first] { margin: 32px 16px; }
 .${ADD_CLASS}[data-first] button { min-block-size: 56px; padding: 0 24px; font-size: 17px; }
 @media (forced-colors: active) {
-  .${BAR_CLASS}, .${BAR_CLASS} button, .${ADD_CLASS} button, .${IMAGE_BUTTON_CLASS} { border-color: ButtonText; }
+  .${BAR_CLASS}, .${BAR_CLASS} button, .${ADD_CLASS} button, .${IMAGE_BUTTON_CLASS}, .${BADGE_CLASS} { border: 1px solid ButtonText; }
   [${SECTION_ATTR}]:focus-visible, .${EDITING_CLASS} { outline-color: Highlight; }
 }
 `;
@@ -319,9 +345,23 @@ export function attachBridge(
             host.setAttribute('aria-label', section.name);
         }
 
+        if (
+            !host.hasAttribute('role') &&
+            !LANDMARK_TAGS.has(host.tagName.toUpperCase())
+        ) {
+            host.setAttribute('role', 'group');
+        }
+
         if (section.hidden) {
             host.setAttribute('data-verso-hidden', '');
-            host.prepend(badge(doc));
+        }
+
+        if (section.warning) {
+            host.setAttribute('aria-description', section.warning);
+        }
+
+        if (section.hidden || section.warning) {
+            host.prepend(badges(doc, section));
         }
 
         host.prepend(toolbar(doc, section, index, options));
@@ -442,10 +482,7 @@ export function attachBridge(
                 event.preventDefault();
             }
 
-            activate(
-                doc,
-                target?.closest<HTMLElement>(`[${SECTION_ATTR}]`) ?? null,
-            );
+            select(target?.closest<HTMLElement>(`[${SECTION_ATTR}]`) ?? null);
         },
         true,
     );
@@ -500,6 +537,15 @@ export function attachBridge(
         event.preventDefault();
         insertPlainText(doc, event.clipboardData?.getData('text/plain') ?? '');
     });
+
+    const select = (section: HTMLElement | null) => {
+        activate(doc, section);
+        options.onSelect?.(section?.getAttribute(SECTION_ATTR) ?? null);
+    };
+
+    if (options.selected) {
+        activate(doc, sectionEls.get(options.selected) ?? null);
+    }
 
     focusRequested(doc, options.focus ?? null, sectionEls);
 
@@ -569,6 +615,14 @@ function toolbar(
     bar.setAttribute('aria-label', `Tools for ${section.name}`);
     bar.setAttribute('focusgroup', 'toolbar wrap');
     const last = options.sections.length - 1;
+
+    if (section.warning) {
+        const fix = button(doc, 'Fix colors', () =>
+            options.onSectionAction(section.id, FIX_COLORS_ACTION),
+        );
+        fix.dataset.action = FIX_COLORS_ACTION;
+        bar.append(fix);
+    }
 
     for (const action of options.actions) {
         if (section.skip?.includes(action.name)) {
@@ -693,12 +747,33 @@ function imageButton(
     return el;
 }
 
-function badge(doc: Document): HTMLElement {
-    const el = doc.createElement('span');
-    el.className = BADGE_CLASS;
-    el.textContent = 'Hidden on your site';
+// Small labels on top of a section: "Hidden on your site" and "Colors hard to read" (screen readers hear
+// the warning as the section description). Words, not only colors.
+function badges(doc: Document, section: FrameSection): HTMLElement {
+    const wrap = doc.createElement('span');
+    wrap.className = BADGES_CLASS;
+    const add = (text: string, kind: string) => {
+        const el = doc.createElement('span');
+        el.className = BADGE_CLASS;
+        el.dataset.kind = kind;
+        el.textContent = text;
+        wrap.append(el);
 
-    return el;
+        return el;
+    };
+
+    if (section.hidden) {
+        add('Hidden on your site', 'hidden');
+    }
+
+    if (section.warning) {
+        add('Colors hard to read', 'contrast').setAttribute(
+            'aria-hidden',
+            'true',
+        );
+    }
+
+    return wrap;
 }
 
 function activate(doc: Document, section: HTMLElement | null): void {
@@ -803,6 +878,14 @@ function focusRequested(
         target = doc.querySelector<HTMLElement>(
             `.${ADD_CLASS}[data-index="${focus.index}"] button`,
         );
+    } else if (focus.kind === 'image') {
+        const block = [
+            ...doc.querySelectorAll<HTMLElement>('[data-verso-block]'),
+        ].find((el) => el.dataset.versoBlock === focus.blockId);
+        target =
+            block?.querySelectorAll<HTMLElement>(`.${IMAGE_BUTTON_CLASS}`)[
+                focus.index ?? 0
+            ] ?? null;
     } else {
         const section = sections.get(focus.sectionId) ?? null;
         target =

@@ -2,6 +2,8 @@ import { useEffect, useId, useState } from 'react';
 import InputError from '@/components/input-error';
 import { Input } from '@/components/ui/input';
 import { normalizeHex } from '@/lib/easy/color';
+import { cn } from '@/lib/utils';
+import { TOUCH_TARGET } from './touch';
 
 // A full six digit code. Short codes like #fff are taken when the box loses focus, so typing is not cut short.
 const FULL_HEX = /^#[0-9a-f]{6}$/i;
@@ -65,7 +67,7 @@ export function ColorField({ label, value, error, onChange, onDone }: Props) {
                     autoComplete="off"
                     aria-invalid={invalid || undefined}
                     aria-describedby={invalid ? `${id}-hint` : undefined}
-                    className="min-h-10 font-mono md:min-h-9"
+                    className={cn(TOUCH_TARGET, 'font-mono')}
                 />
             </div>
             {invalid && (

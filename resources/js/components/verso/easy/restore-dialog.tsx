@@ -8,6 +8,7 @@ import {
 } from '@/lib/easy/page-requests';
 import type { PageVersion } from '@/lib/easy/page-requests';
 import { cn } from '@/lib/utils';
+import { TOUCH_TARGET } from './touch';
 
 type Props = {
     open: boolean;
@@ -118,14 +119,14 @@ export function RestoreDialog({
                 <Button
                     type="button"
                     variant="ghost"
-                    className="min-h-11 md:min-h-9"
+                    className={TOUCH_TARGET}
                     onClick={() => dialog.current?.close()}
                 >
                     Close
                 </Button>
             </div>
 
-            <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(16rem,1fr)] gap-0 @container md:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)] md:grid-rows-1">
+            <div className="@container grid min-h-0 flex-1 grid-rows-[auto_minmax(16rem,1fr)] gap-0 md:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)] md:grid-rows-1">
                 <div className="max-h-56 min-h-0 overflow-y-auto border-b p-3 md:max-h-none md:border-e md:border-b-0">
                     {loaded.state === 'loading' && (
                         <p
@@ -227,14 +228,14 @@ export function RestoreDialog({
                     type="button"
                     variant="outline"
                     autoFocus
-                    className="min-h-11 md:min-h-9"
+                    className={TOUCH_TARGET}
                     onClick={() => dialog.current?.close()}
                 >
                     Cancel
                 </Button>
                 <Button
                     type="button"
-                    className="min-h-11 md:min-h-9"
+                    className={TOUCH_TARGET}
                     disabled={!version}
                     onClick={() => {
                         if (version) {

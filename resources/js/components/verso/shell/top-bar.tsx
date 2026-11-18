@@ -1,9 +1,9 @@
-import { usePage } from "@inertiajs/react";
-import { Menu } from "lucide-react";
-import { Breadcrumbs } from "@/components/breadcrumbs";
-import { VersoIcon } from "@/components/verso/icons";
-import type { BreadcrumbItem } from "@/types";
-import { UserMenu } from "./user-menu";
+import { usePage } from '@inertiajs/react';
+import { Menu } from 'lucide-react';
+import { Breadcrumbs } from '@/components/breadcrumbs';
+import { VersoIcon } from '@/components/verso/icons';
+import type { BreadcrumbItem } from '@/types';
+import { UserMenu } from './user-menu';
 
 type Props = {
     breadcrumbs: BreadcrumbItem[];
@@ -41,7 +41,7 @@ export function TopBar({
                 type="button"
                 onClick={onOpenSearch}
                 aria-label="Search admin pages"
-                className="flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:h-9 md:w-64 md:justify-start md:gap-2 md:border md:bg-background md:px-3 md:text-sm"
+                className="flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:h-9 md:w-64 md:justify-start md:gap-2 md:border md:bg-background md:px-3 md:text-sm pointer-coarse:min-h-11"
             >
                 <VersoIcon name="search" size={18} className="shrink-0" />
                 <span className="hidden flex-1 text-left md:inline">
@@ -57,7 +57,7 @@ export function TopBar({
                     type="button"
                     onClick={onOpenHelp}
                     aria-haspopup="dialog"
-                    className="flex size-10 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:h-9 md:w-auto md:px-2.5"
+                    className="flex size-10 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:h-9 md:w-auto md:px-2.5 pointer-coarse:min-h-11"
                 >
                     <VersoIcon name="help" size={18} className="shrink-0" />
                     <span className="sr-only md:not-sr-only">Help</span>

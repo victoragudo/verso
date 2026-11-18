@@ -38,7 +38,7 @@ export function ContrastWarnings({ warnings, onFix }: Props) {
                                 type="button"
                                 size="sm"
                                 variant="outline"
-                                className="min-h-10 md:min-h-8"
+                                className="min-h-11 pointer-fine:md:min-h-8"
                                 onClick={() => onFix(warning)}
                             >
                                 Fix it

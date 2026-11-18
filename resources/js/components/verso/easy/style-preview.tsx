@@ -38,7 +38,7 @@ export function StylePreview({ src, widths }: Props) {
                             value={value}
                             aria-label={label}
                             title={label}
-                            className="min-h-10 px-3 md:min-h-9"
+                            className="min-h-11 px-3 pointer-fine:md:min-h-9"
                         >
                             <Icon aria-hidden="true" />
                             <span className="hidden sm:inline">{label}</span>

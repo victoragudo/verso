@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
+import { TOUCH_TARGET } from './touch';
 
 type Props = {
     open: boolean;
@@ -58,14 +59,14 @@ export function ConfirmStarterDialog({
                     variant="outline"
                     autoFocus
                     onClick={() => dialog.current?.close()}
-                    className="min-h-10 md:min-h-9"
+                    className={TOUCH_TARGET}
                 >
                     Cancel
                 </Button>
                 <Button
                     type="button"
                     onClick={onConfirm}
-                    className="min-h-10 md:min-h-9"
+                    className={TOUCH_TARGET}
                 >
                     Add the pages
                 </Button>

@@ -11,6 +11,7 @@ import { LogoDrop } from '@/components/verso/easy/logo-drop';
 import type { LogoInfo } from '@/components/verso/easy/logo-drop';
 import { PaletteSwatch } from '@/components/verso/easy/palette-swatch';
 import { StylePreview } from '@/components/verso/easy/style-preview';
+import { TOUCH_TARGET } from '@/components/verso/easy/touch';
 import { uploadMedia } from '@/components/verso/media/media-api';
 import { PageHeader, SectionCard } from '@/components/verso/ui';
 import { fixWarning, reviewPalette } from '@/lib/easy/contrast';
@@ -41,6 +42,7 @@ import type {
     FontPairInfo,
     StylePresetInfo,
 } from '@/lib/easy/style-choice';
+import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes/admin';
 import { style as stylePage } from '@/routes/admin/easy';
 import { update } from '@/routes/admin/easy/style';
@@ -342,7 +344,7 @@ export default function MakeItYours(props: Props) {
                 description={`Add your logo, pick colors, fonts and a style. The preview shows your real site with ${props.theme.name} as you go. Nothing changes for visitors until you save.`}
             />
 
-            <div className="grid items-start gap-6 @5xl/page:grid-cols-[minmax(24rem,32rem)_minmax(0,1fr)] @[120rem]/page:grid-cols-[minmax(28rem,40rem)_minmax(0,1fr)]">
+            <div className="grid items-start gap-6 @5xl/page:grid-cols-[minmax(24rem,32rem)_minmax(0,1fr)] @[120rem]/page:grid-cols-[minmax(28rem,40rem)_minmax(0,1fr)] landscape:@2xl/page:@max-5xl/page:grid-cols-[minmax(20rem,1fr)_minmax(0,1.25fr)]">
                 <form
                     onSubmit={save}
                     aria-busy={saving}
@@ -519,19 +521,19 @@ export default function MakeItYours(props: Props) {
                         {announcement}
                     </p>
 
-                    <div className="sticky bottom-0 z-10 flex flex-col gap-3 border-t bg-background/95 py-4 backdrop-blur-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                    <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-2 border-t bg-background/95 py-3 backdrop-blur-sm">
                         <div className="flex flex-wrap gap-2">
                             <Button
                                 asChild
                                 variant="ghost"
-                                className="min-h-10 md:min-h-9"
+                                className={TOUCH_TARGET}
                             >
                                 <Link href={dashboard().url}>Skip for now</Link>
                             </Button>
                             <Button
                                 type="button"
                                 variant="outline"
-                                className="min-h-10 md:min-h-9"
+                                className={TOUCH_TARGET}
                                 aria-disabled={!canUndoChoice(history)}
                                 onClick={() =>
                                     canUndoChoice(history) && undoPick()
@@ -543,7 +545,7 @@ export default function MakeItYours(props: Props) {
                             <Button
                                 type="button"
                                 variant="outline"
-                                className="min-h-10 md:min-h-9"
+                                className={TOUCH_TARGET}
                                 onClick={backToSaved}
                             >
                                 <RotateCcw aria-hidden="true" />
@@ -553,14 +555,14 @@ export default function MakeItYours(props: Props) {
                         <Button
                             type="submit"
                             disabled={saving || busy}
-                            className="min-h-10 md:min-h-9"
+                            className={cn(TOUCH_TARGET, 'ms-auto')}
                         >
                             {saving ? 'Saving' : 'Save my look'}
                         </Button>
                     </div>
                 </form>
 
-                <div className="min-w-0 @5xl/page:sticky @5xl/page:top-16">
+                <div className="min-w-0 @5xl/page:sticky @5xl/page:top-16 landscape:@2xl/page:sticky landscape:@2xl/page:top-16">
                     <StylePreview
                         src={frameSrc ?? src}
                         widths={props.previewWidths}

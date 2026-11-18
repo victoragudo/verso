@@ -11,7 +11,7 @@ type Props = {
     html: string | null;
     width: number | null;
     title: string;
-    bridge: Omit<FrameBridgeOptions, 'focus'>;
+    bridge: Omit<FrameBridgeOptions, 'focus' | 'selected'>;
     // What to focus after the next drawing, asked once per drawing.
     takeFocus: () => FrameFocus | null;
     onUndo: () => void;
@@ -45,8 +45,8 @@ export function frameShortcut(
     return key === 'y' ? 'redo' : null;
 }
 
-// The page in a same origin frame (srcdoc). Keeps the scroll position when the page is drawn again,
-// and waits while a text is being edited so typing is never lost.
+// The page in a same origin frame (srcdoc). Keeps the scroll position and the tapped section when the page
+// is drawn again, and waits while a text is being edited so typing is never lost.
 export function EditorFrame({
     html,
     width,
@@ -62,6 +62,7 @@ export function EditorFrame({
     const optionsRef = useRef({ bridge, takeFocus, onUndo, onRedo, onSave });
     const scrollRef = useRef(0);
     const pendingRef = useRef<string | null>(null);
+    const selectedRef = useRef<string | null>(null);
 
     useEffect(() => {
         optionsRef.current = { bridge, takeFocus, onUndo, onRedo, onSave };
@@ -143,6 +144,11 @@ export function EditorFrame({
         bridgeRef.current = attachBridge(doc, {
             ...latest(),
             focus: optionsRef.current.takeFocus(),
+            selected: selectedRef.current,
+            onSelect: (sectionId) => {
+                selectedRef.current = sectionId;
+                latest().onSelect?.(sectionId);
+            },
             onText: (...args) => latest().onText(...args),
             onImage: (...args) => latest().onImage(...args),
             onSectionAction: (...args) => latest().onSectionAction(...args),

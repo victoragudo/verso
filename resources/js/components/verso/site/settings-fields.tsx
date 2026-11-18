@@ -62,7 +62,10 @@ export function Field({
             <Label htmlFor={id}>{label}</Label>
             {children}
             {hint && (
-                <p className="text-xs break-words text-muted-foreground">
+                <p
+                    id={`${id}-hint`}
+                    className="text-xs break-words text-muted-foreground"
+                >
                     {hint}
                 </p>
             )}

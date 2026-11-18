@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { draftTime } from '@/lib/easy/page-drafts';
+import { TOUCH_TARGET } from './touch';
 
 type Props = {
     savedAt: string;
@@ -20,17 +21,13 @@ export function DraftBanner({ savedAt, onKeep, onDiscard }: Props) {
                 You have unsaved changes from {draftTime(savedAt)}.
             </p>
             <div className="flex flex-wrap gap-2">
-                <Button
-                    type="button"
-                    className="min-h-11 md:min-h-9"
-                    onClick={onKeep}
-                >
+                <Button type="button" className={TOUCH_TARGET} onClick={onKeep}>
                     Keep editing them
                 </Button>
                 <Button
                     type="button"
                     variant="outline"
-                    className="min-h-11 md:min-h-9"
+                    className={TOUCH_TARGET}
                     onClick={onDiscard}
                 >
                     Throw them away

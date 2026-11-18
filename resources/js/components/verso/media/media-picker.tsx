@@ -27,6 +27,8 @@ export type MediaPickerProps = {
     onOpenChange: (open: boolean) => void;
     onSelect: (media: MediaItem) => void;
     accept?: 'image' | 'video' | 'any';
+    // Where focus goes on close. Call event.preventDefault() to move it yourself.
+    onCloseAutoFocus?: (event: Event) => void;
 };
 
 const DESCRIPTIONS = {
@@ -40,10 +42,14 @@ export function MediaPicker({
     onOpenChange,
     onSelect,
     accept = 'any',
+    onCloseAutoFocus,
 }: MediaPickerProps) {
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="flex max-h-[90vh] flex-col sm:max-w-4xl">
+            <DialogContent
+                className="flex max-h-[90vh] flex-col sm:max-w-4xl"
+                onCloseAutoFocus={onCloseAutoFocus}
+            >
                 <DialogHeader>
                     <DialogTitle>Media library</DialogTitle>
                     <DialogDescription>
