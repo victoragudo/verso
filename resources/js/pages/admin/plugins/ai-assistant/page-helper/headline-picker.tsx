@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { t } from '@/lib/i18n';
 import type { PageEditorContext } from '@/lib/easy/page-editor-registry';
 import type { Block } from '@/types';
 import { askAssistant } from '../ai-api';
@@ -60,18 +61,25 @@ export function HeadlinePicker({ config, context, section, onClose }: Props) {
         onClose();
         context.change(
             withHeadline(context.blocks, heading.id, chosen),
-            `Headline changed to ${chosen}`,
+            t('ai-assistant::Headline changed to {headline}', {
+                headline: chosen,
+            }),
         );
     };
 
     return (
         <HelperDialog
-            title="Suggest headlines"
-            description="Pick the headline you like best. Nothing changes until you accept it."
+            title={t('ai-assistant::Suggest headlines')}
+            description={t(
+                'ai-assistant::Pick the headline you like best. Nothing changes until you accept it.',
+            )}
             busy={busy}
             status={
                 headlines
-                    ? `${headlines.length} headlines are ready. Pick one, then accept or discard.`
+                    ? t(
+                          'ai-assistant::{count, plural, one {# headline is ready. Pick it, then accept or discard.} other {# headlines are ready. Pick one, then accept or discard.}}',
+                          { count: headlines.length },
+                      )
                     : ''
             }
             onClose={onClose}
@@ -83,7 +91,7 @@ export function HeadlinePicker({ config, context, section, onClose }: Props) {
                         className="h-11"
                         onClick={onClose}
                     >
-                        Discard
+                        {t('ai-assistant::Discard')}
                     </Button>
                     {headlines ? (
                         <>
@@ -94,7 +102,7 @@ export function HeadlinePicker({ config, context, section, onClose }: Props) {
                                 disabled={busy}
                                 onClick={suggest}
                             >
-                                More ideas
+                                {t('ai-assistant::More ideas')}
                             </Button>
                             <Button
                                 type="button"
@@ -102,7 +110,7 @@ export function HeadlinePicker({ config, context, section, onClose }: Props) {
                                 disabled={busy || chosen === ''}
                                 onClick={accept}
                             >
-                                Use this headline
+                                {t('ai-assistant::Use this headline')}
                             </Button>
                         </>
                     ) : (
@@ -112,7 +120,7 @@ export function HeadlinePicker({ config, context, section, onClose }: Props) {
                             disabled={busy || business.trim() === ''}
                             onClick={suggest}
                         >
-                            Suggest headlines
+                            {t('ai-assistant::Suggest headlines')}
                         </Button>
                     )}
                 </>
@@ -126,13 +134,15 @@ export function HeadlinePicker({ config, context, section, onClose }: Props) {
                     onChange={setBusiness}
                 />
             )}
-            {busy && <BusyBar label="Thinking of headlines…" />}
+            {busy && (
+                <BusyBar label={t('ai-assistant::Thinking of headlines…')} />
+            )}
             <HelperError message={error} />
             {headlines && !busy && (
                 <>
                     <fieldset className="flex flex-col gap-2">
                         <legend className="mb-2 text-sm font-medium">
-                            Headline ideas
+                            {t('ai-assistant::Headline ideas')}
                         </legend>
                         {headlines.map((headline, index) => (
                             <label

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { t } from '@/lib/i18n';
 import { AiRequestError } from '@/pages/admin/plugins/ai-assistant/ai-api';
 import {
     changedTexts,
@@ -203,19 +204,19 @@ describe('plain error messages', () => {
             friendlyError(
                 new AiRequestError('The provider rejected the API key.', 502),
             ),
-        ).toBe(HELPER_ERRORS.busy);
+        ).toBe(t(HELPER_ERRORS.busy));
         expect(friendlyError(new AiRequestError('Timeout', 504))).toBe(
             'The AI helper is busy. Try again in a minute.',
         );
         expect(friendlyError(new AiRequestError('', 0))).toBe(
-            HELPER_ERRORS.offline,
+            t(HELPER_ERRORS.offline),
         );
         expect(friendlyError(new AiRequestError('', 503))).toBe(
-            HELPER_ERRORS.notReady,
+            t(HELPER_ERRORS.notReady),
         );
         expect(friendlyError(new AiRequestError('', 403))).toBe(
-            HELPER_ERRORS.forbidden,
+            t(HELPER_ERRORS.forbidden),
         );
-        expect(friendlyError(new Error('boom'))).toBe(HELPER_ERRORS.busy);
+        expect(friendlyError(new Error('boom'))).toBe(t(HELPER_ERRORS.busy));
     });
 });

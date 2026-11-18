@@ -2,6 +2,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SlotItem } from '@/components/verso/slots';
+import { setMessages } from '@/lib/i18n';
 import { PageHelperHost } from '@/pages/admin/plugins/ai-assistant/page-helper/page-helper-host';
 import { pageHelper } from '@/pages/admin/plugins/ai-assistant/page-helper/store';
 import type {
@@ -105,6 +106,27 @@ describe('readiness', () => {
                 name: 'Open AI Assistant settings',
             }),
         ).toHaveAttribute('href', '/admin/ai-assistant');
+    });
+
+    it('shows the helper in the admin language', () => {
+        setMessages('es', {
+            'ai-assistant::AI helper': 'Asistente de IA',
+            'ai-assistant::Translate this page': 'Traducir esta página',
+            Close: 'Cerrar',
+        });
+        renderHost();
+        open({ kind: 'menu', context: editorContext() });
+
+        const dialog = screen.getByRole('dialog', { name: 'Asistente de IA' });
+
+        expect(
+            within(dialog).getByRole('button', {
+                name: /Traducir esta página/,
+            }),
+        ).toBeInTheDocument();
+        expect(
+            within(dialog).getAllByRole('button', { name: 'Cerrar' }).length,
+        ).toBeGreaterThan(0);
     });
 });
 

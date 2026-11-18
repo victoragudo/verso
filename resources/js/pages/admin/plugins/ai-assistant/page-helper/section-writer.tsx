@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { t } from '@/lib/i18n';
 import { sectionName } from '@/lib/easy/page-blocks';
 import type { PageEditorContext } from '@/lib/easy/page-editor-registry';
 import type { Block } from '@/types';
@@ -55,18 +56,24 @@ export function SectionWriter({ config, context, section, onClose }: Props) {
         onClose();
         context.change(
             withSection(context.blocks, written),
-            `New texts added to ${name}`,
+            t('ai-assistant::New texts added to {section}', { section: name }),
         );
     };
 
     return (
         <HelperDialog
-            title="Write this section with AI"
-            description={`The helper writes new texts for ${name}. Nothing changes until you accept them.`}
+            title={t('ai-assistant::Write this section with AI')}
+            description={t(
+                'ai-assistant::The helper writes new texts for {section}. Nothing changes until you accept them.',
+                { section: name },
+            )}
             busy={busy}
             status={
                 written
-                    ? `${changes.length} new texts are ready. Check them, then accept or discard.`
+                    ? t(
+                          'ai-assistant::{count, plural, =0 {The helper kept the same texts.} one {# new text is ready. Check it, then accept or discard.} other {# new texts are ready. Check them, then accept or discard.}}',
+                          { count: changes.length },
+                      )
                     : ''
             }
             onClose={onClose}
@@ -78,7 +85,7 @@ export function SectionWriter({ config, context, section, onClose }: Props) {
                         className="h-11"
                         onClick={onClose}
                     >
-                        Discard
+                        {t('ai-assistant::Discard')}
                     </Button>
                     {written ? (
                         <>
@@ -89,7 +96,7 @@ export function SectionWriter({ config, context, section, onClose }: Props) {
                                 disabled={busy}
                                 onClick={write}
                             >
-                                Try again
+                                {t('ai-assistant::Try again')}
                             </Button>
                             <Button
                                 type="button"
@@ -98,7 +105,7 @@ export function SectionWriter({ config, context, section, onClose }: Props) {
                                 onClick={accept}
                                 autoFocus
                             >
-                                Accept new texts
+                                {t('ai-assistant::Accept new texts')}
                             </Button>
                         </>
                     ) : (
@@ -108,7 +115,7 @@ export function SectionWriter({ config, context, section, onClose }: Props) {
                             disabled={busy || business.trim() === ''}
                             onClick={write}
                         >
-                            Write the texts
+                            {t('ai-assistant::Write the texts')}
                         </Button>
                     )}
                 </>
@@ -122,12 +129,13 @@ export function SectionWriter({ config, context, section, onClose }: Props) {
                     onChange={setBusiness}
                 />
             )}
-            {busy && <BusyBar label="Writing new texts…" />}
+            {busy && <BusyBar label={t('ai-assistant::Writing new texts…')} />}
             <HelperError message={error} />
             {written && !busy && changes.length === 0 && (
                 <p className="text-sm text-muted-foreground">
-                    The helper kept the same texts. Try again or change the
-                    description of your business.
+                    {t(
+                        'ai-assistant::The helper kept the same texts. Try again or change the description of your business.',
+                    )}
                 </p>
             )}
             {written && !busy && changes.length > 0 && (

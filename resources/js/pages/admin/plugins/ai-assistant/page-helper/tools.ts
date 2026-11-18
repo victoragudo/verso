@@ -1,5 +1,6 @@
 import type { BuilderApi } from '@/builder';
 import { SparklesIcon } from '@/components/verso/icons';
+import { t } from '@/lib/i18n';
 import { firstHeading, imagesWithoutAlt, sectionHasText } from './page-text';
 import { pageHelper } from './store';
 import type { PageHelperProps } from './types';
@@ -35,7 +36,7 @@ function registerTools(api: BuilderApi, mode: PageToolsMode): () => void {
     const removers = [
         api.pageEditorButtons.register({
             name: TOOL_NAMES.button,
-            label: 'AI helper',
+            label: t('ai-assistant::AI helper'),
             icon: SparklesIcon,
             order: 80,
             run: (context) =>
@@ -50,7 +51,7 @@ function registerTools(api: BuilderApi, mode: PageToolsMode): () => void {
         removers.push(
             api.pageSectionActions.register({
                 name: TOOL_NAMES.sectionText,
-                label: 'Write this section with AI',
+                label: t('ai-assistant::Write this section with AI'),
                 order: 80,
                 shows: sectionHasText,
                 run: ({ section, ...context }) =>
@@ -58,7 +59,7 @@ function registerTools(api: BuilderApi, mode: PageToolsMode): () => void {
             }),
             api.pageSectionActions.register({
                 name: TOOL_NAMES.headlines,
-                label: 'Suggest headlines',
+                label: t('ai-assistant::Suggest headlines'),
                 order: 81,
                 shows: (section) => firstHeading(section) !== null,
                 run: ({ section, ...context }) =>
@@ -66,7 +67,7 @@ function registerTools(api: BuilderApi, mode: PageToolsMode): () => void {
             }),
             api.pageSectionActions.register({
                 name: TOOL_NAMES.images,
-                label: 'Describe images',
+                label: t('ai-assistant::Describe images'),
                 order: 82,
                 shows: (section) => imagesWithoutAlt(section).length > 0,
                 run: ({ section, ...context }) =>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { t } from '@/lib/i18n';
 import type { PageEditorContext } from '@/lib/easy/page-editor-registry';
 import type { Block } from '@/types';
 import { askAssistant } from '../ai-api';
@@ -68,20 +69,26 @@ export function ImageDescriber({ config, context, section, onClose }: Props) {
                 context.blocks,
                 kept.map((item) => ({ ...item, alt: item.alt.trim() })),
             ),
-            kept.length === 1
-                ? '1 picture description added'
-                : `${kept.length} picture descriptions added`,
+            t(
+                'ai-assistant::{count, plural, one {# picture description added} other {# picture descriptions added}}',
+                { count: kept.length },
+            ),
         );
     };
 
     return (
         <HelperDialog
-            title="Describe images"
-            description="Short descriptions help people who cannot see the pictures, and search engines. Keep the ones you like."
+            title={t('ai-assistant::Describe images')}
+            description={t(
+                'ai-assistant::Short descriptions help people who cannot see the pictures, and search engines. Keep the ones you like.',
+            )}
             busy={busy}
             status={
                 done && described.length > 0
-                    ? `${described.length} descriptions are ready. Check them, then accept or discard.`
+                    ? t(
+                          'ai-assistant::{count, plural, one {# description is ready. Check it, then accept or discard.} other {# descriptions are ready. Check them, then accept or discard.}}',
+                          { count: described.length },
+                      )
                     : ''
             }
             onClose={onClose}
@@ -93,7 +100,7 @@ export function ImageDescriber({ config, context, section, onClose }: Props) {
                         className="h-11"
                         onClick={onClose}
                     >
-                        Discard
+                        {t('ai-assistant::Discard')}
                     </Button>
                     {described.length > 0 && !busy ? (
                         <Button
@@ -102,9 +109,10 @@ export function ImageDescriber({ config, context, section, onClose }: Props) {
                             disabled={kept.length === 0}
                             onClick={accept}
                         >
-                            {kept.length === 1
-                                ? 'Use 1 description'
-                                : `Use ${kept.length} descriptions`}
+                            {t(
+                                'ai-assistant::{count, plural, one {Use # description} other {Use # descriptions}}',
+                                { count: kept.length },
+                            )}
                         </Button>
                     ) : (
                         <Button
@@ -113,9 +121,10 @@ export function ImageDescriber({ config, context, section, onClose }: Props) {
                             disabled={busy || spots.length === 0}
                             onClick={describe}
                         >
-                            {spots.length === 1
-                                ? 'Describe 1 picture'
-                                : `Describe ${spots.length} pictures`}
+                            {t(
+                                'ai-assistant::{count, plural, one {Describe # picture} other {Describe # pictures}}',
+                                { count: spots.length },
+                            )}
                         </Button>
                     )}
                 </>
@@ -123,19 +132,33 @@ export function ImageDescriber({ config, context, section, onClose }: Props) {
         >
             {spots.length === 0 && (
                 <p className="text-sm text-muted-foreground">
-                    Every picture of this section has a description.
+                    {t(
+                        'ai-assistant::Every picture of this section has a description.',
+                    )}
                 </p>
             )}
             {busy && (
                 <BusyBar
-                    label={`Describing picture ${Math.min(described.length + 1, spots.length)} of ${spots.length}…`}
+                    label={t(
+                        'ai-assistant::Describing picture {current, number} of {total, number}…',
+                        {
+                            current: Math.min(
+                                described.length + 1,
+                                spots.length,
+                            ),
+                            total: spots.length,
+                        },
+                    )}
                     value={described.length}
                     max={spots.length}
                 />
             )}
             <HelperError message={error} />
             {described.length > 0 && (
-                <ul className="flex flex-col gap-3" aria-label="Descriptions">
+                <ul
+                    className="flex flex-col gap-3"
+                    aria-label={t('ai-assistant::Descriptions')}
+                >
                     {described.map((item, index) => {
                         const id = `ai-alt-${item.key}`;
 
@@ -157,7 +180,10 @@ export function ImageDescriber({ config, context, section, onClose }: Props) {
                                             htmlFor={id}
                                             className="text-xs font-medium text-muted-foreground"
                                         >
-                                            Description of picture {index + 1}
+                                            {t(
+                                                'ai-assistant::Description of picture {number, number}',
+                                                { number: index + 1 },
+                                            )}
                                         </label>
                                         <Textarea
                                             id={id}
@@ -183,7 +209,9 @@ export function ImageDescriber({ config, context, section, onClose }: Props) {
                                                 }
                                                 className="size-4 accent-blue-600"
                                             />
-                                            Use this description
+                                            {t(
+                                                'ai-assistant::Use this description',
+                                            )}
                                         </label>
                                     </div>
                                 </div>

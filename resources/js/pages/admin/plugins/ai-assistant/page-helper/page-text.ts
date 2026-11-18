@@ -1,5 +1,6 @@
 import { replaceBlock } from '@/builder/tree';
 import { plainText, setText, updateBlock } from '@/lib/easy/page-blocks';
+import { msg, t } from '@/lib/i18n';
 import type { Block } from '@/types';
 import { AiRequestError } from '../ai-api';
 
@@ -29,11 +30,14 @@ export type ImageSpot = {
 
 // The plain messages people see when the helper fails.
 export const HELPER_ERRORS = {
-    busy: 'The AI helper is busy. Try again in a minute.',
-    offline: 'Check your connection and try again.',
-    notReady:
-        'The AI helper is not set up yet. An admin can add a key in Settings, AI Assistant.',
-    forbidden: 'You do not have permission to use the AI helper.',
+    busy: msg('ai-assistant::The AI helper is busy. Try again in a minute.'),
+    offline: msg('ai-assistant::Check your connection and try again.'),
+    notReady: msg(
+        'ai-assistant::The AI helper is not set up yet. An admin can add a key in Settings, AI Assistant.',
+    ),
+    forbidden: msg(
+        'ai-assistant::You do not have permission to use the AI helper.',
+    ),
 };
 
 function walk(blocks: Block[], visit: (block: Block) => void): void {
@@ -245,20 +249,20 @@ export function changedTexts(before: Block[], after: Block[]): TextChange[] {
 // A plain message for a failed request. Rate limits and checks keep the server message.
 export function friendlyError(error: unknown): string {
     if (!(error instanceof AiRequestError)) {
-        return HELPER_ERRORS.busy;
+        return t(HELPER_ERRORS.busy);
     }
 
     switch (error.status) {
         case 0:
-            return HELPER_ERRORS.offline;
+            return t(HELPER_ERRORS.offline);
         case 403:
-            return HELPER_ERRORS.forbidden;
+            return t(HELPER_ERRORS.forbidden);
         case 422:
         case 429:
             return error.message;
         case 503:
-            return HELPER_ERRORS.notReady;
+            return t(HELPER_ERRORS.notReady);
         default:
-            return HELPER_ERRORS.busy;
+            return t(HELPER_ERRORS.busy);
     }
 }

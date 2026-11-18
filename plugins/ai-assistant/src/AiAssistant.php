@@ -273,7 +273,7 @@ class AiAssistant
         $pieces = $this->sectionPieces->segments($children);
 
         if ($pieces === []) {
-            throw new AiProviderError('This section has no text to write yet.', 422);
+            throw new AiProviderError(__('ai-assistant::This section has no text to write yet.'), 422);
         }
 
         if (count($pieces) > $this->limits['max_section_pieces']) {
@@ -310,7 +310,7 @@ class AiAssistant
         $written = array_values(array_filter((array) ($data['pieces'] ?? []), is_string(...)));
 
         if (count($written) !== count($pieces)) {
-            throw new AiProviderError('The AI helper lost some text pieces. Try again.');
+            throw new AiProviderError(__('ai-assistant::The AI helper lost some text pieces. Try again.'));
         }
 
         $section['children'] = $this->sectionPieces->apply($children, array_map(trim(...), $written));

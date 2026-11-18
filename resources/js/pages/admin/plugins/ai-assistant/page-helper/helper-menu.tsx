@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { t } from '@/lib/i18n';
 import type { PageEditorContext } from '@/lib/easy/page-editor-registry';
 import { HelperDialog } from './helper-parts';
 import { topSection } from './page-text';
@@ -18,7 +19,7 @@ function Choice({ title, text, disabled, onClick }: ChoiceProps) {
             type="button"
             disabled={disabled}
             onClick={onClick}
-            className="flex min-h-11 w-full items-start rounded-lg border bg-card p-3 text-left transition-colors hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex min-h-11 w-full items-start rounded-lg border bg-card p-3 text-start transition-colors hover:bg-muted/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
         >
             <span className="flex flex-col gap-0.5">
                 <span className="text-sm font-medium">{title}</span>
@@ -40,8 +41,10 @@ export function HelperMenu({
 
     return (
         <HelperDialog
-            title="AI helper"
-            description="Pick what the helper should do. You see every change before it is made."
+            title={t('ai-assistant::AI helper')}
+            description={t(
+                'ai-assistant::Pick what the helper should do. You see every change before it is made.',
+            )}
             onClose={onClose}
             footer={
                 <Button
@@ -50,25 +53,33 @@ export function HelperMenu({
                     className="h-11"
                     onClick={onClose}
                 >
-                    Close
+                    {t('Close')}
                 </Button>
             }
         >
             <div className="flex flex-col gap-2">
                 <Choice
-                    title="Translate this page"
-                    text="Every text of the page in another language."
+                    title={t('ai-assistant::Translate this page')}
+                    text={t(
+                        'ai-assistant::Every text of the page in another language.',
+                    )}
                     disabled={context.blocks.length === 0}
                     onClick={() =>
                         pageHelper.open({ kind: 'translate', context })
                     }
                 />
                 <Choice
-                    title="New headline for the top of the page"
+                    title={t(
+                        'ai-assistant::New headline for the top of the page',
+                    )}
                     text={
                         top
-                            ? 'A few headline ideas for the first heading of the page.'
-                            : 'Add a section with a heading first.'
+                            ? t(
+                                  'ai-assistant::A few headline ideas for the first heading of the page.',
+                              )
+                            : t(
+                                  'ai-assistant::Add a section with a heading first.',
+                              )
                     }
                     disabled={top === null}
                     onClick={() =>
@@ -82,8 +93,9 @@ export function HelperMenu({
                 />
             </div>
             <p className="text-sm text-muted-foreground">
-                For one section, use its toolbar on the page: Write this section
-                with AI, Suggest headlines and Describe images.
+                {t(
+                    'ai-assistant::For one section, use its toolbar on the page: Write this section with AI, Suggest headlines and Describe images.',
+                )}
             </p>
         </HelperDialog>
     );
@@ -99,8 +111,10 @@ export function SetupHint({
 }) {
     return (
         <HelperDialog
-            title="Set up the AI helper"
-            description="The AI helper can write section texts, suggest headlines, translate pages and describe pictures."
+            title={t('ai-assistant::Set up the AI helper')}
+            description={t(
+                'ai-assistant::The AI helper can write section texts, suggest headlines, translate pages and describe pictures.',
+            )}
             onClose={onClose}
             footer={
                 <>
@@ -110,17 +124,20 @@ export function SetupHint({
                         className="h-11"
                         onClick={onClose}
                     >
-                        Not now
+                        {t('ai-assistant::Not now')}
                     </Button>
                     <Button asChild className="h-11">
-                        <a href={settingsUrl}>Open AI Assistant settings</a>
+                        <a href={settingsUrl}>
+                            {t('ai-assistant::Open AI Assistant settings')}
+                        </a>
                     </Button>
                 </>
             }
         >
             <p className="text-sm">
-                It needs an API key first. Add it in Settings, AI Assistant.
-                Save your page before you go, so you keep your changes.
+                {t(
+                    'ai-assistant::It needs an API key first. Add it in Settings, AI Assistant. Save your page before you go, so you keep your changes.',
+                )}
             </p>
         </HelperDialog>
     );

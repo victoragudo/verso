@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { languageName, t } from '@/lib/i18n';
 import type { PageEditorContext } from '@/lib/easy/page-editor-registry';
 import type { Block } from '@/types';
 import { askAssistant } from '../ai-api';
@@ -36,8 +37,7 @@ export function PageTranslator({ config, context, onClose }: Props) {
         : [];
 
     const translate = async () => {
-        const language =
-            config.locales.find((item) => item.code === locale)?.name ?? locale;
+        const language = languageName(locale);
         const result = await run((signal) =>
             askAssistant<TranslateResult>(
                 config.endpoints.translate,
@@ -63,18 +63,25 @@ export function PageTranslator({ config, context, onClose }: Props) {
         onClose();
         context.change(
             translated.blocks,
-            `Page translated to ${translated.language}`,
+            t('ai-assistant::Page translated to {language}', {
+                language: translated.language,
+            }),
         );
     };
 
     return (
         <HelperDialog
-            title="Translate this page"
-            description="The helper translates every text of this page. Nothing changes until you accept it."
+            title={t('ai-assistant::Translate this page')}
+            description={t(
+                'ai-assistant::The helper translates every text of this page. Nothing changes until you accept it.',
+            )}
             busy={busy}
             status={
                 translated
-                    ? `${changes.length} translated texts are ready. Check them, then accept or discard.`
+                    ? t(
+                          'ai-assistant::{count, plural, =0 {No text needs a change.} one {# translated text is ready. Check it, then accept or discard.} other {# translated texts are ready. Check them, then accept or discard.}}',
+                          { count: changes.length },
+                      )
                     : ''
             }
             onClose={onClose}
@@ -86,7 +93,7 @@ export function PageTranslator({ config, context, onClose }: Props) {
                         className="h-11"
                         onClick={onClose}
                     >
-                        Discard
+                        {t('ai-assistant::Discard')}
                     </Button>
                     {translated ? (
                         <Button
@@ -95,7 +102,9 @@ export function PageTranslator({ config, context, onClose }: Props) {
                             disabled={busy || changes.length === 0}
                             onClick={accept}
                         >
-                            Use the {translated.language} texts
+                            {t('ai-assistant::Use the {language} texts', {
+                                language: translated.language,
+                            })}
                         </Button>
                     ) : (
                         <Button
@@ -108,7 +117,7 @@ export function PageTranslator({ config, context, onClose }: Props) {
                             }
                             onClick={translate}
                         >
-                            Translate the page
+                            {t('ai-assistant::Translate the page')}
                         </Button>
                     )}
                 </>
@@ -116,7 +125,9 @@ export function PageTranslator({ config, context, onClose }: Props) {
         >
             {!translated && (
                 <div className="flex flex-col gap-2">
-                    <Label htmlFor={selectId}>Language</Label>
+                    <Label htmlFor={selectId}>
+                        {t('ai-assistant::Language')}
+                    </Label>
                     <select
                         id={selectId}
                         className={SELECT_CLASS}
@@ -126,21 +137,26 @@ export function PageTranslator({ config, context, onClose }: Props) {
                     >
                         {config.locales.map((item) => (
                             <option key={item.code} value={item.code}>
-                                {item.name}
+                                {languageName(item.code)}
                             </option>
                         ))}
                     </select>
                     <p className="text-xs text-muted-foreground">
-                        The page name stays as it is. Save the page when you are
-                        happy with the texts.
+                        {t(
+                            'ai-assistant::The page name stays as it is. Save the page when you are happy with the texts.',
+                        )}
                     </p>
                 </div>
             )}
-            {busy && <BusyBar label="Translating the page…" />}
+            {busy && (
+                <BusyBar label={t('ai-assistant::Translating the page…')} />
+            )}
             <HelperError message={error} />
             {translated && !busy && changes.length === 0 && (
                 <p className="text-sm text-muted-foreground">
-                    The texts are already in {translated.language}.
+                    {t('ai-assistant::The texts are already in {language}.', {
+                        language: translated.language,
+                    })}
                 </p>
             )}
             {translated && !busy && changes.length > 0 && (

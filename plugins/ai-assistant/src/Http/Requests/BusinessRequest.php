@@ -41,8 +41,8 @@ class BusinessRequest extends FormRequest
     public static function descriptionMessages(): array
     {
         return [
-            'business.required' => 'Tell the helper in a few words what your business does.',
-            'business.max' => 'Keep the description of your business shorter (at most :max characters).',
+            'business.required' => __('ai-assistant::Tell the helper in a few words what your business does.'),
+            'business.max' => __('ai-assistant::Keep the description of your business shorter (at most :max characters).'),
         ];
     }
 }

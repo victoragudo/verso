@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { t } from '@/lib/i18n';
 import { askAssistant } from '../ai-api';
 import { friendlyError } from './page-text';
 import type { TextChange } from './page-text';
@@ -122,7 +123,7 @@ export function ChangesPreview({ changes }: { changes: TextChange[] }) {
     return (
         <ol
             className="flex flex-col gap-2"
-            aria-label="Changes"
+            aria-label={t('ai-assistant::Changes')}
             data-test="ai-helper-changes"
         >
             {changes.map((change) => (
@@ -133,18 +134,18 @@ export function ChangesPreview({ changes }: { changes: TextChange[] }) {
                     <div className="grid gap-3 @lg:grid-cols-2">
                         <div className="flex flex-col gap-1">
                             <span className="text-xs font-medium text-muted-foreground">
-                                Now
+                                {t('ai-assistant::Now')}
                             </span>
                             <del className="text-sm break-words text-muted-foreground no-underline">
-                                {change.before || '(empty)'}
+                                {change.before || t('ai-assistant::(empty)')}
                             </del>
                         </div>
                         <div className="flex flex-col gap-1">
                             <span className="text-xs font-medium text-blue-700 dark:text-blue-400">
-                                New
+                                {t('ai-assistant::New')}
                             </span>
                             <ins className="text-sm break-words no-underline">
-                                {change.after || '(empty)'}
+                                {change.after || t('ai-assistant::(empty)')}
                             </ins>
                         </div>
                     </div>
@@ -170,7 +171,9 @@ export function BusinessField({
 
     return (
         <div className="flex flex-col gap-2">
-            <Label htmlFor={id}>What does your business do?</Label>
+            <Label htmlFor={id}>
+                {t('ai-assistant::What does your business do?')}
+            </Label>
             <Textarea
                 id={id}
                 value={value}
@@ -178,12 +181,15 @@ export function BusinessField({
                 rows={3}
                 disabled={disabled}
                 aria-describedby={`${id}-hint`}
-                placeholder="Family bakery by the harbor. Sourdough, cinnamon buns and coffee from 7am."
+                placeholder={t(
+                    'ai-assistant::Family bakery by the harbor. Sourdough, cinnamon buns and coffee from 7am.',
+                )}
                 onChange={(event) => onChange(event.target.value)}
             />
             <p id={`${id}-hint`} className="text-xs text-muted-foreground">
-                One or two sentences are enough. The helper remembers it for
-                your other pages.
+                {t(
+                    'ai-assistant::One or two sentences are enough. The helper remembers it for your other pages.',
+                )}
             </p>
         </div>
     );
