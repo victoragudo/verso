@@ -1319,6 +1319,9 @@ return [
         // Address of the page made by "Create a privacy page". A published page with this address also counts.
         'privacy' => [
             'slug' => env('VERSO_EASY_PRIVACY_SLUG', 'privacy-policy'),
+
+            // Menu location that gets a link to a new privacy page, so visitors can find it. Empty for none.
+            'menu_location' => env('VERSO_EASY_PRIVACY_MENU_LOCATION', 'footer'),
         ],
 
         // Longest values of "Your site details", in characters.

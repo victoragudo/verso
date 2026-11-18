@@ -13,6 +13,9 @@ use App\Verso\Easy\Simple\SimpleMode;
 use App\Verso\Easy\Support\EasyState;
 use App\Verso\Media\Models\Media;
 use App\Verso\Plugins\Slots\AdminSlot;
+use App\Verso\Site\Actions\CreateMenu;
+use App\Verso\Site\Enums\MenuItemType;
+use App\Verso\Site\Enums\MenuItemVisibility;
 use App\Verso\Site\Seo\SeoSettings;
 use App\Verso\Theme\Customizer\ThemeCustomizer;
 use App\Verso\Theme\Styles\GlobalStyles;
@@ -250,6 +253,30 @@ describe('the buttons', function () {
             ->and($text)->toContain('Harbor Lane Bakery', 'hola@harborlane.example', 'Your rights')
             ->and(app(EasyState::class)->privacyPageId())->toBe($page->id)
             ->and(app(LaunchChecklist::class)->get('privacy')->isDone())->toBeTrue();
+    });
+
+    it('links a new privacy page from the end of the footer menu', function () {
+        $menu = app(CreateMenu::class)->handle('Bakery footer', 'footer');
+        $menu->items()->create(['type' => MenuItemType::Custom, 'label' => 'Opening hours', 'url' => '/visit-us', 'position' => 0, 'visibility' => MenuItemVisibility::Everyone]);
+
+        $this->actingAs($this->admin)->post(route('admin.easy.launch.privacy'));
+        $this->actingAs($this->admin)->post(route('admin.easy.launch.privacy'));
+        $page = Entry::query()->where('slug', 'privacy-policy')->sole();
+
+        expect($menu->items()->pluck('entry_id', 'position')->all())->toBe([0 => null, 1 => $page->id]);
+
+        auth()->logout();
+
+        $this->get('/')->assertOk()->assertSee('href="'.$page->url().'"', false);
+    });
+
+    it('leaves the menus alone when no menu location is set for the privacy page', function () {
+        config(['verso.easy.privacy.menu_location' => '']);
+        $menu = app(CreateMenu::class)->handle('Bakery footer', 'footer');
+
+        $this->actingAs($this->admin)->post(route('admin.easy.launch.privacy'));
+
+        expect($menu->items()->count())->toBe(0);
     });
 
     it('never makes a second privacy page', function () {
