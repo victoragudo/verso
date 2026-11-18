@@ -1,15 +1,8 @@
-import { Monitor, Smartphone, Tablet } from 'lucide-react';
 import { useState } from 'react';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { SitePreviewWidths } from '@/types';
-
-type Device = keyof SitePreviewWidths;
-
-const DEVICES: { value: Device; label: string; Icon: typeof Monitor }[] = [
-    { value: 'desktop', label: 'Computer', Icon: Monitor },
-    { value: 'tablet', label: 'Tablet', Icon: Tablet },
-    { value: 'phone', label: 'Phone', Icon: Smartphone },
-];
+import { DEVICES, DeviceLabel } from './preview-devices';
+import type { Device } from './preview-devices';
 
 type Props = {
     src: string;
@@ -53,7 +46,8 @@ export function StylePreview({ src, widths }: Props) {
                     ))}
                 </ToggleGroup>
             </div>
-            <div className="flex justify-center overflow-x-auto">
+            <div className="flex flex-col items-center gap-2 overflow-x-auto">
+                <DeviceLabel device={device} width={width} />
                 <iframe
                     title="Preview of your home page with the colors, fonts and style you picked"
                     src={src}

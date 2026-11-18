@@ -59,6 +59,7 @@ class EasyStyleController extends Controller
             'previewUrl' => route('admin.site-editor.preview'),
             'previewWidths' => config('verso.site_parts.preview_widths'),
             'previewDelay' => (int) config('verso.easy.preview_delay'),
+            'undoSteps' => (int) config('verso.easy.page_editor.undo_steps'),
             'palette' => [
                 'sampleSize' => (int) config('verso.easy.palette.sample_size'),
                 'maxColors' => (int) config('verso.easy.palette.max_colors'),

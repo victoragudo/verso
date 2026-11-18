@@ -1,4 +1,5 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
+import { RotateCcw, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import InputError from '@/components/input-error';
@@ -16,6 +17,12 @@ import { fixWarning, reviewPalette } from '@/lib/easy/contrast';
 import type { ColorRole, ContrastWarning, Palette } from '@/lib/easy/contrast';
 import { loadFontFaces } from '@/lib/easy/font-faces';
 import type { FontFaceInfo } from '@/lib/easy/font-faces';
+import {
+    canUndoChoice,
+    pickChoice,
+    startChoices,
+    undoChoice,
+} from '@/lib/easy/choice-history';
 import { readImagePixels } from '@/lib/easy/image-pixels';
 import {
     extractColors,
@@ -23,6 +30,10 @@ import {
     pickRoles,
 } from '@/lib/easy/palette';
 import type { LogoColor, PaletteChoice } from '@/lib/easy/palette';
+import {
+    firstValidationMessage,
+    plainVisitErrors,
+} from '@/lib/easy/plain-errors';
 import { choiceTokens, previewSrc } from '@/lib/easy/style-choice';
 import type {
     ColorRoleInfo,
@@ -49,8 +60,21 @@ type Props = {
     previewUrl: string;
     previewWidths: SitePreviewWidths;
     previewDelay: number;
+    undoSteps?: number;
     palette: { sampleSize: number; maxColors: number };
 };
+
+// Everything the person picks on the page. Each change is one "Undo" step.
+type Picks = {
+    colors: Palette;
+    paletteKey: string | null;
+    presetKey: string | null;
+    fontPairKey: string | null;
+    logo: LogoInfo | null;
+    logoChanged: boolean;
+};
+
+const DEFAULT_UNDO_STEPS = 50;
 
 // Picture types the media library takes and a browser can read colors from.
 const LOGO_TYPES = 'image/png,image/jpeg,image/webp,image/gif,image/avif';
@@ -66,23 +90,53 @@ export default function MakeItYours(props: Props) {
         () => props.roles.map((role) => role.role),
         [props.roles],
     );
-    const [colors, setColors] = useState<Palette>(props.colors);
-    const [paletteKey, setPaletteKey] = useState<string | null>(CURRENT);
+    const saved: Picks = {
+        colors: props.colors,
+        paletteKey: CURRENT,
+        presetKey: props.preset,
+        fontPairKey: props.fontPair,
+        logo: props.logo,
+        logoChanged: false,
+    };
+    const [history, setHistory] = useState(() => startChoices(saved));
+    const { colors, paletteKey, presetKey, fontPairKey, logo, logoChanged } =
+        history.current;
+    const [announcement, setAnnouncement] = useState('');
+    const [saveError, setSaveError] = useState<string | null>(null);
     const [fromLogo, setFromLogo] = useState(false);
     const [palettes, setPalettes] = useState<PaletteChoice[]>(() =>
         palettesFromColors([
             { hex: props.colors.accent ?? '#2e5e4e', share: 1 },
         ]),
     );
-    const [presetKey, setPresetKey] = useState(props.preset);
-    const [fontPairKey, setFontPairKey] = useState(props.fontPair);
-    const [logo, setLogo] = useState<LogoInfo | null>(props.logo);
-    const [logoChanged, setLogoChanged] = useState(false);
     const [logoStatus, setLogoStatus] = useState('');
     const [busy, setBusy] = useState(false);
     const [saving, setSaving] = useState(false);
     const [frameSrc, setFrameSrc] = useState<string | null>(null);
     const firstLogo = props.logo?.url;
+    const limit = props.undoSteps ?? DEFAULT_UNDO_STEPS;
+
+    // Records one pick. Nothing is saved until "Save my look".
+    const change = (update: (current: Picks) => Partial<Picks>) =>
+        setHistory((current) =>
+            pickChoice(
+                current,
+                { ...current.current, ...update(current.current) },
+                limit,
+            ),
+        );
+
+    const undoPick = () => {
+        setHistory(undoChoice);
+        setAnnouncement('Last pick undone. The preview shows it.');
+    };
+
+    const backToSaved = () => {
+        change(() => saved);
+        setAnnouncement(
+            'Back to the colors, fonts and style you had. Press Undo to get your picks back.',
+        );
+    };
 
     const preset = props.presets.find((item) => item.key === presetKey) ?? null;
     const fontPair =
@@ -116,8 +170,10 @@ export default function MakeItYours(props: Props) {
         setFromLogo(true);
 
         if (select) {
-            setColors(choices[0].colors);
-            setPaletteKey(choices[0].key);
+            change(() => ({
+                colors: choices[0].colors,
+                paletteKey: choices[0].key,
+            }));
         }
     };
 
@@ -165,12 +221,14 @@ export default function MakeItYours(props: Props) {
         if (props.canUpload) {
             try {
                 const uploaded = await uploadMedia(file);
-                setLogo({
-                    id: uploaded.id,
-                    url: uploaded.url,
-                    filename: uploaded.filename,
-                });
-                setLogoChanged(true);
+                change(() => ({
+                    logo: {
+                        id: uploaded.id,
+                        url: uploaded.url,
+                        filename: uploaded.filename,
+                    },
+                    logoChanged: true,
+                }));
             } catch (error) {
                 setLogoStatus(
                     error instanceof Error
@@ -185,46 +243,51 @@ export default function MakeItYours(props: Props) {
     };
 
     const removeLogo = () => {
-        setLogo(null);
-        setLogoChanged(true);
+        change(() => ({ logo: null, logoChanged: true }));
         setLogoStatus('The logo is removed. Save to keep this change.');
     };
 
-    const pickPalette = (key: string) => {
-        setPaletteKey(key);
-        setColors(
-            key === CURRENT
-                ? props.colors
-                : (palettes.find((item) => item.key === key)?.colors ?? colors),
-        );
-    };
+    const pickPalette = (key: string) =>
+        change((current) => ({
+            paletteKey: key,
+            colors:
+                key === CURRENT
+                    ? props.colors
+                    : (palettes.find((item) => item.key === key)?.colors ??
+                      current.colors),
+        }));
 
-    const setColor = (role: ColorRole, value: string) => {
-        setColors((current) => ({ ...current, [role]: value }));
-        setPaletteKey(null);
-    };
+    const setColor = (role: ColorRole, value: string) =>
+        change((current) => ({
+            colors: { ...current.colors, [role]: value },
+            paletteKey: null,
+        }));
 
-    const fix = (warning: ContrastWarning) => {
-        setColors((current) => fixWarning(current, warning));
-        setPaletteKey(null);
-    };
+    const fix = (warning: ContrastWarning) =>
+        change((current) => ({
+            colors: fixWarning(current.colors, warning),
+            paletteKey: null,
+        }));
+
+    const pickFontPair = (key: string) => change(() => ({ fontPairKey: key }));
 
     const pickPreset = (key: string) => {
-        setPresetKey(key);
         const suggested = props.presets.find(
             (item) => item.key === key,
         )?.fontPair;
+        const keepsPair =
+            suggested && props.fontPairs.some((pair) => pair.key === suggested);
 
-        if (
-            suggested &&
-            props.fontPairs.some((pair) => pair.key === suggested)
-        ) {
-            setFontPairKey(suggested);
-        }
+        change(() => ({
+            presetKey: key,
+            ...(keepsPair ? { fontPairKey: suggested } : {}),
+        }));
     };
 
     const save = (event: FormEvent) => {
         event.preventDefault();
+        setSaveError(null);
+        const action = { retry: 'Save my look' };
 
         router.put(
             update.url(),
@@ -237,6 +300,13 @@ export default function MakeItYours(props: Props) {
             {
                 preserveScroll: true,
                 onStart: () => setSaving(true),
+                onSuccess: () => setHistory(startChoices(history.current)),
+                onError: (found) =>
+                    setSaveError(
+                        firstValidationMessage(found, 'style') ??
+                            'Some picks need a change. Look at the messages above, then press Save my look.',
+                    ),
+                ...plainVisitErrors(setSaveError, action),
                 onFinish: () => setSaving(false),
             },
         );
@@ -362,7 +432,7 @@ export default function MakeItYours(props: Props) {
                                             label={pair.label}
                                             description={`${pair.headingLabel} and ${pair.bodyLabel}`}
                                             checked={fontPairKey === pair.key}
-                                            onSelect={setFontPairKey}
+                                            onSelect={pickFontPair}
                                         >
                                             <span
                                                 aria-hidden="true"
@@ -424,15 +494,50 @@ export default function MakeItYours(props: Props) {
                     )}
 
                     <InputError message={errors.style} />
-
-                    <div className="sticky bottom-0 z-10 flex flex-col gap-3 border-t bg-background/95 py-4 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between">
-                        <Button
-                            asChild
-                            variant="ghost"
-                            className="min-h-10 md:min-h-9"
+                    {saveError && (
+                        <p
+                            role="alert"
+                            className="text-sm font-medium text-danger-text"
+                            data-test="style-error"
                         >
-                            <Link href={dashboard().url}>Skip for now</Link>
-                        </Button>
+                            {saveError}
+                        </p>
+                    )}
+                    <p role="status" className="sr-only">
+                        {announcement}
+                    </p>
+
+                    <div className="sticky bottom-0 z-10 flex flex-col gap-3 border-t bg-background/95 py-4 backdrop-blur-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                        <div className="flex flex-wrap gap-2">
+                            <Button
+                                asChild
+                                variant="ghost"
+                                className="min-h-10 md:min-h-9"
+                            >
+                                <Link href={dashboard().url}>Skip for now</Link>
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                className="min-h-10 md:min-h-9"
+                                aria-disabled={!canUndoChoice(history)}
+                                onClick={() =>
+                                    canUndoChoice(history) && undoPick()
+                                }
+                            >
+                                <Undo2 aria-hidden="true" />
+                                Undo
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                className="min-h-10 md:min-h-9"
+                                onClick={backToSaved}
+                            >
+                                <RotateCcw aria-hidden="true" />
+                                Back to the colors I had
+                            </Button>
+                        </div>
                         <Button
                             type="submit"
                             disabled={saving || busy}

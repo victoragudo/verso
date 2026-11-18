@@ -299,4 +299,59 @@ describe('Make it yours page', () => {
 
         expect(frame().style.width).toBe('390px');
     });
+
+    it('undoes the last pick and goes back to the saved look, without saving', async () => {
+        render(<MakeItYours {...props} />);
+        const undo = screen.getByRole('button', { name: 'Undo' });
+        expect(undo).toHaveAttribute('aria-disabled', 'true');
+
+        await userEvent.click(screen.getByRole('radio', { name: 'Bold' }));
+        await userEvent.click(screen.getByRole('radio', { name: 'Dark' }));
+        expect(undo).toHaveAttribute('aria-disabled', 'false');
+
+        await userEvent.click(undo);
+        expect(
+            screen.getByRole('radio', { name: 'Your colors now' }),
+        ).toBeChecked();
+        expect(screen.getByRole('radio', { name: 'Bold' })).toBeChecked();
+        await waitFor(() =>
+            expect(frameParams().get('tokens[color.background]')).toBe(
+                '#f6f7f3',
+            ),
+        );
+
+        await userEvent.click(
+            screen.getByRole('button', { name: 'Back to the colors I had' }),
+        );
+        expect(screen.getByRole('radio', { name: 'Calm' })).toBeChecked();
+        expect(screen.getByRole('radio', { name: 'Classic' })).toBeChecked();
+        await waitFor(() =>
+            expect(frameParams().get('tokens[radius.base]')).toBe('6px'),
+        );
+        expect(
+            screen.getByText(/Back to the colors, fonts and style you had\./),
+        ).toHaveAttribute('role', 'status');
+
+        await userEvent.click(undo);
+        expect(screen.getByRole('radio', { name: 'Bold' })).toBeChecked();
+        expect(router.put).not.toHaveBeenCalled();
+    });
+
+    it('shows a plain message when saving fails and keeps the picks', async () => {
+        router.put.mockImplementationOnce((_url, _data, options) => {
+            options?.onHttpException?.({ status: 500 });
+            options?.onFinish?.({});
+        });
+        render(<MakeItYours {...props} />);
+
+        await userEvent.click(screen.getByRole('radio', { name: 'Bold' }));
+        await userEvent.click(
+            screen.getByRole('button', { name: 'Save my look' }),
+        );
+
+        expect(screen.getByRole('alert')).toHaveTextContent(
+            'Something went wrong on our side. Your changes are still here. Wait a moment, then press Save my look.',
+        );
+        expect(screen.getByRole('radio', { name: 'Bold' })).toBeChecked();
+    });
 });
