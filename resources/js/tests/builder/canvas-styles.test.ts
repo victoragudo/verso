@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
     canvasClass,
     canvasStyleSheet,
+    isRowLayout,
     styleOptionsFrom,
 } from '@/builder/canvas-styles';
 import type { Block } from '@/types';
@@ -30,6 +31,15 @@ const options = styleOptionsFrom([
         css: 'display',
         kind: 'display',
         label: 'Display',
+        group: 'layout',
+        control: 'select',
+        options: [],
+    },
+    {
+        path: 'layout.wrap',
+        css: 'flex-wrap',
+        kind: 'wrap',
+        label: 'Wrap',
         group: 'layout',
         control: 'select',
         options: [],
@@ -173,7 +183,52 @@ describe('canvasStyleSheet', () => {
             },
         );
 
-        expect(css).toBe('.vs-e-b_empty-c{display:flex}');
+        expect(css).toBe(
+            '.vs-e-b_empty-c{display:flex;flex-wrap:wrap}\n.vs-e-b_empty-c>[data-block-id]{flex:1 1 14rem;min-inline-size:0;margin-block-start:0}',
+        );
+    });
+
+    it('lets blocks in a row wrap in the canvas, so their fields keep room', () => {
+        const css = canvasStyleSheet(
+            [
+                {
+                    id: 'b_header',
+                    type: 'section',
+                    attrs: {
+                        design: {
+                            layout: {
+                                display: 'flex',
+                                wrap: 'nowrap',
+                            },
+                        },
+                    },
+                    children: [],
+                },
+            ],
+            {
+                options,
+                device: 'base',
+                customCssMax: 2000,
+                holdsChildren: () => true,
+            },
+        );
+
+        expect(css).toContain('flex-wrap:wrap');
+        expect(css).not.toContain('flex-wrap:nowrap');
+        expect(css).toContain(
+            '.vs-e-b_header-c>[data-block-id]{flex:1 1 14rem',
+        );
+    });
+
+    it('leaves column and grid layouts as they are', () => {
+        expect(isRowLayout(['display:flex', 'flex-direction:column'])).toBe(
+            false,
+        );
+        expect(isRowLayout(['display:grid'])).toBe(false);
+        expect(isRowLayout(['display:flex'])).toBe(true);
+        expect(
+            isRowLayout(['display:inline-flex', 'flex-direction:row-reverse']),
+        ).toBe(true);
     });
 });
 

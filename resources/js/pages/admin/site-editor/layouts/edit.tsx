@@ -1,14 +1,6 @@
 import type { RequestPayload } from '@inertiajs/core';
 import { Head, router } from '@inertiajs/react';
-import {
-    Monitor,
-    Power,
-    RotateCcw,
-    Smartphone,
-    Tablet,
-    Trash2,
-    Undo2,
-} from 'lucide-react';
+import { Power, RotateCcw, Trash2, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { EditorManifest } from '@/builder';
 import { findBlock, replaceBlock } from '@/builder/tree';
@@ -24,8 +16,8 @@ import {
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { EditorLayout } from '@/components/verso/content/editor-layout';
+import { EditorSettingsTabs } from '@/components/verso/content/editor-settings-tabs';
+import type { EditorSettingsTab } from '@/components/verso/content/editor-settings-tabs';
 import { BlockEditor } from '@/components/verso/editor/block-editor';
 import { BlockInspector } from '@/components/verso/editor/block-inspector';
 import { ConditionsEditor } from '@/components/verso/layouts/conditions-editor';
@@ -36,11 +28,14 @@ import type {
     LayoutSettingsValue,
     LayoutSummary,
 } from '@/components/verso/layouts/types';
+import { SiteDate, StatusBadge } from '@/components/verso/ui';
+import { BuilderWorkspace } from '@/components/verso/workspace/builder-workspace';
+import { PreviewPane } from '@/components/verso/workspace/preview-pane';
 import {
-    OptionSelect,
-    SiteDate,
-    StatusBadge,
-} from '@/components/verso/ui';
+    previewTargetFor,
+    targetUsesLayout,
+} from '@/components/verso/workspace/preview-target';
+import type { PreviewTarget } from '@/components/verso/workspace/preview-target';
 import { msg, t } from '@/lib/i18n';
 import {
     destroy,
@@ -63,9 +58,10 @@ type Props = {
     patterns: BlockPattern[];
     editor?: EditorManifest;
     conditions: LayoutConditionDefinition[];
-    previewTargets: { value: string; label: string }[];
+    previewTargets: PreviewTarget[];
     previewUrl: string;
     previewWidths: SitePreviewWidths;
+    previewDesktopMinWidth?: number;
     autosaveDelay: number;
     revisions: {
         id: number;
@@ -74,15 +70,7 @@ type Props = {
     }[];
 };
 
-type Device = keyof SitePreviewWidths;
-
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
-
-const DEVICES: { value: Device; label: string; Icon: typeof Monitor }[] = [
-    { value: 'desktop', label: msg('Computer'), Icon: Monitor },
-    { value: 'tablet', label: msg('Tablet'), Icon: Tablet },
-    { value: 'phone', label: msg('Phone'), Icon: Smartphone },
-];
 
 const SAVE_TEXT: Record<SaveState, string> = {
     idle: '',
@@ -118,6 +106,7 @@ export default function ThemeBuilderEdit({
     previewTargets,
     previewUrl,
     previewWidths,
+    previewDesktopMinWidth,
     autosaveDelay,
     revisions,
 }: Props) {
@@ -134,10 +123,11 @@ export default function ThemeBuilderEdit({
     const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
     const [status, setStatus] = useState(layout.status);
     const [saveState, setSaveState] = useState<SaveState>('idle');
-    const [device, setDevice] = useState<Device>('desktop');
-    const [target, setTarget] = useState(previewTargets[0]?.value ?? 'home');
+    // The page people picked in "Preview on". Until they pick one, the preview follows the rules of the layout.
+    const [pickedTarget, setPickedTarget] = useState<string | null>(null);
     const [frameVersion, setFrameVersion] = useState(0);
-    const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [settingsTab, setSettingsTab] =
+        useState<EditorSettingsTab>('document');
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [publishing, setPublishing] = useState(false);
     const dirty = useRef(false);
@@ -244,18 +234,27 @@ export default function ThemeBuilderEdit({
             },
         );
 
-    const width = previewWidths[device];
+    const target = previewTargetFor(previewTargets, pickedTarget);
+    const usesLayout = targetUsesLayout(previewTargets, target);
+    const suggestion =
+        previewTargets.find((item) => item.usesLayout === true) ?? null;
     const frameSrc = `${previewUrl}?target=${encodeURIComponent(target)}&v=${frameVersion}`;
+    // A newly picked block opens the Block tab of the settings.
+    const selectBlock = (blockId: string | null) => {
+        if (blockId !== null && blockId !== selectedBlockId) {
+            setSettingsTab('block');
+        }
+
+        setSelectedBlockId(blockId);
+    };
 
     return (
         <>
             <Head title={t('Edit {name}', { name: draft.name })} />
-            <EditorLayout
+            <BuilderWorkspace
+                name="theme-builder"
                 backHref={index().url}
                 backLabel={t('Back to the theme builder')}
-                wide={false}
-                sidebarOpen={sidebarOpen}
-                onSidebarOpenChange={setSidebarOpen}
                 status={
                     <>
                         <h1 className="truncate text-sm font-semibold">
@@ -340,111 +339,163 @@ export default function ThemeBuilderEdit({
                         </DropdownMenuItem>
                     </>
                 }
-                sidebar={
-                    <div className="grid gap-5 p-4 pt-14 text-sm">
-                        <section
-                            className="grid gap-3"
-                            aria-labelledby={`${id}-about`}
-                        >
-                            <h2
-                                id={`${id}-about`}
-                                className="text-base font-semibold"
-                            >
-                                {t('Name and priority')}
-                            </h2>
-                            <div className="grid gap-1">
-                                <Label
-                                    htmlFor={`${id}-name`}
-                                    className="text-xs"
+                settingsDescription={t(
+                    'Name, priority, where it shows, options and the selected block.',
+                )}
+                settings={
+                    <EditorSettingsTabs
+                        tab={settingsTab}
+                        onTabChange={setSettingsTab}
+                        documentLabel={t('Layout')}
+                        document={
+                            <div className="grid gap-5 text-sm">
+                                <section
+                                    className="grid gap-3"
+                                    aria-labelledby={`${id}-about`}
                                 >
-                                    {t('Name')}
-                                </Label>
-                                <Input
-                                    id={`${id}-name`}
-                                    value={draft.name}
-                                    maxLength={120}
-                                    onChange={(event) =>
-                                        change({ name: event.target.value })
-                                    }
-                                    className="h-9"
-                                />
+                                    <h2
+                                        id={`${id}-about`}
+                                        className="text-base font-semibold"
+                                    >
+                                        {t('Name and priority')}
+                                    </h2>
+                                    <div className="grid gap-1">
+                                        <Label
+                                            htmlFor={`${id}-name`}
+                                            className="text-xs"
+                                        >
+                                            {t('Name')}
+                                        </Label>
+                                        <Input
+                                            id={`${id}-name`}
+                                            value={draft.name}
+                                            maxLength={120}
+                                            onChange={(event) =>
+                                                change({
+                                                    name: event.target.value,
+                                                })
+                                            }
+                                            className="h-9"
+                                        />
+                                    </div>
+                                    <div className="grid gap-1">
+                                        <Label
+                                            htmlFor={`${id}-priority`}
+                                            className="text-xs"
+                                        >
+                                            {t('Priority')}
+                                        </Label>
+                                        <Input
+                                            id={`${id}-priority`}
+                                            type="number"
+                                            min={-100}
+                                            max={100}
+                                            value={draft.priority}
+                                            onChange={(event) =>
+                                                change({
+                                                    priority:
+                                                        Number(
+                                                            event.target.value,
+                                                        ) || 0,
+                                                })
+                                            }
+                                            className="h-9 w-24"
+                                            aria-describedby={`${id}-priority-help`}
+                                        />
+                                        <p
+                                            id={`${id}-priority-help`}
+                                            className="text-xs text-muted-foreground"
+                                        >
+                                            {t(
+                                                'When two layouts fit a page, the higher priority wins, then the more exact rule.',
+                                            )}
+                                        </p>
+                                    </div>
+                                </section>
+                                <section
+                                    className="grid gap-3"
+                                    aria-labelledby={`${id}-where`}
+                                >
+                                    <h2
+                                        id={`${id}-where`}
+                                        className="text-base font-semibold"
+                                    >
+                                        {t('Where it shows')}
+                                    </h2>
+                                    <ConditionsEditor
+                                        rules={draft.conditions}
+                                        definitions={conditions}
+                                        onChange={(rules) =>
+                                            change({ conditions: rules })
+                                        }
+                                    />
+                                </section>
+                                <section
+                                    className="grid gap-3"
+                                    aria-labelledby={`${id}-options`}
+                                >
+                                    <h2
+                                        id={`${id}-options`}
+                                        className="text-base font-semibold"
+                                    >
+                                        {t('Options')}
+                                    </h2>
+                                    <LayoutSettingsFields
+                                        kind={layout.kind}
+                                        value={draft.settings}
+                                        onChange={(settings) =>
+                                            change({ settings })
+                                        }
+                                    />
+                                </section>
+                                {revisions.length > 0 && (
+                                    <section
+                                        className="grid gap-2"
+                                        aria-labelledby={`${id}-versions`}
+                                    >
+                                        <h2
+                                            id={`${id}-versions`}
+                                            className="text-base font-semibold"
+                                        >
+                                            {t('Published versions')}
+                                        </h2>
+                                        <ul className="grid gap-2">
+                                            {revisions.map((revision) => (
+                                                <li
+                                                    key={revision.id}
+                                                    className="flex items-center justify-between gap-2"
+                                                >
+                                                    <span className="text-xs text-muted-foreground">
+                                                        <SiteDate
+                                                            iso={
+                                                                revision.createdAt
+                                                            }
+                                                        />
+                                                        {revision.author
+                                                            ? ` · ${revision.author}`
+                                                            : ''}
+                                                    </span>
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            restoreRevision(
+                                                                revision.id,
+                                                            )
+                                                        }
+                                                    >
+                                                        <RotateCcw />
+                                                        {t('Use this version')}
+                                                    </Button>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </section>
+                                )}
                             </div>
-                            <div className="grid gap-1">
-                                <Label
-                                    htmlFor={`${id}-priority`}
-                                    className="text-xs"
-                                >
-                                    {t('Priority')}
-                                </Label>
-                                <Input
-                                    id={`${id}-priority`}
-                                    type="number"
-                                    min={-100}
-                                    max={100}
-                                    value={draft.priority}
-                                    onChange={(event) =>
-                                        change({
-                                            priority:
-                                                Number(event.target.value) || 0,
-                                        })
-                                    }
-                                    className="h-9 w-24"
-                                    aria-describedby={`${id}-priority-help`}
-                                />
-                                <p
-                                    id={`${id}-priority-help`}
-                                    className="text-xs text-muted-foreground"
-                                >
-                                    {t(
-                                        'When two layouts fit a page, the higher priority wins, then the more exact rule.',
-                                    )}
-                                </p>
-                            </div>
-                        </section>
-                        <section
-                            className="grid gap-3"
-                            aria-labelledby={`${id}-where`}
-                        >
-                            <h2
-                                id={`${id}-where`}
-                                className="text-base font-semibold"
-                            >
-                                {t('Where it shows')}
-                            </h2>
-                            <ConditionsEditor
-                                rules={draft.conditions}
-                                definitions={conditions}
-                                onChange={(rules) =>
-                                    change({ conditions: rules })
-                                }
-                            />
-                        </section>
-                        <section
-                            className="grid gap-3"
-                            aria-labelledby={`${id}-options`}
-                        >
-                            <h2
-                                id={`${id}-options`}
-                                className="text-base font-semibold"
-                            >
-                                {t('Options')}
-                            </h2>
-                            <LayoutSettingsFields
-                                kind={layout.kind}
-                                value={draft.settings}
-                                onChange={(settings) => change({ settings })}
-                            />
-                        </section>
-                        <section
-                            className="grid gap-3"
-                            aria-labelledby={`${id}-block`}
-                        >
-                            <h2
-                                id={`${id}-block`}
-                                className="text-base font-semibold"
-                            >
-                                {t('Block')}
-                            </h2>
+                        }
+                        block={
                             <BlockInspector
                                 block={findBlock(draft.blocks, selectedBlockId)}
                                 onChange={(next) =>
@@ -458,137 +509,50 @@ export default function ThemeBuilderEdit({
                                 }
                                 editor={editor}
                             />
-                        </section>
-                        {revisions.length > 0 && (
-                            <section
-                                className="grid gap-2"
-                                aria-labelledby={`${id}-versions`}
-                            >
-                                <h2
-                                    id={`${id}-versions`}
-                                    className="text-base font-semibold"
-                                >
-                                    {t('Published versions')}
-                                </h2>
-                                <ul className="grid gap-2">
-                                    {revisions.map((revision) => (
-                                        <li
-                                            key={revision.id}
-                                            className="flex items-center justify-between gap-2"
-                                        >
-                                            <span className="text-xs text-muted-foreground">
-                                                <SiteDate
-                                                    iso={revision.createdAt}
-                                                />
-                                                {revision.author
-                                                    ? ` · ${revision.author}`
-                                                    : ''}
-                                            </span>
-                                            <Button
-                                                type="button"
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={() =>
-                                                    restoreRevision(revision.id)
-                                                }
-                                            >
-                                                <RotateCcw />
-                                                {t('Use this version')}
-                                            </Button>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </section>
-                        )}
-                    </div>
+                        }
+                    />
                 }
-            >
-                <div className="grid min-h-full lg:grid-cols-[minmax(0,clamp(30rem,26vw,40rem))_minmax(0,1fr)]">
-                    <section
-                        aria-label={t('Blocks of {name}', { name: draft.name })}
-                        className="min-w-0 border-b p-4 lg:border-e lg:border-b-0"
-                    >
-                        <p className="mb-4 text-sm text-muted-foreground">
-                            {layout.kind === 'template'
-                                ? t(
-                                      'Use the Page data blocks (title, content, date, query loop) to show the entry or the list of the page.',
-                                  )
-                                : t(
-                                      'Add, move and change blocks. The preview shows the result on a real page.',
-                                  )}
-                        </p>
-                        <BlockEditor
-                            key={editorVersion}
-                            value={draft.blocks}
-                            onChange={(blocks) => change({ blocks })}
-                            pluginBlocks={siteBlocks}
-                            editor={editor}
-                            onSelectBlock={setSelectedBlockId}
-                            history={false}
-                            patterns={patterns}
-                        />
-                    </section>
-
-                    <section
-                        aria-label={t('Preview')}
-                        className="flex min-w-0 flex-col gap-3 bg-muted/40 p-4"
-                    >
-                        <div className="flex flex-wrap items-end justify-center gap-3">
-                            <div className="grid gap-1">
-                                <Label
-                                    htmlFor={`${id}-target`}
-                                    className="text-xs"
-                                >
-                                    {t('Preview on')}
-                                </Label>
-                                <OptionSelect
-                                    id={`${id}-target`}
-                                    value={target}
-                                    onValueChange={setTarget}
-                                    options={previewTargets}
-                                    searchPlaceholder={t('Search pages')}
-                                    className="w-72 max-w-full"
-                                />
-                            </div>
-                            <ToggleGroup
-                                type="single"
-                                variant="outline"
-                                value={device}
-                                onValueChange={(value) =>
-                                    value && setDevice(value as Device)
-                                }
-                                aria-label={t('Preview size')}
-                            >
-                                {DEVICES.map(({ value, label, Icon }) => (
-                                    <ToggleGroupItem
-                                        key={value}
-                                        value={value}
-                                        aria-label={t(label)}
-                                        title={t(label)}
-                                        className="px-3"
-                                    >
-                                        <Icon aria-hidden="true" />
-                                        <span className="hidden sm:inline">
-                                            {t(label)}
-                                        </span>
-                                    </ToggleGroupItem>
-                                ))}
-                            </ToggleGroup>
-                        </div>
-                        <div className="flex min-h-[32rem] flex-1 justify-center overflow-x-auto">
-                            <iframe
-                                title={t('Preview of {name}', {
-                                    name: draft.name,
-                                })}
-                                src={frameSrc}
-                                className="h-full min-h-[32rem] max-w-full rounded-md border bg-white shadow-sm"
-                                style={{ width: width ? `${width}px` : '100%' }}
-                                data-test="layout-preview"
-                            />
-                        </div>
-                    </section>
-                </div>
-            </EditorLayout>
+                tip={{
+                    id: `layout-${layout.kind === 'template' ? 'template' : 'part'}`,
+                    text:
+                        layout.kind === 'template'
+                            ? t(
+                                  'Use the Page data blocks (title, content, date, query loop) to show the entry or the list of the page.',
+                              )
+                            : t(
+                                  'Add, move and change blocks. The preview shows the result on a real page.',
+                              ),
+                }}
+                canvasLabel={t('Blocks of {name}', { name: draft.name })}
+                canvas={
+                    <BlockEditor
+                        key={editorVersion}
+                        value={draft.blocks}
+                        onChange={(blocks) => change({ blocks })}
+                        pluginBlocks={siteBlocks}
+                        editor={editor}
+                        onSelectBlock={selectBlock}
+                        history={false}
+                        patterns={patterns}
+                    />
+                }
+                preview={
+                    <PreviewPane
+                        src={frameSrc}
+                        title={t('Preview of {name}', { name: draft.name })}
+                        widths={previewWidths}
+                        desktopMinWidth={previewDesktopMinWidth}
+                        testId="layout-preview"
+                        target={{
+                            targets: previewTargets,
+                            value: target,
+                            onChange: setPickedTarget,
+                            usesLayout,
+                            suggestion,
+                        }}
+                    />
+                }
+            />
 
             <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
                 <DialogContent>

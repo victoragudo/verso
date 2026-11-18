@@ -61,7 +61,7 @@ export function EmbedBlockFields({ block, onChange }: BlockFieldProps) {
                     </p>
                 )
             )}
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="auto-fit-grid gap-2 [--grid-min:13rem]">
                 <Input
                     aria-label={t('Video title')}
                     placeholder={t('Title for screen readers')}

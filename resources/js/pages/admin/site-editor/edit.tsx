@@ -3,7 +3,7 @@ import type { EditorManifest } from '@/builder';
 import { findBlock, replaceBlock } from '@/builder/tree';
 import { BlockInspector } from '@/components/verso/editor/block-inspector';
 import { Head, router } from '@inertiajs/react';
-import { Monitor, RotateCcw, Smartphone, Tablet, Undo2 } from 'lucide-react';
+import { RotateCcw, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,14 +15,16 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { EditorLayout } from '@/components/verso/content/editor-layout';
+import { EditorSettingsTabs } from '@/components/verso/content/editor-settings-tabs';
+import type { EditorSettingsTab } from '@/components/verso/content/editor-settings-tabs';
 import {
     PART_STATUS,
     partNameInSentence,
 } from '@/components/verso/site/site-part-status';
 import { BlockEditor } from '@/components/verso/editor/block-editor';
 import { StatusBadge } from '@/components/verso/ui';
+import { BuilderWorkspace } from '@/components/verso/workspace/builder-workspace';
+import { PreviewPane } from '@/components/verso/workspace/preview-pane';
 import { msg, t } from '@/lib/i18n';
 import { siteEditor } from '@/routes/admin';
 import { destroy, publish, update } from '@/routes/admin/site-editor';
@@ -46,20 +48,13 @@ type Props = {
     // Set when visitors see another style of this part, so the editor can say so.
     shownWith: { inUse: string; thisStyle: string } | null;
     previewWidths: SitePreviewWidths;
+    previewDesktopMinWidth?: number;
     autosaveDelay: number;
     undoSteps: number;
 };
 
-type Device = keyof SitePreviewWidths;
-
 // What the top bar says about the draft.
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
-
-const DEVICES: { value: Device; label: string; Icon: typeof Monitor }[] = [
-    { value: 'desktop', label: msg('Computer'), Icon: Monitor },
-    { value: 'tablet', label: msg('Tablet'), Icon: Tablet },
-    { value: 'phone', label: msg('Phone'), Icon: Smartphone },
-];
 
 const SAVE_TEXT: Record<SaveState, string> = {
     idle: '',
@@ -78,6 +73,7 @@ export default function SiteEditorEdit({
     previewUrl,
     shownWith,
     previewWidths,
+    previewDesktopMinWidth,
     autosaveDelay,
     undoSteps,
 }: Props) {
@@ -87,9 +83,9 @@ export default function SiteEditorEdit({
     const [editorVersion, setEditorVersion] = useState(0);
     const [status, setStatus] = useState<SitePartStatus>(part.status);
     const [saveState, setSaveState] = useState<SaveState>('idle');
-    const [device, setDevice] = useState<Device>('desktop');
     const [frameVersion, setFrameVersion] = useState(0);
-    const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [settingsTab, setSettingsTab] =
+        useState<EditorSettingsTab>('document');
     const [confirmRestore, setConfirmRestore] = useState(false);
     const [publishing, setPublishing] = useState(false);
     const dirty = useRef(false);
@@ -183,19 +179,24 @@ export default function SiteEditorEdit({
         });
     };
 
-    const width = previewWidths[device];
+    // A newly picked block opens the Block tab of the settings.
+    const selectBlock = (blockId: string | null) => {
+        if (blockId !== null && blockId !== selectedBlockId) {
+            setSettingsTab('block');
+        }
+
+        setSelectedBlockId(blockId);
+    };
     const partName = partNameInSentence(part.label);
     const frameSrc = `${previewUrl}${previewUrl.includes('?') ? '&' : '?'}v=${frameVersion}`;
 
     return (
         <>
             <Head title={t('Edit {part}', { part: partName })} />
-            <EditorLayout
+            <BuilderWorkspace
+                name="site-editor"
                 backHref={siteEditor().url}
                 backLabel={t('Back to the Site Editor')}
-                wide={false}
-                sidebarOpen={sidebarOpen}
-                onSidebarOpenChange={setSidebarOpen}
                 status={
                     <>
                         <h1 className="truncate text-sm font-semibold">
@@ -262,59 +263,64 @@ export default function SiteEditorEdit({
                         </DropdownMenuItem>
                     </>
                 }
-                sidebar={
-                    <div className="grid gap-3 p-4 pt-14 text-sm text-muted-foreground">
-                        <h2 className="text-base font-semibold text-foreground">
-                            {t('How this works')}
-                        </h2>
-                        <p>
-                            {t(
-                                'Changes are saved as a draft while you work. Only you see them in the preview.',
-                            )}
-                        </p>
-                        <p>
-                            {t(
-                                '"Publish changes" shows them to every visitor. "Restore original" brings back the theme\'s own {part}.',
-                                { part: partName },
-                            )}
-                        </p>
-                        {part.revisions > 0 && (
-                            <p>
-                                {t(
-                                    '{count, plural, one {Published # time.} other {Published # times.}}',
-                                    { count: part.revisions },
+                settingsDescription={t(
+                    'How this part is saved and the settings of the selected block.',
+                )}
+                settings={
+                    <EditorSettingsTabs
+                        tab={settingsTab}
+                        onTabChange={setSettingsTab}
+                        documentLabel={part.label}
+                        document={
+                            <div className="grid gap-3 text-sm text-muted-foreground">
+                                <h2 className="text-base font-semibold text-foreground">
+                                    {t('How this works')}
+                                </h2>
+                                <p>
+                                    {t(
+                                        'Changes are saved as a draft while you work. Only you see them in the preview.',
+                                    )}
+                                </p>
+                                <p>
+                                    {t(
+                                        '"Publish changes" shows them to every visitor. "Restore original" brings back the theme\'s own {part}.',
+                                        { part: partName },
+                                    )}
+                                </p>
+                                {part.revisions > 0 && (
+                                    <p>
+                                        {t(
+                                            '{count, plural, one {Published # time.} other {Published # times.}}',
+                                            { count: part.revisions },
+                                        )}
+                                    </p>
                                 )}
-                            </p>
-                        )}
-                        <h2 className="mt-2 text-base font-semibold text-foreground">
-                            {t('Block')}
-                        </h2>
-                        <BlockInspector
-                            block={findBlock(blocks, selectedBlockId)}
-                            onChange={(next) =>
-                                change(replaceBlock(blocks, next.id, next))
-                            }
-                            editor={editor}
-                        />
-                    </div>
+                            </div>
+                        }
+                        block={
+                            <BlockInspector
+                                block={findBlock(blocks, selectedBlockId)}
+                                onChange={(next) =>
+                                    change(replaceBlock(blocks, next.id, next))
+                                }
+                                editor={editor}
+                            />
+                        }
+                    />
                 }
-            >
-                <div className="grid min-h-full lg:grid-cols-[minmax(0,clamp(30rem,26vw,40rem))_minmax(0,1fr)]">
-                    <section
-                        aria-label={t('Blocks of the {part}', {
-                            part: partName,
-                        })}
-                        className="min-w-0 border-b p-4 lg:border-e lg:border-b-0"
-                    >
-                        <p className="mb-4 text-sm text-muted-foreground">
-                            {t(
-                                'Add, move and change blocks. The preview shows the result on your home page.',
-                            )}
-                        </p>
+                tip={{
+                    id: 'site-part',
+                    text: t(
+                        'Add, move and change blocks. The preview shows the result on your home page.',
+                    ),
+                }}
+                canvasLabel={t('Blocks of the {part}', { part: partName })}
+                canvas={
+                    <>
                         {shownWith && (
                             <p
                                 role="note"
-                                className="mb-4 rounded-md bg-warning-soft p-3 text-sm text-warning-text"
+                                className="mb-3 rounded-md bg-warning-soft p-3 text-sm text-warning-text"
                             >
                                 {t(
                                     'Visitors see the {inUse} style now. Pick {thisStyle} in Header and footer style to show this one.',
@@ -331,58 +337,24 @@ export default function SiteEditorEdit({
                             onChange={change}
                             pluginBlocks={siteBlocks}
                             editor={editor}
-                            onSelectBlock={setSelectedBlockId}
+                            onSelectBlock={selectBlock}
                             history={false}
                             patterns={patterns}
                         />
-                    </section>
-
-                    <section
-                        aria-label={t('Preview')}
-                        className="flex min-w-0 flex-col gap-3 bg-muted/40 p-4"
-                    >
-                        <ToggleGroup
-                            type="single"
-                            variant="outline"
-                            value={device}
-                            onValueChange={(value) =>
-                                value && setDevice(value as Device)
-                            }
-                            aria-label={t('Preview size')}
-                            className="self-center"
-                        >
-                            {DEVICES.map(({ value, label, Icon }) => (
-                                <ToggleGroupItem
-                                    key={value}
-                                    value={value}
-                                    aria-label={t(label)}
-                                    title={t(label)}
-                                    className="px-3"
-                                >
-                                    <Icon aria-hidden="true" />
-                                    <span className="hidden sm:inline">
-                                        {t(label)}
-                                    </span>
-                                </ToggleGroupItem>
-                            ))}
-                        </ToggleGroup>
-                        <div className="flex min-h-[32rem] flex-1 justify-center overflow-x-auto">
-                            <iframe
-                                title={t(
-                                    'Preview of the {part} on your home page',
-                                    {
-                                        part: partName,
-                                    },
-                                )}
-                                src={frameSrc}
-                                className="h-full min-h-[32rem] max-w-full rounded-md border bg-white shadow-sm transition-[width] duration-200 motion-reduce:transition-none"
-                                style={{ width: width ? `${width}px` : '100%' }}
-                                data-test="site-preview"
-                            />
-                        </div>
-                    </section>
-                </div>
-            </EditorLayout>
+                    </>
+                }
+                preview={
+                    <PreviewPane
+                        src={frameSrc}
+                        title={t('Preview of the {part} on your home page', {
+                            part: partName,
+                        })}
+                        widths={previewWidths}
+                        desktopMinWidth={previewDesktopMinWidth}
+                        testId="site-preview"
+                    />
+                }
+            />
 
             <Dialog open={confirmRestore} onOpenChange={setConfirmRestore}>
                 <DialogContent>

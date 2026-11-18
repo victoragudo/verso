@@ -584,6 +584,8 @@ return [
             'tablet' => (int) env('VERSO_SITE_EDITOR_TABLET_WIDTH', 768),
             'phone' => (int) env('VERSO_SITE_EDITOR_PHONE_WIDTH', 390),
         ],
+        // The builders draw the computer preview at least this wide (pixels) and shrink it to fit a narrower pane.
+        'preview_desktop_min_width' => (int) env('VERSO_SITE_EDITOR_DESKTOP_MIN_WIDTH', 1280),
     ],
 
     'plugins' => [

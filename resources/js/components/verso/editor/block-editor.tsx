@@ -120,7 +120,12 @@ import {
 } from './tree-context';
 import { insertBlocksAfter, patternToBlocks } from './patterns';
 import { MarkToolbar } from './mark-toolbar';
-import { EditorSidePanel } from './editor-side-panel';
+import {
+    EditorPanelDefaultContext,
+    EditorSidePanel,
+} from './editor-side-panel';
+import { OverflowToolbar } from './overflow-toolbar';
+import type { ToolbarGroup } from './overflow-toolbar';
 import { BlockBreadcrumb } from './block-breadcrumb';
 import { SaveToLibraryDialog } from './save-to-library';
 import { SelectionBar } from './selection-bar';
@@ -161,6 +166,9 @@ const DEFAULT_CUSTOM_CSS_MAX = 2000;
 
 // Block that "Group in a section" puts picked blocks into.
 const GROUP_BLOCK_TYPE = 'section';
+
+// Toolbar button texts hide in a narrow canvas; the buttons keep their names for screen readers.
+const TOOLBAR_LABEL = '@max-xl/canvas:sr-only';
 
 // Text blocks fill the canvas in "Full width" and keep a comfortable line length in "Reading width".
 const TEXT_MEASURE = 'in-data-[content-width=reading]:max-w-[80ch]';
@@ -297,7 +305,10 @@ export function BlockEditor({
 
         return true;
     };
-    const [panel, setPanel] = useState<'add' | 'outline' | null>(null);
+    const defaultPanel = useContext(EditorPanelDefaultContext);
+    const [panel, setPanel] = useState<'add' | 'outline' | null>(
+        () => defaultPanel,
+    );
     const [code, setCode] = useState<CodeModeState | null>(null);
 
     // Visual to Code writes the blocks as code; Code to Visual reads them back or shows the line with a problem.
@@ -647,6 +658,176 @@ export function BlockEditor({
         return false;
     };
 
+    // Groups of the editor toolbar. When the canvas is narrow, groups with a higher hideOrder move to the More menu first,
+    // so Add blocks and Outline stay in reach.
+    const pluginButtons = builder.toolbarButtons
+        .all()
+        .filter(
+            (button) =>
+                !button.feature || featureEnabled(editor, button.feature),
+        );
+    const toolbarGroups: ToolbarGroup[] = [];
+
+    if (history) {
+        toolbarGroups.push({
+            key: 'history',
+            hideOrder: 1,
+            node: (
+                <>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="size-8 shrink-0 p-0"
+                        aria-label={t('Undo')}
+                        title={t('Undo')}
+                        disabled={log.past.length === 0 || code !== null}
+                        onClick={undoChange}
+                    >
+                        <Undo2 />
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="size-8 shrink-0 p-0"
+                        aria-label={t('Redo')}
+                        title={t('Redo')}
+                        disabled={log.future.length === 0 || code !== null}
+                        onClick={redoChange}
+                    >
+                        <Redo2 />
+                    </Button>
+                    <ToolbarSeparator />
+                </>
+            ),
+        });
+    }
+
+    if (featureEnabled(editor, 'code_editor')) {
+        toolbarGroups.push({
+            key: 'mode',
+            hideOrder: 2,
+            node: (
+                <ModeSwitch
+                    mode={code ? 'code' : 'visual'}
+                    busy={code?.busy ?? false}
+                    onChange={(mode) => void switchMode(mode)}
+                />
+            ),
+        });
+    }
+
+    if (!code) {
+        toolbarGroups.push({
+            key: 'panels',
+            hideOrder: 0,
+            node: (
+                <>
+                    {featureEnabled(editor, 'add_panel') && (
+                        <PanelToggle
+                            label={t('Add blocks')}
+                            icon={Plus}
+                            pressed={panel === 'add'}
+                            controls={panelId}
+                            onClick={() =>
+                                setPanel(panel === 'add' ? null : 'add')
+                            }
+                        />
+                    )}
+                    <Button
+                        type="button"
+                        variant={zoomedOut ? 'secondary' : 'ghost'}
+                        size="sm"
+                        aria-pressed={zoomedOut}
+                        aria-label={t('Zoom out')}
+                        title={t('Zoom out')}
+                        onClick={() => setZoomedOut(!zoomedOut)}
+                        className="h-8 shrink-0 px-2"
+                        data-test="zoom-out"
+                    >
+                        <ZoomOut />
+                        <span className={TOOLBAR_LABEL}>{t('Zoom out')}</span>
+                    </Button>
+                    {featureEnabled(editor, 'list_view') && (
+                        <PanelToggle
+                            label={t('Outline')}
+                            icon={ListTree}
+                            pressed={panel === 'outline'}
+                            controls={panelId}
+                            onClick={() =>
+                                setPanel(panel === 'outline' ? null : 'outline')
+                            }
+                        />
+                    )}
+                    {pluginButtons.map((button) => {
+                        const Icon = button.icon;
+
+                        return (
+                            <Button
+                                key={button.name}
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 shrink-0 px-2"
+                                aria-label={t(button.label)}
+                                title={t(button.label)}
+                                onClick={() =>
+                                    button.run({
+                                        blocks: value,
+                                        selectedId: cursorBlockId,
+                                        setBlocks: onChange,
+                                    })
+                                }
+                            >
+                                <Icon />
+                                <span className={TOOLBAR_LABEL}>
+                                    {t(button.label)}
+                                </span>
+                            </Button>
+                        );
+                    })}
+                </>
+            ),
+        });
+        toolbarGroups.push({
+            key: 'marks',
+            hideOrder: 3,
+            node: (
+                <>
+                    <ToolbarSeparator />
+                    <MarkToolbar editor={activeEditor} />
+                </>
+            ),
+        });
+        toolbarGroups.push({
+            key: 'insert',
+            hideOrder: 4,
+            node: (
+                <>
+                    <ToolbarSeparator />
+                    <InsertToolbar types={types} onInsert={insertFromToolbar} />
+                </>
+            ),
+        });
+
+        if (patterns.length > 0) {
+            toolbarGroups.push({
+                key: 'patterns',
+                hideOrder: 5,
+                node: (
+                    <>
+                        <ToolbarSeparator />
+                        <PatternPicker
+                            patterns={patterns}
+                            onInsert={insertPattern}
+                        />
+                    </>
+                ),
+            });
+        }
+    }
+
     return (
         <TreeContext.Provider value={treeWithClipboard}>
             <SelectBlockContext.Provider value={onSelectBlock ?? null}>
@@ -694,174 +875,12 @@ export function BlockEditor({
                                     }
                                 }}
                             >
-                                <div
-                                    ref={toolbarRef}
-                                    role="toolbar"
-                                    aria-label={t('Editor')}
-                                    {...({
-                                        focusgroup: 'toolbar wrap',
-                                    } as object)}
-                                    className="sticky top-0 z-20 flex [scrollbar-width:none] items-center gap-1 overflow-x-auto rounded-t-lg border-b border-zinc-200 bg-white/95 px-2 py-1.5 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95"
-                                >
-                                    {history && (
-                                        <>
-                                            <Button
-                                                type="button"
-                                                variant="ghost"
-                                                size="sm"
-                                                className="size-8 shrink-0 p-0"
-                                                aria-label={t('Undo')}
-                                                title={t('Undo')}
-                                                disabled={
-                                                    log.past.length === 0 ||
-                                                    code !== null
-                                                }
-                                                onClick={undoChange}
-                                            >
-                                                <Undo2 />
-                                            </Button>
-                                            <Button
-                                                type="button"
-                                                variant="ghost"
-                                                size="sm"
-                                                className="size-8 shrink-0 p-0"
-                                                aria-label={t('Redo')}
-                                                title={t('Redo')}
-                                                disabled={
-                                                    log.future.length === 0 ||
-                                                    code !== null
-                                                }
-                                                onClick={redoChange}
-                                            >
-                                                <Redo2 />
-                                            </Button>
-                                            <ToolbarSeparator />
-                                        </>
-                                    )}
-                                    {featureEnabled(editor, 'code_editor') && (
-                                        <ModeSwitch
-                                            mode={code ? 'code' : 'visual'}
-                                            busy={code?.busy ?? false}
-                                            onChange={(mode) =>
-                                                void switchMode(mode)
-                                            }
-                                        />
-                                    )}
-                                    {!code &&
-                                        featureEnabled(editor, 'add_panel') && (
-                                            <PanelToggle
-                                                label={t('Add blocks')}
-                                                icon={Plus}
-                                                pressed={panel === 'add'}
-                                                controls={panelId}
-                                                onClick={() =>
-                                                    setPanel(
-                                                        panel === 'add'
-                                                            ? null
-                                                            : 'add',
-                                                    )
-                                                }
-                                            />
-                                        )}
-                                    {!code && (
-                                        <Button
-                                            type="button"
-                                            variant={
-                                                zoomedOut
-                                                    ? 'secondary'
-                                                    : 'ghost'
-                                            }
-                                            size="sm"
-                                            aria-pressed={zoomedOut}
-                                            onClick={() =>
-                                                setZoomedOut(!zoomedOut)
-                                            }
-                                            className="h-8 shrink-0 px-2"
-                                            data-test="zoom-out"
-                                        >
-                                            <ZoomOut />
-                                            {t('Zoom out')}
-                                        </Button>
-                                    )}
-                                    {!code &&
-                                        featureEnabled(editor, 'list_view') && (
-                                            <PanelToggle
-                                                label={t('Outline')}
-                                                icon={ListTree}
-                                                pressed={panel === 'outline'}
-                                                controls={panelId}
-                                                onClick={() =>
-                                                    setPanel(
-                                                        panel === 'outline'
-                                                            ? null
-                                                            : 'outline',
-                                                    )
-                                                }
-                                            />
-                                        )}
-                                    {!code &&
-                                        builder.toolbarButtons
-                                            .all()
-                                            .filter(
-                                                (button) =>
-                                                    !button.feature ||
-                                                    featureEnabled(
-                                                        editor,
-                                                        button.feature,
-                                                    ),
-                                            )
-                                            .map((button) => {
-                                                const Icon = button.icon;
-
-                                                return (
-                                                    <Button
-                                                        key={button.name}
-                                                        type="button"
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        className="h-8 shrink-0 px-2"
-                                                        onClick={() =>
-                                                            button.run({
-                                                                blocks: value,
-                                                                selectedId:
-                                                                    cursorBlockId,
-                                                                setBlocks:
-                                                                    onChange,
-                                                            })
-                                                        }
-                                                    >
-                                                        <Icon />
-                                                        {t(button.label)}
-                                                    </Button>
-                                                );
-                                            })}
-                                    {!code && (
-                                        <>
-                                            <ToolbarSeparator />
-                                            <MarkToolbar
-                                                editor={activeEditor}
-                                            />
-                                            <ToolbarSeparator />
-                                            <InsertToolbar
-                                                types={types}
-                                                onInsert={insertFromToolbar}
-                                            />
-                                            {patterns.length > 0 && (
-                                                <>
-                                                    <ToolbarSeparator className="ms-auto" />
-                                                    <div className="shrink-0">
-                                                        <PatternPicker
-                                                            patterns={patterns}
-                                                            onInsert={
-                                                                insertPattern
-                                                            }
-                                                        />
-                                                    </div>
-                                                </>
-                                            )}
-                                        </>
-                                    )}
-                                </div>
+                                <OverflowToolbar
+                                    toolbarRef={toolbarRef}
+                                    label={t('Editor')}
+                                    groups={toolbarGroups}
+                                    className="sticky top-0 z-20 rounded-t-lg border-b border-zinc-200 bg-white/95 px-2 py-1.5 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95"
+                                />
                                 <LibraryDialogHost />
                                 {!code && (
                                     <BlockBreadcrumb
@@ -905,6 +924,13 @@ export function BlockEditor({
                                     open={panel !== null}
                                     onClose={() => setPanel(null)}
                                 >
+                                    {featureEnabled(editor, 'add_panel') &&
+                                        featureEnabled(editor, 'list_view') && (
+                                            <PanelSwitch
+                                                panel={panel}
+                                                onChange={setPanel}
+                                            />
+                                        )}
                                     {panel === 'add' ? (
                                         <AddPanel
                                             types={types}
@@ -1003,6 +1029,40 @@ function ModeSwitch({
     );
 }
 
+// Add blocks and Outline buttons on top of the side panel, to switch between the two.
+function PanelSwitch({
+    panel,
+    onChange,
+}: {
+    panel: 'add' | 'outline' | null;
+    onChange: (panel: 'add' | 'outline') => void;
+}) {
+    const items = [
+        { value: 'add', label: t('Add blocks') },
+        { value: 'outline', label: t('Outline') },
+    ] as const;
+
+    return (
+        <div
+            role="group"
+            aria-label={t('Panel')}
+            className="grid shrink-0 grid-cols-2 rounded-md bg-muted p-0.5"
+        >
+            {items.map((item) => (
+                <button
+                    key={item.value}
+                    type="button"
+                    aria-pressed={panel === item.value}
+                    onClick={() => onChange(item.value)}
+                    className="min-h-8 truncate rounded px-2 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs"
+                >
+                    {item.label}
+                </button>
+            ))}
+        </div>
+    );
+}
+
 // A toolbar button that opens or closes a side panel.
 function PanelToggle({
     label,
@@ -1025,10 +1085,11 @@ function PanelToggle({
             aria-pressed={pressed}
             aria-controls={controls}
             onClick={onClick}
+            title={label}
             className="h-8 shrink-0 px-2"
         >
             <Icon />
-            {label}
+            <span className={TOOLBAR_LABEL}>{label}</span>
         </Button>
     );
 }
@@ -1231,6 +1292,7 @@ function BlockList({
 
     return (
         <div
+            data-canvas-children={parentId !== null ? '' : undefined}
             className={cn(
                 'space-y-1',
                 parentId !== null &&
@@ -1365,7 +1427,7 @@ function BlockList({
                                     : 'shadow-[0_-2px_0_0_var(--color-blue-600)]'),
                         )}
                     >
-                        <div className="flex shrink-0 items-start gap-0.5 opacity-100 transition-opacity lg:opacity-0 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100">
+                        <div className="flex shrink-0 flex-col items-center gap-0.5 opacity-100 transition-opacity lg:opacity-0 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100">
                             <button
                                 type="button"
                                 draggable
@@ -1557,7 +1619,7 @@ function BlockCard({
     const Icon = definition?.icon;
 
     return (
-        <div className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+        <div className="rounded-lg border border-zinc-200 p-2.5 @3xl/canvas:p-3 dark:border-zinc-800">
             <div className="mb-2 flex items-center gap-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 {Icon && <Icon className="size-3.5" />}
                 {definition ? t(definition.label) : type}
@@ -1657,7 +1719,7 @@ function ChildBlocksFields({
     const children = block.children ?? [];
 
     return (
-        <div className="mt-3 grid gap-2 rounded-md border border-dashed border-zinc-200 p-2 dark:border-zinc-800">
+        <div className="mt-2 grid gap-2 rounded-md border border-dashed border-zinc-200 p-1.5 dark:border-zinc-800">
             <BlockList
                 parentId={block.id}
                 value={children}

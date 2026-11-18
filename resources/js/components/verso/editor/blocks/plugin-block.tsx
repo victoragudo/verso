@@ -29,7 +29,7 @@ export function PluginBlockFields({
     block,
     onChange,
     fields,
-    className = 'grid gap-3 sm:grid-cols-2',
+    className = 'auto-fit-grid gap-3 [--grid-min:13rem]',
 }: PluginBlockFieldsProps) {
     if (fields.length === 0) {
         return (
@@ -94,7 +94,7 @@ function PluginField({
 
     if (field.type === 'toggle') {
         return (
-            <div className="grid gap-1 sm:col-span-2">
+            <div className="grid content-end gap-1">
                 <div className="flex items-center gap-2">
                     <Checkbox
                         id={id}
@@ -109,6 +109,16 @@ function PluginField({
     }
 
     let input: React.ReactNode;
+    // A select without a saved value shows the default the site uses, like the primary menu.
+    const fallback =
+        typeof field.default === 'string' || typeof field.default === 'number'
+            ? String(field.default)
+            : '';
+    const choice =
+        text ||
+        (field.options.some((option) => option.value === fallback)
+            ? fallback
+            : '');
 
     if (field.type === 'media') {
         input = (
@@ -161,7 +171,7 @@ function PluginField({
         input = (
             <SearchableSelect
                 id={id}
-                value={text}
+                value={choice}
                 onValueChange={(value) => onChange(value)}
                 options={field.options}
                 placeholder={t('Choose an option')}
@@ -172,7 +182,7 @@ function PluginField({
     } else if (field.type === 'select') {
         input = (
             <Select
-                value={text || undefined}
+                value={choice || undefined}
                 onValueChange={(value) => onChange(value)}
             >
                 <SelectTrigger id={id}>
@@ -250,7 +260,7 @@ function PluginField({
         <div
             className={
                 ['textarea', 'icon', 'media'].includes(field.type)
-                    ? 'grid gap-1 sm:col-span-2'
+                    ? 'col-span-full grid gap-1'
                     : 'grid gap-1'
             }
         >

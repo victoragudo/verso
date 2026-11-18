@@ -14,7 +14,9 @@ import { OPEN_NAV_EVENT } from '@/hooks/use-flash-toast';
 import { usePageChangeFocus } from '@/hooks/use-page-change-focus';
 import { useReturnFocus } from '@/hooks/use-return-focus';
 import { t } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types';
+import { useFocusMode } from '@/components/verso/workspace/focus-mode';
 import { CommandMenu, useCommandShortcut } from './command-menu';
 import { NavResizer } from './nav-resizer';
 import { SidebarNav } from './sidebar-nav';
@@ -28,10 +30,18 @@ export const NAV_HIGHLIGHT_MS = 6000;
 type Props = {
     breadcrumbs: BreadcrumbItem[];
     children: ReactNode;
+    // Builder pages: the page fills the screen height and never scrolls as a whole. Focus mode hides the sidebar and top bar.
+    workspace?: boolean;
 };
 
 // The admin frame: fixed sidebar on large screens, a sheet on small ones.
-export function AdminShell({ breadcrumbs, children }: Props) {
+export function AdminShell({
+    breadcrumbs,
+    children,
+    workspace = false,
+}: Props) {
+    const [focusMode] = useFocusMode();
+    const focused = workspace && focusMode;
     const [navOpen, setNavOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
     const [helpOpen, setHelpOpen] = useState(false);
@@ -79,10 +89,17 @@ export function AdminShell({ breadcrumbs, children }: Props) {
 
     return (
         <div
-            className="min-h-svh bg-background"
+            className={cn(
+                'bg-background',
+                workspace ? 'h-dvh overflow-hidden' : 'min-h-svh',
+            )}
+            data-workspace={workspace ? '' : undefined}
+            data-focus={focused ? '' : undefined}
             style={
                 {
-                    '--admin-nav-width': `${navWidth.width}px`,
+                    '--admin-nav-width': focused
+                        ? '0px'
+                        : `${navWidth.width}px`,
                 } as CSSProperties
             }
         >
@@ -95,7 +112,10 @@ export function AdminShell({ breadcrumbs, children }: Props) {
 
             <aside
                 data-slot="admin-sidebar"
-                className="fixed inset-y-0 start-0 z-40 hidden w-(--admin-nav-width) border-e border-sidebar-border bg-sidebar lg:block"
+                className={cn(
+                    'fixed inset-y-0 start-0 z-40 hidden w-(--admin-nav-width) border-e border-sidebar-border bg-sidebar',
+                    !focused && 'lg:block',
+                )}
             >
                 <SidebarNav highlightKey={highlightKey} />
                 <NavResizer
@@ -124,9 +144,14 @@ export function AdminShell({ breadcrumbs, children }: Props) {
                 </SheetContent>
             </Sheet>
 
-            <div className="flex min-h-svh min-w-0 flex-col lg:ps-(--admin-nav-width)">
+            <div
+                className={cn(
+                    'flex min-w-0 flex-col lg:ps-(--admin-nav-width)',
+                    workspace ? 'h-dvh' : 'min-h-svh',
+                )}
+            >
                 {/* The preview banner and the top bar stay on top together. */}
-                <div className="sticky top-0 z-30">
+                <div className="sticky top-0 z-30" hidden={focused}>
                     <ViewAsBanner />
                     <TopBar
                         breadcrumbs={breadcrumbs}
@@ -139,7 +164,12 @@ export function AdminShell({ breadcrumbs, children }: Props) {
                 <main
                     id={ADMIN_CONTENT_ID}
                     tabIndex={-1}
-                    className="@container/page w-full min-w-0 flex-1 scroll-mt-14 admin-gutter focus:outline-none"
+                    className={cn(
+                        '@container/page w-full min-w-0 flex-1 focus:outline-none',
+                        workspace
+                            ? 'flex min-h-0 flex-col overflow-hidden'
+                            : 'scroll-mt-14 admin-gutter',
+                    )}
                 >
                     {children}
                 </main>

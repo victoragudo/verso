@@ -251,3 +251,32 @@ it('opens the editor of a layout with conditions, preview pages and blocks', fun
             ->where('siteBlocks', fn ($blocks) => collect($blocks)->pluck('name')->contains('mega-menu') || collect($blocks)->pluck('name')->contains('site-logo'))
             ->where('previewTargets.0.value', 'home'));
 });
+
+it('marks the preview pages the rules of the layout pick, so the editor opens on one of them', function () {
+    $post = Entry::factory()->published()->create(['type' => 'post', 'title' => 'Croissant lamination']);
+    $about = Entry::factory()->published()->create(['type' => 'page', 'title' => 'About the bakery']);
+    $template = liveLayout(LayoutKind::Template, 'Single post', [], [rule('content_type', 'post')]);
+
+    $this->actingAs($this->admin)->get(route('admin.theme-builder.edit', $template))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('previewTargets.0.value', 'home')
+            ->where('previewTargets.0.usesLayout', false)
+            ->where('previewTargets', fn ($targets) => collect($targets)->firstWhere('value', 'entry:'.$post->id)['usesLayout'] === true
+                && collect($targets)->firstWhere('value', 'entry:'.$about->id)['usesLayout'] === false
+                && collect($targets)->firstWhere('value', 'archive:post')['usesLayout'] === true)
+            ->where('previewDesktopMinWidth', config('verso.site_parts.preview_desktop_min_width')));
+});
+
+it('adds the entry of a "one entry" rule to the preview pages and counts signed in rules for the viewer', function () {
+    $older = Entry::factory()->published()->count(4)->create(['type' => 'post', 'published_at' => now()->subYear()])->first();
+    Entry::factory()->published()->count(3)->create(['type' => 'post']);
+    $template = liveLayout(LayoutKind::Template, 'One old post', [], [rule('entry', (string) $older->id)]);
+    $members = liveLayout(LayoutKind::Header, 'Members header', [], [rule('visitor', 'signed_in')]);
+
+    $this->actingAs($this->admin)->get(route('admin.theme-builder.edit', $template))
+        ->assertInertia(fn (Assert $page) => $page->where('previewTargets', fn ($targets) => collect($targets)->firstWhere('value', 'entry:'.$older->id)['usesLayout'] === true));
+
+    $this->actingAs($this->admin)->get(route('admin.theme-builder.edit', $members))
+        ->assertInertia(fn (Assert $page) => $page->where('previewTargets.0.usesLayout', true));
+});

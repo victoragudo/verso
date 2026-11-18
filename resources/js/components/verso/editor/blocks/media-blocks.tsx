@@ -131,7 +131,7 @@ export function ImageBlockFields({ block, onChange }: BlockFieldProps) {
                         alt={stringAttr(block, 'alt')}
                         className="max-h-96 w-full rounded-lg border border-zinc-200 bg-zinc-50 object-contain dark:border-zinc-800"
                     />
-                    <div className="grid gap-2 sm:grid-cols-2">
+                    <div className="auto-fit-grid gap-2 [--grid-min:13rem]">
                         <Input
                             aria-label={t('Alt text')}
                             placeholder={t(

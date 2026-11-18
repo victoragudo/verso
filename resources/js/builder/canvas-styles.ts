@@ -20,6 +20,22 @@ const CHILD_LAYOUT_PROPERTIES = [
     'grid-template-columns',
 ];
 
+// In the canvas, blocks side by side get room for their fields: each takes at least this width and the row wraps.
+export const CANVAS_ROW_ITEM_MIN = '14rem';
+
+// True when the layout lines put the child blocks in a row (flex without a column direction).
+export function isRowLayout(lines: string[]): boolean {
+    const value = (property: string) =>
+        lines
+            .find((line) => line.split(':')[0] === property)
+            ?.slice(property.length + 1)
+            .trim();
+    const display = value('display') ?? '';
+    const direction = value('flex-direction') ?? 'row';
+
+    return display.endsWith('flex') && direction.startsWith('row');
+}
+
 // What "hidden on this screen" looks like in the canvas: faded, so people can still pick the block.
 const HIDDEN_ON_SITE = 'display:none';
 const HIDDEN_IN_CANVAS = 'opacity:0.45';
@@ -98,9 +114,24 @@ export function canvasStyleSheet(
             }
 
             if (layout.length > 0) {
+                const row = isRowLayout(layout);
+                const lines = row
+                    ? [
+                          ...layout.filter(
+                              (line) => line.split(':')[0] !== 'flex-wrap',
+                          ),
+                          'flex-wrap:wrap',
+                      ]
+                    : layout;
                 rules.push(
-                    `.${name}${CANVAS_CHILDREN_SUFFIX}{${layout.join(';')}}`,
+                    `.${name}${CANVAS_CHILDREN_SUFFIX}{${lines.join(';')}}`,
                 );
+
+                if (row) {
+                    rules.push(
+                        `.${name}${CANVAS_CHILDREN_SUFFIX}>[data-block-id]{flex:1 1 ${CANVAS_ROW_ITEM_MIN};min-inline-size:0;margin-block-start:0}`,
+                    );
+                }
             }
         }
 

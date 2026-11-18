@@ -77,7 +77,7 @@ export function ButtonBlockFields({ block, onChange }: BlockFieldProps) {
     const newTabId = `${block.id}-new-tab`;
 
     return (
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="auto-fit-grid gap-2 [--grid-min:13rem]">
             <Input
                 aria-label={t('Button label')}
                 placeholder={t('Button label')}

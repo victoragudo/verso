@@ -18,6 +18,11 @@ export const SIDE_PANEL_COLUMN_QUERY = '(min-width: 1024px)';
 // The place in the editor frame, left of the canvas, where the panel column goes. Null outside the full screen editor.
 export const EditorPanelSlotContext = createContext<HTMLElement | null>(null);
 
+// The panel the block editor opens with. The builder workspace opens "Add blocks" when every pane fits.
+export const EditorPanelDefaultContext = createContext<
+    'add' | 'outline' | null
+>(null);
+
 type Props = {
     id: string;
     title: string;
