@@ -37,3 +37,4 @@ export { SiteDate } from './site-date';
 export { StatCard } from './stat-card';
 export { StatusBadge, statusTone } from './status-badge';
 export type { StatusTone } from './status-badge';
+export { SafeHtml } from './safe-html';
