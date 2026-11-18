@@ -1609,6 +1609,11 @@ a.post-category:hover {
     .category-strip a[aria-current='page'] {
         text-decoration-color: CanvasText;
     }
+
+    /* The border color is the only sign of the current page here, and high contrast modes replace it. */
+    .search-link[aria-current='page'] {
+        border-color: Highlight;
+    }
 }
 
 /* Page changes: a short cross fade between pages in browsers that support it, with the header kept in place. */

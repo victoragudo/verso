@@ -690,6 +690,9 @@ article.entry--wide {
 }
 
 .footer-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 1.5rem;
     color: var(--muted);
 }
 
@@ -796,6 +799,20 @@ article.entry--wide {
     font: inherit;
     font-weight: 600;
     cursor: pointer;
+}
+
+/* High contrast modes drop shadows and backgrounds, so the current link and the buttons need lines of their own. */
+@media (forced-colors: active) {
+    .site-nav a[aria-current='page'] {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.3em;
+    }
+
+    .search-form button,
+    .verso-comments__submit button {
+        border: 1px solid ButtonText;
+    }
 }
 
 @media (prefers-reduced-motion: no-preference) {
