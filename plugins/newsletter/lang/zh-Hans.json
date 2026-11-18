@@ -133,6 +133,7 @@
     "Title level": "标题级别",
     "Tracking": "跟踪",
     "Unsubscribe": "退订",
+    "Unsubscribe {email}? They stop getting your emails.": "让 {email} 退订？对方将不再收到你的邮件。",
     "Unsubscribed": "已退订",
     "View stats": "查看统计",
     "Wait until the campaign is sent.": "请等待群发活动发送完成。",

@@ -87,6 +87,12 @@ export function StylePresetsBar({ block, onChange, canEdit }: Props) {
 
     const remove = () =>
         preset &&
+        (preset.changed ||
+            window.confirm(
+                t('Delete the preset “{name}”?', {
+                    name: preset.label,
+                }),
+            )) &&
         run(
             async () => {
                 await deletePreset(destroy(preset.key).url);

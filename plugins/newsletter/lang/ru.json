@@ -133,6 +133,7 @@
     "Title level": "Уровень заголовка",
     "Tracking": "Отслеживание",
     "Unsubscribe": "Отписаться",
+    "Unsubscribe {email}? They stop getting your emails.": "Отписать {email}? Этот адрес перестанет получать ваши письма.",
     "Unsubscribed": "Отписан",
     "View stats": "Посмотреть статистику",
     "Wait until the campaign is sent.": "Дождитесь отправки кампании.",

@@ -72,6 +72,7 @@
     "Rate limit window": "Rate limit window",
     "Ready": "Ready",
     "Remove key": "Remove key",
+    "Remove the saved API key? The assistant stops working until you add a key again.": "Remove the saved API key? The assistant stops working until you add a key again.",
     "Requests": "Requests",
     "Requests per user": "Requests per user",
     "Retries": "Retries",

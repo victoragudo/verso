@@ -133,6 +133,7 @@
     "Title level": "Titelebene",
     "Tracking": "Tracking",
     "Unsubscribe": "Abmelden",
+    "Unsubscribe {email}? They stop getting your emails.": "{email} abmelden? Diese Adresse bekommt dann keine E-Mails mehr von dir.",
     "Unsubscribed": "Abgemeldet",
     "View stats": "Statistik ansehen",
     "Wait until the campaign is sent.": "Warte, bis die Kampagne gesendet ist.",

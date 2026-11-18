@@ -133,6 +133,7 @@
     "Title level": "शीर्षक लेवल",
     "Tracking": "ट्रैकिंग",
     "Unsubscribe": "अनसब्सक्राइब करें",
+    "Unsubscribe {email}? They stop getting your emails.": "{email} की सदस्यता रद्द करें? उन्हें आपके ईमेल मिलना बंद हो जाएँगे।",
     "Unsubscribed": "अनसब्सक्राइब किया",
     "View stats": "आँकड़े देखें",
     "Wait until the campaign is sent.": "कैंपेन भेजे जाने तक इंतज़ार करें।",

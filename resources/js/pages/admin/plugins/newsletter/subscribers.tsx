@@ -495,12 +495,22 @@ export default function SubscribersIndex({
                                 : [
                                       {
                                           label: t('newsletter::Unsubscribe'),
-                                          onSelect: () =>
-                                              router.put(
-                                                  `${subscriberUrl(row.id)}/unsubscribe`,
-                                                  {},
-                                                  { preserveScroll: true },
-                                              ),
+                                          onSelect: () => {
+                                              if (
+                                                  window.confirm(
+                                                      t(
+                                                          'newsletter::Unsubscribe {email}? They stop getting your emails.',
+                                                          { email: row.email },
+                                                      ),
+                                                  )
+                                              ) {
+                                                  router.put(
+                                                      `${subscriberUrl(row.id)}/unsubscribe`,
+                                                      {},
+                                                      { preserveScroll: true },
+                                                  );
+                                              }
+                                          },
                                       },
                                   ]),
                             {

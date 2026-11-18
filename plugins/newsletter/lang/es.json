@@ -133,6 +133,7 @@
     "Title level": "Nivel del título",
     "Tracking": "Seguimiento",
     "Unsubscribe": "Cancelar suscripción",
+    "Unsubscribe {email}? They stop getting your emails.": "¿Dar de baja a {email}? Dejará de recibir tus correos.",
     "Unsubscribed": "Suscripción cancelada",
     "View stats": "Ver estadísticas",
     "Wait until the campaign is sent.": "Espera a que se envíe la campaña.",

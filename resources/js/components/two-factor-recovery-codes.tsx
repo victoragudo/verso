@@ -92,6 +92,13 @@ export default function TwoFactorRecoveryCodes({
                             {...regenerateRecoveryCodes.form()}
                             options={{ preserveScroll: true }}
                             onSuccess={fetchRecoveryCodes}
+                            onBefore={() =>
+                                window.confirm(
+                                    t(
+                                        'Make new recovery codes? Your old codes stop working.',
+                                    ),
+                                )
+                            }
                         >
                             {({ processing }) => (
                                 <Button
@@ -108,7 +115,7 @@ export default function TwoFactorRecoveryCodes({
                 </div>
                 <div
                     id="recovery-codes-section"
-                    className={`relative overflow-hidden transition-all duration-300 ${codesAreVisible ? 'h-auto opacity-100' : 'h-0 opacity-0'}`}
+                    className={`relative overflow-hidden transition-all duration-300 motion-reduce:transition-none ${codesAreVisible ? 'h-auto opacity-100' : 'h-0 opacity-0'}`}
                     aria-hidden={!codesAreVisible}
                 >
                     <div className="mt-3 space-y-3">
@@ -144,7 +151,7 @@ export default function TwoFactorRecoveryCodes({
                                                 (_, index) => (
                                                     <div
                                                         key={index}
-                                                        className="h-4 animate-pulse rounded bg-muted-foreground/20"
+                                                        className="h-4 motion-safe:animate-pulse rounded bg-muted-foreground/20"
                                                         aria-hidden="true"
                                                     />
                                                 ),

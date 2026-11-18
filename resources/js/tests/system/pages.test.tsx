@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { router } from '@inertiajs/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
     ServerLimits,
@@ -197,6 +198,42 @@ function renderSettings() {
 }
 
 describe('System settings page', () => {
+    it('asks before a setting goes back to its default', async () => {
+        const user = userEvent.setup();
+        const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false);
+        render(
+            <SystemSettingsPage
+                groups={groups}
+                parameters={[
+                    setting({
+                        key: 'verso.media.per_page',
+                        label: 'Media per page',
+                        value: 60,
+                        changed: true,
+                    }),
+                ]}
+                server={server}
+                audit={[]}
+                healthUrl="/admin/system/health"
+            />,
+        );
+
+        await user.click(screen.getByRole('button', { name: 'Reset to default' }));
+        expect(confirm).toHaveBeenCalledWith(
+            'Go back to the default value of this setting?',
+        );
+        expect(router.post).not.toHaveBeenCalled();
+
+        confirm.mockReturnValueOnce(true);
+        await user.click(screen.getByRole('button', { name: 'Reset to default' }));
+        expect(router.post).toHaveBeenCalledWith(
+            expect.any(String),
+            { key: 'verso.media.per_page' },
+            expect.any(Object),
+        );
+        confirm.mockRestore();
+    });
+
     it('shows sizes in a fitting unit and warns when a value is above the PHP limit', async () => {
         const user = userEvent.setup();
         renderSettings();

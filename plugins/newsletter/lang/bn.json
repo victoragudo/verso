@@ -133,6 +133,7 @@
     "Title level": "শিরোনামের লেভেল",
     "Tracking": "ট্র্যাকিং",
     "Unsubscribe": "আনসাবস্ক্রাইব করুন",
+    "Unsubscribe {email}? They stop getting your emails.": "{email}-এর সদস্যতা বাতিল করবেন? তিনি আর আপনার ইমেল পাবেন না।",
     "Unsubscribed": "আনসাবস্ক্রাইব করা",
     "View stats": "পরিসংখ্যান দেখুন",
     "Wait until the campaign is sent.": "ক্যাম্পেইন পাঠানো শেষ হওয়া পর্যন্ত অপেক্ষা করুন।",

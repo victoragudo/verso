@@ -116,8 +116,17 @@ export default function AiAssistantIndex({
         });
     };
 
-    const forgetKey = () =>
-        router.delete(urls.forgetKey, { preserveScroll: true });
+    const forgetKey = () => {
+        if (
+            window.confirm(
+                t(
+                    'ai-assistant::Remove the saved API key? The assistant stops working until you add a key again.',
+                ),
+            )
+        ) {
+            router.delete(urls.forgetKey, { preserveScroll: true });
+        }
+    };
 
     return (
         <>
