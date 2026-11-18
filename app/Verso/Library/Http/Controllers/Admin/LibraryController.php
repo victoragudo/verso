@@ -26,6 +26,11 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 // The design library: saved synced blocks and patterns, plus the patterns of the theme and plugins, in one list.
 class LibraryController extends Controller
 {
+    // Name of the search words field, and the most words one item keeps.
+    protected const string KEYWORDS = 'keywords';
+
+    protected const int MAX_KEYWORDS = 20;
+
     public function __construct(protected LibraryStore $store) {}
 
     public function index(): Response
@@ -118,8 +123,8 @@ class LibraryController extends Controller
             'kind' => [$item === null ? 'required' : 'sometimes', Rule::in(LibraryItem::KINDS)],
             'title' => [$item === null ? 'required' : 'sometimes', 'string', 'max:120'],
             'category' => ['sometimes', 'nullable', 'string', 'max:60'],
-            'keywords' => ['sometimes', 'array', 'max:20'],
-            'keywords.*' => ['string', 'max:40'],
+            self::KEYWORDS => ['sometimes', 'array', 'max:'.self::MAX_KEYWORDS],
+            self::KEYWORDS.'.*' => ['string', 'max:40'],
             'blocks' => [$item === null ? 'required' : 'sometimes', 'array', 'min:1', new ValidBlocks($request->user(), stored: $item->blocks ?? [])],
         ]);
     }

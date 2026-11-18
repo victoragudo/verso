@@ -16,6 +16,11 @@ class LibraryStore
     // Version of the export file. Import refuses files of other versions.
     public const int FORMAT = 1;
 
+    // Name of the search words field, and the most words one item keeps.
+    protected const string KEYWORDS = 'keywords';
+
+    protected const int MAX_KEYWORDS = 20;
+
     public function __construct(protected int $maxImport) {}
 
     /**
@@ -28,7 +33,7 @@ class LibraryStore
             'kind' => $data['kind'] ?? $item->kind,
             'title' => $data['title'] ?? $item->title,
             'category' => $data['category'] ?? $item->category,
-            'keywords' => array_slice(array_filter(array_map(fn ($word): string => mb_substr(trim((string) $word), 0, 40), $data['keywords'] ?? $item->keywords)), 0, 20),
+            'keywords' => array_slice(array_filter(array_map(fn ($word): string => mb_substr(trim((string) $word), 0, 40), $data['keywords'] ?? $item->keywords)), 0, self::MAX_KEYWORDS),
             'blocks' => array_values($data['blocks'] ?? $item->blocks),
             'user_id' => $user->id ?? $item->user_id,
         ])->save();
@@ -88,8 +93,8 @@ class LibraryStore
                 'kind' => ['required', 'in:'.implode(',', LibraryItem::KINDS)],
                 'title' => ['required', 'string', 'max:120'],
                 'category' => ['nullable', 'string', 'max:60'],
-                'keywords' => ['nullable', 'array', 'max:20'],
-                'keywords.*' => ['string', 'max:40'],
+                self::KEYWORDS => ['nullable', 'array', 'max:'.self::MAX_KEYWORDS],
+                self::KEYWORDS.'.*' => ['string', 'max:40'],
                 'blocks' => ['present', 'array', new ValidBlocks($user)],
             ]);
 
