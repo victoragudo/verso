@@ -10,7 +10,11 @@ import {
 } from '@/components/ui/collapsible';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { LengthInput, SectionCard } from '@/components/verso/ui';
+import {
+    LengthInput,
+    OptionSelect,
+    SectionCard,
+} from '@/components/verso/ui';
 import { msg, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { globalStyles as saveGlobalStyles } from '@/routes/admin/site-editor';
@@ -225,19 +229,17 @@ function TokenField({
         return (
             <div className="grid gap-1.5">
                 <Label htmlFor={id}>{token.label}</Label>
-                <select
+                <OptionSelect
                     id={id}
                     value={value}
-                    onChange={(event) => onChange(event.target.value)}
+                    onValueChange={onChange}
                     aria-describedby={`${id}-sample`}
-                    className="h-10 rounded-md border bg-background px-3 text-sm"
-                >
-                    {fonts.map((font) => (
-                        <option key={font.value} value={font.value}>
-                            {font.label}
-                        </option>
-                    ))}
-                </select>
+                    options={fonts.map((font) => ({
+                        value: font.value,
+                        label: font.label,
+                    }))}
+                    searchPlaceholder={t('Search fonts')}
+                />
                 <p
                     id={`${id}-sample`}
                     className="rounded-md bg-muted px-3 py-2 text-lg"

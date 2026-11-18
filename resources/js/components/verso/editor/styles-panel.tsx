@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { OptionSelect } from '@/components/verso/ui/option-select';
 import { LengthInput } from '@/components/verso/ui/length-input';
 import { labelInSentence } from '@/components/verso/editor/blocks/shared';
 import { msg, t } from '@/lib/i18n';
@@ -285,31 +286,30 @@ function SelectControl({ property, value, inherited, onChange }: ControlProps) {
             <Label htmlFor={id} className="text-xs">
                 {t(property.label)}
             </Label>
-            <select
+            <OptionSelect
                 id={id}
+                size="sm"
                 value={inherited || value === undefined ? '' : String(value)}
-                onChange={(event) =>
-                    onChange(
-                        event.target.value === ''
-                            ? undefined
-                            : event.target.value,
-                    )
+                onValueChange={(option) =>
+                    onChange(option === '' ? undefined : option)
                 }
-                className="h-8 rounded-md border border-input bg-transparent px-2 text-sm shadow-xs dark:bg-input/30"
-            >
-                <option value="">
-                    {inherited && value !== undefined
-                        ? t('Same as bigger screens ({value})', {
-                              value: humanize(String(value)),
-                          })
-                        : t('Default')}
-                </option>
-                {property.options.map((option) => (
-                    <option key={option} value={option}>
-                        {humanize(option)}
-                    </option>
-                ))}
-            </select>
+                options={[
+                    {
+                        value: '',
+                        label:
+                            inherited && value !== undefined
+                                ? t('Same as bigger screens ({value})', {
+                                      value: humanize(String(value)),
+                                  })
+                                : t('Default'),
+                    },
+                    ...property.options.map((option) => ({
+                        value: option,
+                        label: humanize(option),
+                    })),
+                ]}
+                searchPlaceholder={t('Search options')}
+            />
         </div>
     );
 }

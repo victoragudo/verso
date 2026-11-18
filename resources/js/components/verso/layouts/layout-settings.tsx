@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { OptionSelect } from '@/components/verso/ui/option-select';
 import { msg, t } from '@/lib/i18n';
 import type { LayoutKindName, LayoutSettingsValue } from './types';
 
@@ -217,9 +218,6 @@ const DEVICES: [string, string][] = [
     ['phone', msg('Phone')],
 ];
 
-const SELECT_CLASS =
-    'h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm shadow-xs dark:bg-input/30';
-
 type Props = {
     kind: LayoutKindName;
     value: LayoutSettingsValue;
@@ -312,20 +310,19 @@ export function LayoutSettingsFields({ kind, value, onChange }: Props) {
                             {t(field.label)}
                         </Label>
                         {field.type === 'select' ? (
-                            <select
+                            <OptionSelect
                                 id={fieldId}
-                                className={SELECT_CLASS}
                                 value={String(value[field.name] ?? '')}
-                                onChange={(event) =>
-                                    set(field.name, event.target.value)
+                                onValueChange={(option) =>
+                                    set(field.name, option)
                                 }
-                            >
-                                {field.options.map(([option, label]) => (
-                                    <option key={option} value={option}>
-                                        {t(label)}
-                                    </option>
-                                ))}
-                            </select>
+                                options={field.options.map(
+                                    ([option, label]) => ({
+                                        value: option,
+                                        label: t(label),
+                                    }),
+                                )}
+                            />
                         ) : (
                             <Input
                                 id={fieldId}

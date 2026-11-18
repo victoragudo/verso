@@ -3,6 +3,7 @@ import { useId } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { OptionSelect } from '@/components/verso/ui/option-select';
 import { msg, t } from '@/lib/i18n';
 import type { BlockFieldProps } from './shared';
 import { stringAttr, withAttrs } from './shared';
@@ -89,22 +90,19 @@ export function ElementBlockFields({ block, onChange }: BlockFieldProps) {
             <div className="grid gap-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]">
                 <div className="grid gap-1">
                     <Label htmlFor={`${id}-tag`}>{t('Element')}</Label>
-                    <select
+                    <OptionSelect
                         id={`${id}-tag`}
                         value={tag}
-                        onChange={(event) =>
-                            onChange(
-                                withAttrs(block, { tag: event.target.value }),
-                            )
+                        onValueChange={(next) =>
+                            onChange(withAttrs(block, { tag: next }))
                         }
-                        className="h-9 rounded-md border border-input bg-transparent px-2 text-sm shadow-xs dark:bg-input/30"
-                    >
-                        {getElementTags().map((option) => (
-                            <option key={option.value} value={option.value}>
-                                {t(option.label)}
-                            </option>
-                        ))}
-                    </select>
+                        options={getElementTags().map((option) => ({
+                            value: option.value,
+                            label: t(option.label),
+                            keywords: [option.value],
+                        }))}
+                        searchPlaceholder={t('Search elements')}
+                    />
                 </div>
                 <div className="grid gap-1">
                     <Label htmlFor={`${id}-text`}>{t('Text (optional)')}</Label>

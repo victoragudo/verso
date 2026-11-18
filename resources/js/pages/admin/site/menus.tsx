@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { OptionSelect } from '@/components/verso/ui/option-select';
 import {
     Select,
     SelectContent,
@@ -967,23 +968,17 @@ function MenuItemRow({
                         <Label htmlFor={`${item.key}-visibility`}>
                             {t('Who sees it')}
                         </Label>
-                        <select
+                        <OptionSelect
                             id={`${item.key}-visibility`}
                             value={item.visibility}
-                            onChange={(event) =>
+                            onValueChange={(visibility) =>
                                 onChange({
-                                    visibility: event.target
-                                        .value as MenuItemVisibility,
+                                    visibility:
+                                        visibility as MenuItemVisibility,
                                 })
                             }
-                            className="h-10 rounded-md border bg-background px-3 text-sm md:h-9"
-                        >
-                            {visibilities.map((option) => (
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </select>
+                            options={visibilities}
+                        />
                     </div>
                     {item.depth === 0 && (
                         <label className="flex min-h-10 cursor-pointer items-center gap-2 self-end text-sm md:min-h-8">

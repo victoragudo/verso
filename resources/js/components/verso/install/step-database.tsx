@@ -3,11 +3,11 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
+import { OptionSelect } from '@/components/verso/ui/option-select';
 import { msg, t } from '@/lib/i18n';
 import {
     ChoiceCards,
     Field,
-    nativeSelectClass,
     ResultBox,
     SecretInput,
 } from './fields';
@@ -338,20 +338,17 @@ export function DatabaseStep({
                             error={form.errors.sslmode}
                             className="sm:col-span-3"
                         >
-                            <select
+                            <OptionSelect
                                 name="sslmode"
-                                className={nativeSelectClass}
                                 value={form.data.sslmode}
-                                onChange={(event) =>
-                                    form.setData('sslmode', event.target.value)
+                                onValueChange={(mode) =>
+                                    form.setData('sslmode', mode)
                                 }
-                            >
-                                {sslModes.map((mode) => (
-                                    <option key={mode} value={mode}>
-                                        {mode}
-                                    </option>
-                                ))}
-                            </select>
+                                options={sslModes.map((mode) => ({
+                                    value: mode,
+                                    label: mode,
+                                }))}
+                            />
                         </Field>
                     )}
                     {form.data.driver !== 'pgsql' && (

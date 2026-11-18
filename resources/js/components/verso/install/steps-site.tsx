@@ -3,13 +3,13 @@ import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
+import { OptionSelect } from '@/components/verso/ui/option-select';
 import { SearchableSelect } from '@/components/verso/ui/searchable-select';
 import { msg, t } from '@/lib/i18n';
 import {
     ChoiceCards,
     Field,
     FormSection,
-    nativeSelectClass,
     ResultBox,
     SecretInput,
 } from './fields';
@@ -347,28 +347,25 @@ export function ServicesStep({
         options: string[],
     ) => (
         <Field label={label} error={form.errors[field]}>
-            <select
+            <OptionSelect
                 name={field}
-                className={nativeSelectClass}
                 value={form.data[field]}
-                onChange={(event) => form.setData(field, event.target.value)}
-            >
-                {options.map((option) => (
-                    <option
-                        key={option}
-                        value={option}
-                        disabled={
-                            option === 'redis' && !services.redis_available
-                        }
-                    >
-                        {option === 'redis' && !services.redis_available
+                onValueChange={(option) => form.setData(field, option)}
+                options={options.map((option) => {
+                    const missing =
+                        option === 'redis' && !services.redis_available;
+
+                    return {
+                        value: option,
+                        label: missing
                             ? t('{driver} (needs a Redis client)', {
                                   driver: option,
                               })
-                            : option}
-                    </option>
-                ))}
-            </select>
+                            : option,
+                        disabled: missing,
+                    };
+                })}
+            />
         </Field>
     );
 
@@ -462,25 +459,22 @@ export function ServicesStep({
                             error={form.errors.mail_encryption}
                             className="sm:col-span-2"
                         >
-                            <select
+                            <OptionSelect
                                 name="mail_encryption"
-                                className={nativeSelectClass}
                                 value={form.data.mail_encryption}
-                                onChange={(event) =>
-                                    form.setData(
-                                        'mail_encryption',
-                                        event.target.value,
-                                    )
+                                onValueChange={(option) =>
+                                    form.setData('mail_encryption', option)
                                 }
-                            >
-                                {services.smtp_encryptions.map((option) => (
-                                    <option key={option} value={option}>
-                                        {option === 'none'
-                                            ? t('None')
-                                            : option.toUpperCase()}
-                                    </option>
-                                ))}
-                            </select>
+                                options={services.smtp_encryptions.map(
+                                    (option) => ({
+                                        value: option,
+                                        label:
+                                            option === 'none'
+                                                ? t('None')
+                                                : option.toUpperCase(),
+                                    }),
+                                )}
+                            />
                         </Field>
                         <Field
                             label={t('Username')}

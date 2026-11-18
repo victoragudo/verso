@@ -77,6 +77,7 @@
     "Requests per user": "Kullanıcı başına istek",
     "Retries": "Yeniden denemeler",
     "Saved key {key}. Type a new one to replace it.": "Kayıtlı anahtar: {key}. Değiştirmek için yenisini yazın.",
+    "Search languages": "Dillerde ara",
     "Select some text in the editor first.": "Önce düzenleyicide biraz metin seçin.",
     "Selected text": "Seçili metin",
     "Set up the AI helper": "Yapay zekâ yardımcısını kur",

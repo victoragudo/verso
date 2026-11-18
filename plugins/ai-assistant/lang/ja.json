@@ -77,6 +77,7 @@
     "Requests per user": "ユーザーあたりのリクエスト数",
     "Retries": "再試行回数",
     "Saved key {key}. Type a new one to replace it.": "保存済みのキー{key}。置き換えるには新しいキーを入力してください。",
+    "Search languages": "言語を検索",
     "Select some text in the editor first.": "先にエディターでテキストを選択してください。",
     "Selected text": "選択したテキスト",
     "Set up the AI helper": "AIヘルパーを設定",

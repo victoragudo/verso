@@ -13,6 +13,7 @@ import type { GradientParts } from '@/builder/style-values';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { OptionSelect } from '@/components/verso/ui/option-select';
 import { MediaPicker } from '@/components/verso/media/media-picker';
 import { labelInSentence } from '@/components/verso/editor/blocks/shared';
 import { t } from '@/lib/i18n';
@@ -99,20 +100,18 @@ export function GradientControl({
                     <Label htmlFor={`${id}-kind`} className="text-xs">
                         {t('Kind')}
                     </Label>
-                    <select
+                    <OptionSelect
                         id={`${id}-kind`}
+                        size="sm"
                         value={parts.kind}
-                        onChange={(event) =>
-                            change({
-                                kind: event.target
-                                    .value as GradientParts['kind'],
-                            })
+                        onValueChange={(kind) =>
+                            change({ kind: kind as GradientParts['kind'] })
                         }
-                        className="h-8 rounded-md border border-input bg-transparent px-2 text-sm"
-                    >
-                        <option value="linear">{t('Straight')}</option>
-                        <option value="radial">{t('Round')}</option>
-                    </select>
+                        options={[
+                            { value: 'linear', label: t('Straight') },
+                            { value: 'radial', label: t('Round') },
+                        ]}
+                    />
                 </div>
                 {parts.kind === 'linear' && (
                     <div className="grid gap-1">

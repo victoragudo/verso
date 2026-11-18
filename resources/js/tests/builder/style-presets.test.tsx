@@ -23,6 +23,7 @@ import {
 import { isValidStyleValue, mergeDesign } from '@/builder/styles';
 import { BlockInspector } from '@/components/verso/editor/block-inspector';
 import type { Block } from '@/types';
+import { pickOption } from '@/tests/pick-option';
 
 const card: StylePresetItem = {
     key: 'card',
@@ -173,7 +174,7 @@ describe('canvas presets', () => {
 });
 
 describe('StylePresetsBar', () => {
-    it('picks a preset for the block', () => {
+    it('picks a preset for the block', async () => {
         const onChange = vi.fn();
         render(
             <BlockInspector
@@ -183,9 +184,7 @@ describe('StylePresetsBar', () => {
             />,
         );
 
-        fireEvent.change(screen.getByLabelText('Style preset'), {
-            target: { value: 'card' },
-        });
+        await pickOption('Style preset', card.label);
 
         expect(onChange).toHaveBeenLastCalledWith({
             ...banner,

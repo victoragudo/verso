@@ -16,6 +16,7 @@ import {
     router,
     setPageProps,
 } from '@/tests/mocks/inertia';
+import { pickOption } from '@/tests/pick-option';
 
 vi.mock(
     '@inertiajs/react',
@@ -53,13 +54,15 @@ afterEach(() => {
 });
 
 describe('LanguageSelect', () => {
-    it('lists every language in its own name and language', () => {
+    it('lists every language in its own name and language', async () => {
         render(<LanguageSelect />);
 
-        const select = screen.getByLabelText('Language');
-        const arabic = screen.getByRole('option', { name: 'العربية' });
+        const select = screen.getByRole('combobox', { name: 'Language' });
+        expect(select).toHaveTextContent('English');
 
-        expect(select).toHaveValue('en');
+        await userEvent.click(select);
+        const arabic = await screen.findByRole('option', { name: 'العربية' });
+
         expect(arabic).toHaveAttribute('lang', 'ar');
         expect(screen.getAllByRole('option')).toHaveLength(4);
     });
@@ -67,7 +70,7 @@ describe('LanguageSelect', () => {
     it('saves the picked language', async () => {
         render(<LanguageSelect />);
 
-        await userEvent.selectOptions(screen.getByLabelText('Language'), 'ja');
+        await pickOption('Language', '日本語');
 
         expect(router.put).toHaveBeenCalledWith(
             '/locale',
@@ -80,9 +83,8 @@ describe('LanguageSelect', () => {
         render(<LanguageSelect withSiteChoice showLabel />);
 
         expect(
-            screen.getByRole('option', { name: 'Same as the site (Español)' }),
-        ).toBeInTheDocument();
-        expect(screen.getByLabelText('Language')).toHaveValue('');
+            screen.getByRole('combobox', { name: 'Language' }),
+        ).toHaveTextContent('Same as the site (Español)');
     });
 
     it('shows nothing with only one language', () => {

@@ -11,6 +11,7 @@ import {
     getElementTags,
 } from '@/components/verso/editor/blocks/element-block';
 import type { Block } from '@/types';
+import { pickOption } from '@/tests/pick-option';
 
 const manifest: EditorManifest = {
     version: 1,
@@ -94,10 +95,7 @@ describe('ElementBlockFields', () => {
     it('changes the tag and the text', async () => {
         const onChange = vi.fn();
         render(<ElementBlockFields block={nav} onChange={onChange} />);
-        await userEvent.selectOptions(
-            screen.getByLabelText('Element'),
-            'Link (a)',
-        );
+        await pickOption('Element', 'Link (a)');
 
         expect(onChange).toHaveBeenLastCalledWith({
             ...nav,

@@ -29,6 +29,8 @@ export type { LengthInputProps } from './length-input';
 export { ListCell, listCellClass } from './list-cell';
 export type { ServerListColumn } from './list-cell';
 export { NoticeBanner } from './notice-banner';
+export { OptionSelect, SEARCH_THRESHOLD } from './option-select';
+export type { OptionSelectProps, SelectOption } from './option-select';
 export { PageHeader } from './page-header';
 export { RowActions } from './row-actions';
 export type { RowAction } from './row-actions';

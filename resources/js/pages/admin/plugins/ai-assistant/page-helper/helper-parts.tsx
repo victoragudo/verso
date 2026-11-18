@@ -19,10 +19,6 @@ import type { BusinessResult, PageHelperProps } from './types';
 
 // Shared parts of the helper dialogs: the dialog frame, busy bar, errors, the before/after list and the business field.
 
-// Class of a native select, the same look as the inputs.
-export const SELECT_CLASS =
-    'h-11 w-full rounded-md border border-input bg-card px-3 text-base shadow-xs focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none md:text-sm';
-
 type DialogProps = {
     title: string;
     description: ReactNode;

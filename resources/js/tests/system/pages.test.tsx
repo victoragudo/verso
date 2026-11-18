@@ -241,8 +241,10 @@ describe('System settings page', () => {
         const input = screen.getByLabelText('Largest media upload');
         expect(input).toHaveValue(10);
         expect(
-            screen.getByLabelText('Unit of Largest media upload'),
-        ).toHaveValue('mb');
+            screen.getByRole('combobox', {
+                name: 'Unit of Largest media upload',
+            }),
+        ).toHaveTextContent('MB');
 
         await user.clear(input);
         await user.type(input, '64');
