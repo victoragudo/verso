@@ -115,10 +115,15 @@ class EntryListColumns
         return $values;
     }
 
-    // "complete" with an SEO title and description, "partial" with one of them, "missing" with none.
+    // The traffic light of the editor checks ("good", "ok" or "poor") once the entry was checked.
+    // Before that: "complete" with an SEO title and description, "partial" with one of them, "missing" with none.
     public function seoStatus(Entry $entry): string
     {
         $seo = EntrySeo::fromEntry($entry);
+
+        if ($seo->rating() !== null) {
+            return $seo->rating();
+        }
         $filled = (int) ($seo->title !== null && $seo->title !== '') + (int) ($seo->description !== null && $seo->description !== '');
 
         return match ($filled) {

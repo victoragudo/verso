@@ -145,6 +145,7 @@ Name public routes `theme.*` so a missing page shows the theme 404 view.
 | `EntryCapabilityFilter` | `fn (bool $allowed, User $user, EntryAbility $ability, ?Entry $entry): bool` | Every entry permission check (`viewAny`, `create`, `update`, `publish`, `delete`, `restore`), after the per content type capabilities |
 | `UploadRulesFilter` | `fn (array $rules, UploadedFile $file, ?User $uploader): array` | Validation rules of the `file` field of a media upload |
 | `ApiEntryFilter` | `fn (array $data, Entry $entry): array` | JSON of an entry in the public API |
+| `AltTextSuggesterFilter` | `fn (?AltTextSuggester $suggester, User $user): ?AltTextSuggester` | Offers alt text suggestions on SEO > Add alt text (the AI Assistant uses it). The endpoint gets `POST {"media_id": 12}` and answers `{"result": {"alt": "..."}}`; suggestions are only a preview |
 
 ```php
 use App\Verso\Plugins\Filters\OutgoingMailFilter;
@@ -377,6 +378,54 @@ Admin routes must have a `can:` middleware (a capability, a gate ability like `A
 - Nobody can give a capability or role they do not have (`EscalationGuard`). People may lower their own access but never raise it; taking away your own deny counts as raising it. The last administrator can never lose the role (`AdminGuard`, also for extra roles).
 - Changes are written to the audit log (`system_config_changes`, actions `role.*` and `user.*`) and shown on the role and user access pages.
 - Events: `Access\Events\RoleCreated` and `RoleDeleted`. The editor tools copy the tools of the source role to a cloned role.
+
+## SEO checks and editor analysis
+
+The SEO overview (Settings > Permalinks and SEO > SEO overview) runs every check in `App\Verso\Seo\Audit\SeoCheckRegistry`. Add your own in `boot()`:
+
+```php
+use App\Verso\Seo\Audit\AuditContext;
+use App\Verso\Seo\Audit\CheckResult;
+use App\Verso\Seo\Audit\Checks\BaseCheck;
+use App\Verso\Seo\Audit\SeoCheckRegistry;
+use App\Verso\Seo\Audit\Severity;
+
+$this->app->make(SeoCheckRegistry::class)->add(new class extends BaseCheck
+{
+    public function key(): string { return 'harbor-bookings-hours'; }
+    public function label(): string { return 'Opening hours are missing'; }
+    public function description(): string { return 'Visitors and search engines look for your opening hours.'; }
+    public function severity(): Severity { return Severity::Notice; }
+
+    public function run(AuditContext $context): CheckResult
+    {
+        // $context->entries() gives the published entries once for every check (EntrySnapshot).
+        return CheckResult::passed();
+    }
+});
+```
+
+- `CheckResult::of($items, $total, $context->maxItems)` for lists (`IssueItem` with a title, a detail and an edit link), `failed('...')` for a site wide problem, `pending('...')` when data is missing (left out of the score).
+- `fix()` returns an `IssueFix::link()` to the screen that fixes it. Implement `FixableCheck` (`fixCapability()`, `applyFix()`) for a safe one click fix.
+- The score: each check has the weight of its severity (critical 5, warning 3, notice 1) and loses the share of items that have the issue. A check that throws is shown as pending and logged.
+
+The editor SEO card runs its checks in the browser (`resources/js/lib/seo-analysis`). Add one from `plugins/<slug>/resources/js/index.tsx`:
+
+```tsx
+import { registerAnalysisCheck } from '@/lib/seo-analysis';
+
+registerAnalysisCheck({
+    id: 'harbor-bookings-phone',
+    group: 'seo',
+    label: 'Phone number',
+    run: ({ content }) =>
+        /\+?\d[\d\s]{7,}/.test(content.text)
+            ? { status: 'good', message: 'The page shows a phone number.' }
+            : { status: 'ok', message: 'Add a phone number so people can call you.' },
+});
+```
+
+A check returns `null` when it does not apply, may set `needsKeyphrase`, `languages` (`en`, `es`) and `weight`, and gets the parsed content (text, sentences, paragraphs, headings, links, images) and a keyphrase matcher that ignores case, accents and simple plurals. A check with the id of a core check replaces it.
 
 ## Shortcodes and embeds
 

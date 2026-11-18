@@ -27,7 +27,7 @@ it('renders meta, open graph, twitter and json-ld tags for an entry', function (
         ->toContain('<meta property="og:image" content="https://cdn.example.org/bike.jpg">')
         ->toContain('<meta name="twitter:card" content="summary_large_image">')
         ->toContain('<script type="application/ld+json">')
-        ->toContain('"@type": "Article"')
+        ->toContain('"@type": "BlogPosting"')
         ->toContain('"@type": "BreadcrumbList"')
         ->toContain('"@type": "SearchAction"')
         ->not->toContain('name="robots"');
@@ -71,6 +71,10 @@ it('stores clean seo fields when an entry is saved from the editor', function ()
                 'canonical' => 'javascript:alert(1)',
                 'noindex' => '1',
                 'og_image' => 'https://cdn.example.org/remote.jpg',
+                'focus_keyphrase' => '  remote work lessons ',
+                'nofollow' => 'true',
+                'og_title' => '<b>Ten lessons</b> we learned',
+                'score' => '142',
             ],
         ],
     ])->assertRedirect();
@@ -84,6 +88,11 @@ it('stores clean seo fields when an entry is saved from the editor', function ()
             'noindex' => true,
             'og_image' => 'https://cdn.example.org/remote.jpg',
             'sitemap_exclude' => false,
+            'focus_keyphrase' => 'remote work lessons',
+            'nofollow' => true,
+            'og_title' => 'Ten lessons we learned',
+            'og_description' => null,
+            'score' => 100,
         ],
     ]);
 });

@@ -111,6 +111,9 @@ describe('the values of a row', function () {
         'both' => [['title' => 'Valencia markets guide', 'description' => 'Where to buy saffron and oranges.'], 'complete'],
         'one' => [['title' => 'Valencia markets guide'], 'partial'],
         'none' => [[], 'missing'],
+        'green light' => [['score' => 82], 'good'],
+        'amber light' => [['title' => 'Valencia markets guide', 'score' => 45], 'ok'],
+        'red light' => [['score' => 10], 'poor'],
     ]);
 });
 

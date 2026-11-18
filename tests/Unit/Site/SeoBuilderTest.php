@@ -41,9 +41,9 @@ it('builds an article for a post', function () {
         ->and($seo->openGraph)->toHaveKey('article:published_time')
         ->and($seo->twitter['twitter:card'])->toBe('summary');
 
-    $article = schemaNode($seo->schema, 'Article');
+    $article = schemaNode($seo->schema, 'BlogPosting');
     expect($article['headline'])->toBe('The Best Coffee Shops in Lisbon')
-        ->and($article['author'])->toBe(['@type' => 'Person', 'name' => 'Inês Duarte'])
+        ->and($article['author'])->toMatchArray(['@type' => 'Person', 'name' => 'Inês Duarte', 'url' => $author->authorUrl()])
         ->and($article['publisher']['name'])->toBe('Lisbon Food Journal')
         ->and($article['mainEntityOfPage'])->toBe(url('/blog/best-coffee-lisbon'));
 });

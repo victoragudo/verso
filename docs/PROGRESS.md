@@ -415,3 +415,40 @@ Still open:
 - The audit lines of a user show old and new roles and overrides as data; a friendlier "what changed" text could be added.
 - Role page members link to their access page even when the viewer may not manage them (the server answers 403).
 - The public REST API is read only and shows published content only, so it needs no capability; there is no authenticated API yet.
+
+## Basic SEO (feat/seo-basics)
+
+Status: done, ready to merge.
+
+Done:
+
+- SEO overview (Settings > Permalinks and SEO > SEO overview, capability `seo.view`): a site score from 0 to 100, counts per severity, the traffic lights of published entries and 14 checks with plain words, a "See the list" page per check (filter by type, search, pages) and fixes: one click for the sitemap and the "discourage search engines" switch (also needs `manage_permalinks`), links to the right screen for the rest. Checks: search engines discouraged, sitemap off, no site description, broken internal links, missing meta description, title too long or short, duplicate titles, duplicate descriptions, images without alt text, hidden (noindex) pages in menus, posts without a featured or share image, orphan pages, slow pages, 404s. The checks are a registry (`SeoCheckRegistry`), so plugins add theirs.
+- Link check: queued batches read every published entry (button, `php artisan verso:seo-check-links`, weekly schedule) and store internal links with their status, link counts and the time the content takes to build. Broken links, orphan pages and slow pages come from it.
+- Bulk "Add alt text" screen with suggestions from the AI Assistant through the new `AltTextSuggesterFilter`; a suggestion is a preview until "Use it" and Save.
+- 404 monitor (Settings > Permalinks and SEO > 404 monitor): public GET 404s are counted after the response; only the path, hits, dates and the referrer host are kept (no IP, a hashed IP is only a cache rate limit key), with ignore patterns, per visitor and site limits, a row cap and daily pruning. Rows show the closest published page and "Create redirect" uses the existing redirects.
+- Editor SEO card: focus keyphrase, a score ring, SEO and readability checks (keyphrase in title, introduction, slug, description and subheadings, density, lengths, links, image alt, single H1, sentence and paragraph length, subheadings, heading levels, passive voice in English, transition words in English and Spanish) that run in the browser after typing stops, Google previews for computer and phone, Facebook and X share previews, share title and description, canonical, noindex, nofollow and sitemap switches. The client checks are a registry (`registerAnalysisCheck`). The score is saved with the entry after a change (opening an entry never marks it changed), and the entries list SEO column shows it as a traffic light.
+- Structured data: posts are `BlogPosting` (`verso.seo.schema_types`), the author is a `Person` linked to the author page with bio and social profiles, author pages print a `ProfilePage`, `details` element blocks (and any `faq` block with `items`) give a `FAQPage`. Breadcrumbs and `WebPage` stay. Tests decode the JSON-LD and check types, ids and positions.
+- Capabilities `seo.view` and `seo.manage` in the enum and `CoreCapabilities` (editors and admins by default).
+- Every limit lives in `config/verso.php` (`verso.seo.analysis`, `audit`, `crawl`, `not_found`, `alt_text`) with env vars in `.env.example`; the main ones are in System settings, SEO.
+
+Migrations: `2026_11_16_131000_create_seo_not_found_table`, `2026_11_16_131100_create_seo_link_check_tables` (`seo_page_reports`, `seo_links`).
+
+Still open:
+
+- "Slow pages" measures the server time to build the content, not real visitor speed: the Analytics plugin keeps no timings. A plugin check could add field data later.
+- Verso has no FAQ block yet; FAQ schema reads `details` element blocks and any block named `faq`. A friendly FAQ block would make it easier to use.
+- The link check only follows links in entry content and menus; links in site parts (header and footer blocks), term descriptions and widgets are not read, so a page linked only from the footer can show as an orphan.
+- The editor reads the slug of the saved entry, not the slug field while it is being changed.
+- The 404 path column has no binary collation on MySQL, so `/About` and `/about` share one row there.
+- Strings are plain English, waiting for the i18n pass. The Spanish word lists of the analysis are small.
+- The snippet preview cuts by characters, not by pixel width like Google.
+
+Upgrade checklist:
+
+1. Run `php artisan migrate`.
+2. Make sure a queue worker runs (the link check is queued) and the scheduler runs (weekly link check, daily 404 clean up).
+3. Run "Check links now" once on the SEO overview, or `php artisan verso:seo-check-links`.
+4. Custom roles: give `seo.view` and `seo.manage` where needed (editors and admins get them by default).
+5. Optional: set `VERSO_404_IGNORE`, `VERSO_404_RETENTION_DAYS` or `VERSO_SEO_CRAWL_SCHEDULE` (empty turns the automatic check off).
+
+Checks: 4625 Pest tests (parallel), pint, phpstan, types:check, 1406 Vitest tests, build and legacy-scan pass. Overview, 404 monitor and editor SEO card checked in a browser at 3440, 1440 and 390 px (no horizontal scroll; opening the editor does not mark it changed).

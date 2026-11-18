@@ -21,6 +21,11 @@ const empty: EntrySeoFields = {
     noindex: false,
     og_image: null,
     sitemap_exclude: false,
+    focus_keyphrase: null,
+    nofollow: false,
+    og_title: null,
+    og_description: null,
+    score: null,
 };
 
 // Holds the SEO fields in state like the entry form does.
@@ -81,6 +86,11 @@ describe('seoFromMeta', () => {
             noindex: true,
             og_image: '/img/menu.jpg',
             sitemap_exclude: false,
+            focus_keyphrase: null,
+            nofollow: false,
+            og_title: null,
+            og_description: null,
+            score: null,
         });
     });
 
@@ -253,7 +263,7 @@ describe('SeoPanel preview', () => {
         render(<Panel />);
 
         expect(preview()).toHaveTextContent(
-            'https://harborlane.example/blog/winter-menu',
+            'harborlane.example › blog › winter-menu',
         );
         expect(preview()).toHaveTextContent('Our winter menu');
         expect(preview()).toHaveTextContent(
@@ -273,7 +283,7 @@ describe('SeoPanel preview', () => {
             />,
         );
 
-        expect(preview()).toHaveTextContent('https://harborlane.example/menu');
+        expect(preview()).toHaveTextContent('harborlane.example › menu');
         expect(preview()).toHaveTextContent('Winter menu 2026');
         expect(preview()).toHaveTextContent('Warm food by the harbor.');
     });

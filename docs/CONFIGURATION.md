@@ -171,6 +171,24 @@ Recommended modes: folders `0755` (one user) or `0775` (shared group with the we
 | `ai-assistant.limits.max_image_bytes` | `AI_ASSISTANT_MAX_IMAGE_BYTES` | 5242880 | bytes | 102400..20971520 | plugin-ai-assistant | Biggest image (in bytes) sent for alt text. |
 | `memberships.per_page` | `MEMBERSHIPS_PER_PAGE` | 25 | items | 5..200 | plugin-memberships | Members shown on one admin page. |
 | `reading-time.words_per_minute` | `READING_TIME_WORDS_PER_MINUTE` | 200 | items | 50..1000 | plugin-reading-time | Average reading speed used to count minutes. |
+| `verso.seo.analysis.title_min` | `VERSO_SEO_TITLE_MIN` | 30 | characters | 5..200 | seo | Shortest good SEO title (editor checks and overview). |
+| `verso.seo.analysis.title_max` | `VERSO_SEO_TITLE_MAX` | 60 | characters | 20..300 | seo | Longest good SEO title. |
+| `verso.seo.analysis.description_min` | `VERSO_SEO_DESCRIPTION_MIN` | 120 | characters | 10..300 | seo | Shortest good meta description. |
+| `verso.seo.analysis.description_max` | `VERSO_SEO_DESCRIPTION_MAX` | 160 | characters | 50..500 | seo | Longest good meta description. |
+| `verso.seo.analysis.min_words` | `VERSO_SEO_MIN_WORDS` | 300 | items | 0..5000 | seo | Words for a full article. |
+| `verso.seo.analysis.keyphrase_density_min` | `VERSO_SEO_KEYPHRASE_DENSITY_MIN` | 0.5 | percent | 0..10 | seo | Least use of the focus keyphrase. |
+| `verso.seo.analysis.keyphrase_density_max` | `VERSO_SEO_KEYPHRASE_DENSITY_MAX` | 3 | percent | 0.5..20 | seo | Most use of the focus keyphrase. |
+| `verso.seo.analysis.sentence_max_words` | `VERSO_SEO_SENTENCE_MAX_WORDS` | 20 | items | 8..80 | seo | Words in a long sentence. |
+| `verso.seo.analysis.paragraph_max_words` | `VERSO_SEO_PARAGRAPH_MAX_WORDS` | 150 | items | 30..1000 | seo | Words in a long paragraph. |
+| `verso.seo.analysis.good_score` | `VERSO_SEO_GOOD_SCORE` | 70 | percent | 1..100 | seo | Score for a green light. |
+| `verso.seo.analysis.ok_score` | `VERSO_SEO_OK_SCORE` | 40 | percent | 0..99 | seo | Score for an amber light. |
+| `verso.seo.audit.cache_ttl` | `VERSO_SEO_AUDIT_CACHE_TTL` | 600 | seconds | 0..86400 | seo | How long the SEO overview counts are kept. Saving content clears them. |
+| `verso.seo.crawl.batch_size` | `VERSO_SEO_CRAWL_BATCH_SIZE` | 25 | items | 1..500 | seo | Published pages the link check reads in one job. |
+| `verso.seo.crawl.slow_ms` | `VERSO_SEO_SLOW_PAGE_MS` | 300 | ms | 10..60000 | seo | Content build time over which a page is listed as slow. |
+| `verso.seo.not_found.enabled` | `VERSO_404_MONITOR` | true | | | seo | Count addresses that answered 404. |
+| `verso.seo.not_found.retention_days` | `VERSO_404_RETENTION_DAYS` | 30 | days | 1..365 | seo | Days a missing address is kept after its last visit. |
+| `verso.seo.not_found.max_rows` | `VERSO_404_MAX_ROWS` | 5000 | items | 10..100000 | seo | Most missing addresses kept. |
+| `verso.seo.not_found.per_minute` | `VERSO_404_PER_MINUTE` | 120 | requests | 1..10000 | seo | Most 404 hits counted per minute for the whole site. |
 
 ## (b) Changeable, with an automatic cache clear or queue restart
 
@@ -396,6 +414,25 @@ These stay in `config/*.php` with an env override. Most are structural (cache ke
 | `verso.seo.indexnow.key_min_length` | `VERSO_INDEXNOW_KEY_MIN_LENGTH` | 8 | characters |  |
 | `verso.seo.indexnow.key_max_length` | `VERSO_INDEXNOW_KEY_MAX_LENGTH` | 128 | characters |  |
 | `verso.seo.twitter_site` | `VERSO_TWITTER_SITE` |  |  | Twitter handle of the site, like "@versocms". Empty means none. |
+| `verso.seo.schema_types` |  | post: BlogPosting |  | schema.org type per content type. Other article types are an Article. |
+| `verso.seo.keyphrase_max_length` | `VERSO_SEO_KEYPHRASE_MAX_LENGTH` | 100 | characters | Longest focus keyphrase. |
+| `verso.seo.faq_max_questions` | `VERSO_SEO_FAQ_MAX_QUESTIONS` | 50 | items | Most questions in the FAQPage schema of one page. |
+| `verso.seo.analysis.keyphrase_max_words`, `slug_max_words`, `long_sentences_max_percent`, `subheading_max_words`, `passive_max_percent`, `transition_min_percent` | `VERSO_SEO_KEYPHRASE_MAX_WORDS`, `VERSO_SEO_SLUG_MAX_WORDS`, `VERSO_SEO_LONG_SENTENCES_MAX_PERCENT`, `VERSO_SEO_SUBHEADING_MAX_WORDS`, `VERSO_SEO_PASSIVE_MAX_PERCENT`, `VERSO_SEO_TRANSITION_MIN_PERCENT` | 4, 6, 25, 300, 10, 30 |  | Other limits of the editor checks. |
+| `verso.seo.analysis.debounce_ms` | `VERSO_SEO_ANALYSIS_DEBOUNCE_MS` | 400 | ms | Wait after the last key press before the editor checks run. |
+| `verso.seo.audit.chunk` | `VERSO_SEO_AUDIT_CHUNK` | 200 | items | Entries read at once while the overview is counted. |
+| `verso.seo.audit.per_page` | `VERSO_SEO_AUDIT_PER_PAGE` | 25 | items | Rows per page in the list of one issue. |
+| `verso.seo.audit.max_items` | `VERSO_SEO_AUDIT_MAX_ITEMS` | 1000 | items | Most rows kept for the list of one issue. Counts stay exact. |
+| `verso.seo.crawl.queue` | `VERSO_SEO_CRAWL_QUEUE` | default |  | Queue of the link check jobs. |
+| `verso.seo.crawl.schedule` | `VERSO_SEO_CRAWL_SCHEDULE` | 30 3 * * 0 |  | Cron of the automatic link check. Empty turns it off. |
+| `verso.seo.crawl.max_links` | `VERSO_SEO_CRAWL_MAX_LINKS` | 500 | items | Most links read from one entry. |
+| `verso.seo.crawl.stale_after` | `VERSO_SEO_CRAWL_STALE_AFTER` | 3600 | seconds | A link check that did not move for this long can be started again. |
+| `verso.seo.not_found.per_visitor_per_minute` | `VERSO_404_PER_VISITOR_PER_MINUTE` | 10 | requests | Most 404 hits counted per visitor per minute (hashed IP, cache only). |
+| `verso.seo.not_found.path_max_length` | `VERSO_404_PATH_MAX_LENGTH` | 255 | characters | Longest path kept. |
+| `verso.seo.not_found.ignore` | `VERSO_404_IGNORE` | *.php, /wp-admin*, /wp-login*, /.env*, /.git*, /.well-known/*, /favicon.ico, /apple-touch-icon* |  | Paths never counted. |
+| `verso.seo.not_found.suggestions`, `suggestion_candidates`, `suggestion_min_similarity` | `VERSO_404_SUGGESTIONS`, `VERSO_404_SUGGESTION_CANDIDATES`, `VERSO_404_SUGGESTION_MIN_SIMILARITY` | 3, 300, 45 |  | Closest pages suggested per missing address. |
+| `verso.seo.not_found.per_page` | `VERSO_404_PER_PAGE` | 25 | items | Rows per page of the 404 monitor. |
+| `verso.seo.not_found.prune_at` | `VERSO_404_PRUNE_AT` | 03:15 |  | Daily clean up time. |
+| `verso.seo.alt_text.per_page`, `max_length` | `VERSO_SEO_ALT_TEXT_PER_PAGE`, `VERSO_SEO_ALT_TEXT_MAX_LENGTH` | 24, 250 |  | Images per page and longest alt text on the bulk alt text screen. |
 | `verso.permalinks.category_taxonomy` | `VERSO_PERMALINKS_CATEGORY_TAXONOMY` | category |  | Taxonomy used by the {category} token, and the slug used when an entry has no category. |
 | `verso.permalinks.uncategorized` | `VERSO_PERMALINKS_UNCATEGORIZED` | uncategorized |  |  |
 | `verso.permalinks.previous_kept` | `VERSO_PERMALINKS_PREVIOUS_KEPT` | 10 | items | How many older structures per type are kept to redirect old links. |

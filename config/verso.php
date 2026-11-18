@@ -346,6 +346,95 @@ return [
 
         // Twitter handle of the site, like "@versocms". Empty means none.
         'twitter_site' => env('VERSO_TWITTER_SITE', ''),
+
+        // schema.org type per content type. Types in article_types without an entry here are an Article.
+        'schema_types' => ['post' => 'BlogPosting'],
+
+        // Longest focus keyphrase and longest share title or description saved with an entry, in characters.
+        'keyphrase_max_length' => (int) env('VERSO_SEO_KEYPHRASE_MAX_LENGTH', 100),
+
+        // Most questions read from one page for the FAQ schema.
+        'faq_max_questions' => (int) env('VERSO_SEO_FAQ_MAX_QUESTIONS', 50),
+
+        // The checks of the SEO card in the editor. They run in the browser while people write.
+        'analysis' => [
+            'title_min' => (int) env('VERSO_SEO_TITLE_MIN', 30),
+            'title_max' => (int) env('VERSO_SEO_TITLE_MAX', 60),
+            'description_min' => (int) env('VERSO_SEO_DESCRIPTION_MIN', 120),
+            'description_max' => (int) env('VERSO_SEO_DESCRIPTION_MAX', 160),
+            'min_words' => (int) env('VERSO_SEO_MIN_WORDS', 300),
+            'keyphrase_max_words' => (int) env('VERSO_SEO_KEYPHRASE_MAX_WORDS', 4),
+            'keyphrase_density_min' => (float) env('VERSO_SEO_KEYPHRASE_DENSITY_MIN', 0.5),
+            'keyphrase_density_max' => (float) env('VERSO_SEO_KEYPHRASE_DENSITY_MAX', 3.0),
+            'slug_max_words' => (int) env('VERSO_SEO_SLUG_MAX_WORDS', 6),
+            'sentence_max_words' => (int) env('VERSO_SEO_SENTENCE_MAX_WORDS', 20),
+            'long_sentences_max_percent' => (int) env('VERSO_SEO_LONG_SENTENCES_MAX_PERCENT', 25),
+            'paragraph_max_words' => (int) env('VERSO_SEO_PARAGRAPH_MAX_WORDS', 150),
+            'subheading_max_words' => (int) env('VERSO_SEO_SUBHEADING_MAX_WORDS', 300),
+            'passive_max_percent' => (int) env('VERSO_SEO_PASSIVE_MAX_PERCENT', 10),
+            'transition_min_percent' => (int) env('VERSO_SEO_TRANSITION_MIN_PERCENT', 30),
+            // Scores from 0 to 100: at or over good_score is green, at or over ok_score is amber, lower is red.
+            'good_score' => (int) env('VERSO_SEO_GOOD_SCORE', 70),
+            'ok_score' => (int) env('VERSO_SEO_OK_SCORE', 40),
+            // Wait after the last key press before the checks run again.
+            'debounce_ms' => (int) env('VERSO_SEO_ANALYSIS_DEBOUNCE_MS', 400),
+        ],
+
+        // The SEO overview page (site health score and issues).
+        'audit' => [
+            // How long the issue counts stay cached. Saving content clears them.
+            'cache_ttl' => (int) env('VERSO_SEO_AUDIT_CACHE_TTL', 600),
+            // Entries read at once while the counts are built.
+            'chunk' => (int) env('VERSO_SEO_AUDIT_CHUNK', 200),
+            // Rows per page in the list of one issue.
+            'per_page' => (int) env('VERSO_SEO_AUDIT_PER_PAGE', 25),
+            // Most rows kept for the list of one issue. The count stays exact.
+            'max_items' => (int) env('VERSO_SEO_AUDIT_MAX_ITEMS', 1000),
+        ],
+
+        // The link check: reads published content in the background to find broken links, orphan pages and slow pages.
+        'crawl' => [
+            'batch_size' => (int) env('VERSO_SEO_CRAWL_BATCH_SIZE', 25),
+            'queue' => env('VERSO_SEO_CRAWL_QUEUE', 'default'),
+            // Cron expression of the automatic check. Empty turns it off.
+            'schedule' => env('VERSO_SEO_CRAWL_SCHEDULE', '30 3 * * 0'),
+            // Most links read from one entry.
+            'max_links' => (int) env('VERSO_SEO_CRAWL_MAX_LINKS', 500),
+            // A page whose content takes longer than this to build is listed as slow.
+            'slow_ms' => (int) env('VERSO_SEO_SLOW_PAGE_MS', 300),
+            // A check that did not move for this long can be started again.
+            'stale_after' => (int) env('VERSO_SEO_CRAWL_STALE_AFTER', 3600),
+        ],
+
+        // The 404 monitor: counts addresses that were not found. No IP address or other personal data is kept.
+        'not_found' => [
+            'enabled' => (bool) env('VERSO_404_MONITOR', true),
+            // Days a not found address is kept after its last hit.
+            'retention_days' => (int) env('VERSO_404_RETENTION_DAYS', 30),
+            // Most different addresses kept. New ones are dropped when the list is full.
+            'max_rows' => (int) env('VERSO_404_MAX_ROWS', 5000),
+            // Most 404 hits counted per minute for the whole site, and for one visitor (the IP is only hashed in the cache).
+            'per_minute' => (int) env('VERSO_404_PER_MINUTE', 120),
+            'per_visitor_per_minute' => (int) env('VERSO_404_PER_VISITOR_PER_MINUTE', 10),
+            // Longest path kept, in characters.
+            'path_max_length' => (int) env('VERSO_404_PATH_MAX_LENGTH', 255),
+            // Paths that are never counted, like scans for other software. "*" is a wildcard.
+            'ignore' => array_values(array_filter(array_map('trim', explode(',', (string) env('VERSO_404_IGNORE', '*.php,/wp-admin*,/wp-login*,/.env*,/.git*,/.well-known/*,/favicon.ico,/apple-touch-icon*'))))),
+            // Closest existing addresses suggested for each row, and the published entries compared to find them.
+            'suggestions' => (int) env('VERSO_404_SUGGESTIONS', 3),
+            'suggestion_candidates' => (int) env('VERSO_404_SUGGESTION_CANDIDATES', 300),
+            // How alike (0 to 100) an address must be to be suggested.
+            'suggestion_min_similarity' => (int) env('VERSO_404_SUGGESTION_MIN_SIMILARITY', 45),
+            'per_page' => (int) env('VERSO_404_PER_PAGE', 25),
+            // Daily clean up time, in the server time zone.
+            'prune_at' => env('VERSO_404_PRUNE_AT', '03:15'),
+        ],
+
+        // The bulk "add alt text" screen.
+        'alt_text' => [
+            'per_page' => (int) env('VERSO_SEO_ALT_TEXT_PER_PAGE', 24),
+            'max_length' => (int) env('VERSO_SEO_ALT_TEXT_MAX_LENGTH', 250),
+        ],
     ],
 
     'permalinks' => [
