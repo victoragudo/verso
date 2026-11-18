@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -10,7 +10,12 @@ import { I18nRoot } from '@/components/verso/i18n/i18n-root';
 import { LanguageMenu } from '@/components/verso/i18n/language-menu';
 import { LanguageSelect } from '@/components/verso/i18n/language-select';
 import { currentLocale, setMessages, t } from '@/lib/i18n';
-import { resetPageProps, router, setPageProps } from '@/tests/mocks/inertia';
+import {
+    fireRouterEvent,
+    resetPageProps,
+    router,
+    setPageProps,
+} from '@/tests/mocks/inertia';
 
 vi.mock(
     '@inertiajs/react',
@@ -119,6 +124,12 @@ describe('LanguageMenu', () => {
 });
 
 describe('I18nRoot', () => {
+    function navigateTo(i18n: Record<string, unknown>) {
+        act(() => {
+            fireRouterEvent('navigate', { page: { props: { i18n } } });
+        });
+    }
+
     it('loads the strings of a new page language and renders again', async () => {
         vi.stubGlobal(
             'fetch',
@@ -128,9 +139,6 @@ describe('I18nRoot', () => {
             }),
         );
         setMessages('en', {});
-        setPageProps({
-            i18n: i18nProps({ locale: 'es', bundle: '/i18n/es/abc.json' }),
-        });
 
         function Title() {
             return <h1>{t('Dashboard')}</h1>;
@@ -141,6 +149,10 @@ describe('I18nRoot', () => {
                 <Title />
             </I18nRoot>,
         );
+
+        expect(screen.getByRole('heading')).toHaveTextContent('Dashboard');
+
+        navigateTo(i18nProps({ locale: 'es', bundle: '/i18n/es/abc.json' }));
 
         await waitFor(() =>
             expect(screen.getByRole('heading')).toHaveTextContent('Panel'),
@@ -159,13 +171,6 @@ describe('I18nRoot', () => {
                     json: () => Promise.resolve({}),
                 }),
         );
-        setPageProps({
-            i18n: i18nProps({
-                locale: 'ar',
-                dir: 'rtl',
-                bundle: '/i18n/ar/abc.json',
-            }),
-        });
 
         render(
             <I18nRoot>
@@ -173,6 +178,29 @@ describe('I18nRoot', () => {
             </I18nRoot>,
         );
 
+        navigateTo(
+            i18nProps({
+                locale: 'ar',
+                dir: 'rtl',
+                bundle: '/i18n/ar/abc.json',
+            }),
+        );
+
         await waitFor(() => expect(document.documentElement.dir).toBe('rtl'));
+    });
+
+    it('does nothing when the language stays the same', () => {
+        const fetchMock = vi.fn();
+        vi.stubGlobal('fetch', fetchMock);
+
+        render(
+            <I18nRoot>
+                <p>Text</p>
+            </I18nRoot>,
+        );
+
+        navigateTo(i18nProps());
+
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 });
