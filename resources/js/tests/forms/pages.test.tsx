@@ -456,7 +456,7 @@ describe('message page', () => {
         );
 
         expect(
-            screen.getByRole('link', { name: /cake\.pdf \(240 KB\)/ }),
+            screen.getByRole('link', { name: /cake\.pdf \(240 kB\)/i }),
         ).toHaveAttribute('href', '/admin/forms/submissions/41/files/sketch');
         expect(
             screen.getByText('The message has many links.'),

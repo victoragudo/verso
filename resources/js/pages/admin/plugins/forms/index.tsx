@@ -10,6 +10,7 @@ import {
     StatusBadge,
 } from '@/components/verso/ui';
 import type { DataTableColumn } from '@/components/verso/ui';
+import { formatNumber, msg, t } from '@/lib/i18n';
 
 type FormRow = {
     id: number;
@@ -40,7 +41,7 @@ export default function FormsIndex({ forms, urls }: Props) {
     const columns: DataTableColumn<FormRow>[] = [
         {
             key: 'title',
-            header: 'Form',
+            header: t('forms::Form'),
             primary: true,
             className: 'max-w-0 w-1/2',
             cell: (row) => (
@@ -59,38 +60,42 @@ export default function FormsIndex({ forms, urls }: Props) {
         },
         {
             key: 'shortcode',
-            header: 'Shortcode',
+            header: t('forms::Shortcode'),
             hideOnMobile: true,
             className: 'w-64',
             cell: (row) => (
                 <CopyShortcode
                     value={row.shortcode}
-                    label={`Copy the shortcode of ${row.title}`}
+                    label={t('forms::Copy the shortcode of {title}', {
+                        title: row.title,
+                    })}
                     compact
                 />
             ),
         },
         {
             key: 'fields',
-            header: 'Fields',
+            header: t('forms::Fields'),
             hideOnMobile: true,
             className: 'tabular-nums text-muted-foreground',
-            cell: (row) => row.fields_count,
+            cell: (row) => formatNumber(row.fields_count),
         },
         {
             key: 'messages',
-            header: 'Messages',
+            header: t('forms::Messages'),
             cell: (row) => (
                 <span className="flex items-center gap-2 tabular-nums">
                     <Link
                         href={row.submissions_url}
                         className="hover:underline"
                     >
-                        {row.submissions_count}
+                        {formatNumber(row.submissions_count)}
                     </Link>
                     {row.new_count > 0 && (
                         <StatusBadge tone="info">
-                            {row.new_count} new
+                            {t('forms::{count, number} new', {
+                                count: row.new_count,
+                            })}
                         </StatusBadge>
                     )}
                 </span>
@@ -98,7 +103,7 @@ export default function FormsIndex({ forms, urls }: Props) {
         },
         {
             key: 'updated',
-            header: 'Changed',
+            header: t('forms::Changed'),
             hideOnMobile: true,
             className: 'text-muted-foreground',
             cell: (row) => <SiteDate iso={row.updated_at} dayOnly />,
@@ -107,25 +112,29 @@ export default function FormsIndex({ forms, urls }: Props) {
 
     return (
         <>
-            <Head title="Forms" />
+            <Head title={t('forms::Forms')} />
             <PageHeader
                 icon="forms"
-                title="Forms"
-                description="Contact forms and other forms for your pages. Messages arrive in the inbox."
+                title={t('forms::Forms')}
+                description={t(
+                    'forms::Contact forms and other forms for your pages. Messages arrive in the inbox.',
+                )}
                 actions={
                     <>
                         {urls.settings && (
                             <Button asChild variant="outline">
-                                <Link href={urls.settings}>Settings</Link>
+                                <Link href={urls.settings}>
+                                    {t('Settings')}
+                                </Link>
                             </Button>
                         )}
                         <Button asChild variant="outline">
-                            <Link href={urls.inbox}>Inbox</Link>
+                            <Link href={urls.inbox}>{t('forms::Inbox')}</Link>
                         </Button>
                         <Button asChild>
                             <Link href={urls.create}>
                                 <Plus className="size-4" />
-                                New form
+                                {t('forms::New form')}
                             </Link>
                         </Button>
                     </>
@@ -135,18 +144,21 @@ export default function FormsIndex({ forms, urls }: Props) {
                 rows={forms}
                 columns={columns}
                 rowKey={(row) => row.id}
-                caption="Forms"
+                caption={t('forms::Forms')}
                 rowLabel={(row) => row.title}
                 rowActions={(row) => [
-                    { label: 'Edit', href: row.edit_url },
-                    { label: 'Messages', href: row.submissions_url },
+                    { label: t('Edit'), href: row.edit_url },
+                    { label: t('forms::Messages'), href: row.submissions_url },
                     {
-                        label: 'Delete',
+                        label: t('Delete'),
                         destructive: true,
                         onSelect: () => {
                             if (
                                 window.confirm(
-                                    `Delete ${row.title}? Its messages and uploaded files are deleted too.`,
+                                    t(
+                                        'forms::Delete {title}? Its messages and uploaded files are deleted too.',
+                                        { title: row.title },
+                                    ),
                                 )
                             ) {
                                 router.delete(row.destroy_url, {
@@ -159,11 +171,15 @@ export default function FormsIndex({ forms, urls }: Props) {
                 empty={
                     <EmptyState
                         icon="forms"
-                        title="No forms yet."
-                        description="Build a contact form, then add the Form block to a page."
+                        title={t('forms::No forms yet.')}
+                        description={t(
+                            'forms::Build a contact form, then add the Form block to a page.',
+                        )}
                         action={
                             <Button asChild>
-                                <Link href={urls.create}>New form</Link>
+                                <Link href={urls.create}>
+                                    {t('forms::New form')}
+                                </Link>
                             </Button>
                         }
                     />
@@ -174,5 +190,5 @@ export default function FormsIndex({ forms, urls }: Props) {
 }
 
 FormsIndex.layout = {
-    breadcrumbs: [{ title: 'Forms', href: '/admin/forms' }],
+    breadcrumbs: [{ title: msg('forms::Forms'), href: '/admin/forms' }],
 };

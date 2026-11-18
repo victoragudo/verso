@@ -35,6 +35,7 @@ import {
     useListView,
 } from '@/components/verso/ui';
 import type { DataTableColumn, ListViewState } from '@/components/verso/ui';
+import { formatNumber, msg, t } from '@/lib/i18n';
 import type { Paginated } from '@/types';
 
 type Tab = 'inbox' | SubmissionStatus;
@@ -62,19 +63,19 @@ type Props = {
 const ALL_FORMS = 'all';
 
 const TABS: { key: Tab; label: string }[] = [
-    { key: 'inbox', label: 'Inbox' },
-    { key: 'new', label: 'New' },
-    { key: 'read', label: 'Read' },
-    { key: 'archived', label: 'Archived' },
-    { key: 'spam', label: 'Spam' },
+    { key: 'inbox', label: msg('forms::Inbox') },
+    { key: 'new', label: msg('forms::New') },
+    { key: 'read', label: msg('forms::Read') },
+    { key: 'archived', label: msg('forms::Archived') },
+    { key: 'spam', label: msg('forms::Spam') },
 ];
 
 const BULK_ACTIONS: { action: SubmissionStatus | 'delete'; label: string }[] = [
-    { action: 'read', label: 'Mark read' },
-    { action: 'archived', label: 'Archive' },
-    { action: 'spam', label: 'Spam' },
-    { action: 'new', label: 'Not spam' },
-    { action: 'delete', label: 'Delete' },
+    { action: 'read', label: msg('forms::Mark read') },
+    { action: 'archived', label: msg('forms::Archive') },
+    { action: 'spam', label: msg('forms::Mark as spam') },
+    { action: 'new', label: msg('forms::Not spam') },
+    { action: 'delete', label: msg('Delete') },
 ];
 
 // The messages people sent with the forms: filters, bulk actions, export and privacy requests.
@@ -120,7 +121,10 @@ export default function SubmissionsIndex({
         if (
             action === 'delete' &&
             !window.confirm(
-                `Delete ${selected.length} messages and their files?`,
+                t(
+                    'forms::{count, plural, one {Delete # message and its files?} other {Delete # messages and their files?}}',
+                    { count: selected.length },
+                ),
             )
         ) {
             return;
@@ -146,7 +150,7 @@ export default function SubmissionsIndex({
     const columns: DataTableColumn<SubmissionRow>[] = [
         {
             key: 'sender',
-            header: 'From',
+            header: t('forms::From'),
             primary: true,
             className: 'max-w-0 w-1/3',
             cell: (row) => (
@@ -158,7 +162,7 @@ export default function SubmissionsIndex({
                                 : 'block truncate font-medium text-foreground'
                         }
                     >
-                        {row.name || row.email || 'No name'}
+                        {row.name || row.email || t('forms::No name')}
                     </span>
                     {row.name && row.email && (
                         <span className="block truncate text-xs text-muted-foreground">
@@ -170,7 +174,7 @@ export default function SubmissionsIndex({
         },
         {
             key: 'preview',
-            header: 'Message',
+            header: t('forms::Message'),
             className: 'max-w-0 w-1/2 text-muted-foreground',
             cell: (row) => (
                 <span className="block truncate">
@@ -181,7 +185,7 @@ export default function SubmissionsIndex({
         },
         {
             key: 'status',
-            header: 'Status',
+            header: t('Status'),
             cell: (row) => (
                 <StatusBadge tone={STATUS_TONES[row.status]}>
                     {statusLabel(row.status)}
@@ -190,15 +194,15 @@ export default function SubmissionsIndex({
         },
         {
             key: 'date',
-            header: 'Sent',
+            header: t('forms::Sent'),
             hideOnMobile: true,
             className: 'whitespace-nowrap text-muted-foreground',
             cell: (row) => <SiteDate iso={row.created_at} />,
         },
         {
             key: 'form',
-            header: 'Form',
-            label: 'Form',
+            header: t('forms::Form'),
+            label: t('forms::Form'),
             optional: true,
             defaultFrom: 'xl',
             className: 'whitespace-nowrap',
@@ -206,8 +210,8 @@ export default function SubmissionsIndex({
         },
         {
             key: 'email',
-            header: 'Email',
-            label: 'Email',
+            header: t('forms::Email'),
+            label: t('forms::Email'),
             optional: true,
             defaultFrom: '2xl',
             className: 'whitespace-nowrap',
@@ -215,8 +219,8 @@ export default function SubmissionsIndex({
         },
         {
             key: 'files',
-            header: 'Files',
-            label: 'Files',
+            header: t('forms::Files'),
+            label: t('forms::Files'),
             optional: true,
             defaultFrom: '2xl',
             className: 'text-end whitespace-nowrap',
@@ -226,29 +230,31 @@ export default function SubmissionsIndex({
 
     return (
         <>
-            <Head title="Form inbox" />
+            <Head title={t('forms::Form inbox')} />
             <PageHeader
                 icon="forms"
-                title="Form inbox"
-                description="Messages sent with your forms. Spam stays apart from the inbox."
+                title={t('forms::Form inbox')}
+                description={t(
+                    'forms::Messages sent with your forms. Spam stays apart from the inbox.',
+                )}
                 actions={
                     <>
                         <Button
                             variant="outline"
                             onClick={() => setEraseOpen(true)}
                         >
-                            Privacy request
+                            {t('forms::Privacy request')}
                         </Button>
                         {urls.export ? (
                             <Button asChild variant="outline">
                                 <a href={urls.export}>
                                     <Download className="size-4" />
-                                    Export CSV
+                                    {t('forms::Export CSV')}
                                 </a>
                             </Button>
                         ) : null}
                         <Button asChild variant="outline">
-                            <Link href={urls.forms}>Forms</Link>
+                            <Link href={urls.forms}>{t('forms::Forms')}</Link>
                         </Button>
                         <ColumnChooser
                             columns={chooserColumns(columns)}
@@ -266,6 +272,7 @@ export default function SubmissionsIndex({
                     active={filters.status}
                     tabs={TABS.map((tab) => ({
                         ...tab,
+                        label: t(tab.label),
                         href: query({
                             status: tab.key === 'inbox' ? null : tab.key,
                         }),
@@ -275,7 +282,7 @@ export default function SubmissionsIndex({
 
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[14rem_12rem_minmax(0,40rem)]">
                     <div className="grid gap-1.5">
-                        <Label htmlFor="filter-form">Form</Label>
+                        <Label htmlFor="filter-form">{t('forms::Form')}</Label>
                         <SearchableSelect
                             id="filter-form"
                             value={
@@ -288,15 +295,20 @@ export default function SubmissionsIndex({
                                 })
                             }
                             options={[
-                                { value: ALL_FORMS, label: 'All forms' },
+                                {
+                                    value: ALL_FORMS,
+                                    label: t('forms::All forms'),
+                                },
                                 ...forms,
                             ]}
-                            searchPlaceholder="Search forms"
+                            searchPlaceholder={t('forms::Search forms')}
                             className="w-full"
                         />
                     </div>
                     <div className="grid gap-1.5">
-                        <Label htmlFor="filter-since">Sent since</Label>
+                        <Label htmlFor="filter-since">
+                            {t('forms::Sent since')}
+                        </Label>
                         <DatePicker
                             id="filter-since"
                             value={filters.since}
@@ -306,7 +318,7 @@ export default function SubmissionsIndex({
                                     page: null,
                                 })
                             }
-                            placeholder="Any day"
+                            placeholder={t('forms::Any day')}
                             className="w-full"
                         />
                     </div>
@@ -318,9 +330,9 @@ export default function SubmissionsIndex({
                             visit({ search: search || null, page: null });
                         }}
                     >
-                        <Label htmlFor="filter-search">Search</Label>
+                        <Label htmlFor="filter-search">{t('Search')}</Label>
                         <div className="relative">
-                            <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                            <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
                                 id="filter-search"
                                 type="search"
@@ -328,7 +340,9 @@ export default function SubmissionsIndex({
                                 onChange={(event) =>
                                     setSearch(event.target.value)
                                 }
-                                placeholder="Name, email or words in the message"
+                                placeholder={t(
+                                    'forms::Name, email or words in the message',
+                                )}
                                 className="ps-9"
                             />
                         </div>
@@ -339,10 +353,12 @@ export default function SubmissionsIndex({
                     <div
                         className="flex flex-wrap items-center gap-2 rounded-lg border bg-card px-3 py-2 shadow-xs"
                         role="region"
-                        aria-label="Actions for the chosen messages"
+                        aria-label={t('forms::Actions for the chosen messages')}
                     >
                         <span className="me-1 text-sm tabular-nums">
-                            {selected.length} chosen
+                            {t('forms::{count, number} chosen', {
+                                count: selected.length,
+                            })}
                         </span>
                         {BULK_ACTIONS.map((item) => (
                             <Button
@@ -360,7 +376,7 @@ export default function SubmissionsIndex({
                                 }
                                 onClick={() => runBulk(item.action)}
                             >
-                                {item.label}
+                                {t(item.label)}
                             </Button>
                         ))}
                     </div>
@@ -372,20 +388,27 @@ export default function SubmissionsIndex({
                     visibleColumns={view.columns}
                     density={view.density}
                     rowKey={(row) => row.id}
-                    caption="Form messages"
+                    caption={t('forms::Form messages')}
                     rowLabel={(row) =>
-                        row.name || row.email || `Message ${row.id}`
+                        row.name ||
+                        row.email ||
+                        t('forms::Message {id}', { id: row.id })
                     }
                     selection={{
                         selected,
                         onChange: setSelected,
                         label: (row) =>
-                            `Choose the message from ${row.name || row.email || row.id}`,
+                            t('forms::Choose the message from {sender}', {
+                                sender: row.name || row.email || row.id,
+                            }),
                     }}
                     rowActions={(row) => [
-                        { label: 'Open', href: row.url },
+                        { label: t('forms::Open'), href: row.url },
                         {
-                            label: row.status === 'spam' ? 'Not spam' : 'Spam',
+                            label:
+                                row.status === 'spam'
+                                    ? t('forms::Not spam')
+                                    : t('forms::Mark as spam'),
                             onSelect: () =>
                                 router.post(
                                     urls.bulk,
@@ -405,10 +428,17 @@ export default function SubmissionsIndex({
                             icon="forms"
                             title={
                                 filters.search
-                                    ? `No messages match “${filters.search}”.`
-                                    : 'No messages here.'
+                                    ? t(
+                                          'forms::No messages match “{search}”.',
+                                          {
+                                              search: filters.search,
+                                          },
+                                      )
+                                    : t('forms::No messages here.')
                             }
-                            description="Messages show up here when people send your forms."
+                            description={t(
+                                'forms::Messages show up here when people send your forms.',
+                            )}
                         />
                     }
                 />
@@ -420,15 +450,18 @@ export default function SubmissionsIndex({
                     <form onSubmit={submitErase} className="grid gap-4">
                         <DialogHeader>
                             <DialogTitle>
-                                Delete a person’s messages
+                                {t('forms::Delete a person’s messages')}
                             </DialogTitle>
                             <DialogDescription>
-                                For privacy requests: every message sent from
-                                this email, with its files, is deleted for good.
+                                {t(
+                                    'forms::For privacy requests: every message sent from this email, with its files, is deleted for good.',
+                                )}
                             </DialogDescription>
                         </DialogHeader>
                         <div className="grid gap-2">
-                            <Label htmlFor="erase-email">Email</Label>
+                            <Label htmlFor="erase-email">
+                                {t('forms::Email')}
+                            </Label>
                             <Input
                                 id="erase-email"
                                 type="email"
@@ -451,14 +484,14 @@ export default function SubmissionsIndex({
                                 variant="outline"
                                 onClick={() => setEraseOpen(false)}
                             >
-                                Cancel
+                                {t('Cancel')}
                             </Button>
                             <Button
                                 type="submit"
                                 variant="destructive"
                                 disabled={erase.processing}
                             >
-                                Delete messages
+                                {t('forms::Delete messages')}
                             </Button>
                         </DialogFooter>
                     </form>
@@ -470,7 +503,7 @@ export default function SubmissionsIndex({
 
 SubmissionsIndex.layout = {
     breadcrumbs: [
-        { title: 'Forms', href: '/admin/forms' },
-        { title: 'Inbox', href: '/admin/forms/submissions' },
+        { title: msg('forms::Forms'), href: '/admin/forms' },
+        { title: msg('forms::Inbox'), href: '/admin/forms/submissions' },
     ],
 };

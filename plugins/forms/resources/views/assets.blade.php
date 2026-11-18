@@ -56,10 +56,10 @@
         function message(control) {
             var group = groupOf(control);
             if (group && control.type === 'checkbox' && !group.querySelector('input:checked')) {
-                return 'Please choose at least one option.';
+                return control.form ? control.form.getAttribute('data-choose-one') : '';
             }
             if (fileTooBig(control)) {
-                return 'This file is too large. The limit is ' + control.getAttribute('data-max-kb') + ' KB.';
+                return control.form ? (control.form.getAttribute('data-too-large') || '').replace(':size', control.getAttribute('data-max-kb')) : '';
             }
             return control.checkValidity() ? '' : control.validationMessage;
         }

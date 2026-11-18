@@ -11,6 +11,7 @@ import {
     SearchableSelect,
     SectionCard,
 } from '@/components/verso/ui';
+import { msg, t } from '@/lib/i18n';
 
 type Settings = {
     retention_days: number;
@@ -39,20 +40,22 @@ const NUMBER_FIELDS: {
 }[] = [
     {
         key: 'retention_days',
-        label: 'Keep messages for (days)',
-        help: '0 keeps messages until you delete them.',
+        label: msg('forms::Keep messages for (days)'),
+        help: msg('forms::0 keeps messages until you delete them.'),
         max: 3650,
     },
     {
         key: 'min_seconds',
-        label: 'Fastest human send (seconds)',
-        help: 'Faster sends are treated as bots.',
+        label: msg('forms::Fastest human send (seconds)'),
+        help: msg('forms::Faster sends are treated as bots.'),
         max: 120,
     },
     {
         key: 'max_links',
-        label: 'Links that mark spam',
-        help: 'A message with this many links goes to spam. 0 turns it off.',
+        label: msg('forms::Links that mark spam'),
+        help: msg(
+            'forms::A message with this many links goes to spam. 0 turns it off.',
+        ),
         max: 100,
     },
 ];
@@ -73,21 +76,25 @@ export default function FormsSettings({ settings, providers, urls }: Props) {
 
     return (
         <>
-            <Head title="Form settings" />
+            <Head title={t('forms::Form settings')} />
             <PageHeader
                 icon="settings"
-                title="Form settings"
-                description="Privacy and spam protection for all forms."
+                title={t('forms::Form settings')}
+                description={t(
+                    'forms::Privacy and spam protection for all forms.',
+                )}
                 actions={
                     <Button asChild variant="outline">
-                        <Link href={urls.forms}>Forms</Link>
+                        <Link href={urls.forms}>{t('forms::Forms')}</Link>
                     </Button>
                 }
             />
             <form onSubmit={submit} className="section-grid">
                 <SectionCard
-                    title="Privacy and spam checks"
-                    description="These checks run on your own site. Nothing is sent to other companies."
+                    title={t('forms::Privacy and spam checks')}
+                    description={t(
+                        'forms::These checks run on your own site. Nothing is sent to other companies.',
+                    )}
                 >
                     <div className="grid gap-x-4 gap-y-2 sm:grid-cols-3">
                         {NUMBER_FIELDS.map((field) => (
@@ -95,7 +102,9 @@ export default function FormsSettings({ settings, providers, urls }: Props) {
                                 key={field.key}
                                 className="row-span-3 grid grid-rows-subgrid max-sm:pb-3"
                             >
-                                <Label htmlFor={field.key}>{field.label}</Label>
+                                <Label htmlFor={field.key}>
+                                    {t(field.label)}
+                                </Label>
                                 <Input
                                     id={field.key}
                                     type="number"
@@ -117,13 +126,15 @@ export default function FormsSettings({ settings, providers, urls }: Props) {
                                     id={`${field.key}-help`}
                                     className="text-xs text-muted-foreground"
                                 >
-                                    {field.help}
+                                    {t(field.help)}
                                 </p>
                                 <InputError message={errors[field.key]} />
                             </div>
                         ))}
                         <div className="grid gap-2 sm:col-span-3">
-                            <Label htmlFor="blocked_words">Blocked words</Label>
+                            <Label htmlFor="blocked_words">
+                                {t('forms::Blocked words')}
+                            </Label>
                             <Textarea
                                 id="blocked_words"
                                 rows={5}
@@ -137,8 +148,9 @@ export default function FormsSettings({ settings, providers, urls }: Props) {
                                 id="blocked_words-help"
                                 className="text-xs text-muted-foreground"
                             >
-                                One word or phrase per line. Messages that
-                                contain one go to spam.
+                                {t(
+                                    'forms::One word or phrase per line. Messages that contain one go to spam.',
+                                )}
                             </p>
                             <InputError message={errors.blocked_words} />
                         </div>
@@ -146,12 +158,16 @@ export default function FormsSettings({ settings, providers, urls }: Props) {
                 </SectionCard>
 
                 <SectionCard
-                    title="Captcha (optional)"
-                    description="Add Cloudflare Turnstile or hCaptcha for sites with a lot of spam. The visitor’s browser then talks to that service."
+                    title={t('forms::Captcha (optional)')}
+                    description={t(
+                        'forms::Add Cloudflare Turnstile or hCaptcha for sites with a lot of spam. The visitor’s browser then talks to that service.',
+                    )}
                 >
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="grid gap-2 sm:col-span-2">
-                            <Label htmlFor="captcha_provider">Service</Label>
+                            <Label htmlFor="captcha_provider">
+                                {t('forms::Service')}
+                            </Label>
                             <SearchableSelect
                                 id="captcha_provider"
                                 value={data.captcha_provider}
@@ -166,7 +182,7 @@ export default function FormsSettings({ settings, providers, urls }: Props) {
                             <>
                                 <div className="grid gap-2">
                                     <Label htmlFor="captcha_site_key">
-                                        Site key
+                                        {t('forms::Site key')}
                                     </Label>
                                     <Input
                                         id="captcha_site_key"
@@ -190,7 +206,7 @@ export default function FormsSettings({ settings, providers, urls }: Props) {
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="captcha_secret">
-                                        Secret key
+                                        {t('forms::Secret key')}
                                     </Label>
                                     <Input
                                         id="captcha_secret"
@@ -201,7 +217,9 @@ export default function FormsSettings({ settings, providers, urls }: Props) {
                                         className="font-mono text-sm"
                                         placeholder={
                                             settings.has_captcha_secret
-                                                ? 'Saved. Type to replace it.'
+                                                ? t(
+                                                      'forms::Saved. Type to replace it.',
+                                                  )
                                                 : ''
                                         }
                                         onChange={(event) =>
@@ -228,7 +246,7 @@ export default function FormsSettings({ settings, providers, urls }: Props) {
                                         setData('forget_secret', value === true)
                                     }
                                 />
-                                Also delete the saved secret key
+                                {t('forms::Also delete the saved secret key')}
                             </label>
                         )}
                     </div>
@@ -236,7 +254,7 @@ export default function FormsSettings({ settings, providers, urls }: Props) {
 
                 <div>
                     <Button type="submit" disabled={processing}>
-                        Save settings
+                        {t('Save settings')}
                     </Button>
                 </div>
             </form>
@@ -246,7 +264,7 @@ export default function FormsSettings({ settings, providers, urls }: Props) {
 
 FormsSettings.layout = {
     breadcrumbs: [
-        { title: 'Forms', href: '/admin/forms' },
-        { title: 'Settings', href: '/admin/forms/settings' },
+        { title: msg('forms::Forms'), href: '/admin/forms' },
+        { title: msg('Settings'), href: '/admin/forms/settings' },
     ],
 };

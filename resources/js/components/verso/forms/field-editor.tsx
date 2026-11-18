@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { SearchableSelect } from '@/components/verso/ui';
+import { formatNumber, msg, t } from '@/lib/i18n';
 import {
     LENGTH_TYPES,
     OPTION_TYPES,
@@ -27,8 +28,8 @@ type Props = {
 };
 
 const WIDTH_OPTIONS = [
-    { value: 'full', label: 'Full width' },
-    { value: 'half', label: 'Half width' },
+    { value: 'full', label: msg('forms::Full width') },
+    { value: 'half', label: msg('forms::Half width') },
 ];
 
 // Settings of one form field in the builder: type, label, name, rules and choices.
@@ -71,7 +72,10 @@ export function FieldEditor({
         <li className="rounded-lg border bg-card shadow-xs">
             <div className="flex flex-wrap items-center gap-2 border-b px-4 py-2.5">
                 <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase tabular-nums">
-                    {index + 1}. {typeLabel}
+                    {t('forms::{position, number}. {type}', {
+                        position: index + 1,
+                        type: typeLabel,
+                    })}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
                     {field.label}
@@ -84,7 +88,9 @@ export function FieldEditor({
                         className="size-10"
                         disabled={index === 0}
                         onClick={() => onMove(-1)}
-                        aria-label={`Move ${field.label} up`}
+                        aria-label={t('forms::Move {label} up', {
+                            label: field.label,
+                        })}
                     >
                         <ArrowUp className="size-4" />
                     </Button>
@@ -95,7 +101,9 @@ export function FieldEditor({
                         className="size-10"
                         disabled={index === count - 1}
                         onClick={() => onMove(1)}
-                        aria-label={`Move ${field.label} down`}
+                        aria-label={t('forms::Move {label} down', {
+                            label: field.label,
+                        })}
                     >
                         <ArrowDown className="size-4" />
                     </Button>
@@ -105,7 +113,9 @@ export function FieldEditor({
                         size="icon"
                         className="size-10 text-danger-text"
                         onClick={onRemove}
-                        aria-label={`Remove ${field.label}`}
+                        aria-label={t('forms::Remove {label}', {
+                            label: field.label,
+                        })}
                     >
                         <Trash2 className="size-4" />
                     </Button>
@@ -115,7 +125,9 @@ export function FieldEditor({
             <div className="grid gap-4 p-4 sm:grid-cols-2">
                 <div className="grid gap-2 sm:col-span-2">
                     <Label htmlFor={`${id}-label`}>
-                        {field.type === 'consent' ? 'Consent text' : 'Label'}
+                        {field.type === 'consent'
+                            ? t('forms::Consent text')
+                            : t('forms::Label')}
                     </Label>
                     {field.type === 'consent' ? (
                         <Textarea
@@ -141,7 +153,7 @@ export function FieldEditor({
                 </div>
 
                 <div className="grid gap-2">
-                    <Label htmlFor={`${id}-type`}>Type</Label>
+                    <Label htmlFor={`${id}-type`}>{t('forms::Type')}</Label>
                     <SearchableSelect
                         id={`${id}-type`}
                         value={field.type}
@@ -149,13 +161,13 @@ export function FieldEditor({
                             set('type', value as FormFieldType)
                         }
                         options={fieldTypes}
-                        searchPlaceholder="Search field types"
+                        searchPlaceholder={t('forms::Search field types')}
                         className="w-full"
                     />
                 </div>
 
                 <div className="grid gap-2">
-                    <Label htmlFor={`${id}-name`}>Name</Label>
+                    <Label htmlFor={`${id}-name`}>{t('Name')}</Label>
                     <Input
                         id={`${id}-name`}
                         value={field.name}
@@ -171,14 +183,21 @@ export function FieldEditor({
                         id={`${id}-name-help`}
                         className="text-xs text-muted-foreground"
                     >
-                        Used in the CSV and as {`{${field.name}}`} in emails.
+                        {t(
+                            'forms::Used in the CSV and as {placeholder} in emails.',
+                            {
+                                placeholder: `{${field.name}}`,
+                            },
+                        )}
                     </p>
                     <InputError message={error('name')} />
                 </div>
 
                 {field.type === 'hidden' ? (
                     <div className="grid gap-2 sm:col-span-2">
-                        <Label htmlFor={`${id}-value`}>Value</Label>
+                        <Label htmlFor={`${id}-value`}>
+                            {t('forms::Value')}
+                        </Label>
                         <Input
                             id={`${id}-value`}
                             value={field.value}
@@ -191,8 +210,9 @@ export function FieldEditor({
                             id={`${id}-value-help`}
                             className="text-xs text-muted-foreground"
                         >
-                            Saved with every message, for example the campaign
-                            that brought the visitor.
+                            {t(
+                                'forms::Saved with every message, for example the campaign that brought the visitor.',
+                            )}
                         </p>
                         <InputError message={error('value')} />
                     </div>
@@ -201,7 +221,7 @@ export function FieldEditor({
                         {field.type !== 'consent' && (
                             <div className="grid gap-2">
                                 <Label htmlFor={`${id}-placeholder`}>
-                                    Placeholder
+                                    {t('forms::Placeholder')}
                                 </Label>
                                 <Input
                                     id={`${id}-placeholder`}
@@ -213,7 +233,9 @@ export function FieldEditor({
                             </div>
                         )}
                         <div className="grid gap-2">
-                            <Label htmlFor={`${id}-width`}>Width</Label>
+                            <Label htmlFor={`${id}-width`}>
+                                {t('forms::Width')}
+                            </Label>
                             <SearchableSelect
                                 id={`${id}-width`}
                                 value={field.width}
@@ -223,12 +245,17 @@ export function FieldEditor({
                                         value === 'half' ? 'half' : 'full',
                                     )
                                 }
-                                options={WIDTH_OPTIONS}
+                                options={WIDTH_OPTIONS.map((option) => ({
+                                    ...option,
+                                    label: t(option.label),
+                                }))}
                                 className="w-full"
                             />
                         </div>
                         <div className="grid gap-2 sm:col-span-2">
-                            <Label htmlFor={`${id}-help`}>Help text</Label>
+                            <Label htmlFor={`${id}-help`}>
+                                {t('forms::Help text')}
+                            </Label>
                             <Input
                                 id={`${id}-help`}
                                 value={field.help}
@@ -244,14 +271,16 @@ export function FieldEditor({
                                     set('required', value === true)
                                 }
                             />
-                            Required
+                            {t('forms::Required')}
                         </label>
                     </>
                 )}
 
                 {OPTION_TYPES.includes(field.type) && (
                     <div className="grid gap-2 sm:col-span-2">
-                        <Label htmlFor={`${id}-options`}>Options</Label>
+                        <Label htmlFor={`${id}-options`}>
+                            {t('forms::Options')}
+                        </Label>
                         <Textarea
                             id={`${id}-options`}
                             rows={4}
@@ -266,7 +295,12 @@ export function FieldEditor({
                             id={`${id}-options-help`}
                             className="text-xs text-muted-foreground"
                         >
-                            One option per line, up to {limits.max_options}.
+                            {t(
+                                'forms::One option per line, up to {count, number}.',
+                                {
+                                    count: limits.max_options,
+                                },
+                            )}
                         </p>
                         <InputError message={error('options')} />
                     </div>
@@ -276,7 +310,7 @@ export function FieldEditor({
                     <>
                         <div className="grid gap-2">
                             <Label htmlFor={`${id}-min`}>
-                                Fewest characters
+                                {t('forms::Fewest characters')}
                             </Label>
                             <Input
                                 id={`${id}-min`}
@@ -295,7 +329,9 @@ export function FieldEditor({
                             <InputError message={error('min_length')} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor={`${id}-max`}>Most characters</Label>
+                            <Label htmlFor={`${id}-max`}>
+                                {t('forms::Most characters')}
+                            </Label>
                             <Input
                                 id={`${id}-max`}
                                 type="number"
@@ -320,7 +356,7 @@ export function FieldEditor({
                     <>
                         <fieldset className="grid gap-2 sm:col-span-2">
                             <legend className="mb-1 text-sm font-medium">
-                                Allowed file types
+                                {t('forms::Allowed file types')}
                             </legend>
                             <div className="flex flex-wrap gap-x-4 gap-y-1">
                                 {limits.upload_types.map((type) => (
@@ -352,13 +388,15 @@ export function FieldEditor({
                                 ))}
                             </div>
                             <p className="text-xs text-muted-foreground">
-                                None ticked allows every type in the list.
+                                {t(
+                                    'forms::None ticked allows every type in the list.',
+                                )}
                             </p>
                             <InputError message={acceptError} />
                         </fieldset>
                         <div className="grid gap-2">
                             <Label htmlFor={`${id}-kb`}>
-                                Largest file (KB)
+                                {t('forms::Largest file (KB)')}
                             </Label>
                             <Input
                                 id={`${id}-kb`}
@@ -366,7 +404,9 @@ export function FieldEditor({
                                 inputMode="numeric"
                                 min={1}
                                 max={limits.upload_max_kb}
-                                placeholder={String(limits.upload_default_kb)}
+                                placeholder={formatNumber(
+                                    limits.upload_default_kb,
+                                )}
                                 className="tabular-nums"
                                 value={field.max_kb ?? ''}
                                 onChange={(event) =>

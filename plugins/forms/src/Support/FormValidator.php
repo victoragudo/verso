@@ -39,7 +39,7 @@ class FormValidator
             }
         }
 
-        $messages = ['accepted' => 'Please tick the box: :attribute', 'fields.*.required' => 'Please fill in :attribute.'];
+        $messages = ['accepted' => __('forms::Please tick the box: :attribute'), 'fields.*.required' => __('forms::Please fill in :attribute.')];
 
         $valid = Validator::make($input, $rules, $messages, $attributes)->validateWithBag(self::bag($form));
         $sent = is_array($valid['fields'] ?? null) ? $valid['fields'] : [];

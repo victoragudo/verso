@@ -13,6 +13,7 @@ import {
     SectionCard,
 } from '@/components/verso/ui';
 import type { DataTableColumn } from '@/components/verso/ui';
+import { formatNumber, msg, t } from '@/lib/i18n';
 
 type PlanRow = {
     id: number;
@@ -80,7 +81,11 @@ export default function PlansIndex({ plans, settings, urls }: Props) {
     };
 
     const remove = (plan: PlanRow) => {
-        if (window.confirm(`Delete the ${plan.name} plan?`)) {
+        if (
+            window.confirm(
+                t('memberships::Delete the {name} plan?', { name: plan.name }),
+            )
+        ) {
             router.delete(planUrl(plan.id), { preserveScroll: true });
         }
     };
@@ -88,7 +93,7 @@ export default function PlansIndex({ plans, settings, urls }: Props) {
     const columns: DataTableColumn<PlanRow>[] = [
         {
             key: 'name',
-            header: 'Plan',
+            header: t('memberships::Plan'),
             primary: true,
             cell: (plan) => (
                 <div className="min-w-0">
@@ -105,28 +110,32 @@ export default function PlansIndex({ plans, settings, urls }: Props) {
         },
         {
             key: 'level',
-            header: 'Level',
+            header: t('memberships::Level'),
             className: 'tabular-nums',
-            cell: (plan) => plan.level,
+            cell: (plan) => formatNumber(plan.level),
         },
         {
             key: 'members',
-            header: 'Active members',
+            header: t('memberships::Active members'),
             className: 'tabular-nums md:text-end',
-            cell: (plan) => plan.members.toLocaleString(),
+            cell: (plan) => formatNumber(plan.members),
         },
     ];
 
     return (
         <>
-            <Head title="Membership plans" />
+            <Head title={t('memberships::Membership plans')} />
             <PageHeader
                 icon="memberships"
-                title="Membership plans"
-                description="A plan with a higher level opens everything that lower levels open."
+                title={t('memberships::Membership plans')}
+                description={t(
+                    'memberships::A plan with a higher level opens everything that lower levels open.',
+                )}
                 actions={
                     <Button asChild variant="outline">
-                        <Link href={urls.members}>Members</Link>
+                        <Link href={urls.members}>
+                            {t('memberships::Members')}
+                        </Link>
                     </Button>
                 }
             />
@@ -134,36 +143,46 @@ export default function PlansIndex({ plans, settings, urls }: Props) {
             <div className="grid items-start gap-4 @3xl/page:grid-cols-[clamp(20rem,22cqi,28rem)_minmax(0,1fr)]">
                 <div className="grid gap-4">
                     <SectionCard
-                        title={editing ? `Edit ${editing.name}` : 'New plan'}
+                        title={
+                            editing
+                                ? t('memberships::Edit {name}', {
+                                      name: editing.name,
+                                  })
+                                : t('memberships::New plan')
+                        }
                     >
                         <form onSubmit={submit} className="grid gap-4">
                             <div className="grid gap-2">
-                                <Label htmlFor="name">Name</Label>
+                                <Label htmlFor="name">{t('Name')}</Label>
                                 <Input
                                     id="name"
                                     value={form.data.name}
                                     onChange={(event) =>
                                         form.setData('name', event.target.value)
                                     }
-                                    placeholder="Supporter"
+                                    placeholder={t('memberships::Supporter')}
                                     required
                                 />
                                 <InputError message={form.errors.name} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="slug">Slug</Label>
+                                <Label htmlFor="slug">{t('Slug')}</Label>
                                 <Input
                                     id="slug"
                                     value={form.data.slug}
                                     onChange={(event) =>
                                         form.setData('slug', event.target.value)
                                     }
-                                    placeholder="Made from the name"
+                                    placeholder={t(
+                                        'memberships::Made from the name',
+                                    )}
                                 />
                                 <InputError message={form.errors.slug} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="level">Access level</Label>
+                                <Label htmlFor="level">
+                                    {t('memberships::Access level')}
+                                </Label>
                                 <Input
                                     id="level"
                                     type="number"
@@ -182,7 +201,9 @@ export default function PlansIndex({ plans, settings, urls }: Props) {
                                 <InputError message={form.errors.level} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="description">Description</Label>
+                                <Label htmlFor="description">
+                                    {t('Description')}
+                                </Label>
                                 <Textarea
                                     id="description"
                                     rows={3}
@@ -202,7 +223,9 @@ export default function PlansIndex({ plans, settings, urls }: Props) {
                                     disabled={form.processing}
                                     className="min-h-10 flex-1 md:min-h-9"
                                 >
-                                    {editing ? 'Save plan' : 'Add plan'}
+                                    {editing
+                                        ? t('memberships::Save plan')
+                                        : t('memberships::Add plan')}
                                 </Button>
                                 {editing && (
                                     <Button
@@ -210,7 +233,7 @@ export default function PlansIndex({ plans, settings, urls }: Props) {
                                         variant="ghost"
                                         onClick={reset}
                                     >
-                                        Cancel
+                                        {t('Cancel')}
                                     </Button>
                                 )}
                             </div>
@@ -218,8 +241,10 @@ export default function PlansIndex({ plans, settings, urls }: Props) {
                     </SectionCard>
 
                     <SectionCard
-                        title="Teaser"
-                        description="Shown to visitors in place of members only content."
+                        title={t('memberships::Teaser')}
+                        description={t(
+                            'memberships::Shown to visitors in place of members only content.',
+                        )}
                     >
                         <form
                             className="grid gap-4"
@@ -231,7 +256,9 @@ export default function PlansIndex({ plans, settings, urls }: Props) {
                             }}
                         >
                             <div className="grid gap-2">
-                                <Label htmlFor="teaser_message">Message</Label>
+                                <Label htmlFor="teaser_message">
+                                    {t('memberships::Message')}
+                                </Label>
                                 <Textarea
                                     id="teaser_message"
                                     rows={3}
@@ -249,7 +276,9 @@ export default function PlansIndex({ plans, settings, urls }: Props) {
                                 />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="join_url">Join link</Label>
+                                <Label htmlFor="join_url">
+                                    {t('memberships::Join link')}
+                                </Label>
                                 <Input
                                     id="join_url"
                                     value={teaser.data.join_url}
@@ -259,10 +288,14 @@ export default function PlansIndex({ plans, settings, urls }: Props) {
                                             event.target.value,
                                         )
                                     }
-                                    placeholder="/join or https://"
+                                    placeholder={t(
+                                        'memberships::/join or https://',
+                                    )}
                                 />
                                 <p className="text-xs text-muted-foreground">
-                                    Empty hides the “Become a member” button.
+                                    {t(
+                                        'memberships::Empty hides the “Become a member” button.',
+                                    )}
                                 </p>
                                 <InputError message={teaser.errors.join_url} />
                             </div>
@@ -271,7 +304,7 @@ export default function PlansIndex({ plans, settings, urls }: Props) {
                                 variant="outline"
                                 disabled={teaser.processing}
                             >
-                                Save teaser
+                                {t('memberships::Save teaser')}
                             </Button>
                         </form>
                     </SectionCard>
@@ -281,12 +314,12 @@ export default function PlansIndex({ plans, settings, urls }: Props) {
                     rows={plans}
                     columns={columns}
                     rowKey={(plan) => plan.id}
-                    caption="Membership plans"
+                    caption={t('memberships::Membership plans')}
                     rowLabel={(plan) => plan.name}
                     rowActions={(plan) => [
-                        { label: 'Edit', onSelect: () => edit(plan) },
+                        { label: t('Edit'), onSelect: () => edit(plan) },
                         {
-                            label: 'Delete',
+                            label: t('Delete'),
                             destructive: true,
                             onSelect: () => remove(plan),
                         },
@@ -294,8 +327,10 @@ export default function PlansIndex({ plans, settings, urls }: Props) {
                     empty={
                         <EmptyState
                             icon="memberships"
-                            title="No plans yet."
-                            description="Add a plan with the form, like Reader at level 1 and Patron at level 5."
+                            title={t('memberships::No plans yet.')}
+                            description={t(
+                                'memberships::Add a plan with the form, like Reader at level 1 and Patron at level 5.',
+                            )}
                         />
                     }
                 />
@@ -306,6 +341,9 @@ export default function PlansIndex({ plans, settings, urls }: Props) {
 
 PlansIndex.layout = {
     breadcrumbs: [
-        { title: 'Membership plans', href: '/admin/plugins/memberships/plans' },
+        {
+            title: msg('memberships::Membership plans'),
+            href: '/admin/plugins/memberships/plans',
+        },
     ],
 };

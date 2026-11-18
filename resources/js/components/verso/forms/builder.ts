@@ -1,3 +1,4 @@
+import { msg, sourceText, t } from '@/lib/i18n';
 import type { FormField, FormFieldType } from './types';
 
 // Field types that offer a list of choices.
@@ -48,23 +49,27 @@ export function uniqueName(base: string, taken: string[]): string {
 }
 
 const DEFAULT_LABELS: Record<FormFieldType, string> = {
-    text: 'Your name',
-    email: 'Email',
-    phone: 'Phone',
-    textarea: 'Message',
-    select: 'Topic',
-    checkboxes: 'Interests',
-    radio: 'Preferred contact',
-    date: 'Date',
-    file: 'Attachment',
-    consent: 'I agree that you store my answers to reply to me.',
-    hidden: 'Source',
+    text: msg('forms::Your name'),
+    email: msg('forms::Email'),
+    phone: msg('forms::Phone'),
+    textarea: msg('forms::Message'),
+    select: msg('forms::Topic'),
+    checkboxes: msg('forms::Interests'),
+    radio: msg('forms::Preferred contact'),
+    date: msg('forms::Date'),
+    file: msg('forms::Attachment'),
+    consent: msg('forms::I agree that you store my answers to reply to me.'),
+    hidden: msg('forms::Source'),
 };
 
 const DEFAULT_OPTIONS: Partial<Record<FormFieldType, string[]>> = {
-    select: ['General question', 'Support', 'Something else'],
-    checkboxes: ['News', 'Events'],
-    radio: ['Email', 'Phone'],
+    select: [
+        msg('forms::General question'),
+        msg('forms::Support'),
+        msg('forms::Something else'),
+    ],
+    checkboxes: [msg('forms::News'), msg('forms::Events')],
+    radio: [msg('forms::Email'), msg('forms::Phone')],
 };
 
 // A new field of a type, with a sensible label and a name no other field uses.
@@ -73,8 +78,11 @@ export function newField(
     taken: string[],
     id: string,
 ): FormField {
-    const label = DEFAULT_LABELS[type];
-    const base = type === 'consent' ? 'consent' : nameFromLabel(label);
+    const label = t(DEFAULT_LABELS[type]);
+    const base =
+        type === 'consent'
+            ? 'consent'
+            : nameFromLabel(sourceText(DEFAULT_LABELS[type]));
 
     return {
         id,
@@ -85,7 +93,7 @@ export function newField(
         help: '',
         required: type === 'consent',
         width: 'full',
-        options: DEFAULT_OPTIONS[type] ?? [],
+        options: (DEFAULT_OPTIONS[type] ?? []).map((option) => t(option)),
         min_length: null,
         max_length: null,
         accept: [],

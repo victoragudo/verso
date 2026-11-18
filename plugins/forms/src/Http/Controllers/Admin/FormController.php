@@ -63,7 +63,7 @@ class FormController
     {
         $form = $save->handle($request->validate($rules->rules(), $rules->messages()));
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Form {$form->title} created."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('forms::Form :title created.', ['title' => $form->title])]);
 
         return redirect()->route('admin.forms.edit', $form);
     }
@@ -77,7 +77,7 @@ class FormController
     {
         $save->handle($request->validate($rules->rules($form), $rules->messages()), $form);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Form saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('forms::Form saved.')]);
 
         return back();
     }
@@ -89,7 +89,7 @@ class FormController
         $form->delete();
         $embeds->changed(FormsServiceProvider::BLOCK, $form->slug);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Form {$form->title} deleted."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('forms::Form :title deleted.', ['title' => $form->title])]);
 
         return redirect()->route('admin.forms.index');
     }

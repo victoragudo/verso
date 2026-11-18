@@ -2,6 +2,7 @@
 
 namespace Verso\Plugins\Forms\Actions;
 
+use App\Verso\I18n\Translate;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\RateLimiter;
@@ -39,7 +40,7 @@ class SubmitForm
         RateLimiter::hit($rateKey, max(1, (int) config('forms.spam.rate_limit_minutes')) * 60);
 
         if (! $this->captcha->passes($request)) {
-            throw ValidationException::withMessages(['captcha' => 'Please confirm that you are not a robot.'])
+            throw ValidationException::withMessages(['captcha' => __('forms::Please confirm that you are not a robot.')])
                 ->errorBag(FormValidator::bag($form));
         }
 
@@ -80,7 +81,7 @@ class SubmitForm
             $minutes = (int) ceil(RateLimiter::availableIn($key) / 60);
 
             throw ValidationException::withMessages([
-                'form' => "You sent many messages in a short time. Please try again in {$minutes} minutes.",
+                'form' => Translate::icu('forms::{count, plural, one {You sent many messages in a short time. Please try again in # minute.} other {You sent many messages in a short time. Please try again in # minutes.}}', ['count' => $minutes]),
             ])->errorBag(FormValidator::bag($form));
         }
     }

@@ -108,7 +108,7 @@ class Submission extends Model
         return match (true) {
             is_array($file) => (string) ($file['name'] ?? ''),
             is_array($value) => implode(', ', array_map('strval', $value)),
-            is_bool($value) => $value ? 'Yes' : 'No',
+            is_bool($value) => $value ? __('forms::Yes') : __('forms::No'),
             default => (string) $value,
         };
     }

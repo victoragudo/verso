@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Verso\Core\Admin\AdminPreferences;
 use App\Verso\Core\Database\TextSearch;
 use App\Verso\Core\Support\SiteTime;
+use App\Verso\I18n\Translate;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -110,7 +111,7 @@ class SubmissionController
         $status = SubmissionStatus::from((string) $data['status']);
         $submission->moveTo($status);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Moved to {$status->label()}."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('forms::Moved to :status.', ['status' => $status->label()])]);
 
         return back();
     }
@@ -132,8 +133,8 @@ class SubmissionController
 
         $count = $submissions->count();
         Inertia::flash('toast', ['type' => 'success', 'message' => $data['action'] === 'delete'
-            ? "{$count} submissions deleted."
-            : "{$count} submissions moved to ".SubmissionStatus::from((string) $data['action'])->label().'.']);
+            ? Translate::icu('forms::{count, plural, one {# submission deleted.} other {# submissions deleted.}}', ['count' => $count])
+            : Translate::icu('forms::{count, plural, one {# submission moved to {status}.} other {# submissions moved to {status}.}}', ['count' => $count, 'status' => SubmissionStatus::from((string) $data['action'])->label()])]);
 
         return back();
     }
@@ -143,7 +144,7 @@ class SubmissionController
         $formId = $submission->form_id;
         $submission->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Submission deleted.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('forms::Submission deleted.')]);
 
         return redirect()->route('admin.forms.submissions.index', ['form' => $formId]);
     }
@@ -154,9 +155,7 @@ class SubmissionController
         $data = $request->validate(['email' => ['required', 'email', 'max:190']]);
         $count = $erase->handle((string) $data['email']);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => $count === 0
-            ? "No submissions from {$data['email']}."
-            : "Deleted {$count} submissions from {$data['email']}."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => Translate::icu('forms::{count, plural, =0 {No submissions from {email}.} one {Deleted # submission from {email}.} other {Deleted # submissions from {email}.}}', ['count' => $count, 'email' => (string) $data['email']])]);
 
         return redirect()->route('admin.forms.submissions.index');
     }

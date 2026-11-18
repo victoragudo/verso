@@ -10,7 +10,7 @@
         <p style="margin:0 0 16px;font-size:13px;color:#71717a">{{ $formTitle }}</p>
         <div style="font-size:15px;line-height:1.6">@foreach (preg_split('/\R/', (string) $body) ?: [] as $line)@shortcodes($line, 'form_email')<br>@endforeach</div>
         @if ($adminUrl)
-            <p style="margin:24px 0 0"><a href="{{ $adminUrl }}" style="color:#2563eb">Open in the inbox</a></p>
+            <p style="margin:24px 0 0"><a href="{{ $adminUrl }}" style="color:#2563eb">{{ __('forms::Open in the inbox') }}</a></p>
         @endif
     </div>
 </body>

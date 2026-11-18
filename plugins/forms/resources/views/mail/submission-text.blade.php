@@ -3,5 +3,5 @@
 {{ $textBody }}
 @if ($adminUrl)
 
-Open in the inbox: {{ $adminUrl }}
+{{ __('forms::Open in the inbox: :url', ['url' => $adminUrl]) }}
 @endif
