@@ -6,15 +6,15 @@ This file lists every operational parameter of Verso (core and bundled plugins),
 
 | Class | Meaning | Count |
 |---|---|---|
-| (a) | Safe to change from the admin at runtime. The next request uses the new value. | 74 |
+| (a) | Safe to change from the admin at runtime. The next request uses the new value. | 100 |
 | (b) | Changeable from the admin, but a cache must be cleared or queue workers restarted. Verso does it right after saving. | 13 |
 | (c) | Changeable from the admin, but PHP or the web server can set a lower limit. The admin shows the effective value and how to raise the server limit. | 12 |
 | (d) | Never editable from the admin (secrets, paths, binaries, installer values, debug and proxies). | 76 + Laravel values listed below |
-| (e) | Kept in the config files and env vars only: structure, cache keys, cron times, URLs of services, option lists and developer tools. They rarely change and a wrong value can break routes or caches, so they are not in the admin. | 325 |
+| (e) | Kept in the config files and env vars only: structure, cache keys, cron times, URLs of services, option lists and developer tools. They rarely change and a wrong value can break routes or caches, so they are not in the admin. | 408 |
 
-Total: 500 parameters: 494 read from `config/verso.php` and `plugins/*/config/*.php`, plus 6 mail and queue values (option lists such as font stacks, languages and permalink presets are not counted one by one).
+Total: 609 parameters: 603 read from `config/verso.php` and `plugins/*/config/*.php`, plus 6 mail and queue values (option lists such as font stacks, languages and permalink presets are not counted one by one).
 
-The 99 parameters of classes (a), (b) and (c) are declared once in the configuration registry (`App\Verso\System\Config\CoreParameters` and each plugin provider) and appear in System settings.
+The 125 parameters of classes (a), (b) and (c) are declared once in the configuration registry (`App\Verso\System\Config\CoreParameters` and each plugin provider) and appear in System settings.
 
 ## How a value is chosen
 
@@ -97,7 +97,6 @@ Recommended modes: folders `0755` (one user) or `0775` (shared group with the we
 | `verso.users.profile.bio_max` | `VERSO_PROFILE_BIO_MAX` | 1000 | characters | 50..20000 | security | Longest profile bio. |
 | `verso.users.profile.social_links_max` | `VERSO_PROFILE_SOCIAL_LINKS_MAX` | 8 | items | 1..50 | security | Most social links on one profile. |
 | `verso.users.profile.avatar_max_kb` | `VERSO_PROFILE_AVATAR_MAX_KB` | 4096 | KB | 16.. | uploads | Biggest profile photo upload. |
-| `verso.users.profile.author_base` | `VERSO_AUTHOR_BASE` | author | | | (env only) | First part of the author page URL. |
 | `verso.admin.per_page` | `VERSO_ADMIN_PER_PAGE` | 20 | items | 5..200 | performance | Rows per page in admin lists. |
 | `verso.comments.throttle_attempts` | `VERSO_COMMENTS_THROTTLE_ATTEMPTS` | 5 | requests | 1..1000 | security | Comments a visitor can send per window (see throttle_minutes). |
 | `verso.comments.throttle_minutes` | `VERSO_COMMENTS_THROTTLE_MINUTES` | 1 | minutes | 1..1440 | security | Length of the throttle window, in minutes. |
@@ -358,6 +357,7 @@ These stay in `config/*.php` with an env override. Most are structural (cache ke
 | `verso.users.reassign_columns.entries` |  | author_id |  | Columns (table => column) that point to a user. They move to another user when a user is deleted. |
 | `verso.users.reassign_columns.revisions` |  | user_id |  |  |
 | `verso.users.reassign_columns.media` |  | uploaded_by |  |  |
+| `verso.users.profile.author_base` | `VERSO_AUTHOR_BASE` | author |  | First part of the author page URL. |
 | `verso.admin.dashboard_items` | `VERSO_ADMIN_DASHBOARD_ITEMS` | 5 | items | Rows in each short list on the admin dashboard. |
 | `verso.admin.nav.new_badge_days` | `VERSO_ADMIN_NAV_NEW_BADGE_DAYS` | 14 | days | Days a sidebar item from a newly enabled plugin shows a "New" badge, until the user opens it. |
 | `verso.admin.nav.max_plugin_items` | `VERSO_ADMIN_NAV_MAX_PLUGIN_ITEMS` | 12 | items | Most sidebar items one plugin may declare in the "admin" part of verso.json. |
@@ -367,23 +367,23 @@ These stay in `config/*.php` with an env override. Most are structural (cache ke
 | `verso.admin.lists.thumbnail_size` | `VERSO_ADMIN_LIST_THUMBNAIL_SIZE` | 80 | pixels | Width of the small featured image in admin lists. |
 | `verso.settings.cache_key` | `VERSO_SETTINGS_CACHE_KEY` | verso.settings |  | Cache key that holds all settings. |
 | `verso.settings.cache_ttl` | `VERSO_SETTINGS_CACHE_TTL` | null | seconds | Seconds to keep settings in the cache. Null keeps them forever. |
-| `verso.settings.defaults.site.name` | `APP_NAME` | null |  | Values used when a setting is not stored yet. |
-| `verso.settings.defaults.site.tagline` |  | null |  |  |
-| `verso.settings.defaults.site.url` | `APP_URL` | null |  |  |
-| `verso.settings.defaults.site.locale` | `APP_LOCALE` | null |  |  |
-| `verso.settings.defaults.site.timezone` | `APP_TIMEZONE` | null |  |  |
-| `verso.settings.defaults.reading.posts_per_page` |  | null | items |  |
+| `verso.settings.defaults.site.name` | `APP_NAME` | Verso |  | Values used when a setting is not stored yet. |
+| `verso.settings.defaults.site.tagline` |  | Just another Verso site |  |  |
+| `verso.settings.defaults.site.url` | `APP_URL` | http://localhost |  |  |
+| `verso.settings.defaults.site.locale` | `APP_LOCALE` | en |  |  |
+| `verso.settings.defaults.site.timezone` | `APP_TIMEZONE` | UTC |  |  |
+| `verso.settings.defaults.reading.posts_per_page` |  | 10 | items |  |
 | `verso.settings.defaults.reading.front_page` |  | null |  |  |
-| `verso.settings.defaults.content.revisions_limit` | `VERSO_REVISIONS_LIMIT` | null | items |  |
-| `verso.settings.defaults.theme.active` |  | null |  |  |
-| `verso.settings.defaults.plugins.enabled` |  | null |  |  |
-| `verso.settings.defaults.reading.discourage_search` |  | null |  |  |
-| `verso.settings.defaults.seo.robots_txt` |  | null |  |  |
-| `verso.settings.defaults.permalinks.trailing_slash` | `VERSO_PERMALINKS_TRAILING_SLASH` | null |  |  |
-| `verso.settings.defaults.permalinks.lowercase` | `VERSO_PERMALINKS_LOWERCASE` | null |  |  |
-| `verso.settings.defaults.comments.enabled` | `VERSO_COMMENTS_ENABLED` | null |  |  |
-| `verso.settings.defaults.updates.channel` | `VERSO_UPDATES_CHANNEL` | null |  |  |
-| `verso.settings.defaults.updates.automatic` | `VERSO_UPDATES_AUTOMATIC` | null |  |  |
+| `verso.settings.defaults.content.revisions_limit` | `VERSO_REVISIONS_LIMIT` | 25 | items |  |
+| `verso.settings.defaults.theme.active` |  | default |  |  |
+| `verso.settings.defaults.plugins.enabled` |  | `[]` (none) |  |  |
+| `verso.settings.defaults.reading.discourage_search` |  | false |  |  |
+| `verso.settings.defaults.seo.robots_txt` |  | `User-agent: *` and `Disallow: /admin` |  |  |
+| `verso.settings.defaults.permalinks.trailing_slash` | `VERSO_PERMALINKS_TRAILING_SLASH` | false |  |  |
+| `verso.settings.defaults.permalinks.lowercase` | `VERSO_PERMALINKS_LOWERCASE` | false |  |  |
+| `verso.settings.defaults.comments.enabled` | `VERSO_COMMENTS_ENABLED` | true |  |  |
+| `verso.settings.defaults.updates.channel` | `VERSO_UPDATES_CHANNEL` | stable |  |  |
+| `verso.settings.defaults.updates.automatic` | `VERSO_UPDATES_AUTOMATIC` | off |  |  |
 | `verso.content.slug_max_length` | `VERSO_SLUG_MAX_LENGTH` | 190 | characters | Longest slug allowed for entries and terms. |
 | `verso.content.excerpt_max_length` | `VERSO_EXCERPT_MAX_LENGTH` | 1000 | characters | Longest excerpt allowed, in characters. |
 | `verso.content.reserved_slugs` |  | admin,blog,category,tag,search,feed,s… |  | Top level page slugs that would clash with public routes. |
@@ -403,10 +403,15 @@ These stay in `config/*.php` with an env override. Most are structural (cache ke
 | `verso.media.images.block_sizes` | `VERSO_IMAGE_BLOCK_SIZES` | (min-width: 760px) 720px, 100vw | pixels | The sizes attribute for image blocks, gallery items and featured images. |
 | `verso.media.images.gallery_sizes` | `VERSO_IMAGE_GALLERY_SIZES` | (min-width: 760px) 240px, 50vw | pixels |  |
 | `verso.media.images.featured_sizes` | `VERSO_IMAGE_FEATURED_SIZES` | (min-width: 760px) 640px, 100vw | pixels |  |
-| `verso.site.locales` |  | en,es,fr,de,it,pt,nl,pl,ca,ja,zh |  | Lists the admin settings page offers. Free values are not allowed. |
+| `verso.site.locales` |  | en,es,fr,de,it,pt,pt-BR,nl,pl,ca,ja,zh,zh-Hans,hi,ar,bn,ru,id,tr,ko |  | Lists the admin settings page offers. Free values are not allowed. |
 | `verso.site.max_posts_per_page` | `VERSO_MAX_POSTS_PER_PAGE` | 100 | items | Highest number of posts per page a user can pick. |
 | `verso.site.max_revisions_limit` | `VERSO_MAX_REVISIONS_LIMIT` | 500 | items | Highest number of revisions to keep per entry. |
 | `verso.site.robots_txt_max_length` | `VERSO_ROBOTS_TXT_MAX_LENGTH` | 5000 | characters | Longest robots.txt allowed, in characters. |
+| `verso.i18n.admin_locales` | `VERSO_ADMIN_LOCALES` | en,es,zh-Hans,hi,ar,pt-BR,bn,ru,ja,fr,de,id,tr,ko,it |  | Languages of the admin (comma separated codes). Each one needs `lang/<code>.json`. See [I18N.md](I18N.md). |
+| `verso.i18n.fallback_locale` | `VERSO_ADMIN_FALLBACK_LOCALE` | en |  | Language used when a text has no translation. |
+| `verso.i18n.bundle_max_age` | `VERSO_I18N_BUNDLE_MAX_AGE` | 31536000 | seconds | Seconds browsers may keep a translation bundle. The URL changes when a file changes. |
+| `verso.i18n.bundle_cache_ttl` | `VERSO_I18N_BUNDLE_CACHE_TTL` | 86400 | seconds | Seconds the server keeps a built bundle in the cache store. |
+| `verso.i18n.extension_lang_path` | `VERSO_I18N_EXTENSION_LANG_PATH` | lang |  | Folder inside a plugin or theme with its `lang/<code>.json` files. |
 | `verso.seo.title_separator` | `VERSO_SEO_TITLE_SEPARATOR` |  \|  |  | Text between the entry title and the site name in <title>. |
 | `verso.seo.title_max_length` | `VERSO_SEO_TITLE_MAX_LENGTH` | 120 | characters | Longest SEO title and description allowed, in characters. |
 | `verso.seo.description_max_length` | `VERSO_SEO_DESCRIPTION_MAX_LENGTH` | 320 | characters |  |
@@ -590,6 +595,36 @@ These stay in `config/*.php` with an env override. Most are structural (cache ke
 | `verso.demo.avatar_size` | `VERSO_DEMO_AVATAR_SIZE` | 320 | pixels | Width and height of the square demo author photos. |
 | `verso.demo.theme` | `VERSO_DEMO_THEME` | ashgrove |  | Theme the demo seeder turns on. The install wizard recommends it too. |
 | `verso.demo.plugins` | `VERSO_DEMO_PLUGINS` | reading-time,forms |  | Plugins the demo seeder turns on (comma separated slugs). |
+| `verso.easy.guided_start_after_install` | `VERSO_EASY_GUIDED_START_AFTER_INSTALL` | true |  | Send a new admin to the guided start ("What is your site for?") right after the install. |
+| `verso.easy.media_folder` | `VERSO_EASY_MEDIA_FOLDER` | easy |  | Folder on the media disk for the sample pictures of starter sites. |
+| `verso.easy.image_width` | `VERSO_EASY_IMAGE_WIDTH` | 1200 | pixels | Size and JPEG quality of the sample pictures. Portraits are square. |
+| `verso.easy.image_height` | `VERSO_EASY_IMAGE_HEIGHT` | 800 | pixels |  |
+| `verso.easy.image_quality` | `VERSO_EASY_IMAGE_QUALITY` | 80 | percent |  |
+| `verso.easy.portrait_size` | `VERSO_EASY_PORTRAIT_SIZE` | 480 | pixels |  |
+| `verso.easy.wide_templates` | `VERSO_EASY_WIDE_TEMPLATES` | full-width,wide |  | Page templates that give starter pages the full width. The first match of the active theme wins. |
+| `verso.easy.contact_form` | `VERSO_EASY_CONTACT_FORM` | contact |  | Slug of the form the contact section shows when the Forms plugin is on. |
+| `verso.easy.map.embed_url` | `VERSO_EASY_MAP_EMBED_URL` | https://www.openstreetmap.org/export/embed.html |  | OpenStreetMap page that shows a map in a frame, and the page linked under it. |
+| `verso.easy.map.link_url` | `VERSO_EASY_MAP_LINK_URL` | https://www.openstreetmap.org/ |  |  |
+| `verso.easy.map.default_zoom` | `VERSO_EASY_MAP_ZOOM` | 15 |  | Zoom of a new map (1 shows the world, 19 one street). |
+| `verso.easy.map.height` | `VERSO_EASY_MAP_HEIGHT` | 360 | pixels | Height of the map frame. |
+| `verso.easy.preview_delay` | `VERSO_EASY_PREVIEW_DELAY` | 350 | ms | "Make it yours": wait after the last pick before the preview reloads. |
+| `verso.easy.palette.sample_size` | `VERSO_EASY_PALETTE_SAMPLE_SIZE` | 96 | pixels | The logo is shrunk to this size on its longest side before its colors are read. |
+| `verso.easy.palette.max_colors` | `VERSO_EASY_PALETTE_MAX_COLORS` | 6 | items | Most main colors kept from the logo. |
+| `verso.easy.page_editor.render_delay` | `VERSO_EASY_PAGE_RENDER_DELAY` | 250 | ms | Visual page editor: wait after a change before the page is drawn again. |
+| `verso.easy.page_editor.undo_steps` | `VERSO_EASY_PAGE_UNDO_STEPS` | 100 | items | Undo steps kept in the page editor. |
+| `verso.easy.page_editor.undo_seconds` | `VERSO_EASY_PAGE_UNDO_SECONDS` | 8 | seconds | How long the "Undo" button of a removed section stays. |
+| `verso.easy.page_editor.autosave_delay` | `VERSO_EASY_PAGE_AUTOSAVE_DELAY` | 2000 | ms | Unsaved changes are kept as a draft this long after the last change. |
+| `verso.easy.page_editor.versions` | `VERSO_EASY_PAGE_VERSIONS` | 20 | items | Earlier versions listed in "Restore this page". |
+| `verso.easy.section_pictures` | `VERSO_EASY_SECTION_PICTURES` | 6 | items | A new picture section gets up to this many of the latest pictures of the media library. |
+| `verso.easy.simple_mode.default` | `VERSO_EASY_SIMPLE_MODE_DEFAULT` | false |  | Simple admin mode on sites that never saved a default. |
+| `verso.easy.simple_mode.new_sites` | `VERSO_EASY_SIMPLE_MODE_NEW_SITES` | true |  | Simple admin mode saved as the site default by the install and by the first starter site. |
+| `verso.easy.launch.min_pages` | `VERSO_EASY_LAUNCH_MIN_PAGES` | 3 | items | Launch checklist: the "pages" step is done after a starter site or this many published pages. |
+| `verso.easy.privacy.slug` | `VERSO_EASY_PRIVACY_SLUG` | privacy-policy |  | Address of the page made by "Create a privacy page". A published page with this address also counts. |
+| `verso.easy.privacy.menu_location` | `VERSO_EASY_PRIVACY_MENU_LOCATION` | footer |  | Menu location that gets a link to a new privacy page. Empty for none. |
+| `verso.easy.details.phone_max` | `VERSO_EASY_DETAILS_PHONE_MAX` | 40 | characters | Longest values of "Your site details". |
+| `verso.easy.details.address_max` | `VERSO_EASY_DETAILS_ADDRESS_MAX` | 500 | characters |  |
+| `verso.easy.details.hours_max` | `VERSO_EASY_DETAILS_HOURS_MAX` | 255 | characters |  |
+| `verso.easy.help.videos` | `VERSO_EASY_HELP_VIDEOS` |  |  | Help panel videos by topic key, like `go-live=https://videos.example.com/go-live.mp4` (comma separated pairs). |
 | `forms.capability` | `FORMS_CAPABILITY` | forms.manage |  | Capability needed to build forms. |
 | `forms.messages_capability` | `FORMS_MESSAGES_CAPABILITY` | forms.messages |  | Capability needed to read, export and delete form messages. |
 | `forms.max_options` | `FORMS_MAX_OPTIONS` | 50 | items | Most options one select, radio or checkbox field may have. |
@@ -660,6 +695,7 @@ These stay in `config/*.php` with an env override. Most are structural (cache ke
 | `analytics.rollup_at` | `ANALYTICS_ROLLUP_AT` | 00:15 |  | Time of day (site time zone) when yesterday's events are rolled up. |
 | `analytics.sensitive_query_keys` |  | token,signature,expires,key,code,emai… |  | Pages opened with one of these query keys are private links, so they are never counted. |
 | `analytics.token_min_length` | `ANALYTICS_TOKEN_MIN_LENGTH` | 20 | characters | A path part this long made of letters and digits (with both) is treated as a secret token. |
+| `analytics.exclude_paths` | `ANALYTICS_EXCLUDE_PATHS` | /admin,/api,/install,/preview,… |  | Private paths that are never counted. "/admin" also covers everything under it, "*" is a wildcard. The env var adds more (comma separated). |
 | `ai-assistant.anthropic.url` | `AI_ASSISTANT_ANTHROPIC_URL` | https://api.anthropic.com/v1/messages |  | Messages API endpoint. |
 | `ai-assistant.anthropic.version` | `AI_ASSISTANT_ANTHROPIC_VERSION` | 2026-10-21 |  | Value of the anthropic-version header. |
 | `ai-assistant.anthropic.default_model` | `AI_ASSISTANT_DEFAULT_MODEL` | claude-sonnet-5-5 |  | Model used when the settings page has no model yet. |
@@ -671,10 +707,15 @@ These stay in `config/*.php` with an env override. Most are structural (cache ke
 | `ai-assistant.defaults.rate_limit` | `AI_ASSISTANT_RATE_LIMIT` | 30 | items | Requests one user can make in each rate limit window, when the settings page has no value yet. |
 | `ai-assistant.limits.max_tokens_ceiling` | `AI_ASSISTANT_MAX_TOKENS_CEILING` | 64000 | items | Highest max tokens value the settings page accepts. |
 | `ai-assistant.limits.max_translation_segments` | `AI_ASSISTANT_MAX_TRANSLATION_SEGMENTS` | 500 | items | Most text pieces sent in one translation. |
+| `ai-assistant.limits.max_section_pieces` | `AI_ASSISTANT_MAX_SECTION_PIECES` | 60 | items | Most text pieces of one section written by the page editor helper. |
+| `ai-assistant.limits.max_business_chars` | `AI_ASSISTANT_MAX_BUSINESS_CHARS` | 1000 | characters | Longest business description the helper keeps. |
+| `ai-assistant.limits.max_section_images` | `AI_ASSISTANT_MAX_SECTION_IMAGES` | 12 | items | Most pictures of one section described in one go by the page editor helper. |
 | `ai-assistant.targets.excerpt_words` | `AI_ASSISTANT_EXCERPT_WORDS` | 40 |  | Words the model aims for in an excerpt. |
 | `ai-assistant.targets.seo_title_chars` | `AI_ASSISTANT_SEO_TITLE_CHARS` | 60 | characters | Characters the model aims for in the SEO title and meta description. |
 | `ai-assistant.targets.seo_description_chars` | `AI_ASSISTANT_SEO_DESCRIPTION_CHARS` | 155 | characters |  |
 | `ai-assistant.targets.alt_chars` | `AI_ASSISTANT_ALT_CHARS` | 125 | characters | Characters the model aims for in image alt text. |
+| `ai-assistant.targets.headline_count` | `AI_ASSISTANT_HEADLINE_COUNT` | 5 | items | How many headlines the page editor helper suggests. |
+| `ai-assistant.targets.headline_chars` | `AI_ASSISTANT_HEADLINE_CHARS` | 80 | characters | Longest suggested headline. |
 | `ai-assistant.translation.content_types` |  | paragraph,heading,list,quote |  | Block types whose content is translated. |
 | `ai-assistant.translation.attrs` |  | alt,caption,label,citation |  | Block attributes that hold text to translate. |
 | `ai-assistant.image_types` |  | image/jpeg,image/png,image/gif,image/… |  | Image types the vision API accepts. |
@@ -684,7 +725,7 @@ These stay in `config/*.php` with an env override. Most are structural (cache ke
 | `memberships.bypass_capability` | `MEMBERSHIPS_BYPASS_CAPABILITY` | edit_any_entry |  | Capability that always sees restricted content (editors and admins by default). |
 | `memberships.expire_at` | `MEMBERSHIPS_EXPIRE_AT` | 00:15 |  | Time of day when expired memberships are closed. |
 | `reading-time.auto_insert` | `READING_TIME_AUTO_INSERT` | false |  | Add the reading time on top of every entry that has no reading-time block. |
-| `reading-time.label` | `READING_TIME_LABEL` | :minutes min read |  | Text shown in the badge. ":minutes" is replaced by the number. |
+| `reading-time.label` | `READING_TIME_LABEL` |  |  | Text shown in the badge. ":minutes" is replaced by the number. Empty uses the translated "N min read". |
 
 ## Adding settings from a plugin
 
