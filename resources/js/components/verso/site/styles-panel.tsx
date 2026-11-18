@@ -147,9 +147,9 @@ export function StylesPanel({ data, previewUrl, errors = {} }: Props) {
                             </CollapsibleTrigger>
                             <CollapsibleContent className="mt-4 grid gap-6">
                                 <p className="text-sm text-muted-foreground">
-                                    Sizes take any CSS unit, like rem (1rem is
-                                    the normal text size), px, % or dvh, and
-                                    custom values like clamp(1rem, 2vw, 2rem).
+                                    {t(
+                                        'Sizes take any CSS unit, like rem (1rem is the normal text size), px, % or dvh, and custom values like clamp(1rem, 2vw, 2rem).',
+                                    )}
                                 </p>
                                 {advanced.map(renderGroup)}
                             </CollapsibleContent>

@@ -5,6 +5,7 @@ namespace App\Verso\Editor\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Verso\Access\Roles\RoleDefinition;
 use App\Verso\Access\Roles\Roles;
+use App\Verso\Content\Admin\ContentLabels;
 use App\Verso\Content\ContentType;
 use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Core\Enums\Capability;
@@ -24,7 +25,7 @@ use Inertia\Response;
 // The "Editor settings" admin page: which editor tools each role has and which blocks each content type allows.
 class EditorSettingsController extends Controller
 {
-    public function edit(EditorAccess $access, EditorFeatureRegistry $features, ContentTypeRegistry $types, ThemeEditorLimits $theme): Response
+    public function edit(EditorAccess $access, EditorFeatureRegistry $features, ContentTypeRegistry $types, ThemeEditorLimits $theme, ContentLabels $labels): Response
     {
         Gate::authorize(Capability::ManageEditorSettings->value);
 
@@ -41,7 +42,7 @@ class EditorSettingsController extends Controller
             'roles' => array_values(array_map(fn (RoleDefinition $role): array => ['value' => $role->slug, 'label' => $role->name], app(Roles::class)->all())),
             'contentTypes' => array_values(array_map(fn (ContentType $type): array => [
                 'name' => $type->name,
-                'label' => $type->pluralLabel,
+                'label' => $labels->typePluralLabel($type),
                 'blocks' => $saved[$type->name] ?? null,
             ], $types->all())),
             'blocks' => app(BlockRegistry::class)->names(),

@@ -110,7 +110,7 @@ export function PermalinksForm({
                                       { token: '{slug}' },
                                   )
                                 : t('How the address of one {type} is built.', {
-                                      type: type.label.toLowerCase(),
+                                      type: type.inlineLabel,
                                   })
                         }
                         contentClassName="grid gap-4 md:grid-cols-2"
@@ -177,7 +177,7 @@ export function PermalinksForm({
                                     archiveBase === ''
                                         ? t('Empty turns the archive page off.')
                                         : t('The list of all {types}: {url}', {
-                                              types: type.pluralLabel.toLowerCase(),
+                                              types: type.inlinePluralLabel,
                                               url: `${origin}${withTrailingSlash(`/${archiveBase}`, data.trailing_slash)}`,
                                           })
                                 }

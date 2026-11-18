@@ -14,6 +14,9 @@ class MenuLocations
     /** @var list<Closure(): array<string, string>> lists read the first time locations are needed, like the active theme menus */
     protected array $deferred = [];
 
+    /** @var array<string, Closure(string): string> */
+    protected array $translators = [];
+
     /**
      * @param  array<string, string>  $locations
      */
@@ -30,10 +33,23 @@ class MenuLocations
     }
 
     // Adds locations later, the first time they are needed. Themes use it, so no database read happens at boot.
-    /** @param Closure(): array<string, string> $locations */
-    public function defer(Closure $locations): void
+    /**
+     * @param  Closure(): array<string, string>  $locations
+     * @param  (Closure(string): string)|null  $translate
+     */
+    public function defer(Closure $locations, ?Closure $translate = null): void
     {
-        $this->deferred[] = $locations;
+        $this->deferred[] = $translate === null ? $locations : function () use ($locations, $translate): array {
+            $added = $locations();
+
+            foreach (array_keys($added) as $name) {
+                if (! isset($this->locations[$name])) {
+                    $this->translators[$name] ??= $translate;
+                }
+            }
+
+            return $added;
+        };
     }
 
     public function has(string $name): bool
@@ -79,6 +95,12 @@ class MenuLocations
     /** @return array<string, string> */
     public function translated(): array
     {
-        return array_map(fn (string $label): string => Translate::text($label), $this->all());
+        $translated = [];
+
+        foreach ($this->all() as $name => $label) {
+            $translated[$name] = isset($this->translators[$name]) ? ($this->translators[$name])($label) : Translate::text($label);
+        }
+
+        return $translated;
     }
 }

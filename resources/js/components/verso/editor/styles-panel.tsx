@@ -181,7 +181,9 @@ function LengthControl({
                         : []
                 }
                 placeholder={
-                    inherited && value !== undefined ? String(value) : 'Default'
+                    inherited && value !== undefined
+                        ? String(value)
+                        : t('Default')
                 }
             />
         </div>

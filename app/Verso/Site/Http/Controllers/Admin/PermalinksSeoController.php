@@ -149,6 +149,8 @@ class PermalinksSeoController extends Controller
             'name' => $type->name,
             'label' => $this->labels->typeLabel($type),
             'pluralLabel' => $this->labels->typePluralLabel($type),
+            'inlineLabel' => $this->labels->inline($this->labels->typeLabel($type)),
+            'inlinePluralLabel' => $this->labels->inline($this->labels->typePluralLabel($type)),
             'hierarchical' => $type->hierarchical,
             'hasArchive' => $type->hasArchive,
             'defaultStructure' => PermalinkSettings::defaultPattern($type),

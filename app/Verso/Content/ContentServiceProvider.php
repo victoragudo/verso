@@ -4,6 +4,7 @@ namespace App\Verso\Content;
 
 use App\Models\User;
 use App\Verso\Access\Permissions\EntryPermissions;
+use App\Verso\Content\Admin\ContentLabels;
 use App\Verso\Content\Admin\RecentEntriesPanel;
 use App\Verso\Content\Enums\EntryStatus;
 use App\Verso\Content\Jobs\PublishScheduledEntries;
@@ -20,6 +21,14 @@ use Illuminate\Support\ServiceProvider;
 // Boots the content module: content types, taxonomies, admin pages and the publish job.
 class ContentServiceProvider extends ServiceProvider
 {
+    protected const OTHER_TYPES = '*';
+
+    protected const PUBLISHED_STAT_LABELS = [
+        'post' => ['label' => 'Published posts'],
+        'page' => ['label' => 'Published pages'],
+        self::OTHER_TYPES => ['label' => 'Published :types'],
+    ];
+
     public function register(): void
     {
         $this->app->singleton(ContentTypeRegistry::class);
@@ -88,13 +97,14 @@ class ContentServiceProvider extends ServiceProvider
         foreach ($this->app->make(ContentTypeRegistry::class)->all() as $type) {
             $dashboard->addStat(new DashboardStat(
                 key: 'published.'.$type->name,
-                label: 'Published '.strtolower($type->pluralLabel),
+                label: $this->publishedStatLabel($type),
                 count: fn (): int => Entry::query()->ofType($type->name)->published()->count(),
                 order: $type->menuOrder,
                 capability: fn (User $user): bool => $user->can('viewAny', [Entry::class, $type->name]),
                 route: 'admin.entries.index',
                 parameters: ['contentType' => $type->name, 'status' => EntryStatus::Published->value],
                 icon: $type->icon,
+                labelReplace: ['types' => fn (): string => $this->inlinePluralLabel($type)],
             ));
         }
 
@@ -125,5 +135,17 @@ class ContentServiceProvider extends ServiceProvider
             capability: fn (User $user): bool => $user->can('viewAny', Entry::class),
             icon: 'calendar',
         ));
+    }
+
+    protected function publishedStatLabel(ContentType $type): string
+    {
+        return (self::PUBLISHED_STAT_LABELS[$type->name] ?? self::PUBLISHED_STAT_LABELS[self::OTHER_TYPES])['label'];
+    }
+
+    protected function inlinePluralLabel(ContentType $type): string
+    {
+        $labels = $this->app->make(ContentLabels::class);
+
+        return $labels->inline($labels->typePluralLabel($type));
     }
 }

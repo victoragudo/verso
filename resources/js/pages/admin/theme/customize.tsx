@@ -263,7 +263,10 @@ function SizeControl({
                     min={field.min}
                     max={field.max}
                     value={inUnit ?? field.min}
-                    aria-label={`${field.label} in ${field.unit}`}
+                    aria-label={t('{field} in {unit}', {
+                        field: field.label,
+                        unit: field.unit,
+                    })}
                     onChange={(event) => onChange(Number(event.target.value))}
                     className={
                         inUnit === null

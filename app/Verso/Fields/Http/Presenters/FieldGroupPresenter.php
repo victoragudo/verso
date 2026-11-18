@@ -2,6 +2,7 @@
 
 namespace App\Verso\Fields\Http\Presenters;
 
+use App\Verso\Content\Admin\ContentLabels;
 use App\Verso\Content\ContentType;
 use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Content\Models\Term;
@@ -16,7 +17,6 @@ use App\Verso\Fields\Enums\FieldPosition;
 use App\Verso\Fields\Enums\FieldType;
 use App\Verso\Fields\Enums\LocationParam;
 use App\Verso\Fields\Models\FieldGroupRecord;
-use App\Verso\I18n\Translate;
 use Closure;
 
 // Turns field groups into plain arrays for the admin pages.
@@ -25,6 +25,7 @@ class FieldGroupPresenter
     public function __construct(
         protected ContentTypeRegistry $types,
         protected TaxonomyRegistry $taxonomies,
+        protected ContentLabels $labels,
     ) {}
 
     /**
@@ -92,7 +93,7 @@ class FieldGroupPresenter
     {
         $type = $this->types->find($name);
 
-        return $type === null ? $name : Translate::text($type->label);
+        return $type === null ? $name : $this->labels->typeLabel($type);
     }
 
     /**
@@ -103,11 +104,11 @@ class FieldGroupPresenter
     public function builderOptions(): array
     {
         $contentTypes = array_values(array_map(
-            fn (ContentType $type): array => ['value' => $type->name, 'label' => Translate::text($type->label)],
+            fn (ContentType $type): array => ['value' => $type->name, 'label' => $this->labels->typeLabel($type)],
             $this->types->all(),
         ));
         $taxonomies = array_values(array_map(
-            fn (Taxonomy $taxonomy): array => ['value' => $taxonomy->name, 'label' => Translate::text($taxonomy->label)],
+            fn (Taxonomy $taxonomy): array => ['value' => $taxonomy->name, 'label' => $this->labels->taxonomyLabel($taxonomy)],
             $this->taxonomies->all(),
         ));
         $roles = array_map(fn (Role $role): array => ['value' => $role->value, 'label' => $role->label()], app(OptionalRoles::class)->available());

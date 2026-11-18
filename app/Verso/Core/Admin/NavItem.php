@@ -5,8 +5,8 @@ namespace App\Verso\Core\Admin;
 use App\Models\User;
 use App\Verso\Access\Support\Ability;
 use App\Verso\Core\Enums\Capability;
-use Closure;
 use App\Verso\I18n\Translate;
+use Closure;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 

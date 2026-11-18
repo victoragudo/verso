@@ -5,6 +5,7 @@ namespace App\Verso\Plugins\Blocks;
 use App\Verso\Core\Css\CssValueParser;
 use App\Verso\Core\Css\CssValueRule;
 use App\Verso\Editor\Rules\SafeUrl;
+use App\Verso\I18n\Translate;
 use App\Verso\Plugins\Enums\BlockFieldType;
 use Closure;
 use InvalidArgumentException;
@@ -84,24 +85,29 @@ final readonly class BlockField
      *
      * @return array<string, mixed>
      */
-    public function toArray(): array
+    public function toArray(?string $plugin = null): array
     {
         return [
             'name' => $this->name,
-            'label' => $this->label,
+            'label' => $this->text($this->label, $plugin),
             'type' => $this->type->value,
             'default' => $this->default,
             'options' => array_map(
-                fn (string|int $value, string $label): array => ['value' => (string) $value, 'label' => $label],
+                fn (string|int $value, string $label): array => ['value' => (string) $value, 'label' => $this->text($label, $plugin)],
                 array_keys($this->options),
                 array_values($this->options),
             ),
-            'help' => $this->help,
+            'help' => $this->text($this->help, $plugin),
             'required' => $this->required,
             'min' => $this->min,
             'max' => $this->max,
             'searchable' => $this->searchable,
             'value' => $this->type === BlockFieldType::Length ? $this->rule()->toArray() : null,
         ];
+    }
+
+    protected function text(string $text, ?string $plugin): string
+    {
+        return $plugin === null || $plugin === '' || $text === '' ? $text : Translate::text($text, plugin: $plugin);
     }
 }

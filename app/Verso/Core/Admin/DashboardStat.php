@@ -15,6 +15,7 @@ final readonly class DashboardStat
      * @param  Closure(): int  $count
      * @param  array<string, mixed>  $parameters
      * @param  string|null  $icon  key from the Verso icon set, like "posts" or "comments"
+     * @param  array<string, string|Closure(): string>  $labelReplace
      */
     public function __construct(
         public string $key,
@@ -26,6 +27,7 @@ final readonly class DashboardStat
         public array $parameters = [],
         public ?string $icon = null,
         public ?string $plugin = null,
+        public array $labelReplace = [],
     ) {}
 
     public function visibleTo(User $user): bool
@@ -40,10 +42,18 @@ final readonly class DashboardStat
     {
         return [
             'key' => $this->key,
-            'label' => Translate::text($this->label, plugin: $this->plugin),
+            'label' => Translate::text($this->label, $this->resolvedLabelReplace(), $this->plugin),
             'value' => ($this->count)(),
             'href' => $this->route === null ? null : route($this->route, $this->parameters, false),
             'icon' => $this->icon,
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function resolvedLabelReplace(): array
+    {
+        return array_map(fn (string|Closure $value): string => $value instanceof Closure ? $value() : $value, $this->labelReplace);
     }
 }

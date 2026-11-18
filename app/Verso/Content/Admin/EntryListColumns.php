@@ -42,7 +42,7 @@ class EntryListColumns
             $columns,
             new ListColumn('word_count', __('Words'), 'number', '2xl'),
             new ListColumn('updated_at', __('Last modified'), 'date', 'xl'),
-            new ListColumn('seo', 'SEO', 'seo', '3xl'),
+            new ListColumn('seo', __('SEO'), 'seo', '3xl'),
         );
 
         return AdminEntryColumnsFilter::apply($columns, $type);

@@ -2,6 +2,7 @@
 
 namespace App\Verso\Site\Parts;
 
+use App\Verso\Content\Admin\ContentLabels;
 use App\Verso\Content\ContentTypeRegistry;
 use App\Verso\Content\TaxonomyRegistry;
 use App\Verso\Theme\Templates\PageTemplates;
@@ -24,6 +25,7 @@ class SiteTemplates
         protected PageTemplates $pageTemplates,
         protected PartVariants $variants,
         protected TemplatePartChoices $partChoices,
+        protected ContentLabels $labels,
     ) {}
 
     /**
@@ -32,26 +34,26 @@ class SiteTemplates
     public function overview(Theme $theme): array
     {
         $rows = [
-            $this->row('Home page with the latest posts', 'home', $this->hierarchy->home()),
-            $this->row('Search results', 'search', $this->hierarchy->search()),
-            $this->row('Page not found', '404', $this->hierarchy->notFound()),
+            $this->row(__('Home page with the latest posts'), 'home', $this->hierarchy->home()),
+            $this->row(__('Search results'), 'search', $this->hierarchy->search()),
+            $this->row(__('Page not found'), '404', $this->hierarchy->notFound()),
         ];
 
         foreach ($this->types->all() as $type) {
-            $rows[] = $this->row("One {$type->label}", 'entry', new TemplateCandidates(TemplateContext::Entry, ["entry-{$type->name}", 'entry']));
+            $rows[] = $this->row(__('One :type', ['type' => $this->labels->typeLabel($type)]), 'entry', new TemplateCandidates(TemplateContext::Entry, ["entry-{$type->name}", 'entry']));
 
             if ($type->hasArchive) {
-                $rows[] = $this->row("List of {$type->pluralLabel}", 'archive', $this->hierarchy->forArchive($type));
+                $rows[] = $this->row(__('List of :types', ['types' => $this->labels->typePluralLabel($type)]), 'archive', $this->hierarchy->forArchive($type));
             }
         }
 
         foreach ($this->taxonomies->all() as $taxonomy) {
-            $rows[] = $this->row("One {$taxonomy->label}", 'taxonomy', new TemplateCandidates(TemplateContext::Taxonomy, ["taxonomy-{$taxonomy->name}", 'taxonomy', 'archive']));
+            $rows[] = $this->row(__('One :taxonomy', ['taxonomy' => $this->labels->taxonomyLabel($taxonomy)]), 'taxonomy', new TemplateCandidates(TemplateContext::Taxonomy, ["taxonomy-{$taxonomy->name}", 'taxonomy', 'archive']));
         }
 
         foreach ($this->pageTemplates->all($theme) as $template) {
             $type = $template->types[0] ?? 'page';
-            $rows[] = $this->row("Page template: {$template->label}", 'custom', new TemplateCandidates(TemplateContext::Custom, [$template->view, "entry-{$type}", 'entry']));
+            $rows[] = $this->row(__('Page template: :template', ['template' => $template->label]), 'custom', new TemplateCandidates(TemplateContext::Custom, [$template->view, "entry-{$type}", 'entry']));
         }
 
         $parts = [];

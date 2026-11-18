@@ -204,15 +204,22 @@ class CompatibilityCheck
      */
     protected function checkClasses(PluginManifest $manifest, string $path, ScanResult $scan, array $others, ?Plugin $same): void
     {
+        $clashingNamespaces = [];
+
         foreach ($others as $plugin) {
             foreach (array_keys($plugin->manifest->autoload ?? []) as $namespace) {
                 if (array_key_exists($namespace, $manifest->autoload)) {
+                    $clashingNamespaces[] = $namespace;
                     $scan->add('compat.class-clash', Severity::High, message: 'The namespace :namespace is already used by :owner.', file: 'verso.json', replace: ['namespace' => $namespace, 'owner' => $plugin->manifest->name ?? $plugin->slug]);
                 }
             }
         }
 
         foreach ($scan->classes as $class => $place) {
+            if ($this->inNamespaces($class, $clashingNamespaces)) {
+                continue;
+            }
+
             $existing = $this->classFile($class);
 
             if ($existing === null || ! is_file($existing) || $this->isInside($existing, $path) || ($same !== null && $this->isInside($existing, $same->path))) {
@@ -312,6 +319,20 @@ class CompatibilityCheck
 
     // File that declares an existing class, or null when no such class is loaded or can be autoloaded.
     // A class loaded from a file that is gone (a removed plugin) does not count as a clash.
+    /**
+     * @param  list<string>  $namespaces
+     */
+    protected function inNamespaces(string $class, array $namespaces): bool
+    {
+        foreach ($namespaces as $namespace) {
+            if (str_starts_with(ltrim($class, '\\'), $namespace)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     protected function classFile(string $class): ?string
     {
         try {

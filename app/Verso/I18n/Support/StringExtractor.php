@@ -149,7 +149,21 @@ class StringExtractor
             $keys[] = $keyword;
         }
 
-        return $this->clean($keys);
+        // Theme menu locations (name => label) and block patterns (title, category).
+        foreach ((array) ($data['menus'] ?? []) as $label) {
+            if (is_string($label)) {
+                $keys[] = $label;
+            }
+        }
+
+        foreach (['title', 'category'] as $field) {
+            if (is_string($data[$field] ?? null)) {
+                $keys[] = $data[$field];
+            }
+        }
+
+        // Slugs like "call-to-action" are names, not text.
+        return $this->clean(array_filter($keys, fn (string $key): bool => preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $key) !== 1 || ! str_contains($key, '-')));
     }
 
     // "shop" for files of the shop plugin (its folder, its admin pages and components), null for core.
@@ -304,6 +318,10 @@ class StringExtractor
 
         foreach ([...glob($this->basePath.'/plugins/*/verso.json') ?: [], ...glob($this->basePath.'/themes/*/theme.json') ?: []] as $path) {
             $manifests[$path] = basename(dirname($path));
+        }
+
+        foreach (glob($this->basePath.'/themes/*/patterns/*.json') ?: [] as $path) {
+            $manifests[$path] = basename(dirname($path, 2));
         }
 
         return $manifests;

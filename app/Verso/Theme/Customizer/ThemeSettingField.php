@@ -134,8 +134,8 @@ final readonly class ThemeSettingField
             ThemeSettingType::Size, ThemeSettingType::Length => ['nullable', function (string $attribute, mixed $value, Closure $fail): void {
                 if (! $this->accepts($this->cast($value))) {
                     $fail($this->range() !== null
-                        ? "Use a size from {$this->min}{$this->unit} to {$this->max}{$this->unit}, or another CSS unit."
-                        : 'Use a CSS size like 16px, 1.5rem, 50% or clamp(1rem, 2vw, 2rem).');
+                        ? __('Use a size from :min to :max, or another CSS unit.', ['min' => $this->min.$this->unit, 'max' => $this->max.$this->unit])
+                        : __('Use a CSS size like 16px, 1.5rem, 50% or clamp(1rem, 2vw, 2rem).'));
                 }
             }],
             ThemeSettingType::Text => ['nullable', 'string', 'max:'.$this->maxLength],

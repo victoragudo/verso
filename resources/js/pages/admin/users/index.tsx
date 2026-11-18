@@ -69,7 +69,7 @@ export default function UsersIndex({
     const [deleting, setDeleting] = useState<AdminUser | null>(null);
 
     const tabs = [
-        { key: 'all' as const, label: 'All' },
+        { key: 'all' as const, label: t('All') },
         ...roleTabs.map((tab) => ({ key: tab.value, label: tab.label })),
     ].map((tab) => ({
         key: tab.key,
@@ -107,12 +107,12 @@ export default function UsersIndex({
 
     const rowActions = (user: AdminUser): RowAction[] => [
         {
-            label: 'Manage access',
+            label: t('Manage access'),
             href: editAccess.url(user.id),
             hidden: !user.can.promote,
         },
         {
-            label: 'Resend invitation',
+            label: t('Resend invitation'),
             onSelect: () => resend(user),
             hidden: !user.invited,
         },
@@ -244,7 +244,7 @@ export default function UsersIndex({
                             <Button variant="outline" asChild>
                                 <Link href={rolesIndex.url()}>
                                     <VersoIcon name="shield" size={16} />
-                                    Roles
+                                    {t('Roles')}
                                 </Link>
                             </Button>
                         )}
@@ -255,11 +255,11 @@ export default function UsersIndex({
                                     onClick={() => setAdding('create')}
                                 >
                                     <UserPlus />
-                                    Add user
+                                    {t('Add user')}
                                 </Button>
                                 <Button onClick={() => setAdding('invite')}>
                                     <Mail />
-                                    Invite
+                                    {t('Invite')}
                                 </Button>
                             </>
                         )}

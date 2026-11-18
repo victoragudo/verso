@@ -39,6 +39,9 @@ class CoreBuilderItems
         'spacing.padding.bottom' => ['label' => 'Padding bottom'],
         'spacing.padding.left' => ['label' => 'Padding left'],
         'size.width' => ['label' => 'Width'],
+        'size.minWidth' => ['label' => 'Min width'],
+        'size.height' => ['label' => 'Height'],
+        'size.maxHeight' => ['label' => 'Max height'],
         'size.maxWidth' => ['label' => 'Max width'],
         'size.minHeight' => ['label' => 'Min height'],
         'layout.display' => ['label' => 'Display'],
@@ -65,6 +68,9 @@ class CoreBuilderItems
         'shadow' => ['label' => 'Shadow'],
         'position.sticky' => ['label' => 'Sticky'],
         'position.top' => ['label' => 'Top'],
+        'position.right' => ['label' => 'Right'],
+        'position.bottom' => ['label' => 'Bottom'],
+        'position.left' => ['label' => 'Left'],
         'visibility.hidden' => ['label' => 'Hidden'],
     ];
 

@@ -817,6 +817,8 @@ export type PermalinkType = {
     name: string;
     label: string;
     pluralLabel: string;
+    inlineLabel: string;
+    inlinePluralLabel: string;
     hierarchical: boolean;
     hasArchive: boolean;
     defaultStructure: string;
