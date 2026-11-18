@@ -20,6 +20,7 @@ import type { FontFaceInfo } from '@/lib/easy/font-faces';
 import {
     canUndoChoice,
     pickChoice,
+    settleChoice,
     startChoices,
     undoChoice,
 } from '@/lib/easy/choice-history';
@@ -117,14 +118,21 @@ export default function MakeItYours(props: Props) {
     const limit = props.undoSteps ?? DEFAULT_UNDO_STEPS;
 
     // Records one pick. Nothing is saved until "Save my look".
-    const change = (update: (current: Picks) => Partial<Picks>) =>
+    // Changes with the same mergeKey in a row, like typing one color code, are one Undo step.
+    const change = (
+        update: (current: Picks) => Partial<Picks>,
+        mergeKey: string | null = null,
+    ) =>
         setHistory((current) =>
             pickChoice(
                 current,
                 { ...current.current, ...update(current.current) },
                 limit,
+                mergeKey,
             ),
         );
+
+    const settle = () => setHistory(settleChoice);
 
     const undoPick = () => {
         setHistory(undoChoice);
@@ -258,10 +266,13 @@ export default function MakeItYours(props: Props) {
         }));
 
     const setColor = (role: ColorRole, value: string) =>
-        change((current) => ({
-            colors: { ...current.colors, [role]: value },
-            paletteKey: null,
-        }));
+        change(
+            (current) => ({
+                colors: { ...current.colors, [role]: value },
+                paletteKey: null,
+            }),
+            `color:${role}`,
+        );
 
     const fix = (warning: ContrastWarning) =>
         change((current) => ({
@@ -401,6 +412,7 @@ export default function MakeItYours(props: Props) {
                                             onChange={(value) =>
                                                 setColor(role.role, value)
                                             }
+                                            onDone={settle}
                                         />
                                     ))}
                                 </div>

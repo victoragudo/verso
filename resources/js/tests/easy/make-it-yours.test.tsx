@@ -337,6 +337,39 @@ describe('Make it yours page', () => {
         expect(router.put).not.toHaveBeenCalled();
     });
 
+    it('makes one Undo step of typing in one color box', async () => {
+        render(<MakeItYours {...props} />);
+        const undo = screen.getByRole('button', { name: 'Undo' });
+        const accent = screen.getByRole('textbox', { name: 'Accent' });
+
+        await userEvent.click(accent);
+        await userEvent.type(accent, '{backspace}1{backspace}2{backspace}3');
+        expect(accent).toHaveValue('#2e5e43');
+        await waitFor(() =>
+            expect(frameParams().get('tokens[color.accent]')).toBe('#2e5e43'),
+        );
+
+        await userEvent.click(undo);
+        expect(accent).toHaveValue('#2e5e4e');
+        expect(undo).toHaveAttribute('aria-disabled', 'true');
+    });
+
+    it('starts a new Undo step once the color box loses focus', async () => {
+        render(<MakeItYours {...props} />);
+        const undo = screen.getByRole('button', { name: 'Undo' });
+        const accent = screen.getByRole('textbox', { name: 'Accent' });
+
+        await userEvent.type(accent, '{backspace}1{backspace}2');
+        await userEvent.tab();
+        await userEvent.type(accent, '{backspace}9');
+        expect(accent).toHaveValue('#2e5e49');
+
+        await userEvent.click(undo);
+        expect(accent).toHaveValue('#2e5e42');
+        await userEvent.click(undo);
+        expect(accent).toHaveValue('#2e5e4e');
+    });
+
     it('shows a plain message when saving fails and keeps the picks', async () => {
         router.put.mockImplementationOnce((_url, _data, options) => {
             options?.onHttpException?.({ status: 500 });

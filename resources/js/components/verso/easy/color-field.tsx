@@ -11,10 +11,12 @@ type Props = {
     value: string;
     error?: string;
     onChange: (value: string) => void;
+    // Called when a box loses focus, so the next change is a new Undo step.
+    onDone?: () => void;
 };
 
 // One palette color: the native color picker plus a box for the color code, like #2e5e4e.
-export function ColorField({ label, value, error, onChange }: Props) {
+export function ColorField({ label, value, error, onChange, onDone }: Props) {
     const id = useId();
     const [draft, setDraft] = useState(value);
     const invalid = normalizeHex(draft) === null;
@@ -37,6 +39,7 @@ export function ColorField({ label, value, error, onChange }: Props) {
         }
 
         setDraft(color ?? value);
+        onDone?.();
     };
 
     return (
@@ -49,8 +52,9 @@ export function ColorField({ label, value, error, onChange }: Props) {
                     type="color"
                     value={value}
                     onChange={(event) => onChange(event.target.value)}
+                    onBlur={onDone}
                     aria-label={`${label}: pick a color`}
-                    className="size-10 shrink-0 cursor-pointer rounded-md border bg-transparent p-1"
+                    className="size-11 shrink-0 cursor-pointer rounded-md border bg-transparent p-1 pointer-fine:md:size-9"
                 />
                 <Input
                     id={`${id}-code`}
