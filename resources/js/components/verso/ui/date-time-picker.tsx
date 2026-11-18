@@ -163,7 +163,7 @@ function CalendarPicker({
                         'flex h-10 w-full min-w-0 items-center gap-2 rounded-md border border-input bg-card px-3 text-start text-base shadow-xs transition-[color,box-shadow] outline-none md:h-9 md:text-sm',
                         'focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
                         'aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40',
-                        'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
+                        'disabled:cursor-not-allowed disabled:opacity-50',
                         'data-[state=open]:border-ring data-[state=open]:ring-[3px] data-[state=open]:ring-ring/20',
                         selectedDay && !disabled && 'pe-9',
                     )}
@@ -383,7 +383,7 @@ function PickerPanel({
                         type="button"
                         disabled={isDisabled(preset.day)}
                         onClick={() => choosePreset(preset)}
-                        className="h-10 rounded-md border bg-card px-2.5 text-xs font-medium text-foreground tabular-nums transition-[background-color,scale] duration-150 ease-out outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 motion-safe:enabled:active:scale-[0.96] md:h-7"
+                        className="h-10 rounded-md border bg-card px-2.5 text-xs font-medium text-foreground tabular-nums transition-[background-color,scale] duration-150 ease-out outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 motion-safe:enabled:active:scale-[0.96] md:h-7"
                     >
                         {preset.label}
                     </button>

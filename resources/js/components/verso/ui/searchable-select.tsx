@@ -374,7 +374,7 @@ export function SearchableSelect({
                                                     }
                                                 }}
                                                 onClick={() => choose(option)}
-                                                className="relative flex min-h-10 w-full cursor-default items-center gap-2 rounded-sm py-1.5 ps-2 pe-8 text-sm select-none data-[active]:bg-accent data-[active]:text-accent-foreground md:min-h-8"
+                                                className="relative flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-sm py-1.5 ps-2 pe-8 text-sm select-none data-[active]:bg-accent data-[active]:text-accent-foreground md:min-h-8"
                                             >
                                                 <span className="min-w-0 flex-1 truncate">
                                                     {option.label}
