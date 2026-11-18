@@ -2,6 +2,11 @@ import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react"
 import * as React from "react"
 
+import {
+  mergeRefs,
+  promoteToTopLayer,
+  usePortalContainer,
+} from "@/components/ui/top-layer"
 import { cn } from "@/lib/utils"
 
 function DropdownMenu({
@@ -10,11 +15,19 @@ function DropdownMenu({
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
 }
 
+// Portals into the open dialog or popover around the menu, else into the body.
 function DropdownMenuPortal({
+  container,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Portal>) {
+  const parent = usePortalContainer()
+
   return (
-    <DropdownMenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />
+    <DropdownMenuPrimitive.Portal
+      data-slot="dropdown-menu-portal"
+      container={container ?? parent}
+      {...props}
+    />
   )
 }
 
@@ -29,14 +42,17 @@ function DropdownMenuTrigger({
   )
 }
 
+// The menu panel, shown in the top layer when the browser can.
 function DropdownMenuContent({
   className,
   sideOffset = 4,
+  ref,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
   return (
-    <DropdownMenuPrimitive.Portal>
+    <DropdownMenuPortal>
       <DropdownMenuPrimitive.Content
+        ref={mergeRefs(ref, promoteToTopLayer)}
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
         className={cn(
@@ -45,7 +61,7 @@ function DropdownMenuContent({
         )}
         {...props}
       />
-    </DropdownMenuPrimitive.Portal>
+    </DropdownMenuPortal>
   )
 }
 
@@ -222,10 +238,12 @@ function DropdownMenuSubTrigger({
 
 function DropdownMenuSubContent({
   className,
+  ref,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
   return (
     <DropdownMenuPrimitive.SubContent
+      ref={mergeRefs(ref, promoteToTopLayer)}
       data-slot="dropdown-menu-sub-content"
       className={cn(
         "bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 transition-none data-[state=open]:duration-100 data-[state=closed]:duration-75 motion-safe:data-[state=open]:data-[side=bottom]:slide-in-from-top-1 motion-safe:data-[state=open]:data-[side=top]:slide-in-from-bottom-1 motion-safe:data-[state=open]:data-[side=left]:slide-in-from-right-1 motion-safe:data-[state=open]:data-[side=right]:slide-in-from-left-1 z-50 min-w-[8rem] overflow-hidden rounded-md border p-1 shadow-lg",

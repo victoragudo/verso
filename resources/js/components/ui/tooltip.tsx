@@ -1,6 +1,11 @@
 import * as TooltipPrimitive from "@radix-ui/react-tooltip"
 import * as React from "react"
 
+import {
+  mergeRefs,
+  promoteToTopLayer,
+  usePortalContainer,
+} from "@/components/ui/top-layer"
 import { cn } from "@/lib/utils"
 
 function TooltipProvider({
@@ -28,15 +33,21 @@ function TooltipTrigger({
   return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />
 }
 
+// The tooltip bubble. It portals into the open dialog or popover around it and
+// shows in the top layer when the browser can.
 function TooltipContent({
   className,
   sideOffset = 4,
   children,
+  ref,
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Content>) {
+  const container = usePortalContainer()
+
   return (
-    <TooltipPrimitive.Portal>
+    <TooltipPrimitive.Portal container={container}>
       <TooltipPrimitive.Content
+        ref={mergeRefs(ref, promoteToTopLayer)}
         data-slot="tooltip-content"
         sideOffset={sideOffset}
         className={cn(

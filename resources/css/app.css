@@ -420,3 +420,119 @@ dialog.verso-dialog::backdrop {
     overscroll-behavior: contain;
     background-color: rgb(9 9 11 / 0.45);
 }
+
+/*
+ * Native modal dialogs and sheets (components/ui/dialog.tsx). They fade in
+ * from @starting-style and fade out while data-state is "closed"; the script
+ * waits for that before it calls close(). Movement only without reduced motion.
+ */
+:where(dialog[data-slot='dialog-content'], dialog[data-slot='sheet-content']) {
+    opacity: 1;
+    transition-property: opacity, scale, translate;
+    transition-timing-function: ease-out;
+    transition-duration: 200ms;
+
+    @starting-style {
+        opacity: 0;
+    }
+
+    &[data-state='closed'] {
+        opacity: 0;
+    }
+
+    &:modal {
+        overscroll-behavior: contain;
+    }
+
+    &::backdrop {
+        overflow: hidden;
+        overscroll-behavior: contain;
+        background-color: rgb(9 9 11 / 0.4);
+        transition: background-color 200ms ease-out;
+    }
+
+    &[data-state='closed']::backdrop {
+        background-color: transparent;
+    }
+}
+
+:where(.dark) :where(dialog[data-slot='dialog-content'], dialog[data-slot='sheet-content'])::backdrop {
+    background-color: rgb(0 0 0 / 0.6);
+}
+
+:where(dialog[data-slot='dialog-content'], dialog[data-slot='sheet-content'])[data-state='open']::backdrop {
+    @starting-style {
+        background-color: transparent;
+    }
+}
+
+:where(dialog[data-slot='sheet-content']) {
+    transition-timing-function: ease-in-out;
+    transition-duration: 500ms;
+
+    &[data-state='closed'] {
+        transition-duration: 300ms;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    :where(dialog[data-slot='dialog-content']) {
+        scale: 1;
+
+        @starting-style {
+            scale: 0.95;
+        }
+
+        &[data-state='closed'] {
+            scale: 0.95;
+        }
+    }
+
+    :where(dialog[data-slot='sheet-content']) {
+        --sheet-from: 100% 0;
+        translate: 0 0;
+
+        &[data-side='left']:dir(ltr),
+        &[data-side='right']:dir(rtl) {
+            --sheet-from: -100% 0;
+        }
+
+        &[data-side='top'] {
+            --sheet-from: 0 -100%;
+        }
+
+        &[data-side='bottom'] {
+            --sheet-from: 0 100%;
+        }
+
+        @starting-style {
+            translate: var(--sheet-from);
+        }
+
+        &[data-state='closed'] {
+            translate: var(--sheet-from);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :where(dialog[data-slot='dialog-content'], dialog[data-slot='sheet-content']),
+    :where(dialog[data-slot='sheet-content'])[data-state='closed'] {
+        transition-duration: 100ms;
+    }
+}
+
+/*
+ * Radix menus, selects and tooltips are shown as manual popovers in the top
+ * layer (promoteToTopLayer in components/ui/top-layer.tsx). Radix still sets
+ * the position, so drop the popover box styles of the browser.
+ */
+[data-radix-popper-content-wrapper][popover] {
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
+}

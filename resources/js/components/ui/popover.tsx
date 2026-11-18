@@ -2,6 +2,17 @@ import { Slot } from "@radix-ui/react-slot"
 import * as React from "react"
 import { createPortal } from "react-dom"
 
+import {
+  FOCUSABLE,
+  PortalContainerContext,
+  PortalHost,
+  focusFirst,
+  isPopoverOpen,
+  mergeRefs,
+  supportsAnchorPositioning,
+  supportsPopover,
+  usePortalContainer,
+} from "@/components/ui/top-layer"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
 
@@ -10,6 +21,7 @@ type PopoverContextValue = {
   setOpen: (open: boolean) => void
   triggerRef: React.RefObject<HTMLElement | null>
   contentId: string
+  anchorName: string
 }
 
 const PopoverContext = React.createContext<PopoverContextValue | null>(null)
@@ -41,6 +53,7 @@ function Popover({
   const open = openProp ?? uncontrolledOpen
   const triggerRef = React.useRef<HTMLElement | null>(null)
   const contentId = React.useId()
+  const anchorName = `--popover-${contentId.replace(/[^a-zA-Z0-9_-]/g, "")}`
 
   const setOpen = React.useCallback(
     (next: boolean) => {
@@ -54,20 +67,23 @@ function Popover({
   )
 
   const value = React.useMemo(
-    () => ({ open, setOpen, triggerRef, contentId }),
-    [open, setOpen, contentId]
+    () => ({ open, setOpen, triggerRef, contentId, anchorName }),
+    [open, setOpen, contentId, anchorName]
   )
 
   return <PopoverContext.Provider value={value}>{children}</PopoverContext.Provider>
 }
 
-// The element that opens and closes the popover.
+// The element that opens and closes the popover. It is also the CSS anchor.
 function PopoverTrigger({
   asChild = false,
   onClick,
+  onPointerDown,
+  style,
   ...props
 }: React.ComponentProps<"button"> & { asChild?: boolean }) {
-  const { open, setOpen, triggerRef, contentId } = usePopover()
+  const { open, setOpen, triggerRef, contentId, anchorName } = usePopover()
+  const openAtPress = React.useRef<boolean | null>(null)
   const Comp = asChild ? Slot : "button"
 
   return (
@@ -79,11 +95,20 @@ function PopoverTrigger({
       aria-haspopup="dialog"
       aria-expanded={open}
       aria-controls={open ? contentId : undefined}
+      style={{ ...style, anchorName } as React.CSSProperties}
+      onPointerDown={(event: React.PointerEvent<HTMLButtonElement>) => {
+        // Light dismiss closes the popover before the click arrives, so remember the state at the press.
+        openAtPress.current = open
+        onPointerDown?.(event)
+      }}
       onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
         onClick?.(event)
 
+        const wasOpen = openAtPress.current ?? open
+        openAtPress.current = null
+
         if (!event.defaultPrevented) {
-          setOpen(!open)
+          setOpen(!wasOpen)
         }
       }}
       {...props}
@@ -92,14 +117,23 @@ function PopoverTrigger({
 }
 
 type Placement = { top: number; left: number; side: "top" | "bottom" }
+type Align = "start" | "center" | "end"
 
 const VIEWPORT_MARGIN = 8
 
-// Finds a place under the trigger, or above it when there is no room below.
+// CSS anchor positioning areas for each alignment. Logical keywords follow RTL.
+const POSITION_AREA: Record<Align, string> = {
+  start: "block-end span-inline-end",
+  center: "block-end",
+  end: "block-end span-inline-start",
+}
+
+// Fallback without CSS anchor positioning: finds a place under the trigger,
+// or above it when there is no room below.
 function computePlacement(
   trigger: DOMRect,
   content: DOMRect,
-  align: "start" | "center" | "end",
+  align: Align,
   sideOffset: number
 ): Placement {
   const viewportWidth = document.documentElement.clientWidth
@@ -113,12 +147,25 @@ function computePlacement(
       ? trigger.bottom + sideOffset
       : trigger.top - sideOffset - content.height
 
-  let left = trigger.left
+  const rtl = getComputedStyle(document.documentElement).direction === "rtl"
+  const startLeft = rtl ? trigger.right - content.width : trigger.left
+  const endLeft = rtl ? trigger.left : trigger.right - content.width
+  const fits = (x: number) =>
+    x >= VIEWPORT_MARGIN && x + content.width <= viewportWidth - VIEWPORT_MARGIN
+  let left =
+    align === "center"
+      ? trigger.left + trigger.width / 2 - content.width / 2
+      : align === "start"
+        ? startLeft
+        : endLeft
 
-  if (align === "center") {
-    left = trigger.left + trigger.width / 2 - content.width / 2
-  } else if (align === "end") {
-    left = trigger.right - content.width
+  // Like the flip-inline fallback of anchor positioning: try the other edge first.
+  if (align !== "center" && !fits(left)) {
+    const other = left === startLeft ? endLeft : startLeft
+
+    if (fits(other)) {
+      left = other
+    }
   }
 
   const maxLeft = viewportWidth - content.width - VIEWPORT_MARGIN
@@ -127,33 +174,38 @@ function computePlacement(
   return { top: Math.max(VIEWPORT_MARGIN, top), left, side }
 }
 
-const FOCUSABLE =
-  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-
-// The floating panel. Under md it can open as a bottom sheet.
+// The floating panel. It uses the native popover (top layer, light dismiss,
+// Escape) and CSS anchor positioning when the browser has them, and falls back
+// to fixed positioning from script. Under md it can open as a bottom sheet.
 function PopoverContent({
   className,
   align = "start",
   sideOffset = 6,
   sheetOnMobile = false,
   children,
+  ref,
   ...props
 }: React.ComponentProps<"div"> & {
-  align?: "start" | "center" | "end"
+  align?: Align
   sideOffset?: number
   sheetOnMobile?: boolean
 }) {
-  const { open, setOpen, triggerRef, contentId } = usePopover()
+  const { open, setOpen, triggerRef, contentId, anchorName } = usePopover()
+  const container = usePortalContainer()
   const isMobile = useIsMobile()
   const asSheet = sheetOnMobile && isMobile
+  const native = supportsPopover()
+  const anchored = native && !asSheet && supportsAnchorPositioning()
   const contentRef = React.useRef<HTMLDivElement | null>(null)
+  const [host, setHost] = React.useState<HTMLDivElement | null>(null)
   const [placement, setPlacement] = React.useState<Placement | null>(null)
+  const [anchoredSide, setAnchoredSide] = React.useState<"top" | "bottom">("bottom")
 
   const updatePlacement = React.useCallback(() => {
     const trigger = triggerRef.current
     const content = contentRef.current
 
-    if (!trigger || !content || asSheet) {
+    if (!trigger || !content || asSheet || anchored) {
       return
     }
 
@@ -165,11 +217,29 @@ function PopoverContent({
         sideOffset
       )
     )
-  }, [triggerRef, align, sideOffset, asSheet])
+  }, [triggerRef, align, sideOffset, asSheet, anchored])
 
   React.useLayoutEffect(() => {
     if (!open) {
       setPlacement(null)
+
+      return
+    }
+
+    const content = contentRef.current
+
+    if (native && content && !isPopoverOpen(content)) {
+      content.showPopover()
+    }
+
+    if (anchored) {
+      // Read the side the browser picked (it flips when there is no room), before the first paint.
+      const trigger = triggerRef.current?.getBoundingClientRect()
+      const panel = content?.getBoundingClientRect()
+
+      if (trigger && panel) {
+        setAnchoredSide(panel.top < trigger.top ? "top" : "bottom")
+      }
 
       return
     }
@@ -182,7 +252,7 @@ function PopoverContent({
       window.removeEventListener("resize", updatePlacement)
       window.removeEventListener("scroll", updatePlacement, true)
     }
-  }, [open, updatePlacement])
+  }, [open, native, anchored, triggerRef, updatePlacement])
 
   React.useEffect(() => {
     if (!open) {
@@ -190,13 +260,18 @@ function PopoverContent({
     }
 
     const trigger = triggerRef.current
-    const target =
-      contentRef.current?.querySelector<HTMLElement>("[data-autofocus]") ??
-      contentRef.current?.querySelector<HTMLElement>(FOCUSABLE) ??
-      contentRef.current
+    const content = contentRef.current
 
-    target?.focus({ preventScroll: true })
+    focusFirst(content)
 
+    // The native popover closes itself on Escape and outside clicks; keep React in sync.
+    const onToggle = (event: Event) => {
+      if ((event as ToggleEvent).newState === "closed" && content?.isConnected) {
+        setOpen(false)
+      }
+    }
+
+    // Fallback light dismiss for browsers without the Popover API.
     const onPointerDown = (event: PointerEvent) => {
       const node = event.target as Node
 
@@ -207,9 +282,14 @@ function PopoverContent({
       setOpen(false)
     }
 
-    document.addEventListener("pointerdown", onPointerDown)
+    if (native) {
+      content?.addEventListener("toggle", onToggle)
+    } else {
+      document.addEventListener("pointerdown", onPointerDown)
+    }
 
     return () => {
+      content?.removeEventListener("toggle", onToggle)
       document.removeEventListener("pointerdown", onPointerDown)
 
       if (trigger && document.activeElement !== trigger) {
@@ -220,9 +300,10 @@ function PopoverContent({
         }
       }
     }
-  }, [open, setOpen, triggerRef])
+  }, [open, native, setOpen, triggerRef])
 
-  // Closes on Escape and keeps Tab inside the panel.
+  // Closes on Escape and keeps Tab inside the panel. Handling Escape here also
+  // stops it from closing a dialog around the popover.
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     props.onKeyDown?.(event)
 
@@ -266,41 +347,53 @@ function PopoverContent({
     return null
   }
 
+  const side = asSheet ? "sheet" : anchored ? anchoredSide : (placement?.side ?? "bottom")
+
+  const positionStyle: React.CSSProperties = asSheet
+    ? {}
+    : anchored
+      ? ({
+          positionAnchor: anchorName,
+          positionArea: POSITION_AREA[align],
+          positionTryFallbacks: "flip-block, flip-inline, flip-block flip-inline",
+          marginBlock: sideOffset,
+        } as React.CSSProperties)
+      : {
+          top: placement?.top ?? 0,
+          left: placement?.left ?? 0,
+          opacity: placement ? undefined : 0,
+        }
+
   const panel = (
     <div
-      ref={contentRef}
+      ref={mergeRefs(contentRef, ref)}
       id={contentId}
       role="dialog"
       tabIndex={-1}
+      popover={native ? "auto" : undefined}
       data-slot="popover-content"
       data-state="open"
-      data-side={asSheet ? "sheet" : (placement?.side ?? "bottom")}
+      data-side={side}
       {...props}
       onKeyDown={onKeyDown}
-      style={
-        asSheet
-          ? props.style
-          : {
-              ...props.style,
-              top: placement?.top ?? 0,
-              left: placement?.left ?? 0,
-              opacity: placement ? undefined : 0,
-            }
-      }
+      style={{ ...props.style, ...positionStyle }}
       className={cn(
         "bg-popover text-popover-foreground z-50 outline-none",
         asSheet
-          ? "fixed inset-x-0 bottom-0 transition-none max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-2xl border-t pb-[env(safe-area-inset-bottom)] shadow-lg animate-in fade-in-0 motion-safe:slide-in-from-bottom-8 duration-200 ease-out"
-          : "fixed rounded-lg border shadow-md transition-none animate-in fade-in-0 motion-safe:data-[side=bottom]:slide-in-from-top-1 motion-safe:data-[side=top]:slide-in-from-bottom-1 duration-[120ms] ease-out data-[side=bottom]:origin-top data-[side=top]:origin-bottom",
+          ? "fixed inset-x-0 top-auto bottom-0 m-0 w-auto max-w-none transition-none max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-2xl border-t pb-[env(safe-area-inset-bottom)] shadow-lg animate-in fade-in-0 motion-safe:slide-in-from-bottom-8 duration-200 ease-out backdrop:bg-black/40 backdrop:animate-in backdrop:fade-in-0 backdrop:duration-200"
+          : "fixed inset-auto m-0 overflow-visible rounded-lg border shadow-md transition-none animate-in fade-in-0 motion-safe:data-[side=bottom]:slide-in-from-top-1 motion-safe:data-[side=top]:slide-in-from-bottom-1 duration-[120ms] ease-out data-[side=bottom]:origin-top data-[side=top]:origin-bottom",
         className
       )}
     >
-      {children}
+      <PortalHost onHost={setHost} />
+      <PortalContainerContext.Provider value={host}>
+        {children}
+      </PortalContainerContext.Provider>
     </div>
   )
 
   return createPortal(
-    asSheet ? (
+    asSheet && !native ? (
       <>
         <div
           aria-hidden="true"
@@ -312,7 +405,7 @@ function PopoverContent({
     ) : (
       panel
     ),
-    document.body
+    container ?? document.body
   )
 }
 

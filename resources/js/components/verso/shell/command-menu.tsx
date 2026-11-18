@@ -228,7 +228,7 @@ export function CommandMenu({ open, onOpenChange, onCloseAutoFocus }: Props) {
         <Dialog open={open} onOpenChange={changeOpen}>
             <DialogContent
                 onCloseAutoFocus={onCloseAutoFocus}
-                className="top-[12%] translate-y-0 gap-0 overflow-hidden p-0 text-[clamp(0.875rem,0.78rem+0.22vw,1.125rem)] sm:max-w-[clamp(32rem,40vw,60rem)] [&>button:last-child]:hidden"
+                className="mt-[12dvh] gap-0 overflow-hidden p-0 text-[clamp(0.875rem,0.78rem+0.22vw,1.125rem)] sm:max-w-[clamp(32rem,40vw,60rem)] [&>button:last-child]:hidden"
             >
                 <DialogTitle className="sr-only">
                     {t('Search admin pages')}
