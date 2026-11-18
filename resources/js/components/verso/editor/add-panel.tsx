@@ -201,7 +201,7 @@ export function AddPanel({ types, patterns, editor, onInsert }: Props) {
                             type="button"
                             aria-pressed={item.name === source?.name}
                             onClick={() => setSourceName(item.name)}
-                            className="flex-1 rounded px-2 py-1 text-sm text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs"
+                            className="flex-1 rounded px-2 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs"
                         >
                             {t(item.label)}
                         </button>

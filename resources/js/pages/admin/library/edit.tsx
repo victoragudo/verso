@@ -213,7 +213,7 @@ export default function LibraryEdit({
                                         <li key={entry.id}>
                                             <Link
                                                 href={entry.edit_url}
-                                                className="underline underline-offset-2"
+                                                className="underline underline-offset-2 hover:decoration-2"
                                             >
                                                 {entry.title}
                                             </Link>

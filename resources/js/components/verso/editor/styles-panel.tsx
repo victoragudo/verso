@@ -223,7 +223,7 @@ function ColorControl({
                             }
                             style={{ backgroundColor: color }}
                             className={cn(
-                                'size-7 rounded-full border border-black/10 outline-offset-2 dark:border-white/20',
+                                'size-7 rounded-full border border-black/10 outline-offset-2 transition-[scale] hover:scale-110 motion-reduce:hover:scale-100 dark:border-white/20',
                                 current === color &&
                                     'outline-2 outline-primary',
                             )}

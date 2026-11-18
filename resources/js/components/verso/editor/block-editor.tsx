@@ -994,7 +994,7 @@ function ModeSwitch({
                     aria-pressed={mode === item}
                     disabled={busy}
                     onClick={() => mode !== item && onChange(item)}
-                    className="rounded px-2.5 py-1 text-sm text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs"
+                    className="rounded px-2.5 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs"
                 >
                     {item === 'visual' ? t('Visual') : t('Code')}
                 </button>

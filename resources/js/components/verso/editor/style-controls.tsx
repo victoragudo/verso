@@ -361,7 +361,7 @@ export function FocalControl({
                 <button
                     type="button"
                     aria-label={t('Pick the focal point on the picture')}
-                    className="relative block w-full overflow-hidden rounded border"
+                    className="relative block w-full overflow-hidden rounded border transition-colors hover:border-ring/60"
                     onClick={(event) => {
                         const box = event.currentTarget.getBoundingClientRect();
                         set(

@@ -42,7 +42,7 @@ export function UpdateProgress({ update }: Props) {
             >
                 <div
                     className={cn(
-                        'h-full rounded-full transition-[width] duration-500',
+                        'h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none',
                         update.status === 'failed' ||
                             update.status === 'rolled_back'
                             ? 'bg-warning-text'

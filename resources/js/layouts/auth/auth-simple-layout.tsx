@@ -21,7 +21,7 @@ export default function AuthSimpleLayout({
             <header className="z-10 flex justify-center px-4 pt-10 lg:absolute lg:start-10 lg:top-10 lg:p-0">
                 <Link
                     href={home()}
-                    className="-m-2 flex items-center rounded-md p-2 text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                    className="-m-2 flex items-center rounded-md p-2 text-foreground transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
                 >
                     <VersoLogo
                         variant="full"
