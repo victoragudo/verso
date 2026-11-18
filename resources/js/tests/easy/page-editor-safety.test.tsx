@@ -241,6 +241,9 @@ describe('page editor safety nets', () => {
         expect(
             document.querySelector('[data-test="autosave-status"]'),
         ).toHaveTextContent('All changes saved as a draft');
+        expect(
+            document.querySelector('[data-test="save-state-phone"]'),
+        ).toHaveTextContent('All changes saved as a draft');
     });
 
     it('undoes, redoes and saves with keys pressed inside the frame', async () => {

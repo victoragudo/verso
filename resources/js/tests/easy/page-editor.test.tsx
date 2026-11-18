@@ -142,6 +142,13 @@ afterEach(() => {
     builder.pageSectionActions.clear();
 });
 
+// The save state of the top bar and its phone copy under it.
+const saveStates = () =>
+    ['save-state', 'save-state-phone'].map(
+        (name) =>
+            document.querySelector(`[data-test="${name}"]`)?.textContent ?? '',
+    );
+
 describe('PageEditor', () => {
     it('draws the page from the blocks and shows the top bar', async () => {
         await renderEditor();
@@ -150,7 +157,7 @@ describe('PageEditor', () => {
             screen.getByRole('heading', { name: 'Harbor Lane Bakery' }),
         ).toBeInTheDocument();
         expect(screen.getByText('Draft')).toBeInTheDocument();
-        expect(screen.getByText('All changes saved')).toBeInTheDocument();
+        expect(saveStates()).toEqual(['All changes saved', 'All changes saved']);
         expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute(
             'href',
             '/admin/entries/page',
@@ -194,7 +201,7 @@ describe('PageEditor', () => {
             sectionId: 'b_serv0001',
             action: 'move-up',
         });
-        expect(screen.getByText('Unsaved changes')).toBeInTheDocument();
+        expect(saveStates()).toEqual(['Unsaved changes', 'Unsaved changes']);
 
         await user.click(screen.getByRole('button', { name: 'Undo' }));
         await waitFor(() =>
@@ -204,7 +211,7 @@ describe('PageEditor', () => {
                 'b_gall0001',
             ]),
         );
-        expect(screen.getByText('All changes saved')).toBeInTheDocument();
+        expect(saveStates()).toEqual(['All changes saved', 'All changes saved']);
 
         await user.click(screen.getByRole('button', { name: 'Redo' }));
         await waitFor(() => expect(lastDrawnIds()[0]).toBe('b_serv0001'));
@@ -426,10 +433,10 @@ describe('PageEditor', () => {
 
         act(() => frame.bridge.onSectionAction('b_serv0001', 'move-up'));
         await waitFor(() =>
-            expect(screen.getByText('Unsaved changes')).toBeInTheDocument(),
+            expect(saveStates()).toEqual(['Unsaved changes', 'Unsaved changes']),
         );
         await user.click(screen.getByRole('button', { name: 'Save draft' }));
-        expect(screen.getByText('All changes saved')).toBeInTheDocument();
+        expect(saveStates()).toEqual(['All changes saved', 'All changes saved']);
 
         vi.mocked(router.put).mockImplementationOnce((_url, _data, options) => {
             options?.onError?.({

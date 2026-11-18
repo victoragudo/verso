@@ -894,7 +894,17 @@ export default function PageEditor({
                 )}
 
                 <main className="flex min-h-0 flex-1 flex-col items-center gap-2 overflow-hidden bg-muted/40 p-0 pt-2 md:p-4 md:pt-3">
-                    <DeviceLabel device={device} width={width} />
+                    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+                        <DeviceLabel device={device} width={width} />
+                        {/* Phones have no room for the save state in the top bar, so it shows here. */}
+                        <p
+                            className="text-xs text-muted-foreground sm:hidden"
+                            data-test="save-state-phone"
+                            aria-hidden="true"
+                        >
+                            {saveState}
+                        </p>
+                    </div>
                     <EditorFrame
                         html={drawn?.html ?? null}
                         width={width}
