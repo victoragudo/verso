@@ -25,12 +25,13 @@ import { Pagination } from '@/components/verso/content/pagination';
 import type { NotFoundRow } from '@/components/verso/seo/types';
 import {
     DataTable,
+    sortByKey,
     EmptyState,
     NoticeBanner,
     PageHeader,
     SiteDate,
 } from '@/components/verso/ui';
-import type { DataTableColumn } from '@/components/verso/ui';
+import type { DataTableColumn, SortOption } from '@/components/verso/ui';
 import { formatNumber, msg, t, Trans } from '@/lib/i18n';
 import {
     clear,
@@ -56,6 +57,13 @@ const SORT_LABELS: Record<Sort, string> = {
     hits: msg('Most visits'),
     recent: msg('Latest visit'),
     path: msg('Address A to Z'),
+};
+
+// The column each sort orders, for the sortable headers.
+const SORT_COLUMNS: Record<Sort, SortOption> = {
+    hits: { column: 'hits', direction: 'descending' },
+    recent: { column: 'last', direction: 'descending' },
+    path: { column: 'path', direction: 'ascending' },
 };
 
 const STATUS_LABELS: Record<number, string> = {
@@ -85,6 +93,7 @@ export default function NotFoundMonitor({
     const columns: DataTableColumn<NotFoundRow>[] = [
         {
             key: 'path',
+            sortable: true,
             header: t('Address'),
             primary: true,
             className: 'max-w-0 w-2/5',
@@ -99,12 +108,14 @@ export default function NotFoundMonitor({
         },
         {
             key: 'hits',
+            sortable: true,
             header: t('Visits'),
             className: 'whitespace-nowrap tabular-nums md:text-end',
             cell: (row) => formatNumber(row.hits),
         },
         {
             key: 'last',
+            sortable: true,
             header: t('Last visit'),
             className: 'whitespace-nowrap text-muted-foreground',
             optional: true,
@@ -260,6 +271,9 @@ export default function NotFoundMonitor({
                 columns={columns}
                 rowKey={(row) => row.id}
                 caption={t('Missing addresses')}
+                sort={sortByKey(SORT_COLUMNS, filters.sort, (sort) =>
+                    reload({ sort }),
+                )}
                 rowLabel={(row) => row.path}
                 rowActions={(row) =>
                     can.manage

@@ -1,3 +1,4 @@
+import { ArrowUp } from 'lucide-react';
 import type { Key, ReactNode } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { t } from '@/lib/i18n';
@@ -21,6 +22,17 @@ export type DataTableColumn<T> = {
     defaultFrom?: ColumnDefault;
     // Name in the column chooser, when the header is not plain text.
     label?: string;
+    // The header becomes a button that sorts the list by this column.
+    sortable?: boolean;
+};
+
+export type SortDirection = 'ascending' | 'descending';
+
+// The column the list is sorted by and what to do when a sortable header is pressed.
+export type DataTableSort = {
+    column: string;
+    direction: SortDirection;
+    onSort: (column: string) => void;
 };
 
 type Selection<T, K extends Key> = {
@@ -42,7 +54,33 @@ type Props<T, K extends Key> = {
     // Optional columns the user picked, or null for the defaults of the list width.
     visibleColumns?: string[] | null;
     density?: Density;
+    sort?: DataTableSort;
 };
+
+// A server sort key with the column it orders and its direction.
+export type SortOption = { column: string; direction: SortDirection };
+
+// Builds the table sort from the sort keys a list page knows. Each column has one
+// direction, so pressing the header of the current column keeps the order.
+export function sortByKey<S extends string>(
+    options: Record<S, SortOption>,
+    current: S,
+    onChange: (sort: S) => void,
+): DataTableSort {
+    const keys = Object.keys(options) as S[];
+
+    return {
+        column: options[current].column,
+        direction: options[current].direction,
+        onSort: (column) => {
+            const next = keys.find((key) => options[key].column === column);
+
+            if (next !== undefined && next !== current) {
+                onChange(next);
+            }
+        },
+    };
+}
 
 // Row padding for each density.
 const CELL_PADDING: Record<Density, string> = {
@@ -75,8 +113,9 @@ export function shownColumns<T>(
         }));
 }
 
-// Dense table with a sticky header and row menus. Becomes cards under md.
-// The table is a size container, so optional columns appear as the list gets wider.
+// Dense table with a sticky header and row menus. Becomes cards when the list
+// is narrower than 40rem. The wrapper is a size container, so optional columns
+// appear as the list gets wider.
 export function DataTable<T, K extends Key>({
     rows,
     columns,
@@ -89,6 +128,7 @@ export function DataTable<T, K extends Key>({
     className,
     visibleColumns,
     density = 'comfortable',
+    sort,
 }: Props<T, K>) {
     const shown = shownColumns(columns, visibleColumns);
     const cellPadding = CELL_PADDING[density];
@@ -121,7 +161,24 @@ export function DataTable<T, K extends Key>({
     }
 
     const actionsLabel = (row: T) =>
-        rowLabel ? `Actions for ${rowLabel(row)}` : undefined;
+        rowLabel ? t('Actions for {name}', { name: rowLabel(row) }) : undefined;
+
+    const headerContent = (column: DataTableColumn<T>) =>
+        column.sortable && sort ? (
+            <button
+                type="button"
+                onClick={() => sort.onSort(column.key)}
+                className="group/sort -mx-2 inline-flex min-h-6 items-center gap-1 rounded-sm px-2 py-1 font-medium text-inherit outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            >
+                {column.header}
+                <ArrowUp
+                    aria-hidden="true"
+                    className="size-3.5 shrink-0 opacity-0 transition-[opacity,rotate] group-hover/sort:opacity-60 group-focus-visible/sort:opacity-60 in-aria-[sort]:opacity-100 in-aria-[sort=descending]:rotate-180"
+                />
+            </button>
+        ) : (
+            column.header
+        );
 
     const primary = columns.find((column) => column.primary) ?? columns[0];
     // Cards on small screens show optional columns only when the user picked them.
@@ -146,7 +203,7 @@ export function DataTable<T, K extends Key>({
         >
             <table
                 className={cn(
-                    'hidden w-full tabular-nums md:table',
+                    'hidden w-full tabular-nums @min-[40rem]/table:table',
                     density === 'compact' ? 'text-[0.8125rem]' : 'text-sm',
                 )}
             >
@@ -154,7 +211,10 @@ export function DataTable<T, K extends Key>({
                 <thead>
                     <tr>
                         {selection && (
-                            <th className="sticky top-14 z-10 w-10 rounded-ss-lg border-b bg-muted/95 py-2 ps-4 text-start backdrop-blur">
+                            <th
+                                scope="col"
+                                className="sticky top-14 z-10 w-10 rounded-ss-lg border-b bg-muted/95 py-2 ps-4 text-start backdrop-blur"
+                            >
                                 <Checkbox
                                     aria-label={t('Select all rows')}
                                     checked={allSelected}
@@ -170,6 +230,12 @@ export function DataTable<T, K extends Key>({
                             <th
                                 key={column.key}
                                 scope="col"
+                                aria-sort={
+                                    column.sortable &&
+                                    sort?.column === column.key
+                                        ? sort.direction
+                                        : undefined
+                                }
                                 className={cn(
                                     'sticky top-14 z-10 border-b bg-muted/95 px-4 py-2 text-start text-xs font-medium whitespace-nowrap text-muted-foreground backdrop-blur',
                                     index === 0 &&
@@ -182,11 +248,14 @@ export function DataTable<T, K extends Key>({
                                     widthClass,
                                 )}
                             >
-                                {column.header}
+                                {headerContent(column)}
                             </th>
                         ))}
                         {rowActions && (
-                            <th className="sticky top-14 z-10 w-12 rounded-se-lg border-b bg-muted/95 px-2 py-2 backdrop-blur">
+                            <th
+                                scope="col"
+                                className="sticky top-14 z-10 w-12 rounded-se-lg border-b bg-muted/95 px-2 py-2 backdrop-blur"
+                            >
                                 <span className="sr-only">{t('Actions')}</span>
                             </th>
                         )}
@@ -254,7 +323,7 @@ export function DataTable<T, K extends Key>({
                 </tbody>
             </table>
 
-            <ul className="divide-y md:hidden">
+            <ul className="divide-y @min-[40rem]/table:hidden">
                 {rows.map((row, rowIndex) => {
                     const key = keys[rowIndex];
                     const isSelected =
