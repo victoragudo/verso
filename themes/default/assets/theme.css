@@ -45,8 +45,9 @@
     }
 
     /* Older browsers without light-dark() read the system setting and the switch here. */
-    @media (prefers-color-scheme: dark) {
-        &:not(:has(> head > meta[name='color-scheme'][content='light'])) {
+    /* The plain media query also works in browsers without :has(). */
+    @supports not (color: light-dark(white, black)) {
+        @media (prefers-color-scheme: dark) {
             --bg: var(--bg-dark);
             --surface: var(--surface-dark);
             --text: var(--text-dark);
@@ -56,17 +57,28 @@
             --accent-soft: var(--accent-soft-dark);
             --focus: var(--focus-dark);
         }
-    }
 
-    &:has(> head > meta[name='color-scheme'][content='dark']) {
-        --bg: var(--bg-dark);
-        --surface: var(--surface-dark);
-        --text: var(--text-dark);
-        --muted: var(--muted-dark);
-        --border: var(--border-dark);
-        --accent: var(--accent-dark);
-        --accent-soft: var(--accent-soft-dark);
-        --focus: var(--focus-dark);
+        &:has(> head > meta[name='color-scheme'][content='light']) {
+            --bg: var(--bg-light);
+            --surface: var(--surface-light);
+            --text: var(--text-light);
+            --muted: var(--muted-light);
+            --border: var(--border-light);
+            --accent: var(--accent-light);
+            --accent-soft: var(--accent-soft-light);
+            --focus: var(--focus-light);
+        }
+
+        &:has(> head > meta[name='color-scheme'][content='dark']) {
+            --bg: var(--bg-dark);
+            --surface: var(--surface-dark);
+            --text: var(--text-dark);
+            --muted: var(--muted-dark);
+            --border: var(--border-dark);
+            --accent: var(--accent-dark);
+            --accent-soft: var(--accent-soft-dark);
+            --focus: var(--focus-dark);
+        }
     }
 
     @supports (color: light-dark(white, black)) {
@@ -1060,13 +1072,21 @@ article.entry--wide {
 }
 
 @media (prefers-color-scheme: dark) {
-    :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .verso-scheme-toggle__to-dark {
+    .verso-scheme-toggle__to-dark {
         display: none;
     }
 
-    :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .verso-scheme-toggle__to-light {
+    .verso-scheme-toggle__to-light {
         display: inline-flex;
     }
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']) .verso-scheme-toggle__to-dark {
+    display: inline-flex;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']) .verso-scheme-toggle__to-light {
+    display: none;
 }
 
 :root:has(> head > meta[name='color-scheme'][content='dark']) .verso-scheme-toggle__to-dark {

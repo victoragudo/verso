@@ -16,6 +16,8 @@
     --mark-dark: #5b4e15;
     --focus-light: #1f5fbf;
     --focus-dark: #9ec5ff;
+    --error-light: #a3271c;
+    --error-dark: #ff9b8f;
 
     --paper: var(--paper-light);
     --surface: var(--surface-light);
@@ -25,6 +27,7 @@
     --accent: var(--accent-light);
     --mark: var(--mark-light);
     --focus: var(--focus-light);
+    --error: var(--error-light);
 
     --font-heading: Newsreader, Charter, 'Bitstream Charter', Cambria, Georgia, serif;
     --font-body: Newsreader, Charter, 'Bitstream Charter', Cambria, Georgia, serif;
@@ -55,19 +58,9 @@
     }
 
     /* Older browsers without light-dark() read the system setting and the switch here. */
-    &:has(> head > meta[name='color-scheme'][content='dark']) {
-        --paper: var(--paper-dark);
-        --surface: var(--surface-dark);
-        --ink: var(--ink-dark);
-        --muted: var(--muted-dark);
-        --rule: var(--rule-dark);
-        --accent: var(--accent-dark);
-        --mark: var(--mark-dark);
-        --focus: var(--focus-dark);
-    }
-
-    @media (prefers-color-scheme: dark) {
-        &:not(:has(> head > meta[name='color-scheme'][content='light'])) {
+    /* The plain media query also works in browsers without :has(). */
+    @supports not (color: light-dark(white, black)) {
+        @media (prefers-color-scheme: dark) {
             --paper: var(--paper-dark);
             --surface: var(--surface-dark);
             --ink: var(--ink-dark);
@@ -76,6 +69,31 @@
             --accent: var(--accent-dark);
             --mark: var(--mark-dark);
             --focus: var(--focus-dark);
+            --error: var(--error-dark);
+        }
+
+        &:has(> head > meta[name='color-scheme'][content='light']) {
+            --paper: var(--paper-light);
+            --surface: var(--surface-light);
+            --ink: var(--ink-light);
+            --muted: var(--muted-light);
+            --rule: var(--rule-light);
+            --accent: var(--accent-light);
+            --mark: var(--mark-light);
+            --focus: var(--focus-light);
+            --error: var(--error-light);
+        }
+
+        &:has(> head > meta[name='color-scheme'][content='dark']) {
+            --paper: var(--paper-dark);
+            --surface: var(--surface-dark);
+            --ink: var(--ink-dark);
+            --muted: var(--muted-dark);
+            --rule: var(--rule-dark);
+            --accent: var(--accent-dark);
+            --mark: var(--mark-dark);
+            --focus: var(--focus-dark);
+            --error: var(--error-dark);
         }
     }
 
@@ -88,6 +106,7 @@
         --accent: light-dark(var(--accent-light), var(--accent-dark));
         --mark: light-dark(var(--mark-light), var(--mark-dark));
         --focus: light-dark(var(--focus-light), var(--focus-dark));
+        --error: light-dark(var(--error-light), var(--error-dark));
     }
 }
 
@@ -1458,7 +1477,7 @@ a.post-category:hover {
 }
 
 .verso-comments__error {
-    color: light-dark(#a3271c, #ff9b8f);
+    color: var(--error);
     font-family: var(--font-ui);
     font-size: 0.875rem;
 }
@@ -1956,13 +1975,21 @@ a.post-category:hover {
 }
 
 @media (prefers-color-scheme: dark) {
-    :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .verso-scheme-toggle__to-dark {
+    .verso-scheme-toggle__to-dark {
         display: none;
     }
 
-    :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .verso-scheme-toggle__to-light {
+    .verso-scheme-toggle__to-light {
         display: inline-flex;
     }
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']) .verso-scheme-toggle__to-dark {
+    display: inline-flex;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']) .verso-scheme-toggle__to-light {
+    display: none;
 }
 
 :root:has(> head > meta[name='color-scheme'][content='dark']) .verso-scheme-toggle__to-dark {

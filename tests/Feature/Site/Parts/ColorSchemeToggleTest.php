@@ -100,6 +100,23 @@ it('gives both bundled themes light and dark colors that follow the switch', fun
         ->toContain('.verso-scheme-toggle[hidden]');
 })->with(['ashgrove', 'default']);
 
+it('keeps the fallback colors for browsers without light-dark() apart from the light-dark() tokens', function (string $theme) {
+    $css = (string) file_get_contents(app(ThemeManager::class)->find($theme)->filePath('assets/theme.css'));
+    $fallback = substr($css, (int) strpos($css, '@supports not (color: light-dark(white, black))'), (int) strpos($css, '@supports (color: light-dark(white, black))') - (int) strpos($css, '@supports not (color: light-dark(white, black))'));
+
+    preg_match_all('/light-dark\((?!white, black\))([^)]+)\)/', $css, $calls);
+
+    expect($fallback)->toContain('@media (prefers-color-scheme: dark)')
+        ->toContain("&:has(> head > meta[name='color-scheme'][content='light'])")
+        ->toContain("&:has(> head > meta[name='color-scheme'][content='dark'])")
+        ->not->toContain('light-dark(var(')
+        ->and($css)->not->toContain(':not(:has(');
+
+    foreach ($calls[1] as $arguments) {
+        expect($arguments)->toStartWith('var(--', "{$theme} uses light-dark() with raw colors, which has no fallback");
+    }
+})->with(['ashgrove', 'default']);
+
 it('lets a custom default theme color change only the light colors', function () {
     $themes = app(ThemeManager::class);
     $customizer = app(ThemeCustomizer::class);
