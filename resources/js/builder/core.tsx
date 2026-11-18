@@ -1,7 +1,8 @@
-import { CodeXml, Columns2, LayoutTemplate } from 'lucide-react';
+import { CodeXml, Columns2, LayoutTemplate, Repeat } from 'lucide-react';
 import type { ComponentType } from 'react';
 import {
     BLOCK_TYPES,
+    cloneBlock,
     createColumn,
     newBlockId,
     pluginBlockTypes,
@@ -23,6 +24,7 @@ import {
     HtmlBlockFields,
     SeparatorBlockFields,
 } from '@/components/verso/editor/blocks/simple-blocks';
+import { SyncedBlockFields } from '@/components/verso/editor/blocks/synced-block';
 import { TableBlockFields } from '@/components/verso/editor/blocks/table-block';
 import { patternToBlocks } from '@/components/verso/editor/patterns';
 import { StylesPanel } from '@/components/verso/editor/styles-panel';
@@ -37,6 +39,7 @@ import { msg } from '@/lib/i18n';
 import type { PluginBlockDefinition } from '@/types';
 import { registerCoreSerializers } from './code';
 import { setIconsUrl } from '@/components/verso/editor/blocks/field-inputs';
+import { library } from './library';
 import { stylePresets } from './presets';
 import { readySections, sectionBlocks, setSections } from './sections';
 import type { BuilderApi } from './index';
@@ -266,6 +269,59 @@ export function registerCore(api: BuilderApi): void {
             })),
     });
 
+    // Saved synced blocks and patterns of the design library.
+    api.insertSources.register({
+        name: 'core/library',
+        label: msg('Library'),
+        order: 25,
+        items: () =>
+            library.all().map((item): InsertItem => ({
+                key: `library:${item.id}`,
+                label: item.title,
+                description:
+                    item.kind === 'synced'
+                        ? msg('Synced block: the same on every page.')
+                        : msg('Pattern: the page gets its own copy.'),
+                icon: item.kind === 'synced' ? Repeat : LayoutTemplate,
+                category: item.category || 'library',
+                keywords: item.keywords,
+                create: () =>
+                    item.kind === 'synced'
+                        ? [
+                              {
+                                  id: newBlockId(),
+                                  type: 'synced',
+                                  attrs: { ref: item.id },
+                                  content: '',
+                                  children: [],
+                              },
+                          ]
+                        : item.blocks.map(cloneBlock),
+            })),
+    });
+
+    // The synced block is added from the Library tab and edited in the library.
+    api.blocks.register({
+        type: 'synced',
+        label: msg('Synced block'),
+        description: msg(
+            'Blocks from the library that look the same everywhere they are used.',
+        ),
+        icon: Repeat,
+        keywords: ['reusable', 'global', 'library'],
+        create: () => ({
+            id: newBlockId(),
+            type: 'synced',
+            attrs: {},
+            content: '',
+            children: [],
+        }),
+        category: 'advanced',
+        order: BLOCK_TYPES.length + 1,
+        hidden: true,
+        edit: SyncedBlockFields,
+    });
+
     api.inspectorPanels.register({
         name: 'core/styles',
         title: msg('Styles'),
@@ -349,6 +405,16 @@ export function applyManifest(api: BuilderApi, manifest: EditorManifest): void {
     stylePresets.setEditable(manifest.canEditPresets === true);
     setIconsUrl(manifest.iconsUrl);
     setSections(manifest.sections ?? [], manifest.sectionUrl ?? null);
+    library.set(
+        manifest.library?.items ?? [],
+        manifest.library
+            ? {
+                  canSave: manifest.library.canSave,
+                  storeUrl: manifest.library.storeUrl,
+                  editUrl: manifest.library.editUrl,
+              }
+            : null,
+    );
     manifest.categories.forEach((category) =>
         api.categories.register({
             name: category.key,

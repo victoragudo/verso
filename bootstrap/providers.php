@@ -14,6 +14,7 @@ use App\Verso\Fields\FieldsServiceProvider;
 use App\Verso\I18n\I18nServiceProvider;
 use App\Verso\Importer\ImporterServiceProvider;
 use App\Verso\Layouts\LayoutsServiceProvider;
+use App\Verso\Library\LibraryServiceProvider;
 use App\Verso\Media\MediaServiceProvider;
 use App\Verso\Plugins\PluginsServiceProvider;
 use App\Verso\Seo\SeoServiceProvider;
@@ -47,5 +48,6 @@ return [
     EasyServiceProvider::class,
     BlocksServiceProvider::class,
     LayoutsServiceProvider::class,
+    LibraryServiceProvider::class,
     SeoServiceProvider::class,
 ];

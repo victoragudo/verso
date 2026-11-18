@@ -60,6 +60,18 @@ return [
         'query_choices' => (int) env('VERSO_QUERY_LOOP_CHOICES', 300),
     ],
 
+    // Design library: synced blocks and saved patterns.
+    'library' => [
+        // Most saved items sent to the editor Add panel.
+        'editor_items' => (int) env('VERSO_LIBRARY_EDITOR_ITEMS', 200),
+        // Most items one import file can add.
+        'import_max' => (int) env('VERSO_LIBRARY_IMPORT_MAX', 100),
+        // Biggest import file, in kilobytes.
+        'import_max_kb' => (int) env('VERSO_LIBRARY_IMPORT_MAX_KB', 2048),
+        // Pages listed under "Used in" for a synced block.
+        'used_in_limit' => (int) env('VERSO_LIBRARY_USED_IN_LIMIT', 50),
+    ],
+
     'blocks' => [
         // How long browsers may keep block CSS and JavaScript files. The URL changes when a file changes.
         'asset_cache_seconds' => (int) env('VERSO_BLOCK_ASSET_CACHE_SECONDS', 31536000),

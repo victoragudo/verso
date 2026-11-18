@@ -171,6 +171,13 @@ export type EditorManifest = {
     // Ready sections of Easy mode and the address that builds one ("section-key" is replaced).
     sections?: ReadySection[];
     sectionUrl?: string | null;
+    // Saved synced blocks and patterns, and if this person may save more.
+    library?: {
+        items: LibraryItem[];
+        canSave: boolean;
+        storeUrl: string;
+        editUrl: string;
+    };
     limits: {
         colors: string[] | null;
         fonts: string[] | null;
@@ -196,4 +203,15 @@ export type ReadySection = {
     description: string;
     category: string;
     keywords: string[];
+};
+
+// One item of the design library.
+export type LibraryItem = {
+    id: number;
+    kind: 'synced' | 'pattern';
+    title: string;
+    category: string;
+    keywords: string[];
+    blocks: Block[];
+    updatedAt: string | null;
 };

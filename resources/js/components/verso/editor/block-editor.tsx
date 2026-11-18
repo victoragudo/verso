@@ -10,6 +10,7 @@ import {
     GripVertical,
     ListTree,
     type LucideIcon,
+    LibraryBig,
     MoreHorizontal,
     Plus,
     Redo2,
@@ -63,6 +64,7 @@ import {
     styleOptionsFrom,
 } from '@/builder/canvas-styles';
 import { useEditorDevice } from '@/builder/device';
+import { library, libraryDialog, syncedBlockFor } from '@/builder/library';
 import { stylePresets } from '@/builder/presets';
 import {
     applyPick,
@@ -95,6 +97,7 @@ import {
     findBlockType,
     insertBlockAfter,
     moveItem,
+    newBlockId,
     plainText,
     searchBlockTypes,
     TEXT_BLOCK_TYPES,
@@ -117,6 +120,7 @@ import {
 import { insertBlocksAfter, patternToBlocks } from './patterns';
 import { MarkToolbar } from './mark-toolbar';
 import { EditorSidePanel } from './editor-side-panel';
+import { SaveToLibraryDialog } from './save-to-library';
 import { SelectionBar } from './selection-bar';
 import type { SelectionActions } from './selection-bar';
 import { SlashMenu } from './slash-menu';
@@ -512,6 +516,29 @@ export function BlockEditor({
         return {
             moveUp: moved('up'),
             moveDown: moved('down'),
+            save: library.canSave()
+                ? () =>
+                      libraryDialog.open(picked, (item) => {
+                          if (item.kind === 'synced') {
+                              const holder = syncedBlockFor(item, newBlockId());
+                              onChange(
+                                  groupSelection(value, ids, holder).map(
+                                      function strip(block: Block): Block {
+                                          return block.id === holder.id
+                                              ? { ...block, children: [] }
+                                              : {
+                                                    ...block,
+                                                    children: (
+                                                        block.children ?? []
+                                                    ).map(strip),
+                                                };
+                                      },
+                                  ),
+                              );
+                              setSelection(EMPTY_SELECTION);
+                          }
+                      })
+                : undefined,
             duplicate() {
                 const result = duplicateSelection(value, ids, cloneBlock);
                 onChange(result.blocks);
@@ -811,6 +838,7 @@ export function BlockEditor({
                                         </>
                                     )}
                                 </div>
+                                <LibraryDialogHost />
                                 {many && (
                                     <SelectionBar
                                         count={selection.ids.length}
@@ -1339,6 +1367,27 @@ function BlockList({
                                 onDuplicate={() =>
                                     insertAt(index + 1, cloneBlock(block))
                                 }
+                                onSave={
+                                    library.canSave() && block.type !== 'synced'
+                                        ? () =>
+                                              libraryDialog.open(
+                                                  [block],
+                                                  (item) => {
+                                                      if (
+                                                          item.kind === 'synced'
+                                                      ) {
+                                                          replace(
+                                                              index,
+                                                              syncedBlockFor(
+                                                                  item,
+                                                                  block.id,
+                                                              ),
+                                                          );
+                                                      }
+                                                  },
+                                              )
+                                        : undefined
+                                }
                                 onRemove={() => remove(index)}
                             />
                         </div>
@@ -1485,9 +1534,11 @@ function BlockMenu({
     onCopy,
     onPaste,
     onDuplicate,
+    onSave,
     onRemove,
 }: {
     label: string;
+    onSave?: () => void;
     isFirst: boolean;
     isLast: boolean;
     onMoveUp: () => void;
@@ -1534,6 +1585,11 @@ function BlockMenu({
                 {onPaste && (
                     <DropdownMenuItem onSelect={onPaste}>
                         <ClipboardPaste /> {t('Paste after this block')}
+                    </DropdownMenuItem>
+                )}
+                {onSave && (
+                    <DropdownMenuItem onSelect={onSave}>
+                        <LibraryBig /> {t('Save to the library')}
                     </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
@@ -1672,3 +1728,20 @@ function ColumnsBlockFields({
 }
 
 export default BlockEditor;
+
+// The one "Save to the library" dialog of the editor, opened from block menus and the selection bar.
+function LibraryDialogHost() {
+    const request = useSyncExternalStore(
+        libraryDialog.subscribe,
+        libraryDialog.read,
+        libraryDialog.read,
+    );
+
+    return (
+        <SaveToLibraryDialog
+            blocks={request?.blocks ?? null}
+            onClose={libraryDialog.close}
+            onSaved={(item) => request?.onSaved(item)}
+        />
+    );
+}
