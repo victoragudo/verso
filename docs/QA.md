@@ -104,3 +104,78 @@ Still open (ideas, not done):
 - In the page editor frame on phones the theme menu does not fold into its "Menu" button (theme scripts do not run in the frame), so the last menu items run off the edge.
 - The starter home page shows the page title "Home" as a big heading above the welcome banner. Hiding the title of a front page made of sections would look more finished.
 - "Your site details" says social links "can show in the footer", but they only show where a social links section is added. The text, or a footer default, should match what happens.
+
+# Hallmark audit (November 2026)
+
+An audit of the admin and of the public theme Ashgrove with the Hallmark skill in audit mode, focused on hover states, pointers, focus, accessibility (WCAG 2.2 AA) and UX feedback. Branch `feat/hallmark`. The code was read in full (admin primitives and `components/verso`, 89 admin pages, Ashgrove views and CSS, the block CSS in `resources/blocks`, the plugin public views), then checked in Chromium with Playwright on a seeded site.
+
+Pre-flight: Figtree, OKLCH tokens in `resources/css/app.css`, no motion library (motion is CSS only), Tailwind 4 spacing, Laravel 13 + Inertia 3 + React 19. Ashgrove: Newsreader and Instrument Sans, hex tokens with `light-dark()`. Hallmark kept every existing token and pattern; no redesign.
+
+## Findings
+
+| Area | Category | Found | Fixed |
+| --- | --- | --- | --- |
+| Admin | Buttons, tabs, menu items, options, switches, checkboxes, `summary` and `label[for]` show the arrow, not a pointer (Tailwind 4 resets `button` to `cursor: default`) | every control | all |
+| Admin | Disabled controls hide the "not allowed" cursor with `pointer-events: none` (button, toggle, input, select, dropdown and select items, dialog and sheet close, date picker, label) | 11 primitives | 11 |
+| Admin | Interactive elements without a hover state | 24 | 22 |
+| Admin | Controls without their own `:focus-visible` style, falling back to a 50% ring outline | 29 | 29 (one global rule) |
+| Admin | Outline removed with no replacement (search inputs in Cmd+K and pickers, the title field, the 2FA secret field, the menu drag handle) | 7 | 0 (see open items) |
+| Admin | Targets under 24px (16px checkboxes, a shortcode chip) | 7 | 6 |
+| Admin | Width and progress transitions without a reduced motion guard | 6 | 6 |
+| Admin | Destructive actions without a confirmation or undo | 16 | 7 |
+| Admin | Actions without a busy state (double submit possible) | 13 | 6 |
+| Admin | Untranslated text: capability section titles ("All content types", "Shop") | 2 | 2 |
+| Admin | Icon-only buttons without a name, physical direction classes, missing empty states, fixed width page wrappers | 0 | |
+| Ashgrove | Shop and forms plugins read `--text`, `--bg` and `--border`, which Ashgrove did not define: invisible shop buttons, no table borders, white form fields and a 1.07:1 submit button in dark mode | 2 plugins | 2 |
+| Ashgrove | Form errors drawn in the green accent instead of the error color | 4 rules | 4 |
+| Ashgrove | No `dir` on `<html>`, so right to left site languages were laid out left to right | 2 layouts | 2 |
+| Ashgrove | Links without a name (gallery lightbox links on pictures without alt text, icon links without a label) | 2 | 2 |
+| Ashgrove | Comment form errors not linked to their fields | 4 fields | 4 |
+| Ashgrove | Controls without a hover state (submenu button, nav toggle and more, search button, dark mode switch, social and link column links, block buttons: disclosure, tabs, mega menu, mobile menu, modal, popups, slider, lightbox, video pause, forms submit, shop sort and link buttons) | 21 | 21 |
+| Ashgrove | Inconsistent hover: the four column footer menu only underlined, the link list next to it also changed color | 1 | 1 |
+| Ashgrove | No base cursor rule (plain `summary`, form choice labels); disabled slider buttons used the arrow | 3 | 3 |
+| Ashgrove | Targets under 24px (category links 22px, reply and cancel links, pagination, "more" nav button, shop "Remove") | 6 | 6 |
+| Ashgrove | Physical properties that break right to left (submenu, table of contents and quote padding, share tooltip, mobile drawer slide, dialog header, shop table and notice) | 9 | 9 |
+| Ashgrove | Skip link, landmarks, nav labels, `aria-current`, focus ring, reduced motion guards, theme contrast (muted 6.2:1 light, 8.0:1 dark) | pass | |
+
+Totals: 58 admin findings (51 fixed), 52 Ashgrove findings (52 fixed). By Hallmark severity: 4 critical (invisible shop buttons and dark form fields, missing `dir`, nameless links, campaign send could run twice), 31 major, the rest minor. No structural slop: the admin and Ashgrove already follow their own design systems and none of the anti-AI-template tells (centered hero with three cards, gradient blobs, italic display) apply.
+
+## What was fixed
+
+| Fix | Where | Tests |
+| --- | --- | --- |
+| Global cursor rule: pointer on `button`, `[role=button|tab|menuitem*|option|switch|checkbox|radio|combobox]`, `summary`, `label[for]`, `select`, checkbox, radio, color, file and range inputs and the file button; "not allowed" on `:disabled`, `[aria-disabled=true]` and `[data-disabled]`. Wrapped in `:where()` so components still win. | `resources/css/app.css` | Playwright (below) |
+| Disabled primitives keep pointer events, so the "not allowed" cursor shows; hovers only apply when enabled (`not-disabled:hover:`). | button, toggle, input, select, dropdown menu, dialog, sheet, label, date picker | |
+| Global keyboard focus ring (2px `--ring`, offset 2px) for links, buttons, `summary`, tabs, options and focusable regions that do not draw their own. | `resources/css/app.css` | Playwright keyboard walk |
+| Checkbox: 24px hit area (`after:-inset-1`) and a hover border. Select trigger: a light mode hover. User menu, Visual/Code switch, add panel sources, outline rows, focal point, color swatches, media picker tiles, segmented labels, breakpoint picker, setting choices, install plugin cards, auth logo, submission rows and "used in" links: hover states. | ui and verso components | |
+| Reduced motion: import and update progress bars, recovery codes reveal, sort icon rotation, pulse placeholders. | | |
+| Confirmations before: removing the AI API key, unsubscribing a newsletter subscriber, resetting a system setting, removing the profile photo, deleting a style preset, turning off 2FA, making new recovery codes. Same `window.confirm` pattern as the rest of the admin. | | `system/pages`, `users/public-profile-card` |
+| Busy states: sending a campaign (no double send), saving and cloning a role, activating a theme and clearing the page cache. | | `newsletter/campaign-send`, `theme/themes-index` |
+| Capability section titles are extracted and translated (`section:` is now a label key for `verso:lang-extract`). | `StringExtractor` | `LangFilesTest` |
+| Ashgrove exposes `--text`, `--bg` and `--border` for plugin styles; forms errors use `--error`. | `theme.css`, forms `assets.blade.php` | Playwright dark mode |
+| Public `<html dir>` follows the site language (`Locales::directionOf`), in Ashgrove and the default theme. | `ThemeComposer` | `Unit/Theme/SupportTest` |
+| Gallery lightbox links on pictures without alt text are named "Open picture 2"; icon links without a label are named after the site they open ("instagram.com"). | `GalleryBlock`, `IconBlock` | `Feature/Blocks/BuilderBlocksTest` |
+| Comment form errors set `aria-invalid` and `aria-describedby`. | `comments.blade.php` | `Feature/Comments/CommentsComponentTest` |
+| Ashgrove base cursor rule, hover states, 24px targets and logical properties listed above; block CSS hovers and right to left fixes. | `theme.css`, `resources/blocks/*`, `shop.css` | Playwright |
+
+New visible strings (8 core, 1 AI Assistant, 1 Newsletter) are translated into all 15 languages.
+
+## Browser check
+
+- Admin, 8 pages (dashboard, posts, roles, themes, menus, system settings, media, profile) at 3440, 1440 and 390 px, light and dark: 48 renders, every visible control has `pointer` (or `not-allowed` when disabled, `grab` on drag handles), no horizontal scroll, `main` is 3200 px wide at 3440.
+- Keyboard walk on the posts list: every stop shows a 2px outline or a 3px ring, including the brand link that had none.
+- Arabic admin (5 pages at 1440 and 390): `dir="rtl"`, sidebar on the right, no horizontal scroll, all pointers right.
+- Ashgrove, 4 pages (home, post, search, category) at 3440, 1440 and 390, light and dark: no horizontal scroll, no control under 24px, every link and button has a pointer. With the site language set to Arabic, `<html dir="rtl">` and the header mirrors.
+
+## What remains
+
+- Moving entries and comments to the trash, removing a 404 log row, cancelling a membership and discarding a staged extension upload still run at once. They can all be undone (Trash tab, "Make active again", upload again), so an undo toast would be nicer than a confirm. Local removals in editors (menu items, form fields, product variants, logo) are unsaved until Save.
+- Busy states are still missing on: SEO "Count again" and fix buttons, bulk actions on entries and comments, the inline role select on Users, and "Add to menu". The global progress bar shows that something runs.
+- Search inputs in Cmd+K, the searchable select and the pattern picker have no ring of their own (`outline-none`); they are the only field in their popover, so the caret shows focus. The entry title field is the same. The menu drag handle uses its hover color as its focus style.
+- The Cmd+K dialog hides its close button; Escape and a click outside close it.
+- Drag handles in the block editor and outline view do nothing on Enter or Space; the block menu and outline "Move" items are the keyboard way.
+- `rule` borders are the only edge of Ashgrove's menu, search and tag buttons (1.3:1). The text inside passes, so this is within WCAG, but a stronger edge would help people with low vision.
+- The Ashgrove accent is editable in the customizer and nothing checks its contrast.
+- Content images without alt text are rendered as decorative (`alt=""`). The SEO alt text report lists them.
+- Public theme strings (like "Skip to content") are not translated; the public site keeps its own language and Ashgrove has no public catalog yet.
+- Not checked: screen readers, 200% zoom, forced colors on the public site.
