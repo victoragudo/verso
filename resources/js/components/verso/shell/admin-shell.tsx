@@ -83,7 +83,10 @@ export function AdminShell({ breadcrumbs, children }: Props) {
                 {t('Skip to content')}
             </a>
 
-            <aside className="fixed inset-y-0 start-0 z-40 hidden w-60 border-e border-sidebar-border bg-sidebar lg:block">
+            <aside
+                data-slot="admin-sidebar"
+                className="fixed inset-y-0 start-0 z-40 hidden w-60 border-e border-sidebar-border bg-sidebar lg:block"
+            >
                 <SidebarNav highlightKey={highlightKey} />
             </aside>
 

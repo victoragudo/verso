@@ -700,3 +700,30 @@ dialog.verso-dialog::backdrop {
     color: inherit;
     overflow: visible;
 }
+
+/*
+ * Admin page changes (lib/page-transitions.ts) cross fade quickly. The side
+ * bar and the top bar keep their own names, so they stay still while the page
+ * content changes. Script turns transitions off for reduced motion; the
+ * media query below is a second guard.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 150ms;
+}
+
+[data-slot='admin-sidebar'] {
+    view-transition-name: admin-sidebar;
+}
+
+[data-slot='admin-top-bar'] {
+    view-transition-name: admin-top-bar;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none;
+    }
+}

@@ -26,7 +26,10 @@ export function TopBar({
     const showHelp = usePage().props.simpleMode != null;
 
     return (
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-card/90 px-2 backdrop-blur supports-[backdrop-filter]:bg-card/75 sm:px-4 lg:px-6">
+        <header
+            data-slot="admin-top-bar"
+            className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-card/90 px-2 backdrop-blur supports-[backdrop-filter]:bg-card/75 sm:px-4 lg:px-6"
+        >
             <button
                 type="button"
                 onClick={onOpenNav}
