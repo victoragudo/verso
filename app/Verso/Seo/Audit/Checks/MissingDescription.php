@@ -16,12 +16,12 @@ class MissingDescription extends BaseCheck
 
     public function label(): string
     {
-        return 'Pages without a meta description';
+        return __('Pages without a meta description');
     }
 
     public function description(): string
     {
-        return 'The description is the short text under your title in search results. Without one, search engines pick some text from the page. Write one or two sentences that make people want to click.';
+        return __('The description is the short text under your title in search results. Without one, search engines pick some text from the page. Write one or two sentences that make people want to click.');
     }
 
     public function severity(): Severity
@@ -36,7 +36,7 @@ class MissingDescription extends BaseCheck
 
         foreach ($entries as $entry) {
             if ($entry->description === null) {
-                $items[] = $entry->item('No meta description and no excerpt.');
+                $items[] = $entry->item(message: 'No meta description and no excerpt.');
             }
         }
 

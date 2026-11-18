@@ -1,13 +1,14 @@
 import type { CSSProperties } from 'react';
+import { msg, t } from '@/lib/i18n';
 import type { Rating } from '@/lib/seo-analysis';
 import { cn } from '@/lib/utils';
 
 // Plain words for each rating, used by the ring and the traffic lights.
 export const RATING_LABELS: Record<Rating, string> = {
-    good: 'Good',
-    ok: 'Needs work',
-    poor: 'Poor',
-    none: 'Not checked',
+    good: msg('Good'),
+    ok: msg('Needs work'),
+    poor: msg('Poor'),
+    none: msg('Not checked'),
 };
 
 const RING_COLORS: Record<Rating, string> = {
@@ -84,7 +85,10 @@ export function ScoreRing({
                 optimum={100}
                 value={value}
                 aria-label={label}
-                aria-valuetext={`${value} out of 100, ${RATING_LABELS[rating].toLowerCase()}`}
+                aria-valuetext={t(
+                    '{value} out of 100, {rating, select, good {good} ok {needs work} poor {poor} other {not checked}}',
+                    { value, rating },
+                )}
             />
         </div>
     );
@@ -111,7 +115,7 @@ export function TrafficLight({
                 className={cn('size-2.5 rounded-full', DOT_CLASSES[rating])}
                 aria-hidden="true"
             />
-            {label ?? RATING_LABELS[rating]}
+            {label ?? t(RATING_LABELS[rating])}
         </span>
     );
 }

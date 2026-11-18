@@ -20,7 +20,7 @@ import { SocialPreview } from '@/components/verso/seo/social-preview';
 import { SectionCard } from '@/components/verso/ui';
 import { analyze, DEFAULT_ANALYSIS_CONFIG } from '@/lib/seo-analysis';
 import type { AnalysisConfig, AnalysisResult } from '@/lib/seo-analysis';
-import { formatNumber, t } from '@/lib/i18n';
+import { formatList, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { Block, EntrySeoFields } from '@/types';
 
@@ -34,6 +34,8 @@ export type SeoAnalysisProps = {
 
 // Used when the server sends nothing, like in older plugin screens.
 const DEFAULT_DEBOUNCE_MS = 400;
+
+const SHARE_NETWORKS = ['Facebook', 'X', 'LinkedIn'];
 
 // Reads entry.meta.seo safely, with empty values for missing fields.
 export function seoFromMeta(meta: Record<string, unknown> | undefined) {
@@ -155,23 +157,23 @@ export function SeoPanel({
             actions={
                 result && result.rating !== 'none' ? (
                     <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                        {RATING_LABELS[result.rating]}
+                        {t(RATING_LABELS[result.rating])}
                         <ScoreRing
                             score={result.score}
                             rating={result.rating}
-                            label="SEO score of this entry"
+                            label={t('SEO score of this entry')}
                         />
                     </span>
                 ) : null
             }
         >
             <div className="grid min-w-0 gap-2">
-                <Label htmlFor="seo-keyphrase">Focus keyphrase</Label>
+                <Label htmlFor="seo-keyphrase">{t('Focus keyphrase')}</Label>
                 <Input
                     id="seo-keyphrase"
                     value={value.focus_keyphrase ?? ''}
                     maxLength={analysis?.keyphraseMaxLength}
-                    placeholder="What would people search for?"
+                    placeholder={t('What would people search for?')}
                     aria-describedby="seo-keyphrase-help"
                     onChange={(event) =>
                         set('focus_keyphrase', text(event.target.value))
@@ -181,12 +183,13 @@ export function SeoPanel({
                     id="seo-keyphrase-help"
                     className="text-xs text-muted-foreground"
                 >
-                    The words you want this page to be found for, like
-                    “sourdough bread at home”.
+                    {t(
+                        'The words you want this page to be found for, like “sourdough bread at home”.',
+                    )}
                 </p>
             </div>
 
-            <div aria-label="Search result preview" role="group">
+            <div aria-label={t('Search result preview')} role="group">
                 <SnippetPreview
                     title={pageTitle}
                     description={pageDescription}
@@ -229,32 +232,37 @@ export function SeoPanel({
             {result && (
                 <>
                     <Disclosure
-                        title="SEO checks"
+                        title={t('SEO checks')}
                         summary={countSummary(seoChecks)}
                         defaultOpen
                     >
                         <AnalysisList
                             checks={seoChecks}
-                            empty="Write some content to get tips."
+                            empty={t('Write some content to get tips.')}
                         />
                     </Disclosure>
                     <Disclosure
-                        title="Readability"
+                        title={t('Readability')}
                         summary={
                             readabilityChecks.length > 0
                                 ? countSummary(readabilityChecks)
-                                : 'Write more to check'
+                                : t('Write more to check')
                         }
                     >
                         <AnalysisList
                             checks={readabilityChecks}
-                            empty="Readability tips show up after a few paragraphs."
+                            empty={t(
+                                'Readability tips show up after a few paragraphs.',
+                            )}
                         />
                     </Disclosure>
                 </>
             )}
 
-            <Disclosure title="Social sharing" summary="Facebook, X, LinkedIn">
+            <Disclosure
+                title={t('Social sharing')}
+                summary={formatList(SHARE_NETWORKS, 'unit')}
+            >
                 <SocialPreview
                     title={value.og_title ?? pageTitle}
                     description={value.og_description ?? pageDescription}
@@ -262,7 +270,7 @@ export function SeoPanel({
                     url={pageUrl}
                 />
                 <div className="grid min-w-0 gap-2">
-                    <Label htmlFor="seo-og-title">Share title</Label>
+                    <Label htmlFor="seo-og-title">{t('Share title')}</Label>
                     <Input
                         id="seo-og-title"
                         value={value.og_title ?? ''}
@@ -274,7 +282,7 @@ export function SeoPanel({
                 </div>
                 <div className="grid min-w-0 gap-2">
                     <Label htmlFor="seo-og-description">
-                        Share description
+                        {t('Share description')}
                     </Label>
                     <Textarea
                         id="seo-og-description"
@@ -287,7 +295,7 @@ export function SeoPanel({
                     />
                 </div>
                 <div className="grid min-w-0 gap-2">
-                    <Label htmlFor="seo-og-image">Share image</Label>
+                    <Label htmlFor="seo-og-image">{t('Share image')}</Label>
                     {value.og_image && (
                         <div className="relative overflow-hidden rounded-md border">
                             <img
@@ -299,9 +307,9 @@ export function SeoPanel({
                                 type="button"
                                 variant="secondary"
                                 size="icon"
-                                className="absolute top-2 end-2 size-8"
+                                className="absolute end-2 top-2 size-8"
                                 onClick={() => set('og_image', null)}
-                                aria-label="Remove share image"
+                                aria-label={t('Remove share image')}
                             >
                                 <X />
                             </Button>
@@ -311,7 +319,7 @@ export function SeoPanel({
                         <Input
                             id="seo-og-image"
                             value={value.og_image ?? ''}
-                            placeholder="Image URL"
+                            placeholder={t('Image URL')}
                             onChange={(event) =>
                                 set('og_image', text(event.target.value))
                             }
@@ -322,7 +330,7 @@ export function SeoPanel({
                             size="icon"
                             className="size-10 shrink-0 md:size-9"
                             onClick={() => setPickerOpen(true)}
-                            aria-label="Pick from the media library"
+                            aria-label={t('Pick from the media library')}
                         >
                             <VersoIcon name="media" size={16} />
                         </Button>
@@ -330,9 +338,12 @@ export function SeoPanel({
                 </div>
             </Disclosure>
 
-            <Disclosure title="Advanced" summary="Canonical, robots, sitemap">
+            <Disclosure
+                title={t('Advanced')}
+                summary={t('Canonical, robots, sitemap')}
+            >
                 <div className="grid min-w-0 gap-2">
-                    <Label htmlFor="seo-canonical">Canonical URL</Label>
+                    <Label htmlFor="seo-canonical">{t('Canonical URL')}</Label>
                     <Input
                         id="seo-canonical"
                         type="url"
@@ -343,28 +354,30 @@ export function SeoPanel({
                         }
                     />
                     <p className="text-xs text-muted-foreground">
-                        Only when the same text lives at another address.
+                        {t('Only when the same text lives at another address.')}
                     </p>
                 </div>
 
                 <CheckboxRow
                     checked={value.noindex}
                     onChange={(checked) => set('noindex', checked)}
-                    label="Hide from search engines"
-                    help="Adds noindex and leaves it out of the sitemap."
+                    label={t('Hide from search engines')}
+                    help={t('Adds noindex and leaves it out of the sitemap.')}
                 />
                 <CheckboxRow
                     checked={value.nofollow}
                     onChange={(checked) => set('nofollow', checked)}
-                    label="Do not follow links on this page"
-                    help="Adds nofollow, so search engines give no weight to its links."
+                    label={t('Do not follow links on this page')}
+                    help={t(
+                        'Adds nofollow, so search engines give no weight to its links.',
+                    )}
                 />
                 <CheckboxRow
                     checked={value.sitemap_exclude || value.noindex}
                     disabled={value.noindex}
                     onChange={(checked) => set('sitemap_exclude', checked)}
-                    label="Leave out of the sitemap"
-                    help="Search engines can still find it through links."
+                    label={t('Leave out of the sitemap')}
+                    help={t('Search engines can still find it through links.')}
                 />
             </Disclosure>
 
@@ -526,7 +539,7 @@ function Counter({ length, hint }: { length: number; hint: number }) {
                 length > hint ? 'text-warning-text' : 'text-muted-foreground',
             )}
         >
-            {formatNumber(length)} / {formatNumber(hint)}
+            {t('{length, number} / {hint, number}', { length, hint })}
         </p>
     );
 }

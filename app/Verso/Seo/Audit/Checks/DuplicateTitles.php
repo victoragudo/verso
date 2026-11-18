@@ -11,6 +11,11 @@ use App\Verso\Seo\Audit\Severity;
 // Pages that share the same SEO title, so search engines cannot tell them apart.
 class DuplicateTitles extends BaseCheck
 {
+    protected const MESSAGES = [
+        'title' => ['message' => 'Same title as {count, plural, one {# other page} other {# other pages}}.'],
+        'description' => ['message' => 'Same description as {count, plural, one {# other page} other {# other pages}}.'],
+    ];
+
     public function key(): string
     {
         return 'duplicate-titles';
@@ -18,12 +23,12 @@ class DuplicateTitles extends BaseCheck
 
     public function label(): string
     {
-        return 'Pages with the same title';
+        return __('Pages with the same title');
     }
 
     public function description(): string
     {
-        return 'Each page should have its own title. When titles repeat, search engines may show the wrong page or none of them.';
+        return __('Each page should have its own title. When titles repeat, search engines may show the wrong page or none of them.');
     }
 
     public function severity(): Severity
@@ -35,7 +40,7 @@ class DuplicateTitles extends BaseCheck
     {
         $entries = $context->indexableEntries();
 
-        return CheckResult::of($this->duplicates($entries, fn (EntrySnapshot $entry): string => $entry->seoTitle, 'title'), count($entries), $context->maxItems);
+        return CheckResult::of($this->duplicates($entries, fn (EntrySnapshot $entry): string => $entry->seoTitle, self::MESSAGES['title']['message']), count($entries), $context->maxItems);
     }
 
     /**
@@ -45,7 +50,7 @@ class DuplicateTitles extends BaseCheck
      * @param  callable(EntrySnapshot): ?string  $value
      * @return list<IssueItem>
      */
-    protected function duplicates(array $entries, callable $value, string $noun): array
+    protected function duplicates(array $entries, callable $value, string $message): array
     {
         $groups = [];
 
@@ -66,7 +71,7 @@ class DuplicateTitles extends BaseCheck
 
             foreach ($group as $entry) {
                 $others = count($group) - 1;
-                $items[] = $entry->item("Same {$noun} as ".$this->count($others, 'other page', 'other pages').'.');
+                $items[] = $entry->item($message, ['count' => $others]);
             }
         }
 

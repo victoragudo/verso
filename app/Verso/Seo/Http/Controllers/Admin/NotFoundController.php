@@ -8,6 +8,7 @@ use App\Verso\Core\Database\TextSearch;
 use App\Verso\Core\Enums\Capability;
 use App\Verso\Core\Models\Redirect;
 use App\Verso\Core\Support\SiteTime;
+use App\Verso\I18n\Translate;
 use App\Verso\Seo\Audit\SeoAudit;
 use App\Verso\Seo\Http\Requests\NotFoundRedirectRequest;
 use App\Verso\Seo\Models\NotFoundHit;
@@ -83,7 +84,7 @@ class NotFoundController extends Controller
         $hit->delete();
         $this->audit->flush();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$redirect->from_path} now redirects to {$redirect->to_path}."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':from now redirects to :to.', ['from' => $redirect->from_path, 'to' => $redirect->to_path])]);
 
         return back();
     }
@@ -93,7 +94,7 @@ class NotFoundController extends Controller
         $hit->delete();
         $this->audit->flush();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Address removed from the list.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Address removed from the list.')]);
 
         return back();
     }
@@ -103,7 +104,7 @@ class NotFoundController extends Controller
         $count = NotFoundHit::query()->delete();
         $this->audit->flush();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Cleared {$count} addresses."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => Translate::icu('Cleared {count, plural, one {# address} other {# addresses}}.', ['count' => $count])]);
 
         return back();
     }

@@ -31,6 +31,7 @@ import {
     SiteDate,
 } from '@/components/verso/ui';
 import type { DataTableColumn } from '@/components/verso/ui';
+import { formatNumber, msg, t, Trans } from '@/lib/i18n';
 import {
     clear,
     destroy,
@@ -52,14 +53,14 @@ type Props = {
 };
 
 const SORT_LABELS: Record<Sort, string> = {
-    hits: 'Most visits',
-    recent: 'Latest visit',
-    path: 'Address A to Z',
+    hits: msg('Most visits'),
+    recent: msg('Latest visit'),
+    path: msg('Address A to Z'),
 };
 
 const STATUS_LABELS: Record<number, string> = {
-    301: '301 Permanent',
-    302: '302 Temporary',
+    301: msg('301 Permanent'),
+    302: msg('302 Temporary'),
 };
 
 // The 404 monitor: addresses that were not found, with close pages and a quick redirect.
@@ -84,7 +85,7 @@ export default function NotFoundMonitor({
     const columns: DataTableColumn<NotFoundRow>[] = [
         {
             key: 'path',
-            header: 'Address',
+            header: t('Address'),
             primary: true,
             className: 'max-w-0 w-2/5',
             cell: (row) => (
@@ -98,13 +99,13 @@ export default function NotFoundMonitor({
         },
         {
             key: 'hits',
-            header: 'Visits',
-            className: 'whitespace-nowrap tabular-nums md:text-right',
-            cell: (row) => row.hits.toLocaleString(),
+            header: t('Visits'),
+            className: 'whitespace-nowrap tabular-nums md:text-end',
+            cell: (row) => formatNumber(row.hits),
         },
         {
             key: 'last',
-            header: 'Last visit',
+            header: t('Last visit'),
             className: 'whitespace-nowrap text-muted-foreground',
             optional: true,
             defaultFrom: 'lg',
@@ -112,15 +113,15 @@ export default function NotFoundMonitor({
         },
         {
             key: 'referrer',
-            header: 'Came from',
+            header: t('Came from'),
             className: 'whitespace-nowrap text-muted-foreground',
             optional: true,
             defaultFrom: 'xl',
-            cell: (row) => row.referrer_host ?? 'Direct or unknown',
+            cell: (row) => row.referrer_host ?? t('Direct or unknown'),
         },
         {
             key: 'match',
-            header: 'Closest page',
+            header: t('Closest page'),
             wrap: true,
             className: 'max-w-0 w-1/3',
             cell: (row) =>
@@ -131,7 +132,9 @@ export default function NotFoundMonitor({
                             aria-hidden="true"
                         />
                         <span className="truncate">
-                            Redirects to {row.redirect}
+                            {t('Redirects to {path}', {
+                                path: row.redirect,
+                            })}
                         </span>
                     </span>
                 ) : row.suggestions[0] ? (
@@ -146,7 +149,7 @@ export default function NotFoundMonitor({
                     </span>
                 ) : (
                     <span className="text-xs text-muted-foreground">
-                        No close page found
+                        {t('No close page found')}
                     </span>
                 ),
         },
@@ -154,23 +157,26 @@ export default function NotFoundMonitor({
 
     return (
         <>
-            <Head title="404 monitor" />
+            <Head title={t('404 monitor')} />
             <PageHeader
                 icon="redirects"
-                title="404 monitor"
+                title={t('404 monitor')}
                 description={
-                    <>
-                        Addresses people asked for that do not exist:{' '}
-                        <span className="tabular-nums">
-                            {totals.paths.toLocaleString()}
-                        </span>{' '}
-                        addresses,{' '}
-                        <span className="tabular-nums">
-                            {totals.hits.toLocaleString()}
-                        </span>{' '}
-                        visits. Kept {settings.retentionDays} days after the
-                        last visit. No personal data is stored.
-                    </>
+                    <Trans
+                        text={t(
+                            'Addresses people asked for that do not exist: <num>{paths, plural, one {# address} other {# addresses}}</num>, <num>{hits, plural, one {# visit} other {# visits}}</num>. Kept {days, plural, one {# day} other {# days}} after the last visit. No personal data is stored.',
+                            {
+                                paths: totals.paths,
+                                hits: totals.hits,
+                                days: settings.retentionDays,
+                            },
+                        )}
+                        components={{
+                            num: (children) => (
+                                <span className="tabular-nums">{children}</span>
+                            ),
+                        }}
+                    />
                 }
                 actions={
                     can.manage &&
@@ -182,7 +188,9 @@ export default function NotFoundMonitor({
                             onClick={() => {
                                 if (
                                     window.confirm(
-                                        'Clear the whole list of missing addresses?',
+                                        t(
+                                            'Clear the whole list of missing addresses?',
+                                        ),
                                     )
                                 ) {
                                     router.delete(clear.url(), {
@@ -191,7 +199,7 @@ export default function NotFoundMonitor({
                                 }
                             }}
                         >
-                            Clear the list
+                            {t('Clear the list')}
                         </Button>
                     )
                 }
@@ -201,8 +209,10 @@ export default function NotFoundMonitor({
                 <NoticeBanner
                     tone="warning"
                     className="mb-4"
-                    title="The 404 monitor is off"
-                    description="New missing addresses are not counted. Turn it on in System settings, SEO."
+                    title={t('The 404 monitor is off')}
+                    description={t(
+                        'New missing addresses are not counted. Turn it on in System settings, SEO.',
+                    )}
                 />
             )}
 
@@ -215,27 +225,30 @@ export default function NotFoundMonitor({
                         reload({ search });
                     }}
                 >
-                    <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                         type="search"
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Search addresses"
-                        aria-label="Search addresses"
-                        className="pl-9"
+                        placeholder={t('Search addresses')}
+                        aria-label={t('Search addresses')}
+                        className="ps-9"
                     />
                 </form>
                 <Select
                     value={filters.sort}
                     onValueChange={(value) => reload({ sort: value as Sort })}
                 >
-                    <SelectTrigger className="w-full sm:w-44" aria-label="Sort">
+                    <SelectTrigger
+                        className="w-full sm:w-44"
+                        aria-label={t('Sort')}
+                    >
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                         {(Object.keys(SORT_LABELS) as Sort[]).map((sort) => (
                             <SelectItem key={sort} value={sort}>
-                                {SORT_LABELS[sort]}
+                                {t(SORT_LABELS[sort])}
                             </SelectItem>
                         ))}
                     </SelectContent>
@@ -246,17 +259,17 @@ export default function NotFoundMonitor({
                 rows={rows.data}
                 columns={columns}
                 rowKey={(row) => row.id}
-                caption="Missing addresses"
+                caption={t('Missing addresses')}
                 rowLabel={(row) => row.path}
                 rowActions={(row) =>
                     can.manage
                         ? [
                               {
-                                  label: 'Create redirect',
+                                  label: t('Create redirect'),
                                   onSelect: () => setTarget(row),
                               },
                               {
-                                  label: 'Remove from the list',
+                                  label: t('Remove from the list'),
                                   destructive: true,
                                   onSelect: () =>
                                       router.delete(destroy.url(row.id), {
@@ -271,13 +284,17 @@ export default function NotFoundMonitor({
                         icon="redirects"
                         title={
                             filters.search
-                                ? `No addresses match “${filters.search}”.`
-                                : 'No missing pages so far.'
+                                ? t('No addresses match “{search}”.', {
+                                      search: filters.search,
+                                  })
+                                : t('No missing pages so far.')
                         }
                         description={
                             filters.search
                                 ? undefined
-                                : 'When someone asks for an address that does not exist, it shows up here.'
+                                : t(
+                                      'When someone asks for an address that does not exist, it shows up here.',
+                                  )
                         }
                     />
                 }
@@ -331,18 +348,28 @@ function RedirectDialog({
             <DialogContent>
                 <form onSubmit={submit} className="grid gap-4">
                     <DialogHeader>
-                        <DialogTitle>Create redirect</DialogTitle>
+                        <DialogTitle>{t('Create redirect')}</DialogTitle>
                         <DialogDescription>
-                            Visitors of{' '}
-                            <span className="font-mono">{row.path}</span> will
-                            go to the page you pick.
+                            <Trans
+                                text={t(
+                                    'Visitors of <path>{path}</path> will go to the page you pick.',
+                                    { path: row.path },
+                                )}
+                                components={{
+                                    path: (children) => (
+                                        <span className="font-mono">
+                                            {children}
+                                        </span>
+                                    ),
+                                }}
+                            />
                         </DialogDescription>
                     </DialogHeader>
 
                     {row.suggestions.length > 0 && (
                         <fieldset className="grid gap-2">
                             <legend className="mb-1 text-sm font-medium">
-                                Close pages
+                                {t('Close pages')}
                             </legend>
                             {row.suggestions.map((suggestion) => (
                                 <Button
@@ -356,7 +383,7 @@ function RedirectDialog({
                                     aria-pressed={
                                         form.data.to_path === suggestion.path
                                     }
-                                    className="h-auto min-h-10 justify-start py-2 text-left whitespace-normal"
+                                    className="h-auto min-h-10 justify-start py-2 text-start whitespace-normal"
                                     onClick={() =>
                                         form.setData('to_path', suggestion.path)
                                     }
@@ -375,20 +402,22 @@ function RedirectDialog({
                     )}
 
                     <div className="grid gap-2">
-                        <Label htmlFor="redirect-to">Send visitors to</Label>
+                        <Label htmlFor="redirect-to">
+                            {t('Send visitors to')}
+                        </Label>
                         <Input
                             id="redirect-to"
                             value={form.data.to_path}
                             onChange={(event) =>
                                 form.setData('to_path', event.target.value)
                             }
-                            placeholder="/blog/new-post or https://"
+                            placeholder={t('/blog/new-post or https://')}
                             required
                         />
                         <InputError message={form.errors.to_path} />
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="redirect-status">Type</Label>
+                        <Label htmlFor="redirect-status">{t('Type')}</Label>
                         <Select
                             value={form.data.status_code}
                             onValueChange={(value) =>
@@ -404,7 +433,9 @@ function RedirectDialog({
                             <SelectContent>
                                 {statusCodes.map((code) => (
                                     <SelectItem key={code} value={String(code)}>
-                                        {STATUS_LABELS[code] ?? code}
+                                        {STATUS_LABELS[code]
+                                            ? t(STATUS_LABELS[code])
+                                            : code}
                                     </SelectItem>
                                 ))}
                             </SelectContent>
@@ -418,14 +449,14 @@ function RedirectDialog({
                             onClick={onClose}
                             className="min-h-10 md:min-h-9"
                         >
-                            Cancel
+                            {t('Cancel')}
                         </Button>
                         <Button
                             type="submit"
                             disabled={form.processing}
                             className="min-h-10 md:min-h-9"
                         >
-                            Create redirect
+                            {t('Create redirect')}
                         </Button>
                     </DialogFooter>
                 </form>
@@ -435,5 +466,5 @@ function RedirectDialog({
 }
 
 NotFoundMonitor.layout = {
-    breadcrumbs: [{ title: '404 monitor', href: index() }],
+    breadcrumbs: [{ title: msg('404 monitor'), href: index() }],
 };

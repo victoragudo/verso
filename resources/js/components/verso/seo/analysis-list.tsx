@@ -1,10 +1,11 @@
+import { msg, t } from '@/lib/i18n';
 import type { CheckResult, CheckStatus } from '@/lib/seo-analysis';
 import { cn } from '@/lib/utils';
 
 const STATUS_LABELS: Record<CheckStatus, string> = {
-    problem: 'Problem',
-    ok: 'Could be better',
-    good: 'Good',
+    problem: msg('Problem'),
+    ok: msg('Could be better'),
+    good: msg('Good'),
 };
 
 const STATUS_DOTS: Record<CheckStatus, string> = {
@@ -43,10 +44,12 @@ export function AnalysisList({
                     />
                     <span className="min-w-0 break-words">
                         <span className="sr-only">
-                            {STATUS_LABELS[check.status]}:{' '}
+                            {t('{status}:', {
+                                status: t(STATUS_LABELS[check.status]),
+                            })}{' '}
                         </span>
                         <span className="font-medium text-foreground">
-                            {check.label}:
+                            {t('{label}:', { label: check.label })}
                         </span>{' '}
                         <span className="text-muted-foreground">
                             {check.message}
@@ -66,15 +69,21 @@ export function countSummary(checks: CheckResult[]): string {
     const improve = checks.filter((check) => check.status === 'ok').length;
 
     if (problems === 0 && improve === 0) {
-        return 'All good';
+        return t('All good');
     }
 
-    return [
-        problems > 0
-            ? `${problems} ${problems === 1 ? 'problem' : 'problems'}`
-            : null,
-        improve > 0 ? `${improve} to improve` : null,
-    ]
-        .filter(Boolean)
-        .join(', ');
+    if (improve === 0) {
+        return t('{problems, plural, one {# problem} other {# problems}}', {
+            problems,
+        });
+    }
+
+    if (problems === 0) {
+        return t('{improve} to improve', { improve });
+    }
+
+    return t(
+        '{problems, plural, one {# problem} other {# problems}}, {improve} to improve',
+        { problems, improve },
+    );
 }

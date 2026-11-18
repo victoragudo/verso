@@ -82,7 +82,7 @@ it('checks title length with the title format', function () {
     Entry::factory()->published()->create(['title' => 'Rye']);
     Entry::factory()->published()->create(['title' => str_repeat('Sourdough starter tips ', 4)]);
 
-    $details = collect(checkResult('title-length')->items)->pluck('detail')->all();
+    $details = collect(checkResult('title-length')->items)->map(fn ($item) => $item->displayDetail())->all();
 
     expect($details)->toHaveCount(2)
         ->and($details[0])->toContain('use at least 30')
@@ -95,7 +95,7 @@ it('finds duplicate titles and descriptions', function () {
     Entry::factory()->page()->published()->create(['title' => 'Contact us', 'excerpt' => 'Write to us.']);
 
     expect(checkResult('duplicate-titles')->affected)->toBe(2)
-        ->and(checkResult('duplicate-titles')->items[0]->detail)->toBe('Same title as 1 other page.')
+        ->and(checkResult('duplicate-titles')->items[0]->displayDetail())->toBe('Same title as 1 other page.')
         ->and(checkResult('duplicate-descriptions')->affected)->toBe(2);
 });
 
@@ -123,8 +123,8 @@ it('counts images without alt text in the library and in content', function () {
     $result = checkResult('images-without-alt');
 
     expect($result->affected)->toBe(3)
-        ->and($result->items[0]->detail)->toBe('2 images need alt text.')
-        ->and($result->items[1]->detail)->toContain('1 image from another site');
+        ->and($result->items[0]->displayDetail())->toBe('2 images need alt text.')
+        ->and($result->items[1]->displayDetail())->toContain('1 image from another site');
 });
 
 it('finds hidden pages that are in a menu', function () {

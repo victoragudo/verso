@@ -29,6 +29,6 @@ class AltTextRequest extends FormRequest
     /** @return array<string, string> */
     public function attributes(): array
     {
-        return ['items.*.alt' => 'alt text'];
+        return ['items.*.alt' => __('alt text')];
     }
 }

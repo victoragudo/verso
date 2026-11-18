@@ -20,12 +20,12 @@ class NoindexInMenus extends BaseCheck
 
     public function label(): string
     {
-        return 'Hidden pages linked from menus';
+        return __('Hidden pages linked from menus');
     }
 
     public function description(): string
     {
-        return 'These pages are in a menu, so they matter to visitors, but they are hidden from search engines. Check that this is what you want.';
+        return __('These pages are in a menu, so they matter to visitors, but they are hidden from search engines. Check that this is what you want.');
     }
 
     public function severity(): Severity
@@ -35,7 +35,7 @@ class NoindexInMenus extends BaseCheck
 
     public function fix(): ?IssueFix
     {
-        return IssueFix::link('Open menus', route('admin.site.menus.index'));
+        return IssueFix::link(__('Open menus'), route('admin.site.menus.index'));
     }
 
     public function run(AuditContext $context): CheckResult
@@ -62,7 +62,7 @@ class NoindexInMenus extends BaseCheck
             $names = $menuItems->map(fn (MenuItem $item): string => $item->menu->name)->filter()->unique()->implode(', ');
             /** @var EntrySnapshot $entry */
             $entry = $hidden[(int) $entryId];
-            $items[] = $entry->item('Hidden from search engines, but linked from: '.$names.'.');
+            $items[] = $entry->item(message: 'Hidden from search engines, but linked from: {menus}.', values: ['menus' => $names]);
         }
 
         return CheckResult::of($items, max(1, count($items)), $context->maxItems);

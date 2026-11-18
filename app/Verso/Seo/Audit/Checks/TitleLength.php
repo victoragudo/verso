@@ -21,12 +21,12 @@ class TitleLength extends BaseCheck
 
     public function label(): string
     {
-        return 'Titles that are too long or too short';
+        return __('Titles that are too long or too short');
     }
 
     public function description(): string
     {
-        return "Search engines show about {$this->max} characters of a title. Aim for {$this->min} to {$this->max} characters with the main words first.";
+        return __('Search engines show about :max characters of a title. Aim for :min to :max characters with the main words first.', ['min' => $this->min, 'max' => $this->max]);
     }
 
     public function severity(): Severity
@@ -43,9 +43,9 @@ class TitleLength extends BaseCheck
             $length = mb_strlen($entry->seoTitle);
 
             if ($length > $this->max) {
-                $items[] = $entry->item("{$length} characters, search engines cut it after about {$this->max}.");
+                $items[] = $entry->item(message: '{length, plural, one {# character} other {# characters}}, search engines cut it after about {max}.', values: ['length' => $length, 'max' => $this->max]);
             } elseif ($length < $this->min) {
-                $items[] = $entry->item("{$length} characters, use at least {$this->min} to say what the page is about.");
+                $items[] = $entry->item(message: '{length, plural, one {# character} other {# characters}}, use at least {min} to say what the page is about.', values: ['length' => $length, 'min' => $this->min]);
             }
         }
 

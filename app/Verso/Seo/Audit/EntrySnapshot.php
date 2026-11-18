@@ -27,15 +27,19 @@ final readonly class EntrySnapshot
         return ! $this->noindex;
     }
 
-    public function item(string $detail): IssueItem
+    /**
+     * @param  array<string, string|int|float>  $values
+     */
+    public function item(string $message, array $values = []): IssueItem
     {
         return new IssueItem(
             key: 'entry-'.$this->id,
-            title: $this->title === '' ? 'Untitled' : $this->title,
-            detail: $detail,
+            title: $this->title,
+            detail: $message,
             editUrl: $this->editUrl,
             type: $this->type,
             typeLabel: $this->typeLabel,
+            detailValues: $values,
         );
     }
 }
