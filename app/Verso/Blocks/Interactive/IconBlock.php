@@ -60,7 +60,15 @@ class IconBlock extends ModuleBlock implements CacheableBlock
 
         return $url === null
             ? '<span class="'.$classes.'">'.$svg.'</span>'
-            : '<a class="'.$classes.'" href="'.e($url).'"'.($label !== '' ? ' aria-label="'.e($label).'"' : '').'>'.$svg.'</a>';
+            : '<a class="'.$classes.'" href="'.e($url).'" aria-label="'.e($label !== '' ? $label : $this->linkName($url)).'">'.$svg.'</a>';
+    }
+
+    // A name for a link without a label: the site it goes to, like "instagram.com".
+    protected function linkName(string $url): string
+    {
+        $host = parse_url($url, PHP_URL_HOST);
+
+        return is_string($host) && $host !== '' ? preg_replace('/^www\./', '', $host) ?? $host : $url;
     }
 
     public function assets(): array
