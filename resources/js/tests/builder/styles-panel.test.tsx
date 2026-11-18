@@ -8,6 +8,7 @@ import { resetBuilder, setupBuilder } from '@/builder/setup';
 import { styleClipboard } from '@/builder/styles';
 import { BlockInspector } from '@/components/verso/editor/block-inspector';
 import type { Block } from '@/types';
+import { pickOption } from '@/tests/pick-option';
 
 const manifest: EditorManifest = {
     version: 1,
@@ -272,10 +273,7 @@ describe('BlockInspector', () => {
             />,
         );
         open('Layout');
-        await userEvent.selectOptions(
-            screen.getByLabelText('Justify'),
-            'Between',
-        );
+        await pickOption('Justify', 'Between');
 
         expect(onChange).toHaveBeenCalledWith({
             ...heading,

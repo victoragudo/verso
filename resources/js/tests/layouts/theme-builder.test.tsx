@@ -4,6 +4,7 @@ import { conditionSummary } from '@/components/verso/layouts/conditions';
 import { ConditionsEditor } from '@/components/verso/layouts/conditions-editor';
 import { LayoutSettingsFields } from '@/components/verso/layouts/layout-settings';
 import type { LayoutConditionDefinition } from '@/components/verso/layouts/types';
+import { pickOption } from '@/tests/pick-option';
 
 const definitions: LayoutConditionDefinition[] = [
     { key: 'everywhere', label: 'Everywhere', options: null },
@@ -42,7 +43,7 @@ describe('conditionSummary', () => {
 });
 
 describe('ConditionsEditor', () => {
-    it('adds, changes and removes rules', () => {
+    it('adds, changes and removes rules', async () => {
         const onChange = vi.fn();
         const { rerender } = render(
             <ConditionsEditor
@@ -64,9 +65,7 @@ describe('ConditionsEditor', () => {
                 onChange={onChange}
             />,
         );
-        fireEvent.change(screen.getByLabelText('Show on'), {
-            target: { value: 'content_type' },
-        });
+        await pickOption('Show on', 'Content type');
         expect(onChange).toHaveBeenLastCalledWith([
             { type: 'content_type', value: 'post', exclude: false },
         ]);

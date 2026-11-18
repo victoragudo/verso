@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { SearchableSelect } from '@/components/verso/ui';
+import { OptionSelect, SearchableSelect } from '@/components/verso/ui';
 import { t } from '@/lib/i18n';
 import type { LayoutConditionDefinition, LayoutRule } from './types';
 
@@ -12,9 +12,6 @@ type Props = {
     definitions: LayoutConditionDefinition[];
     onChange: (rules: LayoutRule[]) => void;
 };
-
-const SELECT_CLASS =
-    'h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm shadow-xs dark:bg-input/30';
 
 // The rules that say where a layout shows. A layout shows when one rule matches and no "except" rule matches.
 export function ConditionsEditor({ rules, definitions, onChange }: Props) {
@@ -48,29 +45,26 @@ export function ConditionsEditor({ rules, definitions, onChange }: Props) {
                                 >
                                     {t('Show on')}
                                 </Label>
-                                <select
+                                <OptionSelect
                                     id={`${ruleId}-type`}
-                                    className={SELECT_CLASS}
                                     value={rule.type}
-                                    onChange={(event) => {
+                                    onValueChange={(type) => {
                                         const next = definitions.find(
-                                            (item) =>
-                                                item.key === event.target.value,
+                                            (item) => item.key === type,
                                         );
                                         set(index, {
                                             ...rule,
-                                            type: event.target.value,
+                                            type,
                                             value:
                                                 next?.options?.[0]?.value ?? '',
                                         });
                                     }}
-                                >
-                                    {definitions.map((item) => (
-                                        <option key={item.key} value={item.key}>
-                                            {item.label}
-                                        </option>
-                                    ))}
-                                </select>
+                                    options={definitions.map((item) => ({
+                                        value: item.key,
+                                        label: item.label,
+                                    }))}
+                                    searchPlaceholder={t('Search options')}
+                                />
                             </div>
                             {definition?.options && (
                                 <div className="grid gap-1">

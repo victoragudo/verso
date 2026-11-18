@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { OptionSelect } from '@/components/verso/ui/option-select';
 import { languageName, t } from '@/lib/i18n';
 import type { PageEditorContext } from '@/lib/easy/page-editor-registry';
 import type { Block } from '@/types';
@@ -11,7 +12,6 @@ import {
     ChangesPreview,
     HelperDialog,
     HelperError,
-    SELECT_CLASS,
     useHelperTask,
 } from './helper-parts';
 import { changedTexts } from './page-text';
@@ -128,19 +128,17 @@ export function PageTranslator({ config, context, onClose }: Props) {
                     <Label htmlFor={selectId}>
                         {t('ai-assistant::Language')}
                     </Label>
-                    <select
+                    <OptionSelect
                         id={selectId}
-                        className={SELECT_CLASS}
                         value={locale}
                         disabled={busy}
-                        onChange={(event) => setLocale(event.target.value)}
-                    >
-                        {config.locales.map((item) => (
-                            <option key={item.code} value={item.code}>
-                                {languageName(item.code)}
-                            </option>
-                        ))}
-                    </select>
+                        onValueChange={setLocale}
+                        options={config.locales.map((item) => ({
+                            value: item.code,
+                            label: languageName(item.code),
+                        }))}
+                        searchPlaceholder={t('ai-assistant::Search languages')}
+                    />
                     <p className="text-xs text-muted-foreground">
                         {t(
                             'ai-assistant::The page name stays as it is. Save the page when you are happy with the texts.',

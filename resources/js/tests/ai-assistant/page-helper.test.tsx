@@ -18,6 +18,7 @@ import {
     heroSection,
     jsonResponse,
 } from './page-helper-fixtures';
+import { pickOption } from '@/tests/pick-option';
 
 const fetchMock = vi.fn();
 
@@ -464,7 +465,7 @@ describe('translate the page', () => {
         await user.click(
             screen.getByRole('button', { name: /Translate this page/ }),
         );
-        await user.selectOptions(screen.getByLabelText('Language'), 'fr');
+        await pickOption('Language', 'French');
         await user.click(
             screen.getByRole('button', { name: 'Translate the page' }),
         );

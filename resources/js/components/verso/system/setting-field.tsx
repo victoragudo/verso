@@ -3,6 +3,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { OptionSelect } from '@/components/verso/ui/option-select';
 import { StatusBadge } from '@/components/verso/ui';
 import { formatList, t, Trans } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -387,22 +388,20 @@ function UnitInput({
                     className="min-w-0 flex-1 user-invalid:border-destructive"
                 />
                 {choices.length > 1 ? (
-                    <select
+                    <OptionSelect
                         id={unitId}
                         aria-label={t('Unit of {setting}', {
                             setting: setting.label,
                         })}
                         value={unit}
                         disabled={disabled}
-                        onChange={(event) => changeUnit(event.target.value)}
-                        className="h-10 shrink-0 rounded-md border border-input bg-card px-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50 md:h-9"
-                    >
-                        {choices.map((choice) => (
-                            <option key={choice} value={choice}>
-                                {unitLabel(choice)}
-                            </option>
-                        ))}
-                    </select>
+                        onValueChange={changeUnit}
+                        options={choices.map((choice) => ({
+                            value: choice,
+                            label: unitLabel(choice),
+                        }))}
+                        className="w-auto shrink-0"
+                    />
                 ) : (
                     unitLabel(setting.unit) !== '' && (
                         <span className="flex h-10 shrink-0 items-center px-1 text-sm text-muted-foreground md:h-9">

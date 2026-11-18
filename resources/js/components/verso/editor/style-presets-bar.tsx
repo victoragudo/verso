@@ -11,6 +11,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { OptionSelect } from '@/components/verso/ui/option-select';
 import { t } from '@/lib/i18n';
 import { destroy, store, update } from '@/routes/admin/editor/presets';
 import type { Block } from '@/types';
@@ -115,33 +116,32 @@ export function StylePresetsBar({ block, onChange, canEdit }: Props) {
                 <Label htmlFor={`${id}-preset`} className="text-xs">
                     {t('Style preset')}
                 </Label>
-                <select
+                <OptionSelect
                     id={`${id}-preset`}
+                    size="sm"
                     value={current ?? ''}
-                    onChange={(event) =>
-                        onChange(
-                            withPreset(
-                                block,
-                                event.target.value === ''
-                                    ? null
-                                    : event.target.value,
-                            ),
-                        )
+                    onValueChange={(key) =>
+                        onChange(withPreset(block, key === '' ? null : key))
                     }
-                    className="h-8 rounded-md border border-input bg-transparent px-2 text-sm shadow-xs dark:bg-input/30"
-                >
-                    <option value="">{t('No preset')}</option>
-                    {presets.map((item) => (
-                        <option key={item.key} value={item.key}>
-                            {item.label}
-                        </option>
-                    ))}
-                    {current !== null && !preset && (
-                        <option value={current}>
-                            {t('{name} (deleted)', { name: current })}
-                        </option>
-                    )}
-                </select>
+                    options={[
+                        { value: '', label: t('No preset') },
+                        ...presets.map((item) => ({
+                            value: item.key,
+                            label: item.label,
+                        })),
+                        ...(current !== null && !preset
+                            ? [
+                                  {
+                                      value: current,
+                                      label: t('{name} (deleted)', {
+                                          name: current,
+                                      }),
+                                  },
+                              ]
+                            : []),
+                    ]}
+                    searchPlaceholder={t('Search presets')}
+                />
                 <p className="text-xs text-muted-foreground">
                     {t('The block styles below go on top of the preset.')}
                 </p>

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import MenusIndex from '@/pages/admin/site/menus';
 import { resetPageProps, router, setPageProps } from '@/tests/mocks/inertia';
 import type { MenuItemNode } from '@/types';
+import { pickOption } from '@/tests/pick-option';
 
 vi.mock('@inertiajs/react', async () => {
     const { inertiaMock } = await import('@/tests/mocks/inertia');
@@ -188,9 +189,9 @@ describe('menu builder', () => {
         await userEvent.click(
             within(row).getByRole('checkbox', { name: 'sponsored' }),
         );
-        await userEvent.selectOptions(
-            within(row).getByLabelText('Who sees it'),
-            'members',
+        await pickOption(
+            within(row).getByRole('combobox', { name: 'Who sees it' }),
+            'Signed in members only',
         );
 
         expect(savedItems()[0]).toMatchObject({

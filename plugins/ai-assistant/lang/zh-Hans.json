@@ -77,6 +77,7 @@
     "Requests per user": "每位用户的请求数",
     "Retries": "重试次数",
     "Saved key {key}. Type a new one to replace it.": "已保存密钥 {key}。输入新密钥即可替换。",
+    "Search languages": "搜索语言",
     "Select some text in the editor first.": "请先在编辑器中选择一些文字。",
     "Selected text": "所选文字",
     "Set up the AI helper": "设置 AI 帮手",

@@ -11,6 +11,7 @@ import type {
     PluginBlockDefinition,
     SitePartSummary,
 } from '@/types';
+import { pickOption } from '@/tests/pick-option';
 
 vi.mock('@inertiajs/react', async () => {
     const { inertiaMock } = await import('@/tests/mocks/inertia');
@@ -434,10 +435,7 @@ describe('Colors and fonts', () => {
         fireEvent.change(screen.getByLabelText('Accent color code'), {
             target: { value: '#8a3b12' },
         });
-        await userEvent.selectOptions(
-            screen.getByLabelText('Headings'),
-            'system',
-        );
+        await pickOption('Headings', 'System (sans serif)');
 
         expect(frame.getAttribute('src')).toContain(
             'tokens%5Bcolor.accent%5D=%238a3b12',

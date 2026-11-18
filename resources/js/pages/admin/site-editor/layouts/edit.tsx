@@ -36,7 +36,11 @@ import type {
     LayoutSettingsValue,
     LayoutSummary,
 } from '@/components/verso/layouts/types';
-import { SiteDate, StatusBadge } from '@/components/verso/ui';
+import {
+    OptionSelect,
+    SiteDate,
+    StatusBadge,
+} from '@/components/verso/ui';
 import { msg, t } from '@/lib/i18n';
 import {
     destroy,
@@ -537,23 +541,14 @@ export default function ThemeBuilderEdit({
                                 >
                                     {t('Preview on')}
                                 </Label>
-                                <select
+                                <OptionSelect
                                     id={`${id}-target`}
                                     value={target}
-                                    onChange={(event) =>
-                                        setTarget(event.target.value)
-                                    }
-                                    className="h-9 max-w-72 rounded-md border border-input bg-background px-2 text-sm"
-                                >
-                                    {previewTargets.map((item) => (
-                                        <option
-                                            key={item.value}
-                                            value={item.value}
-                                        >
-                                            {item.label}
-                                        </option>
-                                    ))}
-                                </select>
+                                    onValueChange={setTarget}
+                                    options={previewTargets}
+                                    searchPlaceholder={t('Search pages')}
+                                    className="w-72 max-w-full"
+                                />
                             </div>
                             <ToggleGroup
                                 type="single"
