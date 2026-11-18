@@ -396,6 +396,12 @@ export type EntrySeoFields = {
     noindex: boolean;
     og_image: string | null;
     sitemap_exclude: boolean;
+    focus_keyphrase: string | null;
+    nofollow: boolean;
+    og_title: string | null;
+    og_description: string | null;
+    // Score of the editor checks from 0 to 100, saved for the traffic light in lists.
+    score: number | null;
 };
 
 // One row of the redirects admin list.

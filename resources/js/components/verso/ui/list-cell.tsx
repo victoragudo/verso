@@ -19,6 +19,9 @@ export type ServerListColumn = {
 };
 
 const SEO_LABELS: Record<string, { label: string; tone: StatusTone }> = {
+    good: { label: 'Good', tone: 'success' },
+    ok: { label: 'Needs work', tone: 'warning' },
+    poor: { label: 'Poor', tone: 'danger' },
     complete: { label: 'Complete', tone: 'success' },
     partial: { label: 'Partial', tone: 'warning' },
     missing: { label: 'Missing', tone: 'neutral' },
