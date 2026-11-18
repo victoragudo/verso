@@ -89,7 +89,7 @@ Recommended modes: folders `0755` (one user) or `0775` (shared group with the we
 | Key | Env var | Default | Unit | Range | Group | What it does |
 |---|---|---|---|---|---|---|
 | `verso.editor.max_blocks` | `VERSO_EDITOR_MAX_BLOCKS` | 2000 | items | 100..20000 | security | Most blocks one entry can hold, counting nested blocks. |
-| `verso.editor.max_depth` | `VERSO_EDITOR_MAX_DEPTH` | 4 | items | 1..10 | security | How deep blocks can be nested (columns inside an entry count as one level). |
+| `verso.editor.max_depth` | `VERSO_EDITOR_MAX_DEPTH` | 8 | items | 1..10 | security | How deep blocks can be nested (columns inside an entry count as one level). |
 | `verso.editor.custom_css_max` | `VERSO_EDITOR_CUSTOM_CSS_MAX` | 2000 | characters | 100..100000 | security | Longest custom CSS one block can hold, in characters. |
 | `verso.builder.custom_code.css_max` | `VERSO_CUSTOM_CSS_MAX` | 50000 | characters | 1000..1000000 | security |  |
 | `verso.builder.custom_code.js_max` | `VERSO_CUSTOM_JS_MAX` | 50000 | characters | 1000..1000000 | security |  |
@@ -324,7 +324,18 @@ These stay in `config/*.php` with an env override. Most are structural (cache ke
 | `verso.editor.plugin_text_max` | `VERSO_EDITOR_PLUGIN_TEXT_MAX` | 1000 | characters | Longest text a plugin block text field can hold, in characters. |
 | `verso.editor.breakpoints.tablet` | `VERSO_BREAKPOINT_TABLET` | 1024 | pixels | Largest screen width in pixels of each screen size used by responsive block styles. |
 | `verso.editor.breakpoints.mobile` | `VERSO_BREAKPOINT_MOBILE` | 640 | pixels |  |
-| `verso.editor.custom_css_capability` | `VERSO_EDITOR_CUSTOM_CSS_CAPABILITY` | manage_settings |  | Capability a user needs to save custom CSS on a block. |
+| `verso.editor.custom_css_capability` | `VERSO_EDITOR_CUSTOM_CSS_CAPABILITY` | edit_custom_css |  | Capability a user needs to save custom CSS on a block. `manage_settings` implies it. |
+| `verso.editor.presets.max_saved` | `VERSO_STYLE_PRESETS_MAX` | 100 | items | Most style presets people can save from the Styles panel. |
+| `verso.blocks.asset_cache_seconds` | `VERSO_BLOCK_ASSET_CACHE_SECONDS` | 31536000 | seconds | How long browsers may keep block CSS and JavaScript files. The URL changes when a file changes. |
+| `verso.layouts.max_revisions` | `VERSO_LAYOUTS_MAX_REVISIONS` | 20 | items | Published versions kept per theme builder layout. |
+| `verso.layouts.max_conditions` | `VERSO_LAYOUTS_MAX_CONDITIONS` | 30 | items | Most rules one layout can have. |
+| `verso.layouts.words_per_minute` | `VERSO_READING_WORDS_PER_MINUTE` | 230 | words | Words people read in a minute, for the reading time block. |
+| `verso.layouts.query_max` | `VERSO_QUERY_LOOP_MAX` | 48 | items | Most entries one query loop shows on a page. |
+| `verso.layouts.query_choices` | `VERSO_QUERY_LOOP_CHOICES` | 300 | items | Most terms and authors offered as query loop filters. |
+| `verso.library.editor_items` | `VERSO_LIBRARY_EDITOR_ITEMS` | 200 | items | Most library items sent to the editor Add panel. |
+| `verso.library.import_max` | `VERSO_LIBRARY_IMPORT_MAX` | 100 | items | Most items one library import file can add. |
+| `verso.library.import_max_kb` | `VERSO_LIBRARY_IMPORT_MAX_KB` | 2048 | KB | Biggest library import file. |
+| `verso.library.used_in_limit` | `VERSO_LIBRARY_USED_IN_LIMIT` | 50 | items | Pages listed under "Used in" for a synced block. |
 | `verso.editor.embed.youtube_url` | `VERSO_EMBED_YOUTUBE_URL` | https://www.youtube-nocookie.com/embed/ |  | Privacy friendly players used by the embed block. |
 | `verso.editor.embed.vimeo_url` | `VERSO_EMBED_VIMEO_URL` | https://player.vimeo.com/video/ |  |  |
 | `verso.builder.recent_limit` | `VERSO_BUILDER_RECENT_LIMIT` | 6 | items | How many items the "Recently used" list of the Add panel keeps. |
