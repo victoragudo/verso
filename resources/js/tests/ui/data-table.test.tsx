@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { DataTable } from '@/components/verso/ui/data-table';
+import { DataTable, sortByKey } from '@/components/verso/ui/data-table';
 import type { DataTableColumn } from '@/components/verso/ui/data-table';
 
 vi.mock(
@@ -81,12 +81,43 @@ describe('DataTable', () => {
         ).toBeInTheDocument();
     });
 
-    it('hides the table under md and shows it from md up', () => {
+    it('shows the table only when the list is at least 40rem wide', () => {
         render(
             <DataTable rows={posts} columns={columns} rowKey={(p) => p.id} />,
         );
 
-        expect(screen.getByRole('table')).toHaveClass('hidden', 'md:table');
+        expect(screen.getByRole('table')).toHaveClass(
+            'hidden',
+            '@min-[40rem]/table:table',
+        );
+        expect(screen.getByRole('table').parentElement).toHaveClass(
+            '@container/table',
+        );
+    });
+
+    it('gives every header cell a column scope', () => {
+        render(
+            <DataTable
+                rows={posts}
+                columns={columns}
+                rowKey={(p) => p.id}
+                rowActions={() => [{ label: 'Edit', href: '/admin' }]}
+                selection={{
+                    selected: [],
+                    onChange: () => undefined,
+                    label: (post) => `Select ${post.title}`,
+                }}
+            />,
+        );
+
+        const headers = within(screen.getByRole('table')).getAllByRole(
+            'columnheader',
+        );
+
+        expect(headers).toHaveLength(6);
+        headers.forEach((header) =>
+            expect(header).toHaveAttribute('scope', 'col'),
+        );
     });
 
     it('adds a hidden caption for screen readers', () => {
@@ -159,14 +190,14 @@ describe('DataTable', () => {
 });
 
 describe('DataTable stacked mode', () => {
-    it('shows one card per row that is hidden from md up', () => {
+    it('shows one card per row while the list is narrower than 40rem', () => {
         const { container } = render(
             <DataTable rows={posts} columns={columns} rowKey={(p) => p.id} />,
         );
 
         const list = stackedList(container);
 
-        expect(list).toHaveClass('md:hidden');
+        expect(list).toHaveClass('@min-[40rem]/table:hidden');
         expect(within(list).getAllByRole('listitem')).toHaveLength(3);
     });
 
@@ -483,5 +514,96 @@ describe('DataTable row labels', () => {
         expect(
             screen.getAllByRole('button', { name: 'Row actions' }),
         ).toHaveLength(6);
+    });
+});
+
+describe('DataTable sorting', () => {
+    const sortable = columns.map((column) =>
+        column.key === 'title' || column.key === 'words'
+            ? { ...column, sortable: true }
+            : column,
+    );
+
+    it('puts a button in sortable headers and marks only the sorted one', () => {
+        render(
+            <DataTable
+                rows={posts}
+                columns={sortable}
+                rowKey={(p) => p.id}
+                sort={{
+                    column: 'words',
+                    direction: 'descending',
+                    onSort: () => undefined,
+                }}
+            />,
+        );
+
+        const table = screen.getByRole('table');
+        const words = within(table).getByRole('columnheader', {
+            name: 'Words',
+        });
+        const title = within(table).getByRole('columnheader', {
+            name: 'Title',
+        });
+
+        expect(words).toHaveAttribute('aria-sort', 'descending');
+        expect(title).not.toHaveAttribute('aria-sort');
+        expect(within(words).getByRole('button', { name: 'Words' })).toBe(
+            words.querySelector('button'),
+        );
+        expect(
+            within(table)
+                .getByRole('columnheader', { name: 'Author' })
+                .querySelector('button'),
+        ).toBeNull();
+    });
+
+    it('keeps plain headers without a sort', () => {
+        render(
+            <DataTable rows={posts} columns={sortable} rowKey={(p) => p.id} />,
+        );
+
+        expect(
+            within(screen.getByRole('table')).queryByRole('button'),
+        ).not.toBeInTheDocument();
+    });
+
+    it('asks for the column order when a header is pressed', async () => {
+        const onSort = vi.fn();
+
+        render(
+            <DataTable
+                rows={posts}
+                columns={sortable}
+                rowKey={(p) => p.id}
+                sort={{ column: 'words', direction: 'descending', onSort }}
+            />,
+        );
+
+        await userEvent.click(screen.getByRole('button', { name: 'Title' }));
+
+        expect(onSort).toHaveBeenCalledWith('title');
+    });
+
+    it('maps server sort keys to columns', () => {
+        const onChange = vi.fn();
+        const sort = sortByKey<'recent' | 'hits' | 'path'>(
+            {
+                recent: { column: 'created', direction: 'descending' },
+                hits: { column: 'hits', direction: 'descending' },
+                path: { column: 'from', direction: 'ascending' },
+            },
+            'hits',
+            onChange,
+        );
+
+        expect(sort.column).toBe('hits');
+        expect(sort.direction).toBe('descending');
+
+        sort.onSort('hits');
+        expect(onChange).not.toHaveBeenCalled();
+
+        sort.onSort('from');
+        expect(onChange).toHaveBeenCalledWith('path');
     });
 });

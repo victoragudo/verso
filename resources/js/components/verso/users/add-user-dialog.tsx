@@ -95,6 +95,8 @@ export function AddUserDialog({
                                 setData('name', event.target.value)
                             }
                             required
+                            maxLength={255}
+                            autoComplete="off"
                         />
                         <InputError message={errors.name} />
                     </div>
@@ -108,6 +110,9 @@ export function AddUserDialog({
                                 setData('email', event.target.value)
                             }
                             required
+                            maxLength={255}
+                            autoComplete="off"
+                            spellCheck={false}
                         />
                         <InputError message={errors.email} />
                     </div>

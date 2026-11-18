@@ -40,6 +40,8 @@ const DEFAULT_TIME: WallTime = { hour: 9, minute: 0 };
 const WEEKDAY_SAMPLE: CalendarDay = { year: 2024, month: 1, day: 1 };
 const HOURS_IN_DAY = 24;
 const MINUTES_IN_HOUR = 60;
+// Page Up and Page Down move a time field by this part of its range.
+const PAGE_STEPS = 4;
 const LABEL_FORMAT: Intl.DateTimeFormatOptions = {
     weekday: 'short',
     day: 'numeric',
@@ -86,6 +88,14 @@ function siteNow(toLocalInput: (iso: string | null) => string): {
         day: parseDay(value) ?? { year: 1970, month: 1, day: 1 },
         time: parseTime(value) ?? DEFAULT_TIME,
     };
+}
+
+// Arrow keys that move one day sideways. In right to left text the next day is on the left.
+const SIDEWAYS_KEYS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
+
+// True when the element shows right to left text, like Arabic.
+function isRightToLeft(element: Element): boolean {
+    return getComputedStyle(element).direction === 'rtl';
 }
 
 // Keeps a number inside a range, wrapping around at the ends.
@@ -145,6 +155,7 @@ function CalendarPicker({
             <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger
                     id={id}
+                    role="combobox"
                     disabled={disabled}
                     aria-invalid={ariaInvalid}
                     aria-describedby={ariaDescribedBy}
@@ -467,9 +478,12 @@ function MonthCalendar({
 
     // Moves the focused day with arrows, page keys, Home and End.
     const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+        const sideways =
+            (SIDEWAYS_KEYS[event.key] ?? 0) *
+            (isRightToLeft(event.currentTarget) ? -1 : 1);
         const moves: Record<string, () => CalendarDay> = {
-            ArrowLeft: () => addDays(focusDay, -1),
-            ArrowRight: () => addDays(focusDay, 1),
+            ArrowLeft: () => addDays(focusDay, sideways),
+            ArrowRight: () => addDays(focusDay, sideways),
             ArrowUp: () => addDays(focusDay, -7),
             ArrowDown: () => addDays(focusDay, 7),
             PageUp: () => addMonths(focusDay, event.shiftKey ? -12 : -1),
@@ -652,10 +666,11 @@ type TimeFieldsProps = {
     onChange: (time: WallTime) => void;
 };
 
-// Hour and minute fields in 24 hour format.
+// Hour and minute fields in 24 hour format. Hours stay first in right to left text too.
 function TimeFields({ time, step, onChange }: TimeFieldsProps) {
     return (
         <div
+            dir="ltr"
             className="flex items-center gap-1"
             role="group"
             aria-label={t('Time')}
@@ -692,9 +707,11 @@ type TimeSegmentProps = {
     onChange: (value: number) => void;
 };
 
-// A two digit spin field. Arrow keys move by the step and wrap around.
+// A two digit spin field. Arrow keys move by the step and wrap around,
+// Page keys move by a bigger step, Home and End go to the first and last value.
 function TimeSegment({ label, value, size, step, onChange }: TimeSegmentProps) {
     const [text, setText] = useState<string | null>(null);
+    const bigStep = Math.max(step, size / PAGE_STEPS);
     const shown = text ?? String(value).padStart(2, '0');
 
     const stepBy = (direction: 1 | -1) => {
@@ -706,10 +723,25 @@ function TimeSegment({ label, value, size, step, onChange }: TimeSegmentProps) {
         onChange(wrap(snapped, size));
     };
 
+    const jumpTo = (next: number) => {
+        setText(null);
+        onChange(next);
+    };
+
     const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+        const jumps: Record<string, number> = {
+            Home: 0,
+            End: size - 1,
+            PageUp: wrap(value + bigStep, size),
+            PageDown: wrap(value - bigStep, size),
+        };
+
         if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
             event.preventDefault();
             stepBy(event.key === 'ArrowUp' ? 1 : -1);
+        } else if (event.key in jumps) {
+            event.preventDefault();
+            jumpTo(jumps[event.key]);
         } else if (event.key === 'Enter') {
             event.preventDefault();
             event.currentTarget.blur();
@@ -727,6 +759,8 @@ function TimeSegment({ label, value, size, step, onChange }: TimeSegmentProps) {
             aria-valuenow={value}
             aria-valuetext={String(value).padStart(2, '0')}
             maxLength={2}
+            autoComplete="off"
+            enterKeyHint="done"
             value={shown}
             onFocus={(event) => event.currentTarget.select()}
             onChange={(event) => {

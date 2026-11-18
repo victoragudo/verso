@@ -21,10 +21,11 @@
             })();
         </script>
 
-        {{-- Inline style to set the HTML background color based on our theme in app.css --}}
+        {{-- Page background before app.css loads. light-dark() follows the color-scheme meta tag above; the class rule is the fallback. --}}
         <style>
             html {
                 background-color: oklch(0.985 0 0);
+                background-color: light-dark(oklch(0.985 0 0), oklch(0.141 0.005 285.823));
             }
 
             html.dark {

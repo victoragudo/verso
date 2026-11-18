@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { focusFirstError } from '@/lib/form-focus';
 import { t, Trans } from '@/lib/i18n';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
@@ -22,6 +23,7 @@ export default function Register({ passwordRules }: Props) {
             <Form
                 {...store.form()}
                 resetOnSuccess={['password', 'password_confirmation']}
+                onError={focusFirstError}
                 disableWhileProcessing
                 className="flex flex-col gap-6"
             >
@@ -36,6 +38,8 @@ export default function Register({ passwordRules }: Props) {
                                     required
                                     autoFocus
                                     autoComplete="name"
+                                    maxLength={255}
+                                    enterKeyHint="next"
                                     name="name"
                                     placeholder={t('Full name')}
                                     className="h-10"
@@ -56,6 +60,8 @@ export default function Register({ passwordRules }: Props) {
                                     required
                                     autoComplete="username"
                                     spellCheck={false}
+                                    maxLength={255}
+                                    enterKeyHint="next"
                                     name="email"
                                     placeholder="you@example.com"
                                     className="h-10"
@@ -71,6 +77,7 @@ export default function Register({ passwordRules }: Props) {
                                     id="password"
                                     required
                                     autoComplete="new-password"
+                                    enterKeyHint="next"
                                     name="password"
                                     className="h-10"
                                     passwordrules={passwordRules}
@@ -86,6 +93,7 @@ export default function Register({ passwordRules }: Props) {
                                     id="password_confirmation"
                                     required
                                     autoComplete="new-password"
+                                    enterKeyHint="done"
                                     name="password_confirmation"
                                     className="h-10"
                                     passwordrules={passwordRules}

@@ -17,6 +17,7 @@ import {
     EmptyState,
     NoticeBanner,
     PageHeader,
+    SafeHtml,
     SectionCard,
     StatusBadge,
 } from '@/components/verso/ui';
@@ -367,9 +368,9 @@ function ReleaseCard({
                     </p>
                 )}
                 {release.notes_html ? (
-                    <div
+                    <SafeHtml
                         className="release-notes max-w-none text-sm leading-relaxed text-foreground [&_a]:text-brand [&_a]:underline [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_h1]:mt-4 [&_h1]:text-base [&_h1]:font-semibold [&_h2]:mt-4 [&_h2]:text-sm [&_h2]:font-semibold [&_h3]:mt-3 [&_h3]:font-semibold [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:ps-5 [&_p]:mt-2 [&_ul]:list-disc [&_ul]:ps-5 [&>*:first-child]:mt-0"
-                        dangerouslySetInnerHTML={{ __html: release.notes_html }}
+                        html={release.notes_html}
                     />
                 ) : (
                     <p className="text-sm text-muted-foreground">

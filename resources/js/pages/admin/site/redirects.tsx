@@ -16,11 +16,12 @@ import {
 import { Pagination } from '@/components/verso/content/pagination';
 import {
     DataTable,
+    sortByKey,
     EmptyState,
     PageHeader,
     SectionCard,
 } from '@/components/verso/ui';
-import type { DataTableColumn } from '@/components/verso/ui';
+import type { DataTableColumn, SortOption } from '@/components/verso/ui';
 import { formatNumber, msg, t } from '@/lib/i18n';
 import { destroy, index, store } from '@/routes/admin/site/redirects';
 import type { Paginated, RedirectRow } from '@/types';
@@ -39,6 +40,13 @@ const SORT_LABELS: Record<Sort, string> = {
     recent: msg('Newest first'),
     hits: msg('Most hits'),
     path: msg('Path A to Z'),
+};
+
+// The column each sort orders, for the sortable headers.
+const SORT_COLUMNS: Record<Sort, SortOption> = {
+    recent: { column: 'created', direction: 'descending' },
+    hits: { column: 'hits', direction: 'descending' },
+    path: { column: 'from', direction: 'ascending' },
 };
 
 const STATUS_LABELS: Record<number, string> = {
@@ -97,6 +105,7 @@ export default function RedirectsIndex({
     const columns: DataTableColumn<RedirectRow>[] = [
         {
             key: 'from',
+            sortable: true,
             header: t('From'),
             primary: true,
             className: 'max-w-0 w-1/2',
@@ -125,6 +134,7 @@ export default function RedirectsIndex({
         },
         {
             key: 'hits',
+            sortable: true,
             header: t('Hits'),
             className: 'whitespace-nowrap md:text-end',
             cell: (redirect) => formatNumber(redirect.hits),
@@ -267,6 +277,9 @@ export default function RedirectsIndex({
                         columns={columns}
                         rowKey={(redirect) => redirect.id}
                         caption={t('Redirects')}
+                        sort={sortByKey(SORT_COLUMNS, filters.sort, (sort) =>
+                            reload({ sort }),
+                        )}
                         rowLabel={(redirect) => redirect.from_path}
                         rowActions={(redirect) => [
                             {

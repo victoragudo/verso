@@ -45,6 +45,16 @@ async function topicNames() {
 }
 
 describe('HelpPanel', () => {
+    it('opens on the end side, which the sheet mirrors in RTL', () => {
+        serveTopics();
+        render(<HelpPanel open onOpenChange={() => undefined} />);
+
+        expect(screen.getByRole('dialog', { name: 'Help' })).toHaveAttribute(
+            'data-side',
+            'right',
+        );
+    });
+
     it('loads the topics when it opens and shows the ones for this page first', async () => {
         const fetchMock = serveTopics();
         const { rerender } = render(

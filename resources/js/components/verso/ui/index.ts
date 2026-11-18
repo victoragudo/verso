@@ -1,10 +1,15 @@
 export { ColumnChooser, chooserColumns } from './column-chooser';
 export type { ChooserColumn } from './column-chooser';
 export { CopyShortcode } from './copy-shortcode';
-export { DataTable } from './data-table';
+export { DataTable, sortByKey } from './data-table';
 export { DatePicker, DateTimePicker } from './date-time-picker';
 export type { DatePickerProps, DateTimePickerProps } from './date-time-picker';
-export type { DataTableColumn } from './data-table';
+export type {
+    DataTableColumn,
+    DataTableSort,
+    SortDirection,
+    SortOption,
+} from './data-table';
 export { EmptyState } from './empty-state';
 export {
     DEFAULT_CELL_CLASSES,
@@ -37,3 +42,4 @@ export { SiteDate } from './site-date';
 export { StatCard } from './stat-card';
 export { StatusBadge, statusTone } from './status-badge';
 export type { StatusTone } from './status-badge';
+export { SafeHtml } from './safe-html';

@@ -1014,8 +1014,8 @@ return [
             'system' => ['label' => 'System (sans serif)', 'stack' => "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"],
             'humanist' => ['label' => 'Humanist (sans serif)', 'stack' => "Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'DejaVu Sans', sans-serif"],
             'mono' => ['label' => 'Monospace', 'stack' => "ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace"],
-            'newsreader' => ['label' => 'Newsreader (serif, from the theme)', 'stack' => "Newsreader, Charter, 'Bitstream Charter', Cambria, Georgia, serif"],
-            'instrument-sans' => ['label' => 'Instrument Sans (sans serif, from the theme)', 'stack' => "'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif"],
+            'newsreader' => ['label' => 'Newsreader (serif, from the theme)', 'stack' => "Newsreader, 'Newsreader Fallback', Charter, 'Bitstream Charter', Cambria, Georgia, serif"],
+            'instrument-sans' => ['label' => 'Instrument Sans (sans serif, from the theme)', 'stack' => "'Instrument Sans', 'Instrument Sans Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif"],
         ],
 
         // Files a theme may serve from its assets folder (fonts and images), and how long browsers keep them.

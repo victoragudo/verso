@@ -58,6 +58,16 @@ stub(Range.prototype, 'getClientRects', () => emptyRectList);
 stub(Range.prototype, 'getBoundingClientRect', () => emptyRect);
 stub(document, 'elementFromPoint', () => null);
 
+// jsdom says yes to every CSS.supports() check. Tests use the Radix select, as
+// browsers without the customizable select do; select.test.tsx covers the native one.
+const jsdomSupports = CSS.supports.bind(CSS);
+CSS.supports = ((property: string, value?: string) =>
+    property === 'appearance' && value === 'base-select'
+        ? false
+        : value === undefined
+          ? jsdomSupports(property)
+          : jsdomSupports(property, value)) as typeof CSS.supports;
+
 afterEach(() => {
     cleanup();
     // Every test starts in English with no loaded strings.

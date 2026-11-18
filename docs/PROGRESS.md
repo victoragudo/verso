@@ -303,11 +303,33 @@ Still open:
 - Real screenshots of the rendered pages (needs a headless browser on the server); the iframe preview stands in for now. Theme fonts and images do not load in the preview, because the theme is not installed yet and the CSP blocks requests.
 - A Blade error points to the view file but not the line.
 
-### Modern Web Guidance pass on the frontend
+### Modern Web Guidance pass on the frontend (feat/mwg-pass)
 
-Phase 4 is merged, so this can start. For each pattern, search and retrieve the guide with `npx -y modern-web-guidance@latest` and apply it:
-popover and dialog (the hand-written Popover could use the native popover API and anchor positioning, with the guide fallback), date and time picker, searchable select (customizable select), dark mode (color-scheme, light-dark()), data tables, forms and validation, view transitions and entry/exit animations in the default theme, image loading and Core Web Vitals (LCP, CLS, INP), HTML sanitization, accessibility. Then run legacy-scan on resources, themes and plugins.
+Status: done, except the items under Still open. Each pattern followed its guide from `npx -y modern-web-guidance@latest` (skill version 2026_11_10-47b4c80e), with the guide fallbacks for features that are not Baseline yet. Also covers the easy mode screens.
 
+Done:
+
+- Popover and dialog (`components/ui/top-layer.tsx`): `Dialog` and `Sheet` are a native `<dialog>` opened with `showModal()` (inert page, focus kept inside, Escape, top layer), `closedby="any"` with a pointer fallback, the closing transition runs before `close()`, focus goes back to the opener and `onCloseAutoFocus` still works. `Popover` is a native `popover="auto"` (light dismiss, Escape) placed with CSS anchor positioning and flip fallbacks; without anchor positioning the script placement stays, now RTL aware and flipping to the other edge. The open animation and `transition-none` on position are kept. Radix menus, selects and tooltips show their position wrapper as a manual popover in the top layer. Floating UI inside a dialog or popover is portaled into it (`usePortalContainer`), so the modal never makes it inert. Scroll under a modal is contained with `overscroll-behavior`, not `overflow: hidden` on the body. Sheet sides are logical, so the navigation sheet opens on the right and the help panel on the left in Arabic.
+- Date and time picker, selects, forms: the date picker trigger is a combobox that reads the picked date, arrow keys follow RTL, the time stays hours first, the time fields gain Home, End, Page Up and Page Down. `Select` renders a customizable `<select>` (`appearance: base-select`, `resources/css/select.css`) where supported and the Radix select elsewhere; the picker opens below first. `SearchableSelect` keeps its search with full combobox semantics. Inputs show errors only after use (`:user-invalid`), `lib/user-invalid.ts` keeps `aria-invalid` in step and announces new errors, server errors stay first. Autocomplete tokens, `inputmode`, `enterkeyhint`, `required` and length limits match the server rules; focus moves to the first error after a failed submit.
+- Dark mode: admin color tokens keep `-light` and `-dark` values and use `light-dark()` with the dark class as fallback; the server writes the appearance to the `color-scheme` meta tag, which CSS maps to `color-scheme`, so the first paint is right and the system choice works without script. The client reads the cookie first, wraps storage in try/catch, keeps the meta tag in step and follows other tabs; unknown cookie values fall back to light. Themes: dark values also work in browsers without `light-dark()` or `:has()`.
+- Data tables: `scope="col"`, sortable headers are buttons with `aria-sort`, stacked cards switch on the table container width (under 40rem), the sticky header works with page scroll.
+- View transitions and animations: admin page changes cross fade with a short same document view transition (`lib/page-transitions.ts`; not for searches, filters, partial reloads or reduced motion), the side bar and top bar keep their names. Default and Ashgrove use cross document transitions with the card title moving into the entry title, and menu popovers animate with `@starting-style`; all respect `prefers-reduced-motion`.
+- Images and Core Web Vitals in themes: the LCP image is eager with `fetchpriority="high"`, others lazy, with width, height, srcset and sizes (already in place, now covered by tests); `content-visibility: auto` with a remembered size for long card lists, comments and related posts; size matched fallback fonts for Ashgrove.
+- HTML sanitization and accessibility: `SafeHtml` shows server sanitized HTML (release notes) and checks it again with `setHTML()` where the Sanitizer API exists; the server sanitizer stays the source of truth. Forced colors mode gets real outlines for focus, the current nav item and selected options, and borders on badges; dialog close buttons are 24px targets with a focus-visible ring; skeleton pulse and smooth scroll respect reduced motion; theme footer links are 24px tall.
+- `legacy-scan resources/js themes plugins` reports no findings.
+
+Guides applied: viewport-aware-dropdowns, dialog, light-dismiss-a-dialog, animate-to-from-top-layer, prevent-page-scroll-under-modal-dialog, menu, interest-triggered-tooltips, capture-location-agnostic-data, branded-select-styling, custom-select-picker-layouts, select-menu-interaction, validate-input-after-interaction, accessible-error-announcement, forms, autofill-sign-in-form, autofill-sign-up-form, dark-mode, dark-mode-toggle, color, responsive-table, sortable-table, same-document-transitions, cross-document-transitions, consistent-cross-document-transitions, animate-element-entry-exit, motion, optimize-image-priority, performance, defer-rendering-heavy-content, visually-stable-font-fallbacks, sanitize-untrusted-html, accessibility.
+
+Still open:
+
+- Radix still drives the keyboard of menus, tooltips and the fallback select; a native focusgroup menu can replace it once focusgroup is Baseline.
+- Popover light dismiss in browsers without the Popover API uses the old script fallback; no polyfills are loaded.
+- Errors found by the browser before submit show a red border and are announced, but no text appears under the field until submit.
+- The native select picker has no open fade, because the CSS minifier rejects the selector.
+- Not checked in Firefox, Safari or with a real screen reader; Chromium, Vitest and Pest cover the new paths. Full page screenshots without scrolling show deferred theme lists as blank space.
+- Paths in Arabic tables show the slash on the wrong end (older issue).
+
+Checks: 5136 Pest tests (parallel), pint, phpstan, types:check, 1821 Vitest tests, build, `verso:lang-extract --check` and legacy-scan (0 findings) pass. Checked with Playwright in Chromium at 3440, 1440 and 390, light and dark, and in Arabic for the admin primitives.
 
 ### Admin configuration (feat/admin-config)
 

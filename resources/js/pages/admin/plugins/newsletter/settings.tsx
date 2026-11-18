@@ -132,6 +132,8 @@ export default function NewsletterSettings({
                                 type="email"
                                 value={data.from_address}
                                 placeholder={defaults.from_address}
+                                autoComplete="off"
+                                spellCheck={false}
                                 onChange={(event) =>
                                     setData('from_address', event.target.value)
                                 }

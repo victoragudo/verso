@@ -321,7 +321,7 @@ describe('relation fields', () => {
             expect.objectContaining({ types: ['post'] }),
         );
 
-        await user.click(screen.getByRole('button', { name: 'See also' }));
+        await user.click(screen.getByRole('combobox', { name: 'See also' }));
         await user.keyboard('porto');
         await waitFor(() =>
             expect(searchItems).toHaveBeenCalledWith(

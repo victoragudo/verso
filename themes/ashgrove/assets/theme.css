@@ -16,6 +16,8 @@
     --mark-dark: #5b4e15;
     --focus-light: #1f5fbf;
     --focus-dark: #9ec5ff;
+    --error-light: #a3271c;
+    --error-dark: #ff9b8f;
 
     --paper: var(--paper-light);
     --surface: var(--surface-light);
@@ -25,10 +27,11 @@
     --accent: var(--accent-light);
     --mark: var(--mark-light);
     --focus: var(--focus-light);
+    --error: var(--error-light);
 
-    --font-heading: Newsreader, Charter, 'Bitstream Charter', Cambria, Georgia, serif;
-    --font-body: Newsreader, Charter, 'Bitstream Charter', Cambria, Georgia, serif;
-    --font-ui: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-heading: Newsreader, 'Newsreader Fallback', Charter, 'Bitstream Charter', Cambria, Georgia, serif;
+    --font-body: Newsreader, 'Newsreader Fallback', Charter, 'Bitstream Charter', Cambria, Georgia, serif;
+    --font-ui: 'Instrument Sans', 'Instrument Sans Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
     --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
     --wide: 76rem;
@@ -55,19 +58,9 @@
     }
 
     /* Older browsers without light-dark() read the system setting and the switch here. */
-    &:has(> head > meta[name='color-scheme'][content='dark']) {
-        --paper: var(--paper-dark);
-        --surface: var(--surface-dark);
-        --ink: var(--ink-dark);
-        --muted: var(--muted-dark);
-        --rule: var(--rule-dark);
-        --accent: var(--accent-dark);
-        --mark: var(--mark-dark);
-        --focus: var(--focus-dark);
-    }
-
-    @media (prefers-color-scheme: dark) {
-        &:not(:has(> head > meta[name='color-scheme'][content='light'])) {
+    /* The plain media query also works in browsers without :has(). */
+    @supports not (color: light-dark(white, black)) {
+        @media (prefers-color-scheme: dark) {
             --paper: var(--paper-dark);
             --surface: var(--surface-dark);
             --ink: var(--ink-dark);
@@ -76,6 +69,31 @@
             --accent: var(--accent-dark);
             --mark: var(--mark-dark);
             --focus: var(--focus-dark);
+            --error: var(--error-dark);
+        }
+
+        &:has(> head > meta[name='color-scheme'][content='light']) {
+            --paper: var(--paper-light);
+            --surface: var(--surface-light);
+            --ink: var(--ink-light);
+            --muted: var(--muted-light);
+            --rule: var(--rule-light);
+            --accent: var(--accent-light);
+            --mark: var(--mark-light);
+            --focus: var(--focus-light);
+            --error: var(--error-light);
+        }
+
+        &:has(> head > meta[name='color-scheme'][content='dark']) {
+            --paper: var(--paper-dark);
+            --surface: var(--surface-dark);
+            --ink: var(--ink-dark);
+            --muted: var(--muted-dark);
+            --rule: var(--rule-dark);
+            --accent: var(--accent-dark);
+            --mark: var(--mark-dark);
+            --focus: var(--focus-dark);
+            --error: var(--error-dark);
         }
     }
 
@@ -88,6 +106,7 @@
         --accent: light-dark(var(--accent-light), var(--accent-dark));
         --mark: light-dark(var(--mark-light), var(--mark-dark));
         --focus: light-dark(var(--focus-light), var(--focus-dark));
+        --error: light-dark(var(--error-light), var(--error-dark));
     }
 }
 
@@ -360,7 +379,9 @@ mark {
 }
 
 .submenu-button svg {
-    transition: rotate 150ms ease;
+    @media (prefers-reduced-motion: no-preference) {
+        transition: rotate 150ms ease;
+    }
 }
 
 .submenu-button[aria-expanded='true'] svg {
@@ -675,6 +696,16 @@ a.post-category:hover {
     margin: 0;
     padding: 0;
     list-style: none;
+}
+
+/* Cards and sections far down the page are laid out only when they come near the screen.
+   The clip margin keeps focus rings visible, since this also clips painting to the box. */
+.post-grid > li:nth-child(n + 7),
+.comments-wrap,
+.related {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 32rem;
+    overflow-clip-margin: 0.5rem;
 }
 
 /* Category strip */
@@ -1458,7 +1489,7 @@ a.post-category:hover {
 }
 
 .verso-comments__error {
-    color: light-dark(#a3271c, #ff9b8f);
+    color: var(--error);
     font-family: var(--font-ui);
     font-size: 0.875rem;
 }
@@ -1577,6 +1608,65 @@ a.post-category:hover {
     .site-menu a[aria-current='page'],
     .category-strip a[aria-current='page'] {
         text-decoration-color: CanvasText;
+    }
+
+    /* The border color is the only sign of the current page here, and high contrast modes replace it. */
+    .search-link[aria-current='page'] {
+        border-color: Highlight;
+    }
+}
+
+/* Page changes: a short cross fade between pages in browsers that support it, with the header kept in place. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+}
+
+.site-header,
+.site-part-header {
+    view-transition-name: site-header;
+}
+
+/* Menu popovers fade in and out. They also slide a little unless the visitor asks for less motion. */
+.site-menu[popover],
+.submenu[popover],
+.verso-nav__list[popover],
+.verso-nav__submenu[popover] {
+    opacity: 0;
+    transition-property: opacity, translate, display, overlay;
+    transition-duration: 160ms;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+
+    @media (prefers-reduced-motion: no-preference) {
+        translate: 0 -0.375rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition-duration: 80ms;
+    }
+}
+
+.site-menu[popover]:is(:popover-open, .\:popover-open),
+.submenu[popover]:is(:popover-open, .\:popover-open),
+.verso-nav__list[popover]:is(:popover-open, .\:popover-open),
+.verso-nav__submenu[popover]:is(:popover-open, .\:popover-open) {
+    opacity: 1;
+    translate: 0 0;
+
+    @starting-style {
+        opacity: 0;
+
+        @media (prefers-reduced-motion: no-preference) {
+            translate: 0 -0.375rem;
+        }
     }
 }
 
@@ -1956,13 +2046,21 @@ a.post-category:hover {
 }
 
 @media (prefers-color-scheme: dark) {
-    :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .verso-scheme-toggle__to-dark {
+    .verso-scheme-toggle__to-dark {
         display: none;
     }
 
-    :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .verso-scheme-toggle__to-light {
+    .verso-scheme-toggle__to-light {
         display: inline-flex;
     }
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']) .verso-scheme-toggle__to-dark {
+    display: inline-flex;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']) .verso-scheme-toggle__to-light {
+    display: none;
 }
 
 :root:has(> head > meta[name='color-scheme'][content='dark']) .verso-scheme-toggle__to-dark {

@@ -60,7 +60,7 @@ it('prints every token as a --verso variable that follows the theme variable', f
         ->toContain('--verso-color-accent: var(--accent);')
         ->toContain('--verso-color-background: var(--paper);')
         ->toContain('--verso-radius-base: var(--radius);')
-        ->toContain('--verso-font-heading: Newsreader, Charter')
+        ->toContain("--verso-font-heading: Newsreader, 'Newsreader Fallback', Charter")
         ->not->toContain('--paper-light:');
 });
 

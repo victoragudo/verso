@@ -534,6 +534,7 @@ export function ServicesStep({
                                     )
                                 }
                                 placeholder="hello@example.com"
+                                autoComplete="off"
                                 spellCheck={false}
                             />
                         </Field>
@@ -570,6 +571,7 @@ export function ServicesStep({
                                 form.setData('test_email', event.target.value)
                             }
                             placeholder="you@example.com"
+                            autoComplete="email"
                             spellCheck={false}
                         />
                     </Field>
@@ -633,6 +635,7 @@ export function ServicesStep({
                                         event.target.value,
                                     )
                                 }
+                                autoComplete="off"
                                 spellCheck={false}
                             />
                         </Field>
@@ -805,6 +808,7 @@ export function ServicesStep({
                                         event.target.value,
                                     )
                                 }
+                                autoComplete="off"
                                 spellCheck={false}
                             />
                         </Field>

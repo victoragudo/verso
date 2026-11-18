@@ -222,6 +222,8 @@ export default function ShopSettingsPage({
                                 setData('notify_email', event.target.value)
                             }
                             placeholder="orders@example.com"
+                            autoComplete="email"
+                            spellCheck={false}
                         />
                     </FormField>
                 </SectionCard>

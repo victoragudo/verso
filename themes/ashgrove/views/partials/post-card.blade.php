@@ -11,7 +11,7 @@
         @if ($category)
             <a class="post-category" href="{{ $category->url() }}">{{ $category->name }}</a>
         @endif
-        <h2 class="post-card-title"><a href="{{ $entry->url() }}">{{ $entry->title }}</a></h2>
+        <h2 class="post-card-title" style="view-transition-name: entry-title-{{ $entry->id }}"><a href="{{ $entry->url() }}">{{ $entry->title }}</a></h2>
         @if ($entry->excerpt)
             <p class="post-card-excerpt">{{ $entry->excerpt }}</p>
         @endif

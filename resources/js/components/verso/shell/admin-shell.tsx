@@ -12,7 +12,7 @@ import { HelpPanel } from '@/components/verso/easy/help-panel';
 import { OPEN_NAV_EVENT } from '@/hooks/use-flash-toast';
 import { usePageChangeFocus } from '@/hooks/use-page-change-focus';
 import { useReturnFocus } from '@/hooks/use-return-focus';
-import { currentDir, t } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import type { BreadcrumbItem } from '@/types';
 import { CommandMenu, useCommandShortcut } from './command-menu';
 import { SidebarNav } from './sidebar-nav';
@@ -83,13 +83,16 @@ export function AdminShell({ breadcrumbs, children }: Props) {
                 {t('Skip to content')}
             </a>
 
-            <aside className="fixed inset-y-0 start-0 z-40 hidden w-60 border-e border-sidebar-border bg-sidebar lg:block">
+            <aside
+                data-slot="admin-sidebar"
+                className="fixed inset-y-0 start-0 z-40 hidden w-60 border-e border-sidebar-border bg-sidebar lg:block"
+            >
                 <SidebarNav highlightKey={highlightKey} />
             </aside>
 
             <Sheet open={navOpen} onOpenChange={setNavOpen}>
                 <SheetContent
-                    side={currentDir() === 'rtl' ? 'right' : 'left'}
+                    side="left"
                     onCloseAutoFocus={navFocus.restore}
                     className="w-72 max-w-[85vw] gap-0 bg-sidebar p-0"
                 >

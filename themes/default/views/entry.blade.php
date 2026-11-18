@@ -5,6 +5,11 @@
     <x-verso-seo :entry="$entry" />
 @endsection
 
+@push('head')
+    {{-- Waits for the title before the first paint, so the page change can move it from the list. --}}
+    <link rel="expect" href="#verso-entry-title" blocking="render">
+@endpush
+
 @section('content')
     @php($categories = $entry->termsIn('category'))
     @php($tags = $entry->termsIn('tag'))
@@ -18,7 +23,7 @@
                     @endforeach
                 </p>
             @endif
-            <h1 class="page-title">{{ $entry->title }}</h1>
+            <h1 class="page-title" id="verso-entry-title" style="view-transition-name: entry-title-{{ $entry->id }}">{{ $entry->title }}</h1>
             @include('theme::partials.entry-meta', ['entry' => $entry])
         </header>
 

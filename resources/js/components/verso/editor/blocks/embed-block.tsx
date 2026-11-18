@@ -35,6 +35,8 @@ export function EmbedBlockFields({ block, onChange }: BlockFieldProps) {
                     'https://www.youtube.com/watch?v=... or https://vimeo.com/...',
                 )}
                 value={url}
+                autoComplete="off"
+                spellCheck={false}
                 onChange={(event) =>
                     onChange(withAttrs(block, { url: event.target.value }))
                 }

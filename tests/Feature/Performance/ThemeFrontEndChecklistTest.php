@@ -166,3 +166,32 @@ describe('lead image helper', function () {
         expect(app(LeadImage::class)->promote($html))->toBe('<img src="/img/a.jpg" alt="" loading="eager" fetchpriority="low">');
     });
 });
+
+it('gives browsers without font-size-adjust local fallback fonts sized like the theme fonts', function () {
+    $html = $this->get('/')->getContent();
+    $start = (int) strpos($html, '@supports not (font-size-adjust: from-font)');
+    $fallbacks = substr($html, $start, (int) strpos($html, '}'."\n".'}', $start) - $start);
+
+    expect($start)->toBeGreaterThan(0)
+        ->and($fallbacks)->toContain('font-family: "Newsreader Fallback"; src: local("Georgia")')
+        ->toContain('font-family: "Instrument Sans Fallback"; src: local("Arial")')
+        ->toMatch('/size-adjust: \d+(\.\d+)?%; ascent-override: \d+(\.\d+)?%; descent-override: \d+(\.\d+)?%/')
+        ->and($html)->toContain("Newsreader, 'Newsreader Fallback', Charter")
+        ->toContain("'Instrument Sans', 'Instrument Sans Fallback', system-ui")
+        ->toContain('font-size-adjust: from-font');
+});
+
+it('lays out long lists far down the page only when they come near the screen', function (string $theme, string $selector) {
+    app(Settings::class)->set('theme.active', $theme);
+    $css = parsePage($this->get('/')->getContent())->query('//head/style')->item(0)->textContent;
+    $start = (int) strpos($css, $selector);
+    $rule = substr($css, $start, (int) strpos($css, '}', $start) - $start);
+
+    expect($start)->toBeGreaterThan(0)
+        ->and($rule)->toContain('content-visibility: auto;')
+        ->toMatch('/contain-intrinsic-size: auto none auto \d+rem;/')
+        ->toContain('overflow-clip-margin:');
+})->with([
+    'default cards' => ['default', '.entry-card:nth-child(n + 4)'],
+    'ashgrove cards' => ['ashgrove', '.post-grid > li:nth-child(n + 7)'],
+]);

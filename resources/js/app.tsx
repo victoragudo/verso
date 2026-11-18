@@ -10,6 +10,8 @@ import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { bootI18n } from '@/lib/i18n/boot';
 import { pageTitle } from '@/lib/page-title';
+import { enablePageTransitions } from '@/lib/page-transitions';
+import { installUserInvalidSync } from '@/lib/user-invalid';
 
 // Pages that draw their own full screen frame instead of the admin shell.
 const FULL_SCREEN_PAGES = [
@@ -58,3 +60,8 @@ void bootI18n().then(() => createInertiaApp({
 
 // This will set light / dark mode on load...
 initializeTheme();
+
+enablePageTransitions();
+
+// Browser validation errors reach screen readers only after a field was used.
+installUserInvalidSync();

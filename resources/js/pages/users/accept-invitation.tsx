@@ -43,7 +43,7 @@ export default function AcceptInvitation({
                                 id="email"
                                 type="email"
                                 value={email}
-                                autoComplete="email"
+                                autoComplete="username"
                                 readOnly
                             />
                         </div>
@@ -53,6 +53,8 @@ export default function AcceptInvitation({
                                 id="password"
                                 name="password"
                                 autoComplete="new-password"
+                                required
+                                enterKeyHint="next"
                                 autoFocus
                                 passwordrules={passwordRules}
                             />
@@ -66,6 +68,8 @@ export default function AcceptInvitation({
                                 id="password_confirmation"
                                 name="password_confirmation"
                                 autoComplete="new-password"
+                                required
+                                enterKeyHint="done"
                                 passwordrules={passwordRules}
                             />
                         </div>

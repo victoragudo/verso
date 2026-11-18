@@ -129,7 +129,7 @@ describe('EntryEdit after create redirects to edit', () => {
 
         expect(screen.getByLabelText('Title')).toHaveValue('');
         expect(
-            screen.getByRole('button', { name: 'Publish date' }),
+            screen.getByRole('combobox', { name: 'Publish date' }),
         ).toHaveTextContent('Not set');
 
         rerender(<EntryEdit {...props(savedPost)} />);
@@ -141,7 +141,7 @@ describe('EntryEdit after create redirects to edit', () => {
             'Notes and photos from the Saturday market.',
         );
         expect(
-            screen.getByRole('button', { name: 'Publish date' }),
+            screen.getByRole('combobox', { name: 'Publish date' }),
         ).not.toHaveTextContent('Not set');
     });
 });

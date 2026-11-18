@@ -45,8 +45,9 @@
     }
 
     /* Older browsers without light-dark() read the system setting and the switch here. */
-    @media (prefers-color-scheme: dark) {
-        &:not(:has(> head > meta[name='color-scheme'][content='light'])) {
+    /* The plain media query also works in browsers without :has(). */
+    @supports not (color: light-dark(white, black)) {
+        @media (prefers-color-scheme: dark) {
             --bg: var(--bg-dark);
             --surface: var(--surface-dark);
             --text: var(--text-dark);
@@ -56,17 +57,28 @@
             --accent-soft: var(--accent-soft-dark);
             --focus: var(--focus-dark);
         }
-    }
 
-    &:has(> head > meta[name='color-scheme'][content='dark']) {
-        --bg: var(--bg-dark);
-        --surface: var(--surface-dark);
-        --text: var(--text-dark);
-        --muted: var(--muted-dark);
-        --border: var(--border-dark);
-        --accent: var(--accent-dark);
-        --accent-soft: var(--accent-soft-dark);
-        --focus: var(--focus-dark);
+        &:has(> head > meta[name='color-scheme'][content='light']) {
+            --bg: var(--bg-light);
+            --surface: var(--surface-light);
+            --text: var(--text-light);
+            --muted: var(--muted-light);
+            --border: var(--border-light);
+            --accent: var(--accent-light);
+            --accent-soft: var(--accent-soft-light);
+            --focus: var(--focus-light);
+        }
+
+        &:has(> head > meta[name='color-scheme'][content='dark']) {
+            --bg: var(--bg-dark);
+            --surface: var(--surface-dark);
+            --text: var(--text-dark);
+            --muted: var(--muted-dark);
+            --border: var(--border-dark);
+            --accent: var(--accent-dark);
+            --accent-soft: var(--accent-soft-dark);
+            --focus: var(--focus-dark);
+        }
     }
 
     @supports (color: light-dark(white, black)) {
@@ -393,6 +405,15 @@ h6 {
     color: var(--muted);
 }
 
+/* Cards and comments far down the page are laid out only when they come near the screen.
+   The clip margin keeps focus rings visible, since this also clips painting to the box. */
+.entry-card:nth-child(n + 4),
+.verso-comments {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 36rem;
+    overflow-clip-margin: 0.5rem;
+}
+
 /* Single entry: only the article, never the <body> */
 article.entry {
     max-width: var(--measure);
@@ -669,6 +690,9 @@ article.entry--wide {
 }
 
 .footer-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 1.5rem;
     color: var(--muted);
 }
 
@@ -777,10 +801,74 @@ article.entry--wide {
     cursor: pointer;
 }
 
+/* High contrast modes drop shadows and backgrounds, so the current link and the buttons need lines of their own. */
+@media (forced-colors: active) {
+    .site-nav a[aria-current='page'] {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.3em;
+    }
+
+    .search-form button,
+    .verso-comments__submit button {
+        border: 1px solid ButtonText;
+    }
+}
+
 @media (prefers-reduced-motion: no-preference) {
     a,
     .search-form button {
         transition: color 120ms ease, background-color 120ms ease;
+    }
+}
+
+/* Page changes: a short cross fade between pages in browsers that support it, with the header kept in place. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+}
+
+.site-header,
+.site-part-header {
+    view-transition-name: site-header;
+}
+
+/* Menu popovers fade in and out. They also slide a little unless the visitor asks for less motion. */
+.verso-nav__list[popover],
+.verso-nav__submenu[popover] {
+    opacity: 0;
+    transition-property: opacity, translate, display, overlay;
+    transition-duration: 160ms;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+
+    @media (prefers-reduced-motion: no-preference) {
+        translate: 0 -0.375rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition-duration: 80ms;
+    }
+}
+
+.verso-nav__list[popover]:is(:popover-open, .\:popover-open),
+.verso-nav__submenu[popover]:is(:popover-open, .\:popover-open) {
+    opacity: 1;
+    translate: 0 0;
+
+    @starting-style {
+        opacity: 0;
+
+        @media (prefers-reduced-motion: no-preference) {
+            translate: 0 -0.375rem;
+        }
     }
 }
 
@@ -1060,13 +1148,21 @@ article.entry--wide {
 }
 
 @media (prefers-color-scheme: dark) {
-    :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .verso-scheme-toggle__to-dark {
+    .verso-scheme-toggle__to-dark {
         display: none;
     }
 
-    :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .verso-scheme-toggle__to-light {
+    .verso-scheme-toggle__to-light {
         display: inline-flex;
     }
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']) .verso-scheme-toggle__to-dark {
+    display: inline-flex;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='light']) .verso-scheme-toggle__to-light {
+    display: none;
 }
 
 :root:has(> head > meta[name='color-scheme'][content='dark']) .verso-scheme-toggle__to-dark {

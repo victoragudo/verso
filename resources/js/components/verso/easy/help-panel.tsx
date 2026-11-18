@@ -1,4 +1,4 @@
-import { currentDir, formatNumber, t } from '@/lib/i18n';
+import { formatNumber, t } from '@/lib/i18n';
 import { usePage } from '@inertiajs/react';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -69,7 +69,7 @@ export function HelpPanel({ open, onOpenChange, onCloseAutoFocus }: Props) {
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
             <SheetContent
-                side={currentDir() === 'rtl' ? 'left' : 'right'}
+                side="right"
                 onCloseAutoFocus={onCloseAutoFocus}
                 className="w-full gap-0 overflow-y-auto overscroll-contain sm:max-w-md"
             >
