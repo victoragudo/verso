@@ -53,4 +53,8 @@
     @keyframes verso-drawer-in { from { translate: 100% 0; } }
     @keyframes verso-drawer-in-start { from { translate: -100% 0; } }
     @keyframes verso-drawer-in-top { from { translate: 0 -100%; } }
+    .verso-mobile-menu__drawer[open]:dir(rtl) { animation-name: verso-drawer-in-start; }
+    .verso-mobile-menu__drawer--start[open]:dir(rtl) { animation-name: verso-drawer-in; }
+    .verso-mobile-menu__drawer--top[open]:dir(rtl) { animation-name: verso-drawer-in-top; }
 }
+.verso-mobile-menu__button:hover, .verso-mobile-menu__close:hover { background: color-mix(in srgb, currentColor 8%, transparent); }

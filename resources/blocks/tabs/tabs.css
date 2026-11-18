@@ -27,3 +27,4 @@
 }
 .verso-tabs__list [role="tab"]:focus-visible { outline: 2px solid var(--verso-color-accent, currentColor); outline-offset: -2px; }
 .verso-tabs__inner { padding-block: 1rem; }
+.verso-tabs__list [role="tab"]:hover { background: color-mix(in srgb, currentColor 8%, transparent); }

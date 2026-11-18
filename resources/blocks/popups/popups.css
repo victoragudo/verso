@@ -60,3 +60,5 @@
     .verso-popup--slide-in.is-open, .verso-popup--cookie.is-open { animation: verso-popup-in 0.25s ease-out; }
     @keyframes verso-popup-in { from { opacity: 0; translate: 0 1rem; } }
 }
+.verso-popup__button:hover, .verso-popup__close:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.verso-popup__button[data-consent="accepted"]:hover { background: var(--verso-color-accent, #1f6f5c); filter: brightness(0.92); }

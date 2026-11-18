@@ -33,3 +33,4 @@
         transition-behavior: allow-discrete;
     }
 }
+.verso-disclosure__summary:hover { background: color-mix(in srgb, currentColor 8%, transparent); }

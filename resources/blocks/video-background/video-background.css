@@ -22,3 +22,4 @@
     cursor: pointer;
 }
 .verso-video-bg__pause:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.verso-video-bg__pause:hover { background: rgb(0 0 0 / 0.75); }
