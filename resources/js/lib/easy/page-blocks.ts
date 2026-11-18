@@ -221,7 +221,8 @@ export function setText(
     field: TextField,
     value: string,
 ): Block[] {
-    return updateBlock(blocks, id, (block) => {
+    const edited = findBlock(blocks, id);
+    const next = updateBlock(blocks, id, (block) => {
         const current =
             field === 'content' ? block.content : block.attrs?.[field];
 
@@ -232,6 +233,34 @@ export function setText(
         return field === 'content'
             ? { ...block, content: value }
             : { ...block, attrs: { ...block.attrs, [field]: value } };
+    });
+
+    if (next === blocks || field !== 'content' || edited?.type !== 'heading') {
+        return next;
+    }
+
+    return renameSection(next, id, plainText(edited.content ?? ''), value);
+}
+
+// A section named after its heading takes the new heading text, so screen readers hear the title people see.
+function renameSection(
+    blocks: Block[],
+    headingId: string,
+    before: string,
+    after: string,
+): Block[] {
+    const section = blocks.find(
+        (block) => block.id === headingId || findBlock([block], headingId),
+    );
+    const label = section?.attrs?.label;
+
+    if (!section || typeof label !== 'string' || label.trim() !== before) {
+        return blocks;
+    }
+
+    return replaceBlock(blocks, section.id, {
+        ...section,
+        attrs: { ...section.attrs, label: plainText(after) },
     });
 }
 

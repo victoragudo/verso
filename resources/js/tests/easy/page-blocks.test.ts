@@ -181,6 +181,34 @@ describe('page blocks', () => {
         ).toBe(blocks);
     });
 
+    it('renames a section named after the heading people edit', () => {
+        const blocks = bakeryBlocks();
+        const next = setText(
+            blocks,
+            'b_title001',
+            'content',
+            'Sourdough <em>every</em> morning',
+        );
+
+        expect(next[0].attrs.label).toBe('Sourdough every morning');
+        expect(next[0].attrs.design).toEqual(blocks[0].attrs.design);
+        expect(blocks[0].attrs.label).toBe('Fresh bread on Harbour Lane');
+    });
+
+    it('keeps a section name that differs from the heading', () => {
+        const blocks = bakeryBlocks();
+        blocks[0].attrs.label = 'Welcome banner';
+
+        expect(
+            setText(blocks, 'b_title001', 'content', 'Sourdough every morning')[0]
+                .attrs.label,
+        ).toBe('Welcome banner');
+        expect(
+            setText(blocks, 'b_text0001', 'content', '<p>Fresh rolls.</p>')[0]
+                .attrs.label,
+        ).toBe('Welcome banner');
+    });
+
     it('replaces the picture of an image block', () => {
         const next = setImage(
             bakeryBlocks(),
